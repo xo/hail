@@ -75,6 +75,9 @@ func (p *parser) action(name string) (node, error) {
 		if err != nil {
 			return nil, err
 		}
+		if err := f.checkFormat(format); err != nil {
+			return nil, err
+		}
 		p.hasAction = true
 		return funcNode(func(e *entry) bool {
 			out := w
@@ -144,11 +147,30 @@ func (p *parser) action(name string) (node, error) {
 	if strings.HasPrefix(name, "-") {
 		return nil, errorf("unknown predicate %s", quoteTick(name))
 	}
-	return nil, errorf("paths must precede expression: %s", quoteTick(name))
+	err := errorf("paths must precede expression: %s", quoteTick(name))
+	if last := p.last; last != "" {
+		// The shell can have turned a pattern into the names of files.
+		if _, serr := f.inv.Lstat(name); serr == nil {
+			f.inv.Errorf("%s", err)
+			err = errorf("possible unquoted pattern after predicate %s?", quoteTick(last))
+		}
+	}
+	return nil, err
 }
 
-// create creates the file name for -fprint and its kin.
+// create creates the file name for -fprint and its kin. /dev/stdout and
+// /dev/stderr are the output and the error output of find itself.
 func (f *finder) create(name string) (*bufio.Writer, error) {
+	switch name {
+	case "/dev/stdout":
+		return f.out, nil
+	case "/dev/stderr":
+		if f.errOut == nil {
+			f.errOut = bufio.NewWriter(f.inv.Stderr)
+			f.files = append(f.files, closer(f.errOut.Flush))
+		}
+		return f.errOut, nil
+	}
 	file, err := f.inv.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o666)
 	if err != nil {
 		return nil, errorf("%s: %s", f.inv.Quote(name), applet.ErrorText(err))
@@ -175,7 +197,14 @@ func (f *finder) delete(e *entry) bool {
 		return true
 	}
 	fsys, name, err := f.inv.Resolve(e.path)
-	if err == nil {
+	switch base := baseName(e.path); {
+	case err != nil:
+	case base == ".":
+		// The system refuses a path that ends with ".", such as "./".
+		err = syscall.EINVAL
+	case base == "..":
+		err = syscall.ENOTEMPTY
+	default:
 		err = vfs.Remove(fsys, name)
 	}
 	if err != nil {
@@ -240,7 +269,7 @@ func (f *finder) exec(argv []string, e *entry, inDir, ask bool) bool {
 	child := f.command(dir)
 	if ask {
 		f.flushOut()
-		_, _ = io.WriteString(f.inv.Stderr, "< "+args[0]+" ... "+name+" > ? ")
+		_, _ = io.WriteString(f.inv.Stderr, "< "+args[0]+" ... "+e.path+" > ? ")
 		line, _ := bufio.NewReader(f.inv.Stdin).ReadString('\n')
 		if !strings.HasPrefix(line, "y") && !strings.HasPrefix(line, "Y") {
 			return false
@@ -315,8 +344,6 @@ func (f *finder) printf(w *bufio.Writer, format string, e *entry) {
 				w.WriteByte('\t')
 			case 'v':
 				w.WriteByte('\v')
-			case '0':
-				w.WriteByte(0)
 			case '\\':
 				w.WriteByte('\\')
 			default:
@@ -348,11 +375,23 @@ func (f *finder) printf(w *bufio.Writer, format string, e *entry) {
 			spec := format[i+1 : j]
 			d := format[j]
 			var text string
-			if (d == 'A' || d == 'C' || d == 'T') && j+1 < len(format) {
+			if strings.IndexByte("ABCT", d) >= 0 && j+1 < len(format) {
 				j++
-				text = f.timeText(fileTime(e.info, map[byte]byte{'A': 'a', 'C': 'c', 'T': 'm'}[d]), format[j])
+				// No file system of hail gives the time of birth, so %B
+				// writes nothing, as GNU find does without that time.
+				if d != 'B' {
+					text = f.timeText(fileTime(e.info, map[byte]byte{'A': 'a', 'C': 'c', 'T': 'm'}[d]), format[j])
+				}
 			} else if d == '%' {
 				text = "%"
+			} else if d == 'd' {
+				w.WriteString(fmt.Sprintf("%"+spec+"d", e.depth))
+				i = j
+				continue
+			} else if d == 'm' {
+				w.WriteString(fmt.Sprintf("%"+spec+"o", modeBits(e.info.Mode())))
+				i = j
+				continue
 			} else if d == 'S' {
 				w.WriteString(sparseness(spec, e))
 				i = j
@@ -363,8 +402,12 @@ func (f *finder) printf(w *bufio.Writer, format string, e *entry) {
 				f.status = 1
 				f.flushOut()
 				f.inv.Errorf("getfilecon failed: %s: %s", f.inv.Quote(e.path), applet.ErrorText(syscall.ENOTSUP))
+			} else if t, ok := f.directive(d, e); ok {
+				text = t
 			} else {
-				text = f.directive(d, e)
+				w.WriteString(format[i : j+1])
+				i = j
+				continue
 			}
 			w.WriteString(pad(spec, text))
 			i = j
@@ -372,6 +415,42 @@ func (f *finder) printf(w *bufio.Writer, format string, e *entry) {
 			w.WriteByte(c)
 		}
 	}
+}
+
+// checkFormat reads the format of -printf before the walk. It warns of each
+// escape and directive that find does not know, and refuses the ones that
+// GNU find keeps for later, and a % at the end.
+func (f *finder) checkFormat(format string) error {
+	for i := 0; i < len(format); i++ {
+		switch format[i] {
+		case '\\':
+			i++
+			switch {
+			case i >= len(format):
+				f.inv.Errorf("warning: escape `\\' followed by nothing at all")
+			case format[i] == 'c':
+				return nil
+			case strings.IndexByte("abfnrtv\\01234567", format[i]) < 0:
+				f.inv.Errorf("warning: unrecognized escape `\\%c'", format[i])
+			}
+		case '%':
+			i++
+			for i < len(format) && strings.IndexByte("-+ #0123456789.", format[i]) >= 0 {
+				i++
+			}
+			switch {
+			case i >= len(format):
+				return errorf("error: %% at end of format string")
+			case strings.IndexByte("{[(", format[i]) >= 0:
+				return errorf("error: the format directive `%%%c' is reserved for future use", format[i])
+			case strings.IndexByte("ABCT", format[i]) >= 0:
+				i++
+			case strings.IndexByte("%abcdDfFgGhHiklmMnpPsStuUyYZ", format[i]) < 0:
+				f.inv.Errorf("warning: unrecognized format directive `%%%c'", format[i])
+			}
+		}
+	}
+	return nil
 }
 
 // sparseness returns the blocks of e over its size, for %S, in the form
@@ -418,84 +497,81 @@ func pad(spec, text string) string {
 	return strings.Repeat(" ", n-len(text)) + text
 }
 
-// directive returns the text of the directive d of -printf.
-func (f *finder) directive(d byte, e *entry) string {
+// directive returns the text of the directive d of -printf, and false when
+// find does not know it.
+func (f *finder) directive(d byte, e *entry) (string, bool) {
 	st := e.stat()
 	switch d {
 	case 'p':
-		return e.path
+		return e.path, true
 	case 'f':
-		return baseName(e.path)
+		return baseName(e.path), true
 	case 'h':
-		return dirName(e.path)
+		return dirName(e.path), true
 	case 'P':
 		rest := strings.TrimPrefix(e.path, e.start)
-		return strings.TrimPrefix(rest, "/")
+		return strings.TrimPrefix(rest, "/"), true
 	case 'H':
-		return e.start
-	case 'd':
-		return strconv.Itoa(e.depth)
+		return e.start, true
 	case 's':
-		return strconv.FormatInt(e.info.Size(), 10)
-	case 'm':
-		return strconv.FormatUint(uint64(modeBits(e.info.Mode())), 8)
+		return strconv.FormatInt(e.info.Size(), 10), true
 	case 'M':
-		return modeString(e.info.Mode())
+		return modeString(e.info.Mode()), true
 	case 'y':
-		return string(typeLetter(e.info.Mode()))
+		return string(typeLetter(e.info.Mode())), true
 	case 'Y':
 		if e.linfo.Mode()&fs.ModeSymlink != 0 {
 			if e.broken {
-				return "N"
+				return "N", true
 			}
 			if info, err := f.inv.Stat(e.path); err == nil {
-				return string(typeLetter(info.Mode()))
+				return string(typeLetter(info.Mode())), true
 			}
-			return "N"
+			return "N", true
 		}
-		return string(typeLetter(e.info.Mode()))
+		return string(typeLetter(e.info.Mode())), true
 	case 'F':
-		return f.fsType(e)
+		return f.fsType(e), true
 	case 'l':
 		if e.linfo.Mode()&fs.ModeSymlink != 0 {
 			t, _ := f.readLink(e.path)
-			return t
+			return t, true
 		}
-		return ""
+		return "", true
 	case 'u':
 		if f.inv.Host.Users != nil {
 			if u, err := f.inv.Host.Users.LookupUser("", st.UID, true); err == nil {
-				return u.Name
+				return u.Name, true
 			}
 		}
-		return strconv.Itoa(st.UID)
+		return strconv.Itoa(st.UID), true
 	case 'g':
 		if f.inv.Host.Users != nil {
 			if g, err := f.inv.Host.Users.LookupGroup("", st.GID, true); err == nil {
-				return g.Name
+				return g.Name, true
 			}
 		}
-		return strconv.Itoa(st.GID)
+		return strconv.Itoa(st.GID), true
 	case 'U':
-		return strconv.Itoa(st.UID)
+		return strconv.Itoa(st.UID), true
 	case 'G':
-		return strconv.Itoa(st.GID)
+		return strconv.Itoa(st.GID), true
 	case 'i':
-		return strconv.FormatUint(st.Ino, 10)
+		return strconv.FormatUint(st.Ino, 10), true
 	case 'n':
-		return strconv.FormatUint(st.Nlink, 10)
+		return strconv.FormatUint(st.Nlink, 10), true
 	case 'D':
-		return strconv.FormatUint(st.Dev, 10)
+		return strconv.FormatUint(st.Dev, 10), true
 	case 'k':
-		return strconv.FormatInt((st.Blocks+1)/2, 10)
+		return strconv.FormatInt((st.Blocks+1)/2, 10), true
 	case 'b':
-		return strconv.FormatInt(st.Blocks, 10)
+		return strconv.FormatInt(st.Blocks, 10), true
 	case 't', 'a', 'c':
 		which := map[byte]byte{'t': 'm', 'a': 'a', 'c': 'c'}[d]
 		t := fileTime(e.info, which).In(f.loc)
-		return fmt.Sprintf("%s %s %2d %02d:%02d:%02d.%09d0 %d", t.Weekday().String()[:3], t.Month().String()[:3], t.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), t.Year())
+		return fmt.Sprintf("%s %s %2d %02d:%02d:%02d.%09d0 %d", t.Weekday().String()[:3], t.Month().String()[:3], t.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), t.Year()), true
 	}
-	return "%" + string(d)
+	return "", false
 }
 
 // timeText returns the time t as the letter k of %T asks.
@@ -577,8 +653,8 @@ func modeString(m fs.FileMode) string {
 // ls writes the line of -ls for e, as GNU find writes it.
 func (f *finder) ls(w *bufio.Writer, e *entry) {
 	st := e.stat()
-	user := f.directive('u', e)
-	group := f.directive('g', e)
+	user, _ := f.directive('u', e)
+	group, _ := f.directive('g', e)
 	t := fileTime(e.info, 'm').In(f.loc)
 	when := t.Format("Jan _2 15:04")
 	if d := f.now.Sub(t); d > 182*24*time.Hour || d < -time.Hour {

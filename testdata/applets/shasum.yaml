@@ -1,0 +1,894 @@
+# The cases of the applet shasum (D51). internal/cmd/appletgolden records the
+# answers of shasum of Digest::SHA to them in golden/shasum.yaml.
+cases:
+  - name: "the standard input"
+    args: ["shasum"]
+    stdin: "abc"
+  - name: "empty input"
+    args: ["shasum"]
+  - name: "a dash"
+    args: ["shasum", "-"]
+    stdin: "abc"
+  - name: "files"
+    args: ["shasum", "a", "-", "b"]
+    stdin: "x"
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "b", data: ""}
+  - name: "the standard input twice"
+    args: ["shasum", "-", "-"]
+    stdin: "abc"
+  - name: "the algorithm 1"
+    args: ["shasum", "-a", "1", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "the algorithm 1 in the style of BSD"
+    args: ["shasum", "--tag", "-a", "1", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an odd count of bits with 1"
+    args: ["shasum", "-0a", "1", "bits"]
+    files:
+      - {path: "bits", data: "0110001"}
+  - name: "the algorithm 224"
+    args: ["shasum", "-a", "224", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "the algorithm 224 in the style of BSD"
+    args: ["shasum", "--tag", "-a", "224", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an odd count of bits with 224"
+    args: ["shasum", "-0a", "224", "bits"]
+    files:
+      - {path: "bits", data: "0110001"}
+  - name: "the algorithm 256"
+    args: ["shasum", "-a", "256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "the algorithm 256 in the style of BSD"
+    args: ["shasum", "--tag", "-a", "256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an odd count of bits with 256"
+    args: ["shasum", "-0a", "256", "bits"]
+    files:
+      - {path: "bits", data: "0110001"}
+  - name: "the algorithm 384"
+    args: ["shasum", "-a", "384", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "the algorithm 384 in the style of BSD"
+    args: ["shasum", "--tag", "-a", "384", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an odd count of bits with 384"
+    args: ["shasum", "-0a", "384", "bits"]
+    files:
+      - {path: "bits", data: "0110001"}
+  - name: "the algorithm 512"
+    args: ["shasum", "-a", "512", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "the algorithm 512 in the style of BSD"
+    args: ["shasum", "--tag", "-a", "512", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an odd count of bits with 512"
+    args: ["shasum", "-0a", "512", "bits"]
+    files:
+      - {path: "bits", data: "0110001"}
+  - name: "the algorithm 512224"
+    args: ["shasum", "-a", "512224", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "the algorithm 512224 in the style of BSD"
+    args: ["shasum", "--tag", "-a", "512224", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an odd count of bits with 512224"
+    args: ["shasum", "-0a", "512224", "bits"]
+    files:
+      - {path: "bits", data: "0110001"}
+  - name: "the algorithm 512256"
+    args: ["shasum", "-a", "512256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "the algorithm 512256 in the style of BSD"
+    args: ["shasum", "--tag", "-a", "512256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an odd count of bits with 512256"
+    args: ["shasum", "-0a", "512256", "bits"]
+    files:
+      - {path: "bits", data: "0110001"}
+  - name: "an algorithm, joined"
+    args: ["shasum", "-a256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an algorithm, long"
+    args: ["shasum", "--algorithm=256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an algorithm, long and apart"
+    args: ["shasum", "--algorithm", "256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an algorithm, cut short"
+    args: ["shasum", "--al", "256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an algorithm, zeros first"
+    args: ["shasum", "-a", "0256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an algorithm, a plus"
+    args: ["shasum", "-a", "+256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an algorithm, underscores"
+    args: ["shasum", "-a", "2_56", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an algorithm, twice"
+    args: ["shasum", "-a1", "-a", "256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, unknown"
+    args: ["shasum", "-a", "5", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, of cksum"
+    args: ["shasum", "-a", "sha256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, empty"
+    args: ["shasum", "-a", "", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, empty and long"
+    args: ["shasum", "--algorithm=", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, negative"
+    args: ["shasum", "-a", "-1", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, zero"
+    args: ["shasum", "-a", "0", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, a fraction"
+    args: ["shasum", "-a", "256.0", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, too large"
+    args: ["shasum", "-a", "99999999999999999999", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, an equals sign"
+    args: ["shasum", "-a=256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, digits and letters"
+    args: ["shasum", "-a", "25x", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, digits and letters joined"
+    args: ["shasum", "-a25x", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, a flag as its value"
+    args: ["shasum", "-a", "-b", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm, two dashes as its value"
+    args: ["shasum", "-a", "--", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "no value for the algorithm"
+    args: ["shasum", "-a"]
+  - name: "no value for the long algorithm"
+    args: ["shasum", "--algorithm"]
+  - name: "binary"
+    args: ["shasum", "-b", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "text"
+    args: ["shasum", "-t", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "binary in the style of BSD"
+    args: ["shasum", "-b", "--tag", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "bundled flags"
+    args: ["shasum", "-ba256", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "flags after a file"
+    args: ["shasum", "a", "-b"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "POSIXLY_CORRECT"
+    args: ["shasum", "a", "-b"]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a dash and flags"
+    args: ["shasum", "-", "-b"]
+    stdin: "abc"
+  - name: "a flag with a plus"
+    args: ["shasum", "+tag", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a long flag in another case"
+    args: ["shasum", "--Tag", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a letter with two dashes"
+    args: ["shasum", "--u", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a plus alone"
+    args: ["shasum", "+", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an unknown flag with a plus"
+    args: ["shasum", "+zork", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a plus with POSIXLY_CORRECT"
+    args: ["shasum", "+tag", "a"]
+    env: [POSIXLY_CORRECT=1]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "two dashes"
+    args: ["shasum", "--", "-b"]
+    files:
+      - {path: "-b", data: "x"}
+  - name: "an unknown letter"
+    args: ["shasum", "-z", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "unknown letters"
+    args: ["shasum", "-xbyz", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "-S is not a flag"
+    args: ["shasum", "-S", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an unknown long flag"
+    args: ["shasum", "--Zork=3", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "two unknown flags"
+    args: ["shasum", "--zork", "-z", "-c"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a value for a flag without one"
+    args: ["shasum", "--binary=3", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "an ambiguous flag"
+    args: ["shasum", "--st", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a dash in a bundle"
+    args: ["shasum", "-b-tag", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "two modes -b -t"
+    args: ["shasum", "-b", "-t", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "two modes -U -0"
+    args: ["shasum", "-U", "-0", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "two modes -bU"
+    args: ["shasum", "-bU", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "two modes -0 --tag -t"
+    args: ["shasum", "-0", "--tag", "-t", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "--tag with -t"
+    args: ["shasum", "--tag", "-t", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "--tag with -U"
+    args: ["shasum", "--tag", "-U", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "--tag with -0"
+    args: ["shasum", "--tag", "-0", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "--ignore-missing without a check"
+    args: ["shasum", "--ignore-missing", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "-q without a check"
+    args: ["shasum", "-q", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "-s without a check"
+    args: ["shasum", "-s", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "-w without a check"
+    args: ["shasum", "-w", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "--strict without a check"
+    args: ["shasum", "--strict", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "every flag of a check without a check"
+    args: ["shasum", "--strict", "--ignore-missing", "-q", "-s", "-w", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "-s without a check comes before --tag"
+    args: ["shasum", "--tag", "-t", "-s", "-a", "5", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "--tag comes before the algorithm"
+    args: ["shasum", "--tag", "-t", "-a", "5", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a value for a letter with two dashes"
+    args: ["shasum", "--U=", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "two equals signs"
+    args: ["shasum", "--=x=", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a bad algorithm before the version"
+    args: ["shasum", "-a5v"]
+  - name: "an error before the help"
+    args: ["shasum", "-h", "-z"]
+  - name: "a missing file"
+    args: ["shasum", "nofile", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a directory"
+    args: ["shasum", "d", "a"]
+    files:
+      - {path: "d", dir: true}
+      - {path: "a", data: "abc"}
+  - name: "an empty name"
+    args: ["shasum", "", "a"]
+    files:
+      - {path: "a", data: "abc"}
+  - name: "a name with a newline that is missing"
+    args: ["shasum", "no\nfile"]
+    skiprealos: {windows: "Windows does not allow these names"}
+  - name: "a link to itself"
+    args: ["shasum", "l"]
+    skipos: {windows: "Windows has another error for a loop of links"}
+    files:
+      - {path: "l", link: "l"}
+  - name: "odd names"
+    args: ["shasum", "b\\c", "n\nl", " s", "*st", "t ", "x\\ny", "(p) = "]
+    skiprealos: {windows: "Windows does not allow these names"}
+    files:
+      - {path: "b\\c", data: "q"}
+      - {path: "n\nl", data: "n"}
+      - {path: " s", data: "s"}
+      - {path: "*st", data: "s"}
+      - {path: "t ", data: "t"}
+      - {path: "x\\ny", data: "w"}
+      - {path: "(p) = ", data: "p"}
+  - name: "odd names in the style of BSD"
+    args: ["shasum", "--tag", "b\\c", "n\nl", " s", "*st", "t ", "x\\ny", "(p) = "]
+    skiprealos: {windows: "Windows does not allow these names"}
+    files:
+      - {path: "b\\c", data: "q"}
+      - {path: "n\nl", data: "n"}
+      - {path: " s", data: "s"}
+      - {path: "*st", data: "s"}
+      - {path: "t ", data: "t"}
+      - {path: "x\\ny", data: "w"}
+      - {path: "(p) = ", data: "p"}
+  - name: "universal newlines"
+    args: ["shasum", "-U", "a"]
+    files:
+      - {path: "a", data64: "eA0KeQ16DQ0KCg0="}
+  - name: "universal newlines of the standard input"
+    args: ["shasum", "-U"]
+    stdin64: "eA0KeQ16DQ0KCg0="
+  - name: "universal newlines without a flag"
+    args: ["shasum", "a"]
+    files:
+      - {path: "a", data64: "eA0KeQ16DQ0KCg0="}
+  - name: "universal newlines with a NUL"
+    args: ["shasum", "-U", "a"]
+    files:
+      - {path: "a", data64: "YQ0KYgA="}
+  - name: "universal newlines with a NUL after the start"
+    args: ["shasum", "-U", "a"]
+    files:
+      - {path: "a", data64: "DQphYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEA"}
+  - name: "universal newlines with a NUL at the end of the start"
+    args: ["shasum", "-U", "a"]
+    files:
+      - {path: "a", data64: "DQphYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQA="}
+  - name: "universal newlines with bytes that are odd"
+    args: ["shasum", "-U", "a", "b"]
+    files:
+      - {path: "a", data64: "AQEBAQEBAQEBAQ0KYWFhYWFhYWFhYWFhYWFhYWFh"}
+      - {path: "b", data64: "AQEBAQEBAQEBAQENCmFhYWFhYWFhYWFhYWFhYWFh"}
+  - name: "universal newlines with UTF-8"
+    args: ["shasum", "-U", "a", "b", "c"]
+    files:
+      - {path: "a", data64: "w6kNCg=="}
+      - {path: "b", data64: "6Q0K"}
+      - {path: "c", data64: "DQrp6enp6enp6ek="}
+  - name: "universal newlines with UTF-8 that is cut"
+    args: ["shasum", "-U", "a"]
+    files:
+      - {path: "a", data64: "DQphw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOpw6nDqcOp"}
+  - name: "universal newlines with forms of UTF-8 that Perl takes"
+    args: ["shasum", "-U", "a", "b", "c", "d"]
+    files:
+      - {path: "a", data64: "DQrtoIDtoIDtoIDtoIDtoIA="}
+      - {path: "b", data64: "DQr0kICA9JCAgPSQgID0kICA9JCAgA=="}
+      - {path: "c", data64: "DQrAgMCAwIDAgMCA"}
+      - {path: "d", data64: "DQrggIDggIDggIDggIDggIA="}
+  - name: "universal newlines in a long file"
+    args: ["shasum", "-U", "a"]
+    files:
+      - {path: "a", data64: "MDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0KMDEyMzQ1Ng0K"}
+  - name: "0 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: ""}
+  - name: "1 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: "0"}
+  - name: "8 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: "00111000"}
+  - name: "9 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: "001110001"}
+  - name: "440 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: "00111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000"}
+  - name: "440 bits with 512"
+    args: ["shasum", "-0", "-a", "512", "a"]
+    files:
+      - {path: "a", data: "00111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000"}
+  - name: "447 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: "001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001"}
+  - name: "447 bits with 512"
+    args: ["shasum", "-0", "-a", "512", "a"]
+    files:
+      - {path: "a", data: "001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001"}
+  - name: "448 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: "0011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011"}
+  - name: "448 bits with 512"
+    args: ["shasum", "-0", "-a", "512", "a"]
+    files:
+      - {path: "a", data: "0011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011"}
+  - name: "511 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: "0011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100"}
+  - name: "511 bits with 512"
+    args: ["shasum", "-0", "-a", "512", "a"]
+    files:
+      - {path: "a", data: "0011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100"}
+  - name: "512 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: "00111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000"}
+  - name: "512 bits with 512"
+    args: ["shasum", "-0", "-a", "512", "a"]
+    files:
+      - {path: "a", data: "00111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000"}
+  - name: "895 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: "0011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100"}
+  - name: "895 bits with 512"
+    args: ["shasum", "-0", "-a", "512", "a"]
+    files:
+      - {path: "a", data: "0011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100011100"}
+  - name: "896 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: "00111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000"}
+  - name: "896 bits with 512"
+    args: ["shasum", "-0", "-a", "512", "a"]
+    files:
+      - {path: "a", data: "00111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000111000"}
+  - name: "1023 bits"
+    args: ["shasum", "-0", "a"]
+    files:
+      - {path: "a", data: "001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001"}
+  - name: "1023 bits with 512"
+    args: ["shasum", "-0", "-a", "512", "a"]
+    files:
+      - {path: "a", data: "001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001110001"}
+  - name: "bits with other bytes"
+    args: ["shasum", "--01", "a"]
+    files:
+      - {path: "a", data: "0x1 0\n1-1\n2"}
+  - name: "bits of the standard input"
+    args: ["shasum", "-0"]
+    stdin: "01"
+  - name: "check a digest of 1"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check a digest of 224"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7  a\n"}
+  - name: "check a digest of 256"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a\n"}
+  - name: "check a digest of 384"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7  a\n"}
+  - name: "check a digest of 512"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f  a\n"}
+  - name: "check every algorithm in the style of BSD"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "SHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA224 (a) = 23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7\nSHA256 (a) = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nSHA384 (a) = cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7\nSHA512 (a) = ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f\nSHA512/224 (a) = 4634270f707b6a54daae7530460842e20e37ed265ceee9a43e8924aa\nSHA512/256 (a) = 53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23\n"}
+  - name: "check a digest of 512224 without -a"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "4634270f707b6a54daae7530460842e20e37ed265ceee9a43e8924aa  a\n"}
+  - name: "check a digest of 512224 with -a"
+    args: ["shasum", "-c", "-a", "512224", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "4634270f707b6a54daae7530460842e20e37ed265ceee9a43e8924aa  a\na9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check a digest of 512256 without -a"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23  a\n"}
+  - name: "check a digest of 512256 with -a"
+    args: ["shasum", "-c", "-a", "512256", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23  a\na9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check the length wins over -a"
+    args: ["shasum", "-c", "-a", "512", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a\na9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check the modes"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d *a\na9993e364706816aba3e25717850c26c9cd0d89d Ua\na9993e364706816aba3e25717850c26c9cd0d89d ^a\na9993e364706816aba3e25717850c26c9cd0d89d Xa\n"}
+  - name: "check of bits"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "bits", data: "0110001"}
+      - {path: "sums", data: "4c07328fe1ae8eb10bc18add98b40c540bc12999 ^bits\n"}
+  - name: "check of universal newlines"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "u", data64: "eA0KeQ0="}
+      - {path: "sums", data: "a08bad768ec43befe49b97938f4318c450d1f7c4 Uu\n"}
+  - name: "check several files"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\na9993e364706816aba3e25717850c26c9cd0d89d  d\njunk\n"}
+  - name: "check with -q"
+    args: ["shasum", "-c", "-q", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\na9993e364706816aba3e25717850c26c9cd0d89d  d\njunk\na9993e364706816aba3e25717850c26c9cd0d89d  a\njunk\n"}
+  - name: "check with -s"
+    args: ["shasum", "-c", "-s", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\na9993e364706816aba3e25717850c26c9cd0d89d  d\njunk\na9993e364706816aba3e25717850c26c9cd0d89d  a\njunk\n"}
+  - name: "check with -w"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\na9993e364706816aba3e25717850c26c9cd0d89d  d\njunk\na9993e364706816aba3e25717850c26c9cd0d89d  a\njunk\n"}
+  - name: "check with --strict"
+    args: ["shasum", "-c", "--strict", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\na9993e364706816aba3e25717850c26c9cd0d89d  d\njunk\na9993e364706816aba3e25717850c26c9cd0d89d  a\njunk\n"}
+  - name: "check with --ignore-missing"
+    args: ["shasum", "-c", "--ignore-missing", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\na9993e364706816aba3e25717850c26c9cd0d89d  d\njunk\na9993e364706816aba3e25717850c26c9cd0d89d  a\njunk\n"}
+  - name: "check with -s --strict"
+    args: ["shasum", "-c", "-s", "--strict", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\na9993e364706816aba3e25717850c26c9cd0d89d  d\njunk\na9993e364706816aba3e25717850c26c9cd0d89d  a\njunk\n"}
+  - name: "check with -w -s"
+    args: ["shasum", "-c", "-w", "-s", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\na9993e364706816aba3e25717850c26c9cd0d89d  d\njunk\na9993e364706816aba3e25717850c26c9cd0d89d  a\njunk\n"}
+  - name: "check with -w -q"
+    args: ["shasum", "-c", "-w", "-q", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\na9993e364706816aba3e25717850c26c9cd0d89d  d\njunk\na9993e364706816aba3e25717850c26c9cd0d89d  a\njunk\n"}
+  - name: "check with -qs"
+    args: ["shasum", "-c", "-qs", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\na9993e364706816aba3e25717850c26c9cd0d89d  d\njunk\na9993e364706816aba3e25717850c26c9cd0d89d  a\njunk\n"}
+  - name: "check with --ignore-missing -s"
+    args: ["shasum", "-c", "--ignore-missing", "-s", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\na9993e364706816aba3e25717850c26c9cd0d89d  d\njunk\na9993e364706816aba3e25717850c26c9cd0d89d  a\njunk\n"}
+  - name: "check with a line that is junk"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "junk\na9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check strictly with a line that is junk"
+    args: ["shasum", "-c", "--strict", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "junk\na9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check strictly in silence"
+    args: ["shasum", "-c", "--strict", "-s", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "junk\na9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check with only a missing file"
+    args: ["shasum", "-c", "--ignore-missing", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d  nofile\n"}
+  - name: "check with only a missing file in silence"
+    args: ["shasum", "-c", "--ignore-missing", "-s", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d  nofile\n"}
+  - name: "check with a wrong and a missing file"
+    args: ["shasum", "-c", "--ignore-missing", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\na9993e364706816aba3e25717850c26c9cd0d89d  nofile\n"}
+  - name: "check of the standard input as a missing file"
+    args: ["shasum", "-c", "--ignore-missing", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "da39a3ee5e6b4b0d3255bfef95601890afd80709  -\n"}
+  - name: "check of the standard input"
+    args: ["shasum", "-c", "sums"]
+    stdin: "abc"
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d  -\n"}
+  - name: "check with CRLF"
+    args: ["shasum", "-c", "-w", "sums"]
+    skiprealos: {windows: "Windows does not allow these names"}
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data64: "YTk5OTNlMzY0NzA2ODE2YWJhM2UyNTcxNzg1MGMyNmM5Y2QwZDg5ZCAgYQ0K"}
+  - name: "check with CRLF in the style of BSD"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data64: "U0hBMSAoYSkgPSBhOTk5M2UzNjQ3MDY4MTZhYmEzZTI1NzE3ODUwYzI2YzljZDBkODlkDQo="}
+  - name: "check with comments"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "# c\na9993e364706816aba3e25717850c26c9cd0d89d  a\n #d\n#a9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check with only a comment"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "# c\n"}
+  - name: "check of an empty file"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: ""}
+  - name: "check with empty lines"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "\na9993e364706816aba3e25717850c26c9cd0d89d  a\n\n"}
+  - name: "check with spaces first"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "  \ta9993e364706816aba3e25717850c26c9cd0d89d  a\n \tSHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\n"}
+  - name: "check with a tab after the digest"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d\t a\na9993e364706816aba3e25717850c26c9cd0d89d\ta\na9993e364706816aba3e25717850c26c9cd0d89d \ta\n"}
+  - name: "check with spaces in the names"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d   a\na9993e364706816aba3e25717850c26c9cd0d89d  a \n"}
+  - name: "check with upper case"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "A9993E364706816ABA3E25717850C26C9CD0D89D  a\nSHA1 (a) = A9993E364706816ABA3E25717850C26C9CD0D89D\n"}
+  - name: "check without a newline at the end"
+    args: ["shasum", "-c", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a"}
+  - name: "check of a damaged line 1"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d0  a\n"}
+  - name: "check of a damaged line 2"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89  a\n"}
+  - name: "check of a damaged line 3"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89g  a\n"}
+  - name: "check of a damaged line 4"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d a\n"}
+  - name: "check of a damaged line 5"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d  \n"}
+  - name: "check of a damaged line 6"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d \n"}
+  - name: "check of a damaged line 7"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d\n"}
+  - name: "check damaged lines in the style of BSD"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "SHA1(a) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA1 (a)= a9993e364706816aba3e25717850c26c9cd0d89d\nSHA1 (a) =a9993e364706816aba3e25717850c26c9cd0d89d\nSHA1 (a) =  a9993e364706816aba3e25717850c26c9cd0d89d\nsha1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA1  (a) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA1 (a = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA1 () = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA01 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA-1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA9 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA1 (a) = \nSHA1 (a) = zz\nMD5 (a) = 900150983cd24fb0d6963f7d28e17f72\nxSHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\na9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check odd lines in the style of BSD"
+    args: ["shasum", "-c", "-w", "sums"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "sums", data: "SHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d junk\nSHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d0\nSHA1 (a) = abc\nSHA256 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA512256 (a) = 53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23\nSHA2/56 (a) = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nSHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d x (y) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA1 (a) (b) = a9993e364706816aba3e25717850c26c9cd0d89d\n"}
+  - name: "check escaped names"
+    args: ["shasum", "-c", "-w", "sums"]
+    skiprealos: {windows: "Windows does not allow these names"}
+    files:
+      - {path: "b\\c", data: "q"}
+      - {path: "n\nl", data: "n"}
+      - {path: " s", data: "s"}
+      - {path: "*st", data: "s"}
+      - {path: "t ", data: "t"}
+      - {path: "x\\ny", data: "w"}
+      - {path: "(p) = ", data: "p"}
+      - {path: "sums", data: "\\22ea1c649c82946aa6e479e1ffd321e4a318b1b0  b\\\\c\n\\d1854cae891ec7b29161ccaf79a24b00c274bdaa  n\\nl\n\\SHA1 (b\\\\c) = 22ea1c649c82946aa6e479e1ffd321e4a318b1b0\n22ea1c649c82946aa6e479e1ffd321e4a318b1b0  b\\c\n\\22ea1c649c82946aa6e479e1ffd321e4a318b1b0  b\\c\n  \\22ea1c649c82946aa6e479e1ffd321e4a318b1b0  b\\\\c\n\\ 22ea1c649c82946aa6e479e1ffd321e4a318b1b0  b\\\\c\n\\aff024fe4ab0fece4091de044c58c9ae4233383a  x\\\\ny\n\\a9993e364706816aba3e25717850c26c9cd0d89d  a\\\n\\a9993e364706816aba3e25717850c26c9cd0d89d  r\\rr\na9993e364706816aba3e25717850c26c9cd0d89d  n\\nl\n"}
+  - name: "check several lists"
+    args: ["shasum", "-c", "s1", "s2", "s1"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "s1", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+      - {path: "s2", data: "b9993e364706816aba3e25717850c26c9cd0d89d  a\njunk\n"}
+  - name: "check a missing list"
+    args: ["shasum", "-c", "s1", "nofile", "s1"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "s1", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check with a file named dash"
+    args: ["shasum", "-c", "--ignore-missing", "sums"]
+    stdin: "abc"
+    files:
+      - {path: "-", data: "x"}
+      - {path: "sums", data: "a9993e364706816aba3e25717850c26c9cd0d89d  -\n"}
+  - name: "check a missing list in silence"
+    args: ["shasum", "-s", "-c", "nofile"]
+  - name: "check a directory"
+    args: ["shasum", "-c", "d", "s1"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "d", dir: true}
+      - {path: "s1", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check a list below a file"
+    args: ["shasum", "-c", "a/x"]
+    skiprealos: {windows: "Windows gives the error of a missing file"}
+    files:
+      - {path: "a", data: "abc"}
+  - name: "check a list from the standard input"
+    args: ["shasum", "-c"]
+    stdin: "junk\na9993e364706816aba3e25717850c26c9cd0d89d  a\n"
+    files:
+      - {path: "a", data: "abc"}
+  - name: "check a list from a dash"
+    args: ["shasum", "-cw", "-"]
+    stdin: "junk\na9993e364706816aba3e25717850c26c9cd0d89d  a\n"
+    files:
+      - {path: "a", data: "abc"}
+  - name: "check a file dash of a list from the standard input"
+    args: ["shasum", "-c"]
+    stdin: "a9993e364706816aba3e25717850c26c9cd0d89d  a\n11f6ad8ec52a2984abaafd7c3b516503785c2072  -\nx"
+    files:
+      - {path: "a", data: "abc"}
+  - name: "check an empty standard input"
+    args: ["shasum", "-c"]
+  - name: "check with a mode"
+    args: ["shasum", "-c", "-b", "s"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "s", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check with two modes"
+    args: ["shasum", "-c", "-b", "-t", "s"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "s", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check with --tag"
+    args: ["shasum", "-c", "--tag", "s"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "s", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check with --tag and -t"
+    args: ["shasum", "-c", "--tag", "-t", "s"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "s", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
+  - name: "check with a bad algorithm"
+    args: ["shasum", "-c", "-a", "5", "s"]
+    files:
+      - {path: "a", data: "abc"}
+      - {path: "s", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a\n"}

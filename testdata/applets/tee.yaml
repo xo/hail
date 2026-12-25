@@ -79,3 +79,9 @@ cases:
     args: [tee, --p]
   - name: a value for a flag that takes none
     args: [tee, --append=1]
+  - name: a file that does not open with --output-error=exit
+    args: [tee, --output-error=exit, no/f, g]
+    stdin: "x\n"
+  - name: a file that does not open with --output-error=warn
+    args: [tee, --output-error=warn, no/f, g]
+    stdin: "x\n"

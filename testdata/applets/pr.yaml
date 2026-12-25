@@ -836,3 +836,22 @@ cases:
     args: [pr, -t, -m, '-n:', -W, '20', -o, '2', f]
     files:
       - {path: f, data: "b\txxxxxxxxxxxx\nbcdefghij\txxxx\n\txxxxxxxxxxxx\n"}
+  - name: a bad number of -n in UTF-8
+    args: [pr, -n0]
+    env: [LC_ALL=C.UTF-8]
+  - name: a bad number of -e in UTF-8
+    args: [pr, "-e:x"]
+    env: [LC_ALL=C.UTF-8]
+  - name: -w after -W
+    args: [pr, -t, -W, "10", -w, "40", f]
+    files: &long
+      - {path: f, data: "00000000000000000000000000000000000000000000000000001\n"}
+  - name: -W after -w
+    args: [pr, -t, -w, "40", -W, "10", f]
+    files: *long
+  - name: -w after -W in columns
+    args: [pr, -t, -W, "10", -w, "40", -2, f]
+    files: *long
+  - name: -w after -W in a merge
+    args: [pr, -t, -m, -W, "10", -w, "40", f, f]
+    files: *long

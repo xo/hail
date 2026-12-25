@@ -42,10 +42,6 @@ type options struct {
 	equal              int
 }
 
-// intervalRE matches a number of seconds as watch reads it: digits with a
-// point or a comma, and no exponent.
-var intervalRE = regexp.MustCompile(`^[+-]?([0-9]+([.,][0-9]*)?|[.,][0-9]+)$`)
-
 // parseInterval reads the seconds s, as watch reads -n and WATCH_INTERVAL.
 // Blanks alone are 0. An empty s fails without a cause, and another bad s
 // fails with EINVAL. An interval below 0.1 seconds is 0.1.
@@ -57,7 +53,8 @@ func parseInterval(s string) (float64, error) {
 	if t == "" {
 		return 0.1, nil
 	}
-	if !intervalRE.MatchString(t) {
+	// The number has digits with a point or a comma, and no exponent.
+	if !regexp.MustCompile(`^[+-]?([0-9]+([.,][0-9]*)?|[.,][0-9]+)$`).MatchString(t) {
 		return 0, syscall.EINVAL
 	}
 	v, _ := strconv.ParseFloat(strings.Replace(t, ",", ".", 1), 64)

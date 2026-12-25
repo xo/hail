@@ -1,0 +1,2154 @@
+# The answers of bc 1.08.2 to the cases in testdata/applets/bc.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: bc 1.08.2
+cases:
+- name: sums
+  stdout: |
+    14
+    0
+    9.50
+    6.667
+    7.001
+    12345678901234567897.12345
+    0
+    -14
+    -4.50
+    -7.333
+    -6.999
+    12345678901234567883.12345
+    9.50
+    -4.50
+    5.00
+    2.167
+    2.501
+    12345678901234567892.62345
+    6.667
+    -7.333
+    2.167
+    -.666
+    -.332
+    12345678901234567889.79045
+    7.001
+    -6.999
+    2.501
+    -.332
+    .002
+    12345678901234567890.12445
+    12345678901234567897.12345
+    12345678901234567883.12345
+    12345678901234567892.62345
+    12345678901234567889.79045
+    12345678901234567890.12445
+    24691357802469135780.24690
+  stderr: ""
+  status: 0
+- name: differences
+  stdout: |
+    0
+    14
+    4.50
+    7.333
+    6.999
+    -12345678901234567883.12345
+    -14
+    0
+    -9.50
+    -6.667
+    -7.001
+    -12345678901234567897.12345
+    -4.50
+    9.50
+    0
+    2.833
+    2.499
+    -12345678901234567887.62345
+    -7.333
+    6.667
+    -2.833
+    0
+    -.334
+    -12345678901234567890.45645
+    -6.999
+    7.001
+    -2.499
+    .334
+    0
+    -12345678901234567890.12245
+    12345678901234567883.12345
+    12345678901234567897.12345
+    12345678901234567887.62345
+    12345678901234567890.45645
+    12345678901234567890.12245
+    0
+  stderr: ""
+  status: 0
+- name: products at several scales
+  stdout: |
+    49
+    -49
+    17.50
+    -2.331
+    .007
+    86419752308641975230.86415
+    -49
+    49
+    -17.50
+    2.331
+    -.007
+    -86419752308641975230.86415
+    17.50
+    -17.50
+    6.25
+    -.832
+    .002
+    30864197253086419725.30862
+    -2.331
+    2.331
+    -.832
+    .110
+    0
+    -4111111074111111107.41110
+    .007
+    -.007
+    .002
+    0
+    0
+    12345678901234567.89012
+    86419752308641975230.86415
+    -86419752308641975230.86415
+    30864197253086419725.30862
+    -4111111074111111107.41110
+    12345678901234567.89012
+    152415787532388367504953347995733866912.05623
+    49
+    -49
+    17.50
+    -2.331
+    .007
+    86419752308641975230.86415
+    -49
+    49
+    -17.50
+    2.331
+    -.007
+    -86419752308641975230.86415
+    17.50
+    -17.50
+    6.25
+    -.832
+    .002
+    30864197253086419725.30862
+    -2.331
+    2.331
+    -.832
+    .110
+    0
+    -4111111074111111107.41110
+    .007
+    -.007
+    .002
+    0
+    0
+    12345678901234567.89012
+    86419752308641975230.86415
+    -86419752308641975230.86415
+    30864197253086419725.30862
+    -4111111074111111107.41110
+    12345678901234567.89012
+    152415787532388367504953347995733866912.05623
+    49
+    -49
+    17.50
+    -2.331
+    .007
+    86419752308641975230.86415
+    -49
+    49
+    -17.50
+    2.331
+    -.007
+    -86419752308641975230.86415
+    17.50
+    -17.50
+    6.2500
+    -.83250
+    .00250
+    30864197253086419725.30862
+    -2.331
+    2.331
+    -.83250
+    .11088
+    -.00033
+    -4111111074111111107.41110
+    .007
+    -.007
+    .00250
+    -.00033
+    0
+    12345678901234567.89012
+    86419752308641975230.86415
+    -86419752308641975230.86415
+    30864197253086419725.30862
+    -4111111074111111107.41110
+    12345678901234567.89012
+    152415787532388367504953347995733866912.05623
+    49
+    -49
+    17.50
+    -2.331
+    .007
+    86419752308641975230.86415
+    -49
+    49
+    -17.50
+    2.331
+    -.007
+    -86419752308641975230.86415
+    17.50
+    -17.50
+    6.2500
+    -.83250
+    .00250
+    30864197253086419725.3086250
+    -2.331
+    2.331
+    -.83250
+    .110889
+    -.000333
+    -4111111074111111107.41110885
+    .007
+    -.007
+    .00250
+    -.000333
+    .000001
+    12345678901234567.89012345
+    86419752308641975230.86415
+    -86419752308641975230.86415
+    30864197253086419725.3086250
+    -4111111074111111107.41110885
+    12345678901234567.89012345
+    152415787532388367504953347995733866912.0562399025
+  stderr: ""
+  status: 0
+- name: quotients at several scales
+  stdout: |
+    1
+    -1
+    2
+    -21
+    7000
+    0
+    -1
+    1
+    -2
+    21
+    -7000
+    0
+    0
+    0
+    1
+    -7
+    2500
+    0
+    0
+    0
+    0
+    1
+    -333
+    0
+    0
+    0
+    0
+    0
+    1
+    0
+    1763668414462081127
+    -1763668414462081127
+    4938271560493827156
+    -37074110814518221892
+    12345678901234567890123
+    1
+    1.0
+    -1.0
+    2.8
+    -21.0
+    7000.0
+    0
+    -1.0
+    1.0
+    -2.8
+    21.0
+    -7000.0
+    0
+    .3
+    -.3
+    1.0
+    -7.5
+    2500.0
+    0
+    0
+    0
+    -.1
+    1.0
+    -333.0
+    0
+    0
+    0
+    0
+    0
+    1.0
+    0
+    1763668414462081127.1
+    -1763668414462081127.1
+    4938271560493827156.0
+    -37074110814518221892.2
+    12345678901234567890123.4
+    1.0
+    1.00000
+    -1.00000
+    2.80000
+    -21.02102
+    7000.00000
+    0
+    -1.00000
+    1.00000
+    -2.80000
+    21.02102
+    -7000.00000
+    0
+    .35714
+    -.35714
+    1.00000
+    -7.50750
+    2500.00000
+    0
+    -.04757
+    .04757
+    -.13320
+    1.00000
+    -333.00000
+    0
+    .00014
+    -.00014
+    .00040
+    -.00300
+    1.00000
+    0
+    1763668414462081127.16049
+    -1763668414462081127.16049
+    4938271560493827156.04938
+    -37074110814518221892.26261
+    12345678901234567890123.45000
+    1.00000
+    1.00000000000000000000
+    -1.00000000000000000000
+    2.80000000000000000000
+    -21.02102102102102102102
+    7000.00000000000000000000
+    .00000000000000000056
+    -1.00000000000000000000
+    1.00000000000000000000
+    -2.80000000000000000000
+    21.02102102102102102102
+    -7000.00000000000000000000
+    -.00000000000000000056
+    .35714285714285714285
+    -.35714285714285714285
+    1.00000000000000000000
+    -7.50750750750750750750
+    2500.00000000000000000000
+    .00000000000000000020
+    -.04757142857142857142
+    .04757142857142857142
+    -.13320000000000000000
+    1.00000000000000000000
+    -333.00000000000000000000
+    -.00000000000000000002
+    .00014285714285714285
+    -.00014285714285714285
+    .00040000000000000000
+    -.00300300300300300300
+    1.00000000000000000000
+    0
+    1763668414462081127.16049285714285714285
+    -1763668414462081127.16049285714285714285
+    4938271560493827156.04938000000000000000
+    -37074110814518221892.26261261261261261261
+    12345678901234567890123.45000000000000000000
+    1.00000000000000000000
+  stderr: ""
+  status: 0
+- name: remainders at several scales
+  stdout: |
+    0
+    0
+    2.00
+    .007
+    0
+    7.00000
+    0
+    0
+    -2.00
+    -.007
+    0
+    -7.00000
+    2.50
+    2.50
+    0
+    .169
+    0
+    2.50000
+    -.333
+    -.333
+    -.333
+    0
+    0
+    -.33300
+    .001
+    .001
+    .001
+    .001
+    0
+    .00100
+    1.12345
+    1.12345
+    .12345
+    .08745
+    .00045
+    0
+    0
+    0
+    0
+    .0070
+    0
+    7.000000
+    0
+    0
+    0
+    -.0070
+    0
+    -7.000000
+    .40
+    .40
+    0
+    .0025
+    0
+    2.500000
+    -.333
+    -.333
+    -.083
+    0
+    0
+    -.333000
+    .001
+    .001
+    .001
+    .0010
+    0
+    .001000
+    .42345
+    .42345
+    .12345
+    .02085
+    .00005
+    0
+    0
+    0
+    0
+    .00000034
+    0
+    7.0000000000
+    0
+    0
+    0
+    -.00000034
+    0
+    -7.0000000000
+    .00002
+    .00002
+    0
+    .00000250
+    0
+    2.5000000000
+    -.00001
+    -.00001
+    0
+    0
+    0
+    -.3330000000
+    .00002
+    .00002
+    0
+    .00000100
+    0
+    .0010000000
+    .00002
+    .00002
+    0
+    .00000087
+    0
+    0
+    0
+    0
+    0
+    .00000000000000000000034
+    0
+    .0864198153086419815308680
+    0
+    0
+    0
+    -.00000000000000000000034
+    0
+    -.0864198153086419815308680
+    .00000000000000000005
+    .00000000000000000005
+    0
+    .00000000000000000000250
+    0
+    .0308642197530864219753100
+    -.00000000000000000006
+    -.00000000000000000006
+    0
+    0
+    0
+    -.0860864219753086421975310
+    .00000000000000000005
+    .00000000000000000005
+    0
+    .00000000000000000000100
+    0
+    .0010000000000000000000000
+    .00000000000000000005
+    .00000000000000000005
+    0
+    .00000000000000000000087
+    0
+    0
+  stderr: ""
+  status: 0
+- name: powers at several scales
+  stdout: |
+    1
+    3
+    9
+    243
+    1594323
+    0
+    0
+    0
+    1
+    -3
+    9
+    -243
+    -1594323
+    0
+    0
+    0
+    1
+    1.5
+    2.2
+    7.5
+    194.6
+    0
+    0
+    0
+    1
+    -1.25
+    1.56
+    -3.05
+    -18.18
+    0
+    0
+    0
+    1
+    10
+    100
+    100000
+    10000000000000
+    0
+    0
+    0
+    1
+    .1
+    0
+    0
+    0
+    10
+    100
+    100000
+    1
+    1
+    1
+    1
+    1
+    1
+    1
+    1
+    1
+    -1
+    1
+    -1
+    -1
+    -1
+    1
+    -1
+    1
+    1.000
+    1.000
+    1.000
+    1.000
+    1
+    1
+    1
+    1
+    3
+    9
+    243
+    1594323
+    .333
+    .111
+    .004
+    1
+    -3
+    9
+    -243
+    -1594323
+    -.333
+    .111
+    -.004
+    1
+    1.5
+    2.25
+    7.593
+    194.619
+    .666
+    .444
+    .131
+    1
+    -1.25
+    1.562
+    -3.051
+    -18.189
+    -.800
+    .640
+    -.327
+    1
+    10
+    100
+    100000
+    10000000000000
+    .100
+    .010
+    0
+    1
+    .1
+    .01
+    0
+    0
+    10.000
+    100.000
+    100000.000
+    1
+    1
+    1
+    1
+    1
+    1.000
+    1.000
+    1.000
+    1
+    -1
+    1
+    -1
+    -1
+    -1.000
+    1.000
+    -1.000
+    1
+    1.000
+    1.000
+    1.000
+    1.000
+    1.000
+    1.000
+    1.000
+    1
+    3
+    9
+    243
+    1594323
+    .33333333333333333333
+    .11111111111111111111
+    .00411522633744855967
+    1
+    -3
+    9
+    -243
+    -1594323
+    -.33333333333333333333
+    .11111111111111111111
+    -.00411522633744855967
+    1
+    1.5
+    2.25
+    7.59375
+    194.6195068359375
+    .66666666666666666666
+    .44444444444444444444
+    .13168724279835390946
+    1
+    -1.25
+    1.5625
+    -3.0517578125
+    -18.18989403545856475830
+    -.80000000000000000000
+    .64000000000000000000
+    -.32768000000000000000
+    1
+    10
+    100
+    100000
+    10000000000000
+    .10000000000000000000
+    .01000000000000000000
+    .00001000000000000000
+    1
+    .1
+    .01
+    .00001
+    .0000000000001
+    10.00000000000000000000
+    100.00000000000000000000
+    100000.00000000000000000000
+    1
+    1
+    1
+    1
+    1
+    1.00000000000000000000
+    1.00000000000000000000
+    1.00000000000000000000
+    1
+    -1
+    1
+    -1
+    -1
+    -1.00000000000000000000
+    1.00000000000000000000
+    -1.00000000000000000000
+    1
+    1.000
+    1.000000
+    1.000000000000000
+    1.00000000000000000000
+    1.00000000000000000000
+    1.00000000000000000000
+    1.00000000000000000000
+  stderr: ""
+  status: 0
+- name: powers of zero
+  stdout: |
+    1
+    0
+    0
+    0
+  stderr: ""
+  status: 0
+- name: an exponent with a point
+  stdout: |
+    2
+    1
+    0
+  stderr: "Runtime warning (func=(main), adr=9): non-zero scale in exponent\nRuntime warning (func=(main), adr=18): non-zero scale in exponent\nRuntime warning (func=(main), adr=29): non-zero scale in exponent\n"
+  status: 0
+- name: a power is right associative
+  stdout: |
+    512
+    4
+    4
+    -8
+  stderr: ""
+  status: 0
+- name: large powers
+  stdout: "10715086071862673209484250490600018105614048117055336074437503883703\\\n51051124936122493198378815695858127594672917553146825187145285692314\\\n04359845775746985748039345677748242309854210746050623711418779541821\\\n53046474983581941267398767559165543946077062914571196477686542167660\\\n429831652624386837205668069376\n36360291795869936842385267079543319118023385026001623040346035832580\\\n60019158389548419850826297938878330817970253440385575285593151701306\\\n61429924309165620257800217712478476434501253428365658132099725903715\\\n90152578728008385990139795377610001\n2238393297946874000179418290327143433\n249667313308346329176559\n0\n"
+  stderr: ""
+  status: 0
+- name: a product of long numbers
+  stdout: |
+    21722
+    1
+    0
+    2222
+  stderr: ""
+  status: 0
+- name: roots
+  stdout: "1\n1.50\n.0200\n100000000000000000000\n3513641828\n1.41421356\n1\n1\n0\n0\n1.0000\n1.4\n1.50\n.0200\n100000000000000000000.0\n3513641828.8\n1.41421356\n1\n1\n0\n0\n1.0000\n1.4142135\n1.5000000\n.0200000\n100000000000000000000.0000000\n3513641828.8201442\n1.41421356\n1\n1\n0\n0\n1.0000499\n1.41421356237309504880168872420969807856967187537694\n1.50000000000000000000000000000000000000000000000000\n.02000000000000000000000000000000000000000000000000\n100000000000000000000.0000000000000000000000000000000000000000000000\\\n0000\n3513641828.82014425309365417255578221790924084480804067031750\n1.41421356237309504880168872420969807856967187537694\n1\n1\n0\n0\n1.00004999875006249609402341699379869721549895065686\n"
+  stderr: ""
+  status: 0
+- name: length and scale
+  stdout: |
+    1
+    1
+    3
+    3
+    4
+    1
+    2
+    3
+    2
+    3
+    0
+    2
+    31
+  stderr: ""
+  status: 0
+- name: the scale of each result
+  stdout: |
+    1
+    0
+    0
+    2
+    1
+    2
+    0
+    0
+    2
+    0
+    4
+    4
+    4
+    4
+    4
+    0
+    4
+    0
+    5
+  stderr: ""
+  status: 0
+- name: truncation and not rounding
+  stdout: |
+    .666
+    -.666
+    .9998
+    1.999
+    -1.999
+    1.23456
+  stderr: ""
+  status: 0
+- name: numbers with leading and trailing zeros
+  stdout: |
+    7
+    .50
+    .50
+    5
+    .10
+    0
+    0
+    0
+    0
+  stderr: ""
+  status: 0
+- name: letters as digits
+  stdout: |
+    10
+    15
+    35
+    99
+    99
+    9.9
+    10
+    19.9
+    .9
+  stderr: ""
+  status: 0
+- name: every small ibase
+  stdout: |
+    5
+    3
+    3
+    3
+    9
+    .5
+    .75
+    1.5
+    .0625
+    10.5
+    12
+    16
+    32767.4375
+    10
+    5
+    8
+    8
+    9
+    .3
+    .55
+    1.6
+    .0123
+    10.6
+    12
+    16
+    9565937.2098
+    26
+    7
+    24
+    24
+    9
+    .2
+    .28
+    1.8
+    .0016
+    10.8
+    12
+    16
+    9521484374.0608
+    65
+    10
+    63
+    63
+    9
+    .1
+    .15
+    1.8
+    .0002
+    10.8
+    12
+    16
+    5744384540671.0202
+    82
+    11
+    80
+    80
+    9
+    .1
+    .13
+    1.8
+    .0001
+    10.8
+    12
+    16
+    28953439778204.0155
+    101
+    12
+    99
+    99
+    9
+    .1
+    .12
+    1.8
+    .0001
+    9.9
+    12
+    16
+    123456789999999.0123
+    122
+    13
+    108
+    120
+    9
+    0
+    .10
+    1.7
+    0
+    10.9
+    12
+    16
+    459497298618005.0099
+    145
+    14
+    117
+    143
+    9
+    0
+    .09
+    1.6
+    0
+    10.9
+    12
+    16
+    1527969081775103.0082
+    226
+    17
+    144
+    224
+    9
+    0
+    .07
+    1.5
+    0
+    10.7
+    12
+    16
+    33512287529147399.0050
+    257
+    18
+    153
+    255
+    9
+    0
+    .07
+    1.5
+    0
+    10.6
+    12
+    16
+    81985529216486895.0044
+  stderr: ""
+  status: 0
+- name: an ibase above sixteen
+  stdout: |
+    30
+    19
+    20
+    1.9
+    1295
+    35.9
+    36
+  stderr: ""
+  status: 0
+- name: many an obase
+  stdout: "0\n1\n-1\n1111\n10000\n10001\n11111111\n-11110100001001000000\n11000111011101001000011111111011011000011011100111110000011101110010\\\n01110001111110000101011010010\n.1000\n-.0000000001\n11.00100100001111110\n.0001100\n1111101000.00000000000000000001\n0\n1\n-1\n120\n121\n122\n100110\n-1212210202001\n2220122002021101200211000020222201221211022210022221220222000\n.111\n-.0000002\n10.01021101222\n.00220\n1101001.0000000000001\n0\n1\n-1\n21\n22\n23\n513\n-11333311\n21653251153414601406403630240331250\n.33\n-.0002\n3.066364\n.046\n2626.00000005\n0\n1\n-1\n17\n20\n21\n377\n-3641100\n143564417755415637016711617605322\n.40\n-.0004\n3.110374\n.063\n1750.0000002\n0\n1\n-1\n16\n17\n18\n313\n-1783661\n2818067350730228657738708856860\n.44\n-.0006\n3.124186\n.080\n1331.0000004\n0\n1\n-1\n14\n15\n16\n212\n-623351\n946502A42592397134776594A197\n.5\n-.001\n3.16150\n.11\n82A.000001\n0\n1\n-1\n13\n14\n15\n193\n-402854\nA94B8867A2385B6B5056131A416\n.6\n-.001\n3.18480\n.12\n6B4.000002\n0\n1\n-1\n10\n11\n12\n120\n-14B46A\n75014E314A6DE7E850055E860\n.7\n-.003\n3.21CCE\n.17\n46A.00000B\n0\n1\n-1\nF\n10\n11\nFF\n-F4240\n18EE90FF6C373E0EE4E3F0AD2\n.8\n-.004\n3.243F3\n.19\n3E8.00001\n0\n 01\n- 01\n 15\n 16\n 01 00\n 15 00\n- 11 16 09 03 09\n 06 03 01 14 07 01 09 16 03 09 04 01 13 12 04 16 13 10 08 16 05 15 0\\\n6 02\n.08\n-.00 00 04\n 03.02 06 15 10 12\n.01 11\n 03 07 14.00 00 00 00 01\n0\n 01\n- 01\n 15\n 16\n 17\n 12 15\n- 06 05 00 00 00\n 02 18 17 07 10 05 10 03 14 18 07 04 02 14 02 01 11 15 16 00 19 14 1\\\n0\n.10\n-.00 00 08\n 03.02 16 12 14\n.02 00\n 02 10 00.00 00 00 00 03\n0\n 01\n- 01\n 15\n 16\n 17\n 07 03\n- 21 15 21 28\n 11 34 32 09 07 30 22 09 28 09 01 13 21 35 06 08 29 28 18\n.18\n-.00 01\n 03.05 03 18 00\n.03 21\n 27 28.00 00 00 01\n0\n 01\n- 01\n 15\n 16\n 17\n 04 15\n- 04 37 46 40\n 04 22 34 14 25 54 32 33 04 44 25 36 46 22 15 31 30\n.30\n-.00 03\n 03.08 29 43\n.06 00\n 16 40.00 00 00 12\n0\n 01\n- 01\n 15\n 16\n 17\n 02 57\n- 01 03 03 01\n 14 20 87 24 31 11 04 04 52 68 27 87 00 29 18\n.49\n-.00 09\n 03.14 01 71\n.09 89\n 10 10.00 00 00 96\n0\n 01\n- 01\n 15\n 16\n 17\n 02 55\n- 01 00 00 00\n 12 34 56 78 90 12 34 56 78 90 12 34 56 78 90\n.50\n-.00 10\n 03.14 15 90\n.10\n 10 00.00 00 01\n0\n 001\n- 001\n 015\n 016\n 017\n 002 053\n- 098 002 100\n 010 074 077 063 081 061 077 100 006 031 097 056 018 093 046\n.050\n-.000 010\n 003.014 030 036\n.010\n 009 091.000 000 001\n0\n 001\n- 001\n 015\n 016\n 017\n 255\n- 001 000 000\n 123 456 789 012 345 678 901 234 567 890\n.500\n-.001\n 003.141 590\n.100\n 001 000.000 001\n0\n 00001\n- 00001\n 00015\n 00016\n 00017\n 00255\n- 00015 16960\n 00001 36585 04086 50035 57582 20031 02770\n.32768\n-.00065\n 00003.09279 15875\n.06553\n 01000.00000 04294\n0\n 0000000001\n- 0000000001\n 0000000015\n 0000000016\n 0000000017\n 0000000255\n- 0001000000\n 0000000012 1000620031 2117091767 0281742486\n.1073741823\n-.0002147483\n 0000000003.0304062209\n.0214748364\n 0000001000.0000002147\n"
+  stderr: ""
+  status: 0
+- name: obase and ibase together
+  stdout: |
+    11111111
+    .1000
+     15.19
+     11 13
+    15
+  stderr: ""
+  status: 0
+- name: a value that goes back to the base ten
+  stdout: |
+    10
+    10
+  stderr: ""
+  status: 0
+- name: limits of ibase
+  stdout: |
+    2
+    2
+    2
+    2
+    2
+    3
+  stderr: "Runtime warning (func=(main), adr=3): ibase too small, set to 2\nRuntime warning (func=(main), adr=10): ibase too small, set to 2\nRuntime warning (func=(main), adr=20): negative ibase, set to 2\nRuntime warning (func=(main), adr=34): ibase too small in --\n"
+  status: 0
+- name: limits of ibase above
+  stdout: |
+    36
+  stderr: "Runtime warning (func=(main), adr=6): ibase too large, set to 36\n"
+  status: 0
+- name: ibase does not pass sixteen with ++
+  stdout: |
+    16
+    16
+  stderr: "Runtime warning (func=(main), adr=11): ibase too big in ++\n"
+  status: 0
+- name: limits of obase
+  stdout: |
+    10
+    10
+    10
+    10
+     0000000001 0000000000
+    10
+  stderr: "Runtime warning (func=(main), adr=3): obase too small, set to 2\nRuntime warning (func=(main), adr=10): obase too small, set to 2\nRuntime warning (func=(main), adr=20): negative obase, set to 2\nRuntime warning (func=(main), adr=41): obase too small in --\nRuntime warning (func=(main), adr=73): obase too large, set to 2147483647\nRuntime warning (func=(main), adr=4): obase too big in ++\n"
+  status: 0
+- name: limits of scale
+  stdout: |
+    0
+    0
+    0
+    1
+    2147483647
+    2147483647
+  stderr: "Runtime warning (func=(main), adr=4): negative scale, set to 0\nRuntime warning (func=(main), adr=16): scale can not be negative in -- \nRuntime warning (func=(main), adr=55): scale too large, set to 2147483647\nRuntime warning (func=(main), adr=63): Scale too big in ++\n"
+  status: 0
+- name: the variable last
+  stdout: |
+    5
+    6
+    6
+    6
+    12
+    7
+    7
+    7
+  stderr: ""
+  status: 0
+- name: the variable history
+  stdout: |
+    -1
+    5
+    -1
+    0
+    -1
+  stderr: "Runtime warning (func=(main), adr=30): history is negative, set to unlimited\n"
+  status: 0
+- name: lines break at column seventy
+  stdout: "20370359763344860862684456884093781610514683936659362506361404493543\\\n81299763336706183397376\n20370359763344860862684456884093781610514683936659362506361404493543\\\n81299763336706183397376\n26959946667150639794667015087019630673637144422540572481103610249216\n53919893334301279589334030174039261347274288845081144962207220498432\n10783978666860255917866806034807852269454857769016228992441444099686\\\n4\n21567957333720511835733612069615704538909715538032457984882888199372\\\n8\n0\n.3333333333333333333333333333333333333333333333333333333333333333333\\\n333333333333333333333333333333333\n-.333333333333333333333333333333333333333333333333333333333333333333\\\n3333333333333333333333333333333333\n"
+  stderr: ""
+  status: 0
+- name: lines break in an obase
+  stdout: " 03 09 00 06 19 14 03 01 18 18 07 13 14 12 14 13 06 12 08 06 08 03 0\\\n0 17 03 19 01 11 08 05 04 12 15 16 01 09 15 04 12 15 00 00 09 15 11 \\\n18 05 10 04 17 07 15 12 06 17 02 10 12 10 13 07 00 01 14 02 06 04 13\\\n 08 16\n10000000000000000000000000000000000000000000000000000000000000000000\\\n00000000000000000000000000000000000000000000000000000000000000000000\\\n000000000000000\n10000000000000000000000000000000000000000000000000000000000000000000\\\n00000000000000000000000000000000000000000000000000000000000000000000\\\n000000000000000\n 002 582 249 878 086 908 589 655 919 172 003 011 874 329 705 792 829\\\n 223 512 830 659 356 540 647 622 016 841 194 629 645 353 280 137 831\\\n 435 903 171 972 747 493 376\n10000000000000000000000000000000000000000000000000000000000000000000\\\n00000000000000000000000000000000000000000000000000000000000000000000\\\n000000000000000\n"
+  stderr: ""
+  status: 0
+- name: strings count for the length of a line
+  stdout: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\\naaaaaaaaaaaaaaaaaaaaaaa123\nabc20370359763344860862684456884093781610514683936659362506361404493\\\n54381299763336706183397376def203703597633448608626844568840937816105\\\n1468393665936250636140449354381299763336706183397376\na\nb2037035976334486086268445688409378161051468393665936250636140449354\\\n381299763336706183397376\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is 0
+  stdout: "1809251394333065553493296640760748560207343510400633813116524750123642650624\nabcdefghijklmnopqrstuvwxyz1\n 01 10 04 09 05 03 05 11 07 13 07 05 01 07 09 15 19 05 19 15 00 13 08 16\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is 1
+  stdout: "18092513943330655534932966407607485602073435104006338131165247501236\\\n42650624\nabcdefghijklmnopqrstuvwxyz1\n 01 10 04 09 05 03 05 11 07 13 07 05 01 07 09 15 19 05 19 15 00 13 0\\\n8 16\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is 2
+  stdout: "18092513943330655534932966407607485602073435104006338131165247501236\\\n42650624\nabcdefghijklmnopqrstuvwxyz1\n 01 10 04 09 05 03 05 11 07 13 07 05 01 07 09 15 19 05 19 15 00 13 0\\\n8 16\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is 3
+  stdout: "1\\\n8\\\n0\\\n9\\\n2\\\n5\\\n1\\\n3\\\n9\\\n4\\\n3\\\n3\\\n3\\\n0\\\n6\\\n5\\\n5\\\n5\\\n3\\\n4\\\n9\\\n3\\\n2\\\n9\\\n6\\\n6\\\n4\\\n0\\\n7\\\n6\\\n0\\\n7\\\n4\\\n8\\\n5\\\n6\\\n0\\\n2\\\n0\\\n7\\\n3\\\n4\\\n3\\\n5\\\n1\\\n0\\\n4\\\n0\\\n0\\\n6\\\n3\\\n3\\\n8\\\n1\\\n3\\\n1\\\n1\\\n6\\\n5\\\n2\\\n4\\\n7\\\n5\\\n0\\\n1\\\n2\\\n3\\\n6\\\n4\\\n2\\\n6\\\n5\\\n0\\\n6\\\n2\\\n4\na\\\nb\\\nc\\\nd\\\ne\\\nf\\\ng\\\nh\\\ni\\\nj\\\nk\\\nl\\\nm\\\nn\\\no\\\np\\\nq\\\nr\\\ns\\\nt\\\nu\\\nv\\\nw\\\nx\\\ny\\\nz\\\n1\n \\\n0\\\n1\\\n \\\n1\\\n0\\\n \\\n0\\\n4\\\n \\\n0\\\n9\\\n \\\n0\\\n5\\\n \\\n0\\\n3\\\n \\\n0\\\n5\\\n \\\n1\\\n1\\\n \\\n0\\\n7\\\n \\\n1\\\n3\\\n \\\n0\\\n7\\\n \\\n0\\\n5\\\n \\\n0\\\n1\\\n \\\n0\\\n7\\\n \\\n0\\\n9\\\n \\\n1\\\n5\\\n \\\n1\\\n9\\\n \\\n0\\\n5\\\n \\\n1\\\n9\\\n \\\n1\\\n5\\\n \\\n0\\\n0\\\n \\\n1\\\n3\\\n \\\n0\\\n8\\\n \\\n1\\\n6\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is 10
+  stdout: "18092513\\\n94333065\\\n55349329\\\n66407607\\\n48560207\\\n34351040\\\n06338131\\\n16524750\\\n12364265\\\n0624\nabcdefgh\\\nijklmnop\\\nqrstuvwx\\\nyz1\n 01 10 0\\\n4 09 05 \\\n03 05 11\\\n 07 13 0\\\n7 05 01 \\\n07 09 15\\\n 19 05 1\\\n9 15 00 \\\n13 08 16\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is -5
+  stdout: "18092513943330655534932966407607485602073435104006338131165247501236\\\n42650624\nabcdefghijklmnopqrstuvwxyz1\n 01 10 04 09 05 03 05 11 07 13 07 05 01 07 09 15 19 05 19 15 00 13 0\\\n8 16\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is 71
+  stdout: "180925139433306555349329664076074856020734351040063381311652475012364\\\n2650624\nabcdefghijklmnopqrstuvwxyz1\n 01 10 04 09 05 03 05 11 07 13 07 05 01 07 09 15 19 05 19 15 00 13 08\\\n 16\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is 200
+  stdout: "1809251394333065553493296640760748560207343510400633813116524750123642650624\nabcdefghijklmnopqrstuvwxyz1\n 01 10 04 09 05 03 05 11 07 13 07 05 01 07 09 15 19 05 19 15 00 13 08 16\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is abc
+  stdout: "1809251394333065553493296640760748560207343510400633813116524750123642650624\nabcdefghijklmnopqrstuvwxyz1\n 01 10 04 09 05 03 05 11 07 13 07 05 01 07 09 15 19 05 19 15 00 13 08 16\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is empty
+  stdout: "1809251394333065553493296640760748560207343510400633813116524750123642650624\nabcdefghijklmnopqrstuvwxyz1\n 01 10 04 09 05 03 05 11 07 13 07 05 01 07 09 15 19 05 19 15 00 13 08 16\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is  12
+  stdout: "1809251394\\\n3330655534\\\n9329664076\\\n0748560207\\\n3435104006\\\n3381311652\\\n4750123642\\\n650624\nabcdefghij\\\nklmnopqrst\\\nuvwxyz1\n 01 10 04 \\\n09 05 03 0\\\n5 11 07 13\\\n 07 05 01 \\\n07 09 15 1\\\n9 05 19 15\\\n 00 13 08 \\\n16\n"
+  stderr: ""
+  status: 0
+- name: BC_LINE_LENGTH is 65535
+  stdout: "1809251394333065553493296640760748560207343510400633813116524750123642650624\nabcdefghijklmnopqrstuvwxyz1\n 01 10 04 09 05 03 05 11 07 13 07 05 01 07 09 15 19 05 19 15 00 13 08 16\n"
+  stderr: ""
+  status: 0
+- name: assignment operators
+  stdout: |
+    8
+    -2
+    14
+    4
+    1
+    1024
+    3
+    4
+    4
+    12
+    12
+    8
+  stderr: ""
+  status: 0
+- name: an assignment does not print
+  stdout: |
+    2
+    4
+  stderr: ""
+  status: 0
+- name: increments
+  stdout: |
+    5
+    6
+    7
+    7
+    7
+    5
+    -5
+    6
+    3
+    5
+    5
+    3
+    3
+    7
+  stderr: ""
+  status: 0
+- name: a sign before an increment
+  stdout: ""
+  stderr: "(standard_in) 1: syntax error\n"
+  status: 0
+- name: comparisons
+  stdout: |
+    1
+    0
+    1
+    0
+    1
+    1
+    0
+    1
+    1
+    1
+    1
+    0
+    1
+  stderr: ""
+  status: 0
+- name: logic operators
+  stdout: |
+    0
+    1
+    0
+    1
+    1
+    0
+    0
+    1
+    0
+    0
+    0
+    1
+    1
+    0
+  stderr: ""
+  status: 0
+- name: the order of operators
+  stdout: |
+    7
+    9
+    2
+    2
+    16
+    -6
+    1
+    0
+    0
+    1
+    0
+    1
+  stderr: ""
+  status: 0
+- name: if and else
+  stdout: |
+    2
+    2
+    3
+    3
+    2
+    3
+    5
+  stderr: ""
+  status: 0
+- name: an else on the next line
+  stdout: |
+    3
+  stderr: "(standard_in) 2: syntax error\n"
+  status: 0
+- name: an if without a statement
+  stdout: ""
+  stderr: "(standard_in) 1: syntax error\n(standard_in) 2: syntax error\n"
+  status: 0
+- name: while loops
+  stdout: |
+    0
+    1
+    2
+    3
+    4
+    4
+    3
+    2
+    1
+    0
+    0
+    1
+    3
+    4
+    5
+  stderr: ""
+  status: 0
+- name: for loops
+  stdout: |
+    0
+    1
+    2
+    0
+    2
+    20
+    22
+    1
+    2
+    3
+    5
+    4
+    3
+    2
+    1
+  stderr: "(standard_in) 5: syntax error\n"
+  status: 0
+- name: a loop of many steps
+  stdout: |
+    2666466670000
+  stderr: ""
+  status: 0
+- name: blocks over lines
+  stdout: |
+    1
+    2
+    3
+    4
+  stderr: ""
+  status: 0
+- name: statements that are empty
+  stdout: |
+    1
+    2
+    3
+  stderr: ""
+  status: 0
+- name: comments
+  stdout: |
+    3
+    3
+    4
+    5
+  stderr: ""
+  status: 0
+- name: a line that goes on
+  stdout: |
+    3
+    1234
+    1.5
+  stderr: "(standard_in) 6: syntax error\n"
+  status: 0
+- name: strings
+  stdout: "a ba\\nb\\1\nx2\ntwo\nlines3\n"
+  stderr: ""
+  status: 0
+- name: print
+  stdout: "12\na\tb\\c\"d\"\n\a\b\f\r|\n2 3 3\n-1.50\n-1.50\n"
+  stderr: ""
+  status: 0
+- name: long names
+  stdout: ""
+  stderr: "(standard_in) 1: syntax error\n(standard_in) 1: syntax error\n(standard_in) 1: Return outside of a function.\nRuntime error (func=(main), adr=4): Function fun_1 not defined.\n"
+  status: 0
+- name: arrays
+  stdout: |
+    3
+    0
+    1
+    9
+    2
+    8
+    4
+    1
+  stderr: ""
+  status: 0
+- name: a function
+  stdout: |
+    13
+    0
+    0
+  stderr: ""
+  status: 0
+- name: forms of return
+  stdout: |
+    0
+    0
+    2
+    3
+    6
+  stderr: ""
+  status: 0
+- name: a function on one line and on many
+  stdout: |
+    25
+    5
+  stderr: ""
+  status: 0
+- name: a void function
+  stdout: |
+    3
+  stderr: ""
+  status: 0
+- name: recursion
+  stdout: |
+    2432902008176640000
+    30414093201713378043612608166064768844377641568960512000000000000
+    9
+  stderr: ""
+  status: 0
+- name: deep recursion
+  stdout: |
+    5000
+  stderr: ""
+  status: 0
+- name: auto variables
+  stdout: |
+    33
+    5
+    6
+    22
+  stderr: ""
+  status: 0
+- name: an auto variable that a called function sees
+  stdout: |
+    7
+    1
+  stderr: ""
+  status: 0
+- name: array parameters
+  stdout: |
+    2
+    1
+    2
+    9
+  stderr: ""
+  status: 0
+- name: array parameters of the same name
+  stdout: |
+    203
+    2
+    2
+    404
+    2
+    2
+  stderr: ""
+  status: 0
+- name: a parameter changes no variable
+  stdout: ""
+  stderr: "(standard_in) 1: syntax error\n(standard_in) 1: syntax error\n(standard_in) 1: Return outside of a function.\nRuntime error (func=(main), adr=5): Function f not defined.\n"
+  status: 0
+- name: a function that the program defines again
+  stdout: |
+    1
+    2
+  stderr: "(standard_in) 6: syntax error\n(standard_in) 1: syntax error\n"
+  status: 0
+- name: the ibase in a function is that of the call
+  stdout: |
+    10
+    2
+    10
+  stderr: ""
+  status: 0
+- name: the scale of a caller
+  stdout: |
+    .33
+  stderr: "(standard_in) 1: syntax error\n(standard_in) 1: Return outside of a function.\n(standard_in) 1: syntax error\n"
+  status: 0
+- name: read
+  stdout: |
+    24
+    8.50
+    255
+    26.5
+  stderr: ""
+  status: 0
+  files:
+  - path: p.bc
+    data: |
+      x=read()
+      x*2
+      y=read();y+x
+      ibase=16;read();read()
+      quit
+    mode: "644"
+- name: limits
+  stdout: |
+    BC_BASE_MAX     = 2147483647
+    BC_DIM_MAX      = 16777215
+    BC_SCALE_MAX    = 2147483647
+    BC_STRING_MAX   = 2147483647
+    MAX Exponent    = 9223372036854775807
+    Number of vars  = 32767
+  stderr: ""
+  status: 0
+- name: halt
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: halt in a statement that does not run
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: quit
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: quit acts when bc reads it
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: quit in a function
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: division by zero
+  stdout: |
+    2
+    4
+  stderr: "Runtime error (func=(main), adr=3): Divide by zero\nRuntime error (func=(main), adr=3): Modulo by zero\nRuntime error (func=(main), adr=7): Divide by zero\nRuntime error (func=(main), adr=4): divide by zero\n"
+  status: 0
+- name: a root of a negative number
+  stdout: ""
+  stderr: "Runtime error (func=(main), adr=4): Square root of a negative number\nRuntime error (func=(main), adr=10): Square root of a negative number\n"
+  status: 0
+- name: an exponent that is too large
+  stdout: |
+    1
+  stderr: "Runtime error (func=(main), adr=26): exponent too large in raise\nRuntime error (func=(main), adr=25): exponent too large in raise\n"
+  status: 0
+- name: an index out of bounds
+  stdout: ""
+  stderr: "Runtime error (func=(main), adr=4): Array a subscript out of bounds.\nRuntime error (func=(main), adr=13): Array a subscript out of bounds.\nRuntime error (func=(main), adr=10): Array a subscript out of bounds.\nRuntime error (func=(main), adr=4): Array long_one subscript out of bounds.\n"
+  status: 0
+- name: a function that does not exist
+  stdout: |
+    3
+  stderr: "Runtime error (func=(main), adr=3): Function f not defined.\nRuntime error (func=(main), adr=10): Function long_function not defined.\n"
+  status: 0
+- name: the wrong number of arguments
+  stdout: |
+    1
+  stderr: "Runtime error (func=(main), adr=5): Parameter number mismatch\nRuntime error (func=(main), adr=12): Parameter number mismatch\nRuntime error (func=(main), adr=3): Parameter number mismatch\n"
+  status: 0
+- name: an error in a function gives the variables back
+  stdout: |
+    1
+    2
+  stderr: "Runtime error (func=g, adr=4): Divide by zero\n"
+  status: 0
+- name: the address of an error
+  stdout: |
+    1
+    2
+    3
+    abcdef14
+    14
+    23
+    23
+    1
+  stderr: "Runtime error (func=(main), adr=13): Divide by zero\nRuntime error (func=(main), adr=27): Divide by zero\nRuntime error (func=(main), adr=12): Divide by zero\nRuntime error (func=(main), adr=7): Divide by zero\nRuntime error (func=(main), adr=27): Divide by zero\nRuntime error (func=(main), adr=13): Divide by zero\nRuntime error (func=(main), adr=19): Divide by zero\nRuntime error (func=(main), adr=32): Divide by zero\n"
+  status: 0
+- name: syntax errors
+  stdout: |
+    2
+    4
+  stderr: "(standard_in) 2: syntax error\n(standard_in) 3: syntax error\n(standard_in) 5: syntax error\n(standard_in) 5: syntax error\n(standard_in) 6: syntax error\n(standard_in) 7: syntax error\n(standard_in) 9: syntax error\n"
+  status: 0
+- name: a syntax error in a block
+  stdout: |
+    3
+    4
+  stderr: "(standard_in) 3: syntax error\n(standard_in) 7: syntax error\n"
+  status: 0
+- name: a syntax error in a function
+  stdout: |
+    2
+  stderr: "(standard_in) 3: syntax error\nRuntime error (func=(main), adr=3): Function f not defined.\n"
+  status: 0
+- name: characters that bc does not take
+  stdout: |
+    1
+    7
+  stderr: "(standard_in) 1: illegal character: $\n(standard_in) 1: syntax error\n(standard_in) 3: illegal character: _\n(standard_in) 3: syntax error\n(standard_in) 4: illegal character: ~\n(standard_in) 4: syntax error\n(standard_in) 5: illegal character: ^M\n(standard_in) 6: illegal character: \\\n(standard_in) 6: syntax error\n(standard_in) 7: illegal character: |\n(standard_in) 8: syntax error\n(standard_in) 9: illegal character: ^A\n"
+  status: 0
+- name: a string without an end
+  stdout: |
+    1
+    2
+  stderr: "(standard_in) 2: illegal character: \"\n"
+  status: 0
+- name: an operator of the old form
+  stdout: |
+    -1
+  stderr: "(standard_in) 3: syntax error\n(standard_in) 4: syntax error\n"
+  status: 0
+- name: statements in a wrong place
+  stdout: |
+    5
+  stderr: "(standard_in) 1: Break outside a for/while\n(standard_in) 2: Continue outside a for\n(standard_in) 4: Return outside of a function.\n(standard_in) 5: Return outside of a function.\n(standard_in) 5: Break outside a for/while\n"
+  status: 0
+- name: errors of parameters
+  stdout: |
+    6
+  stderr: "(standard_in) 1: duplicate parameter names\n(standard_in) 2: variable in both parameter and auto lists\n(standard_in) 3: duplicate auto variable names\n(standard_in) 4: * not allowed here\nRuntime error (func=(main), adr=4): Function f not defined.\n"
+  status: 0
+- name: a void function as a value
+  stdout: |
+    7
+  stderr: "(standard_in) 3: void expression with +\n(standard_in) 3: void expression with unary -\n(standard_in) 5: void expression with !\n(standard_in) 5: void expression in parenthesis\n(standard_in) 7: Assignment of a void expression\n(standard_in) 8: void expression in print\n(standard_in) 8: void expression\n(standard_in) 9: void expression\n(standard_in) 11: void expression with &&\n(standard_in) 12: void expression with comparison\n(standard_in) 12: void expression in length()\n(standard_in) 13: void expression as subscript\n(standard_in) 14: first expression is void\n(standard_in) 15: void argument\n(standard_in) 16: void expression in parenthesis\n(standard_in) 16: return requires non-void expression\n(standard_in) 17: Return expression in a void function.\n"
+  status: 0
+- name: no newline at the end
+  stdout: |
+    1
+  stderr: "(standard_in) 1: syntax error\n"
+  status: 0
+- name: no newline after a statement of many lines
+  stdout: |
+    1
+  stderr: "(standard_in) 1: syntax error\n"
+  status: 0
+- name: an empty input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: the name of a file and the standard input
+  stdout: |
+    4
+    3
+    5
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bc
+    data: |
+      x=3;4
+    mode: "644"
+- name: two files
+  stdout: |
+    7
+  stderr: "a.bc 2: syntax error\nRuntime error (func=(main), adr=3): Divide by zero\nb.bc 4: syntax error\n"
+  status: 0
+  files:
+  - path: a.bc
+    data: |
+      x=3
+      1 1
+    mode: "644"
+  - path: b.bc
+    data: |
+      y=4
+      
+      1/0
+      2 2
+    mode: "644"
+- name: a file without a newline at its end
+  stdout: |
+    2
+  stderr: "b.bc 1: syntax error\n"
+  status: 0
+  files:
+  - path: a.bc
+    data: "1"
+    mode: "644"
+  - path: b.bc
+    data: |
+      5
+    mode: "644"
+- name: quit in a file
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bc
+    data: |
+      1
+      quit
+    mode: "644"
+- name: a file that is missing
+  stdout: ""
+  stderr: |
+    File missing is unavailable.
+  status: 1
+- name: a file that is missing after another
+  stdout: |
+    3
+  stderr: |
+    File missing is unavailable.
+  status: 1
+  files:
+  - path: a.bc
+    data: |
+      x=3;x
+    mode: "644"
+- name: a dash is the name of a file
+  stdout: ""
+  stderr: "File - is unavailable.\n"
+  status: 1
+- name: warnings
+  stdout: |
+    12
+    1
+    1
+    1
+    -1
+    1
+    1
+    2
+    16
+    0
+  stderr: "(standard_in) 1: (Warning) multiple letter name - ab\n(standard_in) 2: (Warning) print statement\n(standard_in) 3: (Warning) else clause in if statement\n(standard_in) 4: (Warning) && operator\n(standard_in) 4: (Warning) ! operator\n(standard_in) 4: (Warning) || operator\n(standard_in) 5: (Warning) Last variable\n(standard_in) 5: (Warning) Last variable\n(standard_in) 5: (Warning) History variable\n(standard_in) 7: syntax error\n(standard_in) 8: (Warning) comparison in expression\n(standard_in) 8: (Warning) Missing expression in for statement\n(standard_in) 8: (Warning) Missing expression in for statement\n(standard_in) 8: (Warning) Missing expression in for statement\n(standard_in) 10: (Warning) comparison in expression\n(standard_in) 10: (Warning) Comparison in first for expression\n(standard_in) 10: (Warning) Comparison in third for expression\n(standard_in) 10: (Warning) Continue statement\n(standard_in) 12: (Warning) newline not allowed\n(standard_in) 13: (Warning) Non-standard base in numeric constant\n(standard_in) 14: (Warning) Call by variable arrays\n(standard_in) 14: (Warning) End of line required\n(standard_in) 14: (Warning) Variable array parameter\n(standard_in) 14: (Warning) return expression requires parenthesis\n(standard_in) 15: (Warning) void functions\n(standard_in) 15: (Warning) End of line required\n(standard_in) 17: (Warning) comparison in return expression\n(standard_in) 17: (Warning) return expression requires parenthesis\n(standard_in) 17: Return outside of a function.\n(standard_in) 17: (Warning) comparison in subscript\nRuntime warning (func=(main), adr=6): ibase larger than 16 is non-standard\n"
+  status: 0
+- name: warnings with the long form
+  stdout: |
+    1
+  stderr: "(standard_in) 1: (Warning) multiple letter name - ab\n(standard_in) 2: (Warning) multiple letter name - ab\n"
+  status: 0
+- name: the standard language
+  stdout: |
+    2
+    16
+  stderr: "(standard_in) 1: Error: multiple letter name - ab\n(standard_in) 2: Error: print statement\n(standard_in) 3: Error: else clause in if statement\n(standard_in) 4: Error: && operator\n(standard_in) 4: Error: ! operator\n(standard_in) 4: Error: || operator\n(standard_in) 5: Error: Last variable\n(standard_in) 6: Error: Last variable\n(standard_in) 7: Error: History variable\n(standard_in) 9: Error: comparison in expression\n(standard_in) 9: Error: Missing expression in for statement\n(standard_in) 9: Error: Missing expression in for statement\n(standard_in) 9: Error: Missing expression in for statement\n(standard_in) 10: Error: Continue statement\n(standard_in) 12: Error: newline not allowed\n(standard_in) 13: Error in numeric constant\n(standard_in) 14: illegal character: #\n(standard_in) 15: Error: Call by variable arrays\n(standard_in) 15: Error: End of line required\n(standard_in) 15: Error: Variable array parameter\n(standard_in) 15: Error: return expression requires parenthesis\nRuntime warning (func=(main), adr=6): ibase too large, set to 16\n"
+  status: 0
+- name: the standard language keeps strings whole
+  stdout: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa20370359763344860862684456884093781610514683936659362506361404493543\\\n81299763336706183397376\n"
+  stderr: ""
+  status: 0
+- name: POSIXLY_CORRECT
+  stdout: |
+    2
+  stderr: "(standard_in) 1: Error: multiple letter name - ab\n"
+  status: 0
+- name: BC_ENV_ARGS
+  stdout: |
+    5
+    20
+  stderr: "(standard_in) 1: (Warning) multiple letter name - ab\n"
+  status: 0
+  files:
+  - path: a.bc
+    data: |
+      x=5;x
+    mode: "644"
+- name: BC_ENV_ARGS comes before the arguments
+  stdout: |
+    6
+  stderr: ""
+  status: 0
+  files:
+  - path: a.bc
+    data: |
+      x=5
+    mode: "644"
+  - path: b.bc
+    data: |
+      x+=1
+    mode: "644"
+- name: the options that do nothing without a terminal
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: the scale of the library
+  stdout: |
+    20
+    3
+    2.718
+  stderr: ""
+  status: 0
+- name: the library with the long form
+  stdout: |
+    2.71828182845904523536
+    3.14159265358979323844
+  stderr: ""
+  status: 0
+- name: no library without the option
+  stdout: ""
+  stderr: "Runtime error (func=(main), adr=3): Function e not defined.\n"
+  status: 0
+- name: the function s of the library
+  stdout: |
+    0
+    0
+    0
+    .4
+    0
+    .09983
+    .47942
+    .84147
+    -.84147
+    .99749
+    .00001
+    0
+    .0998334166
+    .4794255386
+    .8414709848
+    -.8414709848
+    .9974949866
+    .0000100000
+    0
+    .09983341664682815230
+    .47942553860420300027
+    .84147098480789650665
+    -.84147098480789650665
+    .99749498660405443094
+    .90929742682568169539
+    -.14112000805986722210
+    -.54402111088936981340
+    .00000999999999983333
+    0
+    .09983341664682815230681419841062202
+    .47942553860420300027328793521557138
+    .84147098480789650665250232163029899
+    -.84147098480789650665250232163029899
+    .99749498660405443094172337114148732
+    .90929742682568169539601986591174484
+    -.14112000805986722210074480280811027
+    -.54402111088936981340474766185137728
+    .00000999999999983333333333416666666
+    0
+    .09983341664682815230681419841062202698991538801798
+    .47942553860420300027328793521557138808180336794060
+    .84147098480789650665250232163029899962256306079837
+    -.84147098480789650665250232163029899962256306079837
+    .99749498660405443094172337114148732270665142592211
+    .90929742682568169539601986591174484270225497144789
+    -.14112000805986722210074480280811027984693326425226
+    -.54402111088936981340474766185137728168364301291622
+    .00000999999999983333333333416666666666468253968254
+  stderr: ""
+  status: 0
+- name: the function c of the library
+  stdout: |
+    1.0000000000
+    .9950041652
+    .8775825618
+    .5403023058
+    .5403023058
+    .0707372016
+    -.4161468365
+    -.9899924966
+    -.8390715290
+    .9999999999
+    1.00000000000000000000
+    .99500416527802576609
+    .87758256189037271611
+    .54030230586813971740
+    .54030230586813971740
+    .07073720166770291008
+    -.41614683654714238699
+    -.98999249660044545727
+    -.83907152907645245225
+    .99999999995000000000
+    1.00000000000000000000000000000000000
+    .99500416527802576609556198780387029
+    .87758256189037271611628158260382965
+    .54030230586813971740093660744297660
+    .54030230586813971740093660744297660
+    .07073720166770291008818985143426870
+    -.41614683654714238699756822950076218
+    -.98999249660044545727157279473126130
+    -.83907152907645245225886394782406483
+    .99999999995000000000041666666666527
+    1.00000000000000000000000000000000000000000000000000
+    .99500416527802576609556198780387029483857622541508
+    .87758256189037271611628158260382965199164519710974
+    .54030230586813971740093660744297660373231042061792
+    .54030230586813971740093660744297660373231042061792
+    .07073720166770291008818985143426870908509102756334
+    -.41614683654714238699756822950076218976600077107554
+    -.98999249660044545727157279473126130239367909661558
+    -.83907152907645245225886394782406483451993016513316
+    .99999999995000000000041666666666527777777778025793
+  stderr: ""
+  status: 0
+- name: the function a of the library
+  stdout: |
+    0
+    0
+    0
+    0
+    0
+    0
+    1
+    -1
+    1
+    0
+    0
+    0
+    .4
+    .7
+    -.7
+    .9
+    1.1
+    -1.2
+    1.4
+    0
+    0
+    .09966
+    .46364
+    .78539
+    -.78539
+    .98279
+    1.10714
+    -1.24904
+    1.47112
+    .00001
+    0
+    .0996686524
+    .4636476090
+    .7853981633
+    -.7853981633
+    .9827937232
+    1.1071487177
+    -1.2490457723
+    1.4711276743
+    .0000100000
+    0
+    .09966865249116202737
+    .46364760900080611621
+    .78539816339744830961
+    -.78539816339744830961
+    .98279372324732906798
+    1.10714871779409050301
+    -1.24904577239825442582
+    1.47112767430373459185
+    .00000999999999966666
+    0
+    .09966865249116202737844611987802059
+    .46364760900080611621425623146121440
+    .78539816339744830961566084581987572
+    -.78539816339744830961566084581987572
+    .98279372324732906798571061101466601
+    1.10714871779409050301706546017853704
+    -1.24904577239825442582991707728109012
+    1.47112767430373459185287557176173085
+    .00000999999999966666666668666666666
+    0
+    .09966865249116202737844611987802059024327832250431
+    .46364760900080611621425623146121440202853705428612
+    .78539816339744830961566084581987572104929234984377
+    -.78539816339744830961566084581987572104929234984377
+    .98279372324732906798571061101466601449687745363162
+    1.10714871779409050301706546017853704007004764540143
+    -1.24904577239825442582991707728109012307782940412989
+    1.47112767430373459185287557176173085185530637718323
+    .00000999999999966666666668666666666523809523820634
+  stderr: ""
+  status: 0
+- name: the function e of the library
+  stdout: |
+    1
+    1
+    1
+    2
+    0
+    4
+    7
+    0
+    22026
+    1
+    1.0
+    1.1
+    1.6
+    2.7
+    .3
+    4.4
+    7.3
+    0
+    22026.4
+    1.0
+    1.00000
+    1.10517
+    1.64872
+    2.71828
+    .36787
+    4.48168
+    7.38905
+    .04978
+    22026.46579
+    1.00001
+    1.0000000000
+    1.1051709180
+    1.6487212707
+    2.7182818284
+    .3678794411
+    4.4816890703
+    7.3890560989
+    .0497870683
+    22026.4657948067
+    1.0000100000
+    1.00000000000000000000
+    1.10517091807564762481
+    1.64872127070012814684
+    2.71828182845904523536
+    .36787944117144232159
+    4.48168907033806482260
+    7.38905609893065022723
+    .04978706836786394297
+    22026.46579480671651695790
+    1.00001000005000016666
+    1.00000000000000000000000000000000000
+    1.10517091807564762481170782649024666
+    1.64872127070012814684865078781416357
+    2.71828182845904523536028747135266249
+    .36787944117144232159552377016146086
+    4.48168907033806482260205546011927581
+    7.38905609893065022723042746057500781
+    .04978706836786394297934241565006177
+    22026.46579480671651695790064528424436635
+    1.00001000005000016666708333416666805
+    1.00000000000000000000000000000000000000000000000000
+    1.10517091807564762481170782649024666822454719473751
+    1.64872127070012814684865078781416357165377610071014
+    2.71828182845904523536028747135266249775724709369995
+    .36787944117144232159552377016146086744581113103176
+    4.48168907033806482260205546011927581900574986836966
+    7.38905609893065022723042746057500781318031557055184
+    .04978706836786394297934241565006177663169959218842
+    22026.46579480671651695790064528424436635351261855678107
+    1.00001000005000016666708333416666805555753968501984
+  stderr: ""
+  status: 0
+- name: the function l of the library
+  stdout: "-2\n0\n0\n0\n0\n2\n9\n-11\n0\n0\n-2.3\n-.6\n0\n.4\n.6\n2.3\n9.4\n-11.5\n-9.0\n-9.0\n-2.30258\n-.69314\n0\n.40546\n.69314\n2.30258\n9.42106\n-11.51292\n-99999.00000\n-99999.00000\n-2.3025850929\n-.6931471805\n0\n.4054651081\n.6931471805\n2.3025850929\n9.4210613212\n-11.5129254649\n-9999999999.0000000000\n-9999999999.0000000000\n-2.30258509299404568401\n-.69314718055994530941\n0\n.40546510810816438197\n.69314718055994530941\n2.30258509299404568401\n9.42106132129183197652\n-11.51292546497022842008\n-99999999999999999999.00000000000000000000\n-99999999999999999999.00000000000000000000\n-2.30258509299404568401799145468436420\n-.69314718055994530941723212145817656\n0\n.40546510810816438197801311546434913\n.69314718055994530941723212145817656\n2.30258509299404568401799145468436420\n9.42106132129183197652678399107144604\n-11.51292546497022842008995727342182103\n-99999999999999999999999999999999999.0000000000000000000000000000000\\\n0000\n-99999999999999999999999999999999999.0000000000000000000000000000000\\\n0000\n-2.30258509299404568401799145468436420760110148862877\n-.69314718055994530941723212145817656807550013436025\n0\n.40546510810816438197801311546434913657199042346249\n.69314718055994530941723212145817656807550013436025\n2.30258509299404568401799145468436420760110148862877\n9.42106132129183197652678399107144604894183363008052\n-11.51292546497022842008995727342182103800550744314386\n-99999999999999999999999999999999999999999999999999.0000000000000000\\\n0000000000000000000000000000000000\n-99999999999999999999999999999999999999999999999999.0000000000000000\\\n0000000000000000000000000000000000\n"
+  stderr: ""
+  status: 0
+- name: the function j of the library
+  stdout: |
+    1.00000
+    .76519
+    .44005
+    .23208
+    .04302
+    -.44005
+    .11490
+    .44005
+    .22389
+    -.00256
+    0
+    1.00000000000000000000
+    .76519768655796655144
+    .44005058574493351595
+    .23208767214421472723
+    .04302843487704758392
+    -.44005058574493351595
+    .11490348493190048046
+    .44005058574493351595
+    .22389077914123566805
+    -.00256372999458724407
+    .00000079717051583730
+    1.00000000000000000000000000000000000
+    .76519768655796655144971752610266322
+    .44005058574493351595968220371891491
+    .23208767214421472723777653992470747
+    .04302843487704758392491126046298622
+    -.44005058574493351595968220371891491
+    .11490348493190048046964688133516660
+    .44005058574493351595968220371891491
+    .22389077914123566805182745464994862
+    -.00256372999458724407535447158977986
+    .00000079717051583730036888345982845
+    1.00000000000000000000000000000000000000000000000000
+    .76519768655796655144971752610266322090927428975532
+    .44005058574493351595968220371891491312737230199276
+    .23208767214421472723777653992470747974693506194645
+    .04302843487704758392491126046298622138848968092111
+    -.44005058574493351595968220371891491312737230199276
+    .11490348493190048046964688133516660534547031423020
+    .44005058574493351595968220371891491312737230199276
+    .22389077914123566805182745464994862582515448221860
+    -.00256372999458724407535447158977986026807391080217
+    .00000079717051583730036888345982845029540078815134
+  stderr: ""
+  status: 0
+- name: the exponential of large numbers
+  stdout: |
+    5184705528587072464087.4533229334
+    .0000000020
+    44319559098458954160107061979564816895899481.8706306490
+    0
+    20
+    0
+  stderr: ""
+  status: 0
+- name: the library in another base
+  stdout: |
+    2.71828182845904523536
+    .78539816339744830961
+    .1011000101110010000101111111011110
+    .1101011101101010101001000111100000
+  stderr: ""
+  status: 0
+- name: the library at a scale of two hundred
+  stdout: "3.141592653589793238462643383279502884197169399375105820974944592307\\\n81640628620899862803482534211706798214808651328230664709384460955058\\\n223172535940812848111745028410270193852110555964462294895493038196\n2.718281828459045235360287471352662497757247093699959574966967627724\\\n07663035354759457138217852516642742746639193200305992181741359662904\\\n357290033429526059563073813232862794349076323382988075319525101901\n.6931471805599453094172321214581765680755001343602552541206800094933\\\n93621969694715605863326996418687542001481020570685733685520235758130\\\n55703267075163507596193072757082837143519030703862389167347112335\n.8414709848078965066525023216302989996225630607983710656727517099919\\\n10404391239668948639743543052695854349037907920674293259118920991898\\\n88119341032772921240948079195582676660699990776401197840878273256\n.5403023058681397174009366074429766037323104206179222276700972553811\\\n00394774471764517951856087183089343571731160030089097860633760021663\\\n45640651226541731858471797116447447949423311792455139325433594351\n.7651976865579665514497175261026632209092742897553252418615475491192\\\n78912215272440167180600098915633974929259827603576204084876855208878\\\n62246280119463504300062168402631473467261825615170714249314558970\n"
+  stderr: ""
+  status: 0
+- name: pi to a thousand digits
+  stdout: "3.141592653589793238462643383279502884197169399375105820974944592307\\\n81640628620899862803482534211706798214808651328230664709384460955058\\\n22317253594081284811174502841027019385211055596446229489549303819644\\\n28810975665933446128475648233786783165271201909145648566923460348610\\\n45432664821339360726024914127372458700660631558817488152092096282925\\\n40917153643678925903600113305305488204665213841469519415116094330572\\\n70365759591953092186117381932611793105118548074462379962749567351885\\\n75272489122793818301194912983367336244065664308602139494639522473719\\\n07021798609437027705392171762931767523846748184676694051320005681271\\\n45263560827785771342757789609173637178721468440901224953430146549585\\\n37105079227968925892354201995611212902196086403441815981362977477130\\\n99605187072113499999983729780499510597317328160963185950244594553469\\\n08302642522308253344685035261931188171010003137838752886587533208381\\\n42061717766914730359825349042875546873115956286388235378759375195778\\\n18577805321712268066130019278766111959092164201988\n"
+  stderr: ""
+  status: 0
+- name: a function of the library that the program defines again
+  stdout: |
+    10
+    .69314718055994530941
+  stderr: ""
+  status: 0
+- name: the wrong number of arguments for the library
+  stdout: ""
+  stderr: "Runtime error (func=(main), adr=3): Parameter number mismatch\nRuntime error (func=(main), adr=8): Parameter number mismatch\nRuntime error (func=(main), adr=5): Parameter number mismatch\n"
+  status: 0
+- name: functions made of the library
+  stdout: |
+    .54630248984379051325
+    1.41421356237309504878
+    .00100000000000000000
+  stderr: ""
+  status: 0
+- name: a program of prime numbers
+  stdout: |
+    2
+    3
+    5
+    7
+    11
+    13
+    17
+    19
+    23
+    29
+    31
+    37
+    41
+    43
+    47
+    53
+    59
+  stderr: ""
+  status: 0
+- name: a program of a sum with cents
+  stdout: |
+    67.7536
+    67.75
+  stderr: ""
+  status: 0
+- name: a program of the greatest common divisor
+  stdout: |
+    21
+    1073741824
+  stderr: ""
+  status: 0
+- name: hexadecimal to decimal as scripts do it
+  stdout: |
+    3735928559
+    11110000
+  stderr: ""
+  status: 0
+- name: a rounding function
+  stdout: |
+    2.34
+    -2.34
+    2
+  stderr: ""
+  status: 0

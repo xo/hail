@@ -214,3 +214,6 @@ cases:
   - name: a range in reverse in C.UTF-8
     args: [tr, z-a, x]
     env: [LC_ALL=C.UTF-8]
+  - name: a repeat with a count in the first set
+    args: [tr, "[a*2]b", "xyz"]
+    stdin: "aabbcc\n"

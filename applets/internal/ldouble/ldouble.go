@@ -1,5 +1,5 @@
 // Package ldouble computes as the long double of C computes on x86, which
-// GNU seq and GNU numfmt use: a float of 64 bits of mantissa and 15 bits
+// GNU seq, GNU numfmt and GNU printf use: a float of 64 bits of mantissa and 15 bits
 // of exponent. A *big.Float of 64 bits of precision holds each value, and
 // Round keeps it in the range of the long double. The package also reads a
 // number as strtold reads it and formats one as printf formats a long
@@ -139,6 +139,21 @@ func sign(v *big.Float, neg bool) (*big.Float, error) {
 		return nil, ErrRange
 	}
 	return v, nil
+}
+
+// Tiny reports whether v, which Parse read from s, is too small for a normal
+// long double, so that strtold gives a range error with it.
+func Tiny(v *big.Float, s string) bool {
+	if v.Sign() != 0 {
+		return !v.IsInf() && v.MantExp(nil) < minExp
+	}
+	digits := strings.ToLower(s)
+	end := "e"
+	if strings.Contains(digits, "0x") {
+		digits, end = strings.Replace(digits, "0x", "", 1), "p"
+	}
+	digits, _, _ = strings.Cut(digits, end)
+	return strings.Trim(digits, "+-.0") != ""
 }
 
 // nanChars reports whether s holds only the characters that strtold takes

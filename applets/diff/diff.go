@@ -31,6 +31,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/locale"
 	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
@@ -51,6 +52,7 @@ const (
 	formatForwardEd
 	formatRCS
 	formatSide
+	formatIfdef
 )
 
 // options holds what the flags of diff ask for.
@@ -98,6 +100,8 @@ type options struct {
 	pal      *palette
 	horizon  int
 	paginate bool
+	// ifdef is the name of -D.
+	ifdef string
 	// mergeAssist is true under --sdiff-merge-assist. Each message then
 	// starts with a space, so that sdiff can tell it from the lines of
 	// the format.
@@ -187,12 +191,16 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return func(*ox.Context) error { return style(f) }
 	}
 	positive := func(dst *int, what string) func(*ox.Context, string) error {
+		set := false
 		return func(_ *ox.Context, s string) error {
 			n, ok := number(s)
-			if !ok || n <= 0 {
+			switch {
+			case !ok || n <= 0:
 				return fail("invalid " + what + " " + inv.Quote(s))
+			case set && *dst != n:
+				return failBare("conflicting " + what + " options")
 			}
-			*dst = n
+			*dst, set = n, true
 			return nil
 		}
 	}
@@ -289,7 +297,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Var("ignore-matching-lines", "ignore changes of lines that all match RE", ox.HookT, ox.Default(appendTo(&o.ignoreMatching)), ox.Short("I"), ox.Spec("RE")).
 			Bool("text", "take every file as text", ox.Short("a"), ox.Bind(&o.text)).
 			Bool("strip-trailing-cr", "remove a carriage return at the end of each line", ox.Bind(&o.stripCR)).
-			Var("ifdef", "not supported by this diff", ox.HookT, ox.Default(unsupported("--ifdef")), ox.Short("D"), ox.Spec("NAME")).
+			Var("ifdef", "write the merged files with #ifdef NAME around the differences", ox.HookT, ox.Default(func(_ *ox.Context, s string) error {
+				o.ifdef = s
+				return style(formatIfdef)
+			}), ox.Short("D"), ox.Spec("NAME")).
 			Var("line-format", "not supported by this diff", ox.HookT, ox.Default(unsupported("--line-format")), ox.Spec("LFMT")).
 			Var("old-line-format", "not supported by this diff", ox.HookT, ox.Default(unsupported("--old-line-format")), ox.Spec("LFMT"), ox.Hidden(true)).
 			Var("new-line-format", "not supported by this diff", ox.HookT, ox.Default(unsupported("--new-line-format")), ox.Spec("LFMT"), ox.Hidden(true)).
@@ -317,8 +328,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if !ok {
 		return res
 	}
-	o.exclude = append(o.exclude, readExcludes(inv, excludeFrom)...)
+	pats, err := readExcludes(inv, excludeFrom)
+	o.exclude = append(o.exclude, pats...)
 	switch {
+	case err != nil:
+		inv.Error(err)
+		return applet.Exit(2)
 	case o.fromSet && o.toSet:
 		inv.Errorf("--from-file and --to-file both specified")
 		return applet.Exit(2)
@@ -511,12 +526,12 @@ func switches(inv *applet.Invocation, args []string, operandAt []bool, labels []
 }
 
 // readExcludes reads the patterns of the files of -X, one on each line.
-func readExcludes(inv *applet.Invocation, files []string) []string {
+func readExcludes(inv *applet.Invocation, files []string) ([]string, error) {
 	var pats []string
 	for _, name := range files {
 		f, err := inv.Open(name)
 		if err != nil {
-			continue
+			return nil, err
 		}
 		data, _ := io.ReadAll(io.LimitReader(f, 1<<24))
 		f.Close()
@@ -526,7 +541,7 @@ func readExcludes(inv *applet.Invocation, files []string) []string {
 			}
 		}
 	}
-	return pats
+	return pats, nil
 }
 
 // differ compares files and writes the result.
@@ -537,6 +552,8 @@ type differ struct {
 	out *bufio.Writer
 	// werr is the first error of a write to the standard output.
 	werr error
+	// fatal is true after an error that ends diff at once.
+	fatal bool
 	// ig decides the lines that -B and -I ignore, or is nil.
 	ig *ignorer
 	// fn finds the lines of -p and -F, or is nil.
@@ -753,16 +770,12 @@ func (d *differ) compare(x, y *file, top bool) int {
 	}
 	switch {
 	case x.isDir() && y.isDir():
-		if top || d.o.recursive {
-			return d.dirs(x, y, top)
+		if sameFile(x.fi, y.fi) && !d.showsSame() {
+			return 0
 		}
-		d.message("Common subdirectories: %s and %s\n", x.name, y.name)
-		return 0
+		return d.subdirs(x, y, top)
 	case x.fi == nil && y.isDir(), y.fi == nil && x.isDir():
-		if d.o.recursive {
-			return d.dirs(x, y, top)
-		}
-		return 0
+		return d.subdirs(x, y, top)
 	case !top && x.fi != nil && y.fi != nil && kind(x.fi) != kind(y.fi):
 		d.message("File %s is a %s while file %s is a %s\n", x.name, kindName(x.fi), y.name, kindName(y.fi))
 		return 1
@@ -770,6 +783,33 @@ func (d *differ) compare(x, y *file, top bool) int {
 		return d.links(x, y)
 	}
 	return d.files(x, y, top)
+}
+
+// subdirs compares the directories x and y, or only names them when they
+// are not operands and -r is not given. One of the two can be missing.
+func (d *differ) subdirs(x, y *file, top bool) int {
+	switch {
+	case d.o.format == formatIfdef:
+		d.inv.Errorf("-D option not supported with directories")
+		d.fatal = true
+		return 2
+	case top || d.o.recursive:
+		return d.dirs(x, y, top)
+	}
+	d.message("Common subdirectories: %s and %s\n", x.name, y.name)
+	return 0
+}
+
+// showsSame reports whether the format shows the lines of two files that
+// are the same.
+func (d *differ) showsSame() bool {
+	switch d.o.format {
+	case formatSide:
+		return !d.o.suppressCommon
+	case formatIfdef:
+		return true
+	}
+	return false
 }
 
 // kind returns the type of the file of fi.
@@ -928,7 +968,8 @@ func (d *differ) files(x, y *file, top bool) int {
 	o := d.o
 	// The format of -y shows the lines of files that are the same too.
 	side := o.format == formatSide && !o.brief
-	if !side && x.fi != nil && y.fi != nil && x.path != "-" && y.path != "-" && sameFile(x.fi, y.fi) {
+	merged := o.format == formatIfdef && !o.brief
+	if !side && !merged && x.fi != nil && y.fi != nil && x.path != "-" && y.path != "-" && sameFile(x.fi, y.fi) {
 		d.identical(x, y)
 		return 0
 	}
@@ -951,6 +992,10 @@ func (d *differ) files(x, y *file, top bool) int {
 			d.sideHeader(x, y, top)
 			p := &printer{o: o, w: d.out, a: a, b: a}
 			newSide(p).write(nil)
+		}
+		if merged && (o.text || !isBinary(da)) {
+			a := split(da, o.stripCR)
+			(&printer{o: o, w: d.out, a: a, b: a}).ifdef(nil)
 		}
 		d.identical(x, y)
 		return 0
@@ -995,6 +1040,9 @@ func (d *differ) files(x, y *file, top bool) int {
 			d.sideHeader(x, y, top)
 			newSide(&printer{o: o, w: d.out, a: a, b: b}).write(hs)
 		}
+		if merged {
+			(&printer{o: o, w: d.out, a: a, b: b}).ifdef(hs)
+		}
 		d.identical(x, y)
 		return 0
 	}
@@ -1026,6 +1074,8 @@ func (d *differ) files(x, y *file, top bool) int {
 		p.rcs(hs)
 	case formatSide:
 		newSide(p).write(hs)
+	case formatIfdef:
+		p.ifdef(hs)
 	}
 	return status
 }
@@ -1082,7 +1132,7 @@ func (d *differ) header(mark string, f *file, i int) {
 	}
 	t = t.In(d.zone())
 	stamp := t.Format("2006-01-02 15:04:05.000000000 -0700")
-	if d.o.format == formatContext {
+	if d.o.format == formatContext && !locale.Hard(d.inv, applet.LCTime) {
 		stamp = t.Format("Mon Jan _2 15:04:05 2006")
 	}
 	d.printf("%s%s %s\t%s%s\n", on, mark, d.quoteName(f.name), stamp, off)

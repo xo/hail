@@ -2605,3 +2605,170 @@ cases:
   stdout: "sed (GNU sed) 4.10\nCopyright (C) 2026 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Jay Fenlason, Tom Lord, Ken Pizzini,\nPaolo Bonzini, Jim Meyering, and Assaf Gordon.\n\nThis sed program was built without SELinux support.\n\nGNU sed home page: <https://www.gnu.org/software/sed/>.\nGeneral help using GNU software: <https://www.gnu.org/gethelp/>.\nE-mail bug reports to: <bug-sed@gnu.org>.\n"
   stderr: ""
   status: 0
+- name: r of a folder
+  stdout: |
+    a
+  stderr: "sed: read error on d: Is a directory\n"
+  status: 4
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: R of a folder
+  stdout: ""
+  stderr: "sed: read error on d: Is a directory\n"
+  status: 4
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: q before a missing file
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: q after a missing file
+  stdout: |
+    a
+  stderr: "sed: can't read missing: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: q in the second file
+  stdout: |
+    a
+    one
+  stderr: "sed: can't read missing: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: the last line before a missing file
+  stdout: |
+    a
+  stderr: "sed: can't read missing: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: the hold space of -s
+  stdout: |+
+    one
+    one
+
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: the hold space without -s
+  stdout: |
+    one
+    two
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      one
+      two
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: the hold space of -i
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+      a
+    mode: "644"
+  - path: b
+    data: |
+      one
+      two
+      one
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"

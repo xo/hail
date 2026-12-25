@@ -855,3 +855,78 @@ cases:
     args: ["grep", "-Lq", "x", "a"]
     files:
       - {path: a, data: "b\n"}
+  - name: exclude-dir with a slash at the end
+    args: [grep, -r, --exclude-dir=sub/, foo, d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "foo\n"}
+      - {path: d/sub, dir: true}
+      - {path: d/sub/b, data: "foo\n"}
+  - name: blanks at the end of a line of exclude-from
+    args: [grep, -r, --exclude-from=ex, foo, d]
+    files:
+      - {path: ex, data: "a \t\n"}
+      - {path: d, dir: true}
+      - {path: d/a, data: "foo\n"}
+      - {path: d/b, data: "foo\n"}
+  - name: the width of -T with a line number
+    args: [grep, -n, -T, a, f]
+    files:
+      - {path: f, data: "a line\n"}
+  - name: the width of -T with an offset
+    args: [grep, -b, -T, a, f]
+    files:
+      - {path: f, data: "a line\n"}
+  - name: -L with a count of zero
+    args: [grep, -L, -m0, foo, a]
+    files: &three
+      - {path: a, data: "foo\nbar\nfoo\nzip\n"}
+  - name: -o with -v writes the matches of the context
+    args: [grep, -n, -o, -v, -C1, foo, a]
+    files: *three
+  - name: -o with -v and colors
+    args: [grep, --color=always, -o, -v, -C1, foo, a]
+    env: ["GREP_COLORS=ms=01:mc=04"]
+    files: *three
+  - name: -o with context in two files
+    args: [grep, -n, -o, -B1, bar, a, a]
+    files: *three
+  - name: the separator after a binary file
+    args: [grep, -A0, foo, n, a]
+    files:
+      - {path: a, data: "foo\n"}
+      - {path: n, data: "x\0foo\n"}
+  - name: context around a line that is not valid text
+    args: [grep, -n, -C1, foo, f]
+    env: [LC_ALL=C.UTF-8]
+    files: &bad
+      - {path: f, data: !!binary "Zm9vCv9mb28KeAp5CmZvbwo="}
+  - name: context after a line that is not valid text
+    args: [grep, -n, -A2, foo, f]
+    env: [LC_ALL=C.UTF-8]
+    files: *bad
+  - name: -I with a line that is not valid text
+    args: [grep, -n, -I, foo, f]
+    env: [LC_ALL=C.UTF-8]
+    files: *bad
+  - name: the names of binary files with -m
+    args: [grep, -l, -m1, foo, b, c, t]
+    files: &binaries
+      - {path: b, data: "foo\nx\0\nfoo\n"}
+      - {path: c, data: "\0foo\nfoo\n"}
+      - {path: t, data: "foo\nfoo\n"}
+  - name: the names of binary files without a match with -m
+    args: [grep, -L, -m2, foo, b, c, t]
+    files: *binaries
+  - name: the names of binary files with -m and -a
+    args: [grep, -l, -m1, -a, foo, b, c, t]
+    files: *binaries
+  - name: the names of files that are not binary with -m and -I
+    args: [grep, -l, -m1, -I, foo, b, c, t]
+    files: *binaries
+  - name: counts of binary files with -m
+    args: [grep, -c, -m1, foo, b, c, t]
+    files: *binaries
+  - name: the names of binary files with -m0
+    args: [grep, -l, -m0, foo, b, c, t]
+    files: *binaries

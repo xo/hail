@@ -11,6 +11,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/date"
+	"github.com/xo/hail/applets/internal/mode"
 	"github.com/xo/hail/pattern"
 	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
@@ -62,6 +63,8 @@ type parser struct {
 	// global option after it.
 	warn  bool
 	first string
+	// last is the last primary, for the message about a word after it.
+	last string
 	// usesOk is true when -ok or -okdir reads the standard input.
 	usesOk bool
 }
@@ -220,7 +223,11 @@ func (p *parser) unary() (node, error) {
 		return nil, errorf("invalid expression; you have too many ')'")
 	}
 	p.i++
-	return p.primary(w)
+	n, err := p.primary(w)
+	if err == nil {
+		p.last = w
+	}
+	return n, err
 }
 
 // arg returns the argument of the primary name.
@@ -334,7 +341,11 @@ func (p *parser) primary(name string) (node, error) {
 		case "findutils-default", "emacs", "posix-basic", "posix-extended", "egrep", "posix-egrep", "grep", "ed", "sed", "awk", "posix-awk", "gnu-awk", "posix-minimal-basic":
 			f.regex = a
 		default:
-			return nil, errorf("Unknown regular expression type %s; valid types are 'findutils-default', 'awk', 'ed', 'egrep', 'emacs', 'gnu-awk', 'grep', 'posix-awk', 'posix-basic', 'posix-egrep', 'posix-extended', 'posix-minimal-basic', 'sed'.", f.inv.Quote(a))
+			var names []string
+			for _, n := range []string{"findutils-default", "awk", "ed", "egrep", "emacs", "gnu-awk", "grep", "posix-awk", "posix-basic", "posix-egrep", "posix-extended", "posix-minimal-basic", "sed"} {
+				names = append(names, f.inv.Quote(n))
+			}
+			return nil, errorf("Unknown regular expression type %s; valid types are %s.", f.inv.Quote(a), strings.Join(names, ", "))
 		}
 		return funcNode(func(*entry) bool { return true }), nil
 	case "-name", "-iname", "-lname", "-ilname":
@@ -834,12 +845,15 @@ func (p *parser) timeTest(name, a string) (node, error) {
 func (p *parser) permTest(a string) (node, error) {
 	kind := byte('=')
 	m := a
-	if m != "" && (m[0] == '-' || m[0] == '/' || m[0] == '+') {
+	if m != "" && (m[0] == '-' || m[0] == '/') {
 		kind, m = m[0], m[1:]
 	}
 	want, ok := parseMode(m)
 	if !ok {
 		return nil, errorf("invalid file mode %s", p.f.inv.Quote(a))
+	}
+	if kind == '/' && want == 0 {
+		p.f.inv.Errorf("warning: you have specified a mode pattern %s (which is equivalent to /000). The meaning of -perm /000 was changed in 2007 to be consistent with -perm -000; that is, while it used to match no files, it now matches all files. This warning message will be removed in a future findutils release.", a)
 	}
 	return funcNode(func(e *entry) bool {
 		have := uint32(e.info.Mode().Perm())
@@ -856,7 +870,7 @@ func (p *parser) permTest(a string) (node, error) {
 		switch kind {
 		case '-':
 			return have&want == want
-		case '/', '+':
+		case '/':
 			return want == 0 || have&want != 0
 		}
 		return have == want
@@ -873,63 +887,11 @@ func parseMode(s string) (uint32, bool) {
 		n, err := strconv.ParseUint(s, 8, 32)
 		return uint32(n), err == nil && n <= 0o7777
 	}
-	var mode uint32
-	for _, clause := range strings.Split(s, ",") {
-		i := 0
-		var who uint32
-		for i < len(clause) && strings.IndexByte("ugoa", clause[i]) >= 0 {
-			switch clause[i] {
-			case 'u':
-				who |= 0o4700
-			case 'g':
-				who |= 0o2070
-			case 'o':
-				who |= 0o1007
-			case 'a':
-				who |= 0o7777
-			}
-			i++
-		}
-		if who == 0 {
-			who = 0o7777
-		}
-		if i >= len(clause) {
-			return 0, false
-		}
-		for i < len(clause) {
-			op := clause[i]
-			if op != '+' && op != '-' && op != '=' {
-				return 0, false
-			}
-			i++
-			var bits uint32
-			for i < len(clause) && strings.IndexByte("rwxXst", clause[i]) >= 0 {
-				switch clause[i] {
-				case 'r':
-					bits |= 0o444
-				case 'w':
-					bits |= 0o222
-				case 'x', 'X':
-					bits |= 0o111
-				case 's':
-					bits |= 0o6000
-				case 't':
-					bits |= 0o1000
-				}
-				i++
-			}
-			bits &= who
-			switch op {
-			case '+':
-				mode |= bits
-			case '-':
-				mode &^= bits
-			case '=':
-				mode = mode&^who | bits
-			}
-		}
+	m, err := mode.Parse(s)
+	if err != nil {
+		return 0, false
 	}
-	return mode, true
+	return m.Apply(0, false, 0), true
 }
 
 // lookupID returns the ID of a user or a group, by name or by number.

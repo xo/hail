@@ -159,3 +159,31 @@ cases:
     files:
       - {path: d, dir: true}
       - {path: d/x, data: "x"}
+  - name: a dot without -r
+    args: [rm, d/.]
+    files: &dot
+      - {path: d, dir: true}
+      - {path: a, data: "a\n"}
+  - name: a dot with -d
+    args: [rm, -d, d/.]
+    files: *dot
+  - name: a dot below a file
+    args: [rm, a/.]
+    files: *dot
+  - name: a dot below nothing
+    args: [rm, nope/.]
+    files: *dot
+  - name: a dot below nothing with -r and -f
+    args: [rm, -rf, nope/.]
+    files: *dot
+  - name: no to the first question of a tree
+    args: [rm, -ri, d]
+    stdin: "n\n"
+    files: &deep
+      - {path: d, dir: true}
+      - {path: d/u, dir: true}
+      - {path: d/u/f, data: ""}
+  - name: no to a file of a tree
+    args: [rm, -ri, d]
+    stdin: "y\ny\nn\ny\ny\n"
+    files: *deep

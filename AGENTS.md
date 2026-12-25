@@ -42,6 +42,8 @@ every other agent read the same rules. Edit this file, not that one.
 | Testing the programs of SSH against OpenSSH | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Following GoAWK in the copy that the applet awk runs | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the cases of the applets through their binaries, the suites of coreutils, BusyBox and toybox, and the comparison on random runs | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Running the tests of turtle under hail | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| How the applets compare with charmbracelet/turtle, with measurements | [docs/TURTLE.md](docs/TURTLE.md) |
 | Building with the texts of the help of bash, the tag gnubash | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Building and testing the WebAssembly builds | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Making the recordings in docs/demos | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -130,7 +132,8 @@ of `docs/PLAN.md`. Ask the maintainers.
     manifest. `internal/cmd/appletgolden` records the answers of the
     reference program of an applet (D51). It also runs the cases through
     the builds of the applets, and compares an applet with its reference on
-    random runs (W87, W107). `internal/cmd/appletvet` checks
+    random runs (W87, W107). With `-turtle`, it takes the cases out of the tests
+    of turtle, only in a container. `internal/cmd/appletvet` checks
     the applets for the rules of D49 and D56 (W81). Run it after a change
     under `applet` or `applets`. None of these twelve is part of hail, and
     rules 4, 12 and 14 do not apply to them.

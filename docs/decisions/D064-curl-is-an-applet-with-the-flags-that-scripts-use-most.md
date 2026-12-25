@@ -1,6 +1,6 @@
 # D64. curl is an applet with the flags that scripts use most
 
-Status: Decided. Amends rule 1 of D47 for this applet only.
+Status: Decided. Amends rule 1 of D47 for this applet only. Amended by D78 for a build by TinyGo.
 
 The maintainer decided on 2026-12-19 that `curl` is an applet. curl has
 hundreds of options and many protocols, so the applet does not follow all

@@ -3834,3 +3834,51 @@ cases:
       bcdefghij	xxxx
       	xxxxxxxxxxxx
     mode: "644"
+- name: a bad number of -n in UTF-8
+  stdout: ""
+  stderr: "pr: '-n' extra characters or invalid number in the argument: ‘0’\nTry 'pr --help' for more information.\n"
+  status: 1
+- name: a bad number of -e in UTF-8
+  stdout: ""
+  stderr: "pr: '-e' extra characters or invalid number in the argument: ‘x’\nTry 'pr --help' for more information.\n"
+  status: 1
+- name: -w after -W
+  stdout: |
+    00000000000000000000000000000000000000000000000000001
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      00000000000000000000000000000000000000000000000000001
+    mode: "644"
+- name: -W after -w
+  stdout: |
+    0000000000
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      00000000000000000000000000000000000000000000000000001
+    mode: "644"
+- name: -w after -W in columns
+  stdout: |
+    0000
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      00000000000000000000000000000000000000000000000000001
+    mode: "644"
+- name: -w after -W in a merge
+  stdout: |
+    0000 0000
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      00000000000000000000000000000000000000000000000000001
+    mode: "644"

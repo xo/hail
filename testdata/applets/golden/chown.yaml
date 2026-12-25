@@ -211,3 +211,39 @@ cases:
   - path: f
     data: x
     mode: "644"
+- name: an unknown user with a colon
+  stdout: ""
+  stderr: "chown: invalid spec: 'nosuch:'\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      f
+    mode: "644"
+- name: an unknown user with a colon and an unknown group
+  stdout: ""
+  stderr: "chown: invalid user: 'nosuch:nosuch'\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      f
+    mode: "644"
+- name: an unknown user with a dot
+  stdout: ""
+  stderr: "chown: invalid user: 'nosuch.'\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      f
+    mode: "644"
+- name: an unknown user with a colon in --from
+  stdout: ""
+  stderr: "chown: invalid spec: 'nosuch:'\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      f
+    mode: "644"

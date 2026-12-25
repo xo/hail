@@ -18,6 +18,7 @@ import (
 	"sync"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/internal/ptrsort"
 	"github.com/xo/ox"
 )
 
@@ -43,17 +44,6 @@ type options struct {
 	after       string
 	before      string
 }
-
-// The names that run-parts takes by default, and the rules of
-// --lsbsysinit: the names of LANANA, the hierarchical names, the names of
-// Debian, and the names that dpkg leaves, which it skips.
-var (
-	traditional  = regexp.MustCompile(`^[a-zA-Z0-9_-]+$`)
-	lanana       = regexp.MustCompile(`^[a-z0-9]+$`)
-	hierarchical = regexp.MustCompile(`^_?([a-z0-9_.]+-)+[a-z0-9]+$`)
-	debian       = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]*$`)
-	dpkg         = regexp.MustCompile(`dpkg-(old|dist|new|tmp)$`)
-)
 
 // backquote writes the text of the framework with the quote of the line
 // "Try `run-parts --help'", as run-parts writes it.
@@ -119,7 +109,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 		umask = fs.FileMode(n)
 	}
-	match := func(name string) bool { return traditional.MatchString(name) }
+	var match func(name string) bool
 	switch {
 	case o.regexSet:
 		re, err := regexp.Compile(o.regex)
@@ -129,9 +119,17 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 		match = re.MatchString
 	case o.lsb:
+		// The names of LANANA, the hierarchical names, the names of
+		// Debian, and the names that dpkg leaves, which run-parts skips.
+		lanana := regexp.MustCompile(`^[a-z0-9]+$`)
+		hierarchical := regexp.MustCompile(`^_?([a-z0-9_.]+-)+[a-z0-9]+$`)
+		debian := regexp.MustCompile(`^[a-z0-9][a-z0-9_-]*$`)
+		dpkg := regexp.MustCompile(`dpkg-(old|dist|new|tmp)$`)
 		match = func(name string) bool {
 			return lanana.MatchString(name) || hierarchical.MatchString(name) && !dpkg.MatchString(name) || debian.MatchString(name)
 		}
+	default:
+		match = regexp.MustCompile(`^[a-zA-Z0-9_-]+$`).MatchString
 	}
 	files := collect(ctx, inv, operands, match)
 	if o.reverse {
@@ -177,7 +175,7 @@ func collect(ctx context.Context, inv *applet.Invocation, dirs []string, match f
 			files = append(files, file{name, dir + "/" + name})
 		}
 	}
-	slices.SortFunc(files, func(a, b file) int { return strings.Compare(a.name, b.name) })
+	ptrsort.Func(files, func(a, b *file) int { return strings.Compare(a.name, b.name) })
 	paths := make([]string, len(files))
 	for i, f := range files {
 		paths[i] = f.path

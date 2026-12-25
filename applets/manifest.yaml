@@ -60,6 +60,11 @@ references:
     release: "2.6.0"
     license: LGPL-2.1-or-later AND GPL-2.0-or-later
     arch: attr
+  bc:
+    program: GNU bc
+    release: "1.08.2"
+    license: GPL-3.0-or-later
+    arch: bc
   bind:
     program: BIND
     release: "9.20.31"
@@ -104,6 +109,11 @@ references:
     release: "3.12"
     license: GPL-3.0-or-later
     arch: diffutils
+  digest-sha:
+    program: shasum of Digest::SHA
+    release: "6.04"
+    license: GPL-1.0-or-later OR Artistic-1.0-Perl
+    arch: perl
   dos2unix:
     program: dos2unix
     release: "7.5.7"
@@ -118,9 +128,9 @@ references:
     program: file
     release: "5.48"
     # The maintainer moved file past its release 5.48 on 2026-12-10, to
-    # the commit that magic follows. On 2026-12-15 it moved to the commit
-    # that magic v0.10.4 follows.
-    commit: "10b79dc6"
+    # the commit that magic follows. On 2026-12-25 it moved to the commit
+    # that magic v0.12.0 follows.
+    commit: "30349adc"
     license: BSD-2-Clause
     arch: file
   findutils:
@@ -267,6 +277,11 @@ references:
     release: "3.14.6"
     license: PSF-2.0
     arch: python
+  rar:
+    program: RAR
+    release: "7.30"
+    license: custom
+    arch: rar
   run-parts:
     program: run-parts of debianutils
     release: "5.24"
@@ -432,7 +447,7 @@ applets:
     reference: binutils
     package: ar
     suites: [busybox]
-    reason: "The format is small, and the applet reads and writes it itself. debug/elf of Go gives the symbols of the table that a linker reads."
+    reason: "The format is small, and the applet reads and writes it itself. It also reads the symbols of an object file in the format ELF, for the table that a linker reads."
   - name: arch
     lists: [coreutils, busybox]
     tier: "1"
@@ -514,8 +529,11 @@ applets:
     reason: The multi-call binary of BusyBox and its configuration. hail is the multi-call binary.
   - name: bc
     lists: [busybox]
-    tier: Out
-    reason: "An interpreter of a language, by rule 3 of the request."
+    tier: "3"
+    reference: bc
+    package: bc
+    job: stdin
+    reason: "The maintainer decided on 2026-12-25 that bc is an applet, with an exception to rule 2 of D47 (D77). It is written for hail from POSIX and from the answers of GNU bc, and gives the same digits. \"bc\" in docs/APPLETS.md says what is off."
   - name: beep
     lists: [busybox]
     tier: Out
@@ -794,6 +812,7 @@ applets:
     lists: [other]
     tier: "3"
     browser: false
+    tinygo: false
     reference: curl
     package: curl
     job: always
@@ -1240,6 +1259,13 @@ applets:
     job: stdin
     suites: [gzip, busybox, toybox]
     reason: "Go decompresses both formats, and the output is the same bytes."
+  - name: gzcat
+    lists: [other]
+    tier: "2"
+    reference: gzip
+    package: gzip
+    job: stdin
+    reason: "The name of zcat on macOS and the BSD systems. The maintainer decided on 2026-12-25 that hail has it. It does what zcat of GNU gzip does, and names itself in its messages."
   - name: gzip
     lists: [busybox]
     tier: "2"
@@ -2195,6 +2221,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: They write disks or change the root of the system.
+  - name: rar
+    lists: [other]
+    tier: "3"
+    reference: rar
+    package: rar
+    reason: "The maintainer asked for rar and unrar. The module magic packs and unpacks. Its bytes can differ from those of RARLAB, and each reads what the other writes (D63)."
   - name: rdate
     lists: [busybox]
     tier: Out
@@ -2539,6 +2571,13 @@ applets:
     job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "The package `crypto` of Go and `golang.org/x/crypto/blake2b`. `--check` and its messages need tests."
+  - name: shasum
+    lists: [other]
+    tier: "1"
+    reference: digest-sha
+    package: sum
+    job: stdin
+    reason: "macOS has it, and Perl installs it on other systems. The maintainer decided on 2026-12-25 that hail has it. It shares the digests and the check of `sha256sum`."
   - name: showkey
     lists: [busybox]
     tier: Out
@@ -3039,6 +3078,12 @@ applets:
     tier: Later
     reference: lzop
     reason: "Each needs a format that Go does not have, as for `lzop` and `xz`."
+  - name: unrar
+    lists: [other]
+    tier: "3"
+    reference: rar
+    package: rar
+    reason: "The commands of rar that only read an archive."
   - name: unshare
     lists: [busybox]
     tier: Wrapper
@@ -3182,6 +3227,7 @@ applets:
     tier: "3"
     job: always
     browser: false
+    tinygo: false
     reference: wget
     package: wget
     suites: [busybox]

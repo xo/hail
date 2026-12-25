@@ -34,7 +34,7 @@ type Options struct {
 	// Logical resolves ".." in the text of the name, before any symbolic
 	// link, as realpath -L does.
 	Logical bool
-	// NoLinks follows no symbolic link, as realpath -s does. It implies
+	// NoLinks follows no symbolic link, as realpath -s does. It wins over
 	// Logical.
 	NoLinks bool
 }
@@ -48,10 +48,13 @@ func Canonicalize(inv *applet.Invocation, p string, o Options) (string, error) {
 		return "", syscall.ENOENT
 	}
 	abs := inv.Abs(p)
-	if o.Logical || o.NoLinks {
-		abs = lexical(abs)
-	}
 	dirWanted := strings.HasSuffix(p, "/")
+	if o.Logical || o.NoLinks {
+		var err error
+		if abs, err = lexical(inv, abs, dirWanted, o.Missing); err != nil || o.NoLinks {
+			return abs, err
+		}
+	}
 	rest := split(abs)
 	resolved := "/"
 	links := 0
@@ -64,13 +67,7 @@ func Canonicalize(inv *applet.Invocation, p string, o Options) (string, error) {
 		}
 		next := path.Join(resolved, e)
 		last := len(rest) == 0
-		var info fs.FileInfo
-		var err error
-		if o.NoLinks {
-			info, err = inv.Stat(next)
-		} else {
-			info, err = inv.Lstat(next)
-		}
+		info, err := inv.Lstat(next)
 		if err != nil {
 			errno := applet.Unwrap(err)
 			switch {
@@ -82,7 +79,7 @@ func Canonicalize(inv *applet.Invocation, p string, o Options) (string, error) {
 			resolved = next
 			continue
 		}
-		if info.Mode()&fs.ModeSymlink != 0 && !o.NoLinks {
+		if info.Mode()&fs.ModeSymlink != 0 {
 			if links++; links > vfs.MaxLinks {
 				if o.Missing == Any {
 					resolved = next
@@ -129,9 +126,39 @@ func split(p string) []string {
 }
 
 // lexical returns the absolute path p with "." and ".." resolved in its
-// text, as realpath -L does.
-func lexical(p string) string {
-	return path.Clean("/" + p)
+// text, as realpath -L and -s do. An element before "." or ".." must be a
+// directory, and so must the last one when dirWanted is true. The other
+// elements that are missing count only when missing needs the last one.
+func lexical(inv *applet.Invocation, p string, dirWanted bool, missing Missing) (string, error) {
+	if missing == Any {
+		return path.Clean("/" + p), nil
+	}
+	resolved := "/"
+	elems := strings.Split(strings.Trim(p, "/"), "/")
+	for i, e := range elems {
+		switch e {
+		case "", ".":
+			continue
+		case "..":
+			resolved = path.Dir(resolved)
+			continue
+		}
+		resolved = path.Join(resolved, e)
+		last := i == len(elems)-1
+		dots := !last && (elems[i+1] == "." || elems[i+1] == "..")
+		if !last && !dots {
+			continue
+		}
+		info, err := inv.Stat(resolved)
+		switch errno := applet.Unwrap(err); {
+		case err != nil && last && missing == AllButLast && errno == syscall.ENOENT:
+		case err != nil:
+			return "", errno
+		case (dots || dirWanted) && !info.IsDir():
+			return "", syscall.ENOTDIR
+		}
+	}
+	return resolved, nil
 }
 
 // Relative returns the absolute path p relative to the absolute directory

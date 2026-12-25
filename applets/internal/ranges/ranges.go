@@ -5,8 +5,9 @@ package ranges
 
 import (
 	"math"
-	"slices"
 	"strconv"
+
+	"github.com/xo/hail/internal/ptrsort"
 )
 
 // Open is the end of a range with no end, as in "3-".
@@ -47,7 +48,8 @@ func (e *Error) Error() string {
 	return "invalid list: " + strconv.Itoa(int(e.Kind)) + " " + e.Text
 }
 
-// List is a list of ranges, sorted, with no two that touch.
+// List is a list of ranges, sorted, with no two that overlap. Two ranges can
+// touch, because cut writes its output delimiter between them.
 type List []Range
 
 // Parse reads the list s. Items are separated by commas, spaces or tabs.
@@ -138,9 +140,9 @@ func item(s string) (Range, error) {
 	return Range{lo, hi}, nil
 }
 
-// merge sorts the ranges of list and joins the ones that overlap or touch.
+// merge sorts the ranges of list and joins the ones that overlap.
 func merge(list List) List {
-	slices.SortFunc(list, func(a, b Range) int {
+	ptrsort.Func(list, func(a, b *Range) int {
 		switch {
 		case a.Lo < b.Lo:
 			return -1
@@ -151,7 +153,7 @@ func merge(list List) List {
 	})
 	var out List
 	for _, r := range list {
-		if n := len(out); n > 0 && (out[n-1].Hi == Open || r.Lo <= out[n-1].Hi+1) {
+		if n := len(out); n > 0 && r.Lo <= out[n-1].Hi {
 			out[n-1].Hi = max(out[n-1].Hi, r.Hi)
 			continue
 		}

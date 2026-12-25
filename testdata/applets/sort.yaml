@@ -619,3 +619,17 @@ cases:
   - name: a separator of two bytes in C
     args: [sort, -t, é, -k2]
     stdin: "aéb\nbéa\n"
+  - name: the line of -c with -z
+    args: [sort, -z, -c]
+    stdin: "b\0a\0"
+  - name: -c with a missing file
+    args: [sort, -c, none]
+  - name: -c with two files in UTF-8
+    args: [sort, -c, a, b]
+    env: [LC_ALL=C.UTF-8]
+  - name: a zero with a unit
+    args: [sort, -h]
+    stdin: "0K\n5\n1K\n0\n-1K\n-0K\n-5\n0.0M\n"
+  - name: a zero with a unit in a stable sort
+    args: [sort, -s, -h]
+    stdin: "0K\n5\n1K\n0\n-1K\n-0K\n-5\n0.0M\n"

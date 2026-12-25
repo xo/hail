@@ -227,3 +227,89 @@ cases:
   stdout: ""
   stderr: ""
   status: 0
+- name: a dot without -r
+  stdout: ""
+  stderr: "rm: cannot remove 'd/.': Is a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a dot with -d
+  stdout: ""
+  stderr: "rm: cannot remove 'd/.': Invalid argument\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a dot below a file
+  stdout: ""
+  stderr: "rm: cannot remove 'a/.': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a dot below nothing
+  stdout: ""
+  stderr: "rm: cannot remove 'nope/.': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a dot below nothing with -r and -f
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: no to the first question of a tree
+  stdout: ""
+  stderr: "rm: descend into directory 'd'? "
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/u
+    dir: true
+    mode: "755"
+  - path: d/u/f
+    mode: "644"
+- name: no to a file of a tree
+  stdout: ""
+  stderr: "rm: descend into directory 'd'? rm: descend into directory 'd/u'? rm: remove regular empty file 'd/u/f'? rm: remove directory 'd/u'? rm: cannot remove 'd/u': Directory not empty\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/u
+    dir: true
+    mode: "755"
+  - path: d/u/f
+    mode: "644"

@@ -64,6 +64,10 @@ func ParseOwner(users applet.Users, spec string) (o Owner, warn bool, err error)
 	if user != "" {
 		u, err := lookupUser(users, user)
 		if err != nil {
+			if spec := strings.TrimSuffix(spec, ":"); colon && group == "" && spec == user {
+				// GNU chown looks for the login group first.
+				return o, false, ErrInvalidSpec
+			}
 			return o, false, ErrInvalidUser
 		}
 		o.UID, o.User = u.UID, user
@@ -159,12 +163,14 @@ const (
 
 // changer changes the owners for one run of chown or chgrp.
 type changer struct {
-	inv    *applet.Invocation
-	out    *bufio.Writer
-	to     Owner
-	from   Owner
-	report verbosity
-	silent bool
+	// preserve refuses to go into the root directory with -R.
+	preserve bool
+	inv      *applet.Invocation
+	out      *bufio.Writer
+	to       Owner
+	from     Owner
+	report   verbosity
+	silent   bool
 	// deref is -1 by default, 0 with -h and 1 with --dereference.
 	deref int
 	// noDeref is true when a symbolic link is changed itself.
@@ -338,12 +344,12 @@ func (c *changer) run(ctx context.Context, o *options, ops []string) applet.Resu
 		}
 		if o.recursive && o.preserve {
 			if inv.IsRoot(p) {
-				inv.Errorf("it is dangerous to operate recursively on %s", inv.QuoteAlways("/"))
-				inv.Errorf("use --no-preserve-root to override this failsafe")
+				walk.RefuseRoot(inv, p)
 				status = 1
 				continue
 			}
 		}
+		c.preserve = o.recursive && o.preserve
 		if !c.file(ctx, p, o.recursive, o.follow) {
 			status = 1
 		}
@@ -366,12 +372,20 @@ func (c *changer) file(ctx context.Context, p string, recursive bool, follow wal
 	ok := true
 	err := walk.Walk(ctx, c.inv, p, walk.Options{Follow: follow, Post: recursive}, func(e *walk.Entry) error {
 		switch {
+		case c.preserve && !e.Post && e.Err == nil && walk.Root(c.inv, e.Path, e.Info):
+			// A symbolic link can lead to the root directory.
+			ok = false
+			return walk.SkipDir
 		case !recursive:
 			if !c.entry(e) {
 				ok = false
 			}
 			return walk.SkipDir
 		case e.Post:
+			if follow == walk.Logical && errors.Is(e.Err, walk.ErrLoop) {
+				// -L goes past a loop without a word, as GNU does.
+				e.Err = nil
+			}
 			if e.Err != nil {
 				c.fail("cannot read directory %s", e.Path, e.Err)
 				ok = false

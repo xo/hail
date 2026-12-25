@@ -1,6 +1,6 @@
-# The answers of file-5.48 at commit 10b79dc6 to the cases in testdata/applets/file.yaml,
+# The answers of file-5.48 at commit 30349adc to the cases in testdata/applets/file.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: file-5.48 at commit 10b79dc6
+reference: file-5.48 at commit 30349adc
 cases:
 - name: kinds of files
   stdout: "a:      ASCII text\nempty:  empty\nd:      directory\nla:     symbolic link to a\nlb:     broken symbolic link to nope\nnofile: cannot open `nofile' (No such file or directory)\n"
@@ -636,6 +636,85 @@ cases:
       a,b,c
       1,2,3
       4,5,6
+    mode: "644"
+- name: separated values
+  stdout: "c:   CSV ASCII text\nt:   tab separated values ASCII text\ns:   semicolon separated values ASCII text\none: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      a,b,c
+      1,2,3
+      4,5,6
+    mode: "644"
+  - path: one
+    data: |
+      a;b
+      1;2;3
+    mode: "644"
+  - path: s
+    data: |
+      a;b;c
+      1;2;3
+      4;5;6
+    mode: "644"
+  - path: t
+    data: |
+      a	b	c
+      1	2	3
+      4	5	6
+    mode: "644"
+- name: the mime type of separated values
+  stdout: "c: text/csv; charset=us-ascii\nt: text/tab-separated-values; charset=us-ascii\ns: text/semicolon-separated-values; charset=us-ascii\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      a,b,c
+      1,2,3
+      4,5,6
+    mode: "644"
+  - path: s
+    data: |
+      a;b;c
+      1;2;3
+      4;5;6
+    mode: "644"
+  - path: t
+    data: |
+      a	b	c
+      1	2	3
+      4	5	6
+    mode: "644"
+- name: exclude csv for tabs and semicolons
+  stdout: "t: ASCII text\ns: ASCII text\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    data: |
+      a;b;c
+      1;2;3
+      4;5;6
+    mode: "644"
+  - path: t
+    data: |
+      a	b	c
+      1	2	3
+      4	5	6
+    mode: "644"
+- name: files of Affinity
+  stdout: "designer: Affinity Designer document\naffinity: Affinity file\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: affinity
+    data64: AP9LQQwAAABuc3JQI0luZgAAAAA=
+    mode: "644"
+  - path: designer
+    data64: AP9LQQkAAABuc3JQI0luZgAAAAA=
     mode: "644"
 - name: exclude tokens
   stdout: "a: ASCII text\n"
@@ -1391,7 +1470,7 @@ cases:
 - name: the version
   stdout: |
     file-5.48
-    magic file from /var/tmp/file-10b79dc6/inst/share/misc/magic
+    magic file from /var/tmp/file-30349adc/inst/share/misc/magic
     seccomp support included
     Landlock support included
   stderr: ""

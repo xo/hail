@@ -1339,3 +1339,22 @@ cases:
     args: [ls]
     env: [LC_ALL=C.UTF-8]
     files: [{path: "B", data: ""}, {path: "a", data: ""}, {path: "é", data: ""}, {path: "_c", data: ""}, {path: "e", data: ""}]
+  - name: a link to nothing with -L
+    args: [ls, "-1", -L]
+    files: &broken
+      - {path: d, dir: true}
+      - {path: d/k, data: "k\n"}
+      - {path: broken, link: nope}
+      - {path: l, link: d}
+  - name: a link to nothing with -L and -F
+    args: [ls, "-1", -L, -F]
+    files: *broken
+  - name: a link to nothing with -L and -R
+    args: [ls, "-1", -L, -R]
+    files: *broken
+  - name: a link to nothing with -L and -p
+    args: [ls, "-1", -L, -p]
+    files: *broken
+  - name: a link to nothing with -L in the order of the extension
+    args: [ls, "-1", -L, -X]
+    files: *broken

@@ -1846,3 +1846,7 @@ cases:
       1
       2
     mode: "644"
+- name: a suffix length below zero
+  stdout: ""
+  stderr: "split: invalid suffix length: '-1': Value too large for defined data type\n"
+  status: 1

@@ -43,6 +43,10 @@ type stater struct {
 	out    *bufio.Writer
 	follow bool
 	loc    *time.Location
+	// own is true for a format of the user.
+	own bool
+	// bad is true after a directive that ends the run.
+	bad bool
 	// newline is true for -c, which ends each format with a newline.
 	newline bool
 	// quoter quotes the names of %N, in the style of QUOTING_STYLE. It
@@ -72,8 +76,9 @@ func (s *stater) quote(p string) string {
 // run runs stat.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	s := &stater{inv: inv}
-	var fsMode, terse, formatSet, printfSet bool
-	var format, printf string
+	var fsMode, terse, escapes bool
+	// format is the value of the last of -c and --printf.
+	var format string
 	cached := func(_ *ox.Context, v string) error {
 		words := []string{"default", "never", "always"}
 		if i := argmatch.Match(v, words, nil); i < 0 {
@@ -88,8 +93,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("dereference", "follow a symbolic link", ox.Short("L"), ox.Bind(&s.follow)).
 			Bool("file-system", "show the status of the file system", ox.Short("f"), ox.Bind(&fsMode)).
 			Var("cached", "use the attributes in the cache as MODE says: always, never or default; hail has no cache", ox.HookT, ox.Default(cached), ox.Spec("MODE")).
-			String("format", "show FORMAT, and a newline after it, in place of the default", ox.Short("c"), ox.Spec("FORMAT"), ox.BindSet(&format, &formatSet)).
-			String("printf", "show FORMAT, which reads backslash escapes and ends with no newline", ox.Spec("FORMAT"), ox.BindSet(&printf, &printfSet)).
+			Var("format", "show FORMAT, and a newline after it, in place of the default", ox.HookT, ox.Default(func(_ *ox.Context, v string) {
+				format, s.own, s.newline, escapes = v, true, true, false
+			}), ox.Short("c"), ox.Spec("FORMAT")).
+			Var("printf", "show FORMAT, which reads backslash escapes and ends with no newline", ox.HookT, ox.Default(func(_ *ox.Context, v string) {
+				format, s.own, s.newline, escapes = v, true, false, true
+			}), ox.Spec("FORMAT")).
 			Bool("terse", "show the status in the terse form", ox.Short("t"), ox.Bind(&terse)),
 	})
 	if !ok {
@@ -99,14 +108,6 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return inv.Usage(1, "missing operand")
 	}
 	s.loc = inv.Zone()
-	f := ""
-	escapes := false
-	switch {
-	case printfSet:
-		f, escapes = printf, true
-	case formatSet:
-		f, s.newline = format, true
-	}
 	s.out = bufio.NewWriter(inv.Stdout)
 	status := 0
 	for _, p := range ops {
@@ -115,12 +116,15 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 		var ok bool
 		if fsMode {
-			ok = s.fileSystem(p, f, terse, escapes)
+			ok = s.fileSystem(p, format, terse, escapes)
 		} else {
-			ok = s.file(p, f, terse, escapes)
+			ok = s.file(p, format, terse, escapes)
 		}
 		if !ok {
 			status = 1
+		}
+		if s.bad {
+			break
 		}
 	}
 	if err := s.out.Flush(); err != nil {
@@ -130,7 +134,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 }
 
 // file shows the status of the file p in the format f, or in the default
-// format when f is empty. It reports whether it passed.
+// format when the user gives none. It reports whether it passed.
 func (s *stater) file(p, f string, terse, escapes bool) bool {
 	inv := s.inv
 	var info fs.FileInfo
@@ -150,7 +154,7 @@ func (s *stater) file(p, f string, terse, escapes bool) bool {
 	// The terse format quotes the name, as %N does without the target
 	// of a link.
 	quoteName := false
-	if f == "" {
+	if !s.own {
 		switch {
 		case terse:
 			f, quoteName = formatTerse, true
@@ -166,7 +170,7 @@ func (s *stater) file(p, f string, terse, escapes bool) bool {
 	}
 	fi := &fileInfo{s: s, p: p, info: info, st: st, quoteName: quoteName}
 	s.format(f, escapes, fi.directive)
-	return true
+	return !s.bad
 }
 
 // stdinInfo returns the information of the standard input, for the operand
@@ -194,7 +198,7 @@ func (s *stater) fileSystem(p, f string, terse, escapes bool) bool {
 	}
 	// The default formats quote the name. A format of -c or --printf
 	// has no %N for a file system.
-	own := f == ""
+	own := !s.own
 	if own {
 		f = formatFS
 		if terse {
@@ -313,6 +317,7 @@ const (
 	convMinor
 	convRmajor
 	convRminor
+	convQuoted
 )
 
 // directive writes the directive with the flags flags and the conversion
@@ -350,12 +355,22 @@ func (s *stater) format(f string, escapes bool, dir directive) {
 				}
 			}
 			flags := f[i+1 : j]
-			if j == len(f) {
-				b.WriteString("?")
-				i = j - 1
-				continue
+			if j == len(f) || f[j] == '%' {
+				s.out.WriteString(b.String())
+				s.out.Flush()
+				s.inv.Errorf("%s: invalid directive", s.inv.Quote(f[i:min(j+1, len(f))]))
+				s.bad = true
+				return
 			}
 			conv := f[j]
+			if conv == 'Q' && j+1 < len(f) && f[j+1] == 'n' {
+				// %Qn is the name of the file, quoted.
+				if !dir(&b, flags, convQuoted) {
+					b.WriteString("?n")
+				}
+				i = j + 1
+				continue
+			}
 			if (conv == 'H' || conv == 'L') && j+1 < len(f) && (f[j+1] == 'd' || f[j+1] == 'r') {
 				// %Hd and %Ld are the major and the minor number of the
 				// device, and %Hr and %Lr those of the device type.
@@ -415,8 +430,8 @@ func (s *stater) escape(b *strings.Builder, f string, i int) int {
 		b.WriteByte(byte(v))
 		return j - 1
 	}
-	if e := strings.IndexByte(`abfnrtv"\`, c); e >= 0 {
-		b.WriteByte("\a\b\f\n\r\t\v\"\\"[e])
+	if e := strings.IndexByte(`abefnrtv"\`, c); e >= 0 {
+		b.WriteByte("\a\b\x1b\f\n\r\t\v\"\\"[e])
 		return i + 1
 	}
 	s.out.WriteString(b.String())
@@ -478,6 +493,23 @@ func str(b *strings.Builder, flags, s string) {
 		s = s[:prec]
 	}
 	pad(b, fl, width, s, false)
+}
+
+// hex writes the number v in base 16 with the flags flags, as %x of printf
+// does.
+func hex(b *strings.Builder, flags string, v uint64) {
+	fl, width, prec := parseFlags(flags)
+	s := strconv.FormatUint(v, 16)
+	if len(s) < prec {
+		s = strings.Repeat("0", prec-len(s)) + s
+	}
+	if strings.Contains(fl, "#") && v != 0 {
+		if n := width - len(s) - 2; n > 0 && prec < 0 && strings.Contains(fl, "0") && !strings.Contains(fl, "-") {
+			s = strings.Repeat("0", n) + s
+		}
+		s = "0x" + s
+	}
+	pad(b, fl, width, s, prec < 0)
 }
 
 // num writes the number v with the flags flags, as %u of printf does.
@@ -602,6 +634,8 @@ func (fi *fileInfo) directive(b *strings.Builder, flags string, conv byte) bool 
 		} else {
 			str(b, flags, fi.p)
 		}
+	case convQuoted:
+		str(b, flags, fi.s.quote(fi.p))
 	case 'N':
 		s := fi.s.quote(fi.p)
 		if fi.info.Mode()&fs.ModeSymlink != 0 {
@@ -631,7 +665,7 @@ func (fi *fileInfo) directive(b *strings.Builder, flags string, conv byte) bool 
 	case 'd':
 		num(b, flags, st.Dev)
 	case 'D':
-		str(b, flags, strconv.FormatUint(st.Dev, 16))
+		hex(b, flags, st.Dev)
 	case convMajor:
 		num(b, flags, major(st.Dev))
 	case convMinor:
@@ -645,11 +679,11 @@ func (fi *fileInfo) directive(b *strings.Builder, flags string, conv byte) bool 
 	case 'r':
 		num(b, flags, st.Rdev)
 	case 't':
-		str(b, flags, strconv.FormatUint(major(st.Rdev), 16))
+		hex(b, flags, major(st.Rdev))
 	case 'T':
-		str(b, flags, strconv.FormatUint(minor(st.Rdev), 16))
+		hex(b, flags, minor(st.Rdev))
 	case 'f':
-		str(b, flags, strconv.FormatUint(uint64(rawMode(fi.info)), 16))
+		hex(b, flags, uint64(rawMode(fi.info)))
 	case 'F':
 		str(b, flags, Kind(fi.info))
 	case 'g':
@@ -722,16 +756,21 @@ func (s *stater) human(t time.Time) string {
 // the fraction that the precision of flags asks for: 9 for a "." alone.
 func seconds(b *strings.Builder, flags string, t time.Time) {
 	fl, width, _ := parseFlags(flags)
-	sec := t.Unix()
+	sec, nsec := t.Unix(), t.Nanosecond()
 	neg := sec < 0
+	_, ps, dot := strings.Cut(flags, ".")
+	if dot && neg && nsec > 0 {
+		// A time before the Epoch counts its fraction back from it.
+		sec, nsec = sec+1, 1e9-nsec
+	}
 	s := strconv.FormatInt(abs64(sec), 10)
-	if _, ps, dot := strings.Cut(flags, "."); dot {
+	if dot {
 		prec := 9
 		if ps != "" {
 			prec, _ = strconv.Atoi(ps)
 		}
 		if prec > 0 {
-			frac := fmt.Sprintf("%09d", t.Nanosecond())
+			frac := fmt.Sprintf("%09d", nsec)
 			for len(frac) < prec {
 				frac += "0"
 			}

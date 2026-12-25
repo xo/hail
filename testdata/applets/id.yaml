@@ -25,3 +25,7 @@ cases:
     args: [id, --gr]
   - name: a flag that takes no value
     args: [id, --user=1]
+  - name: an empty name
+    args: [id, ""]
+  - name: an empty name with -u
+    args: [id, -u, ""]

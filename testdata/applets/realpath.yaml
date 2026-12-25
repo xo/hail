@@ -407,3 +407,35 @@ cases:
       - {path: rel, link: ../w/f}
       - {path: chain, link: l}
       - {path: d/up, link: ..}
+  - name: -s with a missing parent
+    args: [realpath, -s, missing/x]
+    files: &real
+      - {path: d, dir: true}
+      - {path: d/k, data: "k\n"}
+      - {path: l, link: d}
+      - {path: a, data: "a\n"}
+      - {path: ln, link: nope}
+  - name: -s with a file as a directory
+    args: [realpath, -s, a/x, a/., missing/., ln/x, missing/]
+    files: *real
+  - name: -L with a dot dot after a missing name
+    args: [realpath, -L, l/missing/.., l/k/../k, l/k]
+    files: *real
+  - name: -L and -m with a dot dot after a missing name
+    args: [realpath, -L, -m, l/missing/.., l/k/../k]
+    files: *real
+  - name: the last of -s and -L and -P wins
+    args: [realpath, -s, -P, l]
+    files: *real
+  - name: -L and then -s
+    args: [realpath, -L, -s, l]
+    files: *real
+  - name: -e with a file for --relative-to
+    args: [realpath, -e, --relative-to=a, a]
+    files: *real
+  - name: -e with a file for --relative-base
+    args: [realpath, -e, --relative-base=d/k, a]
+    files: *real
+  - name: a file for --relative-to
+    args: [realpath, --relative-to=a, a]
+    files: *real

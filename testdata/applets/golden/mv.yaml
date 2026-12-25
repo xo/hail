@@ -946,3 +946,78 @@ cases:
   - path: f
     data: f
     mode: "644"
+- name: a dot as the source
+  stdout: ""
+  stderr: "mv: cannot move 'd/.' to 'e': Device or resource busy\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      f
+    mode: "644"
+- name: -u with an older directory that is empty
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/d
+    dir: true
+    mode: "755"
+- name: a backup that is the source
+  stdout: ""
+  stderr: "mv: backing up 'b' might destroy source;  'b~' not moved\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      old
+    mode: "644"
+  - path: b~
+    data: |
+      new
+    mode: "644"
+- name: a numbered backup beside the source
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      new
+    mode: "644"
+  - path: b.~1~
+    data: |
+      old
+    mode: "644"
+- name: an empty name as the target
+  stdout: ""
+  stderr: "mv: cannot overwrite directory '' with non-directory 'b'\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      old
+    mode: "644"
+  - path: b~
+    data: |
+      new
+    mode: "644"
+- name: a destination below a file
+  stdout: ""
+  stderr: "mv: cannot stat 'f/b': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: f
+    data: |
+      f
+    mode: "644"

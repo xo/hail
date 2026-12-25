@@ -1798,8 +1798,13 @@ The bash tests stay at 84 of 86. The changes:
   `echo ab` (rline's D146). With `TERM=dumb`, it also echoes the keys that
   arrive with a later key, such as a word and Tab in one write (rline's
   D147). 1,652 of the 1,745 tests that pass under bash now pass under
-  hail, up from 538. The 93 that are left are spread over 90 files, with
-  one or two in each.
+  hail, up from 538. Most of the 93 that were left had one cause: `set`
+  showed the live BASH_CMDS, and bash shows it as the last read left it.
+  On 2026-12-25, with that fixed, hail passes 1,765 of the 1,773 tests of
+  release 2.19.0. The 8 that are left are in feh, help, kcov and pylint,
+  and in the unit tests of `command_offset` and `quote_compgen`.
+- When the matches have no common prefix, Tab in `c1 1` deletes the `1`.
+  readline keeps it. The change belongs in rline.
 - A word that starts with `#`, such as `ls #<Tab>`, completes as a
   comment: hail keeps the `#` and puts the name after it.
 - Ctrl-C in `read -e` gives up the whole command line in bash, and runs
@@ -4610,12 +4615,20 @@ Checks that a run must also hold:
   the rights of an administrator.
 - macOS: that the binary starts, `sudo dmesg`, and the times on arm64.
 
-## W213. The applets rar and unrar
+## W213. The applets rar and unrar: Done
 
-`rar` and `unrar` wait for the package `compress/rar` of
-`github.com/xo/magic`. When a release of magic holds it, require that release
-in `go.mod`, and write both applets on it. The reference is the program of
-RARLAB. Do not commit a `go.work` that names a copy of magic.
+`rar` and `unrar` follow RAR 7.30 of RARLAB, on `compress/rar` of
+`github.com/xo/magic` v0.12.0. "rar and unrar" in [APPLETS.md](APPLETS.md)
+says what they do and what differs.
+
+- `rar.yaml` holds 158 cases and `unrar.yaml` holds 212.
+  `TestReference` checks the round trip both ways for 17 sets of switches. It
+  skips when no `rar` is on `PATH`.
+- `TestSafe` extracts hostile archives, and `FuzzRead` reads and changes
+  random data.
+- `TestPrompt` checks that a terminal does not echo a password.
+
+W230 holds what is left.
 
 ## W214. A terminal in sshd, and the escape character of ssh
 
@@ -4780,3 +4793,202 @@ and such a link write to `os.Stdout`. The
 releases hold no native build of TinyGo. The fix is a writer for
 `applet.Process` that does what `fileWriter` does. `ProcessRunner` must still
 find the `*os.File` in it, to give the file to a child.
+
+## W230. What rar lacks
+
+- Volumes of about 10 to 40 kB with `-rr` can fail with "the volumes are too
+  small for the headers". `bodyBudget` in `compress/rar/volume50.go` of magic
+  gives 0 when its first guess does not fit. Fix it in magic.
+- `CopyHeader` of magic does not write a version number to a member that had
+  none. `rar -ver` works around it.
+- Packing is slower and gives larger files than RARLAB.
+- The switches `-log`, `-lim`, `-mc`, `-oi3`, `-oi4`, `-os` and `-sc`, and
+  the command `i`.
+
+## W231. shasum and gzcat: Done
+
+macOS has the commands `shasum` and `gzcat`, and scripts for it use them. The
+maintainer decided on 2026-12-25 that hail has both. Neither GNU coreutils
+nor BusyBox has these names, so they are in the list `other` of the manifest.
+
+Done on 2026-12-25:
+
+- `shasum` follows release 6.04 of Digest::SHA, in `applets/sum`. "shasum" in
+  [APPLETS.md](APPLETS.md) says how it works and what differs.
+- `gzcat` is a second name of `zcat`, in `applets/gzip`. "Compressors" in the
+  same document says what the `gzcat` of macOS does in another way.
+- `appletgolden -fuzz` knows `shasum`.
+
+The golden answers come from the reference. CONTRIBUTING.md says how to get
+the reference of `gzcat`.
+
+## W232. A slash after the name of a file
+
+hail opens `a/` when `a` is a regular file. `cat a/` of the applet and
+`read v < a/` read the file, `echo y > a/` writes over it, and `[ -e a/ ]` is
+true. The kernel of Linux refuses this name with "Not a directory", and so do
+bash and the reference programs. The path loses the slash before hail opens
+it. The namespaces of `vfs` must keep it, and refuse the name when it is not a
+folder. Found on 2026-12-25 by a comparison of `shasum` with its reference on
+random runs.
+
+## W233. The applet bc: Done
+
+The maintainer decided on 2026-12-25 that `bc` is an applet, with the exception
+to rule 2 of D47 that `awk` has (D77). "bc" in [APPLETS.md](APPLETS.md)
+holds the design and the differences from GNU bc 1.08.2.
+
+- `applets/bc` holds a grammar for `goyacc`, a small machine, and arithmetic on
+  `math/big` that Ctrl-C can stop.
+- `appletgolden -fuzz` runs random programs under the applet and under GNU bc.
+  In 15,000 runs on 2026-12-25, 7 differed, each in a way that APPLETS.md
+  lists or in the messages after a syntax error.
+
+The 142 cases in `testdata/applets/bc.yaml` pass under Go and TinyGo against
+the answers of GNU bc. `TestAnswers` checks the answers that differ, and
+`TestStop` checks that a stop ends each long operation. On a busy host,
+`scale=2000; 4*a(1)` took 0.03 s, and 2.0 s in GNU bc. A loop of a million
+additions took 0.14 s, and 0.45 s in GNU bc.
+
+Left for later:
+
+- The suites of BusyBox and toybox did not run with the applet.
+- On a terminal, the applet has no editing of lines and no history.
+
+## W234. The dependencies on 2026-12-25: Done
+
+The maintainer asked on 2026-12-25 to update what hail follows.
+
+- magic moved from v0.10.4 to v0.12.0, which follows file at commit
+  30349adc. The reference of the applet `file` moved to that commit too
+  (D51). file now names values that tabs or semicolons separate, and the
+  files of Affinity. No earlier case changed its answer, but for the path of
+  the reference in the case `the version`.
+- transit and its modules `grammars/bash` and `styles` moved from v0.9.0 to
+  v0.14.0. Only the version in `repl/bundled.go` changed.
+- ox moved from v0.10.2 to v0.10.3. The help that ox writes for an applet
+  now makes the column of the flags as narrow as the longest flag.
+- rline moved from v0.19.0 to v0.19.3. On a terminal of eight colors, a
+  bright color stays bright. An emoji with U+FE0F takes 2 columns.
+- go-runewidth moved to v0.0.34 and `golang.org/x/crypto` to v0.62.0. In the
+  module `test`, chromedp moved to v0.24.9 and cdproto to v0.162.7.
+- CI moved to wasmtime 52.0.1, wasm-tools 1.264.0 and nFPM 2.49.2, and to
+  `actions/cache@v6` and `acifani/setup-tinygo@v3`. The workflows for apt
+  and rpm now use the same `actions/checkout@v7` and `actions/setup-go@v7`
+  as the others.
+
+The cases `separated values`, `the mime type of separated values` and
+`files of Affinity` in `testdata/applets/file.yaml` cover the new rules of
+file.
+
+## W235. What the check of the upstreams of the shell left
+
+On 2026-12-25, the commits of brush after 0.5.0, the 20 patches of bash 5.3
+and the new releases of the suites of D42 were run against hail. These
+differences from bash are left:
+
+- `kill -0 $!` just after `wait` gives 0. bash gives 1. The process that
+  holds the place of the job still runs.
+- An error in the index of an array, as in `eval 'echo $((a[1+]))'` in a
+  function, ends the whole command in bash. hail goes on with status 1.
+- `shopt -u globasciiranges` compares code points, and not the order of the
+  locale.
+- `kill -USR1 $$ $$` runs the trap two times. bash runs it once.
+
+## W236. A smaller build
+
+docs/DESIGN.md tells where the bytes of a build go. On 2026-12-25 the default
+build went from 87.99 MB to 87.70 MB, and the build without Python and Perl
+from 32.08 MB to 31.78 MB. The changes were a small reader of ELF in place of
+`debug/elf`, the package `internal/ptrsort`, and patterns and tables that
+applets now make at their first use.
+
+The rest needs other repositories. The sizes are those of copies that were
+changed and built, except where the text says otherwise:
+
+- ox: no inlining of the options of a flag, 1.25 MB.
+- inputrc: `DefaultBinds` as a table, 60 KB.
+- brotli: `http.go` in a package of its own, so that the coder does not import
+  `net/http`. When curl also reads a response without `net/http`, this saves
+  0.3 MB.
+- go-perl and perlwasm2go: the library as one archive in the format zstd and
+  the memory at the start compressed. From the sizes of the compressed files,
+  this saves 10 MB, and 2.5 MB more without the files `.pod`. perldoc and
+  `use diagnostics` need some of these files.
+- go-python and pythonwasm2go: the same, 2.9 MB.
+
+## W237. GoAWK as a module
+
+The maintainer decided on 2026-12-25 that the copy of GoAWK (D60) stays for
+now, and that hail moves to the module later. The copy follows commit
+254dc8e70bd9, which has `Config.Exec`. A newer release than v1.34.0 must have
+that commit. The module also lacks two things that the copy has:
+
+- A function of the host that gets a regular expression and the place of an
+  assignment. Without it, `gensub` does not work.
+- The place in the program of an error while it runs. Without it, a message
+  such as `division by zero attempted` has no line number.
+
+Offer both to GoAWK, and move to the module when a release has them.
+
+## W238. HTTPS in a build by TinyGo
+
+D78 leaves `curl` and `wget` out of a build by TinyGo. When CI pins a TinyGo
+that has tinygo-org/tinygo#5700 or #6768, do this:
+
+- Remove `tinygo: false` from the two rows of the manifest, and run appletgen.
+- Use `applet/tls_go.go` for both compilers, with its test of the chains of
+  certificates.
+- Find out which cipher suites the build offers. The AES of TinyGo 0.45.0 does
+  not run in constant time.
+- Measure the size and the time of the build.
+
+## W239. Every address of a name in a build by TinyGo
+
+`Lookup` of `systemSockets` in `applet/sockets_tinygo_linux.go` gives one
+address for a name, because `net.LookupHost` of TinyGo gives one. If that
+address does not answer, a program such as `nc` or `ssh` waits until its time
+ends. A build by Go tries the next address. The fix reads every record of the
+answer of DNS.
+
+## W240. The speed of the text applets
+
+[TURTLE.md](TURTLE.md) measures common commands under the programs of the
+host, hail and turtlebox. On 2026-12-25, `grep -E '^[a-f]+.*xyz$'` on 100 MB
+took 1.2 s in hail, 0.2 s in GNU grep and 0.1 s in turtlebox. `sed s/ab/X/g`,
+`uniq -c` and `wc` were also slower in hail than in the faster of the other
+two. Find out where the time goes, and start with `grep`, because it runs
+the most often on large files. `contrib/bench-turtle.sh` repeats the
+measurement.
+
+## W241. The builtin printf computes with 64 bits
+
+bash computes the conversions `%f`, `%e`, `%g` and `%a` of its builtin
+`printf` with a `long double`, and hail with a `float64`. On 2026-12-25,
+`printf '%.0f' 18446744073709551615` gave 18446744073709551616 in hail,
+`printf '%g' 1e400` gave `inf`, and `printf '%.20f' 0.1` gave
+0.10000000000000000555. bash gave 18446744073709551615, `1e+400` and
+0.10000000000000000000. The applet `printf` has the right answers, from
+`applets/internal/ldouble`. Move that package to `internal`, use it in
+`interp/builtin_printf.go`, and measure what `math/big` adds to the shell
+alone and to the WebAssembly builds.
+
+## W242. curl and wget in the browser build
+
+The browser build lists `curl` and `wget` and cannot run them. The function
+`fetch` of the browser can carry their requests. On 2026-12-25 a test program
+by Go and one by TinyGo got pages over HTTPS in Chromium, through `net/http`,
+which uses `fetch` there. The body arrived in parts, as the server sent it.
+Before the work starts, the maintainer decides if these limits are acceptable:
+
+- The browser refuses an answer from another site that does not allow it with
+  the header `Access-Control-Allow-Origin`. raw.githubusercontent.com,
+  api.github.com, PyPI, npm and proxy.golang.org allow it. github.com, go.dev,
+  deb.debian.org and ftp.gnu.org do not. The message must name this cause.
+- The browser follows a redirection itself. So `curl` without `-L` cannot show
+  the status 302 and its `Location`.
+- The browser sets `User-Agent`, `Referer`, `Cookie` and `Host`. A test of
+  Chromium ignored the values of the program.
+- For another site, a program sees only a few headers of the answer.
+- There is no `-k`, `-x`, `--resolve`, `--cacert`, `--unix-socket`, and no
+  time of a single step for `-w`. Each of them must fail with a message.

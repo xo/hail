@@ -354,3 +354,8 @@ cases:
   stdout: ""
   stderr: "tr: range-endpoints of 'z-a' are in reverse collating sequence order\n"
   status: 1
+- name: a repeat with a count in the first set
+  stdout: |
+    yyzzcc
+  stderr: ""
+  status: 0

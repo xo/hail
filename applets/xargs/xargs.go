@@ -72,6 +72,7 @@ func newLimits(env applet.Environ) limits {
 // options holds the flags of xargs.
 type options struct {
 	argFile    string
+	argFileSet bool
 	delim      int // -1 for items split by blanks and quotes
 	eof        string
 	replace    string
@@ -107,7 +108,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		showLimits(inv, o, lim, operands)
 	}
 	in := inv.Stdin
-	if o.argFile != "" && o.argFile != "-" {
+	if o.argFileSet && o.argFile != "-" {
 		f, err := inv.Open(o.argFile)
 		if err != nil {
 			inv.Errorf("Cannot open input file %s: %s", inv.Quote(o.argFile), applet.ErrorText(err))
@@ -118,6 +119,18 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	if len(operands) == 0 {
 		operands = []string{"echo"}
+	}
+	size := 0
+	for _, a := range operands {
+		size += len(a) + 1
+	}
+	if o.charsSet && size > o.maxChars {
+		inv.Errorf("cannot fit single argument within argument list size limit")
+		return applet.Exit(statusFail)
+	}
+	if o.delim >= 0 && o.eof != "" {
+		_, _ = io.WriteString(inv.Stderr, inv.Name()+": warning: the -E option has no effect if -0 or -d is used.\n\n")
+		o.eof = ""
 	}
 	x := &xargs{ctx: ctx, inv: inv, o: o, base: operands, slots: make([]bool, max(o.maxProcs, 1))}
 	if o.maxProcs == 0 {
@@ -141,10 +154,18 @@ func parseFlags(inv *applet.Invocation, o *options, lim limits) ([]string, apple
 	num := func(flag string, min int, dst *int) func(*ox.Context, string) error {
 		return func(_ *ox.Context, s string) error {
 			n, err := strconv.ParseInt(strings.TrimSpace(s), 10, 64)
+			if errors.Is(err, strconv.ErrRange) {
+				// The number is the nearest one that fits.
+				err = nil
+			}
 			if err != nil {
 				return usage("invalid number %s for -%s option", strconv.Quote(s), flag)
 			}
 			if n < int64(min) {
+				if flag == "s" {
+					inv.Errorf("value %s for -%s option should be >= %d", s, flag, min)
+					return &applet.Stop{Status: statusFail}
+				}
 				return usage("value %s for -%s option should be >= %d", s, flag, min)
 			}
 			*dst = int(min64(n, 1<<31-1))
@@ -157,18 +178,24 @@ func parseFlags(inv *applet.Invocation, o *options, lim limits) ([]string, apple
 		names := map[string]string{"L": "-L", "l": "--max-lines", "n": "--max-args", "I": "--replace/-I/-i"}
 		switch {
 		case mode == "", mode == m:
-		case m == "n":
-			if mode == "I" {
-				break
+		case m == "n" && mode == "I":
+			if o.maxArgs == 1 {
+				// -n 1 agrees with -I.
+				o.maxArgs = 0
+				return
 			}
+			inv.Errorf("warning: options --replace and --max-args/-n are mutually exclusive, ignoring previous --replace value")
+			o.hasReplace, o.maxLines = false, 0
+		case m == "n":
 			inv.Errorf("warning: options --max-lines and --max-args/-n are mutually exclusive, ignoring previous --max-lines value")
 			o.maxLines = 0
 		case m == "I":
 			inv.Errorf("warning: options %s and --replace/-I/-i are mutually exclusive, ignoring previous %s value", names[mode], names[mode])
 			o.maxArgs, o.maxLines = 0, 0
 		default:
+			names["I"] = "--replace"
 			inv.Errorf("warning: options %s and %s are mutually exclusive, ignoring previous %s value", names[mode], names[m], names[mode])
-			o.maxArgs = 0
+			o.maxArgs, o.hasReplace = 0, false
 		}
 		mode = m
 	}
@@ -199,11 +226,11 @@ func parseFlags(inv *applet.Invocation, o *options, lim limits) ([]string, apple
 		StopAtOperand: true,
 		Flags: ox.Flags().
 			Hook("null", "read items split by NUL, with no quotes or backslashes", func(*ox.Context) error { o.delim = 0; return nil }, ox.Short("0")).
-			String("arg-file", "read the items from FILE, and keep the standard input for the program", ox.Short("a"), ox.Spec("FILE"), ox.Bind(&o.argFile)).
+			String("arg-file", "read the items from FILE, and keep the standard input for the program", ox.Short("a"), ox.Spec("FILE"), ox.BindSet(&o.argFile, &o.argFileSet)).
 			Var("delimiter", "read items split by the character CHARACTER", ox.HookT, ox.Default(func(_ *ox.Context, s string) error {
-				d, ok := delimiter(s)
-				if !ok {
-					inv.Errorf("Invalid input delimiter specification %s: the delimiter must be either a single character or an escape sequence starting with \\.", s)
+				d, msg := delimiter(s)
+				if msg != "" {
+					inv.Errorf("%s", msg)
 					return &applet.Stop{Status: statusFail}
 				}
 				o.delim = d
@@ -231,7 +258,7 @@ func parseFlags(inv *applet.Invocation, o *options, lim limits) ([]string, apple
 				o.charsSet = true
 				err := num("s", 1, &o.maxChars)(c, s)
 				var stop *applet.Stop
-				if errors.As(err, &stop) && strings.TrimSpace(s) == "0" {
+				if errors.As(err, &stop) && !stop.Usage {
 					// GNU xargs warns, and goes on with a size that holds
 					// no argument.
 					o.maxChars = 0
@@ -281,41 +308,36 @@ func min64(a, b int64) int64 {
 }
 
 // delimiter reads the argument of -d: one character, or an escape such as
-// \n, \t, \x41 or \012.
-func delimiter(s string) (int, bool) {
+// \n, \t, \x41 or \012. It returns the message for a bad one.
+func delimiter(s string) (int, string) {
 	if len(s) == 1 {
-		return int(s[0]), true
+		return int(s[0]), ""
 	}
 	if len(s) < 2 || s[0] != '\\' {
-		return 0, false
+		return 0, "Invalid input delimiter specification " + s + ": the delimiter must be either a single character or an escape sequence starting with \\."
 	}
-	switch s[1:] {
-	case "a":
-		return '\a', true
-	case "b":
-		return '\b', true
-	case "f":
-		return '\f', true
-	case "n":
-		return '\n', true
-	case "r":
-		return '\r', true
-	case "t":
-		return '\t', true
-	case "v":
-		return '\v', true
-	case "\\":
-		return '\\', true
+	if i := strings.IndexByte(`abfnrtv\`, s[1]); i >= 0 {
+		return int("\a\b\f\n\r\t\v\\"[i]), ""
 	}
-	base, digits := 8, s[1:]
-	if s[1] == 'x' {
-		base, digits = 16, s[2:]
+	bad := "Invalid escape sequence " + s + " in input delimiter specification"
+	base, digits, set, most := 8, s[1:], "01234567", "377"
+	switch {
+	case s[1] == 'x':
+		base, digits, set, most = 16, s[2:], "0123456789abcdefABCDEF", "ff"
+	case s[1] < '0' || s[1] > '9':
+		return 0, bad + "."
+	}
+	if rest := strings.TrimLeft(digits, set); rest != "" {
+		return 0, bad + "; trailing characters " + rest + " not recognised."
+	}
+	if digits == "" {
+		return 0, ""
 	}
 	n, err := strconv.ParseUint(digits, base, 8)
-	if err != nil || digits == "" {
-		return 0, false
+	if err != nil {
+		return 0, bad + "; character values must not exceed " + most + "."
 	}
-	return int(n), true
+	return int(n), ""
 }
 
 // reader reads the items of xargs.

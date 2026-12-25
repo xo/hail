@@ -36,6 +36,9 @@ const (
 // reads a larger file twice.
 var bufferLimit = 8 << 20
 
+// maxComment is the most bytes that the comment of an archive holds.
+const maxComment = 1<<16 - 1
+
 // zipOptions holds what the flags of zip ask for.
 type zipOptions struct {
 	recurse  bool
@@ -52,6 +55,15 @@ type zipOptions struct {
 	archive  string
 	names    []string
 	excludes []string
+	// includes holds the patterns of -i. A file that matches none of them
+	// is left out.
+	includes []string
+	// stored holds the suffixes of -n, whose files zip does not compress.
+	stored  []string
+	verbose bool
+	comment bool
+	noExtra bool
+	grow    bool
 	// stdinAt is the place among names of the names of the standard
 	// input, for -@, or -1.
 	stdinAt int
@@ -79,6 +91,11 @@ type zipper struct {
 	loc    *time.Location
 	status int
 	added  map[string]bool
+	// comment is the comment of the archive.
+	comment string
+	// size and packed hold the bytes of the members before and after they
+	// are compressed, for -v.
+	size, packed uint64
 }
 
 // zipSpec returns the flags of zip, for its help.
@@ -99,6 +116,12 @@ func zipSpec() applet.Spec {
 			Bool("symlinks", "store a symbolic link as a link, and not its target", ox.Short("y")).
 			Bool("no-dir-entries", "store no member for a folder", ox.Short("D")).
 			Bool("exclude", "leave out the files that match the patterns after it", ox.Short("x")).
+			Bool("include", "add only the files that match the patterns after it", ox.Short("i")).
+			Bool("verbose", "show the sizes of each file, or the version without other arguments", ox.Short("v")).
+			Bool("archive-comment", "read the comment of the archive from the standard input, up to a line with only .", ox.Short("z")).
+			Bool("strip-extra", "store no extra fields", ox.Short("X")).
+			Bool("grow", "add to the archive, which is the default", ox.Short("g")).
+			String("suffixes", "do not compress the files with the suffixes LIST, as in .png:.jpg", ox.Short("n"), ox.Spec("LIST")).
 			String("out", "write the archive to OUT, and leave ARCHIVE as it is", ox.Short("O"), ox.Spec("OUT")),
 	}
 }
@@ -134,7 +157,8 @@ var longFlags = map[string]byte{
 	"recurse-paths": 'r', "junk-paths": 'j', "quiet": 'q', "move": 'm',
 	"update": 'u', "freshen": 'f', "delete": 'd', "names-stdin": '@',
 	"symlinks": 'y', "no-dir-entries": 'D', "exclude": 'x', "help": 'h',
-	"version": 'v',
+	"version": 'v', "verbose": 'v', "include": 'i', "archive-comment": 'z',
+	"strip-extra": 'X', "grow": 'g', "suffixes": 'n',
 }
 
 // parseZip reads the arguments of zip, as Info-ZIP reads them: flags
@@ -179,6 +203,10 @@ func parseZip(inv *applet.Invocation) (*zipOptions, applet.Result, bool) {
 				continue
 			}
 			c, ok := longFlags[name]
+			if ok && hasValue && (c == 'x' || c == 'i' || c == 'n') {
+				o.addValues(c, value)
+				continue
+			}
 			if !ok || hasValue {
 				return nil, zipError(inv, statusZipUsage, "Invalid command arguments (long option '%s' not supported)", name), false
 			}
@@ -202,21 +230,34 @@ func parseZip(inv *applet.Invocation) (*zipOptions, applet.Result, bool) {
 					return nil, zipError(inv, statusZipUsage, "Invalid command arguments (option 'O' (set out zipfile different than in zipfile) requires a value)"), false
 				}
 				j = len(letters)
-			case c == 'x':
+			case (c == 'x' || c == 'i' || c == 'n') && j+1 < len(letters):
+				o.addValues(c, string(letters[j+1:]))
+				j = len(letters)
+			case c == 'n':
+				if i+1 >= len(args) {
+					return nil, zipError(inv, statusZipUsage, "Invalid command arguments (option 'n' (don't compress files with these suffixes) requires a value)"), false
+				}
+				i++
+				o.addValues(c, args[i])
+			case c == 'x' || c == 'i':
 				n := 0
 				for i+1 < len(args) && (args[i+1] == "-" || !strings.HasPrefix(args[i+1], "-")) {
 					i++
+					if args[i] == "@" {
+						break
+					}
 					n++
-					o.excludes = append(o.excludes, args[i])
+					o.addValues(c, args[i])
 				}
 				if n == 0 {
-					return nil, zipError(inv, statusZipUsage, "Invalid command arguments (option 'x' (exclude files matching patterns) requires a value)"), false
+					what := "exclude files matching patterns"
+					if c == 'i' {
+						what = "include only files matching patterns"
+					}
+					return nil, zipError(inv, statusZipUsage, "Invalid command arguments (option '%c' (%s) requires a value)", c, what), false
 				}
 			case c == 'h':
 				help(inv, inv.Stdout, zipSpec())
-				return nil, applet.Exit(0), false
-			case c == 'v':
-				inv.WriteVersion()
 				return nil, applet.Exit(0), false
 			case c == '@':
 				o.stdinAt = max(len(operands)-1, 0)
@@ -241,6 +282,18 @@ func parseZip(inv *applet.Invocation) (*zipOptions, applet.Result, bool) {
 	return o, applet.Result{}, true
 }
 
+// addValues adds the value v of the flag c, which is -x, -i or -n.
+func (o *zipOptions) addValues(c byte, v string) {
+	switch c {
+	case 'x':
+		o.excludes = append(o.excludes, v)
+	case 'i':
+		o.includes = append(o.includes, v)
+	default:
+		o.stored = strings.FieldsFunc(v, func(r rune) bool { return r == ':' || r == ';' })
+	}
+}
+
 // setFlag sets the flag of the letter c that takes no value. It returns
 // false for a letter that zip does not know.
 func (o *zipOptions) setFlag(c byte) bool {
@@ -251,6 +304,15 @@ func (o *zipOptions) setFlag(c byte) bool {
 		o.junk = true
 	case 'q':
 		o.quiet = true
+	case 'v':
+		o.verbose, o.quiet = true, false
+	case 'z':
+		o.comment = true
+	case 'X':
+		o.noExtra = true
+	case 'g':
+		// zip always keeps the members that are there.
+		o.grow = true
 	case 'm':
 		o.move = true
 	case 'u':
@@ -337,6 +399,10 @@ func (z *zipper) run() applet.Result {
 	var old []*zip.File
 	if zr != nil {
 		old = zr.File
+		z.comment = zr.Comment
+	}
+	if len(old) == 0 && (o.update || o.freshen || o.grow) {
+		z.warn("%s not found or empty", o.archive)
 	}
 	names := o.names
 	if o.stdinAt >= 0 {
@@ -345,6 +411,16 @@ func (z *zipper) run() applet.Result {
 			return z.inv.WriteError(err)
 		}
 		names = slices.Insert(slices.Clone(names), min(o.stdinAt, len(names)), in...)
+	}
+	// Without names, -u and -f look at the file of each member.
+	all := len(names) == 0 && (o.update || o.freshen)
+	for _, f := range old {
+		if !all {
+			break
+		}
+		if _, err := z.inv.Lstat(f.Name); err == nil {
+			names = append(names, f.Name)
+		}
 	}
 	members := make([]*source, len(old))
 	for i, f := range old {
@@ -382,11 +458,14 @@ func (z *zipper) run() applet.Result {
 		fresh = append(fresh, s)
 		changed = true
 	}
-	if !changed {
-		if len(added) == 0 || !o.update && !o.freshen {
-			return z.fail(statusNothing, "Nothing to do! (%s)", z.shownOut())
-		}
+	switch {
+	case changed || o.comment && len(members) > 0:
+	case len(o.includes) > 0 && len(added) == 0 && len(names) > 0:
+		// The archive is written, and can be empty.
+	case o.update || o.freshen:
 		return applet.Exit(statusNothing)
+	default:
+		return z.fail(statusNothing, "Nothing to do! (%s)", z.shownOut())
 	}
 	members = append(members, fresh...)
 	if res, ok := z.write(members); !ok {
@@ -481,14 +560,15 @@ func (z *zipper) memberName(p string, dir bool) string {
 	return name
 }
 
-// excluded reports whether a pattern of -x matches the member name.
+// excluded reports whether a pattern of -x matches the member name, or no
+// pattern of -i does.
 func (z *zipper) excluded(name string) bool {
 	for _, p := range z.o.excludes {
 		if match(p, name) {
 			return true
 		}
 	}
-	return false
+	return len(z.o.includes) > 0 && !slices.ContainsFunc(z.o.includes, func(p string) bool { return match(p, name) })
 }
 
 // isArchive reports whether the path p is the archive or the output.
@@ -623,6 +703,8 @@ func (z *zipper) write(members []*source) (applet.Result, bool) {
 		var err error
 		if m.fi == nil && m.data == nil && m.old != nil {
 			err = zw.Copy(m.old)
+			z.size += m.old.UncompressedSize64
+			z.packed += m.old.CompressedSize64
 		} else {
 			err = z.writeMember(zw, m)
 		}
@@ -640,7 +722,19 @@ func (z *zipper) write(members []*source) (applet.Result, bool) {
 	if len(members) == 0 {
 		z.warn("zip file empty")
 	}
-	err := zw.Close()
+	if z.o.verbose && !z.o.quiet && len(members) > 0 && !z.o.delete {
+		fmt.Fprintf(z.msg, "total bytes=%d, compressed=%d -> %d%% savings\n", z.size, z.packed, percent(permille(z.size, z.packed)))
+	}
+	if z.o.comment {
+		if err := z.readComment(); err != nil {
+			cleanup()
+			return z.inv.WriteError(err), false
+		}
+	}
+	err := zw.SetComment(z.comment)
+	if err == nil {
+		err = zw.Close()
+	}
 	if err == nil {
 		err = bw.Flush()
 	}
@@ -674,6 +768,38 @@ func (z *zipper) write(members []*source) (applet.Result, bool) {
 		}
 	}
 	return applet.Result{}, true
+}
+
+// readComment reads the comment of the archive for -z: the lines of the
+// standard input up to one that holds only a dot, or up to the end. It
+// joins them as Info-ZIP does, with the ends of lines of MS-DOS.
+func (z *zipper) readComment() error {
+	if !z.o.quiet {
+		if z.comment != "" {
+			fmt.Fprintf(z.msg, "current zip file comment is:\n%s\n", z.comment)
+		}
+		fmt.Fprintln(z.msg, "enter new zip file comment (end with .):")
+	}
+	if err := z.msg.Flush(); err != nil {
+		return err
+	}
+	var lines []string
+	size := 0
+	r := bufio.NewReader(z.inv.Stdin)
+	for size <= maxComment {
+		line, err := r.ReadString('\n')
+		text := strings.TrimSuffix(line, "\n")
+		if line != "" && text != "." {
+			lines = append(lines, text)
+			size += len(line)
+		}
+		if err != nil || text == "." {
+			break
+		}
+	}
+	z.comment = strings.Join(lines, "\r\n")
+	z.comment = z.comment[:min(len(z.comment), maxComment)]
+	return nil
 }
 
 // temp makes a new temporary file in the folder of the archive out.
@@ -721,7 +847,9 @@ func (z *zipper) header(m *source, mode fs.FileMode, mtime time.Time) *zip.FileH
 	extra[4] = 1
 	u := uint32(mtime.Unix())
 	extra[5], extra[6], extra[7], extra[8] = byte(u), byte(u>>8), byte(u>>16), byte(u>>24)
-	fh.Extra = extra
+	if !z.o.noExtra {
+		fh.Extra = extra
+	}
 	typ := uint32(0o100000)
 	switch {
 	case mode.IsDir():
@@ -768,6 +896,9 @@ func (z *zipper) writeMember(zw *zip.Writer, m *source) error {
 	verb := "  adding"
 	if m.old != nil {
 		verb = "updating"
+		if z.o.freshen {
+			verb = "freshening"
+		}
 	}
 	var mode fs.FileMode = 0o600
 	mtime := z.inv.Now()
@@ -780,7 +911,7 @@ func (z *zipper) writeMember(zw *zip.Writer, m *source) error {
 		if _, err := zw.CreateRaw(fh); err != nil {
 			return err
 		}
-		z.message(verb, m.name, "stored 0%")
+		z.message(verb, m.name, 0, 0, "stored 0%")
 		return nil
 	case mode&fs.ModeSymlink != 0:
 		fsys, rel, err := z.inv.Resolve(m.path)
@@ -799,6 +930,9 @@ func (z *zipper) writeMember(zw *zip.Writer, m *source) error {
 	packed := &capBuffer{limit: bufferLimit}
 	var fw *flate.Writer
 	level := z.o.level
+	if slices.ContainsFunc(z.o.stored, func(s string) bool { return strings.HasSuffix(m.name, s) }) {
+		level = 0
+	}
 	if level > 0 {
 		var err error
 		if fw, err = flate.NewWriter(packed, level); err != nil {
@@ -859,16 +993,23 @@ func (z *zipper) writeMember(zw *zip.Writer, m *source) error {
 		return err
 	}
 	if deflate {
-		z.message(verb, m.name, fmt.Sprintf("deflated %d%%", percent(permille(uint64(n), uint64(packed.n)))))
+		z.message(verb, m.name, n, packed.n, fmt.Sprintf("deflated %d%%", percent(permille(uint64(n), uint64(packed.n)))))
 	} else {
-		z.message(verb, m.name, "stored 0%")
+		z.message(verb, m.name, n, n, "stored 0%")
 	}
 	return nil
 }
 
-// message writes the line of a member that zip wrote.
-func (z *zipper) message(verb, name, how string) {
-	if !z.o.quiet {
+// message writes the line of a member that zip wrote, with size bytes
+// before zip compressed it and packed after.
+func (z *zipper) message(verb, name string, size, packed int64, how string) {
+	z.size += uint64(size)
+	z.packed += uint64(packed)
+	switch {
+	case z.o.quiet:
+	case z.o.verbose:
+		fmt.Fprintf(z.msg, "%s: %s\t(in=%d) (out=%d) (%s)\n", verb, name, size, packed, how)
+	default:
 		fmt.Fprintf(z.msg, "%s: %s (%s)\n", verb, name, how)
 	}
 }

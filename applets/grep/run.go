@@ -63,7 +63,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		s.eol = 0
 	}
 	s.setColors()
-	if o.maxCount == 0 {
+	if o.maxCount == 0 && o.list != listNonMatching {
 		return applet.Exit(statusNoMatch)
 	}
 	recurse := o.directories == "recurse"
@@ -277,6 +277,9 @@ func (s *searcher) excludedDir(p string) bool {
 // matchGlob reports whether name matches one of globs.
 func (s *searcher) matchGlob(globs []string, name string) bool {
 	for _, g := range globs {
+		if t := strings.TrimRight(g, "/"); t != "" {
+			g = t
+		}
 		if pattern.Match(g, name, 0) {
 			return true
 		}

@@ -459,3 +459,30 @@ cases:
     files:
       - {path: d, dir: true}
       - {path: f, data: "f"}
+  - name: a dot as the source
+    args: [mv, d/., e]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "f\n"}
+  - name: -u with an older directory that is empty
+    args: [mv, -u, d, e]
+    files:
+      - {path: d, dir: true, mtime: "2024-01-01T00:00:00Z"}
+      - {path: e, dir: true}
+      - {path: e/d, dir: true, mtime: "2025-01-01T00:00:00Z"}
+  - name: a backup that is the source
+    args: [mv, -b, "b~", b]
+    files: &tilde
+      - {path: "b~", data: "new\n"}
+      - {path: b, data: "old\n"}
+  - name: a numbered backup beside the source
+    args: [mv, --backup=numbered, "b~", b]
+    files: *tilde
+  - name: an empty name as the target
+    args: [mv, b, ""]
+    files: *tilde
+  - name: a destination below a file
+    args: [mv, a, f/b]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: f, data: "f\n"}

@@ -4,11 +4,11 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 
 	proto "github.com/xo/hail/applets/internal/sftp"
+	"github.com/xo/hail/internal/ptrsort"
 )
 
 // listing is how ls shows and sorts files.
@@ -132,7 +132,7 @@ func (s *client) show(items []item, longest int, l listing) {
 		width = total / columns
 	}
 	if l.sort != 0 {
-		slices.SortStableFunc(items, func(a, b item) int {
+		ptrsort.StableFunc(items, func(a, b *item) int {
 			n := 0
 			switch {
 			case a.attr == nil || b.attr == nil:

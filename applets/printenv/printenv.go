@@ -18,9 +18,10 @@ var Printenv = &applet.Command{Name: "printenv", Run: run}
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	var null bool
 	names, res, ok := inv.Parse(applet.Spec{
-		Usage:    "print the values of environment variables, or every variable",
-		Operands: "[VARIABLE]...",
-		Status:   2,
+		Usage:         "print the values of environment variables, or every variable",
+		Operands:      "[VARIABLE]...",
+		Status:        2,
+		StopAtOperand: true,
 		Flags: ox.Flags().
 			Bool("null", "end each line with a NUL byte, not a newline", ox.Short("0"), ox.Bind(&null)),
 	})

@@ -121,7 +121,8 @@ and test by Go in them sets `CGO_ENABLED=0`.
   `test/` that drives the page in Chrome. It installs wazero, wasmtime and
   wasm-tools, and uses the Google Chrome and the node of the runner.
 - `cross` builds and vets hail with Go for each target that no runner tests:
-  macOS, Windows on arm64, FreeBSD, NetBSD, OpenBSD and Linux on 386.
+  macOS, Windows on arm64 and 386, FreeBSD on amd64 and arm64, NetBSD,
+  OpenBSD, Android on arm64 and Linux on 386.
 - `compat` runs the YAML cases under a build of Go and a build of TinyGo,
   and prints the report. It fails when the count of the cases that pass
   falls below the floor of the build. The floors are in the matrix of the
@@ -711,15 +712,15 @@ compares the answer with the golden one.
    because the reference prints only its release:
 
    ```bash
-   git clone https://github.com/file/file /var/tmp/file-10b79dc6/src
+   git clone https://github.com/file/file /var/tmp/file-30349adc/src
    ```
 
    ```bash
-   cd /var/tmp/file-10b79dc6/src && git checkout 10b79dc6 && autoreconf -fi && ./configure --prefix=/var/tmp/file-10b79dc6/inst && make && make install
+   cd /var/tmp/file-30349adc/src && git checkout 30349adc && autoreconf -fi && ./configure --prefix=/var/tmp/file-30349adc/inst && make && make install
    ```
 
    ```bash
-   TMPDIR=/dev/shm PATH=/var/tmp/file-10b79dc6/inst/bin:$PATH go run ./internal/cmd/appletgolden -commit 10b79dc6 file
+   TMPDIR=/dev/shm PATH=/var/tmp/file-30349adc/inst/bin:$PATH go run ./internal/cmd/appletgolden -commit 30349adc file
    ```
 
    The reference of `icdiff` is the release that
@@ -731,8 +732,8 @@ compares the answer with the golden one.
    ```
 
    The section "References that are not on PATH" below says where the
-   programs for `7z`, `lzip`, `compress`, `sftp-server` and `bzcmp` come
-   from.
+   programs for `7z`, `rar`, `lzip`, `compress`, `sftp-server`, `gzcat`, `shasum`
+   and `bzcmp` come from.
 3. Write the applet, and add `package: NAME` to its row in the manifest.
 4. Write the files that the manifest implies: `applets/cmd/NAME/main.go`,
    `applets/all/NAME.go` and `applet/known.go`:
@@ -807,6 +808,8 @@ program, those tests skip.
   ```
 
   Then put `/var/tmp/hail-refs/7zip/path` first on `PATH`.
+- The reference of `rar` and `unrar` is RAR 7.30 of RARLAB, which Arch Linux
+  has in the package `rar`. It is not free software, so commit no file of it.
 - `lzip` 1.26 comes from
   `https://download.savannah.gnu.org/releases/lzip/lzip-1.26.tar.gz`, with
   the SHA-256 sum
@@ -823,6 +826,17 @@ program, those tests skip.
   make PREFIX=DIR CFLAGS="-O2 -std=gnu89 -w" install_core
   ```
 
+- GNU gzip has no `gzcat`. Its reference is `gzip -cd` under that name. Put
+  a file `gzcat` with these two lines in a folder that is on `PATH`, and make
+  it executable:
+
+  ```bash
+  #!/bin/bash
+  exec -a gzcat gzip -cd "$@"
+  ```
+
+- The reference of `shasum` is the program of Perl. On Arch Linux it is in
+  `/usr/bin/core_perl`.
 - `bzcmp` and `bzless` are links to `bzdiff` and `bzmore` that a package of
   bzip2 can leave out. Make the two links in a folder that is on `PATH`.
 
@@ -917,7 +931,8 @@ problem. It checks the files that the `GOOS` and the `GOARCH` of the
 environment build, so set them to check the files of another system:
 
 ```bash
-GOOS=windows go run ./internal/cmd/appletvet
+go build -o /var/tmp/appletvet ./internal/cmd/appletvet
+GOOS=windows /var/tmp/appletvet
 ```
 
 `internal/cmd/appletvet/rules.go` holds the rules, the calls that each
@@ -964,7 +979,7 @@ contrib/contain.sh tinygo test -tags noasm -stack-size=8MB ./applets/awk/
 go run ./internal/cmd/appletvet ./applets/awk/...
 ```
 
-The tests of the copy are the tests of GoAWK. Under TinyGo, two cases of
+The tests of the copy are the tests of GoAWK. Under TinyGo, three cases of
 `TestInterp` fail on the sign of NaN, which GoAWK marks as different on
 each platform. TinyGo prints `-nan` there, as GNU awk does on amd64. CI
 runs the packages under `internal` with Go only.
@@ -1085,17 +1100,17 @@ Each run has a limit of 10 seconds and of 1 MB of output. `-out` writes
 each run that differs as a case, with the difference above it. Review a
 case before you copy it into `testdata/applets`.
 
-The tool knows `cat`, `cut`, `head`, `icdiff`, `sort`, `tr`, `uniq` and
-`wc`. To add an applet, add an entry to `fuzzers` in
-`internal/cmd/appletgolden/fuzz.go`. The entry gives the values for each
-name of a value in the help, such as `LIST`, the flags to leave out with
-the reason, such as a flag that gives a random order, and the operands to
-try. An applet whose help is not in the form of ox, such as `icdiff`, lists
-its flags in the entry. The entry of `icdiff` also gives each run exactly
-two operands, because icdiff prints its help for another count. For
-`icdiff`, put the fetched release first on `PATH`, as for its golden
-files. The reference must be the pinned release. CI does not run this,
-because the host of CI has other releases (D55).
+The tool knows `bc`, `cat`, `cut`, `head`, `icdiff`, `shasum`, `sort`, `tr`,
+`uniq` and `wc`. For `bc`, the input is a random program from `fuzzbc.go`. To
+add an applet, add an entry to `fuzzers` in
+`internal/cmd/appletgolden/fuzz.go`. The entry gives the values for each name
+of a value in the help, such as `LIST`, the flags to leave out with the reason,
+such as a flag that gives a random order, and the operands to try. An applet
+whose help is not in the form of ox, such as `icdiff`, lists its flags in the
+entry. The entry of `icdiff` also gives each run exactly two operands, because
+icdiff prints its help for another count. For `icdiff`, put the fetched release
+first on `PATH`, as for its golden files. The reference must be the pinned
+release. CI does not run this, because the host of CI has other releases (D55).
 
 ### The size of the applets
 
@@ -1107,7 +1122,67 @@ and the sum:
 contrib/applet-sizes.sh /var/tmp/hail-applets/go /var/tmp/hail-applets/tinygo
 ```
 
-W88 holds the sizes of 2026-12-09.
+W88 holds the sizes of 2026-12-09. "Where the bytes of a build go" in
+[docs/DESIGN.md](docs/DESIGN.md) holds the sizes of hail of 2026-12-25, and
+tells what makes a build larger.
+
+## Running the tests of turtle
+
+charmbracelet/turtle is a set of Unix programs in Go. `internal/turtle` runs
+the cases of its tests under the applets of hail, and
+[docs/TURTLE.md](docs/TURTLE.md) holds the results. The cases of turtle are not
+in the repository. Fetch turtle at the commit that hail pins, and take the
+cases out of its tests:
+
+```bash
+contrib/fetch-turtle.sh
+```
+
+```bash
+go run ./internal/cmd/appletgolden -turtle /var/tmp/hail-suites/turtle
+```
+
+Never run turtle or its tests on the host. The tests hold commands such as
+`rm -r /` and `chmod -R 700 /`, and a program that does not refuse one of them
+removes the files of the user. `contrib/contain.sh` does not help, because it
+limits processes and memory only. The tool runs the tests of turtle, and then
+the reference of each program, in containers of podman. A container has no
+network, no folder that it can write to on the host, and no home folder. The
+results leave it through the standard output. Without podman, the tool stops.
+The references come from the `/usr` of the host, which the container reads.
+
+The tool adds a recorder to a copy of turtle, so that each run of a program in
+a test writes its input and its answer. So the cases also come from the tests
+that do not use the table of turtle. It writes 12,193 cases to
+`/var/tmp/hail-suites/turtle-cases`, one file for each program. `-out` names
+another folder. `-again` keeps the cases and runs only the references again. A
+case that needs a part of the test, such as a reader that fails or a context
+that ends, says so and does not run.
+
+The test then runs each case in memory, and compares hail with the reference
+and with turtle:
+
+```bash
+HAIL_TURTLE_OUT=/var/tmp/turtle.txt contrib/contain.sh go test -vet=off -v ./internal/turtle
+```
+
+Without the cases, the test skips. `HAIL_TURTLE_CASES` names another folder of
+the cases. `HAIL_TURTLE_OUT` names a file for the table of TURTLE.md, with a
+line for each difference and the answer of hail.
+
+The reference decides, and not turtle (D51). `internal/turtle/testdata/known.yaml`
+holds each case where hail differs from the reference, in classes with a
+reason. The test fails on a difference that is not in the file, and on a case
+in the file that agrees now. When a new difference is a fault of hail, write a
+case of your own in `testdata/applets`, record its answer, and fix the applet.
+Read the arguments first. The recorder runs the reference on the host, so leave
+out a case that reaches outside its folder. If you copy a case of turtle, keep
+the notice of its license, Apache-2.0, beside it, as the cases of brush do.
+
+To follow a later commit of turtle, change `Commit` in
+`internal/turtle/turtle.go` and the commit and the SHA-256 in
+`contrib/fetch-turtle.sh`. A test compares the two. CI does not run these
+cases, because it has other releases of the references.
 
 ## Building with the texts of the help of bash
 
@@ -1503,7 +1578,7 @@ applets, run it through `contrib/contain.sh`.
 
 Go 1.27.4 has no port for `wasip2`, so only TinyGo builds it (W31). TinyGo
 links the build with `wasm-tools`, which must be on the path. Install
-wasm-tools 1.263.0 from its release on GitHub into a folder outside the
+wasm-tools 1.264.0 from its release on GitHub into a folder outside the
 repository, and add that folder to the path:
 
 ```bash
@@ -1559,7 +1634,7 @@ contrib/contain.sh /var/tmp/wazero/wazero run -mount /:/ -env PWD="$PWD" \
 
 wasmtime works too, with `--dir=/` and `--env`. The build for `wasip2`
 runs only under wasmtime, because wazero 1.12.0 runs only `wasip1`.
-Install wasmtime 51.0.0 from its release on GitHub into a folder outside
+Install wasmtime 52.0.1 from its release on GitHub into a folder outside
 the repository:
 
 ```bash

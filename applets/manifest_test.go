@@ -62,6 +62,9 @@ type row struct {
 	// Browser is false for a command that the browser build lists and
 	// cannot run, such as ps (W139).
 	Browser *bool `yaml:"browser"`
+	// TinyGo is false for an applet that a build by TinyGo lists and does
+	// not hold, such as curl (D78).
+	TinyGo *bool `yaml:"tinygo"`
 	// Windows is true for a command that a build has by default only on
 	// Windows, such as cygpath.
 	Windows bool `yaml:"windows"`
@@ -146,6 +149,9 @@ func TestTheManifestIsConsistent(t *testing.T) {
 		}
 		if r.Browser != nil && (*r.Browser || r.Tier == "Builtin") {
 			t.Errorf("%s: browser can only be false, on a row that is not a builtin", r.Name)
+		}
+		if r.TinyGo != nil && (*r.TinyGo || r.Package == "" || r.Guest) {
+			t.Errorf("%s: tinygo can only be false, on a row with a package that is not a guest", r.Name)
 		}
 		for _, l := range r.Lists {
 			if !slices.Contains(lists, l) && l != other {

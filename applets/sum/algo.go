@@ -50,6 +50,12 @@ var (
 	algoSM3     = &algo{name: "sm3", display: "SM3", size: 256}
 )
 
+// The algorithms that only shasum has. cksum does not list them.
+var (
+	algoSHA512x224 = &algo{name: "512224", display: "SHA512/224", size: 224}
+	algoSHA512x256 = &algo{name: "512256", display: "SHA512/256", size: 256}
+)
+
 // algos lists the algorithms of cksum in the order of its messages.
 func algos() []*algo {
 	return []*algo{algoBSD, algoSysV, algoCRC, algoCRC32B, algoMD5, algoSHA1,
@@ -60,6 +66,9 @@ func algos() []*algo {
 type digest struct {
 	a    *algo
 	bits int
+	// mode is how shasum reads the file: modeUniversal, modeBits, or 0 for
+	// the bytes as they are.
+	mode byte
 }
 
 // concrete returns the algorithm of SHA2 of the length bits, such as
@@ -68,7 +77,7 @@ func (d digest) concrete() digest {
 	if d.a == algoSHA2 {
 		for _, a := range []*algo{algoSHA224, algoSHA256, algoSHA384, algoSHA512} {
 			if a.size == d.bits {
-				return digest{a, d.bits}
+				return digest{a: a, bits: d.bits}
 			}
 		}
 	}
@@ -91,6 +100,12 @@ func (d digest) tag() string {
 
 // newHash returns a new hash of the digest, or nil when Go has none.
 func (d digest) newHash() hash.Hash {
+	switch d.mode {
+	case modeUniversal:
+		return &universalHash{Hash: digest{a: d.a, bits: d.bits}.newHash()}
+	case modeBits:
+		return &bitsHash{Hash: digest{a: d.a, bits: d.bits}.newHash()}
+	}
 	switch d.concrete().a {
 	case algoMD5:
 		return md5.New()
@@ -104,6 +119,10 @@ func (d digest) newHash() hash.Hash {
 		return sha512.New384()
 	case algoSHA512:
 		return sha512.New()
+	case algoSHA512x224:
+		return sha512.New512_224()
+	case algoSHA512x256:
+		return sha512.New512_256()
 	case algoSHA3:
 		switch d.bits {
 		case 224:

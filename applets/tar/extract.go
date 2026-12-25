@@ -125,6 +125,19 @@ func (t *tarrer) read() applet.Result {
 			return t.fatal("%s: Cannot open: %s", t.o.dir, applet.ErrorText(err))
 		}
 	}
+	head := make([]byte, blockSize)
+	n, _ := io.ReadFull(r, head)
+	// An archive that starts with a block of zeros is whole, and empty.
+	empty := n == blockSize && len(bytes.Trim(head, "\x00")) == 0
+	if empty {
+		m, _ := io.ReadFull(r, head)
+		if m == 0 {
+			t.inv.Errorf("A lone zero block at 1")
+		}
+		r = io.MultiReader(bytes.NewReader(make([]byte, blockSize)), bytes.NewReader(head[:m]), r)
+	} else {
+		r = io.MultiReader(bytes.NewReader(head[:n]), r)
+	}
 	tr := tar.NewReader(r)
 	var links []symlink
 	var dirs []dirTime
@@ -135,7 +148,7 @@ func (t *tarrer) read() applet.Result {
 		}
 		hdr, err := tr.Next()
 		if err == io.EOF {
-			if count == 0 {
+			if count == 0 && !empty {
 				t.warn("This does not look like a tar archive")
 			}
 			break
@@ -395,6 +408,9 @@ func (t *tarrer) safeName(name, kind string) (string, bool) {
 func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs *[]dirTime) error {
 	name, ok := t.safeName(hdr.Name, "member names")
 	if !ok {
+		return nil
+	}
+	if !t.confirm("extract", strings.TrimSuffix(name, "/")) {
 		return nil
 	}
 	t.verboseHeader(hdr)

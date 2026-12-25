@@ -803,3 +803,78 @@ cases:
     args: [find, f, -newermt, 'TZ="Asia/Tokyo" 2001-02-03 04:05']
     env: [TZ=UTC0]
     files: *tzf
+  - name: the flags of %m and %d
+    args: [find, d/a, -printf, '%#m|%05m|%-6m|%03d|%+d|%.3d\n']
+    files: &printf
+      - {path: d, dir: true}
+      - {path: d/a, data: "x", mode: "644"}
+      - {path: d/b, dir: true}
+      - {path: d/b/a, data: "x", mode: "4755"}
+  - name: the octal escapes of -printf
+    args: [find, d/a, -printf, 'a\040b\0c\1012\n']
+    files: *printf
+  - name: a directive that find does not know
+    args: [find, d/a, -printf, 'a%Qb%5q\n']
+    files: *printf
+  - name: an escape that find does not know
+    args: [find, d/a, -printf, 'a\Qb\n']
+    files: *printf
+  - name: a format that ends with a percent sign
+    args: [find, d/a, -printf, '100%']
+    files: *printf
+  - name: a format that ends with a backslash
+    args: [find, d/a, -printf, 'a\']
+    files: *printf
+  - name: a directive for later use
+    args: [find, d/a, -printf, '%(x)\n']
+    files: *printf
+  - name: -fprint to the standard output
+    args: [find, d/a, -fprint, /dev/stdout, -print]
+    files: *printf
+  - name: -delete of the folder with a slash
+    args: [find, ./, -delete]
+    files: *printf
+  - name: -okdir shows the whole path
+    args: [find, d/b, -name, a, -okdir, echo, "{}", ";"]
+    stdin: "y\n"
+    files: *printf
+  - name: a bad regextype in UTF-8
+    args: [find, d, -regextype, none]
+    env: [LC_ALL=C.UTF-8]
+    files: *printf
+  - name: a mode with plus and octal digits
+    args: [find, d/a, -perm, "+644"]
+    files: *printf
+  - name: a symbolic mode with plus
+    args: [find, d/a, -perm, "+u+r,g+w"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "x", mode: "620"}
+  - name: a mode of zero with a slash
+    args: [find, d/a, -perm, /000]
+    files: *printf
+  - name: a pattern that the shell expanded
+    args: [find, -name, d, d]
+    files: *printf
+  - name: the level of -O after a space
+    args: [find, -O, "1", d/a]
+    files: *printf
+  - name: a level of -O that is no number
+    args: [find, -Ox, d/a]
+    files: *printf
+  - name: a debug flag that find does not know
+    args: [find, -D, none, d/a]
+    files: *printf
+  - name: a link to a folder above with -L
+    args: [find, -L, e]
+    files:
+      - {path: e, dir: true}
+      - {path: e/up, link: ../e}
+  - name: a link to itself with -L
+    args: [find, -L, e]
+    files:
+      - {path: e, dir: true}
+      - {path: e/self, link: self}
+  - name: -L after the starting point
+    args: [find, d/a, -L]
+    files: *printf

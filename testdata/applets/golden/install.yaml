@@ -682,3 +682,154 @@ cases:
   stdout: ""
   stderr: "install: option requires an argument -- 'm'\nTry 'install --help' for more information.\n"
   status: 1
+- name: a backup that is the source
+  stdout: ""
+  stderr: "install: backing up 'b' might destroy source;  'b~' not copied\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      old
+    mode: "644"
+  - path: b~
+    data: |
+      new
+    mode: "644"
+- name: a backup that is the source with a suffix
+  stdout: ""
+  stderr: "install: backing up 'b' might destroy source;  'b.x' not copied\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      old
+    mode: "644"
+  - path: b.x
+    data: |
+      new
+    mode: "644"
+- name: a new name with a slash
+  stdout: ""
+  stderr: "install: cannot create regular file 'missing/': Not a directory\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      old
+    mode: "644"
+  - path: b~
+    data: |
+      new
+    mode: "644"
+- name: a file with a slash as the target
+  stdout: ""
+  stderr: "install: cannot stat 'b~/': Not a directory\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      old
+    mode: "644"
+  - path: b~
+    data: |
+      new
+    mode: "644"
+- name: a directory as the target with -b and -T
+  stdout: ""
+  stderr: "install: cannot create regular file 'd': Is a directory\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      b
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: an empty name as the target
+  stdout: ""
+  stderr: "install: cannot overwrite directory '' with non-directory 'b'\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      old
+    mode: "644"
+  - path: b~
+    data: |
+      new
+    mode: "644"
+- name: a bad mode in UTF-8
+  stdout: ""
+  stderr: "install: invalid mode ‘bogus’\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      old
+    mode: "644"
+  - path: b~
+    data: |
+      new
+    mode: "644"
+- name: -d on a file in UTF-8
+  stdout: ""
+  stderr: "install: cannot create directory ‘b’: File exists\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      old
+    mode: "644"
+  - path: b~
+    data: |
+      new
+    mode: "644"
+- name: -D and -t below a file
+  stdout: ""
+  stderr: "install: failed to access 'b/x': Not a directory\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      old
+    mode: "644"
+  - path: b~
+    data: |
+      new
+    mode: "644"
+- name: a folder below a file with -D in UTF-8
+  stdout: ""
+  stderr: "install: cannot create directory 'f': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: f
+    data: |
+      f
+    mode: "644"
+- name: a folder below a file with -d in UTF-8
+  stdout: ""
+  stderr: "install: cannot create directory ‘f’: Not a directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      f
+    mode: "644"
+- name: a folder below a folder below a file with -D in UTF-8
+  stdout: ""
+  stderr: "install: cannot create directory 'f': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: f
+    data: |
+      f
+    mode: "644"

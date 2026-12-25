@@ -10,11 +10,11 @@ import (
 	"io"
 	"io/fs"
 	"path"
-	"slices"
 	"strings"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/tinfo"
+	"github.com/xo/hail/internal/ptrsort"
 	"github.com/xo/terminfo"
 )
 
@@ -154,7 +154,7 @@ func readScheme(r io.Reader) *Colors {
 	c := &Colors{}
 	// The list is sorted on each return.
 	defer func() {
-		slices.SortStableFunc(c.list, func(a, b color) int { return strings.Compare(a.name, b.name) })
+		ptrsort.StableFunc(c.list, func(a, b *color) int { return strings.Compare(a.name, b.name) })
 	}()
 	sc := bufio.NewScanner(io.LimitReader(r, 1<<20))
 	sc.Split(splitLines)

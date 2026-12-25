@@ -166,9 +166,10 @@ type fileSearch struct {
 	width int
 	// count is the number of selected lines.
 	count int64
-	// last is the number of the last line written, or -1. It starts at -1
-	// in each file, so that a group at the start of a file gets a separator
-	// after the groups of the files before it.
+	// last is the number of the last line of a group, or -1. It starts at
+	// -1 in each file, so that a group at the start of a file gets a
+	// separator after the groups of the files before it. A line that grep
+	// leaves out, because it is not valid text, does not count.
 	last int64
 	// afterLeft counts the lines of context still to write.
 	afterLeft int
@@ -185,6 +186,9 @@ type fileSearch struct {
 func (s *searcher) search(name string, r io.Reader, size int64) {
 	fsrch := &fileSearch{searcher: s, name: name, width: 19, last: -1}
 	if size >= 0 {
+		if s.o.lineNumber {
+			size++
+		}
 		fsrch.width = len(strconv.FormatInt(size, 10))
 	}
 	err := fsrch.read(r)
@@ -217,7 +221,7 @@ func (s *searcher) search(name string, r io.Reader, size int64) {
 		s.out.WriteString(strconv.FormatInt(fsrch.count, 10))
 		s.out.WriteByte('\n')
 	}
-	if fsrch.suppressed {
+	if fsrch.suppressed && o.binaryFiles != binaryWithoutMatch {
 		if err := s.out.Flush(); err != nil {
 			s.writeErr = err
 			return
@@ -314,12 +318,7 @@ func (f *fileSearch) handle(line []byte, number, offset int64) {
 			f.write(line, number, offset, false)
 			return
 		}
-		if o.before > 0 && f.writesLines() {
-			if len(f.held) == o.before {
-				f.held = f.held[1:]
-			}
-			f.held = append(f.held, heldLine{text: bytes.Clone(line), number: number, offset: offset})
-		}
+		f.hold(line, number, offset)
 		return
 	}
 	f.count++
@@ -329,6 +328,10 @@ func (f *fileSearch) handle(line []byte, number, offset int64) {
 		f.quit = true
 		return
 	case o.list != listNone:
+		if o.maxCount >= 0 && f.binary {
+			// GNU grep says that a file is binary for -l and -L with -m.
+			f.suppressed = true
+		}
 		f.stop = true
 		return
 	case o.count:
@@ -337,15 +340,42 @@ func (f *fileSearch) handle(line []byte, number, offset int64) {
 		}
 		return
 	}
+	first := number
+	if len(f.held) > 0 {
+		first = f.held[0].number
+	}
+	if o.grouped && f.printed && f.last != first-1 && !o.noGroupSep && !f.binary {
+		f.paint(f.color(func(c *colors) string { return c.sep }), o.groupSep)
+		f.out.WriteByte('\n')
+	}
+	f.printed = true
 	for _, h := range f.held {
 		f.write(h.text, h.number, h.offset, false)
 	}
 	f.held = f.held[:0]
 	f.write(line, number, offset, true)
-	f.afterLeft = o.after
+	if f.last == number {
+		f.afterLeft = o.after
+	} else {
+		// The line is left out, and it has no context after it. It is
+		// itself the context of a line that follows.
+		f.afterLeft = 0
+		f.hold(line, number, offset)
+	}
 	if o.maxCount >= 0 && f.count >= o.maxCount && f.afterLeft == 0 {
 		f.stop = true
 	}
+}
+
+// hold keeps a line for the context before a selected line.
+func (f *fileSearch) hold(line []byte, number, offset int64) {
+	if f.o.before <= 0 || !f.writesLines() {
+		return
+	}
+	if len(f.held) == f.o.before {
+		f.held = f.held[1:]
+	}
+	f.held = append(f.held, heldLine{text: bytes.Clone(line), number: number, offset: offset})
 }
 
 // writesLines reports whether grep writes lines, and not only counts or
@@ -368,27 +398,22 @@ func (f *fileSearch) write(line []byte, number, offset int64, selected bool) {
 	}
 	if f.utf8 && o.binaryFiles != binaryText && !o.only && !utf8.Valid(line) {
 		f.suppressed = true
-		f.last = number
 		return
 	}
-	if o.only && !selected {
-		f.last = number
-		return
-	}
-	if o.grouped && f.printed && f.last != number-1 && !o.noGroupSep {
-		f.paint(f.color(func(c *colors) string { return c.sep }), o.groupSep)
-		f.out.WriteByte('\n')
-	}
-	f.printed = true
 	f.last = number
+	if o.only && selected == o.invert {
+		// -o writes the matches, and with -v they are in the context.
+		return
+	}
 	sep := "-"
 	if selected {
 		sep = ":"
 	}
 	text := string(line)
 	if o.only {
-		if o.invert {
-			return
+		matchColor := f.color(func(c *colors) string { return c.selMatch })
+		if !selected {
+			matchColor = f.color(func(c *colors) string { return c.cxMatch })
 		}
 		for _, m := range f.re.FindAll(text, -1) {
 			if m[1] == m[0] {
@@ -400,7 +425,7 @@ func (f *fileSearch) write(line []byte, number, offset int64, selected bool) {
 				continue
 			}
 			f.prefix(number, offset+int64(m[0]), sep)
-			f.paint(f.color(func(c *colors) string { return c.selMatch }), match)
+			f.paint(matchColor, match)
 			f.endLine()
 		}
 		return

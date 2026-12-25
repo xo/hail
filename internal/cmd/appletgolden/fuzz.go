@@ -62,6 +62,9 @@ type fuzzer struct {
 	flagsFirst bool
 	// words are the words of the random input.
 	words []string
+	// program makes the random input of an applet that runs a program,
+	// such as bc. Without it the input is lines of words.
+	program func(r *rand.Rand) string
 }
 
 // numbers are values for a flag that takes a number, with the edges that
@@ -91,6 +94,14 @@ var textWords = []string{
 // fuzzers holds the applets that -fuzz knows. Each key is the name of an
 // applet.
 var fuzzers = map[string]fuzzer{
+	// The runs of bc give no wrong flag, because GNU bc writes its whole
+	// help then, and leave out -i, which prints a version in the words of
+	// hail.
+	"bc": {
+		flags:   []flagSpec{{short: "l"}, {short: "q"}, {short: "s"}, {short: "w"}},
+		exact:   true,
+		program: bcProgram,
+	},
 	"cat": {files: true, maxOperands: 3},
 	"column": {
 		values: map[string][]string{
@@ -213,6 +224,26 @@ var fuzzers = map[string]fuzzer{
 			"debug":               "the applet takes --debug and does not use it",
 		},
 		files: true, maxOperands: 2,
+	},
+	"shasum": {
+		values: map[string][]string{
+			"N": append([]string{"1", "224", "256", "384", "512", "512224", "512256", "+1", "-b", "--"}, numbers...),
+		},
+		operands: []string{"-c", "-c", "+tag", "+", "-b-t", "-0c"},
+		files:    true, maxOperands: 3,
+		// Most words are lines of a list, for the files of the tree and
+		// for the names that they lack.
+		words: []string{
+			"da39a3ee5e6b4b0d3255bfef95601890afd80709  empty\n", "da39a3ee5e6b4b0d3255bfef95601890afd80709 Uempty\r\n",
+			"\\da39a3ee5e6b4b0d3255bfef95601890afd80709 ^empty\n", "da39a3ee5e6b4b0d3255bfef95601890afd80709 *f1\n",
+			"da39a3ee5e6b4b0d3255bfef95601890afd80709  -\n", "da39a3ee5e6b4b0d3255bfef95601890afd80709  d\n",
+			"da39a3ee5e6b4b0d3255bfef95601890afd80709  missing\n", "SHA1 (empty) = da39a3ee5e6b4b0d3255bfef95601890afd80709\n",
+			"d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f  empty\n",
+			"6ed0dd02806fa89e25de060c19d3ac86cabb87d6a0ddd05c333b84f4  empty\n",
+			"SHA512/224 (empty) = 6ed0dd02806fa89e25de060c19d3ac86cabb87d6a0ddd05c333b84f4\r\n",
+			"SHA256 (missing) = da39a3ee\n", "# da39a3ee5e6b4b0d3255bfef95601890afd80709  empty\n",
+			"0", "1", "01101", "a", "\r", "\r\n", "\n", "é", "\xff", "\x01", "\x00", ") = ", "SHA1 (",
+		},
 	},
 	"uniq": {
 		values: map[string][]string{
@@ -485,7 +516,9 @@ func (fz fuzzer) randomCase(r *rand.Rand, name string, flags []flagSpec) applett
 	if words == nil {
 		words = textWords
 	}
-	c.Stdin = randomText(r, words)
+	if c.Stdin = randomText(r, words); fz.program != nil {
+		c.Stdin = fz.program(r)
+	}
 	if fz.files {
 		c.Files = []applettest.File{
 			{Path: "f1", Data: randomText(r, words)},

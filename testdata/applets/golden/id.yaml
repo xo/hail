@@ -46,3 +46,11 @@ cases:
   stdout: ""
   stderr: "id: option '--user' doesn't allow an argument\nTry 'id --help' for more information.\n"
   status: 1
+- name: an empty name
+  stdout: ""
+  stderr: "id: '': no such user\n"
+  status: 1
+- name: an empty name with -u
+  stdout: ""
+  stderr: "id: '': no such user\n"
+  status: 1

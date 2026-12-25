@@ -14,3 +14,7 @@ cases:
   stdout: ""
   stderr: "groups: unrecognized option '--foo'\nTry 'groups --help' for more information.\n"
   status: 1
+- name: an empty name
+  stdout: ""
+  stderr: "groups: '': no such user\n"
+  status: 1

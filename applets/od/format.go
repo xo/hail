@@ -71,9 +71,10 @@ func maxUint(size int) uint64 {
 	return 1<<(8*size) - 1
 }
 
-// parseTypes parses the type string t of -t. It returns the message of a
+// parseTypes parses the type string t of -t, which quote quotes in a
+// message. It returns the message of a
 // bad string.
-func parseTypes(t string) ([]*spec, string) {
+func parseTypes(t string, quote func(string) string) ([]*spec, string) {
 	var specs []*spec
 	for i := 0; i < len(t); {
 		c := t[i]
@@ -92,7 +93,7 @@ func parseTypes(t string) ([]*spec, string) {
 				}
 				n, err := strconv.Atoi(t[i:j])
 				if err != nil || n != 1 && n != 2 && n != 4 && n != 8 {
-					return nil, fmt.Sprintf("invalid type string '%s';\nthis system doesn't provide a %s-byte integral type", t, t[i:j])
+					return nil, fmt.Sprintf("invalid type string %s;\nthis system doesn't provide a %s-byte integral type", quote(t), t[i:j])
 				}
 				size, i = n, j
 			case i < len(t) && strings.IndexByte("CSIL", t[i]) >= 0:
@@ -118,7 +119,7 @@ func parseTypes(t string) ([]*spec, string) {
 				case "16":
 					k = 'L'
 				default:
-					return nil, fmt.Sprintf("invalid type string '%s';\nthis system doesn't provide a %s-byte floating point type", t, t[i:j])
+					return nil, fmt.Sprintf("invalid type string %s;\nthis system doesn't provide a %s-byte floating point type", quote(t), t[i:j])
 				}
 				i = j
 			case i < len(t) && strings.IndexByte("FDLHB", t[i]) >= 0:
@@ -127,7 +128,7 @@ func parseTypes(t string) ([]*spec, string) {
 			}
 			s = newFloat(k, false)
 		default:
-			return nil, fmt.Sprintf("invalid character '%c' in type string '%s'", c, t)
+			return nil, fmt.Sprintf("invalid character '%c' in type string %s", c, quote(t))
 		}
 		if i < len(t) && t[i] == 'z' {
 			s.z = true

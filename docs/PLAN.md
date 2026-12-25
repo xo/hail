@@ -24,7 +24,9 @@ bash. bash itself matches its own expected output on 81 of the 86 files on
 this host. The YAML count leaves out the 125 cases of features that only
 brush has (D37). A build of TinyGo passes 3,731 cases. The cases and the
 tests that hail still fails are in W72 of BACKLOG.md: the bash tests
-comsub2 and history, and 10 YAML cases.
+comsub2 and history, and 10 YAML cases. Since 2026-12-25, the bash
+test quotearray also differs, because hail gives the answer of bash with its
+patch 3 there ([PORT.md](PORT.md)).
 
 The suites of other projects (D42) compare hail with the same bash. A
 test that passes only when a subshell is a process of its own is skipped
@@ -33,18 +35,17 @@ test that passes only when a subshell is a process of its own is skipped
 | Suite | Cases that give the answers of bash | Skipped by D44 |
 | --- | --- | --- |
 | Oils spec tests 0.38.0 | 2,727 of 2,735 | 1 |
-| yash 2.61, POSIX tests | 7,686 of 9,067 | 1,873 |
-| smoosh | 175 of 183 | 3 |
+| yash 2.62, POSIX tests | 7,684 of 9,070 | 1,873 |
+| smoosh | 176 of 183 | 3 |
 | modernish 0.16.5 | 528 of 528 | 4 |
 | bats-core 1.14.0 | 476 of 479 | 1 |
-| git 2.56.1 | 33,184 of 33,185 | 8 |
-| bash-completion 2.18.0 | 1,652 of 1,745 | 0 |
+| git 2.98.0 | 32,691 of 32,692 | 8 |
+| bash-completion 2.19.0 | 1,765 of 1,773 | 0 |
 
 Most of the cases of yash that differ are signals. W79 sorts them by
-cause, and a build of TinyGo passes 9,003. The count of bash-completion
-is from 2026-12-03, after hail moved to rline v0.18.0, which edits on a
-terminal with `TERM=dumb`, and followed bash in the quotes of a word to
-complete. W78 holds what is left of it.
+cause, and a build of TinyGo passes 9,003 cases of yash 2.61. The counts
+of yash, smoosh, git and bash-completion are from 2026-12-25. W78 holds what
+is left of bash-completion.
 
 The design is in [DESIGN.md](DESIGN.md). CONTRIBUTING.md says how to run
 each measure, and BACKLOG.md holds what is left.
@@ -149,7 +150,7 @@ decided. The number 4 belongs to an old question that D36 answered.
    Recommended: yes.
 7. Is an applet right to be safer than its reference, where the reference
    can write outside its folder or lose a file? hail does so in `cpio`,
-   `scp`, `uncompress -f` and `7z`, as [APPLETS.md](APPLETS.md) lists.
+   `scp`, `uncompress -f`, `7z` and `unrar`, as [APPLETS.md](APPLETS.md) lists.
    Recommended: yes.
 8. Must `gzip` end at the first damaged file, as GNU gzip does? The applet
    goes on with the next file. Recommended: follow GNU gzip.

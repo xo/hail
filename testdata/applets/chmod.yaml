@@ -518,3 +518,18 @@ cases:
       - {path: l, link: f}
       - {path: ld, link: d}
       - {path: dangle, link: nowhere}
+  - name: a mode with + that the umask blocks says nothing
+    args: [chmod, +w, f]
+    umask: "022"
+    files:
+      - {path: f, data: "x", mode: "444"}
+  - name: a mode with = that the umask blocks says nothing
+    args: [chmod, "=rw", f]
+    umask: "027"
+    files:
+      - {path: f, data: "x", mode: "755"}
+  - name: a mode after two dashes that the umask blocks says nothing
+    args: [chmod, --, -w, f]
+    umask: "022"
+    files:
+      - {path: f, data: "x", mode: "666"}

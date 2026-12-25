@@ -148,7 +148,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if modeSet {
 		m, err := mode.Parse(modeText)
 		if err != nil {
-			inv.Errorf("invalid mode %s", inv.QuoteAlways(modeText))
+			inv.Errorf("invalid mode %s", inv.Quote(modeText))
 			return applet.Exit(1)
 		}
 		// install applies MODE to no bits, and without the umask.
@@ -234,8 +234,14 @@ func (in *installer) creating(p string) {
 
 // makeParents makes each directory above the path p, and p itself when
 // self is true, with the mode 755. It reports whether it passed.
+// The message about a directory for -d has the quotes of the locale, as in
+// GNU install, and that of -D has plain ones.
 func (in *installer) makeParents(p string, self bool) bool {
 	inv := in.inv
+	quote := inv.Quote
+	if in.parents {
+		quote = inv.QuoteAlways
+	}
 	var prefixes []string
 	for i := 1; i < len(p); i++ {
 		if p[i] == '/' && p[i-1] != '/' {
@@ -252,11 +258,14 @@ func (in *installer) makeParents(p string, self bool) bool {
 		switch {
 		case err == nil && info.IsDir():
 			continue
+		case err == nil && self:
+			inv.Errorf("failed to access %s: %s", inv.QuoteAlways(p), applet.ErrorText(syscall.ENOTDIR))
+			return false
 		case err == nil:
-			inv.Errorf("cannot create directory %s: %s", inv.QuoteAlways(d), applet.ErrorText(syscall.ENOTDIR))
+			inv.Errorf("cannot create directory %s: %s", quote(d), applet.ErrorText(syscall.ENOTDIR))
 			return false
 		case !errors.Is(applet.Unwrap(err), syscall.ENOENT):
-			inv.Errorf("cannot create directory %s: %s", inv.QuoteAlways(d), applet.ErrorText(applet.Unwrap(err)))
+			inv.Errorf("cannot create directory %s: %s", quote(d), applet.ErrorText(applet.Unwrap(err)))
 			return false
 		}
 		fsys, name, err := inv.Resolve(d)
@@ -264,7 +273,7 @@ func (in *installer) makeParents(p string, self bool) bool {
 			err = vfs.Mkdir(fsys, name, defaultMode)
 		}
 		if err != nil {
-			inv.Errorf("cannot create directory %s: %s", inv.QuoteAlways(d), applet.ErrorText(applet.Unwrap(err)))
+			inv.Errorf("cannot create directory %s: %s", quote(d), applet.ErrorText(applet.Unwrap(err)))
 			return false
 		}
 		in.creating(d)
@@ -282,24 +291,24 @@ func (in *installer) makeDir(p string) bool {
 	}
 	fsys, name, err := inv.Resolve(p)
 	if err != nil {
-		inv.Errorf("cannot create directory %s: %s", inv.QuoteAlways(p), applet.ErrorText(applet.Unwrap(err)))
+		inv.Errorf("cannot create directory %s: %s", inv.Quote(p), applet.ErrorText(applet.Unwrap(err)))
 		return false
 	}
 	info, err := fs.Stat(fsys, name)
 	switch {
 	case err == nil && !info.IsDir():
-		inv.Errorf("cannot create directory %s: %s", inv.QuoteAlways(p), applet.ErrorText(syscall.EEXIST))
+		inv.Errorf("cannot create directory %s: %s", inv.Quote(p), applet.ErrorText(syscall.EEXIST))
 		return false
 	case err != nil:
 		if err := vfs.Mkdir(fsys, name, 0o700); err != nil {
-			inv.Errorf("cannot create directory %s: %s", inv.QuoteAlways(p), applet.ErrorText(applet.Unwrap(err)))
+			inv.Errorf("cannot create directory %s: %s", inv.Quote(p), applet.ErrorText(applet.Unwrap(err)))
 			return false
 		}
 		in.creating(p)
 	}
 	if in.uid != -1 || in.gid != -1 {
 		if err := vfs.Chown(fsys, name, in.uid, in.gid); err != nil {
-			inv.Errorf("cannot change ownership of %s: %s", inv.QuoteAlways(p), applet.ErrorText(applet.Unwrap(err)))
+			inv.Errorf("cannot change owner and permissions of %s: %s", inv.Quote(p), applet.ErrorText(applet.Unwrap(err)))
 			return false
 		}
 	}
@@ -333,6 +342,11 @@ func (in *installer) install(src, dest string) bool {
 		inv.Errorf("omitting directory %s", q(src))
 		return false
 	}
+	if dest == "" {
+		// GNU install reads an empty DEST as the working directory.
+		inv.Errorf("cannot overwrite directory %s with non-directory %s", q(dest), q(src))
+		return false
+	}
 	dfs, dname, err := inv.Resolve(dest)
 	if err != nil {
 		inv.Errorf("cannot create regular file %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
@@ -340,9 +354,21 @@ func (in *installer) install(src, dest string) bool {
 	}
 	destInfo, derr := fs.Lstat(dfs, dname)
 	exists := derr == nil
+	if strings.HasSuffix(dest, "/") && (!exists || !destInfo.IsDir()) {
+		what := "cannot create regular file"
+		if exists {
+			what = "cannot stat"
+		}
+		inv.Errorf("%s %s: %s", what, q(dest), applet.ErrorText(syscall.ENOTDIR))
+		return false
+	}
 	if exists {
 		if same(srcInfo, destInfo) {
 			inv.Errorf("%s and %s are the same file", q(src), q(dest))
+			return false
+		}
+		if destInfo.IsDir() && in.backup != backup.None {
+			inv.Errorf("cannot create regular file %s: %s", q(dest), applet.ErrorText(syscall.EISDIR))
 			return false
 		}
 		if destInfo.IsDir() {
@@ -361,6 +387,10 @@ func (in *installer) install(src, dest string) bool {
 	}
 	var backupName string
 	if exists {
+		if backup.Destroys(dfs, dname, in.backup, in.suffix, src, srcInfo) {
+			inv.Errorf("backing up %s might destroy source;  %s not copied", q(dest), q(src))
+			return false
+		}
 		if in.backup != backup.None {
 			b, err := backup.Make(dfs, dname, in.backup, in.suffix)
 			if err != nil {

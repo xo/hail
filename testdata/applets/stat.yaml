@@ -128,3 +128,37 @@ cases:
   - name: no %N for a file system
     args: [stat, -f, -c, "%N|%n", "é b"]
     files: *utf8
+  - name: the hexadecimal prefix
+    args: [stat, -c, "%#f|%#10f|%#010f|%#t|%-#10f|", f]
+    files: &f
+      - {path: f, data: "x\n", mtime: "1969-12-31T23:59:58.7481Z"}
+      - {path: a b, data: "x\n"}
+  - name: a quoted name
+    args: [stat, -c, "%Qn|%10Qn|%Qs", f, a b]
+    files: *f
+  - name: a quoted name in the style of C
+    args: [stat, -c, "%Qn", a b]
+    env: [QUOTING_STYLE=c]
+    files: *f
+  - name: a time before the epoch with a fraction
+    args: [stat, -c, "%.3Y|%.1Y|%.Y|%Y|%.20Y", f]
+    files: *f
+  - name: the last of --printf and -c wins
+    args: [stat, --printf, "%s", -c, "%a", f]
+    files: *f
+  - name: the last of -c and --printf wins
+    args: [stat, -c, "%a", --printf, "%s\\e", f]
+    files: *f
+  - name: an empty format
+    args: [stat, -c, "", f, f]
+    files: *f
+  - name: an empty format of --printf
+    args: [stat, --printf, "", f, f]
+    files: *f
+  - name: a width before a percent sign
+    args: [stat, -c, "abc%5%", f, f]
+    files: *f
+  - name: a format that ends in a width
+    args: [stat, -c, "%5", f]
+    env: [LC_ALL=C.UTF-8]
+    files: *f

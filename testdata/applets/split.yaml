@@ -320,3 +320,5 @@ cases:
     files:
       - {path: f, data: "1\n2\n"}
     skip: "needs a shell"
+  - name: a suffix length below zero
+    args: [split, -a, "-1"]

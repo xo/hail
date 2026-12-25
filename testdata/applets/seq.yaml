@@ -474,3 +474,10 @@ cases:
   - name: "seq --help"
     args: ["seq", "--help"]
     skip: "the help of hail has its own words (D53)"
+  - name: a last number with a fraction that no number reaches
+    args: [seq, "1", "1", "1.5"]
+  - name: a last number with a fraction past the format
+    args: [seq, -f, "<%.0f>", "1", "0.4", "2.5"]
+  - name: not a number in UTF-8
+    args: [seq, nan]
+    env: [LC_ALL=C.UTF-8]

@@ -64,9 +64,12 @@ type options struct {
 	widthSet     bool
 	pageWidth    int
 	pageWidthSet bool
-	firstPage    int
-	lastPage     int
-	pagesSet     bool
+	// cut is true when -W comes after -w, so that pr cuts the lines of one
+	// column.
+	cut       bool
+	firstPage int
+	lastPage  int
+	pagesSet  bool
 }
 
 // pr is one run of pr.
@@ -228,7 +231,7 @@ func (p *pr) layout() {
 	// or -S is given.
 	p.align = !o.join && !(o.sepChar && !o.sepStringSet && !o.widthSet && !o.pageWidthSet)
 	if !p.tabular {
-		p.align = o.pageWidthSet && !o.join
+		p.align = o.cut && !o.join
 		p.colWidth = p.lineWidth
 		return
 	}

@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"strconv"
 	"strings"
+	"syscall"
 )
 
 // The forms of an untagged line. The first untagged line of a file of
@@ -37,21 +38,35 @@ type line struct {
 // checkFile checks the checksums that the file name lists.
 func (s *summer) checkFile(ctx context.Context, name string) error {
 	o := s.o
-	var r io.Reader = s.inv.Stdin
+	r := s.stdin
+	shown := s.quote(name)
+	if name == "-" {
+		shown = s.quote("standard input")
+	}
 	if name != "-" {
 		f, err := s.inv.Open(name)
 		if err != nil {
-			s.inv.Error(err)
+			s.error(err)
+			if o.perl {
+				return &statusError{perlStatus(err)}
+			}
 			return err
 		}
 		defer f.Close()
-		if fi, err := f.Stat(); err == nil && fi.IsDir() {
-			s.inv.Errorf("%s: read error", s.inv.QuoteFile(name))
-			return errFailed
-		}
 		r = f
+		if fi, err := f.Stat(); err == nil && fi.IsDir() {
+			if !o.perl {
+				s.inv.Errorf("%s: read error", shown)
+				return errFailed
+			}
+			// Perl opens a directory, and reads no line from it.
+			r = strings.NewReader("")
+		}
 	}
 	br := bufio.NewReaderSize(r, 64*1024)
+	if o.perl && name == "-" {
+		s.stdin = br
+	}
 	var t tally
 	form := formUnknown
 	failed := false
@@ -61,20 +76,26 @@ func (s *summer) checkFile(ctx context.Context, name string) error {
 		}
 		raw, rerr := br.ReadBytes('\n')
 		if len(raw) == 0 && rerr != nil {
-			if rerr != io.EOF {
-				s.inv.Errorf("%s: read error", s.inv.QuoteFile(name))
+			// Perl reads no line from a directory, and gives no error.
+			if rerr != io.EOF && (!o.perl || !errors.Is(rerr, syscall.EISDIR)) {
+				s.inv.Errorf("%s: read error", shown)
 				failed = true
 			}
 			break
 		}
 		l, skip, ok := s.parse(raw, &form)
+		if ok && !o.perl && name == "-" && l.name == "-" {
+			// The standard input holds the list already. Perl reads on
+			// after the line.
+			ok = false
+		}
 		switch {
 		case skip:
 			continue
 		case !ok:
 			t.improper++
-			if o.mode == warn {
-				s.inv.Errorf("%s: %d: improperly formatted %s checksum line", s.inv.QuoteFile(name), n, s.display())
+			if o.warn {
+				s.inv.Errorf("%s: %d: improperly formatted %s checksum line", shown, n, s.display())
 			}
 			continue
 		}
@@ -85,10 +106,14 @@ func (s *summer) checkFile(ctx context.Context, name string) error {
 		}
 	}
 	if t.valid == 0 {
-		s.inv.Errorf("%s: no properly formatted checksum lines found", s.inv.QuoteFile(name))
+		if o.perl {
+			s.inv.Errorf("%s: no properly formatted SHA checksum lines found", shown)
+		} else {
+			s.inv.Errorf("%s: no properly formatted checksum lines found", shown)
+		}
 		return errFailed
 	}
-	if o.mode != statusOnly {
+	if !o.statusOnly {
 		if err := s.out.Flush(); err != nil {
 			return &writeError{err}
 		}
@@ -102,7 +127,7 @@ func (s *summer) checkFile(ctx context.Context, name string) error {
 			s.inv.Errorf("WARNING: %s did NOT match", plural(t.mismatch, "computed checksum", "computed checksums"))
 		}
 		if o.ignoreMissing && t.verified == 0 {
-			s.inv.Errorf("%s: no file was verified", s.inv.QuoteFile(name))
+			s.inv.Errorf("%s: no file was verified", shown)
 		}
 	}
 	if failed || t.mismatch > 0 || t.readFail > 0 || o.strict && t.improper > 0 || o.ignoreMissing && t.verified == 0 {
@@ -126,6 +151,9 @@ func plural(n int, one, many string) string {
 // display names the algorithm in the message of a line that is not a
 // checksum.
 func (s *summer) display() string {
+	if s.o.perl {
+		return "SHA"
+	}
 	if s.shown != "" {
 		return s.shown
 	}
@@ -135,8 +163,15 @@ func (s *summer) display() string {
 // verify computes the checksum of the file of the line l and compares it.
 func (s *summer) verify(ctx context.Context, l *line, t *tally) error {
 	o := s.o
+	if o.perl && o.ignoreMissing {
+		// shasum skips a name that a file test does not find. This
+		// includes "-", unless a file has that name.
+		if _, err := s.inv.Stat(l.name); err != nil {
+			return nil
+		}
+	}
 	got, _, err := s.hashFile(ctx, l.name, l.d)
-	shown := s.inv.QuoteFile(l.name)
+	shown := s.quote(l.name)
 	if err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -147,24 +182,28 @@ func (s *summer) verify(ctx context.Context, l *line, t *tally) error {
 		if ferr := s.out.Flush(); ferr != nil {
 			return &writeError{ferr}
 		}
-		s.inv.Error(err)
+		s.error(err)
 		t.readFail++
-		if o.mode != statusOnly {
+		if !o.statusOnly {
 			if _, err := s.out.WriteString(shown + ": FAILED open or read\n"); err != nil {
 				return &writeError{err}
 			}
 		}
 		return nil
 	}
-	t.verified++
 	var msg string
 	if bytes.Equal(got, l.sum) {
-		if o.mode != statusOnly && o.mode != quiet {
+		t.verified++
+		if !o.statusOnly && !o.quiet {
 			msg = ": OK\n"
 		}
 	} else {
+		if !o.perl {
+			// shasum counts only a file that matches as verified.
+			t.verified++
+		}
 		t.mismatch++
-		if o.mode != statusOnly {
+		if !o.statusOnly {
 			msg = ": FAILED\n"
 		}
 	}
@@ -179,6 +218,9 @@ func (s *summer) verify(ctx context.Context, l *line, t *tally) error {
 // parse parses the line raw of a file of checksums. skip is true for an
 // empty line and a comment. ok is false for a line that is not a checksum.
 func (s *summer) parse(raw []byte, form *int) (l *line, skip, ok bool) {
+	if s.o.perl {
+		return s.parsePerl(string(raw))
+	}
 	text := string(raw)
 	text = strings.TrimSuffix(text, "\n")
 	if i := strings.IndexByte(text, 0); i >= 0 {
@@ -244,24 +286,24 @@ func unescape(s string) (string, bool) {
 func tagDigest(tag string) (digest, bool) {
 	for _, a := range []*algo{algoMD5, algoSHA1, algoSHA224, algoSHA256, algoSHA384, algoSHA512, algoSM3} {
 		if tag == a.display {
-			return digest{a, a.size}, true
+			return digest{a: a, bits: a.size}, true
 		}
 	}
 	if tag == "BLAKE2b" {
-		return digest{algoBLAKE2b, 512}, true
+		return digest{a: algoBLAKE2b, bits: 512}, true
 	}
 	if n, ok := strings.CutPrefix(tag, "BLAKE2b-"); ok {
 		bits, err := strconv.Atoi(n)
 		if err != nil || bits <= 0 || bits > 512 || bits%8 != 0 || n[0] == '+' {
 			return digest{}, false
 		}
-		return digest{algoBLAKE2b, bits}, true
+		return digest{a: algoBLAKE2b, bits: bits}, true
 	}
 	if n, ok := strings.CutPrefix(tag, "SHA3-"); ok {
 		switch n {
 		case "224", "256", "384", "512":
 			bits, _ := strconv.Atoi(n)
-			return digest{algoSHA3, bits}, true
+			return digest{a: algoSHA3, bits: bits}, true
 		}
 	}
 	return digest{}, false
@@ -340,18 +382,18 @@ func (s *summer) untaggedDigest(text string) (digest, []byte, bool) {
 	switch a := o.d.a; a {
 	case algoSHA2:
 		for _, c := range []*algo{algoSHA224, algoSHA256, algoSHA384, algoSHA512} {
-			sizes = append(sizes, digest{c, c.size})
+			sizes = append(sizes, digest{a: c, bits: c.size})
 		}
 	case algoSHA3:
 		for _, b := range a.bits {
-			sizes = append(sizes, digest{a, b})
+			sizes = append(sizes, digest{a: a, bits: b})
 		}
 	case algoBLAKE2b:
 		for b := 8; b <= 512; b += 8 {
-			sizes = append(sizes, digest{a, b})
+			sizes = append(sizes, digest{a: a, bits: b})
 		}
 	default:
-		sizes = append(sizes, digest{a, a.size})
+		sizes = append(sizes, digest{a: a, bits: a.size})
 	}
 	for _, d := range sizes {
 		if sum, ok := s.decodeSum(text, d.bits); ok {

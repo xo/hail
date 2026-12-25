@@ -114,6 +114,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		if ctx.Err() != nil {
 			break
 		}
+		if name == "" {
+			w.out.Flush()
+			inv.Errorf("invalid zero-length file name")
+			status = 1
+			continue
+		}
 		if !w.file(ctx, name, implicit) {
 			status = 1
 		}

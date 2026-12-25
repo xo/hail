@@ -11,7 +11,6 @@ import (
 	"io"
 	"io/fs"
 	"path"
-	"slices"
 	"strings"
 	"syscall"
 
@@ -19,6 +18,7 @@ import (
 	"github.com/xo/hail/applets/internal/argmatch"
 	"github.com/xo/hail/applets/internal/backup"
 	"github.com/xo/hail/applets/realpath"
+	"github.com/xo/hail/internal/ptrsort"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
@@ -496,6 +496,9 @@ func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, kn
 		}
 		if !info.IsDir() {
 			switch {
+			case backup.Destroys(dfs, dname, c.backup, c.suffix, src, info):
+				inv.Errorf("backing up %s might destroy source;  %s not copied", q(dest), q(shown))
+				return false
 			case c.backup != backup.None:
 				b, err := backup.Make(dfs, dname, c.backup, c.suffix)
 				if err != nil {
@@ -516,6 +519,22 @@ func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, kn
 	}
 	if info.IsDir() {
 		return c.dir(ctx, src, shown, info, dfs, dname, dest, exists, top)
+	}
+	if strings.HasSuffix(dest, "/") && !exists {
+		// A name with a slash at its end is a folder, and open(2) makes
+		// no folder.
+		err := syscall.ENOTDIR
+		if parent, perr := fs.Stat(dfs, path.Dir(dname)); perr != nil || !parent.IsDir() {
+			err = syscall.ENOENT
+		}
+		inv.Errorf("cannot create regular file %s: %s", q(dest), applet.ErrorText(err))
+		return false
+	}
+	if derr == nil && exists && destInfo.Mode()&fs.ModeSymlink != 0 && !c.hardLink && !c.symLink && info.Mode()&fs.ModeSymlink == 0 {
+		if _, err := fs.Stat(dfs, dname); errors.Is(applet.Unwrap(err), syscall.ENOENT) {
+			inv.Errorf("not writing through dangling symlink %s", q(dest))
+			return false
+		}
 	}
 	c.report(shown, dest, backupName)
 	switch {
@@ -869,7 +888,7 @@ func readdir(fsys fs.FS, name string) ([]dirent, error) {
 // sortByInode sorts entries by their inodes, and keeps the order of
 // readdir(3) for one inode, as GNU cp copies them.
 func sortByInode(entries []dirent) {
-	slices.SortStableFunc(entries, func(a, b dirent) int {
+	ptrsort.StableFunc(entries, func(a, b *dirent) int {
 		return cmp.Compare(a.ino, b.ino)
 	})
 }

@@ -214,6 +214,9 @@ func writeQueued(svm *vm) error {
 		return nil
 	}
 	b, err := svm.e.files.ReadFile(q.text)
+	if errors.Is(err, ErrRead) {
+		return err
+	}
 	if err != nil || len(b) == 0 {
 		return nil
 	}
@@ -505,7 +508,11 @@ func cmd_newLineReader(filename string) instruction {
 		rest, ok := svm.e.lines[filename]
 		if !ok {
 			if svm.e.files != nil {
-				if b, err := svm.e.files.ReadFile(filename); err == nil {
+				b, err := svm.e.files.ReadFile(filename)
+				if errors.Is(err, ErrRead) {
+					return err
+				}
+				if err == nil {
 					rest = string(b)
 				}
 			}

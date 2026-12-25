@@ -37,9 +37,15 @@ const (
 
 // unzipOptions holds what the flags of unzip ask for.
 type unzipOptions struct {
-	// mode is 'x' to extract, 'l' and 'v' to list, 't' to test, and 'p' to
-	// write to the standard output.
-	mode      byte
+	// mode is 'x' to extract, 'l' and 'v' to list, 't' to test, 'p' to
+	// write to the standard output, 'c' to do so with the names, and 'z' to
+	// show the comment.
+	mode byte
+	// update is set for -u and -f, which leave a file that is not older
+	// than its member. freshen is set for -f, which makes no new file.
+	update    bool
+	freshen   bool
+	fold      bool
 	quiet     int
 	overwrite bool
 	never     bool
@@ -79,6 +85,11 @@ func unzipSpec() applet.Spec {
 			Bool("verbose", "list the members with their sizes, methods and CRCs, or show the version", ox.Short("v"), ox.ShortOnly()).
 			Bool("test", "test the data of the members", ox.Short("t"), ox.ShortOnly()).
 			Bool("pipe", "write the members to the standard output", ox.Short("p"), ox.ShortOnly()).
+			Bool("names", "write the members to the standard output, each with its name", ox.Short("c"), ox.ShortOnly()).
+			Bool("comment", "write only the comment of the archive", ox.Short("z"), ox.ShortOnly()).
+			Bool("freshen", "extract only the members that are newer than a file that exists", ox.Short("f"), ox.ShortOnly()).
+			Bool("update", "extract the members that are newer than their file or have none", ox.Short("u"), ox.ShortOnly()).
+			Bool("fold", "match the names without regard to case", ox.Short("C"), ox.ShortOnly()).
 			Bool("zipinfo", "run zipinfo with the rest of the arguments", ox.Short("Z"), ox.ShortOnly()).
 			String("exdir", "extract the members into the folder DIR", ox.Short("d"), ox.ShortOnly(), ox.Spec("DIR")).
 			Bool("exclude", "leave out the members that match the names after it", ox.Short("x"), ox.ShortOnly()).
@@ -189,8 +200,14 @@ func (o *unzipOptions) flags(inv *applet.Invocation, a string, rest []string) (i
 	for j := 1; j < len(a); j++ {
 		c := a[j]
 		switch c {
-		case 'l', 'v', 't', 'p':
+		case 'l', 'v', 't', 'p', 'c', 'z':
 			o.mode = c
+		case 'f':
+			o.freshen, o.update = true, true
+		case 'u':
+			o.update = true
+		case 'C':
+			o.fold = true
 		case 'Z':
 			fmt.Fprintln(inv.Stderr, "error:  -Z must be first option for ZipInfo mode (check UNZIP variable?)")
 			return 0, unzipUsage(inv), false
@@ -275,7 +292,7 @@ func (u *unzipper) open() (*zip.Reader, func(), bool) {
 		}
 		ra, closeIt = strings.NewReader(string(b)), func() {}
 	}
-	if u.o.quiet == 0 && (u.o.mode == 'x' || u.o.mode == 't' || u.o.mode == 'l' || u.o.mode == 'v') {
+	if u.o.quiet == 0 && u.o.mode != 'p' {
 		fmt.Fprintf(u.out, "Archive:  %s\n", u.o.archive)
 	}
 	zr, err := zip.NewReader(ra, u.size)
@@ -300,11 +317,17 @@ func (u *unzipper) open() (*zip.Reader, func(), bool) {
 
 // run runs the operation of the flags.
 func (u *unzipper) run() applet.Result {
-	_, closeIt, ok := u.open()
+	zr, closeIt, ok := u.open()
 	if !ok {
 		return applet.Exit(u.status)
 	}
 	defer closeIt()
+	if u.o.mode == 'z' || u.o.quiet == 0 && u.o.mode != 'p' {
+		u.comment(zr.Comment)
+	}
+	if u.o.mode == 'z' {
+		return applet.Exit(u.status)
+	}
 	if len(u.files) == 0 {
 		u.warn("warning [%s]:  zipfile is empty\n", u.o.archive)
 		return applet.Exit(statusWarn)
@@ -317,7 +340,7 @@ func (u *unzipper) run() applet.Result {
 		u.listVerbose(sel)
 	case 't':
 		u.test(sel)
-	case 'p':
+	case 'p', 'c':
 		u.pipe(sel)
 	default:
 		u.extract(sel)
@@ -326,6 +349,28 @@ func (u *unzipper) run() applet.Result {
 		return applet.Canceled(u.ctx)
 	}
 	return applet.Exit(u.status)
+}
+
+// comment writes the comment s of the archive without its carriage
+// returns, and ends its last line.
+func (u *unzipper) comment(s string) {
+	if s == "" {
+		return
+	}
+	s = strings.ReplaceAll(s, "\r", "")
+	_, _ = u.out.WriteString(s)
+	if !strings.HasSuffix(s, "\n") {
+		_ = u.out.WriteByte('\n')
+	}
+}
+
+// match reports whether the member name matches the wildcard p, without
+// regard to case for -C.
+func (u *unzipper) match(p, name string) bool {
+	if u.o.fold {
+		p, name = strings.ToLower(p), strings.ToLower(name)
+	}
+	return match(p, name)
 }
 
 // selected returns the indexes of the members that the names select and
@@ -338,13 +383,13 @@ func (u *unzipper) selected() []int {
 	for i, f := range u.files {
 		ok := len(u.o.include) == 0
 		for k, p := range u.o.include {
-			if match(p, f.Name) {
+			if u.match(p, f.Name) {
 				found[k] = true
 				ok = true
 			}
 		}
 		for k, p := range u.o.exclude {
-			if match(p, f.Name) {
+			if u.match(p, f.Name) {
 				excluded[k] = true
 				ok = false
 			}

@@ -1,7 +1,8 @@
 // Package sum holds the applets that print and check checksums: md5sum,
 // sha1sum, sha224sum, sha256sum, sha384sum, sha512sum, b2sum, sum and
 // cksum. They follow the programs of the same names in GNU coreutils (D47,
-// D51). cksum -a sm3 is not here, because Go has no SM3.
+// D51). cksum -a sm3 is not here, because Go has no SM3. The package also
+// holds shasum, which follows the program of the Perl module Digest::SHA.
 package sum
 
 import (
@@ -49,20 +50,15 @@ var Cksum = &applet.Command{Name: "cksum", Run: runCksum}
 // Sum is the applet sum.
 var Sum = &applet.Command{Name: "sum", Run: runSum}
 
-// Verbosity of a check: --status, --warn and --quiet replace each other.
-const (
-	normal = iota
-	statusOnly
-	warn
-	quiet
-)
-
 // options holds what the flags ask for.
 type options struct {
 	d digest
 	// cksum is true for cksum, which tags its lines by default and takes
 	// --base64 and --raw.
 	cksum bool
+	// perl is true for shasum, whose names, messages and lines of a check
+	// differ from those of GNU.
+	perl bool
 
 	check   bool
 	tagged  bool
@@ -78,15 +74,18 @@ type options struct {
 
 	ignoreMissing bool
 	strict        bool
-	mode          int
-	modeFlag      string
+	// statusOnly, warn and quiet are --status, --warn and --quiet of a
+	// check. In the GNU programs each replaces the others.
+	statusOnly, warn, quiet bool
+	// modeFlag names the last of these flags, without its dashes.
+	modeFlag string
 }
 
 // digestCommand returns the command name, which prints the digest of the
 // algorithm a.
 func digestCommand(name string, a *algo, what string) *applet.Command {
 	return &applet.Command{Name: name, Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
-		o := &options{d: digest{a, a.size}, binary: -1}
+		o := &options{d: digest{a: a, bits: a.size}, binary: -1}
 		flags := ox.Flags().
 			Hook("binary", "read in binary mode", func(*ox.Context) { o.binary = 1 }, ox.Short("b")).
 			Bool("check", "read checksums from the FILEs and check them", ox.Short("c"), ox.Bind(&o.check))
@@ -116,21 +115,24 @@ func digestCommand(name string, a *algo, what string) *applet.Command {
 
 // checkFlags adds the flags that apply to a check to flags.
 func checkFlags(flags *ox.FlagSet, order []string, o *options) (*ox.FlagSet, []string) {
-	setMode := func(mode int, name string) func(*ox.Context) {
-		return func(*ox.Context) { o.mode, o.modeFlag = mode, name }
+	setMode := func(name string) func(*ox.Context) {
+		return func(*ox.Context) {
+			o.statusOnly, o.warn, o.quiet = name == "status", name == "warn", name == "quiet"
+			o.modeFlag = name
+		}
 	}
 	flags = flags.
 		Bool("ignore-missing", "do not fail or report for a missing file", ox.Bind(&o.ignoreMissing)).
-		Hook("quiet", "do not print OK for each file that matches", setMode(quiet, "quiet")).
-		Hook("status", "print nothing, and give the result in the status only", setMode(statusOnly, "status")).
+		Hook("quiet", "do not print OK for each file that matches", setMode("quiet")).
+		Hook("status", "print nothing, and give the result in the status only", setMode("status")).
 		Bool("strict", "fail on a line that is not a checksum", ox.Bind(&o.strict)).
-		Hook("warn", "warn about each line that is not a checksum", setMode(warn, "warn"), ox.Short("w"))
+		Hook("warn", "warn about each line that is not a checksum", setMode("warn"), ox.Short("w"))
 	return flags, append(order, "ignore-missing", "quiet", "status", "strict", "warn")
 }
 
 // runCksum runs cksum.
 func runCksum(ctx context.Context, inv *applet.Invocation) applet.Result {
-	o := &options{d: digest{algoCRC, 0}, binary: -1, cksum: true, tagged: true}
+	o := &options{d: digest{a: algoCRC, bits: 0}, binary: -1, cksum: true, tagged: true}
 	flags := ox.Flags().
 		String("algorithm", "the algorithm of the digest: bsd, sysv, crc, crc32b, md5, sha1, sha224, sha256, sha384, sha512, sha2, sha3 or blake2b", ox.Short("a"), ox.Spec("TYPE"), ox.BindSet(&o.algoArg, &o.algoSet)).
 		Bool("base64", "print digests in base64, not in hexadecimal", ox.Bind(&o.b64)).
@@ -175,7 +177,7 @@ func runCksum(ctx context.Context, inv *applet.Invocation) applet.Result {
 			}
 			return inv.Usage(1, "%s", b.String())
 		}
-		o.d = digest{found, found.size}
+		o.d = digest{a: found, bits: found.size}
 	}
 	return run(ctx, inv, o, files)
 }
@@ -207,7 +209,7 @@ func run(ctx context.Context, inv *applet.Invocation, o *options, files []string
 		return inv.Usage(1, "--tag does not support --text mode")
 	case !o.check && o.ignoreMissing:
 		return inv.Usage(1, "the --ignore-missing option is meaningful only when verifying checksums")
-	case !o.check && o.mode != normal:
+	case !o.check && o.modeFlag != "":
 		return inv.Usage(1, "the --%s option is meaningful only when verifying checksums", o.modeFlag)
 	case !o.check && o.strict:
 		return inv.Usage(1, "the --strict option is meaningful only when verifying checksums")
@@ -224,12 +226,18 @@ func run(ctx context.Context, inv *applet.Invocation, o *options, files []string
 		inv.Errorf("the algorithm sm3 is not supported")
 		return applet.Exit(1)
 	}
+	return runFiles(ctx, inv, o, files)
+}
+
+// runFiles prints or checks the checksums of the files files, or of the
+// standard input without files.
+func runFiles(ctx context.Context, inv *applet.Invocation, o *options, files []string) applet.Result {
 	named := len(files) > 0
 	if !named {
 		files = []string{"-"}
 	}
 	out := bufio.NewWriterSize(inv.Stdout, 64*1024)
-	s := &summer{inv: inv, o: o, out: out}
+	s := &summer{inv: inv, o: o, out: out, stdin: inv.Stdin}
 	ok := true
 	for _, name := range files {
 		if ctx.Err() != nil {
@@ -242,9 +250,15 @@ func run(ctx context.Context, inv *applet.Invocation, o *options, files []string
 			err = s.printFile(ctx, name, named)
 		}
 		var we *writeError
+		var se *statusError
 		switch {
 		case errors.As(err, &we):
 			return inv.WriteError(we.err)
+		case errors.As(err, &se):
+			if err := out.Flush(); err != nil {
+				return inv.WriteError(err)
+			}
+			return applet.Exit(se.status)
 		case err != nil:
 			ok = false
 		}
@@ -311,6 +325,16 @@ func (e *writeError) Error() string {
 	return e.err.Error()
 }
 
+// statusError is an error that ends the applet at once with a status,
+// after its message.
+type statusError struct {
+	status int
+}
+
+func (e *statusError) Error() string {
+	return "status " + strconv.Itoa(e.status)
+}
+
 // summer prints and checks checksums.
 type summer struct {
 	inv *applet.Invocation
@@ -319,14 +343,36 @@ type summer struct {
 	// shown names the algorithm of the last line that was a checksum,
 	// which GNU names in the message of a line that is not.
 	shown string
+	// stdin is the standard input. A check of shasum that reads its list
+	// from the standard input reads the file "-" of the list from there too.
+	stdin io.Reader
 	// buf holds what copyCtx reads, for every file.
 	buf []byte
+}
+
+// error writes the error err of a file. shasum writes the name as it is,
+// and the GNU programs quote it.
+func (s *summer) error(err error) {
+	var pe *fs.PathError
+	if s.o.perl && errors.As(err, &pe) {
+		s.inv.Errorf("%s: %s", pe.Path, applet.ErrorText(pe.Err))
+		return
+	}
+	s.inv.Error(err)
+}
+
+// quote returns the file name name for a message or a line of a check.
+func (s *summer) quote(name string) string {
+	if s.o.perl {
+		return name
+	}
+	return s.inv.QuoteFile(name)
 }
 
 // open opens the file name, or the standard input for "-", to read.
 func (s *summer) open(name string) (io.Reader, func(), error) {
 	if name == "-" {
-		return s.inv.Stdin, func() {}, nil
+		return s.stdin, func() {}, nil
 	}
 	f, err := s.inv.Open(name)
 	if err != nil {
@@ -397,7 +443,7 @@ func (s *summer) printFile(ctx context.Context, name string, named bool) error {
 	o := s.o
 	sum, size, err := s.hashFile(ctx, name, o.d)
 	if err != nil {
-		s.inv.Error(err)
+		s.error(err)
 		return err
 	}
 	end := byte('\n')
@@ -420,9 +466,9 @@ func (s *summer) printFile(ctx context.Context, name string, named bool) error {
 			text = base64.StdEncoding.EncodeToString(sum)
 		}
 		shown := name
-		if !o.zero && strings.ContainsAny(name, "\\\n\r") {
+		if e := o.escape(name); !o.zero && e != name {
 			b = append(b, '\\')
-			shown = escape(name)
+			shown = e
 		}
 		if o.tagged {
 			b = fmt.Appendf(b, "%s (%s) = %s", o.d.tag(), shown, text)
@@ -430,6 +476,9 @@ func (s *summer) printFile(ctx context.Context, name string, named bool) error {
 			mode := byte(' ')
 			if o.binary == 1 {
 				mode = '*'
+			}
+			if o.d.mode != 0 {
+				mode = o.d.mode
 			}
 			b = fmt.Appendf(b, "%s %c%s", text, mode, shown)
 		}
@@ -458,6 +507,14 @@ func legacyLine(a *algo, sum []byte, size uint64) []byte {
 	return fmt.Appendf(nil, "%d %d", v, size)
 }
 
+// escape escapes the name name as the program of o does.
+func (o *options) escape(name string) string {
+	if o.perl {
+		return perlEscaper.Replace(name)
+	}
+	return escape(name)
+}
+
 // escape escapes each backslash, newline and carriage return in the name
 // name, as the GNU programs do in a checksum line.
 func escape(name string) string {
@@ -467,7 +524,7 @@ func escape(name string) string {
 
 // runSum runs sum.
 func runSum(ctx context.Context, inv *applet.Invocation) applet.Result {
-	o := &options{d: digest{algoBSD, 0}, binary: -1}
+	o := &options{d: digest{a: algoBSD, bits: 0}, binary: -1}
 	files, res, ok := inv.Parse(applet.Spec{
 		Usage:    "print the 16 bit checksum of BSD or of System V",
 		Operands: "[FILE]...",

@@ -864,3 +864,431 @@ cases:
     data: |
       hi
     mode: "644"
+- name: extract an archive with a comment
+  stdout: "Archive:  c.zip\na comment\nline 2\n extracting: d/a                     \n    linking: l                       -> d/a \nfinishing deferred symbolic links:\n  l                      -> d/a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: l
+    link: d/a
+- name: list an archive with a comment
+  stdout: "Archive:  c.zip\na comment\nline 2\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n        2  2000-01-02 03:04   d/a\n        3  2000-01-02 03:04   l\n---------                     -------\n        5                     2 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+- name: list an archive with a comment and -q
+  stdout: "  Length      Date    Time    Name\n---------  ---------- -----   ----\n        2  2000-01-02 03:04   d/a\n        3  2000-01-02 03:04   l\n---------                     -------\n        5                     2 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+- name: list with -v an archive with a comment
+  stdout: "Archive:  c.zip\na comment\nline 2\n Length   Method    Size  Cmpr    Date    Time   CRC-32   Name\n--------  ------  ------- ---- ---------- ----- --------  ----\n       2  Stored        2   0% 2000-01-02 03:04 ddeaa107  d/a\n       3  Stored        3   0% 2000-01-02 03:04 9836d34d  l\n--------          -------  ---                            -------\n       5                5   0%                            2 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+- name: test an archive with a comment
+  stdout: "Archive:  c.zip\na comment\nline 2\n    testing: d/a                      OK\n    testing: l                        OK\nNo errors detected in compressed data of c.zip.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+- name: the comment
+  stdout: "Archive:  c.zip\na comment\nline 2\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+- name: the comment with -q
+  stdout: |
+    a comment
+    line 2
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+- name: members and their names to the output
+  stdout: "Archive:  c.zip\na comment\nline 2\n extracting: d/a                     \na\n\n extracting: l                       \nd/a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+- name: members and their names to the output with -q
+  stdout: |-
+    a
+    d/a
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+- name: a member that is compressed to the output with its name
+  stdout: "Archive:  a.zip\n  inflating: big                     \nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n extracting: x                       \n#!/bin/sh\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zip
+    data64: UEsDBAoAAAAAAIMYIigAAAAAAAAAAAAAAAACAAAAZC9QSwMECgAAAAAAgxgiKAeh6t0CAAAAAgAAAAMAAABkL2FhClBLAwQKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAAAGQvYmJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAAAGJpZ+3BMQEAAADCoNqLbw0PoAAAgHcDUEsDBAoAAAAAAIMYIigdnfsECgAAAAoAAAABAAAAeCMhL2Jpbi9zaApQSwECHgMKAAAAAACDGCIoAAAAAAAAAAAAAAAAAgAAAAAAAAAAABAA7UEAAAAAZC9QSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAAAAAAAAABAAAApIEgAAAAZC9hUEsBAh4DCgAAAAAAgxgiKGcmDAMDAAAAAwAAAAMAAAAAAAAAAQAAAICBQwAAAGQvYlBLAQIeAxQAAAAIAIMYIijnF+6YFAAAALgLAAADAAAAAAAAAAEAAACkgWcAAABiaWdQSwECHgMKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAAAAAAAAABAAAA7YGcAAAAeFBLBQYAAAAABQAFAPIAAADFAAAAAAA=
+    mode: "644"
+- name: freshen without files
+  stdout: "Archive:  c.zip\na comment\nline 2\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+- name: freshen an older file
+  stdout: "Archive:  c.zip\na comment\nline 2\n extracting: d/a                     \n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+- name: freshen a newer file
+  stdout: "Archive:  c.zip\na comment\nline 2\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      old
+    mode: "644"
+- name: freshen a file with the same time
+  stdout: "Archive:  c.zip\na comment\nline 2\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      old
+    mode: "644"
+- name: freshen an older file with a question
+  stdout: "Archive:  c.zip\na comment\nline 2\n extracting: d/a                     \n"
+  stderr: "replace d/a? [y]es, [n]o, [A]ll, [N]one, [r]ename: "
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+- name: update
+  stdout: "Archive:  c.zip\na comment\nline 2\n    linking: l                       -> d/a \nfinishing deferred symbolic links:\n  l                      -> d/a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: d/a
+- name: update an older file and never replace
+  stdout: "Archive:  c.zip\na comment\nline 2\n    linking: l                       -> d/a \nfinishing deferred symbolic links:\n  l                      -> d/a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: d/a
+- name: update an older file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+  - path: l
+    link: d/a
+- name: update a link
+  stdout: "Archive:  c.zip\na comment\nline 2\nl exists and is a symbolic link.\n    linking: l                       -> d/a \nfinishing deferred symbolic links:\n  l                      -> d/a\n"
+  stderr: "replace l? [y]es, [n]o, [A]ll, [N]one, [r]ename: "
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: f
+    data: |
+      f
+    mode: "644"
+  - path: l
+    link: d/a
+- name: replace a link to nothing
+  stdout: "Archive:  c.zip\na comment\nline 2\nl exists and is a symbolic link with no real file.\n    linking: l                       -> d/a \nfinishing deferred symbolic links:\n  l                      -> d/a\n"
+  stderr: "replace l? [y]es, [n]o, [A]ll, [N]one, [r]ename: "
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: l
+    link: d/a
+- name: keep a link to nothing
+  stdout: "Archive:  c.zip\na comment\nline 2\nl exists and is a symbolic link with no real file.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: l
+    link: gone
+- name: a link to nothing with -q
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: l
+    link: gone
+- name: replace a link without a question
+  stdout: "Archive:  c.zip\na comment\nline 2\n    linking: l                       -> d/a \nfinishing deferred symbolic links:\n  l                      -> d/a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: l
+    link: d/a
+- name: a link with -n
+  stdout: "Archive:  c.zip\na comment\nline 2\nl exists and is a symbolic link.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: f
+    data: |
+      f
+    mode: "644"
+  - path: l
+    link: f
+- name: answer with a new name
+  stdout: "Archive:  c.zip\na comment\nline 2\n extracting: new                     \n"
+  stderr: "replace d/a? [y]es, [n]o, [A]ll, [N]one, [r]ename: new name: "
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      old
+    mode: "644"
+  - path: new
+    data: |
+      a
+    mode: "644"
+- name: answer with a new name in a new folder
+  stdout: "Archive:  c.zip\na comment\nline 2\n extracting: e/f/new                 \n"
+  stderr: "replace d/a? [y]es, [n]o, [A]ll, [N]one, [r]ename: new name: "
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      old
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/f
+    dir: true
+    mode: "755"
+  - path: e/f/new
+    data: |
+      a
+    mode: "644"
+- name: answer with a new name under -d
+  stdout: "Archive:  c.zip\na comment\nline 2\n extracting: o/new                   \n"
+  stderr: "replace o/d/a? [y]es, [n]o, [A]ll, [N]one, [r]ename: new name: "
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/d
+    dir: true
+    mode: "755"
+  - path: o/d/a
+    data: |
+      old
+    mode: "644"
+  - path: o/new
+    data: |
+      a
+    mode: "644"
+- name: answer with a new name that exists
+  stdout: "Archive:  c.zip\na comment\nline 2\n extracting: d/a                     \n"
+  stderr: "replace d/a? [y]es, [n]o, [A]ll, [N]one, [r]ename: new name: replace d/a? [y]es, [n]o, [A]ll, [N]one, [r]ename: "
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+- name: answer with empty names
+  stdout: "Archive:  c.zip\na comment\nline 2\n extracting: new                     \n"
+  stderr: "replace d/a? [y]es, [n]o, [A]ll, [N]one, [r]ename: new name: new name: new name: "
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      old
+    mode: "644"
+  - path: new
+    data: |
+      a
+    mode: "644"
+- name: a new name at the end of the input
+  stdout: "Archive:  c.zip\na comment\nline 2\n"
+  stderr: "replace d/a? [y]es, [n]o, [A]ll, [N]one, [r]ename: new name: replace d/a? [y]es, [n]o, [A]ll, [N]one, [r]ename:  NULL\n(EOF or read error, treating as \"[N]one\" ...)\n"
+  status: 1
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      old
+    mode: "644"
+- name: an empty answer
+  stdout: "Archive:  c.zip\na comment\nline 2\n extracting: d/a                     \n"
+  stderr: "replace d/a? [y]es, [n]o, [A]ll, [N]one, [r]ename: error:  invalid response [{ENTER}]\nreplace d/a? [y]es, [n]o, [A]ll, [N]one, [r]ename: "
+  status: 0
+  files:
+  - path: c.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI=
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"
+- name: names without regard to case
+  stdout: "Archive:  a.zip\n extracting: d/a                     \n  inflating: big                     \n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.zip
+    data64: UEsDBAoAAAAAAIMYIigAAAAAAAAAAAAAAAACAAAAZC9QSwMECgAAAAAAgxgiKAeh6t0CAAAAAgAAAAMAAABkL2FhClBLAwQKAAAAAACDGCIoZyYMAwMAAAADAAAAAwAAAGQvYmJiClBLAwQUAAAACACDGCIo5xfumBQAAAC4CwAAAwAAAGJpZ+3BMQEAAADCoNqLbw0PoAAAgHcDUEsDBAoAAAAAAIMYIigdnfsECgAAAAoAAAABAAAAeCMhL2Jpbi9zaApQSwECHgMKAAAAAACDGCIoAAAAAAAAAAAAAAAAAgAAAAAAAAAAABAA7UEAAAAAZC9QSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAAAAAAAAABAAAApIEgAAAAZC9hUEsBAh4DCgAAAAAAgxgiKGcmDAMDAAAAAwAAAAMAAAAAAAAAAQAAAICBQwAAAGQvYlBLAQIeAxQAAAAIAIMYIijnF+6YFAAAALgLAAADAAAAAAAAAAEAAACkgWcAAABiaWdQSwECHgMKAAAAAACDGCIoHZ37BAoAAAAKAAAAAQAAAAAAAAABAAAA7YGcAAAAeFBLBQYAAAAABQAFAPIAAADFAAAAAAA=
+    mode: "644"
+  - path: big
+    data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      a
+    mode: "644"

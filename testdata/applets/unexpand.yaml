@@ -74,3 +74,17 @@ cases:
   - name: an abbreviation
     args: [unexpand, --fi]
     stdin: "        a        b\n"
+  - name: a file that ends inside a line
+    args: [unexpand, -a, a, b]
+    files:
+      - {path: a, data: "abcd"}
+      - {path: b, data: "    x\n"}
+  - name: a tab stop in every column
+    args: [unexpand, -t, "1"]
+    stdin: " x\n  x\na b\n"
+  - name: a tab stop in every column with -a
+    args: [unexpand, -a, -t, "1"]
+    stdin: " x\na b  c   d\n"
+  - name: a tab stop in the first column
+    args: [unexpand, -t, "1,8"]
+    stdin: " x\n  x\n"

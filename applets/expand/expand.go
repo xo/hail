@@ -37,6 +37,9 @@ type base struct {
 	tabs *tabs
 	out  *bufio.Writer
 	utf8 bool
+	// rest holds the last line of a file that ends without a newline. The
+	// next file goes on with it, as in GNU expand.
+	rest []byte
 }
 
 // writeError is an error of a write to the standard output.
@@ -89,6 +92,12 @@ func (b *base) files(ctx context.Context, names []string, c converter) applet.Re
 			status = 1
 		}
 	}
+	if len(b.rest) > 0 {
+		var we *writeError
+		if err := c.line(ctx, b.rest); errors.As(err, &we) {
+			return b.inv.WriteError(we.err)
+		}
+	}
 	if err := b.out.Flush(); err != nil {
 		return b.inv.WriteError(err)
 	}
@@ -120,7 +129,13 @@ func (b *base) file(ctx context.Context, name string, c converter) error {
 			return nil
 		}
 		line, err := br.ReadBytes('\n')
-		if len(line) > 0 {
+		if len(b.rest) > 0 {
+			line = append(b.rest, line...)
+			b.rest = nil
+		}
+		if err != nil {
+			b.rest = line
+		} else if len(line) > 0 {
 			if cerr := c.line(ctx, line); cerr != nil {
 				return cerr
 			}
@@ -340,7 +355,9 @@ func (u *unexpander) line(_ context.Context, p []byte) error {
 			pending = append(pending, c)
 			col = next
 			if u.tabs.isStop(col) {
-				if len(pending) == 1 && pending[0] == ' ' {
+				// The start of a line counts as a blank before it.
+				after := i == 0 || p[i-1] == ' ' || p[i-1] == '\t'
+				if len(pending) == 1 && pending[0] == ' ' && !after {
 					held = true
 				} else if err := u.write([]byte{'\t'}); err != nil {
 					return err

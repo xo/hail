@@ -16,6 +16,8 @@ func Main(opts ...Option) {
 	// and does not return (D48). The check comes before the starter, so
 	// that a link named cp never reads --hail-starter.
 	runApplet(os.Args)
+	// hail --install-links=DIR makes the links, and does not return.
+	runLinks(os.Args)
 	// A copy of hail that sets the umask and the limits of a child runs
 	// that child, and does not return (D6).
 	proc.RunStarter(os.Args)

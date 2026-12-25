@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/internal/ptrsort"
 	"github.com/xo/ox"
 )
 
@@ -692,7 +693,7 @@ func (v *vm) slabs(delay, count int64) error {
 			s.per, _ = strconv.ParseUint(f[4], 10, 64)
 			list = append(list, s)
 		}
-		slices.SortFunc(list, func(a, b slab) int { return strings.Compare(a.name, b.name) })
+		ptrsort.Func(list, func(a, b *slab) int { return strings.Compare(a.name, b.name) })
 		w.WriteString("Cache                       Num  Total   Size  Pages\n")
 		for _, s := range list {
 			fmt.Fprintf(w, "%-24.24s %6d %6d %6d %6d\n", s.name, s.active, s.num, s.size, s.per)

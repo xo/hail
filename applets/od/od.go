@@ -238,6 +238,9 @@ type dumper struct {
 	strs   bool
 }
 
+// maxWidth is the largest width that -w takes.
+const maxWidth = 1 << 32
+
 // newDumper reads the flags into a dumper.
 func newDumper(inv *applet.Invocation, o *options) (*dumper, applet.Result, bool) {
 	d := &dumper{inv: inv, radix: 'o', dups: o.dups}
@@ -287,7 +290,7 @@ func newDumper(inv *applet.Invocation, o *options) (*dumper, applet.Result, bool
 			inv.Errorf("no type may be specified when dumping strings")
 			return nil, applet.Exit(1), false
 		}
-		specs, msg := parseTypes(strings.TrimPrefix(t, "t"))
+		specs, msg := parseTypes(strings.TrimPrefix(t, "t"), inv.Quote)
 		if msg != "" {
 			inv.Errorf("%s", msg)
 			return nil, applet.Exit(1), false
@@ -306,6 +309,10 @@ func newDumper(inv *applet.Invocation, o *options) (*dumper, applet.Result, bool
 		n, err := parseSize(o.width)
 		if err != nil || n == 0 {
 			inv.Errorf("invalid -w argument %s", applet.Quote(o.width, inv.UTF8()))
+			return nil, applet.Exit(1), false
+		}
+		if n > maxWidth {
+			inv.Errorf("%s is too large", o.width)
 			return nil, applet.Exit(1), false
 		}
 		if n > 1<<24 {
@@ -351,7 +358,7 @@ func (d *dumper) operands(o *options, ops []string) ([]string, applet.Result, bo
 		switch len(ops) {
 		case 0, 1:
 			if len(ops) == 1 {
-				if off, ok := parseOffset(ops[0]); ok && strings.HasPrefix(ops[0], "+") {
+				if off, ok := parseOffset(ops[0]); ok {
 					d.skip = off
 					return nil, applet.Result{}, true
 				}
@@ -361,14 +368,13 @@ func (d *dumper) operands(o *options, ops []string) ([]string, applet.Result, bo
 			off1, ok1 := parseOffset(ops[0])
 			off2, ok2 := parseOffset(ops[1])
 			switch {
-			case ok1 && ok2 && strings.HasPrefix(ops[0], "+"):
+			case ok1 && ok2:
 				d.skip, d.label, d.hasLbl = off1, off2, true
 				return nil, applet.Result{}, true
 			case ok2:
 				d.skip = off2
 				return ops[:1], applet.Result{}, true
 			}
-			return ops, applet.Result{}, true
 		case 3:
 			off, ok1 := parseOffset(ops[1])
 			lbl, ok2 := parseOffset(ops[2])
@@ -419,7 +425,7 @@ func (d *dumper) dump(ctx context.Context, in *input) error {
 		r = io.LimitReader(br, int64(min(d.limit, 1<<62)))
 	}
 	if d.strs {
-		return d.dumpStrings(ctx, bufio.NewReader(r))
+		return d.dumpStrings(ctx, bufio.NewReader(r), d.limit1)
 	}
 	offset := d.skip
 	buf := make([]byte, d.width)
@@ -494,8 +500,9 @@ func (d *dumper) addressText(off uint64) string {
 }
 
 // dumpStrings writes each string of printable characters that ends with
-// NUL and is at least d.minStr long.
-func (d *dumper) dumpStrings(ctx context.Context, br *bufio.Reader) error {
+// NUL and is at least d.minStr long. With limited, a string can also end where
+// -N ends the input.
+func (d *dumper) dumpStrings(ctx context.Context, br *bufio.Reader, limited bool) error {
 	off := d.skip
 	var cur []byte
 	start := off
@@ -505,7 +512,10 @@ func (d *dumper) dumpStrings(ctx context.Context, br *bufio.Reader) error {
 		}
 		c, err := br.ReadByte()
 		if err != nil {
-			break
+			if !limited || off-d.skip < d.limit || len(cur) == 0 {
+				break
+			}
+			limited, c = false, 0
 		}
 		switch {
 		case c == 0:

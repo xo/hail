@@ -6614,3 +6614,105 @@ cases:
     mode: "644"
   - path: é
     mode: "644"
+- name: a link to nothing with -L
+  stdout: |
+    broken
+    d
+    l
+  stderr: ""
+  status: 0
+  files:
+  - path: broken
+    link: nope
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+- name: a link to nothing with -L and -F
+  stdout: |
+    broken@
+    d/
+    l/
+  stderr: "ls: cannot access 'broken': No such file or directory\n"
+  status: 1
+  files:
+  - path: broken
+    link: nope
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+- name: a link to nothing with -L and -R
+  stdout: |
+    .:
+    broken
+    d
+    l
+    
+    ./d:
+    k
+    
+    ./l:
+    k
+  stderr: "ls: cannot access 'broken': No such file or directory\n"
+  status: 1
+  files:
+  - path: broken
+    link: nope
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+- name: a link to nothing with -L and -p
+  stdout: |
+    broken
+    d/
+    l/
+  stderr: "ls: cannot access 'broken': No such file or directory\n"
+  status: 1
+  files:
+  - path: broken
+    link: nope
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+- name: a link to nothing with -L in the order of the extension
+  stdout: |
+    broken
+    d
+    l
+  stderr: ""
+  status: 0
+  files:
+  - path: broken
+    link: nope
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d

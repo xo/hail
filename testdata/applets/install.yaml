@@ -273,3 +273,55 @@ cases:
     args: [install, --nosuch, a, b]
   - name: a missing value of -m
     args: [install, -m]
+  - name: a backup that is the source
+    args: [install, -b, "b~", b]
+    files: &tilde
+      - {path: "b~", data: "new\n"}
+      - {path: b, data: "old\n"}
+  - name: a backup that is the source with a suffix
+    args: [install, -b, -S, .x, b.x, b]
+    files:
+      - {path: b.x, data: "new\n"}
+      - {path: b, data: "old\n"}
+  - name: a new name with a slash
+    args: [install, b, missing/]
+    files: *tilde
+  - name: a file with a slash as the target
+    args: [install, b, "b~/"]
+    files: *tilde
+  - name: a directory as the target with -b and -T
+    args: [install, -bT, b, d]
+    files:
+      - {path: b, data: "b\n"}
+      - {path: d, dir: true}
+  - name: an empty name as the target
+    args: [install, b, ""]
+    files: *tilde
+  - name: a bad mode in UTF-8
+    args: [install, -m, bogus, b, c]
+    env: [LC_ALL=C.UTF-8]
+    files: *tilde
+  - name: -d on a file in UTF-8
+    args: [install, -d, b]
+    env: [LC_ALL=C.UTF-8]
+    files: *tilde
+  - name: -D and -t below a file
+    args: [install, -D, -t, b/x, "b~"]
+    files: *tilde
+  - name: a folder below a file with -D in UTF-8
+    args: [install, -D, a, f/b]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: f, data: "f\n"}
+  - name: a folder below a file with -d in UTF-8
+    args: [install, -d, f/d]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: f, data: "f\n"}
+  - name: a folder below a folder below a file with -D in UTF-8
+    args: [install, -D, a, f/c/b]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: f, data: "f\n"}

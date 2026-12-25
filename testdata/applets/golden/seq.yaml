@@ -2116,3 +2116,20 @@ cases:
   stdout: "Usage: seq [OPTION]... LAST\n  or:  seq [OPTION]... FIRST LAST\n  or:  seq [OPTION]... FIRST INCREMENT LAST\nPrint numbers from FIRST to LAST, in steps of INCREMENT.\n\nMandatory arguments to long options are mandatory for short options too.\n  -f, --format=FORMAT\n         use printf style floating-point FORMAT\n  -s, --separator=STRING\n         use STRING to separate numbers (default: \\n)\n  -w, --equal-width\n         equalize width by padding with leading zeroes\n      --help\n         display this help and exit\n      --version\n         output version information and exit\n\nIf FIRST or INCREMENT is omitted, it defaults to 1.  That is, an\nomitted INCREMENT defaults to 1 even when LAST is smaller than FIRST.\nThe sequence of numbers ends when the sum of the current number and\nINCREMENT would become greater than LAST.\nFIRST, INCREMENT, and LAST are interpreted as floating point values.\nINCREMENT is usually positive if FIRST is smaller than LAST, and\nINCREMENT is usually negative if FIRST is greater than LAST.\nINCREMENT must not be 0; none of FIRST, INCREMENT and LAST may be NaN.\nFORMAT must be suitable for printing one argument of type 'double';\nit defaults to %.PRECf if FIRST, INCREMENT, and LAST are all fixed point\ndecimal numbers with maximum precision PREC, and to %g otherwise.\n\nReport bugs to: <bug-coreutils@gnu.org>.\nGNU coreutils home page: <https://www.gnu.org/software/coreutils/>\nGeneral help using GNU software: <https://www.gnu.org/gethelp/>\nFull documentation <https://www.gnu.org/software/coreutils/seq>\nor available locally via: info '(coreutils) seq invocation'\n"
   stderr: ""
   status: 0
+- name: a last number with a fraction that no number reaches
+  stdout: |
+    1
+  stderr: ""
+  status: 0
+- name: a last number with a fraction past the format
+  stdout: |
+    <1>
+    <1>
+    <2>
+    <2>
+  stderr: ""
+  status: 0
+- name: not a number in UTF-8
+  stdout: ""
+  stderr: "seq: invalid ‘not-a-number’ argument: ‘nan’\nTry 'seq --help' for more information.\n"
+  status: 1

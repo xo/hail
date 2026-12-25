@@ -172,6 +172,8 @@ func (s *shuffler) run(ctx context.Context, files []string) applet.Result {
 	var lines [][]byte
 	var n uint64
 	switch {
+	case o.count == 0:
+		// The input stays closed, so that a missing file is no error.
 	case o.rangeSet:
 		n = o.hi - o.lo + 1
 	case o.echo:
@@ -223,9 +225,6 @@ func (s *shuffler) run(ctx context.Context, files []string) applet.Result {
 		}
 		n = uint64(len(lines))
 	}
-	if o.count == 0 {
-		return applet.Exit(0)
-	}
 	if o.output != "" {
 		f, err := inv.OpenFile(o.output, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o666)
 		if err != nil {
@@ -251,7 +250,7 @@ func (s *shuffler) run(ctx context.Context, files []string) applet.Result {
 	}
 	var err error
 	switch {
-	case o.repeat && n == 0:
+	case o.repeat && n == 0 && o.count > 0:
 		inv.Errorf("no lines to repeat")
 		return applet.Exit(1)
 	case o.repeat:

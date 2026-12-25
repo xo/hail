@@ -60,7 +60,7 @@ env:
   # a package that the workflow builds again must be the same file, or apt
   # reports a wrong checksum for it. Change this version only together with
   # a new release
-  NFPM_VERSION: v2.49.0
+  NFPM_VERSION: v2.49.2
   GO_VERSION: stable
   # aws reads these. R2 has one region, auto
   AWS_DEFAULT_REGION: auto
@@ -143,9 +143,9 @@ jobs:
       VER: ${{ needs.check.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
       # apt-ftparchive writes the index. It is in apt-utils

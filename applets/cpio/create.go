@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/internal/ptrsort"
 	"github.com/xo/hail/vfs"
 )
 
@@ -352,7 +353,7 @@ func (w *creation) writeWaiting() error {
 			names = append(names, name{in, i == 0})
 		}
 	}
-	slices.SortFunc(names, func(a, b name) int { return b.in.place - a.in.place })
+	ptrsort.Func(names, func(a, b *name) int { return b.in.place - a.in.place })
 	for _, n := range names {
 		var err error
 		if n.data {

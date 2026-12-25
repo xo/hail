@@ -284,3 +284,140 @@ cases:
     link: é b
   - path: é b
     mode: "644"
+- name: the hexadecimal prefix
+  stdout: |
+    0x81a4|    0x81a4|0x000081a4|0|0x81a4    |
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: |
+      x
+    mode: "644"
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: a quoted name
+  stdout: |
+    f|         f|?s
+    'a b'|     'a b'|?s
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: |
+      x
+    mode: "644"
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: a quoted name in the style of C
+  stdout: "\"a b\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: |
+      x
+    mode: "644"
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: a time before the epoch with a fraction
+  stdout: |
+    -1.251|-1.2|-1.251900000|-2|-1.25190000000000000000
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: |
+      x
+    mode: "644"
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: the last of --printf and -c wins
+  stdout: |
+    644
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: |
+      x
+    mode: "644"
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: the last of -c and --printf wins
+  stdout: 2
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: |
+      x
+    mode: "644"
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: an empty format
+  stdout: |+
+    
+
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: |
+      x
+    mode: "644"
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: an empty format of --printf
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: |
+      x
+    mode: "644"
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: a width before a percent sign
+  stdout: abc
+  stderr: "stat: '%5%': invalid directive\n"
+  status: 1
+  files:
+  - path: a b
+    data: |
+      x
+    mode: "644"
+  - path: f
+    data: |
+      x
+    mode: "644"
+- name: a format that ends in a width
+  stdout: ""
+  stderr: "stat: ‘%5’: invalid directive\n"
+  status: 1
+  files:
+  - path: a b
+    data: |
+      x
+    mode: "644"
+  - path: f
+    data: |
+      x
+    mode: "644"

@@ -110,7 +110,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			_, _ = io.WriteString(inv.Stderr, "setting:   "+inv.Quote(kv)+"\n")
 		}
 		name, _, _ := strings.Cut(kv, "=")
-		env = append(unset(env, name), kv)
+		env = set(env, name, kv)
 	}
 	if len(operands) == 0 {
 		switch {
@@ -130,7 +130,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			err = syscall.ENOTDIR
 		}
 		if err != nil {
-			inv.Errorf("cannot change directory to %s: %s", inv.Quote(o.chdir), applet.ErrorText(err))
+			inv.Errorf("cannot change directory to %s: %s", inv.QuoteAlways(o.chdir), applet.ErrorText(err))
 			return applet.Exit(statusFail)
 		}
 		child.Dir = inv.Abs(o.chdir)
@@ -147,7 +147,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			_, _ = io.WriteString(inv.Stderr, "   arg["+strconv.Itoa(i)+"]= "+inv.Quote(a)+"\n")
 		}
 	}
-	res = Exec(ctx, &child, operands, applet.ProcAttr{Ignore: o.ignoreSig, Default: o.dfltSig})
+	res = execAs(ctx, inv, &child, operands, applet.ProcAttr{Ignore: o.ignoreSig, Default: o.dfltSig})
 	if res.Status == statusNotFound && res.Signal == 0 && strings.ContainsAny(operands[0], " \t") {
 		inv.Errorf("use -[v]S to pass options in shebang lines")
 	}
@@ -159,8 +159,14 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 // of that name is found, 126 when it cannot run, and 125 when the wrapper
 // cannot run any program. It is shared by the wrappers of hail.
 func Exec(ctx context.Context, inv *applet.Invocation, argv []string, attr applet.ProcAttr) applet.Result {
+	return execAs(ctx, inv, inv, argv, attr)
+}
+
+// execAs is [Exec] with the messages in the locale of the invocation say,
+// because the environment of inv is that of the program.
+func execAs(ctx context.Context, say, inv *applet.Invocation, argv []string, attr applet.ProcAttr) applet.Result {
 	if inv.Runner == nil {
-		inv.Errorf("cannot run %s: this build cannot run a program", inv.Quote(argv[0]))
+		say.Errorf("cannot run %s: this build cannot run a program", say.Quote(argv[0]))
 		return applet.Exit(statusCannot)
 	}
 	var res applet.Result
@@ -168,7 +174,7 @@ func Exec(ctx context.Context, inv *applet.Invocation, argv []string, attr apple
 	if ar, ok := inv.Runner.(applet.AttrRunner); ok {
 		res, err = ar.RunAttr(ctx, inv, argv, attr)
 	} else if len(attr.Ignore) > 0 || len(attr.Default) > 0 || attr.NewGroup || attr.Setsid || attr.Signals != nil {
-		inv.Errorf("cannot give the attributes of the process to %s", inv.Quote(argv[0]))
+		say.Errorf("cannot give the attributes of the process to %s", say.Quote(argv[0]))
 		return applet.Exit(statusFail)
 	} else {
 		res, err = inv.Runner.Run(ctx, inv, argv)
@@ -176,11 +182,24 @@ func Exec(ctx context.Context, inv *applet.Invocation, argv []string, attr apple
 	if err == nil {
 		return res
 	}
-	inv.Errorf("%s: %s", inv.Quote(argv[0]), applet.ErrorText(err))
+	say.Errorf("%s: %s", say.Quote(argv[0]), applet.ErrorText(err))
 	if errors.Is(err, fs.ErrNotExist) {
 		return applet.Exit(statusNotFound)
 	}
 	return applet.Exit(statusCannot)
+}
+
+// set returns env with the variable name set by kv, which is NAME=VALUE. A
+// variable that env holds keeps its place, as with putenv.
+func set(env applet.Environ, name, kv string) applet.Environ {
+	for i, e := range env {
+		if k, _, _ := strings.Cut(e, "="); k == name {
+			out := append(applet.Environ(nil), env[:i]...)
+			out = append(out, kv)
+			return append(out, unset(env[i+1:], name)...)
+		}
+	}
+	return append(env, kv)
 }
 
 // unset returns env without the variable name.

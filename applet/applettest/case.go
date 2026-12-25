@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -63,6 +64,9 @@ type Case struct {
 	// Terminal puts descriptors on a terminal. Without it the standard
 	// input, output and error are pipes.
 	Terminal *Terminal `yaml:"terminal,omitempty"`
+	// Dir is the working directory of the run, relative to /w, such as
+	// "sub". The default is /w. The tree still starts at /w.
+	Dir string `yaml:"dir,omitempty"`
 	// Umask is the umask, in octal. The default is 022.
 	Umask string `yaml:"umask,omitempty"`
 	// Files is the tree of files under the working directory before the
@@ -105,6 +109,11 @@ type File struct {
 	// Mode holds the permission bits in octal, such as "644". The default
 	// is 644 for a file and 755 for a directory, less the umask.
 	Mode string `yaml:"mode,omitempty"`
+	// Mtime is the time of the last change of the file before the run, as
+	// time.RFC3339Nano writes it. The access time gets the same value. The
+	// default is the time when the run makes the tree. A symbolic link
+	// takes no Mtime, and an answer holds none.
+	Mtime string `yaml:"mtime,omitempty"`
 }
 
 // Goldens is the content of testdata/applets/golden/NAME.yaml.
@@ -239,6 +248,12 @@ func (c *Case) Environ() []string {
 		env = append(env, "LC_ALL=C")
 	}
 	return append(env, c.Env...)
+}
+
+// WorkDir returns the working directory of the case c, an absolute path in
+// memory.
+func (c *Case) WorkDir() string {
+	return path.Join(Dir, c.Dir)
 }
 
 // UmaskMode returns the umask of the case c.

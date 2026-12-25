@@ -220,7 +220,7 @@ func (l *lister) needStat() bool {
 	o := l.o
 	return o.format == formatLong || o.size || o.inode || o.context ||
 		o.sort == sortSize || o.sort == sortTime ||
-		l.colors != nil || o.deref == derefAlways || o.dirFirst
+		l.colors != nil || o.dirFirst || o.deref == derefAlways && o.indicator != indNone
 }
 
 // needStatEntry reports whether ls needs the information of the entry e
@@ -228,7 +228,14 @@ func (l *lister) needStat() bool {
 // for a regular file, to find whether it can run: readdir gives the kind
 // of the others.
 func (l *lister) needStatEntry(e *entry, all bool) bool {
-	return all || l.o.indicator == indClassify && e.typ.Type() == 0
+	switch {
+	case all:
+		return true
+	case l.o.indicator == indClassify && e.typ.Type() == 0:
+		return true
+	}
+	// With -L, the kind of a link is the kind of its target.
+	return l.o.deref == derefAlways && l.o.recursive && e.typ&fs.ModeSymlink != 0
 }
 
 // details reads what the output needs of a symbolic link: its text and the

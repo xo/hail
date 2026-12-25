@@ -50,9 +50,12 @@ type remover struct {
 	// terminal is true when the standard input is a terminal, so that rm
 	// asks before it removes a file that the user cannot write.
 	terminal bool
-	// failed holds, for each depth of a walk, whether a removal under the
-	// directory at that depth failed. rm then leaves the directory.
-	failed []bool
+	// kept holds, for each depth of a walk, whether a file under the
+	// directory at that depth stays, because its removal failed or the
+	// user refused the removal of a directory. rm then leaves the directory.
+	kept []bool
+	// failed is true when a removal of the walk failed.
+	failed bool
 }
 
 // run runs rm.
@@ -160,17 +163,34 @@ func (r *remover) operand(ctx context.Context, p string, preserve, preserveAll b
 	inv := r.inv
 	trimmed := strings.TrimRight(p, "/")
 	if base := path.Base(trimmed); trimmed != "" && (base == "." || base == "..") {
+		dir := strings.TrimSuffix(trimmed, base)
+		if dir == "" {
+			dir = "."
+		}
+		info, err := inv.Stat(dir)
+		switch {
+		case err == nil && !info.IsDir():
+			err = syscall.ENOTDIR
+		case err == nil && !r.recursive && !r.dirs:
+			err = syscall.EISDIR
+		case err == nil && !r.recursive && base == ".":
+			err = syscall.EINVAL
+		case err == nil && !r.recursive:
+			err = syscall.ENOTEMPTY
+		}
+		if err = applet.Unwrap(err); err != nil {
+			if r.ignoreMissing && errors.Is(err, syscall.ENOENT) {
+				return true
+			}
+			r.fail(p, err)
+			return false
+		}
 		inv.Errorf("refusing to remove %s or %s directory: skipping %s", inv.QuoteAlways("."), inv.QuoteAlways(".."), inv.QuoteAlways(p))
 		return false
 	}
 	if r.recursive && preserve {
 		if inv.IsRoot(p) {
-			if p == "/" {
-				inv.Errorf("it is dangerous to operate recursively on %s", inv.QuoteAlways(p))
-			} else {
-				inv.Errorf("it is dangerous to operate recursively on %s (same as %s)", inv.QuoteAlways(p), inv.QuoteAlways("/"))
-			}
-			inv.Errorf("use --no-preserve-root to override this failsafe")
+			walk.RefuseRoot(inv, p)
 			return false
 		}
 	}
@@ -219,23 +239,15 @@ func (r *remover) operand(ctx context.Context, p string, preserve, preserveAll b
 		inv.Errorf("and --preserve-root=all is in effect")
 		return false
 	}
-	r.failed = r.failed[:0]
-	ok := true
+	r.kept, r.failed = r.kept[:0], false
 	follow := walk.Physical
 	if slash {
 		follow = walk.CommandLine
 	}
 	err = walk.Walk(ctx, inv, p, walk.Options{Follow: follow, Post: true, OneFS: r.oneFS}, func(e *walk.Entry) error {
-		if err := r.entry(e); err != nil {
-			ok = false
-			return err
-		}
-		return nil
+		return r.entry(e)
 	})
-	if err != nil && !errors.Is(err, walk.SkipDir) && !errors.Is(err, errFailed) {
-		ok = false
-	}
-	return ok && !r.anyFailed()
+	return !r.failed && (err == nil || errors.Is(err, walk.SkipDir))
 }
 
 // otherDevice reports whether the directory name of fsys, whose
@@ -250,23 +262,14 @@ func otherDevice(fsys fs.FS, name string, info fs.FileInfo) bool {
 	return aok && bok && a.Dev != b.Dev
 }
 
-// errFailed marks a visit whose removal failed, so that the walk records it.
-// It never stops the walk.
-var errFailed = errors.New("failed")
-
-// anyFailed reports whether a removal of the last walk failed at its root.
-func (r *remover) anyFailed() bool {
-	return len(r.failed) > 0 && r.failed[0]
-}
-
-// markFailed records a failure at the depth depth, so that each directory
-// above it stays.
-func (r *remover) markFailed(depth int) {
-	for len(r.failed) <= depth {
-		r.failed = append(r.failed, false)
+// keep records that a file at the depth depth stays, so that each directory
+// above it stays too.
+func (r *remover) keep(depth int) {
+	for len(r.kept) <= depth {
+		r.kept = append(r.kept, false)
 	}
 	for i := 0; i <= depth; i++ {
-		r.failed[i] = true
+		r.kept[i] = true
 	}
 }
 
@@ -276,28 +279,32 @@ func (r *remover) entry(e *walk.Entry) error {
 	switch {
 	case e.Err != nil && !e.Post:
 		r.fail(e.Path, applet.Unwrap(e.Err))
-		r.markFailed(e.Depth)
+		r.failed = true
+		r.keep(e.Depth)
 		return nil
 	case e.Info.IsDir() && !e.Post:
-		for len(r.failed) <= e.Depth {
-			r.failed = append(r.failed, false)
+		for len(r.kept) <= e.Depth {
+			r.kept = append(r.kept, false)
 		}
-		r.failed[e.Depth] = false
+		r.kept[e.Depth] = false
 		if r.ask == askAlways && !r.empty(e) {
 			if !r.yes(fmt.Sprintf("%s: descend into directory %s? ", r.inv.Name(), r.inv.QuoteAlways(e.Path))) {
+				r.keep(e.Depth)
 				return walk.SkipDir
 			}
 		}
 		return nil
 	case e.Info.IsDir():
-		if e.Depth < len(r.failed) && r.failed[e.Depth] {
-			if e.Depth > 0 {
-				r.markFailed(e.Depth - 1)
-			}
+		if e.Depth < len(r.kept) && r.kept[e.Depth] {
 			return nil
 		}
 	}
 	if !r.confirm(e.Path, e.Info) {
+		// GNU rm goes on to the directory above a file that the user
+		// keeps, and leaves the one above a directory that the user keeps.
+		if e.Info.IsDir() {
+			r.keep(e.Depth)
+		}
 		return nil
 	}
 	var err error
@@ -311,7 +318,8 @@ func (r *remover) entry(e *walk.Entry) error {
 			err = e.Err
 		}
 		r.fail(e.Path, applet.Unwrap(err))
-		r.markFailed(e.Depth)
+		r.failed = true
+		r.keep(e.Depth)
 		return nil
 	}
 	r.removed(e.Path, e.Info.IsDir())

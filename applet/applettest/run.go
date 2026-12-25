@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"path"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -150,7 +151,7 @@ func RunWith(cmd *applet.Command, c *Case, runner applet.Runner) (*Answer, error
 		Stdout: &stdout,
 		Stderr: &stderr,
 		FS:     System(mem),
-		Dir:    Dir,
+		Dir:    c.WorkDir(),
 		Env:    applet.Environ(c.Environ()),
 		Umask:  umask,
 		Host:   applet.SystemHost(),
@@ -243,6 +244,20 @@ func MakeTree(fsys fs.FS, dir string, files []File, umask fs.FileMode) error {
 			}
 		}
 		if err != nil {
+			return err
+		}
+	}
+	// A new file changes the time of its folder, so the times come after
+	// every file, and those of a folder after those of its files.
+	for _, f := range slices.Backward(files) {
+		if f.Mtime == "" {
+			continue
+		}
+		t, err := time.Parse(time.RFC3339Nano, f.Mtime)
+		if err != nil {
+			return fmt.Errorf("%s: %w", f.Path, err)
+		}
+		if err := vfs.Chtimes(fsys, path.Join(dir, f.Path), t, t, true); err != nil {
 			return err
 		}
 	}

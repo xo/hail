@@ -269,6 +269,14 @@ func (m *mover) move(ctx context.Context, src, dest string) bool {
 	if m.strip {
 		shown, dest = stripSlashes(src), stripSlashes(dest)
 	}
+	if dest == "" {
+		// GNU mv reads an empty DEST as the working directory, once it
+		// has found the source.
+		if info, err := m.lstat(src); err == nil && !info.IsDir() {
+			inv.Errorf("cannot overwrite directory %s with non-directory %s", q(dest), q(shown))
+			return false
+		}
+	}
 	srcInfo, err := m.lstat(src)
 	if err != nil {
 		inv.Errorf("cannot stat %s: %s", q(shown), applet.ErrorText(applet.Unwrap(err)))
@@ -286,6 +294,10 @@ func (m *mover) move(ctx context.Context, src, dest string) bool {
 	}
 	var backupName string
 	destInfo, derr := fs.Lstat(dfs, dname)
+	if errors.Is(applet.Unwrap(derr), syscall.ENOTDIR) {
+		inv.Errorf("cannot stat %s: %s", q(dest), applet.ErrorText(syscall.ENOTDIR))
+		return false
+	}
 	if strings.HasSuffix(dest, "/") {
 		if _, err := m.lstat(dest); errors.Is(applet.Unwrap(err), syscall.ENOTDIR) {
 			inv.Errorf("cannot stat %s: %s", q(dest), applet.ErrorText(syscall.ENOTDIR))
@@ -301,7 +313,7 @@ func (m *mover) move(ctx context.Context, src, dest string) bool {
 		case m.update == updateNoneFail:
 			inv.Errorf("not replacing %s", q(dest))
 			return false
-		case m.update == updateOlder && !destInfo.ModTime().Before(srcInfo.ModTime()):
+		case m.update == updateOlder && !srcInfo.IsDir() && !destInfo.ModTime().Before(srcInfo.ModTime()):
 			return true
 		}
 		if m.same(src, dest, srcInfo, destInfo) {
@@ -328,6 +340,10 @@ func (m *mover) move(ctx context.Context, src, dest string) bool {
 				inv.Errorf("cannot overwrite directory %s with non-directory %s", q(dest), q(shown))
 				return false
 			}
+		}
+		if backup.Destroys(dfs, dname, m.backup, m.suffix, src, srcInfo) {
+			inv.Errorf("backing up %s might destroy source;  %s not moved", q(dest), q(shown))
+			return false
 		}
 		if m.backup != backup.None {
 			b, err := backup.Make(dfs, dname, m.backup, m.suffix)
@@ -406,6 +422,10 @@ func (m *mover) renameOne(sfs fs.FS, sname, src string, dfs fs.FS, dname, dest s
 		}
 	case strings.HasSuffix(dest, "/") && !exists && !srcInfo.IsDir():
 		return syscall.ENOTDIR
+	}
+	if base := path.Base(strings.TrimRight(src, "/")); (base == "." || base == "..") && srcInfo.IsDir() {
+		// rename(2) refuses a path that ends in "." or "..".
+		return syscall.EBUSY
 	}
 	if sfs != dfs {
 		return syscall.EXDEV

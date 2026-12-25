@@ -794,3 +794,62 @@ cases:
   stdout: ""
   stderr: "cp: unrecognized option '--nosuch'\nTry 'cp --help' for more information.\n"
   status: 1
+- name: a new name with a slash
+  stdout: ""
+  stderr: "cp: cannot create regular file 'missing/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: ln
+    link: nope
+- name: a new name with a slash below nothing
+  stdout: ""
+  stderr: "cp: cannot create regular file 'missing/x/': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: ln
+    link: nope
+- name: a link to nothing as the target
+  stdout: ""
+  stderr: "cp: not writing through dangling symlink 'ln'\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: ln
+    link: nope
+- name: a link to nothing as the target with --remove-destination
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: ln
+    data: |
+      a
+    mode: "644"
+- name: a backup that is the source
+  stdout: ""
+  stderr: "cp: backing up 'b' might destroy source;  'b~' not copied\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      old
+    mode: "644"
+  - path: b~
+    data: |
+      new
+    mode: "644"

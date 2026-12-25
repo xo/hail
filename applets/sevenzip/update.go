@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applets/sevenzip/internal/sz"
+	"github.com/xo/hail/internal/ptrsort"
 	"github.com/xo/hail/vfs"
 )
 
@@ -258,7 +259,7 @@ func (u *updater) plan() error {
 			u.items = append(u.items, item{old: -1, name: files[i].name, file: &files[i], replaces: replaced[files[i].name]})
 		}
 	}
-	slices.SortStableFunc(u.items, func(a, b item) int { return comparePaths(a.name, b.name) })
+	ptrsort.StableFunc(u.items, func(a, b *item) int { return comparePaths(a.name, b.name) })
 	return nil
 }
 
@@ -656,7 +657,7 @@ func (writer7z) write(u *updater, w io.Writer) error {
 		groups = groups[1:]
 		empty = append(empty, more...)
 	}
-	slices.SortStableFunc(empty, func(a, b sz.File) int {
+	ptrsort.StableFunc(empty, func(a, b *sz.File) int {
 		if a.Dir != b.Dir {
 			if a.Dir {
 				return -1
@@ -723,7 +724,7 @@ func (u *updater) oldFolders() []oldFolder {
 	for i := range all {
 		slices.SortFunc(all[i].kept, func(a, b *item) int { return a.old - b.old })
 	}
-	slices.SortStableFunc(all, func(a, b oldFolder) int {
+	ptrsort.StableFunc(all, func(a, b *oldFolder) int {
 		if a.encrypted != b.encrypted {
 			if b.encrypted {
 				return -1

@@ -18,7 +18,7 @@ env:
   # CI pins TinyGo (D45)
   TINYGO_VERSION: 0.45.0
   # TinyGo links the build for wasip2 with wasm-tools (W31)
-  WASM_TOOLS_VERSION: 1.263.0
+  WASM_TOOLS_VERSION: 1.264.0
 
 jobs:
   build:
@@ -171,7 +171,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Setup TinyGo
-        uses: acifani/setup-tinygo@v2
+        uses: acifani/setup-tinygo@v3
         with:
           tinygo-version: ${{ env.TINYGO_VERSION }}
       - name: Setup wasm-tools

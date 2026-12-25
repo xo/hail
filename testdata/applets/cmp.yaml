@@ -157,3 +157,47 @@ cases:
     files:
       - {path: a, data: "a\n"}
       - {path: d, dir: true}
+  - name: the first difference in a locale other than C
+    args: [cmp, a, b]
+    env: [LC_ALL=C.UTF-8]
+    files:
+      - {path: a, data: "one\ntwo\n"}
+      - {path: b, data: "one\nten\n"}
+  - name: the first difference in the locale POSIX
+    args: [cmp, a, b]
+    env: [LC_ALL=POSIX]
+    files:
+      - {path: a, data: "one\ntwo\n"}
+      - {path: b, data: "one\nten\n"}
+  - name: skip a hexadecimal number
+    args: [cmp, -i, "0x4", a, b]
+    files: &numbers
+      - {path: a, data: "abcdefghijkl\n"}
+      - {path: b, data: "abcxefghiykl\n"}
+  - name: compare an octal number of bytes
+    args: [cmp, -n, "011", a, b]
+    files: *numbers
+  - name: compare a hexadecimal number of bytes
+    args: [cmp, -n, "0x3", a, b]
+    files: *numbers
+  - name: a bad octal number
+    args: [cmp, -n, "09", a, b]
+    files: *numbers
+  - name: a bad hexadecimal number
+    args: [cmp, -n, "0x", a, b]
+    files: *numbers
+  - name: a hexadecimal skip with a suffix
+    args: [cmp, -i, "0x1kB", a, b]
+    files: *numbers
+  - name: an octal skip as an operand
+    args: [cmp, a, b, "04", "04"]
+    files: *numbers
+  - name: the largest of two skips
+    args: [cmp, -i, "4", -i, "2", a, b]
+    files: *numbers
+  - name: the largest of two skips for each file
+    args: [cmp, -i, "4:1", -i, "2:4", a, b]
+    files: *numbers
+  - name: the largest of a skip and an operand
+    args: [cmp, -i, "4", a, b, "1", "1"]
+    files: *numbers

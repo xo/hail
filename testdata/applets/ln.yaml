@@ -191,3 +191,9 @@ cases:
       - {path: d, dir: true}
   - name: an empty name
     args: [ln, -s, "", g]
+  - name: many files and a file as the target
+    args: [ln, a, b, c]
+    files:
+      - {path: a, data: "a\n"}
+      - {path: b, data: "b\n"}
+      - {path: c, data: "c\n"}

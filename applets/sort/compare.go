@@ -267,14 +267,21 @@ func unitOrder(s []byte) int {
 		s = s[1:]
 	}
 	i := 0
+	zero := true
 	for i < len(s) && '0' <= s[i] && s[i] <= '9' {
+		zero = zero && s[i] == '0'
 		i++
 	}
 	if i < len(s) && s[i] == '.' {
 		i++
 		for i < len(s) && '0' <= s[i] && s[i] <= '9' {
+			zero = zero && s[i] == '0'
 			i++
 		}
+	}
+	if zero {
+		// 0K is as small as 0.
+		return 0
 	}
 	if i == 0 || i == len(s) || s[0] == '.' && i == 1 {
 		return 0

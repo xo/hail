@@ -1,0 +1,965 @@
+# The cases of the applet unrar (D51). internal/cmd/appletgolden records the
+# answers of RAR 7.30 to them in golden/unrar.yaml, without the copyright and the
+# state of its license in the first lines. RAR 7.30 made most of the
+# archives, from a tree with the times of 2020-02-03 and the password "secret".
+# RAR 7.30 cannot make RAR 1.3 to 4, so compress/rar of the module magic made
+# those, and the archives with names and links that leave the folder. The
+# archives with damage are cut, or have some bytes changed. The unit tests hold
+# what the applet does in another way than RAR on purpose.
+cases:
+  - name: "list"
+    args: ["unrar", "l", "a"]
+    env: [TZ=UTC]
+    files: &f1
+      - &a1 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQdd1ZRAwUEAA=="}
+  - name: "list with facts"
+    args: ["unrar", "v", "a.rar"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "list all facts"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "list names"
+    args: ["unrar", "lb", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "list names with v"
+    args: ["unrar", "vb", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "list one name"
+    args: ["unrar", "l", "a", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "list a mask"
+    args: ["unrar", "l", "a", "*b"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "list without a match"
+    args: ["unrar", "l", "a", "nope"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "list facts without a match"
+    args: ["unrar", "lt", "a", "nope"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "list a folder"
+    args: ["unrar", "l", "a", "t/d"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "list and leave a folder out"
+    args: ["unrar", "l", "a", "-xt/d"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "list only some names"
+    args: ["unrar", "l", "a", "-nt/d/b"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "list in another zone"
+    args: ["unrar", "lt", "a", "t/a"]
+    env: [TZ=UTC, "TZ=UTC-5:30"]
+    files: *f1
+  - name: "list a solid archive"
+    args: ["unrar", "v", "a"]
+    env: [TZ=UTC]
+    files: &f2
+      - &a2 {path: "a.rar", data64: "UmFyIRoHAQAgtvoRCgEFBgQFAQGAgAA0dwzVGQIClgAGggCkgwLymzdeB6Hq3YAbAQN0L2HBiBNAQy+yJ+hZxANJj1AkTr/f43iAx2TllxsCAoQABoMAgIMC8ps3XmcmDAPAGwEFdC9kL2JGHQEEXmZHWhkCAogABooA7YMC8ps3Xh2d+wTAGwEDdC94QR4Fumd7moDPVbVgGQICgAAGgACkgwLymzdeAAAAAMAbAQN0L3rtFKgsEwICAAMA7YMB8ps3XsAAAQN0L2Tz/X3MEwICAAMA7YMB8ps3XsAAAQN0L24FOOJpEQICAAMA7YMB8ps3XsAAAQF0HXdWUQMFBAA="}
+  - name: "list an encrypted archive"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f3
+      - &a3 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACHCdNhSwIDMZAABoIApIMC8ps3Xly9MLmAAwEDdC9hMAEAAw+BkZYZ4EEX47TiEmKSwk8yeNEPstwZ9ZjSaeELejoA/eu3ibVF2m+zwC+47n5cE0dDevuyUadG0W4ILbAPEndwTQIDMZAABoMAgIMC8ps3XgQmBaiAAwEFdC9kL2IwAQADD4GRlhngQRfjtOISYpLCTzItKFmlAZ++CSwAkx+/aM4367eJtUXab7PAL7juwNY56eO5YFCUJxfNfqxbTQ9TPmpLAgMxoAAGigDtgwLymzdeZcV224ADAQN0L3gwAQADD4GRlhngQRfjtOISYpLCTzITw/YkqVe8zkIEDSBcK9mL67eJtUXab7PAL7juD8WWazOJ0JppuNn9NZanqFq6hcx0q0zotL0ssZ4lkdx0ZJGBSwIDMZAABoAApIMC8ps3Xi379mqAAwEDdC96MAEAAw+BkZYZ4EEX47TiEmKSwk8yY3QRy8oJS3QMru2sTbeCKOu3ibVF2m+zwC+47nSA/hRQHALy/kG1DVCEL9KUYaNoEwICAAMA7YMB8ps3XoAAAQN0L2SKiHaIEwICAAMA7YMB8ps3XoAAAQN0L25MYBExEQICAAMA7YMB8ps3XoAAAQF0HXdWUQMFBAA="}
+  - name: "list encrypted headers"
+    args: ["unrar", "v", "a", "-psecret"]
+    env: [TZ=UTC]
+    files: &f4
+      - &a4 {path: "a.rar", data64: "UmFyIRoHAQABxHjYIQQAAAEPkjkBynaG0bAX9tk2hHH2KA2XTKUwNTbmKbho75KATG/L/FBbxT68gdwQdo/3w22P3jZC8g9Uk5VSsnUTmXyWiGPcPLLgTyCBYFJWChaqMCIYaGbdPWdk9QJ8BdF/solU1HtxjTgPuWfC9+3EcueVF1LARN21LgS/YTK209w8DWp3zDpUYw8gBaZt84els/eXzog4eZhG01BM1q+08hrK/wHxXlzhw+8YAZLiMqCH94EeJGi7uOEXflzjtmvo0LI8PY+NiCDQddTV0rvslyOHkPYF/9HlXfjxLXDrz/wa8jpEBSF+Bf0ajUChkhiilriza/bp1X5NP9hLgPy8B8Jtq3/PU97LbLbKMzzDYGDKzx9kjp1KmzyabnDXL91Xff+4Q8ydIp8ZWVOnahNDDj+sTfS3j0JRVLcsKMwNZWQTjFhV2wSMKMGzbtkx5xzqNmm4rb9ACcDSLtLxP3KNw+G6RfBrVSHVplArUWW6d0bedyEPshQ6p88it8GipzFkzlv6n+/WZfWi9c3yYFkF1OWTpvSwpVMwcnLPEzDuxDLTW1IdhHrS7dUPSelL5M9qKGBwwMxZbVxWmQw9zKQFtUdnKk1BnOJrAg5gDlUExn7q0e377P4ZuR0078e+yGYa/aWZiRUZk+rCUXgeQiKcwJWbrWGX6JZD6PH6xKyZVC8ZnBlIkAy6CRMGGdXhD7fESoKs6baWbY3OuxNE/KJwoMOmuXmW/mjae5ktq0tnV52lWOJln9MZG4BmJQujnpuVpae8yySmZm5hpJ7H+wkFwKsRkqRbvREZTkvxzNYFZsLuPOtEbaYmNNpC2JBfeQdKjRJ6CK5B+2+Hc6s9D6uRGEHcsggCDEi/SnLjy9P8/AwY/V9JQaeZK+YuRsifXpqumZ43kvzgvwkPru3GuKZl4fXGn0vltu0uJW/B+oAfH2RRBGacOKe9qowaL7vAks8="}
+  - name: "list encrypted headers with a wrong password"
+    args: ["unrar", "l", "a", "-pwrong"]
+    env: [TZ=UTC]
+    files: *f4
+  - name: "list encrypted headers and give the password"
+    args: ["unrar", "l", "a"]
+    stdin: "secret\n"
+    env: [TZ=UTC]
+    files: *f4
+  - name: "list encrypted headers without a password"
+    args: ["unrar", "l", "a", "-p-"]
+    env: [TZ=UTC]
+    files: *f4
+  - name: "list with a comment"
+    args: ["unrar", "l", "a"]
+    env: [TZ=UTC]
+    files: &f5
+      - &a5 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgAAUtbr6EwMClwAElwAAo1LH+oAAAQNDTVRhIGNvbW1lbnQKb2YgdHdvIGxpbmVzCrOiM70ZAgKCAAaCAKSDAvKbN14HoerdgAABA3QvYWEKFbb2phsCAoMABoMAgIMC8ps3XmcmDAOAAAEFdC9kL2JiYgqWMsuaGQICigAGigDtgwLymzdeHZ37BIAAAQN0L3gjIS9iaW4vc2gK7tKvTRkCAoAABoAApIMC8ps3XgAAAACAAAEDdC96lGGjaBMCAgADAO2DAfKbN16AAAEDdC9kioh2iBMCAgADAO2DAfKbN16AAAEDdC9uTGARMRECAgADAO2DAfKbN16AAAEBdB13VlEDBQQA"}
+  - name: "list without the comment"
+    args: ["unrar", "l", "-c-", "a"]
+    env: [TZ=UTC]
+    files: *f5
+  - name: "list a locked archive"
+    args: ["unrar", "l", "a"]
+    env: [TZ=UTC]
+    files: &f6
+      - &a6 {path: "a.rar", data64: "UmFyIRoHAQD9DmuCCgEFBhAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhCh13VlEDBQQA"}
+  - name: "list a recovery record"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f7
+      - &a7 {path: "a.rar", data64: "UmFyIRoHAQC01pooDQEFCQgIAQOAgADhgQCzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQfW/ueEgMHA7oCALoCAIAAAQJSUgIHCntSQn115bKn6sPIxToBAABQAAAAAQEAAAAAAAAAAOkAAADpAAAAAAAAAOoAAAAAAAAAOgEAAAAAAAABAAEAAACfWrbgnyU+PxtBOCgb+aczUmFyIRoHAQC01pooDQEFCQgIAQOAgADhgQCzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQAHXdWUQMFBAA="}
+  - name: "list BLAKE2 hashes"
+    args: ["unrar", "v", "a"]
+    env: [TZ=UTC]
+    files: &f8
+      - &a8 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgABG7H1yOQIDI4IAAoIApIMC8ps3XoAAAQN0L2EiAgB8BZIe8vUBOMogqYfmfvHeBuegRwMrggN6dYyQvpVG0WEKlpjjwTkCAyOKAAKKAO2DAvKbN16AAAEDdC94IgIAnqux3XEt3kdEpU3pv1Ui/NP9RfrwYiKxgG0afV6nCecjIS9iaW4vc2gKHXdWUQMFBAA="}
+  - name: "list all of BLAKE2"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: *f8
+  - name: "list the original name"
+    args: ["unrar", "l", "a"]
+    env: [TZ=UTC]
+    files: &f9
+      - &a9 {path: "a.rar", data64: "UmFyIRoHAQApIyCtHAEFGAAFAQGAgAARAg8GYW0ucmFymV73yrdg9BizojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhCh13VlEDBQQA"}
+  - name: "list links"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f10
+      - &a10 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgABo0rohFwIChwAGhwCkgwLymzdei9eahoAAAQFmdGFyZ2V0CiSsODMdAgMGAAYA/8MC8ps3XgAAAACAAAECc2wFBQEAAWa8gIWsHQIDBgAGB6SDAvKbN14AAAAAgAABAmhsBQUEAAFmNQ0t6R0CAwYABgekgwLymzdeAAAAAIAAAQJjcAUFBQABZh13VlEDBQQA"}
+  - name: "list links in a table"
+    args: ["unrar", "v", "a"]
+    env: [TZ=UTC]
+    files: *f10
+  - name: "list old copies"
+    args: ["unrar", "l", "a"]
+    env: [TZ=UTC]
+    files: &f11
+      - &a11 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgAC2pxr5HAIDBAIGAqSDAvKbN14HoerdgAABA3QvYQMEAAFhCt8PAWMcAgMEAwYDpIMCcu04Xv3LZyqAAAEDdC9hAwQAAmFhCgRh8msZAgKEAAaEAKSDAvI+Ol6VXfh3gAABA3QvYWFhYQodd1ZRAwUEAA=="}
+  - name: "list all of old copies"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "list owners"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f12
+      - &a12 {path: "a.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEK9dETOCMCAw4KBgqkgwLymzdeCq/5nAABAWYNBgMFYWxwaGEEYmV0YWRhdGEgb2YgZgrG02/gGgIDBQoGCqSDAvKbN15LnuKFAAEBZwQGDAwiZGF0YSBvZiBnChmyOjUDBQAA"}
+  - name: "list a volume"
+    args: ["unrar", "l", "v.part1.rar"]
+    env: [TZ=UTC]
+    files: &f13
+      - &a13 {path: "v.part3.rar", data64: "UmFyIRoHAQBKxUtEDAEFBwMCBgEBgICAAEEh8UUZAgrTAQbQD6SDAvKbN14waz7egAABA2JpZ2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQqzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhCh13VlEDBQQA"}
+      - &a14 {path: "v.part2.rar", data64: "UmFyIRoHAQCpwsTKDAEFBwMBBgEBgICAACgGp3gZAhr+BgbQD6SDAvKbN15/cK1agAABA2JpZwowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY4tHUSYDBQQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+      - &a15 {path: "v.part1.rar", data64: "UmFyIRoHAQBt4SgnCwEFBwEGAQGAgIAAGzpFVBkCEv8GBtAPpIMC8ps3XkA8Ez2AAAEDYmlnMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZYtHUSYDBQQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+  - name: "list all facts of a volume"
+    args: ["unrar", "lt", "v.part2.rar"]
+    env: [TZ=UTC]
+    files: *f13
+  - name: "list all volumes"
+    args: ["unrar", "v", "-v", "v.part1.rar"]
+    env: [TZ=UTC]
+    files: *f13
+  - name: "list all volumes when one is missing"
+    args: ["unrar", "l", "-v", "v.part1.rar"]
+    env: [TZ=UTC]
+    files: &f14
+      - *a13
+      - *a15
+  - name: "list old volumes"
+    args: ["unrar", "v", "-v", "v.rar"]
+    env: [TZ=UTC]
+    files: &f15
+      - &a16 {path: "v.r01", data64: "UmFyIRoHAPH7cwEADQAAAAAAAAABdXQBgCMAigAAAPQBAAADFrPzF6MgQ1AUMAMApIEAAGJpZzIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpClFPegDAJAAcAAAAHAAAAADA7TyNAAAAABQwBAAAAAAAUkFSU3JhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQo="}
+      - &a17 {path: "v.r00", data64: "UmFyIRoHAPH7cwEADQAAAAAAAABktXQDgCMAtQAAAPQBAAADG9XdSqMgQ1AUMAMApIEAAGJpZzEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDFRT3oAwCQAHAAAABwAAAAAwO08jQAAAAAUMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEK"}
+      - &a18 {path: "v.rar", data64: "UmFyIRoHALLvcwEBDQAAAAAAAABRT3oAwCQAHAAAABwAAAAAwO08jQAAAAAUMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEK21N0AoAjALUAAAD0AQAAA8Ym67ujIENQFDADAKSBAABiaWcwMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQow"}
+  - name: "list a self-extracting archive"
+    args: ["unrar", "l", "a.sfx"]
+    env: [TZ=UTC]
+    files: &f16
+      - &a19 {path: "a.sfx", data64: "IyEvYmluL3NoCmV4aXQgMApSYXIhGgcBAMUaMzIDAQAAvwHabBEDBhwEHADA7TyNAAAEUkFSU3JhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQqUGG7sFAICCgYKpIMC8ps3Xgqv+ZwAAQFmZGF0YSBvZiBmCgvw+2QUAgIABwDtgwHymzdeAAAAAAABAWQJOiqNFgICDAYMpIMC8ps3XguAuaMAAQNkL2dkYXRhIG9mIGQvZwoZsjo1AwUAAA=="}
+  - name: "list more archives"
+    args: ["unrar", "l", "*.rar"]
+    env: [TZ=UTC]
+    files: &f17
+      - &a20 {path: "b.rar", data64: "UmFyIRoHAQAgtvoRCgEFBgQFAQGAgAA0dwzVGQIClgAGggCkgwLymzdeB6Hq3YAbAQN0L2HBiBNAQy+yJ+hZxANJj1AkTr/f43iAx2TllxsCAoQABoMAgIMC8ps3XmcmDAPAGwEFdC9kL2JGHQEEXmZHWhkCAogABooA7YMC8ps3Xh2d+wTAGwEDdC94QR4Fumd7moDPVbVgGQICgAAGgACkgwLymzdeAAAAAMAbAQN0L3rtFKgsEwICAAMA7YMB8ps3XsAAAQN0L2Tz/X3MEwICAAMA7YMB8ps3XsAAAQN0L24FOOJpEQICAAMA7YMB8ps3XsAAAQF0HXdWUQMFBAA="}
+      - *a1
+  - name: "list facts of more archives"
+    args: ["unrar", "v", "*.rar", "t/a"]
+    env: [TZ=UTC]
+    files: *f17
+  - name: "list RAR 13"
+    args: ["unrar", "v", "a"]
+    env: [TZ=UTC]
+    files: &f18
+      - &a21 {path: "a.rar", data64: "UkV+Xi0AgFJBUlMcAHJhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQrA7TyNDgAAAA4AAAAVZxoAoyBDUCAAAgUAYS50eHRkYXRhIG9mIGEudHh0Cg4AAAAOAAAAVWcaAKMgQ1AgAAIFAGIudHh0ZGF0YSBvZiBiLnR4dAoAAAAAAAAAAAAAFgCjIENQEAACAQBkEAAAABAAAACplxwAoyBDUCAAAgcAZC9jLnR4dGRhdGEgb2YgZC9jLnR4dAo="}
+  - name: "list all of RAR 13"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: *f18
+  - name: "list solid RAR 13"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f19
+      - &a22 {path: "a.rar", data64: "UkV+XjsAmgwABwBnxt0dAKro94VxUkFSUxwAcmFycy8wLjEzLjYKbWFya2VyLXNjaGVtYT0xCsDtPI0QAAAADgAAABVnGgCjIENQIBACBQVhLnR4dA+k9D7QMnr/TDGBiF7gRwANAAAADgAAAFVnGgCjIENQIBACBQViLnR4dADAEAiCRejLEYIHFmAMAAAADgAAAJVnGgCjIENQIBACBQVjLnR4dADCAIiCRB9GUAsBgA=="}
+  - name: "list encrypted RAR 13"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f20
+      - &a23 {path: "a.rar", data64: "UkV+Xi0AgFJBUlMcAHJhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQrA7TyNDgAAAA4AAAAVZxoAoyBDUCAEAgUAYS50eHSlAhqxvwKSiq4Ddky/cQ4AAAAOAAAAVWcaAKMgQ1AgBAIFAGIudHh0pQIasb8CkoqvA3ZMv3E="}
+  - name: "test RAR 13"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f18
+  - name: "test solid RAR 13"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f19
+  - name: "extract RAR 13"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f18
+  - name: "extract encrypted RAR 13"
+    args: ["unrar", "x", "-psecret", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f20
+  - name: "test RAR 13 with a wrong password"
+    args: ["unrar", "t", "-pwrong", "a"]
+    env: [TZ=UTC]
+    files: *f20
+  - name: "list RAR 15"
+    args: ["unrar", "v", "a"]
+    env: [TZ=UTC]
+    files: &f21
+      - &a24 {path: "a.rar", data64: "UmFyIRoHAM+QcwAADQAAAAAAAACjBnoAwCQAHAAAABwAAAAAwO08jQAAAAAPMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKdUV0AIAlABAAAAAOAAAAAA1CZ5yjIENQDzMFACAAAABhLnR4dA+k9D7QMnr/TDGBiF7gRwBmEnQAgCUAEAAAAA4AAAAAozDzGqMgQ1APMwUAIAAAAGIudHh0D6T0PtAyev9MMb0WIXuBHP0AdACAIQAAAAAAAAAAAAAAAAAAoyBDUA8wAQAQAAAAZHg6dACAJwASAAAAEAAAAAAjNEHXoyBDUA8zBwAgAAAAZC9jLnR4dA+k9D7QMnr/TDAPH6PEP3AzgA=="}
+  - name: "list all of RAR 15"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: *f21
+  - name: "list solid RAR 15"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f22
+      - &a25 {path: "a.rar", data64: "UmFyIRoHAAYAcwoADQAAAAAAAACBoXUAABQABwAPMGxSY29tbWVudKMGegDAJAAcAAAAHAAAAADA7TyNAAAAAA8wBAAAAAAAUkFSU3JhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQp1RXQAgCUAEAAAAA4AAAAADUJnnKMgQ1APMwUAIAAAAGEudHh0D6T0PtAyev9MMYGIXuBHAO5GdBCAJQANAAAADgAAAACjMPMaoyBDUA8zBQAgAAAAYi50eHQAwBAIgkXoyxGCBxZgF5d0EIAlAAwAAAAOAAAAAAbjr9GjIENQDzMFACAAAABjLnR4dADCAIiCRB9GUAsBgA=="}
+  - name: "list encrypted RAR 15"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f23
+      - &a26 {path: "a.rar", data64: "UmFyIRoHAM+QcwAADQAAAAAAAACjBnoAwCQAHAAAABwAAAAAwO08jQAAAAAPMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKrQF0BIAlABAAAAAOAAAAAA1CZ5yjIENQDzMFACAAAABhLnR4dAzujzZO0MDoVt/Ho+Z6/wO+VnQEgCUAEAAAAA4AAAAAozDzGqMgQ1APMwUAIAAAAGIudHh0DO6PNk7QwOhW3/s9meE5Hw=="}
+  - name: "test RAR 15"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f21
+  - name: "test solid RAR 15"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f22
+  - name: "extract RAR 15"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f21
+  - name: "extract encrypted RAR 15"
+    args: ["unrar", "x", "-psecret", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f23
+  - name: "test RAR 15 with a wrong password"
+    args: ["unrar", "t", "-pwrong", "a"]
+    env: [TZ=UTC]
+    files: *f23
+  - name: "list RAR 20"
+    args: ["unrar", "v", "a"]
+    env: [TZ=UTC]
+    files: &f24
+      - &a27 {path: "a.rar", data64: "UmFyIRoHAM+QcwAADQAAAAAAAABRT3oAwCQAHAAAABwAAAAAwO08jQAAAAAUMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKiJ90AIAlAA4AAAAOAAAAAw1CZ5yjIENQFDAFAKSBAABhLnR4dGRhdGEgb2YgYS50eHQKm8h0AIAlAA4AAAAOAAAAA6Mw8xqjIENQFDAFAKSBAABiLnR4dGRhdGEgb2YgYi50eHQKWMh04IAhAAAAAAAAAAAAAwAAAACjIENQFDABAO1BAABkDaZ0AIAnABAAAAAQAAAAAyM0QdejIENQFDAHAKSBAABkL2MudHh0ZGF0YSBvZiBkL2MudHh0Cg=="}
+  - name: "list all of RAR 20"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "list solid RAR 20"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f25
+      - &a28 {path: "a.rar", data64: "UmFyIRoHAAYAcwoADQAAAAAAAACBoXUAABQABwAPMGxSY29tbWVudFFPegDAJAAcAAAAHAAAAADA7TyNAAAAABQwBAAAAAAAUkFSU3JhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQpv0XQAgCUANAAAAA4AAAADDUJnnKMgQ1AUMwUApIEAAGEudHh0EAABDMDAAAAEAzbbbbbbbbbbbbbbbbbbbbYrfVtsRtttr22xCILGIKxInCmJBWlGI5GFcNE4dBCAJQAFAAAADgAAAAOjMPMaoyBDUBQzBQCkgQAAYi50eHQkOwYCMCAKdBCAJQAFAAAADgAAAAMG46/RoyBDUBQzBQCkgQAAYy50eHQkOwcCMA=="}
+  - name: "list encrypted RAR 20"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f26
+      - &a29 {path: "a.rar", data64: "UmFyIRoHAM+QcwAADQAAAAAAAABRT3oAwCQAHAAAABwAAAAAwO08jQAAAAAUMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKY7N0BIAlABAAAAAOAAAAAw1CZ5yjIENQFDAFAKSBAABhLnR4dE0OfJgVgCJrKKxTJ0Ck8+lw5HQEgCUAEAAAAA4AAAADozDzGqMgQ1AUMAUApIEAAGIudHh0HuT+kA74iDazNdEE3NPdGQ=="}
+  - name: "test RAR 20"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "test solid RAR 20"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f25
+  - name: "extract RAR 20"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "extract encrypted RAR 20"
+    args: ["unrar", "x", "-psecret", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f26
+  - name: "test RAR 20 with a wrong password"
+    args: ["unrar", "t", "-pwrong", "a"]
+    env: [TZ=UTC]
+    files: *f26
+  - name: "list RAR 29"
+    args: ["unrar", "v", "a"]
+    env: [TZ=UTC]
+    files: &f27
+      - &a30 {path: "a.rar", data64: "UmFyIRoHAM+QcwAADQAAAAAAAADAdXoAwCQAHAAAABwAAAAAwO08jQAAAAAdMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKJqZ0IIAlAA4AAAAOAAAAAw1CZ5yjIENQHTAFAKSBAABhLnR4dGRhdGEgb2YgYS50eHQKNfF0IIAlAA4AAAAOAAAAA6Mw8xqjIENQHTAFAKSBAABiLnR4dGRhdGEgb2YgYi50eHQKA3504IAhAAAAAAAAAAAAAwAAAACjIENQHTABAO1BAABkm3N0IIAnABAAAAAQAAAAAyM0QdejIENQHTAHAKSBAABkL2MudHh0ZGF0YSBvZiBkL2MudHh0CsQ9ewBABwA="}
+  - name: "list all of RAR 29"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: *f27
+  - name: "list solid RAR 29"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f28
+      - &a31 {path: "a.rar", data64: "UmFyIRoHADvQcwgADQAAAAAAAADkk3oggCMAFwAAAAcAAAADbFJ0lAAAAAAdMwMAAAAAAENNVBEMgAAAAAAAAAirBwzAkviSt/IVQc3QwHV6AMAkABwAAAAcAAAAAMDtPI0AAAAAHTAEAAAAAABSQVJTcmFycy8wLjEzLjYKbWFya2VyLXNjaGVtYT0xCsWQdCCAJQAUAAAADgAAAAMNQmecoyBDUB0zBQCkgQAAYS50eHSnGGP7nluic5LwPMFwRLfthOJOVVZwdDCAJQAIAAAADgAAAAOjMPMaoyBDUB0zBQCkgQAAYi50eHSHhlnvWL54AJ71dDCAJQAHAAAADgAAAAMG46/RoyBDUB0zBQCkgQAAYy50eHSHOXOQhJoAxD17AEAHAA=="}
+  - name: "list encrypted RAR 29"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f29
+      - &a32 {path: "a.rar", data64: "UmFyIRoHAM+QcwAADQAAAAAAAADAdXoAwCQAHAAAABwAAAAAwO08jQAAAAAdMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKs9V0JIQtABAAAAAOAAAAAw1CZ5yjIENQHTAFAKSBAABhLnR4dHR+msqYXkHFKK3gkFSQQBrYqgnwH/kVRGSHdCSELQAQAAAADgAAAAOjMPMaoyBDUB0wBQCkgQAAYi50eHR0fprKmF5BxchZZjWec2XfvLTcj/WIt93EPXsAQAcA"}
+  - name: "test RAR 29"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f27
+  - name: "test solid RAR 29"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f28
+  - name: "extract RAR 29"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f27
+  - name: "extract encrypted RAR 29"
+    args: ["unrar", "x", "-psecret", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f29
+  - name: "test RAR 29 with a wrong password"
+    args: ["unrar", "t", "-pwrong", "a"]
+    env: [TZ=UTC]
+    files: *f29
+  - name: "list encrypted headers of RAR 29"
+    args: ["unrar", "v", "-psecret", "a"]
+    env: [TZ=UTC]
+    files: &f30
+      - &a33 {path: "a.rar", data64: "UmFyIRoHAM6Zc4AADQAAAAAAAAAUMJK3HhjaqdthwJnk5th8eqFoTspvSbukhPR1zjoFmBpp1AEsobd7DciLJF1LMbwwGU82rJ26M3JhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQoUMJK3HhjaqR5u7K9FeUQ/u2AGhbvwtpKBTElzv8orImkDYh5UqLUPAVw3g4DKdJ+oQtBlIIt3mI6ws3l694nfACsKVqiM8QoUMJK3HhjaqZ1KKhGxUV0eeXL9lKdR1lRyBXQBO8lgfvJS5KBGFqKFQchEYvruyih1NMUIUkq+Bc1zTkeiPpMY4Dmtrgf+JjEUMJK3Hhjaqe30h6ogOJjyHvwyn3gldqQ="}
+  - name: "test encrypted headers of RAR 29 with a wrong password"
+    args: ["unrar", "t", "-pwrong", "a"]
+    env: [TZ=UTC]
+    files: *f30
+  - name: "list links and a record of RAR 29"
+    args: ["unrar", "lt", "a"]
+    env: [TZ=UTC]
+    files: &f31
+      - &a34 {path: "a.rar", data64: "UmFyIRoHABU3c0QADQAAAAAAAADAdXoAwCQAHAAAABwAAAAAwO08jQAAAAAdMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKJqZ0IIAlAA4AAAAOAAAAAw1CZ5yjIENQHTAFAKSBAABhLnR4dGRhdGEgb2YgYS50eHQK1F10IIAhAAUAAAAFAAAAA7r368GjIENQHTABAP+hAABsYS50eHRcW3QggCEABAAAAAQAAAADr+XhCKMgQ1AdMAEA/6EAAG0vZXRjxLV6AMA2AAICAAACAgAAA0BJ7qEAAAAAHTACAAAAAABSUlByb3RlY3QrAQAAAAEAAAAAAAAAYFxSYXIhGgcAFTdzRAANAAAAAAAAAMB1egDAJAAcAAAAHAAAAADA7TyNAAAAAB0wBAAAAAAAUkFSU3JhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQompnQggCUADgAAAA4AAAADDUJnnKMgQ1AdMAUApIEAAGEudHh0ZGF0YSBvZiBhLnR4dArUXXQggCEABQAAAAUAAAADuvfrwaMgQ1AdMAEA/6EAAGxhLnR4dFxbdCCAIQAEAAAABAAAAAOv5eEIoyBDUB0wAQD/oQAAbS9ldGMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMQ9ewBABwA="}
+  - name: "test links of RAR 29"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f31
+  - name: "extract links of RAR 29"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f31
+  - name: "extract old volumes"
+    args: ["unrar", "x", "-idp", "v.rar", "o/"]
+    env: [TZ=UTC]
+    files: *f15
+  - name: "extract old volumes from a later one"
+    args: ["unrar", "x", "-idp", "v.r00", "o/"]
+    env: [TZ=UTC]
+    files: *f15
+  - name: "extract volumes of RAR 29"
+    args: ["unrar", "x", "-idp", "v.part1.rar", "o/"]
+    env: [TZ=UTC]
+    files: &f32
+      - &a35 {path: "v.part4.rar", data64: "UmFyIRoHABl6cxEADQAAAAAAAADJJnQhgCMAEQAAAPQBAAADFrPzF6MgQ1AdMAMApIEAAGJpZzM0NTY3ODlhYmNkZWZnaGkKwHV6AMAkABwAAAAcAAAAAMDtPI0AAAAAHTAEAAAAAABSQVJTcmFycy8wLjEzLjYKbWFya2VyLXNjaGVtYT0xCpwFew5AFAA1ze1NAwAAAAAAAAAA"}
+      - &a36 {path: "v.part3.rar", data64: "UmFyIRoHABl6cxEADQAAAAAAAADCM3QjgCMAoQAAAPQBAAADimXcJaMgQ1AdMAMApIEAAGJpZzIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEywHV6AMAkABwAAAAcAAAAAMDtPI0AAAAAHTAEAAAAAABSQVJTcmFycy8wLjEzLjYKbWFya2VyLXNjaGVtYT0xCgsAew9AFAAOPB0YAgAAAAAAAAAA"}
+      - &a37 {path: "v.part2.rar", data64: "UmFyIRoHABl6cxEADQAAAAAAAAAm0XQjgCMAoQAAAPQBAAADeKN/oqMgQ1AdMAMApIEAAGJpZzEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxwHV6AMAkABwAAAAcAAAAAMDtPI0AAAAAHTAEAAAAAABSQVJTcmFycy8wLjEzLjYKbWFya2VyLXNjaGVtYT0xCvIPew9AFABUUm6UAQAAAAAAAAAA"}
+      - &a38 {path: "v.part1.rar", data64: "UmFyIRoHAFpucxEBDQAAAAAAAADAdXoAwCQAHAAAABwAAAAAwO08jQAAAAAdMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKvtV0IoAjAKEAAAD0AQAAA6k186mjIENQHTADAKSBAABiaWcwMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMB9Uew9AFADdfMyVAAAAAAAAAAAA"}
+  - name: "test"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "test a solid archive"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f2
+  - name: "test one file of a solid archive"
+    args: ["unrar", "t", "a", "t/z"]
+    env: [TZ=UTC]
+    files: *f2
+  - name: "test an encrypted archive"
+    args: ["unrar", "t", "-psecret", "a"]
+    env: [TZ=UTC]
+    files: *f3
+  - name: "test an encrypted archive with a wrong password"
+    args: ["unrar", "t", "-pwrong", "a"]
+    env: [TZ=UTC]
+    files: *f3
+  - name: "test an encrypted archive without a password"
+    args: ["unrar", "t", "-p-", "a"]
+    env: [TZ=UTC]
+    files: *f3
+  - name: "test and give the password"
+    args: ["unrar", "t", "a"]
+    stdin: "secret\na\n"
+    env: [TZ=UTC]
+    files: *f3
+  - name: "test and give a wrong password first"
+    args: ["unrar", "t", "a", "t/a"]
+    stdin: "x\nsecret\n"
+    env: [TZ=UTC]
+    files: *f3
+  - name: "test an encrypted archive at the end of the input"
+    args: ["unrar", "t", "a"]
+    stdin: ""
+    env: [TZ=UTC]
+    files: *f3
+  - name: "test a solid and encrypted archive"
+    args: ["unrar", "t", "-psecret", "a"]
+    env: [TZ=UTC]
+    files: &f33
+      - &a39 {path: "a.rar", data64: "UmFyIRoHAQAgtvoRCgEFBgQFAQGAgABNQUnKSwIDMaAABoIApIMC8ps3XosXHZ2AGwEDdC9hMAEAAw9GRZWNh+rJDngTwjvqsSM7vtYEFIWSvEhvIq6nDeMUSA/Qm4/aGfROW0tI9H3ih9omXJE3uk08WAqDSsiHtuCbvqevqSBZjbEiNNAsLo8HP00CAzGQAAaDAICDAvKbN14hkUKgwBsBBXQvZC9iMAEAAw9GRZWNh+rJDngTwjvqsSM7O/JIqwyhXhXM20cdmJw2Tg/Qm4/aGfROW0tI9CCq9eWHLJaCeMEWq90WGVe7sWx8SwIDMZAABooA7YMC8ps3XhE/IrrAGwEDdC94MAEAAw9GRZWNh+rJDngTwjvqsSM7dT9bGD76tg9yf+V0D9+hsQ/Qm4/aGfROW0tI9KOI9eaYmYEoy9fDwBj0O/hbBiSHSwIDMYAABoAApIMC8ps3Xrj0uYXAGwEDdC96MAEAAw9GRZWNh+rJDngTwjvqsSM7hTi3jGIOhloonRHyz3qLNw/Qm4/aGfROW0tI9O0UqCwTAgIAAwDtgwHymzdewAABA3QvZPP9fcwTAgIAAwDtgwHymzdewAABA3QvbgU44mkRAgIAAwDtgwHymzdewAABAXQdd1ZRAwUEAA=="}
+  - name: "test a recovery record"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f7
+  - name: "test BLAKE2 hashes"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f8
+  - name: "test volumes"
+    args: ["unrar", "t", "v.part1.rar"]
+    env: [TZ=UTC]
+    files: *f13
+  - name: "test volumes from a later one"
+    args: ["unrar", "t", "v.part3.rar"]
+    env: [TZ=UTC]
+    files: *f13
+  - name: "test volumes when one is missing"
+    args: ["unrar", "t", "v.part1.rar"]
+    env: [TZ=UTC]
+    files: *f14
+  - name: "test volumes when the first is missing"
+    args: ["unrar", "t", "v.part2.rar"]
+    env: [TZ=UTC]
+    files: &f34
+      - *a13
+      - *a14
+  - name: "test volumes with recovery volumes"
+    args: ["unrar", "t", "w.part1.rar"]
+    env: [TZ=UTC]
+    files: &f35
+      - &a40 {path: "w.part1.rev", data64: "UmFyIRpSZXa4Drg0LwAAAAEDAAEAAwDRubfoAAQAAAAAAAC2Xgd8AAQAAAAAAACkOhvLMgEAAAAAAADlGu25NXHlLmEGAng5gzE8cwF4foF4egGEN7kwCUNhkQ4UDVKuAExNkQA52oLE48bnJYYEOfB8Ww2PuAnq87zLQ8u+yXUK1VN23r0J6vO8y0PLvsl1CtVTdt69CerzvMtDy77JdQrVU3bevQnq87zLQ8u+yXUK1VN23r0J6vO8y0PLvsl1CtVTdt69CerzvMtDy77JdQrVU3bevQnq87zLQ8u+yXUK1VN23r0J6vO8y0PLvsl1CtVTdt69CerzvMtDy77JdQrVU3bevQnq87zLQ8u+yXUK1VN23r0J6vO8y0PLvsl1CtVTdt69CerzvMtDy77JdQrVU3bevQnq87zLQ8u+yXUK1VN23r0J6vM/WEJFk/5Bv+1slbx67o0LF80v/ysWnr3taxTI8Qzu85GNJ6mJ+Uc97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1ql7RiYIjw/XkDeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+      - &a41 {path: "w.part3.rar", data64: "UmFyIRoHAQBKxUtEDAEFBwMCBgEBgICAAEEh8UUZAgrTAQbQD6SDAvKbN14waz7egAABA2JpZ2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQqzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhCh13VlEDBQQA"}
+      - &a42 {path: "w.part2.rar", data64: "UmFyIRoHAQCpwsTKDAEFBwMBBgEBgICAACgGp3gZAhr+BgbQD6SDAvKbN15/cK1agAABA2JpZwowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY4tHUSYDBQQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+      - &a43 {path: "w.part1.rar", data64: "UmFyIRoHAQBt4SgnCwEFBwEGAQGAgIAAGzpFVBkCEv8GBtAPpIMC8ps3XkA8Ez2AAAEDYmlnMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZYtHUSYDBQQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+  - name: "test encrypted volumes"
+    args: ["unrar", "t", "-idp", "-psecret", "v.part1.rar"]
+    env: [TZ=UTC]
+    files: &f36
+      - &a44 {path: "v.part3.rar", data64: "UmFyIRoHAQBKxUtEDAEFBwMCBgEBgICAAC8desBLAgsxmwMG0A+kgwLymzdejNkH54AAAQNiaWcwAQADDxvIg09wJHQ643Q7aMgRJEGcenXKvIDxeDnijgm/suRPfhimh3NbbRWQm+eBYcywGv+fE4t4ASpQhsTedP1NrW+/ZEbyeG+nZ0Z45M+NV8GTseFNADteVVSfbUURXVpL/I0uLwFTKXXnAh5fQbKAeYA5z/Agw2ks1aU5MgNmf+r7VSE9UQobl7qOMySPxUFX2GxChFHuoIrJLj/0q1zLP72oVCfFTf2DtAqe1y5+3rlutooBg4V31oW+G3DBcqLdowWLEeqlbQC9TpcW/VUSVKMDLyJ1s7U54yFVPVJBOpHsrBBIwvZOBv5sN0+XwEXW9Xrt/Zly2Y5T3HHJ4E0GFCDWrwDQGQQOxrfxPng7vwNLJNQ6VU9WMaeHSGa4SfOy4ayHSD0lNoBKqf5LEzDC3NAUN4qSxlNNGWnaxuYXTcx1P80n3MY7bJkoCe+pJQVK6VCFGYgj3WTYWi3+Jt8UaXzKFcH74OdLigA/RUBoYkff7jqaE2KB+9INutPdtkhZErbccRqY8qRlN89Bmz6a4Z26cpabGGZ+cECoqvQ5OhviPFAUKJXv1MemHRYWl76qrFbyAu9P0aGn1URV0cU09NVlaT3ASzjj6kNjAksCAzGQAAaCAKSDAvKbN16qzTn7gAABA3QvYTABAAMPG8iDT3AkdDrjdDtoyBEkQW7qphH9aYkdJHZmkNwSux5+GKaHc1ttFZCb54F9seCnq6HlgnQFEWIbxB3VHXdWUQMFBAA="}
+      - &a45 {path: "v.part2.rar", data64: "UmFyIRoHAQCpwsTKDAEFBwMBBgEBgICAAMFKGmJLAhsxmgYG0A+kgwLymzdeHv1wfIAAAQNiaWcwAQABDxvIg09wJHQ643Q7aMgRJEGcenXKvIDxeDnijgm/suRPfhimh3NbbRWQm+eBkIlJcxj23tr8178EGS+jB+Xj0gvnRmqq213hX0FONYZm0UaTDZq8euvNjNZj2TIooA+zA03yEUHyUuFwXVyJKbDmb0TA+ULeaOKLXvLX5Gy6B0BgTDD1bfj2KX4Trfzm9cen/byRupXdbL78hsAW0A4AJv8Y+D6eg7O7WZsr3fYV0k9lh+9hf7PBDnpEBkqJDb0ElQyqr2KXC0QH9nK2kLfIWynZv04pekAVLkTu9ZGs7fNwHJKXA+XEU47ffwiwiO1t9meVNf5dx+YsLwYf/+ICurXLTm9JkFzDtn2UvjkOzGPYlcrfqz1l+H13kHbIBWc5JyFa12vcPpXILHwtRoD5UnIJQVIYeeAIpbYsuz/rMTDGDlBPU9c/hOnr3AdubucX+tBc/CRrtvnP1y0KWZ++DQR8yR5Bx/yoIwXZBKTldhCur43uzyn8CzaE50dPmybOU1r/DMpPm5VOi/3PP/L+kpyRtFIdELiDU4oZt2ekX52Igsww1FXgAov26O3xT0KemSf7NjDNWDdtLjDdYhK4XhIfMupyWUymvQgzx6u7n615cvSvSNVYi+hSaLk4a1XjHPFzHBhIwkCY8argV4M4Gs5tUmlwwuPT7EoCMM1tj8NyRTRE9CzPll180pfNXvhkhSlhe3z41DfmmXjyGr+ruNJuLCW200xCGdrNgy5e/vJRStzsDvRM0JExlmr09Lopd+CqBte5X99RGph/ekao6KXyFoH1qKyJuMLhlg2v7QqkNVGw0FvnbQwdOXL5ww7ugJV9jcUqLZHS88H+NHzCjnUwexU+sKdc00BDnmj0FTdvPWfeRW+Hwq4cokvRbXdDR0J5ABQ7PWrwyL/oxbES0RWjXxIfcwdnRYtNdffj9LfrIVtC/fcYblA77MjX2XL0R6/sBMA55dzj3DsK3PDgQAmL58L8pxU652KsOmxmcyZ2hauM8aN8s3idWVbNHUGI4UyTJa1l2NvKof/0dSyTK+yay8K7nte+XwMr7lokhshWyhozbMm7VsPJOsOdqteWFGjy9xd1wFEwGIma1D5oH0SqrVcDgOaLR1EmAwUEAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+      - &a46 {path: "v.part1.rar", data64: "UmFyIRoHAQBt4SgnCwEFBwEGAQGAgIAAgARVPEsCEzGbBgbQD6SDAvKbN16ZuLecgAABA2JpZzABAAEPG8iDT3AkdDrjdDtoyBEkQZx6dcq8gPF4OeKOCb+y5E9+GKaHc1ttFZCb54GCMnB8xIrZ8XDR78nudYUIsswe7s7CiOCX732N3u/2pWbfBeMUt3GtsHtYPe+qYRP5RiwR0qQPiJocqUZ5VSn0RgM3zXxRGtNLkS+WbyUlZSbt2kCFYpJXkm/GVp06tXsWQDWRKqL3pM5Z4iKimudcPbef8I9kdG1jiRNHe+vUjIOWXNOy+JtRvXigKRnXOvlW69pWzOiXFCWh9coo8yBTVmyySAXNIXg6PQylUweaFedbPe6uk9tuwfY9ItyEIYou1XtA/ThaYX//G3uPCETC9gggtmLGYoT1zYkGKPpAalhg+7uZo8h7QAVzz8No2pzn3buOQzsQReLJOE4bBcIDSI+clVJl6KfK3x59AsD/UaoQaJTjVmQw4D3TaNtmY22DawfUDxqWkfM+XFshyCnop3HCAHW3B+tZe0C6377fYMf8Iu5sEtPRk1WJGpZ5IDZoLj+cobl4mC/dmDumNzFiY+3zmIGm/ues3C8b9k6uI5qZP+4Q06MEUN1uKaATV65w+eJNGmyYaYrEGEfacF8NJkvLdMXoM2+2lfGP+R9TH2yzOd7hf/TE9Oq1ogEn19y4XkFN2+WPSYDucvuRCg7V1EgZ3OTetY9T6DSLhNz53lUzlBVC3tAMtQ226S5Z+TbDditg9BefrcBTtT3g/lPR+aCqoGs94fbdkHQfjaTvr5fLlklAC2k577qcnz2NpTkPIW64+mkJ0WU1UU+xdlu0QCxF4zWrsMLviQYAKDpSi2w+07zKaKp0ozwB+A8E/V9nfcO+8alKoDSu/j8PzhYzTIkG21M5g7gWVqV4oNYxPHlWybihZxYtqXEnO2Z+FQDNr3r224fr7EsJmM3g/ius2TU/FSr74SbRb08fuJoGSR+5gYiGQ4r8x3pijjOcBc0MP17TskG/yd4Hvm4Kh5y+b/mLB0oGxgmphmRVkoUZS7qvUmq1cfOVQ9AuXE2EM5X1d9wjt/xM/M6gZbeUNCzn02kIIwti5jhrcaX6mm4ERe6DMJAQLuw6IfukJqsbaZTjv8cnDZkoa+v8Z30FEAd5rSA1nL7nro1jKb6LR1EmAwUEAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+  - name: "test an archive that is not there"
+    args: ["unrar", "t", "nope"]
+    env: [TZ=UTC]
+  - name: "test a file that is no archive"
+    args: ["unrar", "t", "a.rar"]
+    env: [TZ=UTC]
+    files: &f37
+      - &a47 {path: "a.rar", data64: "dGhpcyBpcyBubyBhcmNoaXZlCg=="}
+  - name: "test an empty file"
+    args: ["unrar", "t", "a.rar"]
+    env: [TZ=UTC]
+    files: &f38
+      - &a48 {path: "a.rar", data64: ""}
+  - name: "test a file without the extension"
+    args: ["unrar", "t", "f"]
+    env: [TZ=UTC]
+    files: &f39
+      - {path: "f", data: "no archive\n"}
+  - name: "list a file that is no archive"
+    args: ["unrar", "l", "a.rar"]
+    env: [TZ=UTC]
+    files: *f37
+  - name: "test damaged data"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: &f40
+      - &a49 {path: "a.rar", data64: "UmFyIRoHAQDz4YLrCwEFBwAGAQGAgIAAQlirKhkCAtAPBtAPpIMC8ps3XjBrPt6AAAEDYmlnMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RYWFhYMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQqzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhCh13VlEDBQQA"}
+  - name: "extract damaged data"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f40
+  - name: "test cut data"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: &f41
+      - &a50 {path: "a.rar", data64: "UmFyIRoHAQDz4YLrCwEFBwAGAQGAgIAAQlirKhkCAtAPBtAPpIMC8ps3XjBrPt6AAAEDYmlnMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNk"}
+  - name: "list cut data"
+    args: ["unrar", "l", "a"]
+    env: [TZ=UTC]
+    files: *f41
+  - name: "test without the end"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: &f42
+      - &a51 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQ="}
+  - name: "list without the end"
+    args: ["unrar", "l", "a"]
+    env: [TZ=UTC]
+    files: *f42
+  - name: "list with a cut header"
+    args: ["unrar", "l", "a"]
+    env: [TZ=UTC]
+    files: &f43
+      - &a52 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwA="}
+  - name: "test cut RAR 29"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: &f44
+      - &a53 {path: "a.rar", data64: "UmFyIRoHAM+QcwAADQAAAAAAAADAdXoAwCQAHAAAABwAAAAAwO08jQAAAAAdMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKJqZ0IIAlAA4AAAAOAAAAAw1CZ5yjIENQHTAFAKSBAABhLnR4dGRhdGEgb2YgYQ=="}
+  - name: "test damaged RAR 29"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: &f45
+      - &a54 {path: "a.rar", data64: "UmFyIRoHAM+QcwAADQAAAAAAAADAdXoAwCQAHAAAABwAAAAAwO08jQAAAAAdMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKJqZ0IIAlAA4AAAAOAAAAAw1CZ5yjIENQHTAFAKSBAABhLnR4dGRhdFhYWFggYS50eHQKNfF0IIAlAA4AAAAOAAAAA6Mw8xqjIENQHTAFAKSBAABiLnR4dGRhdGEgb2YgYi50eHQKA3504IAhAAAAAAAAAAAAAwAAAACjIENQHTABAO1BAABkm3N0IIAnABAAAAAQAAAAAyM0QdejIENQHTAHAKSBAABkL2MudHh0ZGF0YSBvZiBkL2MudHh0CsQ9ewBABwA="}
+  - name: "test after other data"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: &f46
+      - &a55 {path: "a.rar", data64: "c29tZSB0ZXh0IGJlZm9yZQpSYXIhGgcBADOSteUKAQUGAAUBAYCAALOiM70ZAgKCAAaCAKSDAvKbN14HoerdgAABA3QvYWEKFbb2phsCAoMABoMAgIMC8ps3XmcmDAOAAAEFdC9kL2JiYgqWMsuaGQICigAGigDtgwLymzdeHZ37BIAAAQN0L3gjIS9iaW4vc2gK7tKvTRkCAoAABoAApIMC8ps3XgAAAACAAAEDdC96lGGjaBMCAgADAO2DAfKbN16AAAEDdC9kioh2iBMCAgADAO2DAfKbN16AAAEDdC9uTGARMRECAgADAO2DAfKbN16AAAEBdB13VlEDBQQA"}
+  - name: "test one name"
+    args: ["unrar", "t", "a", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "test a mask"
+    args: ["unrar", "t", "a", "t/*"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "test without a match"
+    args: ["unrar", "t", "a", "nope"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "test without percentages"
+    args: ["unrar", "t", "-idp", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "test without names"
+    args: ["unrar", "t", "-idn", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "test without the last line"
+    args: ["unrar", "t", "-idd", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "test without the copyright"
+    args: ["unrar", "t", "-idc", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "test in silence"
+    args: ["unrar", "t", "-idq", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "test damaged data in silence"
+    args: ["unrar", "t", "-idq", "a"]
+    env: [TZ=UTC]
+    files: *f40
+  - name: "test without any message"
+    args: ["unrar", "t", "-inul", "a"]
+    env: [TZ=UTC]
+    files: *f40
+  - name: "test with all on the standard error"
+    args: ["unrar", "t", "-ierr", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "test more archives"
+    args: ["unrar", "t", "-idp", "*.rar"]
+    env: [TZ=UTC]
+    files: *f17
+  - name: "test a dictionary that is too large"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC]
+    files: &f47
+      - &a56 {path: "a.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKE81LwBsCAiUGrgakgwLymzdec95PLoH7IAEFYS50eHTEvCIEBCT4QCJ/QogXSfT2sTqC/xodicvYVniavi24ITJQfOnwGbI6NQMFAAA="}
+  - name: "test with switches of the environment"
+    args: ["unrar", "t", "a"]
+    env: [TZ=UTC, "RARINISWITCHES=-idq"]
+    files: *f1
+  - name: "test without the switches of the environment"
+    args: ["unrar", "t", "-cfg-", "a"]
+    env: [TZ=UTC, "RARINISWITCHES=-idq"]
+    files: *f1
+  - name: "an unknown switch"
+    args: ["unrar", "t", "-zzz", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "switches after --"
+    args: ["unrar", "t", "--", "a", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract"
+    args: ["unrar", "x", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract to a folder"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract to a deep folder"
+    args: ["unrar", "x", "a", "o/p/q/", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract without paths"
+    args: ["unrar", "e", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract one file"
+    args: ["unrar", "x", "a", "t/a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract with a mask"
+    args: ["unrar", "x", "a", "*b", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract a name in every folder"
+    args: ["unrar", "x", "-r", "a", "b", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract with another case"
+    args: ["unrar", "x", "a", "T/A", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract and leave files out"
+    args: ["unrar", "x", "a", "-xt/d", "-x*x", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract names from a list"
+    args: ["unrar", "x", "a", "@l", "o/"]
+    env: [TZ=UTC]
+    files: &f48
+      - {path: "l", data: "t/a\n// t/x\nt/d/b\n"}
+      - *a1
+  - name: "extract names from the standard input"
+    args: ["unrar", "x", "a", "@", "o/"]
+    stdin: "t/a\n"
+    env: [TZ=UTC]
+    files: *f1
+  - name: "leave out the names of a list"
+    args: ["unrar", "x", "a", "-x@l", "o/"]
+    env: [TZ=UTC]
+    files: &f49
+      - {path: "l", data: "t/a\nt/d\n"}
+      - *a1
+  - name: "extract from a list that is not there"
+    args: ["unrar", "x", "a", "@l", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract to a folder of the archive"
+    args: ["unrar", "x", "-ad", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract beside the archive"
+    args: ["unrar", "x", "-ad2", "p/a"]
+    env: [TZ=UTC]
+    files: &f50
+      - {path: "p", dir: true}
+      - &a57 {path: "p/a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQdd1ZRAwUEAA=="}
+  - name: "extract with -op"
+    args: ["unrar", "x", "-opo", "a", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract without the path of the archive"
+    args: ["unrar", "x", "-ep1", "a", "t/d/b", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract without paths by -ep"
+    args: ["unrar", "x", "-ep", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract without a prefix"
+    args: ["unrar", "x", "-ep4t", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract below a path in the archive"
+    args: ["unrar", "x", "-apt", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract in upper case"
+    args: ["unrar", "x", "-cu", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract in lower case"
+    args: ["unrar", "x", "-cl", "a", "o/"]
+    stdin: "y\ny\n"
+    env: [TZ=UTC]
+    files: &f51
+      - &a58 {path: "a.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKlBhu7BQCAgoGCqSDAvKbN14Kr/mcAAEBZmRhdGEgb2YgZgqUGG7sFAICCgYKpIMC8ps3Xgqv+ZwAAQFmZGF0YSBvZiBmCow7XZgUAgIKBgqkgwLymzdeqIt9CQABAUZkYXRhIG9mIEYKGbI6NQMFAAA="}
+  - name: "extract small files"
+    args: ["unrar", "x", "-sl3", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract large files"
+    args: ["unrar", "x", "-sm2", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract new files"
+    args: ["unrar", "x", "-ta20200301", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract without the modes"
+    args: ["unrar", "x", "-ai", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract a solid archive"
+    args: ["unrar", "x", "a", "o/", "t/x"]
+    env: [TZ=UTC]
+    files: *f2
+  - name: "extract an encrypted archive"
+    args: ["unrar", "x", "-psecret", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f3
+  - name: "extract volumes"
+    args: ["unrar", "x", "v.part1.rar", "o/"]
+    env: [TZ=UTC]
+    files: *f13
+  - name: "extract links"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f10
+  - name: "extract links without -ol"
+    args: ["unrar", "x", "-ol-", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f10
+  - name: "extract old copies"
+    args: ["unrar", "x", "-ver", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "extract without old copies"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "extract one old copy"
+    args: ["unrar", "x", "-ver1", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "extract the name of an old copy"
+    args: ["unrar", "x", "a", "t/a;2", "o/"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "extract a self-extracting archive"
+    args: ["unrar", "x", "a.sfx", "o/"]
+    env: [TZ=UTC]
+    files: *f16
+  - name: "extract the same name twice and answer yes"
+    args: ["unrar", "x", "a", "o/"]
+    stdin: "y\n"
+    env: [TZ=UTC]
+    files: *f51
+  - name: "extract the same name twice and answer no"
+    args: ["unrar", "x", "a", "o/"]
+    stdin: "n\n"
+    env: [TZ=UTC]
+    files: *f51
+  - name: "extract the same name twice and answer all"
+    args: ["unrar", "x", "a", "o/"]
+    stdin: "a\n"
+    env: [TZ=UTC]
+    files: *f51
+  - name: "extract the same name twice and answer never"
+    args: ["unrar", "x", "a", "o/"]
+    stdin: "e\n"
+    env: [TZ=UTC]
+    files: *f51
+  - name: "extract the same name twice and answer rename"
+    args: ["unrar", "x", "a", "o/"]
+    stdin: "r\ng\n"
+    env: [TZ=UTC]
+    files: *f51
+  - name: "extract the same name twice and answer quit"
+    args: ["unrar", "x", "a", "o/"]
+    stdin: "q\n"
+    env: [TZ=UTC]
+    files: *f51
+  - name: "extract the same name twice and answer wrong"
+    args: ["unrar", "x", "a", "o/"]
+    stdin: "x\ny\n"
+    env: [TZ=UTC]
+    files: *f51
+  - name: "extract the same name twice at the end of the input"
+    args: ["unrar", "x", "a", "o/"]
+    stdin: ""
+    env: [TZ=UTC]
+    files: *f51
+  - name: "extract the same name twice with -o+"
+    args: ["unrar", "x", "-o+", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f51
+  - name: "extract the same name twice with -o-"
+    args: ["unrar", "x", "-o-", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f51
+  - name: "extract the same name twice with -or"
+    args: ["unrar", "x", "-or", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f51
+  - name: "extract the same name twice with -y"
+    args: ["unrar", "x", "-y", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f51
+  - name: "replace files"
+    args: ["unrar", "x", "-o+", "a"]
+    env: [TZ=UTC]
+    files: &f52
+      - {path: "t", dir: true}
+      - {path: "t/a", data: "old\n"}
+      - *a1
+  - name: "keep files"
+    args: ["unrar", "x", "-o-", "a"]
+    env: [TZ=UTC]
+    files: *f52
+  - name: "freshen files that are newer"
+    args: ["unrar", "x", "-f", "a"]
+    env: [TZ=UTC]
+    files: *f52
+  - name: "freshen files that are older"
+    args: ["unrar", "x", "-y", "-f", "a"]
+    env: [TZ=UTC]
+    files: &f53
+      - {path: "t", dir: true}
+      - {path: "t/a", data: "old\n"}
+      - &a59 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgAAcy7iYGQICggAGggCkgwJy3tDyB6Hq3YAAAQN0L2FhCkTqB7sbAgKDAAaDAICDAnLe0PJnJgwDgAABBXQvZC9iYmIKOVtAvxkCAooABooA7YMCct7Q8h2d+wSAAAEDdC94IyEvYmluL3NoCkG7JGgZAgKAAAaAAKSDAnLe0PIAAAAAgAABA3Qveg6GZMQTAgIAAwDtgwFy3tDygAABA3QvZBBvsSQTAgIAAwDtgwFy3tDygAABA3Qvbobl4J4RAgIAAwDtgwFy3tDygAABAXQdd1ZRAwUEAA=="}
+  - name: "update files that are older"
+    args: ["unrar", "x", "-y", "-u", "a"]
+    env: [TZ=UTC]
+    files: *f53
+  - name: "a folder in the place of a file"
+    args: ["unrar", "x", "a", "t/a"]
+    env: [TZ=UTC]
+    files: &f54
+      - {path: "t", dir: true}
+      - {path: "t/a", dir: true}
+      - {path: "t/a/f", data: ""}
+      - *a1
+  - name: "a file in the place of a folder"
+    args: ["unrar", "x", "a", "t/d/b"]
+    env: [TZ=UTC]
+    files: &f55
+      - {path: "t", data: "file\n"}
+      - *a1
+  - name: "a link in the place of a folder"
+    args: ["unrar", "x", "a", "t/a"]
+    env: [TZ=UTC]
+    files: &f56
+      - {path: "t", link: "u"}
+      - {path: "u", dir: true}
+      - *a1
+  - name: "names that leave the folder"
+    args: ["unrar", "x", "a", "o/", "-xok", "-x*k"]
+    env: [TZ=UTC]
+    files: &f57
+      - &a60 {path: "a.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKvN5g9RgCAg4GDqSDAvKbN15K7CeTAAEFLi4vdXBkYXRhIG9mIFFRL3VwCrbcPRQZAgIPBg+kgwLymzdee2vRXQABBi9hYnMveGRhdGEgb2YgWmFicy94CqULBZwcAgISBhKkgwLymzdekffJUQABCWEvLi4vLi4vYmRhdGEgb2YgYS9RUS9RUS9iCoGNrmUXAgINBg2kgwLymzdeeTLYbQABBC8vL3NkYXRhIG9mIFdXL3MKer/AmBgCAgAHAO2DAfKbN14AAAAAAAEFLi4vZGQsvZqGFQICAAcA7YMB8ps3XgAAAAAAAQIuLvrDJOwVAgILBgukgwLymzdeS3epoQABAm9rZGF0YSBvZiBvawoBhQfeFwICDQYNpIMC8ps3Xv4P5Y4AAQRRAS9rZGF0YSBvZiBRAS9rChmyOjUDBQAA"}
+  - name: "links that leave the folder"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: &f58
+      - &a61 {path: "a.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEK2J1zhh8CAwkABgT/wwLymzdeAAAAAAABAmwxCAUBAAQvZXRjox8CtB0CAwcABgL/wwLymzdeAAAAAAABAmwyBgUBAAIuLo6I2XohAgMJAAYE/8MC8ps3XgAAAAAAAQRkL2wzCAUBAAQuLi94UNOqRyQCAwwABgf/wwLymzdeAAAAAAABBGQvbDQLBQEABy4uLy4uL3gXFSMKHAIDBgAGAf/DAvKbN14AAAAAAAECbDUFBQEAAWRwYS5gGAICDgYOpIMC8ps3Xn9MDIYAAQVsNS9pbmRhdGEgb2YgbDUvaW4K3/PPaR8CAwkABgT/wwLymzdeAAAAAAABAm9rCAUBAARkL2wzaa6VZiQCAw4ABgn/wwLymzdeAAAAAAABAmw2DQUBAAlhLy4uLy4uL2IZsjo1AwUAAA=="}
+  - name: "links that leave the folder in two steps"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: &f59
+      - &a62 {path: "a.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKXPIoLh0CAwgABgP/wwLymzdeAAAAAAABAWEHBQEAA2IvY9eFHNcgAgMHAAYC/8MC8ps3XgAAAAAAAQViL2MvZAYFAQACLi6OrtEPGwIDBgAGAf/DAvKbN14AAAAAAAEBcwUFAQABLiYbAfoeAgMHAAYC/8MC8ps3XgAAAAAAAQNzL3QGBQEAAi4uYI/CNSACAwcABgL/wwLymzdeAAAAAAABBXMvdC91BgUBAAIuLmrynaEdAgITBhOkgwLymzdeFPJzWQABCnMvdC91L2V2aWxkYXRhIG9mIHMvdC91L2V2aWwKGbI6NQMFAAA="}
+  - name: "a file through an absolute link"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: &f60
+      - &a63 {path: "a.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKFGdKMx4CAwkABgT/wwLymzdeAAAAAAABAWwIBQEABC90bXBvm8pcGQICDwYPpIMC8ps3Xgqad3wAAQZsL2V2aWxkYXRhIG9mIGwvZXZpbAoZsjo1AwUAAA=="}
+  - name: "a hard link without its file"
+    args: ["unrar", "x", "a", "o/", "h", "k"]
+    env: [TZ=UTC]
+    files: &f61
+      - &a64 {path: "a.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKlBhu7BQCAgoGCqSDAvKbN14Kr/mcAAEBZmRhdGEgb2YgZgo8Q6t0FAICCgYKpIMC8ps3Xkue4oUAAQFnZGF0YSBvZiBnCvSg+3EbAgMGAAYKpIMC8ps3XgAAAAAAAQFoBQUEAAFm/4oUNxsCAwYABgqkgwLymzdeAAAAAAABAWsFBQQAAWf9o0e8GwIDBgAGCqSDAvKbN14AAAAAAAEBYwUFBQABZxmyOjUDBQAA"}
+  - name: "hard links and copies out of the folder"
+    args: ["unrar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: &f62
+      - &a65 {path: "a.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKlBhu7BQCAgoGCqSDAvKbN14Kr/mcAAEBZmRhdGEgb2YgZgqCDnl8HAICEgYSpIMC8ps3XgS5k0YAAQkuLi9zZWNyZXRkYXRhIG9mIFFRL3NlY3JldArJC48zIwIDDgAGEqSDAvKbN14AAAAAAAEBaA0FBAAJLi4vc2VjcmV0UZA0hR4CAhQGFKSDAvKbN1549y43AAELL2V0Yy9wYXNzd2RkYXRhIG9mIFpldGMvcGFzc3dkCrmQ4YEmAgMQAAYUpIMC8ps3XgAAAAAAAQJoMg8FBAALL2V0Yy9wYXNzd2RY4d52IwIDDgAGEqSDAvKbN14AAAAAAAEBYw0FBQAJLi4vc2VjcmV0oQI54SYCAxAABhSkgwLymzdeAAAAAAABAmMyDwUFAAsvZXRjL3Bhc3N3ZBmyOjUDBQAA"}
+  - name: "print"
+    args: ["unrar", "p", "a", "t/a", "t/x"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "print in silence"
+    args: ["unrar", "p", "-inul", "a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "print a mask"
+    args: ["unrar", "p", "a", "*b"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "print without a match"
+    args: ["unrar", "p", "a", "nope"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "print an encrypted file"
+    args: ["unrar", "p", "-psecret", "a", "t/a"]
+    env: [TZ=UTC]
+    files: *f3
+  - name: "print an old copy"
+    args: ["unrar", "p", "a", "t/a;1"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "print damaged data"
+    args: ["unrar", "p", "-idp", "a", "t/a"]
+    env: [TZ=UTC]
+    files: *f40
+  - name: "print a solid file"
+    args: ["unrar", "p", "a", "t/x"]
+    env: [TZ=UTC]
+    files: *f2
+  - name: "print a link"
+    args: ["unrar", "p", "a", "sl"]
+    env: [TZ=UTC]
+    files: *f10
+  - name: "the version"
+    args: ["unrar", "-iver"]
+    env: [TZ=UTC]
+  - name: "extract names from a list in UTF-16"
+    args: ["unrar", "x", "a", "@l", "o/"]
+    env: [TZ=UTC]
+    files: &f63
+      - &a66 {path: "l", data64: "//50AC8AYQANAAoAdAAvAHgADQAKAA=="}
+      - *a1
+  - name: "extract names from a list with a mark of UTF-8"
+    args: ["unrar", "x", "a", "@l", "o/"]
+    env: [TZ=UTC]
+    files: &f64
+      - &a67 {path: "l", data64: "77u/dC9hCg=="}
+      - *a1
+  - name: "extract files of the last day"
+    args: ["unrar", "x", "-tn1d", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract files older than a day"
+    args: ["unrar", "x", "-to1d", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract files older than a day and an hour"
+    args: ["unrar", "x", "-to1d1h", "a", "o/", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract with a mask of folders"
+    args: ["unrar", "x", "a", "*/d/*", "o/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "extract only the names of a list"
+    args: ["unrar", "x", "a", "-n@l", "o/"]
+    env: [TZ=UTC]
+    files: &f65
+      - {path: "l", data: "t/a\nt/d/*\n"}
+      - *a1

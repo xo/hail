@@ -97,3 +97,15 @@ cases:
     args: [time, -o, nodir/out, -f, "%x", "true"]
   - name: a missing program and a file
     args: [time, -o, out, -f, "%x", nosuchprog]
+  - name: how a program ended
+    args: [time, -f, "%Tn,%Tx,%Ts,%Tt,%To", "true"]
+  - name: how a program failed
+    args: [time, -f, "%Tn,%Tx,%Ts,%Tt,%To", "false"]
+  - name: an unknown letter after %T
+    args: [time, -f, "%Tq%T?x", "true"]
+  - name: no letter after %T
+    args: [time, -f, "a%T", "true"]
+  - name: an empty name of the output
+    args: [time, -o, "", "true"]
+  - name: no name of the output
+    args: [time, --output]

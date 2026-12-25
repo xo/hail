@@ -33,17 +33,20 @@ const (
 
 // changer changes the modes for one run of chmod.
 type changer struct {
-	inv     *applet.Invocation
-	out     *bufio.Writer
-	mode    *mode.Mode
-	ref     uint32
-	useRef  bool
-	report  verbosity
-	silent  bool
-	noDeref bool
-	umask   uint32
-	// noWho is true when a clause of the mode names no users, so that the
-	// umask can keep a bit that the mode asks to change.
+	// preserve refuses to go into the root directory with -R.
+	preserve bool
+	inv      *applet.Invocation
+	out      *bufio.Writer
+	mode     *mode.Mode
+	ref      uint32
+	useRef   bool
+	report   verbosity
+	silent   bool
+	noDeref  bool
+	umask    uint32
+	// noWho is true for a mode after a dash, such as -w, with a clause that
+	// names no users, so that the umask can keep a bit that the mode asks
+	// to change. chmod says nothing of the umask for a mode such as +w.
 	noWho bool
 }
 
@@ -135,7 +138,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			return inv.Usage(1, "invalid mode: %s", inv.Quote(modeText))
 		}
 		c.mode = m
-		c.noWho = noWho(modeText)
+		c.noWho = dashMode != "" && noWho(modeText)
 	}
 	c.out = bufio.NewWriter(inv.Stdout)
 	defer c.out.Flush()
@@ -145,11 +148,11 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			break
 		}
 		if recursive && preserveRoot && isRoot(inv, p) {
-			inv.Errorf("it is dangerous to operate recursively on %s", inv.QuoteAlways("/"))
-			inv.Errorf("use --no-preserve-root to override this failsafe")
+			walk.RefuseRoot(inv, p)
 			status = 1
 			continue
 		}
+		c.preserve = recursive && preserveRoot
 		if !c.file(ctx, p, recursive, follow) {
 			status = 1
 		}
@@ -187,11 +190,16 @@ func (c *changer) file(ctx context.Context, p string, recursive bool, follow wal
 	ok := true
 	err := walk.Walk(ctx, c.inv, p, walk.Options{Follow: follow}, func(e *walk.Entry) error {
 		if e.Post {
-			if e.Err != nil {
+			if e.Err != nil && (follow != walk.Logical || !errors.Is(e.Err, walk.ErrLoop)) {
 				c.fail("cannot read directory %s", e.Path, e.Err)
 				ok = false
 			}
 			return nil
+		}
+		if c.preserve && e.Err == nil && walk.Root(c.inv, e.Path, e.Info) {
+			// A symbolic link can lead to the root directory.
+			ok = false
+			return walk.SkipDir
 		}
 		if !c.entry(e) {
 			ok = false

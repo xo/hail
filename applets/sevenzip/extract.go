@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/xo/hail/internal/ptrsort"
 	"github.com/xo/hail/vfs"
 )
 
@@ -609,8 +610,8 @@ func (x *extractor) mode(m *member) fs.FileMode {
 // first. A later member can put a file or a link in the place of a folder,
 // so it checks just before that the place still holds the same folder.
 func (x *extractor) finishFolders() {
-	depth := func(f folderEnd) int { return strings.Count(f.path, "/") }
-	slices.SortStableFunc(x.folders, func(a, b folderEnd) int { return depth(b) - depth(a) })
+	depth := func(f *folderEnd) int { return strings.Count(f.path, "/") }
+	ptrsort.StableFunc(x.folders, func(a, b *folderEnd) int { return depth(b) - depth(a) })
 	for _, f := range x.folders {
 		if id, ok := x.z.fileID(f.path, fs.ModeDir); !ok || id != f.id {
 			continue

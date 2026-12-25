@@ -655,3 +655,489 @@ cases:
   - path: d/e
     dir: true
     mode: "755"
+- name: include
+  stdout: "  adding: d/a.txt (stored 0%)\n  adding: c.txt (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: include and exclude
+  stdout: "  adding: d/a.txt (stored 0%)\n  adding: d/b.go (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: include with the value attached
+  stdout: "  adding: d/b.go (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: exclude with the value attached
+  stdout: "  adding: d/ (stored 0%)\n  adding: d/a.txt (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: include with a long option
+  stdout: "  adding: d/b.go (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: a list of include that @ ends
+  stdout: "  adding: d/a.txt (stored 0%)\n  adding: d/b.go (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: include nothing
+  stdout: "\tzip warning: zip file empty\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: exclude everything
+  stdout: "\nzip error: Nothing to do! (../a.zip)\n"
+  stderr: ""
+  status: 12
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: include without a value
+  stdout: "\nzip error: Invalid command arguments (option 'i' (include only files matching patterns) requires a value)\n"
+  stderr: ""
+  status: 16
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: verbose
+  stdout: "  adding: d/\t(in=0) (out=0) (stored 0%)\n  adding: d/a.txt\t(in=2) (out=2) (stored 0%)\n  adding: d/b.go\t(in=3) (out=3) (stored 0%)\n  adding: c.txt\t(in=2) (out=2) (stored 0%)\ntotal bytes=7, compressed=7 -> 0% savings\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: quiet and then verbose
+  stdout: "  adding: c.txt\t(in=2) (out=2) (stored 0%)\ntotal bytes=2, compressed=2 -> 0% savings\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: verbose and then quiet
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: do not compress a suffix
+  stdout: "  adding: c.txt (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: do not compress one of the suffixes
+  stdout: "  adding: c.txt (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: without extra fields
+  stdout: "  adding: c.txt (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: grow
+  stdout: "\tzip warning: ../a.zip not found or empty\n  adding: c.txt (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: freshen an archive that is missing
+  stdout: "\tzip warning: ../a.zip not found or empty\n"
+  stderr: ""
+  status: 12
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: update an archive that is missing
+  stdout: "\tzip warning: ../a.zip not found or empty\n  adding: c.txt (stored 0%)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: update an archive that is missing without names
+  stdout: "\tzip warning: ../a.zip not found or empty\n"
+  stderr: ""
+  status: 12
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: a comment
+  stdout: "  adding: c.txt (stored 0%)\nenter new zip file comment (end with .):\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: a comment with -q
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: a comment without files
+  stdout: "\nzip error: Nothing to do! (../a.zip)\n"
+  stderr: ""
+  status: 12
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+- name: delete with verbose off keeps the rest
+  stdout: "deleting: l\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+  - path: k.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAAAkAYSBjb21tZW50
+    mode: "644"
+- name: freshen a name that is missing
+  stdout: "\tzip warning: name not matched: nope\n"
+  stderr: ""
+  status: 12
+  files:
+  - path: c.txt
+    data: |
+      c
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.txt
+    data: |
+      a
+    mode: "644"
+  - path: d/b.go
+    data: |
+      bb
+    mode: "644"
+  - path: k.zip
+    data64: UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAAAkAYSBjb21tZW50
+    mode: "644"

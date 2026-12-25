@@ -10,12 +10,13 @@ import (
 	"github.com/xo/hail/applet/applettest"
 )
 
-// TestGolden runs the cases of gzip, gunzip and zcat and compares the
+// TestGolden runs the cases of gzip, gunzip, zcat and gzcat and compares the
 // answers with GNU gzip.
 func TestGolden(t *testing.T) {
 	applettest.Golden(t, Gzip)
 	applettest.Golden(t, Gunzip)
 	applettest.Golden(t, Zcat)
+	applettest.Golden(t, Gzcat)
 }
 
 // TestRoundTrip checks that GNU gzip decompresses what the applet
@@ -107,6 +108,31 @@ func TestEnvLevel(t *testing.T) {
 		inv := &applet.Invocation{Env: applet.Environ{"GZIP=" + test.gzip}}
 		if got := envLevel(inv, 6); got != test.want {
 			t.Errorf("GZIP=%q: level %d, want %d", test.gzip, got, test.want)
+		}
+	}
+}
+
+// TestForceSuffix checks that -f compresses a file whose name ends with the
+// suffix, as GNU gzip does.
+func TestForceSuffix(t *testing.T) {
+	a, err := applettest.Run(Gzip, &applettest.Case{Name: "force", Args: []string{"gzip", "-f", "a.gz"}, Files: []applettest.File{{Path: "a.gz", Data: "a\n"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.Status != 0 || a.Stderr != "" || len(a.Files) != 1 || a.Files[0].Path != "a.gz.gz" {
+		t.Errorf("status %d, stderr %q, files %v", a.Status, a.Stderr, a.Files)
+	}
+}
+
+// TestVersion checks the short name of --version.
+func TestVersion(t *testing.T) {
+	for _, cmd := range []*applet.Command{Gzip, Gunzip, Zcat} {
+		a, err := applettest.Run(cmd, &applettest.Case{Name: "version", Args: []string{cmd.Name, "-V"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if a.Status != 0 || a.Stderr != "" || !strings.Contains(a.Stdout, "gzip") {
+			t.Errorf("%s -V: status %d, output %q, stderr %q", cmd.Name, a.Status, a.Stdout, a.Stderr)
 		}
 	}
 }

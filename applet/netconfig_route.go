@@ -4,7 +4,8 @@ import (
 	"bytes"
 	"cmp"
 	"net/netip"
-	"slices"
+
+	"github.com/xo/hail/internal/ptrsort"
 )
 
 // This file turns what the routing socket of macOS and of the BSD systems
@@ -303,7 +304,7 @@ func rtAddrs(links []rtLink, addrs []rtAddr, family int) []Addr {
 		}
 		out = append(out, x)
 	}
-	slices.SortStableFunc(out, func(a, b Addr) int {
+	ptrsort.StableFunc(out, func(a, b *Addr) int {
 		return cmp.Compare(a.Family, b.Family)
 	})
 	return out

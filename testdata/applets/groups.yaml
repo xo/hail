@@ -9,3 +9,5 @@ cases:
     args: [groups, -x]
   - name: an unknown long flag
     args: [groups, --foo]
+  - name: an empty name
+    args: [groups, ""]

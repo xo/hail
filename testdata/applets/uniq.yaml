@@ -182,3 +182,14 @@ cases:
     args: [uniq, "+1", f]
     env: [POSIXLY_CORRECT=1]
     files: *pairs
+  - name: -s counts characters
+    args: [uniq, -s, "2"]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "éax\nébx\nèax\nab\n"
+  - name: -w counts characters
+    args: [uniq, -w, "2"]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "éax\néay\nébx\n"
+  - name: -s counts bytes in the C locale
+    args: [uniq, -s, "2"]
+    stdin: "éax\nébx\n"

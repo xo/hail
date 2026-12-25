@@ -14,6 +14,7 @@ import (
 	"math"
 	"strings"
 	"syscall"
+	"unicode/utf8"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/argmatch"
@@ -52,8 +53,10 @@ type options struct {
 	groupHow int
 
 	skipFields, skipChars, checkChars uint64
-	ignoreCase                        bool
-	eol                               byte
+	// utf8 is true when a character can take more than one byte.
+	utf8       bool
+	ignoreCase bool
+	eol        byte
 }
 
 // flags is how uniq walks its arguments, for [oldopt.Number].
@@ -65,7 +68,7 @@ var flags = oldopt.Flags{
 
 // run runs uniq.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
-	o := options{unique: true, first: true, checkChars: math.MaxUint64, eol: '\n'}
+	o := options{unique: true, first: true, checkChars: math.MaxUint64, eol: '\n', utf8: inv.UTF8()}
 	number := func(dst *uint64, what string) func(*ox.Context, string) error {
 		return func(_ *ox.Context, s string) error {
 			v, err := num.Parse(s, "")
@@ -137,7 +140,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Var("group", "write every line, and mark the groups with METHOD: separate, prepend, append or both", ox.HookT,
 				ox.Default(group), ox.OptionalValue("METHOD")).
 			Bool("ignore-case", "compare without the case of letters", ox.Short("i"), ox.Bind(&o.ignoreCase)).
-			Var("skip-chars", "do not compare the first N bytes", ox.HookT,
+			Var("skip-chars", "do not compare the first N characters", ox.HookT,
 				ox.Default(number(&o.skipChars, "bytes to skip")), ox.Short("s"), ox.Spec("N")).
 			Hook("unique", "write only the lines that no other line repeats", func(*ox.Context) {
 				o.first, mutex = false, true
@@ -306,15 +309,25 @@ func (u *uniquer) key(p []byte) []byte {
 		}
 		p = p[i:]
 	}
-	if o.skipChars >= uint64(len(p)) {
-		p = p[len(p):]
-	} else {
-		p = p[o.skipChars:]
+	p = p[o.chars(p, o.skipChars):]
+	return p[:o.chars(p, o.checkChars)]
+}
+
+// chars returns the length of the first n characters of p in bytes, or the
+// length of p when p holds fewer.
+func (o *options) chars(p []byte, n uint64) int {
+	if n >= uint64(len(p)) {
+		return len(p)
 	}
-	if o.checkChars < uint64(len(p)) {
-		p = p[:o.checkChars]
+	if !o.utf8 {
+		return int(n)
 	}
-	return p
+	i := 0
+	for ; n > 0 && i < len(p); n-- {
+		_, size := utf8.DecodeRune(p[i:])
+		i += size
+	}
+	return i
 }
 
 // equal reports whether the lines a and b are the same for uniq.

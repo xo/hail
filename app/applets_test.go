@@ -39,6 +39,53 @@ func testApplet(name string) *applet.Command {
 	return testApplets[name]
 }
 
+// TestInstallLinks makes the links of the applets of the build in a folder,
+// lists them and removes them.
+func TestInstallLinks(t *testing.T) {
+	self, err := os.Executable()
+	if err != nil {
+		t.Skipf("finding the test binary: %v", err)
+	}
+	env := append(os.Environ(), asHail+"=1")
+	dir := t.TempDir()
+	run := func(args ...string) string {
+		t.Helper()
+		stdout, stderr, st := runProgram(t, 30*time.Second, self, env, append([]string{"hail"}, args...)...)
+		if stderr != "" || st.Code != 0 {
+			t.Fatalf("%q = %q, %d", args, stderr, st.Code)
+		}
+		return stdout
+	}
+	// entries returns the names in dir, one on each line.
+	entries := func() string {
+		t.Helper()
+		files, err := os.ReadDir(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var b strings.Builder
+		for _, f := range files {
+			b.WriteString(f.Name() + "\n")
+		}
+		return b.String()
+	}
+	names := run("--list-applets")
+	if !strings.Contains(names, "\ncat\n") {
+		t.Skipf("the build holds the applets %q", names)
+	}
+	run("--install-links=" + dir)
+	if got := entries(); got != names {
+		t.Errorf("the links are %q, want %q", got, names)
+	}
+	if target, err := os.Readlink(dir + "/cat"); err != nil || target != self {
+		t.Errorf("cat is a link to %q, %v, want %q", target, err, self)
+	}
+	run("--remove-links=" + dir)
+	if got := entries(); got != "" {
+		t.Errorf("the links %q stay", got)
+	}
+}
+
 // TestAppletLinks runs hail under the name of an applet, as a link does,
 // and with --applet=NAME (D48).
 func TestAppletLinks(t *testing.T) {
@@ -74,6 +121,10 @@ func TestAppletLinks(t *testing.T) {
 		{argv: []string{"hail", "--applet=nope"}, stderr: "hail: nope: command not found\n", code: 127},
 		{argv: []string{"hail", "--applet="}, stderr: "hail: : command not found\n", code: 127},
 		{argv: []string{"hail", "--applet=sh"}, stderr: "hail: sh: command not found\n", code: 127},
+		// The options of the links take a folder, and nothing after it.
+		{argv: []string{"hail", "--install-links="}, stderr: "hail: --install-links=: option requires a folder\n", code: 2},
+		{argv: []string{"hail", "--remove-links=x", "y"}, stderr: "hail: --remove-links=x: too many arguments\n", code: 2},
+		{argv: []string{"echo", "--install-links=x"}, stdout: "echo --install-links=x|echo|true\n", code: 3},
 		// Other names start the shell, and --applet counts only as the
 		// first argument.
 		{argv: []string{"sh", "-c", "echo shell"}, stdout: "shell\n"},

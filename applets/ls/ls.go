@@ -19,6 +19,7 @@ import (
 	"github.com/xo/hail/applets/internal/argmatch"
 	"github.com/xo/hail/applets/internal/blocks"
 	"github.com/xo/hail/applets/internal/colordb"
+	"github.com/xo/hail/applets/internal/locale"
 	"github.com/xo/ox"
 )
 
@@ -617,10 +618,5 @@ func (l *lister) setup() (ok, try bool) {
 
 // posixLocale reports whether the locale of the times is C or POSIX.
 func (l *lister) posixLocale() bool {
-	for _, name := range []string{"LC_ALL", "LC_TIME", "LANG"} {
-		if v := l.inv.Env.Get(name); v != "" {
-			return v == "C" || v == "POSIX"
-		}
-	}
-	return true
+	return !locale.Hard(l.inv, applet.LCTime)
 }

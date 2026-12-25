@@ -459,3 +459,20 @@ cases:
   stdout: ""
   stderr: "ln: failed to create symbolic link 'g' -> '': No such file or directory\n"
   status: 1
+- name: many files and a file as the target
+  stdout: ""
+  stderr: "ln: target 'c': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: b
+    data: |
+      b
+    mode: "644"
+  - path: c
+    data: |
+      c
+    mode: "644"

@@ -7,6 +7,8 @@
 //     which adds the applet to the registry behind its build tags.
 //   - applets/all/<name>_js.go, one file for each name that the browser
 //     build lists and cannot run, which adds a command that fails (W139).
+//   - applets/all/<name>_tinygo.go, the same for each name that a build by
+//     TinyGo lists and does not hold (D78).
 //   - applets/cmd/<name>/main.go, the standalone binary of each applet that
 //     has a package under applets/.
 //
@@ -105,6 +107,9 @@ type row struct {
 	// Browser is false for a command that the browser build cannot run,
 	// such as ps (W139).
 	Browser *bool `yaml:"browser"`
+	// TinyGo is false for an applet that a build by TinyGo does not hold,
+	// such as curl, which needs TLS (D78).
+	TinyGo *bool `yaml:"tinygo"`
 	// Windows is true for a command that a build has by default only on
 	// Windows, such as cygpath. Its own tag adds it on every system.
 	Windows bool `yaml:"windows"`
@@ -121,6 +126,12 @@ type row struct {
 // r and does not run it (W139).
 func (r row) browserLacks() bool {
 	return r.Browser != nil && !*r.Browser
+}
+
+// tinygoLacks reports whether a build by TinyGo lists the name of the row r
+// and does not run it (D78). A guest builds with Go only (D52).
+func (r row) tinygoLacks() bool {
+	return r.Guest || r.TinyGo != nil && !*r.TinyGo
 }
 
 // shells are the names that start a shell, which are never applets (D48).
@@ -172,6 +183,16 @@ func generate(root string) (map[string][]byte, error) {
 				return nil, err
 			}
 			files[filepath.Join("applets", "all", r.Name+"_js.go")] = stub
+		}
+		if r.tinygoLacks() {
+			if !validDir(r.Name) {
+				return nil, fmt.Errorf("%s cannot be the name of a file", r.Name)
+			}
+			stub, err := gofmt(tinygoLackFile(r))
+			if err != nil {
+				return nil, err
+			}
+			files[filepath.Join("applets", "all", r.Name+"_tinygo.go")] = stub
 		}
 		if r.Package == "" {
 			continue
@@ -266,6 +287,9 @@ func versionLine(r row, ref reference) string {
 	case r.Reference == "patch":
 		// GNU patch names itself only once
 		return fmt.Sprintf("%s %s", ref.Program, ref.Release)
+	case r.Reference == "bc":
+		// GNU bc names itself without GNU
+		return fmt.Sprintf("bc %s", ref.Release)
 	case r.Reference == "gawk":
 		// the applet awk runs GoAWK, which lacks most extensions of GNU
 		// awk. A script that finds "GNU Awk" in the version uses them, so
@@ -284,10 +308,11 @@ func versionLine(r row, ref reference) string {
 		return fmt.Sprintf("OpenBSD netcat (Debian patchlevel %s)", strings.ReplaceAll(ref.Release, "_", "-"))
 	case r.Reference == "gzip":
 		// gzip names itself without GNU. gunzip, zegrep and zfgrep are
-		// scripts that run gzip and zgrep.
+		// scripts that run gzip and zgrep. The reference of gzcat is gzip
+		// -cd under the name gzcat.
 		switch r.Name {
-		case "gzip":
-			return fmt.Sprintf("gzip %s", ref.Release)
+		case "gzip", "gzcat":
+			return fmt.Sprintf("%s %s", r.Name, ref.Release)
 		case "zegrep", "zfgrep":
 			return fmt.Sprintf("zgrep (gzip) %s", ref.Release)
 		}
@@ -349,6 +374,10 @@ func versionLine(r row, ref reference) string {
 		// 7-Zip has no --version. Its first line adds the copyright and
 		// the date.
 		return fmt.Sprintf("7-Zip (z) %s (x64)", ref.Release)
+	case r.Reference == "rar":
+		// RAR has no --version. The first line of its help adds the
+		// copyright and the date.
+		return fmt.Sprintf("%s %s", strings.ToUpper(r.Name), ref.Release)
 	case r.Reference == "zip":
 		// Zip prints its copyright first, then this line and its date.
 		return fmt.Sprintf("This is Zip %s", ref.Release)
@@ -365,6 +394,9 @@ func versionLine(r row, ref reference) string {
 	case r.Reference == "lz4":
 		// every name of lz4 prints the name lz4
 		return fmt.Sprintf("*** lz4 v%s 64-bit multithread, by Yann Collet ***", ref.Release)
+	case r.Reference == "digest-sha":
+		// shasum prints its release alone
+		return ref.Release
 	case r.Name == "zstdcat":
 		// zstdcat is quiet, and zstd --quiet --version prints the release alone
 		return ref.Release
@@ -421,7 +453,8 @@ func init() {
 // leaves it out. The browser build leaves out an applet that it cannot run
 // (W139), and only a build for Windows has an applet for Windows by
 // default. A guest needs a process of its own and the packages of Go that
-// TinyGo lacks (D52, D65).
+// TinyGo lacks (D52, D65). A build by TinyGo leaves out an applet that needs
+// TLS (D78).
 func constraint(r row, tag string) string {
 	byDefault := "!no_applets"
 	if r.Windows {
@@ -433,6 +466,9 @@ func constraint(r row, tag string) string {
 		line += " && !tinygo && !js && !wasip1"
 	case r.browserLacks():
 		line += " && !js"
+	}
+	if r.tinygoLacks() && !r.Guest {
+		line += " && !tinygo"
 	}
 	if r.Bits64 {
 		line += " && !386 && !arm && !mips && !mipsle"
@@ -456,9 +492,33 @@ func init() {
 `, tag, tag, r.Name)
 }
 
-// cmdFile returns applets/cmd/<name>/main.go for the row r.
+// tinygoLackFile returns applets/all/<name>_tinygo.go for the row r, whose
+// name a build by TinyGo lists and does not run (D78). The browser build has
+// the file of lackFile for a name that it lacks too.
+func tinygoLackFile(r row) string {
+	tag := Tag(r.Name)
+	line := fmt.Sprintf("tinygo && (!no_applets || %s) && !no_%s", tag, tag)
+	if r.browserLacks() {
+		line += " && !js"
+	}
+	return header + fmt.Sprintf(`//go:build %s
+
+package all
+
+func init() {
+	addLacking(%q)
+}
+`, line, r.Name)
+}
+
+// cmdFile returns applets/cmd/<name>/main.go for the row r. TinyGo finds no
+// file to build for an applet that needs TLS (D78).
 func cmdFile(r row) string {
-	return header + fmt.Sprintf(`// Command %s is the applet %s of hail as a binary of its own (D54).
+	build := ""
+	if r.tinygoLacks() {
+		build = "//go:build !tinygo\n\n"
+	}
+	return header + build + fmt.Sprintf(`// Command %s is the applet %s of hail as a binary of its own (D54).
 package main
 
 import (

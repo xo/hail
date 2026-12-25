@@ -258,6 +258,32 @@ func Target(inv *applet.Invocation, p string) (fs.FS, string, error) {
 	return nil, "", &fs.PathError{Op: "stat", Path: p, Err: syscall.ELOOP}
 }
 
+// Root reports whether info describes the root directory "/". When it
+// does, Root writes the message of GNU that refuses to go into the
+// directory p, which --preserve-root asks for.
+func Root(inv *applet.Invocation, p string, info fs.FileInfo) bool {
+	if info == nil || !info.IsDir() {
+		return false
+	}
+	root, err := inv.Stat("/")
+	if err != nil || !vfs.SameFile(info, root) {
+		return false
+	}
+	RefuseRoot(inv, p)
+	return true
+}
+
+// RefuseRoot writes that a program does not work on p with -R, because p is
+// the root directory.
+func RefuseRoot(inv *applet.Invocation, p string) {
+	if p == "/" {
+		inv.Errorf("it is dangerous to operate recursively on %s", inv.QuoteAlways(p))
+	} else {
+		inv.Errorf("it is dangerous to operate recursively on %s (same as %s)", inv.QuoteAlways(p), inv.QuoteAlways("/"))
+	}
+	inv.Errorf("use --no-preserve-root to override this failsafe")
+}
+
 // join returns the path of the entry name under the directory p, as the
 // GNU programs print it: "d/x" for "d" and for "d/".
 func join(p, name string) string {

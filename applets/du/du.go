@@ -128,7 +128,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("dereference-args", "follow a symbolic link on the command line", ox.Short("D"), ox.Bind(&derefArgs)).
 			String("max-depth", "show a total only for a directory N or fewer levels below the command line", ox.Short("d"), ox.Spec("N"), ox.BindSet(&depthText, &depthSet)).
 			String("files0-from", "count the files whose names, ended by NULs, are in the file F", ox.Spec("F"), ox.BindSet(&files0, &files0Set)).
-			Hook("H", "same as --dereference-args", func(*ox.Context) { derefArgs = true }, ox.Short("H"), ox.ShortOnly()).
+			Hook("H", "same as --dereference-args", func(*ox.Context) { c.follow = walk.Physical; derefArgs = true }, ox.Short("H"), ox.ShortOnly()).
 			Hook("human-readable", "show sizes with a suffix, as 1K, 234M and 2G", setSize(blocks.Size{Block: 1, Human: true, Base: 1024}), ox.Short("h")).
 			Bool("inodes", "count inodes, not sizes", ox.Bind(&c.inodes)).
 			Hook("k", "same as --block-size=1K", setSize(blocks.Size{Block: 1024, Base: 1024}), ox.Short("k"), ox.ShortOnly()).
@@ -235,6 +235,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	for _, p := range ops {
 		if ctx.Err() != nil {
 			break
+		}
+		if p == "" {
+			c.out.Flush()
+			inv.Errorf("invalid zero-length file name")
+			c.ok = false
+			continue
 		}
 		grand.add(c.tree(ctx, p, rootFollow))
 	}
@@ -474,6 +480,13 @@ func (c *counter) tree(ctx context.Context, p string, follow walk.Follow) sum {
 		if e.Err != nil && !e.Post {
 			c.out.Flush()
 			c.inv.Errorf("cannot access %s: %s", c.inv.QuoteAlways(e.Path), applet.ErrorText(e.Err))
+			c.ok = false
+			return nil
+		}
+		if !e.Post && (e.Depth == 0 && follow != walk.Physical || follow == walk.Logical) && e.Info.Mode()&fs.ModeSymlink != 0 {
+			// The link names no file. GNU du gives no reason.
+			c.out.Flush()
+			c.inv.Errorf("cannot access %s", c.inv.QuoteAlways(e.Path))
 			c.ok = false
 			return nil
 		}

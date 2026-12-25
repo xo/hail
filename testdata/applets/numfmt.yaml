@@ -376,3 +376,23 @@ cases:
     args: ["numfmt", "--foo", "1"]
   - name: "a bool flag with a value"
     args: ["numfmt", "--grouping=1", "1"]
+  - name: a number that is too large in UTF-8
+    args: [numfmt, "10000000000000000000"]
+    env: [LC_ALL=C.UTF-8]
+  - name: two points
+    args: [numfmt, --invalid=warn, ..1, 1..2, .5.5, 1.x]
+  - name: a delimiter of more than one byte
+    args: [numfmt, -d·, --field=2, --to=si, 1·2000·x]
+    env: [LC_ALL=C.UTF-8]
+  - name: a delimiter of more than one byte in the C locale
+    args: [numfmt, -d·, "1"]
+  - name: a space that does not break before the unit
+    args: [numfmt, --from=iec, "2\u00a0M", "2\u2007M"]
+    env: [LC_ALL=C.UTF-8]
+  - name: a wide space between fields
+    args: [numfmt, --from=iec, "2\u3000M"]
+    env: [LC_ALL=C.UTF-8]
+  - name: an empty separator before the unit
+    args: [numfmt, -d, "", --from=si, --unit-separator=, "1 K"]
+  - name: another separator before the unit
+    args: [numfmt, --invalid=warn, -d, "", --from=si, "--unit-separator=::", "1 K", "1::K", "1:: K"]

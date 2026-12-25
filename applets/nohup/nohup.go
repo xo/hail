@@ -68,9 +68,9 @@ func run(ctx context.Context, inv *applet.Invocation, isTerm func(fd int) bool) 
 		defer f.Close()
 		child.Stdout = f
 		if ignoreInput {
-			inv.Errorf("ignoring input and appending output to %s", inv.Quote(name))
+			inv.Errorf("ignoring input and appending output to %s", inv.QuoteAlways(name))
 		} else {
-			inv.Errorf("appending output to %s", inv.Quote(name))
+			inv.Errorf("appending output to %s", inv.QuoteAlways(name))
 		}
 	}
 	if redirectErr {
@@ -107,7 +107,7 @@ func openOut(inv *applet.Invocation) (vfs.File, string, bool) {
 	if err == nil {
 		return f, outName, true
 	}
-	inv.Errorf("failed to open %s: %s", inv.Quote(outName), applet.ErrorText(err))
+	inv.Errorf("failed to open %s: %s", inv.QuoteAlways(outName), applet.ErrorText(err))
 	home, ok := inv.Env.Lookup("HOME")
 	if !ok || home == "" {
 		return nil, "", false
@@ -118,7 +118,7 @@ func openOut(inv *applet.Invocation) (vfs.File, string, bool) {
 	}
 	f, err = openAppend(inv, name)
 	if err != nil {
-		inv.Errorf("failed to open %s: %s", inv.Quote(name), applet.ErrorText(err))
+		inv.Errorf("failed to open %s: %s", inv.QuoteAlways(name), applet.ErrorText(err))
 		return nil, "", false
 	}
 	return f, name, true

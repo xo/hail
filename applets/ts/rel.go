@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -16,8 +17,10 @@ import (
 //	Sat, 16 Jun 94 07:29:35 GMT, as RFC 822 writes it
 //	Sat Jun 16 07:29, as lastlog writes it
 //
-// The groups name the parts that parseStamp reads.
-var stampPattern = regexp.MustCompile(`\b(?:` +
+// The groups name the parts that parseStamp reads. The patterns of this file
+// compile at their first use, so that no other applet waits for them at the
+// start of the process.
+var stampPattern = pattern(`\b(?:` +
 	`(?P<a>\d\d[-\s/]\w\w\w(?:/\d\d+)?[\s:]\d\d:\d\d(?::\d\d)?(?:\s+[+-]\d\d\d\d)?)` +
 	`|(?P<b>\w{3}\s+\d{1,2}\s+\d\d:\d\d:\d\d)` +
 	`|(?P<c>\d\d\d\d[-:]\d\d[-:]\d\dT\d\d:\d\d:\d\d.\d+Z?)` +
@@ -27,12 +30,18 @@ var stampPattern = regexp.MustCompile(`\b(?:` +
 
 // The patterns that read each form of stampPattern.
 var (
-	formA = regexp.MustCompile(`^(\d\d)([-\s/])(\w\w\w)(?:/(\d\d+))?[\s:](\d\d):(\d\d)(?::(\d\d))?(?:\s+([+-]\d\d\d\d))?$`)
-	formB = regexp.MustCompile(`^(\w{3})\s+(\d{1,2})\s+(\d\d):(\d\d):(\d\d)$`)
-	formC = regexp.MustCompile(`^(\d\d\d\d)[-:](\d\d)[-:](\d\d)T(\d\d):(\d\d):(\d\d).(\d+)(Z?)$`)
-	formD = regexp.MustCompile(`^(?:(\w\w\w),?\s+)?(\d+)\s+(\w\w\w)\s+(\d\d+)\s+(\d\d):(\d\d):(\d\d)(?:\s+(\w\w\w)|\s([+-]\d\d\d\d))?$`)
-	formE = regexp.MustCompile(`^(\w\w\w)\s+(\w\w\w)\s+(\d\d)\s+(\d\d):(\d\d)$`)
+	formA = pattern(`^(\d\d)([-\s/])(\w\w\w)(?:/(\d\d+))?[\s:](\d\d):(\d\d)(?::(\d\d))?(?:\s+([+-]\d\d\d\d))?$`)
+	formB = pattern(`^(\w{3})\s+(\d{1,2})\s+(\d\d):(\d\d):(\d\d)$`)
+	formC = pattern(`^(\d\d\d\d)[-:](\d\d)[-:](\d\d)T(\d\d):(\d\d):(\d\d).(\d+)(Z?)$`)
+	formD = pattern(`^(?:(\w\w\w),?\s+)?(\d+)\s+(\w\w\w)\s+(\d\d+)\s+(\d\d):(\d\d):(\d\d)(?:\s+(\w\w\w)|\s([+-]\d\d\d\d))?$`)
+	formE = pattern(`^(\w\w\w)\s+(\w\w\w)\s+(\d\d)\s+(\d\d):(\d\d)$`)
 )
+
+// pattern returns a function that compiles expr at its first call, and
+// returns the same regular expression at each call.
+func pattern(expr string) func() *regexp.Regexp {
+	return sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(expr) })
+}
 
 // relative returns the line line with each timestamp in it turned into the
 // time from it to now, such as "15m5s ago", or into the format of o when o
@@ -40,7 +49,7 @@ var (
 // "31 Feb 17:05", is the start of 1970, as ts takes the undefined time
 // of Date::Parse.
 func relative(line string, o options, now time.Time, loc *time.Location) string {
-	return stampPattern.ReplaceAllStringFunc(line, func(s string) string {
+	return stampPattern().ReplaceAllStringFunc(line, func(s string) string {
 		t, ok := parseStamp(s, now, loc)
 		if !ok {
 			t = time.Unix(0, 0)
@@ -148,7 +157,7 @@ func makeTime(year, mon, day, hour, min, sec, nsec int, loc *time.Location) (tim
 // without a zone is in the zone loc. A time without a year is in the year
 // that guessYear gives.
 func parseStamp(s string, now time.Time, loc *time.Location) (time.Time, bool) {
-	if m := formA.FindStringSubmatch(s); m != nil {
+	if m := formA().FindStringSubmatch(s); m != nil {
 		mon := month(m[3])
 		if mon == 0 {
 			return time.Time{}, false
@@ -171,14 +180,14 @@ func parseStamp(s string, now time.Time, loc *time.Location) (time.Time, bool) {
 		}
 		return makeTime(year, mon, day, atoi(m[5]), atoi(m[6]), atoi(m[7]), 0, zone)
 	}
-	if m := formB.FindStringSubmatch(s); m != nil {
+	if m := formB().FindStringSubmatch(s); m != nil {
 		mon, day := month(m[1]), atoi(m[2])
 		if mon == 0 {
 			return time.Time{}, false
 		}
 		return makeTime(guessYear(mon, day, now, loc), mon, day, atoi(m[3]), atoi(m[4]), atoi(m[5]), 0, loc)
 	}
-	if m := formC.FindStringSubmatch(s); m != nil {
+	if m := formC().FindStringSubmatch(s); m != nil {
 		frac := m[7]
 		if len(frac) > 9 {
 			frac = frac[:9]
@@ -190,7 +199,7 @@ func parseStamp(s string, now time.Time, loc *time.Location) (time.Time, bool) {
 		}
 		return makeTime(atoi(m[1]), atoi(m[2]), atoi(m[3]), atoi(m[4]), atoi(m[5]), atoi(m[6]), nsec, zone)
 	}
-	if m := formD.FindStringSubmatch(s); m != nil {
+	if m := formD().FindStringSubmatch(s); m != nil {
 		if m[1] != "" && !isDay(m[1]) {
 			return time.Time{}, false
 		}
@@ -211,7 +220,7 @@ func parseStamp(s string, now time.Time, loc *time.Location) (time.Time, bool) {
 		}
 		return makeTime(fullYear(m[4]), mon, atoi(m[2]), atoi(m[5]), atoi(m[6]), atoi(m[7]), 0, zone)
 	}
-	if m := formE.FindStringSubmatch(s); m != nil {
+	if m := formE().FindStringSubmatch(s); m != nil {
 		mon, day := month(m[2]), atoi(m[3])
 		if !isDay(m[1]) || mon == 0 {
 			return time.Time{}, false

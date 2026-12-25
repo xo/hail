@@ -17,6 +17,8 @@ import (
 	"math/big"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/argmatch"
@@ -79,7 +81,7 @@ type options struct {
 	padding          int64
 	header           uint64
 	fields           ranges.List
-	delim            byte
+	delim            string
 	suffix           string
 	unitSep          string
 	format           string
@@ -99,6 +101,8 @@ type numfmt struct {
 	o   options
 	f   format
 	out *bufio.Writer
+	// utf8 is true when the locale has characters of more than one byte.
+	utf8 bool
 	// failed is set when a number could not be converted.
 	failed bool
 }
@@ -172,13 +176,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return nil
 	}
 	delimiter := func(s string) error {
-		if len(s) > 1 {
+		if _, size := utf8.DecodeRuneInString(s); len(s) > 1 && (!inv.UTF8() || size != len(s)) {
 			return stop("the delimiter must be a single character")
 		}
-		o.delim, o.delimSet = 0, true
-		if s != "" {
-			o.delim = s[0]
-		}
+		o.delim, o.delimSet = s, true
 		return nil
 	}
 	operands, res, ok := inv.Parse(applet.Spec{
@@ -220,7 +221,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if !ok {
 		return res
 	}
-	n := &numfmt{ctx: ctx, inv: inv, o: o}
+	n := &numfmt{ctx: ctx, inv: inv, o: o, utf8: inv.UTF8()}
 	if !n.o.fieldSet {
 		n.o.fields = ranges.List{{Lo: 1, Hi: 1}}
 	}
@@ -378,9 +379,29 @@ func (n *numfmt) all(operands []string) error {
 	}
 }
 
-// isBlank reports whether c separates fields when no delimiter is given.
-func isBlank(c byte) bool {
-	return c == ' ' || c == '\t' || c == '\n'
+// blank returns the length of the character at the start of s when it
+// separates fields that no delimiter splits, and 0 for another character.
+func (n *numfmt) blank(s []byte) int {
+	switch {
+	case len(s) == 0:
+		return 0
+	case s[0] == ' ' || s[0] == '\t' || s[0] == '\n':
+		return 1
+	case s[0] < utf8.RuneSelf || !n.utf8:
+		return 0
+	}
+	switch r, size := utf8.DecodeRune(s); {
+	case noBreak(r):
+		return 0
+	case unicode.Is(unicode.Zs, r):
+		return size
+	}
+	return 0
+}
+
+// noBreak reports whether r is a space that does not separate words.
+func noBreak(r rune) bool {
+	return r == 0xa0 || r == 0x2007 || r == 0x202f || r == 0x2060
 }
 
 // line converts the fields of one line, and ends it with eol when term is
@@ -395,14 +416,17 @@ func (n *numfmt) line(line []byte, eol byte, term bool) error {
 		in, _ := cur.Next()
 		end := pos
 		if n.o.delimSet {
-			for end < len(line) && line[end] != n.o.delim {
-				end++
+			// A NUL byte ends the line before, so an empty delimiter splits
+			// nothing.
+			end = len(line)
+			if i := bytes.Index(line[pos:], []byte(n.o.delim)); n.o.delim != "" && i >= 0 {
+				end = pos + i
 			}
 		} else {
-			for end < len(line) && isBlank(line[end]) {
-				end++
+			for end < len(line) && n.blank(line[end:]) > 0 {
+				end += n.blank(line[end:])
 			}
-			for end < len(line) && !isBlank(line[end]) {
+			for end < len(line) && n.blank(line[end:]) == 0 {
 				end++
 			}
 		}
@@ -417,14 +441,14 @@ func (n *numfmt) line(line []byte, eol byte, term bool) error {
 		if end >= len(line) {
 			break
 		}
-		sep := byte(' ')
+		sep, size := " ", n.blank(line[end:])
 		if n.o.delimSet {
-			sep = n.o.delim
+			sep, size = n.o.delim, len(n.o.delim)
 		}
-		if err := n.out.WriteByte(sep); err != nil {
+		if _, err := n.out.WriteString(sep); err != nil {
 			return err
 		}
-		pos = end + 1
+		pos = end + size
 	}
 	if term {
 		return n.out.WriteByte(eol)
@@ -445,7 +469,7 @@ func (n *numfmt) field(text string, idx int) error {
 	// Without a padding, a field after white space pads to its width,
 	// less the suffix.
 	pad := n.o.padding
-	if pad == 0 && !n.o.delimSet && (idx > 1 || text != "" && isBlank(text[0])) {
+	if pad == 0 && !n.o.delimSet && (idx > 1 || text != "" && n.blank([]byte(text)) > 0) {
 		pad = int64(width)
 	}
 	var msg string
@@ -608,9 +632,9 @@ func (n *numfmt) renderPlain(v *big.Float, prec int64) (number, string) {
 	if tooLarge(v, prec) {
 		g := ldouble.Format(ldouble.Spec{}, 'g', v)
 		if prec == 0 {
-			return number{}, "value too large to be printed: " + n.inv.Quote(g) + " (consider using --to)"
+			return number{}, "value too large to be printed: " + n.inv.QuoteAlways(g) + " (consider using --to)"
 		}
-		return number{}, "value/precision too large to be printed: " + n.inv.Quote(g+"/"+strconv.FormatInt(prec, 10)) + " (consider using --to)"
+		return number{}, "value/precision too large to be printed: " + n.inv.QuoteAlways(g+"/"+strconv.FormatInt(prec, 10)) + " (consider using --to)"
 	}
 	return n.digitsOf(roundAt(v, int(prec), n.o.round), prec), ""
 }
@@ -643,7 +667,7 @@ func (n *numfmt) renderScaled(v *big.Float) (number, string) {
 	orig := v
 	tooBig := func() (number, string) {
 		g := ldouble.Format(ldouble.Spec{}, 'g', orig)
-		return number{}, "value too large to be printed: " + n.inv.Quote(g) + " (cannot handle values > 999Q)"
+		return number{}, "value too large to be printed: " + n.inv.QuoteAlways(g) + " (cannot handle values > 999Q)"
 	}
 	if new(big.Float).Abs(v).Cmp(maxScaled()) >= 0 {
 		return tooBig()

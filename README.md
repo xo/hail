@@ -256,6 +256,21 @@ A link to hail with the name of an applet also runs the applet:
 ln -s "$(command -v hail)" ~/bin/jq
 ```
 
+hail can make such a link for each of its applets in a folder that exists, and
+remove them again. It never replaces a file that is there, and it removes only
+links to itself. `--list-applets` prints the names:
+
+```bash
+hail --install-links="$HOME/hail-applets"
+```
+
+```bash
+hail --remove-links="$HOME/hail-applets"
+```
+
+[docs/TURTLE.md](docs/TURTLE.md) compares the applets with the programs of
+charmbracelet/turtle.
+
 `shopt -u applet_fallback` turns off the applets that have no link. The
 option is off when hail starts as `bash`, `sh` or `rbash`, and `config.yaml`
 can turn it off under `shopt`.
@@ -273,9 +288,9 @@ Build tags choose the applets of a build:
 CGO_ENABLED=0 go build -tags no_applets .
 ```
 
-On Linux on amd64, a build without symbols is 88 MB with every applet, 32 MB
+On Linux on amd64, a build without symbols is 90 MB with every applet, 34 MB
 without Python and Perl, and 12 MB with none. TinyGo and the browser build
-have no Python and no Perl. [applets/manifest.yaml](applets/manifest.yaml)
+have no Python, no Perl, no `curl` and no `wget`. [applets/manifest.yaml](applets/manifest.yaml)
 lists the applets.
 
 ### Jumping to a directory with z
@@ -431,7 +446,9 @@ is in [docs/PLAN.md](docs/PLAN.md), the known work is in
 
 hail is under the [MIT license](LICENSE). The YAML test cases that come from
 brush keep the MIT notice of brush. No file of GNU bash is in this
-repository.
+repository. The applets `rar` and `unrar` use `compress/rar` of
+[xo/magic](https://github.com/xo/magic), which is under the
+[Apache License 2.0](https://github.com/xo/magic/blob/v0.12.0/compress/rar/LICENSE).
 
 [brush]: https://github.com/reubeno/brush
 [inputrc]: https://github.com/xo/inputrc

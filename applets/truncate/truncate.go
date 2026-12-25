@@ -37,13 +37,14 @@ type truncater interface {
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	var noCreate, ioBlocks, sizeSet bool
 	var sizeText, ref string
+	var refSet bool
 	files, res, ok := inv.Parse(applet.Spec{
 		Usage:    "set the size of each FILE",
 		Operands: "FILE...",
 		Flags: ox.Flags().
 			Bool("no-create", "create no file", ox.Short("c"), ox.Bind(&noCreate)).
 			Bool("io-blocks", "count SIZE in blocks of the file system, not in bytes", ox.Short("o"), ox.Bind(&ioBlocks)).
-			String("reference", "take the size of RFILE", ox.Short("r"), ox.Spec("RFILE"), ox.Bind(&ref)).
+			String("reference", "take the size of RFILE", ox.Short("r"), ox.Spec("RFILE"), ox.BindSet(&ref, &refSet)).
 			String("size", "set the size to SIZE, or change it by SIZE after + - < > / or %", ox.Short("s"), ox.Spec("SIZE"), ox.BindSet(&sizeText, &sizeSet)),
 	})
 	if !ok {
@@ -69,17 +70,17 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 	}
 	switch {
-	case ref != "" && sizeSet && sz.op == 0:
+	case refSet && sizeSet && sz.op == 0:
 		return inv.Usage(1, "you must specify a relative %s with %s", inv.Quote("--size"), inv.Quote("--reference"))
 	case ioBlocks && !sizeSet:
 		return inv.Usage(1, "%s was specified but %s was not", inv.Quote("--io-blocks"), inv.Quote("--size"))
-	case ref == "" && !sizeSet:
+	case !refSet && !sizeSet:
 		return inv.Usage(1, "you must specify either %s or %s", inv.Quote("--size"), inv.Quote("--reference"))
 	case len(files) == 0:
 		return inv.Usage(1, "missing file operand")
 	}
 	var refSize int64 = -1
-	if ref != "" {
+	if refSet {
 		info, err := inv.Stat(ref)
 		if err != nil {
 			inv.Errorf("cannot stat %s: %s", inv.QuoteAlways(ref), applet.ErrorText(err))

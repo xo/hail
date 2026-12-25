@@ -2076,3 +2076,337 @@ cases:
   files:
   - path: f
     mode: "644"
+- name: the flags of %m and %d
+  stdout: |
+    0644|00644|644   |000|+0|000
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: the octal escapes of -printf
+  stdout: |
+    a b cA2
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: a directive that find does not know
+  stdout: |
+    a%Qb%5q
+  stderr: "find: warning: unrecognized format directive `%Q'\nfind: warning: unrecognized format directive `%q'\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: an escape that find does not know
+  stdout: "a\\Qb\n"
+  stderr: "find: warning: unrecognized escape `\\Q'\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: a format that ends with a percent sign
+  stdout: ""
+  stderr: "find: error: % at end of format string\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: a format that ends with a backslash
+  stdout: "a\\"
+  stderr: "find: warning: escape `\\' followed by nothing at all\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: a directive for later use
+  stdout: ""
+  stderr: "find: error: the format directive `%(' is reserved for future use\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: -fprint to the standard output
+  stdout: |
+    d/a
+    d/a
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: -delete of the folder with a slash
+  stdout: ""
+  stderr: "find: cannot delete './': Invalid argument\n"
+  status: 1
+- name: -okdir shows the whole path
+  stdout: |
+    ./a
+  stderr: "< echo ... d/b/a > ? "
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: a bad regextype in UTF-8
+  stdout: ""
+  stderr: "find: Unknown regular expression type ‘none’; valid types are ‘findutils-default’, ‘awk’, ‘ed’, ‘egrep’, ‘emacs’, ‘gnu-awk’, ‘grep’, ‘posix-awk’, ‘posix-basic’, ‘posix-egrep’, ‘posix-extended’, ‘posix-minimal-basic’, ‘sed’.\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: a mode with plus and octal digits
+  stdout: ""
+  stderr: "find: invalid file mode '+644'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: a symbolic mode with plus
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "620"
+- name: a mode of zero with a slash
+  stdout: |
+    d/a
+  stderr: "find: warning: you have specified a mode pattern /000 (which is equivalent to /000). The meaning of -perm /000 was changed in 2007 to be consistent with -perm -000; that is, while it used to match no files, it now matches all files. This warning message will be removed in a future findutils release.\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: a pattern that the shell expanded
+  stdout: ""
+  stderr: "find: paths must precede expression: `d'\nfind: possible unquoted pattern after predicate `-name'?\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: the level of -O after a space
+  stdout: ""
+  stderr: "find: The -O option must be immediately followed by a decimal integer\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: a level of -O that is no number
+  stdout: ""
+  stderr: "find: Please specify a decimal number immediately after -O\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: a debug flag that find does not know
+  stdout: |
+    d/a
+  stderr: "find: Ignoring unrecognised debug flag 'none'\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"
+- name: a link to a folder above with -L
+  stdout: |
+    e
+  stderr: "find: File system loop detected; the following directory is part of the cycle: 'e/up'\n"
+  status: 1
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/up
+    link: ../e
+- name: a link to itself with -L
+  stdout: |
+    e
+  stderr: "find: 'e/self': Too many levels of symbolic links\n"
+  status: 1
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/self
+    link: self
+- name: -L after the starting point
+  stdout: ""
+  stderr: "find: unknown predicate `-L'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    dir: true
+    mode: "755"
+  - path: d/b/a
+    data: x
+    mode: "4755"

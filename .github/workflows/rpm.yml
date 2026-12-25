@@ -58,7 +58,7 @@ env:
   ARCHS: amd64 arm64
   # the repository holds the packages of this many releases
   KEEP: 3
-  NFPM_VERSION: v2.49.0
+  NFPM_VERSION: v2.49.2
   GO_VERSION: stable
   # aws reads these. R2 has one region, auto
   AWS_DEFAULT_REGION: auto
@@ -156,9 +156,9 @@ jobs:
       VER: ${{ needs.check.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v7
         with:
           go-version: ${{ env.GO_VERSION }}
       # createrepo_c writes the index. rpm checks the signature of each package

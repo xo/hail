@@ -30,8 +30,8 @@
 //     the output has none, as in GNU sed.
 //   - The text of a, i and c follows GNU sed. q writes the text that a
 //     queued. N on the last line prints the pattern space and ends.
-//   - The hold space and the last expression stay from one input to the
-//     next, for sed -s and sed -i.
+//   - The last expression stays from one input to the next, for sed -s and
+//     sed -i. The hold space starts empty for each input, as in GNU sed.
 //   - The commands Q and T, the exit status of q and Q, and the addresses
 //     FIRST~STEP, ADDR,+N, ADDR,~N, 0,/RE/ and \cREc of GNU sed exist.
 //   - Each input starts the ranges again. A range that ends at a line
@@ -49,6 +49,7 @@ package gosed
 import (
 	"bufio"
 	"bytes"
+	"errors"
 	"io"
 	"strings"
 
@@ -58,7 +59,8 @@ import (
 // Files gives the engine the files of the commands r, R, w and W.
 type Files interface {
 	// ReadFile returns the content of the file name for r or R. On an
-	// error the engine writes nothing, as GNU sed does.
+	// error the engine writes nothing, as GNU sed does. [ErrRead] ends the
+	// program.
 	ReadFile(name string) ([]byte, error)
 	// Create opens the file name for w or W, empty, when the program
 	// compiles. The caller closes it after the engine ends.
@@ -253,6 +255,10 @@ type vm struct {
 	fault    error         // the error of an address, which ends the program
 }
 
+// ErrRead is the error of a file that opens and that cannot be read, such as
+// a folder. It ends the program.
+var ErrRead = errors.New("read error")
+
 // queued is a text that 'a' queued, or the name of a file that 'r' queued.
 type queued struct {
 	text string
@@ -338,6 +344,9 @@ func (e *Engine) Wrap(input io.Reader) *Stream {
 		r.reset()
 	}
 
+	// GNU sed empties the hold space before each file of -s and -i
+	e.hold = ""
+
 	// prime the engine by resetting the internal flags and filling nxtl...
 	v := &vm{e: e, ins: e.ins, input: bufin, lineno: -1, ip: -1}
 	v.namer, _ = input.(FileNamer)
@@ -347,6 +356,11 @@ func (e *Engine) Wrap(input io.Reader) *Stream {
 // Quit reports whether the command q or Q ended the program.
 func (s *Stream) Quit() bool {
 	return s.v.quit
+}
+
+// Offset returns the offset in the input of the line in the pattern space.
+func (s *Stream) Offset() int64 {
+	return s.v.curOff
 }
 
 // Status returns the exit status that q or Q gave, or 0.

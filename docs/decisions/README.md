@@ -72,7 +72,7 @@ number means a decision of hail.
 | [D47](D047-the-applets-of-hail-are-the-simple-commands-whose-answers-can-match-gnu.md) | The applets of hail are the simple commands whose answers can match GNU | Proposed |
 | [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Proposed. Amended by D76 for the name hail |
 | [D49](D049-an-applet-takes-its-whole-world-from-its-invocation.md) | An applet takes its whole world from its invocation | Proposed |
-| [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed. Amended by D76 for the tags and the module of the guests |
+| [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed. Amended by D76 for the tags and the module of the guests. Amended by D78 for a build by TinyGo |
 | [D51](D051-gnu-on-linux-amd64-is-the-reference-for-every-applet-through-golden-files.md) | GNU on Linux amd64 is the reference for every applet, through golden files | Proposed. Amended by D58 for hail nano, by D73 for dmesg on two BSD systems, and on 2026-12-11 for commands that GNU does not have |
 | [D52](D052-a-guest-program-runs-as-a-copy-of-hail.md) | A guest program runs as a copy of hail | Proposed. Amended on 2026-12-11 for builds that cannot start a process, and by D76 for the module |
 | [D53](D053-an-applet-gives-its-help-and-its-version-as-hail-gives-them.md) | An applet gives its help and its version as hail gives them | Decided |
@@ -86,9 +86,11 @@ number means a decision of hail.
 | [D61](D061-a-release-publishes-hail-to-apt-rpm-and-homebrew.md) | A release publishes hail to apt, rpm and Homebrew | Decided |
 | [D62](D062-jq-is-an-applet-on-gojq.md) | jq is an applet on gojq | Decided. Amends rule 2 of D47 for this applet only |
 | [D63](D063-a-compression-applet-matches-the-interface-and-the-round-trip-not-the-bytes.md) | A compression applet matches the interface and the round trip, not the bytes | Decided. Amends rule 1 of D47 for the applets that compress |
-| [D64](D064-curl-is-an-applet-with-the-flags-that-scripts-use-most.md) | curl is an applet with the flags that scripts use most | Decided. Amends rule 1 of D47 for this applet only |
+| [D64](D064-curl-is-an-applet-with-the-flags-that-scripts-use-most.md) | curl is an applet with the flags that scripts use most | Decided. Amends rule 1 of D47 for this applet only. Amended by D78 for a build by TinyGo |
 | [D65](D065-python-and-perl-are-guests-of-the-full-build.md) | Python and Perl are guests of the full build | Decided. Amends rule 2 of D47 for these two guests only. Amended by D76 for the module |
 | [D73](D073-dmesg-on-freebsd-and-dragonfly-bsd-hides-the-messages-of-programs.md) | dmesg on FreeBSD and DragonFly BSD hides the messages of programs | Decided. Amends D51 for dmesg on these two systems only |
 | [D74](D074-on-windows-uname-names-git-bash-and-hail-has-cygpath.md) | On Windows, uname names Git Bash, and hail has cygpath | Decided |
 | [D75](D075-the-tests-on-macos-start-by-hand.md) | The tests on macOS start by hand | Decided. Amends D17 and D30 |
-| [D76](D076-a-build-holds-every-applet-and-the-name-hail-runs-them.md) | A build holds every applet, and the name hail runs them | Decided. Amends D48, D50, D52 and D65 |
+| [D76](D076-a-build-holds-every-applet-and-the-name-hail-runs-them.md) | A build holds every applet, and the name hail runs them | Decided. Amends D48, D50, D52 and D65. Amended by D78 for a build by TinyGo |
+| [D77](D077-bc-is-an-applet-written-for-hail.md) | bc is an applet written for hail | Decided. Amends rule 2 of D47 for this applet only |
+| [D78](D078-a-build-by-tinygo-has-no-curl-and-no-wget.md) | A build by TinyGo has no curl and no wget | Decided. Amends D50, D64 and D76 for a build by TinyGo |

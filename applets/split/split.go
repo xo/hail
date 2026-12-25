@@ -123,7 +123,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	suffixLength := func(_ *ox.Context, s string) error {
 		v, err := num.Parse(s, "")
 		switch {
-		case errors.Is(err, num.ErrOverflow) || err == nil && v > math.MaxInt32:
+		case errors.Is(err, num.ErrOverflow) || err == nil && v > math.MaxInt32 || negative(s):
 			return fail("invalid suffix length: %s: Value too large for defined data type", inv.Quote(s))
 		case err != nil:
 			return fail("invalid suffix length: %s", inv.Quote(s))
@@ -454,3 +454,10 @@ func (s *splitter) openInput(name string) (*input, error) {
 
 // errReported is an error that split already wrote.
 var errReported = errors.New("reported")
+
+// negative reports whether s is a whole number below 0, which the GNU
+// programs refuse as out of range.
+func negative(s string) bool {
+	d, ok := strings.CutPrefix(s, "-")
+	return ok && d != "" && strings.Trim(d, "0123456789") == ""
+}

@@ -204,6 +204,13 @@ var hail = &policy{
 				"as applet.Go and Task.Wait do",
 		},
 		{
+			pkg:   "github.com/xo/hail/applets/bc",
+			files: []string{"grammar.go"},
+			rules: []string{"stdio"},
+			reason: "goyacc writes this file. Its parser prints its steps only when yyDebug is not 0, " +
+				"and no code sets yyDebug (D77)",
+		},
+		{
 			pkg:   "github.com/xo/hail/applets/awk/internal/goawk/interp",
 			files: []string{"native.go"},
 			rules: []string{"import"},

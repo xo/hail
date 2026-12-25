@@ -12,8 +12,8 @@ env:
   # WebAssembly (D30)
   TINYGO_VERSION: 0.45.0
   # the link of the build for wasip2 and its runtime (W31)
-  WASM_TOOLS_VERSION: 1.263.0
-  WASMTIME_VERSION: 51.0.0
+  WASM_TOOLS_VERSION: 1.264.0
+  WASMTIME_VERSION: 52.0.1
 
 jobs:
   # Go on Linux on amd64 and arm64, and on Windows (D17). macos.yml tests
@@ -176,7 +176,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Install TinyGo
-        uses: acifani/setup-tinygo@v2
+        uses: acifani/setup-tinygo@v3
         with:
           tinygo-version: ${{ env.TINYGO_VERSION }}
 
@@ -225,7 +225,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Install TinyGo
-        uses: acifani/setup-tinygo@v2
+        uses: acifani/setup-tinygo@v3
         with:
           tinygo-version: ${{ env.TINYGO_VERSION }}
 
@@ -261,7 +261,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Install TinyGo
-        uses: acifani/setup-tinygo@v2
+        uses: acifani/setup-tinygo@v3
         with:
           tinygo-version: ${{ env.TINYGO_VERSION }}
 
@@ -276,7 +276,7 @@ jobs:
       # modules and the version of TinyGo, and a new key starts from the
       # newest cache of the same version
       - name: Restore the cache of TinyGo
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/tinygo
           key: tinygo-${{ env.TINYGO_VERSION }}-${{ hashFiles('go.sum') }}
@@ -291,11 +291,13 @@ jobs:
       # W107). Go builds them in the test of each system. The decoder of
       # zstd in klauspost/compress builds under TinyGo only with the tag
       # noasm, which the applet file needs (W121). Only klauspost/compress
-      # reads the tag, so every build of TinyGo here passes it
+      # reads the tag, so every build of TinyGo here passes it. go list
+      # leaves out the applets that TinyGo does not build, such as curl (D78)
       - name: Build the standalone applets
         run: |
           mkdir -p "$RUNNER_TEMP/applets-tinygo"
-          ls -d applets/cmd/*/ | xargs -P "$(nproc)" -I{} sh -c 'tinygo build -tags noasm -stack-size=8MB -o "$RUNNER_TEMP/applets-tinygo/$(basename "$1")" "./$1"' sh {}
+          go list -tags tinygo,noasm -f '{{.ImportPath}}' ./applets/cmd/... | sed 's|.*/||' > "$RUNNER_TEMP/names"
+          sed 's|.*|applets/cmd/&/|' "$RUNNER_TEMP/names" | xargs -P "$(nproc)" -I{} sh -c 'tinygo build -tags noasm -stack-size=8MB -o "$RUNNER_TEMP/applets-tinygo/$(basename "$1")" "./$1"' sh {}
 
       - name: Start a systemd user manager
         uses: ./.github/actions/user-systemd
@@ -320,7 +322,7 @@ jobs:
           go build -o "$RUNNER_TEMP/appletgolden" ./internal/cmd/appletgolden
           contrib/applet-sizes.sh "$RUNNER_TEMP/applets-tinygo" "$RUNNER_TEMP/applets-hail"
           "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-tinygo"
-          "$RUNNER_TEMP/appletgolden" -build links -dir "$RUNNER_TEMP/applets-hail"
+          "$RUNNER_TEMP/appletgolden" -build links -dir "$RUNNER_TEMP/applets-hail" $(cat "$RUNNER_TEMP/names")
           "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-hail"
 
   # The build with the tag gnubash, which holds the texts of the help of
@@ -342,7 +344,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Install TinyGo
-        uses: acifani/setup-tinygo@v2
+        uses: acifani/setup-tinygo@v3
         with:
           tinygo-version: ${{ env.TINYGO_VERSION }}
 
@@ -400,7 +402,7 @@ jobs:
 
       # the browser build of TinyGo needs wasm-opt, which the action installs
       - name: Install TinyGo
-        uses: acifani/setup-tinygo@v2
+        uses: acifani/setup-tinygo@v3
         with:
           tinygo-version: ${{ env.TINYGO_VERSION }}
 
@@ -490,7 +492,9 @@ jobs:
         # keep the pairs in step with the matrix of release.yml. OpenBSD has
         # no release, and hail keeps building there (W39). The WebAssembly
         # builds of TinyGo have an int of 32 bits, and a build for 32-bit
-        # Linux finds a constant that overflows it before they do. Each pair
+        # Linux finds a constant that overflows it before they do. Windows on
+        # 386, Android and FreeBSD on arm64 have no release either, and each
+        # stands for a kind of system that no other pair covers. Each pair
         # compiles Python and Perl, so each has a job of its own (D76)
         include:
           - { goos: darwin, goarch: amd64 }
@@ -500,6 +504,9 @@ jobs:
           - { goos: netbsd, goarch: amd64 }
           - { goos: openbsd, goarch: amd64 }
           - { goos: linux, goarch: '386' }
+          - { goos: windows, goarch: '386' }
+          - { goos: android, goarch: arm64 }
+          - { goos: freebsd, goarch: arm64 }
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -552,7 +559,7 @@ jobs:
 
       - name: Install TinyGo
         if: matrix.build == 'tinygo'
-        uses: acifani/setup-tinygo@v2
+        uses: acifani/setup-tinygo@v3
         with:
           tinygo-version: ${{ env.TINYGO_VERSION }}
 

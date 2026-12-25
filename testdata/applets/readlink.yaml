@@ -500,3 +500,11 @@ cases:
       - {path: rel, link: ../w/f}
       - {path: chain, link: l}
       - {path: d/up, link: ..}
+  - name: -n and -z
+    args: [readlink, -n, -z, l]
+    files: &two
+      - {path: l, link: nope}
+      - {path: m, link: x}
+  - name: -n and -z with two links
+    args: [readlink, -n, -z, l, m]
+    files: *two

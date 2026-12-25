@@ -1,0 +1,855 @@
+# The cases of the applet rar (D51). internal/cmd/appletgolden records the
+# answers of RAR 7.30 to them in golden/rar.yaml, without the copyright and the
+# state of its license in the first lines. The packed bytes of the applet
+# can differ from those of RAR (D63), and the golden files hold every file of
+# the working folder. So a case that writes an archive has it outside that folder,
+# as ../a.rar. A percentage while the program tests an archive depends on the packed sizes, so
+# those cases use -idp. A tmpfs lists the newest file first, so each case makes
+# the files of a folder in the reverse order of their names. The archives come
+# from the same places as those of unrar.yaml.
+cases:
+  - name: "add a folder"
+    args: ["rar", "a", "../a", "t"]
+    env: [TZ=UTC]
+    files: &f1
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+  - name: "add a folder without percentages"
+    args: ["rar", "a", "-idp", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a folder without names"
+    args: ["rar", "a", "-idn", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add in silence"
+    args: ["rar", "a", "-idq", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add without any message"
+    args: ["rar", "a", "-inul", "../a", "nope"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add files"
+    args: ["rar", "a", "../a", "t/a", "t/d/b"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add everything"
+    args: ["rar", "a", "../a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add everything below"
+    args: ["rar", "a", "-r", "../a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a mask"
+    args: ["rar", "a", "../a", "t/*"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a mask in every folder"
+    args: ["rar", "a", "-r", "../a", "*b"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a mask with -r0"
+    args: ["rar", "a", "-r0", "../a", "t/*b"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a folder without what is in it"
+    args: ["rar", "a", "-r-", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add the files in a folder"
+    args: ["rar", "a", "../a", "t/"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a name that is not there"
+    args: ["rar", "a", "../a", "nope", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add only a name that is not there"
+    args: ["rar", "a", "../a", "nope"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add without a match"
+    args: ["rar", "a", "../a", "nope*"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add to a folder that is not there"
+    args: ["rar", "a", "no/a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add names from a list"
+    args: ["rar", "a", "../a", "@l"]
+    env: [TZ=UTC]
+    files: &f2
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "l", data: "t/a\n\"t/d/b\"\n"}
+  - name: "add names from the standard input"
+    args: ["rar", "a", "../a", "@"]
+    stdin: "t/a\nt/x\n"
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add from a list that is not there"
+    args: ["rar", "a", "../a", "@l"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a name with an at sign"
+    args: ["rar", "a", "-@", "../a", "@l"]
+    env: [TZ=UTC]
+    files: &f3
+      - {path: "@l", data: "x\n"}
+  - name: "add and leave files out"
+    args: ["rar", "a", "-x*b", "-xt/n", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and leave out the names of a list"
+    args: ["rar", "a", "-x@l", "../a", "t"]
+    env: [TZ=UTC]
+    files: &f4
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "l", data: "t/a\nt/d\n"}
+  - name: "add only some names"
+    args: ["rar", "a", "-n*a", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add without folders"
+    args: ["rar", "a", "-ed", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add without paths"
+    args: ["rar", "a", "-ep", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add without the path of the command line"
+    args: ["rar", "a", "-ep1", "../a", "t/d", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add below a path"
+    args: ["rar", "a", "-apx/y", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add small files"
+    args: ["rar", "a", "-sl3", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add large files"
+    args: ["rar", "a", "-sm2", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add new files"
+    args: ["rar", "a", "-ta20200101", "../a", "t/a", "t/x"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add old files"
+    args: ["rar", "a", "-tb20200101", "../a", "t/a", "t/x"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a file twice"
+    args: ["rar", "a", "../a", "t/a", "t/a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a solid archive"
+    args: ["rar", "a", "-s", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and test"
+    args: ["rar", "a", "-t", "-idp", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a password and test"
+    args: ["rar", "a", "-t", "-idp", "-psecret", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with encrypted headers and test"
+    args: ["rar", "a", "-t", "-idp", "-hpsecret", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and give the password"
+    args: ["rar", "a", "-t", "-idp", "-p", "../a", "t/a"]
+    stdin: "secret\n"
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with BLAKE2 and test"
+    args: ["rar", "a", "-t", "-idp", "-htb", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with every level"
+    args: ["rar", "a", "-t", "-idp", "-m5", "-md1m", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a wrong level"
+    args: ["rar", "a", "-m6", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a wrong dictionary"
+    args: ["rar", "a", "-md4k", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a recovery record"
+    args: ["rar", "a", "-t", "-idp", "-rr3", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a recovery record that is too large"
+    args: ["rar", "a", "-idp", "-rr2000", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and lock"
+    args: ["rar", "a", "-k", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a comment"
+    args: ["rar", "a", "-t", "-idp", "-zl", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: &f5
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "l", data: "two\nlines\n"}
+  - name: "add with a comment from the standard input"
+    args: ["rar", "a", "-idp", "-z", "../a", "t/a"]
+    stdin: "the comment\n"
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add the standard input"
+    args: ["rar", "a", "-si", "../a"]
+    stdin: "data\n"
+    env: [TZ=UTC]
+  - name: "add the standard input with a name"
+    args: ["rar", "a", "-sin.txt", "../a"]
+    stdin: "data\n"
+    env: [TZ=UTC]
+  - name: "add and delete the files"
+    args: ["rar", "a", "-df", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and wipe the files"
+    args: ["rar", "a", "-dw", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "move files"
+    args: ["rar", "m", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "move files without the folders"
+    args: ["rar", "mf", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add links"
+    args: ["rar", "a", "-ol", "../a", "t"]
+    env: [TZ=UTC]
+    files: &f6
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "t/l", link: "a"}
+  - name: "add what links point to"
+    args: ["rar", "a", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "add without links"
+    args: ["rar", "a", "-ol-", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f6
+  - name: "add a link to nothing"
+    args: ["rar", "a", "../a", "t"]
+    env: [TZ=UTC]
+    files: &f7
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "t/l", link: "nope"}
+  - name: "add equal files"
+    args: ["rar", "a", "-idp", "-oi:1000", "-t", "../a", "b", "c"]
+    env: [TZ=UTC]
+    files: &f8
+      - {path: "b", data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+      - {path: "c", data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+  - name: "add volumes"
+    args: ["rar", "a", "-m0", "-v1k", "../v", "big", "t/a"]
+    env: [TZ=UTC]
+    files: &f9
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "big", data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+  - name: "add volumes and test"
+    args: ["rar", "a", "-t", "-idp", "-m0", "-v1k", "../v", "big", "t/a"]
+    env: [TZ=UTC]
+    files: *f9
+  - name: "add volumes that one file holds"
+    args: ["rar", "a", "-m0", "-v1m", "../v", "big", "t/a"]
+    env: [TZ=UTC]
+    files: *f9
+  - name: "add to a folder with a number"
+    args: ["rar", "a", "-agX{y}Z", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and convert names to upper case"
+    args: ["rar", "a", "-cu", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a self-extracting archive"
+    args: ["rar", "a", "-sfx./m.sfx", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: &f10
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "m.sfx", data: "#!/bin/sh\n"}
+  - name: "add with a module that is not there"
+    args: ["rar", "a", "-sfx./nope.sfx", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "update an archive"
+    args: ["rar", "a", "-idp", "../a", "t"]
+    env: [TZ=UTC]
+    files: &f11
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - &a1 {path: "../a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQdd1ZRAwUEAA=="}
+  - name: "update with newer files"
+    args: ["rar", "u", "-idp", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "update with older files"
+    args: ["rar", "u", "-idp", "../a", "t"]
+    env: [TZ=UTC]
+    files: &f12
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - &a2 {path: "../a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgAAcy7iYGQICggAGggCkgwJy3tDyB6Hq3YAAAQN0L2FhCkTqB7sbAgKDAAaDAICDAnLe0PJnJgwDgAABBXQvZC9iYmIKOVtAvxkCAooABooA7YMCct7Q8h2d+wSAAAEDdC94IyEvYmluL3NoCkG7JGgZAgKAAAaAAKSDAnLe0PIAAAAAgAABA3Qveg6GZMQTAgIAAwDtgwFy3tDygAABA3QvZBBvsSQTAgIAAwDtgwFy3tDygAABA3Qvbobl4J4RAgIAAwDtgwFy3tDygAABAXQdd1ZRAwUEAA=="}
+  - name: "freshen an archive"
+    args: ["rar", "f", "-idp", "../a", "t"]
+    env: [TZ=UTC]
+    files: &f13
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "t/new", data: "new\n"}
+      - *a1
+  - name: "freshen an archive that is not there"
+    args: ["rar", "f", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add new files to an archive"
+    args: ["rar", "a", "-idp", "../a", "u"]
+    env: [TZ=UTC]
+    files: &f14
+      - {path: "u", dir: true}
+      - {path: "u/f", data: "f\n"}
+      - *a1
+  - name: "add to an encrypted archive"
+    args: ["rar", "a", "-idp", "-psecret", "-t", "../a", "u"]
+    env: [TZ=UTC]
+    files: &f15
+      - {path: "u", dir: true}
+      - {path: "u/f", data: "f\n"}
+      - &a3 {path: "../a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACHCdNhSwIDMZAABoIApIMC8ps3Xly9MLmAAwEDdC9hMAEAAw+BkZYZ4EEX47TiEmKSwk8yeNEPstwZ9ZjSaeELejoA/eu3ibVF2m+zwC+47n5cE0dDevuyUadG0W4ILbAPEndwTQIDMZAABoMAgIMC8ps3XgQmBaiAAwEFdC9kL2IwAQADD4GRlhngQRfjtOISYpLCTzItKFmlAZ++CSwAkx+/aM4367eJtUXab7PAL7juwNY56eO5YFCUJxfNfqxbTQ9TPmpLAgMxoAAGigDtgwLymzdeZcV224ADAQN0L3gwAQADD4GRlhngQRfjtOISYpLCTzITw/YkqVe8zkIEDSBcK9mL67eJtUXab7PAL7juD8WWazOJ0JppuNn9NZanqFq6hcx0q0zotL0ssZ4lkdx0ZJGBSwIDMZAABoAApIMC8ps3Xi379mqAAwEDdC96MAEAAw+BkZYZ4EEX47TiEmKSwk8yY3QRy8oJS3QMru2sTbeCKOu3ibVF2m+zwC+47nSA/hRQHALy/kG1DVCEL9KUYaNoEwICAAMA7YMB8ps3XoAAAQN0L2SKiHaIEwICAAMA7YMB8ps3XoAAAQN0L25MYBExEQICAAMA7YMB8ps3XoAAAQF0HXdWUQMFBAA="}
+  - name: "add to encrypted headers"
+    args: ["rar", "a", "-idp", "-hpsecret", "-t", "../a", "u"]
+    env: [TZ=UTC]
+    files: &f16
+      - {path: "u", dir: true}
+      - {path: "u/f", data: "f\n"}
+      - &a4 {path: "../a.rar", data64: "UmFyIRoHAQABxHjYIQQAAAEPkjkBynaG0bAX9tk2hHH2KA2XTKUwNTbmKbho75KATG/L/FBbxT68gdwQdo/3w22P3jZC8g9Uk5VSsnUTmXyWiGPcPLLgTyCBYFJWChaqMCIYaGbdPWdk9QJ8BdF/solU1HtxjTgPuWfC9+3EcueVF1LARN21LgS/YTK209w8DWp3zDpUYw8gBaZt84els/eXzog4eZhG01BM1q+08hrK/wHxXlzhw+8YAZLiMqCH94EeJGi7uOEXflzjtmvo0LI8PY+NiCDQddTV0rvslyOHkPYF/9HlXfjxLXDrz/wa8jpEBSF+Bf0ajUChkhiilriza/bp1X5NP9hLgPy8B8Jtq3/PU97LbLbKMzzDYGDKzx9kjp1KmzyabnDXL91Xff+4Q8ydIp8ZWVOnahNDDj+sTfS3j0JRVLcsKMwNZWQTjFhV2wSMKMGzbtkx5xzqNmm4rb9ACcDSLtLxP3KNw+G6RfBrVSHVplArUWW6d0bedyEPshQ6p88it8GipzFkzlv6n+/WZfWi9c3yYFkF1OWTpvSwpVMwcnLPEzDuxDLTW1IdhHrS7dUPSelL5M9qKGBwwMxZbVxWmQw9zKQFtUdnKk1BnOJrAg5gDlUExn7q0e377P4ZuR0078e+yGYa/aWZiRUZk+rCUXgeQiKcwJWbrWGX6JZD6PH6xKyZVC8ZnBlIkAy6CRMGGdXhD7fESoKs6baWbY3OuxNE/KJwoMOmuXmW/mjae5ktq0tnV52lWOJln9MZG4BmJQujnpuVpae8yySmZm5hpJ7H+wkFwKsRkqRbvREZTkvxzNYFZsLuPOtEbaYmNNpC2JBfeQdKjRJ6CK5B+2+Hc6s9D6uRGEHcsggCDEi/SnLjy9P8/AwY/V9JQaeZK+YuRsifXpqumZ43kvzgvwkPru3GuKZl4fXGn0vltu0uJW/B+oAfH2RRBGacOKe9qowaL7vAks8="}
+  - name: "add to RAR 29"
+    args: ["rar", "a", "-idp", "../a", "u/f"]
+    env: [TZ=UTC]
+    files: &f17
+      - {path: "u", dir: true}
+      - {path: "u/f", data: "f\n"}
+      - &a5 {path: "../a.rar", data64: "UmFyIRoHAM+QcwAADQAAAAAAAADAdXoAwCQAHAAAABwAAAAAwO08jQAAAAAdMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKJqZ0IIAlAA4AAAAOAAAAAw1CZ5yjIENQHTAFAKSBAABhLnR4dGRhdGEgb2YgYS50eHQKNfF0IIAlAA4AAAAOAAAAA6Mw8xqjIENQHTAFAKSBAABiLnR4dGRhdGEgb2YgYi50eHQKA3504IAhAAAAAAAAAAAAAwAAAACjIENQHTABAO1BAABkm3N0IIAnABAAAAAQAAAAAyM0QdejIENQHTAHAKSBAABkL2MudHh0ZGF0YSBvZiBkL2MudHh0CsQ9ewBABwA="}
+  - name: "add to RAR 13"
+    args: ["rar", "a", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: &f18
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - &a6 {path: "../a.rar", data64: "UkV+Xi0AgFJBUlMcAHJhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQrA7TyNDgAAAA4AAAAVZxoAoyBDUCAAAgUAYS50eHRkYXRhIG9mIGEudHh0Cg4AAAAOAAAAVWcaAKMgQ1AgAAIFAGIudHh0ZGF0YSBvZiBiLnR4dAoAAAAAAAAAAAAAFgCjIENQEAACAQBkEAAAABAAAACplxwAoyBDUCAAAgcAZC9jLnR4dGRhdGEgb2YgZC9jLnR4dAo="}
+  - name: "add to a locked archive"
+    args: ["rar", "a", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: &f19
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - &a7 {path: "../a.rar", data64: "UmFyIRoHAQD9DmuCCgEFBhAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhCh13VlEDBQQA"}
+  - name: "add to a volume"
+    args: ["rar", "a", "../v.part1.rar", "t/a"]
+    env: [TZ=UTC]
+    files: &f20
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - &a8 {path: "../v.part3.rar", data64: "UmFyIRoHAQBKxUtEDAEFBwMCBgEBgICAAEEh8UUZAgrTAQbQD6SDAvKbN14waz7egAABA2JpZ2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQqzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhCh13VlEDBQQA"}
+      - &a9 {path: "../v.part2.rar", data64: "UmFyIRoHAQCpwsTKDAEFBwMBBgEBgICAACgGp3gZAhr+BgbQD6SDAvKbN15/cK1agAABA2JpZwowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY4tHUSYDBQQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+      - &a10 {path: "../v.part1.rar", data64: "UmFyIRoHAQBt4SgnCwEFBwEGAQGAgIAAGzpFVBkCEv8GBtAPpIMC8ps3XkA8Ez2AAAEDYmlnMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZYtHUSYDBQQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+  - name: "add to a file that is no archive"
+    args: ["rar", "a", "../a.rar", "t/a"]
+    env: [TZ=UTC]
+    files: &f21
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - &a11 {path: "../a.rar", data64: "dGhpcyBpcyBubyBhcmNoaXZlCg=="}
+  - name: "add with a comment in the archive"
+    args: ["rar", "a", "-idp", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: &f22
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - &a12 {path: "../a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgAAUtbr6EwMClwAElwAAo1LH+oAAAQNDTVRhIGNvbW1lbnQKb2YgdHdvIGxpbmVzCrOiM70ZAgKCAAaCAKSDAvKbN14HoerdgAABA3QvYWEKFbb2phsCAoMABoMAgIMC8ps3XmcmDAOAAAEFdC9kL2JiYgqWMsuaGQICigAGigDtgwLymzdeHZ37BIAAAQN0L3gjIS9iaW4vc2gK7tKvTRkCAoAABoAApIMC8ps3XgAAAACAAAEDdC96lGGjaBMCAgADAO2DAfKbN16AAAEDdC9kioh2iBMCAgADAO2DAfKbN16AAAEDdC9uTGARMRECAgADAO2DAfKbN16AAAEBdB13VlEDBQQA"}
+  - name: "add to the same files as the archive"
+    args: ["rar", "a", "-idp", "-as", "../a", "t/a", "t/x"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "add an old copy"
+    args: ["rar", "a", "-idp", "-ver", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: *f11
+  - name: "add another old copy"
+    args: ["rar", "a", "-idp", "-ver", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: &f23
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - &a13 {path: "../a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgAC2pxr5HAIDBAIGAqSDAvKbN14HoerdgAABA3QvYQMEAAFhCt8PAWMcAgMEAwYDpIMCcu04Xv3LZyqAAAEDdC9hAwQAAmFhCgRh8msZAgKEAAaEAKSDAvI+Ol6VXfh3gAABA3QvYWFhYQodd1ZRAwUEAA=="}
+  - name: "add and keep two old copies"
+    args: ["rar", "a", "-idp", "-ver2", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: *f23
+  - name: "delete a file"
+    args: ["rar", "d", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: &f24
+      - *a1
+      - {path: "keep", data: ""}
+  - name: "delete with a mask"
+    args: ["rar", "d", "../a", "t/*"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "delete a folder"
+    args: ["rar", "d", "../a", "t/d"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "delete a name that is not there"
+    args: ["rar", "d", "../a", "nope"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "delete everything"
+    args: ["rar", "d", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "delete from an archive that is not there"
+    args: ["rar", "d", "nope", "a"]
+    env: [TZ=UTC]
+  - name: "delete from a locked archive"
+    args: ["rar", "d", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: &f25
+      - *a7
+      - {path: "keep", data: ""}
+  - name: "delete from a volume"
+    args: ["rar", "d", "../v.part1.rar", "big"]
+    env: [TZ=UTC]
+    files: &f26
+      - *a8
+      - *a9
+      - *a10
+      - {path: "keep", data: ""}
+  - name: "delete from RAR 29"
+    args: ["rar", "d", "../a", "a.txt"]
+    env: [TZ=UTC]
+    files: &f27
+      - *a5
+      - {path: "keep", data: ""}
+  - name: "delete an old copy"
+    args: ["rar", "d", "../a", "t/a;1"]
+    env: [TZ=UTC]
+    files: &f28
+      - *a13
+      - {path: "keep", data: ""}
+  - name: "lock"
+    args: ["rar", "k", "../a"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "lock a locked archive"
+    args: ["rar", "k", "../a"]
+    env: [TZ=UTC]
+    files: *f25
+  - name: "lock a volume"
+    args: ["rar", "k", "../v.part2.rar"]
+    env: [TZ=UTC]
+    files: *f26
+  - name: "lock RAR 29"
+    args: ["rar", "k", "../a"]
+    env: [TZ=UTC]
+    files: *f27
+  - name: "lock an archive that is not there"
+    args: ["rar", "k", "nope"]
+    env: [TZ=UTC]
+  - name: "add a recovery record"
+    args: ["rar", "rr", "../a"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "add a recovery record of 200 percent"
+    args: ["rar", "rr200", "../a"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "add a recovery record that is too large to an archive"
+    args: ["rar", "rr1500", "../a"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "add a recovery record to a locked archive"
+    args: ["rar", "rr", "../a"]
+    env: [TZ=UTC]
+    files: *f25
+  - name: "set a comment"
+    args: ["rar", "c", "-zl", "../a"]
+    env: [TZ=UTC]
+    files: &f29
+      - *a1
+      - {path: "l", data: "text\n"}
+  - name: "set a comment from the standard input"
+    args: ["rar", "c", "../a"]
+    stdin: "text\n"
+    env: [TZ=UTC]
+    files: *f24
+  - name: "replace a comment"
+    args: ["rar", "c", "-zl", "../a"]
+    env: [TZ=UTC]
+    files: &f30
+      - *a12
+      - {path: "l", data: "text\n"}
+  - name: "delete a comment"
+    args: ["rar", "c", "-zl", "../a"]
+    env: [TZ=UTC]
+    files: &f31
+      - *a12
+      - {path: "l", data: ""}
+  - name: "set a comment from a file that is not there"
+    args: ["rar", "c", "-znope", "../a"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "write a comment to a file"
+    args: ["rar", "cw", "a", "l"]
+    env: [TZ=UTC]
+    files: &f32
+      - &a14 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgAAUtbr6EwMClwAElwAAo1LH+oAAAQNDTVRhIGNvbW1lbnQKb2YgdHdvIGxpbmVzCrOiM70ZAgKCAAaCAKSDAvKbN14HoerdgAABA3QvYWEKFbb2phsCAoMABoMAgIMC8ps3XmcmDAOAAAEFdC9kL2JiYgqWMsuaGQICigAGigDtgwLymzdeHZ37BIAAAQN0L3gjIS9iaW4vc2gK7tKvTRkCAoAABoAApIMC8ps3XgAAAACAAAEDdC96lGGjaBMCAgADAO2DAfKbN16AAAEDdC9kioh2iBMCAgADAO2DAfKbN16AAAEDdC9uTGARMRECAgADAO2DAfKbN16AAAEBdB13VlEDBQQA"}
+  - name: "write a comment to the standard output"
+    args: ["rar", "cw", "a"]
+    env: [TZ=UTC]
+    files: *f32
+  - name: "write a comment that is not there"
+    args: ["rar", "cw", "a", "l"]
+    env: [TZ=UTC]
+    files: &f33
+      - &a15 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQdd1ZRAwUEAA=="}
+  - name: "rename a file"
+    args: ["rar", "rn", "../a", "t/a", "t/c"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "rename a folder"
+    args: ["rar", "rn", "../a", "t", "u"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "rename with a mask"
+    args: ["rar", "rn", "../a", "t/*", "u/*.old"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "rename two files"
+    args: ["rar", "rn", "../a", "t/a", "t/1", "t/x", "t/2"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "rename a name that is not there"
+    args: ["rar", "rn", "../a", "nope", "no"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "rename in RAR 29"
+    args: ["rar", "rn", "../a", "a.txt", "z.txt"]
+    env: [TZ=UTC]
+    files: *f27
+  - name: "change an archive"
+    args: ["rar", "ch", "-k", "../a"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "change the names to upper case"
+    args: ["rar", "ch", "-cu", "../a"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "convert to a self-extracting archive"
+    args: ["rar", "s./m.sfx", "../a"]
+    env: [TZ=UTC]
+    files: &f34
+      - *a1
+      - {path: "m.sfx", data: "#!/bin/sh\n"}
+  - name: "convert from a self-extracting archive"
+    args: ["rar", "s-", "../a.sfx"]
+    env: [TZ=UTC]
+    files: &f35
+      - &a16 {path: "../a.sfx", data64: "IyEvYmluL3NoCmV4aXQgMApSYXIhGgcBAMUaMzIDAQAAvwHabBEDBhwEHADA7TyNAAAEUkFSU3JhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQqUGG7sFAICCgYKpIMC8ps3Xgqv+ZwAAQFmZGF0YSBvZiBmCgvw+2QUAgIABwDtgwHymzdeAAAAAAABAWQJOiqNFgICDAYMpIMC8ps3XguAuaMAAQNkL2dkYXRhIG9mIGQvZwoZsjo1AwUAAA=="}
+      - {path: "keep", data: ""}
+  - name: "convert a normal archive back"
+    args: ["rar", "s-", "../a"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "make recovery volumes"
+    args: ["rar", "rv1", "../v.part1.rar"]
+    env: [TZ=UTC]
+    files: *f26
+  - name: "make recovery volumes of no volume"
+    args: ["rar", "rv1", "../a"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "make a missing volume again"
+    args: ["rar", "rc", "../w.part1.rar"]
+    env: [TZ=UTC]
+    files: &f36
+      - &a17 {path: "../w.part1.rev", data64: "UmFyIRpSZXa4Drg0LwAAAAEDAAEAAwDRubfoAAQAAAAAAAC2Xgd8AAQAAAAAAACkOhvLMgEAAAAAAADlGu25NXHlLmEGAng5gzE8cwF4foF4egGEN7kwCUNhkQ4UDVKuAExNkQA52oLE48bnJYYEOfB8Ww2PuAnq87zLQ8u+yXUK1VN23r0J6vO8y0PLvsl1CtVTdt69CerzvMtDy77JdQrVU3bevQnq87zLQ8u+yXUK1VN23r0J6vO8y0PLvsl1CtVTdt69CerzvMtDy77JdQrVU3bevQnq87zLQ8u+yXUK1VN23r0J6vO8y0PLvsl1CtVTdt69CerzvMtDy77JdQrVU3bevQnq87zLQ8u+yXUK1VN23r0J6vO8y0PLvsl1CtVTdt69CerzvMtDy77JdQrVU3bevQnq87zLQ8u+yXUK1VN23r0J6vM/WEJFk/5Bv+1slbx67o0LF80v/ysWnr3taxTI8Qzu85GNJ6mJ+Uc97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1qF7zebY/5jPpx+Ir8Qz3tahe83m2P+Yz6cfiK/EM97WoXvN5tj/mM+nH4ivxDPe1ql7RiYIjw/XkDeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+      - &a18 {path: "../w.part3.rar", data64: "UmFyIRoHAQBKxUtEDAEFBwMCBgEBgICAAEEh8UUZAgrTAQbQD6SDAvKbN14waz7egAABA2JpZ2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQqzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhCh13VlEDBQQA"}
+      - &a19 {path: "../w.part1.rar", data64: "UmFyIRoHAQBt4SgnCwEFBwEGAQGAgIAAGzpFVBkCEv8GBtAPpIMC8ps3XkA8Ez2AAAEDYmlnMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZYtHUSYDBQQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+      - {path: "keep", data: ""}
+  - name: "nothing to make again"
+    args: ["rar", "rc", "../w.part1.rar"]
+    env: [TZ=UTC]
+    files: &f37
+      - *a17
+      - *a18
+      - &a20 {path: "../w.part2.rar", data64: "UmFyIRoHAQCpwsTKDAEFBwMBBgEBgICAACgGp3gZAhr+BgbQD6SDAvKbN15/cK1agAABA2JpZwowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY2RlCjAxMjM0NTY3ODlhYmNkZQowMTIzNDU2Nzg5YWJjZGUKMDEyMzQ1Njc4OWFiY4tHUSYDBQQBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}
+      - *a19
+      - {path: "keep", data: ""}
+  - name: "two missing volumes"
+    args: ["rar", "rc", "../w.part1.rar"]
+    env: [TZ=UTC]
+    files: &f38
+      - *a17
+      - *a19
+      - {path: "keep", data: ""}
+  - name: "make a missing volume again without recovery volumes"
+    args: ["rar", "rc", "../v.part1.rar"]
+    env: [TZ=UTC]
+    files: &f39
+      - *a8
+      - *a10
+      - {path: "keep", data: ""}
+  - name: "repair an archive that is not there"
+    args: ["rar", "r", "nope"]
+    env: [TZ=UTC]
+  - name: "list"
+    args: ["rar", "v", "a"]
+    env: [TZ=UTC]
+    files: *f33
+  - name: "list names"
+    args: ["rar", "lb", "a"]
+    env: [TZ=UTC]
+    files: *f33
+  - name: "list encrypted headers"
+    args: ["rar", "l", "-psecret", "a"]
+    env: [TZ=UTC]
+    files: &f40
+      - &a21 {path: "a.rar", data64: "UmFyIRoHAQABxHjYIQQAAAEPkjkBynaG0bAX9tk2hHH2KA2XTKUwNTbmKbho75KATG/L/FBbxT68gdwQdo/3w22P3jZC8g9Uk5VSsnUTmXyWiGPcPLLgTyCBYFJWChaqMCIYaGbdPWdk9QJ8BdF/solU1HtxjTgPuWfC9+3EcueVF1LARN21LgS/YTK209w8DWp3zDpUYw8gBaZt84els/eXzog4eZhG01BM1q+08hrK/wHxXlzhw+8YAZLiMqCH94EeJGi7uOEXflzjtmvo0LI8PY+NiCDQddTV0rvslyOHkPYF/9HlXfjxLXDrz/wa8jpEBSF+Bf0ajUChkhiilriza/bp1X5NP9hLgPy8B8Jtq3/PU97LbLbKMzzDYGDKzx9kjp1KmzyabnDXL91Xff+4Q8ydIp8ZWVOnahNDDj+sTfS3j0JRVLcsKMwNZWQTjFhV2wSMKMGzbtkx5xzqNmm4rb9ACcDSLtLxP3KNw+G6RfBrVSHVplArUWW6d0bedyEPshQ6p88it8GipzFkzlv6n+/WZfWi9c3yYFkF1OWTpvSwpVMwcnLPEzDuxDLTW1IdhHrS7dUPSelL5M9qKGBwwMxZbVxWmQw9zKQFtUdnKk1BnOJrAg5gDlUExn7q0e377P4ZuR0078e+yGYa/aWZiRUZk+rCUXgeQiKcwJWbrWGX6JZD6PH6xKyZVC8ZnBlIkAy6CRMGGdXhD7fESoKs6baWbY3OuxNE/KJwoMOmuXmW/mjae5ktq0tnV52lWOJln9MZG4BmJQujnpuVpae8yySmZm5hpJ7H+wkFwKsRkqRbvREZTkvxzNYFZsLuPOtEbaYmNNpC2JBfeQdKjRJ6CK5B+2+Hc6s9D6uRGEHcsggCDEi/SnLjy9P8/AwY/V9JQaeZK+YuRsifXpqumZ43kvzgvwkPru3GuKZl4fXGn0vltu0uJW/B+oAfH2RRBGacOKe9qowaL7vAks8="}
+  - name: "test"
+    args: ["rar", "t", "a"]
+    env: [TZ=UTC]
+    files: *f33
+  - name: "test an encrypted archive"
+    args: ["rar", "t", "-psecret", "a"]
+    env: [TZ=UTC]
+    files: &f41
+      - &a22 {path: "a.rar", data64: "UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACHCdNhSwIDMZAABoIApIMC8ps3Xly9MLmAAwEDdC9hMAEAAw+BkZYZ4EEX47TiEmKSwk8yeNEPstwZ9ZjSaeELejoA/eu3ibVF2m+zwC+47n5cE0dDevuyUadG0W4ILbAPEndwTQIDMZAABoMAgIMC8ps3XgQmBaiAAwEFdC9kL2IwAQADD4GRlhngQRfjtOISYpLCTzItKFmlAZ++CSwAkx+/aM4367eJtUXab7PAL7juwNY56eO5YFCUJxfNfqxbTQ9TPmpLAgMxoAAGigDtgwLymzdeZcV224ADAQN0L3gwAQADD4GRlhngQRfjtOISYpLCTzITw/YkqVe8zkIEDSBcK9mL67eJtUXab7PAL7juD8WWazOJ0JppuNn9NZanqFq6hcx0q0zotL0ssZ4lkdx0ZJGBSwIDMZAABoAApIMC8ps3Xi379mqAAwEDdC96MAEAAw+BkZYZ4EEX47TiEmKSwk8yY3QRy8oJS3QMru2sTbeCKOu3ibVF2m+zwC+47nSA/hRQHALy/kG1DVCEL9KUYaNoEwICAAMA7YMB8ps3XoAAAQN0L2SKiHaIEwICAAMA7YMB8ps3XoAAAQN0L25MYBExEQICAAMA7YMB8ps3XoAAAQF0HXdWUQMFBAA="}
+  - name: "extract"
+    args: ["rar", "x", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f33
+  - name: "extract without paths"
+    args: ["rar", "e", "a", "o/"]
+    env: [TZ=UTC]
+    files: *f33
+  - name: "extract and delete the archive"
+    args: ["rar", "x", "-idp", "-da", "../a", "o/"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "print"
+    args: ["rar", "p", "-inul", "a", "t/a"]
+    env: [TZ=UTC]
+    files: *f33
+  - name: "the version"
+    args: ["rar", "-iver"]
+    env: [TZ=UTC]
+  - name: "an unknown switch"
+    args: ["rar", "a", "-zzz", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a mask of folders"
+    args: ["rar", "a", "../a", "*/b"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a mask of folders below"
+    args: ["rar", "a", "../a", "t/*/b"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and store some types"
+    args: ["rar", "a", "-idp", "-mstxt;c", "-t", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a solid archive by extensions"
+    args: ["rar", "a", "-se", "-idp", "-t", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a solid archive by count"
+    args: ["rar", "a", "-s2", "-idp", "-t", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add a solid archive by volumes"
+    args: ["rar", "a", "-sv", "-idp", "-t", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add an archive that is not solid"
+    args: ["rar", "a", "-s-", "-idp", "-t", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and keep more times"
+    args: ["rar", "a", "-tsmca4", "-idp", "-t", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and keep times of a second"
+    args: ["rar", "a", "-ts1", "-idp", "-t", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add volumes over a file"
+    args: ["rar", "a", "-idp", "-m0", "-v1k", "../v", "big"]
+    stdin: "y\n"
+    env: [TZ=UTC]
+    files: &f42
+      - {path: "t", dir: true}
+      - {path: "t/z", data: ""}
+      - {path: "t/x", data: "#!/bin/sh\n", mode: "0755"}
+      - {path: "t/n", dir: true}
+      - {path: "t/d", dir: true}
+      - {path: "t/d/b", data: "bb\n", mode: "0600"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "big", data: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+      - {path: "../v.part2.rar", data: "old"}
+  - name: "add volumes and recovery volumes"
+    args: ["rar", "a", "-m0", "-v1k", "-rv1", "../v", "big"]
+    env: [TZ=UTC]
+    files: *f9
+  - name: "lock a volume of RAR 29"
+    args: ["rar", "k", "../v.part2.rar"]
+    env: [TZ=UTC]
+    files: &f43
+      - &a23 {path: "../v.part4.rar", data64: "UmFyIRoHABl6cxEADQAAAAAAAADJJnQhgCMAEQAAAPQBAAADFrPzF6MgQ1AdMAMApIEAAGJpZzM0NTY3ODlhYmNkZWZnaGkKwHV6AMAkABwAAAAcAAAAAMDtPI0AAAAAHTAEAAAAAABSQVJTcmFycy8wLjEzLjYKbWFya2VyLXNjaGVtYT0xCpwFew5AFAA1ze1NAwAAAAAAAAAA"}
+      - &a24 {path: "../v.part3.rar", data64: "UmFyIRoHABl6cxEADQAAAAAAAADCM3QjgCMAoQAAAPQBAAADimXcJaMgQ1AdMAMApIEAAGJpZzIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEywHV6AMAkABwAAAAcAAAAAMDtPI0AAAAAHTAEAAAAAABSQVJTcmFycy8wLjEzLjYKbWFya2VyLXNjaGVtYT0xCgsAew9AFAAOPB0YAgAAAAAAAAAA"}
+      - &a25 {path: "../v.part2.rar", data64: "UmFyIRoHABl6cxEADQAAAAAAAAAm0XQjgCMAoQAAAPQBAAADeKN/oqMgQ1AdMAMApIEAAGJpZzEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxwHV6AMAkABwAAAAcAAAAAMDtPI0AAAAAHTAEAAAAAABSQVJTcmFycy8wLjEzLjYKbWFya2VyLXNjaGVtYT0xCvIPew9AFABUUm6UAQAAAAAAAAAA"}
+      - &a26 {path: "../v.part1.rar", data64: "UmFyIRoHAFpucxEBDQAAAAAAAADAdXoAwCQAHAAAABwAAAAAwO08jQAAAAAdMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKvtV0IoAjAKEAAAD0AQAAA6k186mjIENQHTADAKSBAABiaWcwMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMB9Uew9AFADdfMyVAAAAAAAAAAAA"}
+      - {path: "keep", data: ""}
+  - name: "lock an old volume"
+    args: ["rar", "k", "../v.r00"]
+    env: [TZ=UTC]
+    files: &f44
+      - &a27 {path: "../v.r01", data64: "UmFyIRoHAPH7cwEADQAAAAAAAAABdXQBgCMAigAAAPQBAAADFrPzF6MgQ1AUMAMApIEAAGJpZzIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpClFPegDAJAAcAAAAHAAAAADA7TyNAAAAABQwBAAAAAAAUkFSU3JhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQo="}
+      - &a28 {path: "../v.r00", data64: "UmFyIRoHAPH7cwEADQAAAAAAAABktXQDgCMAtQAAAPQBAAADG9XdSqMgQ1AUMAMApIEAAGJpZzEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDFRT3oAwCQAHAAAABwAAAAAwO08jQAAAAAUMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEK"}
+      - &a29 {path: "../v.rar", data64: "UmFyIRoHALLvcwEBDQAAAAAAAABRT3oAwCQAHAAAABwAAAAAwO08jQAAAAAUMAQAAAAAAFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEK21N0AoAjALUAAAD0AQAAA8Ym67ujIENQFDADAKSBAABiaWcwMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQow"}
+      - {path: "keep", data: ""}
+  - name: "make recovery volumes of RAR 29"
+    args: ["rar", "rv1", "../v.part1.rar"]
+    env: [TZ=UTC]
+    files: *f43
+  - name: "make recovery volumes of old volumes"
+    args: ["rar", "rv1", "../v.rar"]
+    env: [TZ=UTC]
+    files: *f44
+  - name: "make two recovery volumes"
+    args: ["rar", "rv2", "../v.part1.rar"]
+    env: [TZ=UTC]
+    files: *f26
+  - name: "make recovery volumes of half"
+    args: ["rar", "rv50%", "../v.part1.rar"]
+    env: [TZ=UTC]
+    files: *f26
+  - name: "rename with a question mark"
+    args: ["rar", "rn", "../a", "t/?", "t/new?"]
+    env: [TZ=UTC]
+    files: *f24
+  - name: "rename and leave out the mask"
+    args: ["rar", "rn", "../a", "t/*", "same"]
+    env: [TZ=UTC]
+    files: *f24

@@ -3997,7 +3997,7 @@ cases:
   stderr: |
     0+1 records in
     0+1 records out
-    292 bytes copied, 8.9e-06 s, 32.8 MB/s
+    292 bytes copied, 3.4408e-05 s, 8.5 MB/s
   status: 0
   files:
   - path: in
@@ -4103,3 +4103,19 @@ cases:
       99
       100
     mode: "644"
+- name: a number that starts with 0x
+  stdout: ""
+  stderr: "dd: warning: '0x' is a zero multiplier; use '00x' if that is intended\ndd: invalid number: '0x2'\n"
+  status: 1
+- name: a bad conversion in UTF-8
+  stdout: ""
+  stderr: "dd: invalid conversion: ‘foo’\nTry 'dd --help' for more information.\n"
+  status: 1
+- name: a bad flag in UTF-8
+  stdout: ""
+  stderr: "dd: invalid output flag: ‘fullblock’\nTry 'dd --help' for more information.\n"
+  status: 1
+- name: a bad status in UTF-8
+  stdout: ""
+  stderr: "dd: invalid status level: ‘quiet’\nTry 'dd --help' for more information.\n"
+  status: 1

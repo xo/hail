@@ -1190,3 +1190,27 @@ cases:
     link: f
   - path: ld
     link: d
+- name: a mode with + that the umask blocks says nothing
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a mode with = that the umask blocks says nothing
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "640"
+- name: a mode after two dashes that the umask blocks says nothing
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "466"

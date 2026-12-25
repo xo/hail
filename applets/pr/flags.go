@@ -89,10 +89,10 @@ func tabArg(inv *applet.Invocation, flag, s string, def byte, defWidth int) (byt
 		}
 		switch {
 		case msg == tooLarge:
-			inv.Errorf("%s extra characters or invalid number in the argument: %s%s", inv.Quote(flag), inv.Quote(rest), tooLarge)
+			inv.Errorf("%s extra characters or invalid number in the argument: %s%s", inv.QuoteAlways(flag), inv.Quote(rest), tooLarge)
 			return 0, 0, &applet.Stop{Status: 1, Usage: true}
 		case msg != "" || v <= 0:
-			inv.Errorf("%s extra characters or invalid number in the argument: %s", inv.Quote(flag), inv.Quote(rest))
+			inv.Errorf("%s extra characters or invalid number in the argument: %s", inv.QuoteAlways(flag), inv.Quote(rest))
 			return 0, 0, &applet.Stop{Status: 1, Usage: true}
 		}
 		width = v
@@ -121,12 +121,12 @@ func flags(inv *applet.Invocation, o *options) *ox.FlagSet {
 	}
 	width := func(s string) error {
 		v, err := positive(inv, "'-w PAGE_WIDTH' invalid number of characters", s)
-		o.width, o.widthSet = v, true
+		o.width, o.widthSet, o.cut = v, true, false
 		return err
 	}
 	pageWidth := func(s string) error {
 		v, err := positive(inv, "'-W PAGE_WIDTH' invalid number of characters", s)
-		o.pageWidth, o.pageWidthSet = v, true
+		o.pageWidth, o.pageWidthSet, o.cut = v, true, true
 		return err
 	}
 	indent := func(s string) error {

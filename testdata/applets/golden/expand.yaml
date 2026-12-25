@@ -194,3 +194,27 @@ cases:
   stdout: ""
   stderr: "expand: option '--initial' doesn't allow an argument\nTry 'expand --help' for more information.\n"
   status: 1
+- name: a file that ends inside a line
+  stdout: |
+    x       yz      w
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data64: eAl5
+    mode: "644"
+  - path: b
+    data: |
+      z	w
+    mode: "644"
+- name: a missing file after a file that ends inside a line
+  stdout: x       yz      w
+  stderr: "expand: none: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data64: eAl5
+    mode: "644"
+  - path: b
+    data64: egl3
+    mode: "644"

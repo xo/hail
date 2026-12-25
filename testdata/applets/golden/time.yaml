@@ -227,3 +227,31 @@ cases:
       Command exited with non-zero status 127
       127
     mode: "644"
+- name: how a program ended
+  stdout: ""
+  stderr: ",0,,normal,ok\n"
+  status: 0
+- name: how a program failed
+  stdout: ""
+  stderr: |
+    Command exited with non-zero status 1
+    ,1,,normal,
+  status: 1
+- name: an unknown letter after %T
+  stdout: ""
+  stderr: |
+    T?=unknownT?=unknownx
+  status: 0
+- name: no letter after %T
+  stdout: ""
+  stderr: |
+    aT=missing letter
+  status: 0
+- name: an empty name of the output
+  stdout: ""
+  stderr: "time: : No such file or directory\n"
+  status: 125
+- name: no name of the output
+  stdout: ""
+  stderr: "time: option '--output-file' requires an argument\nTry 'time --help' for more information.\n"
+  status: 125

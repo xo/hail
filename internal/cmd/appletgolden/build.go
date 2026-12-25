@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -23,7 +24,8 @@ import (
 //   - hail-tinygo: hail built with TinyGo and -tags noasm, and a
 //     link to it for each name.
 //   - links: a link for each name to dir/hail, which is there already,
-//     such as a build of CI.
+//     such as a build of CI. A caller whose hail is a build by TinyGo
+//     passes the names that it holds (D78).
 //
 // The folder also gets [, a link to test or to hail.
 func buildPrograms(kind, dir string, names []string, jobs int) error {
@@ -35,7 +37,7 @@ func buildPrograms(kind, dir string, names []string, jobs int) error {
 		return err
 	}
 	if len(names) == 0 {
-		if names, err = cmdNames(); err != nil {
+		if names, err = cmdNames(strings.Contains(kind, "tinygo")); err != nil {
 			return err
 		}
 	}
@@ -82,17 +84,20 @@ func buildPrograms(kind, dir string, names []string, jobs int) error {
 }
 
 // cmdNames returns the names of the folders of applets/cmd, which are the
-// names of the standalone binaries (D54).
-func cmdNames() ([]string, error) {
-	entries, err := os.ReadDir(filepath.Join("applets", "cmd"))
+// names of the standalone binaries (D54). With tinygo set, it leaves out
+// those that TinyGo does not build (D78).
+func cmdNames(tinygo bool) ([]string, error) {
+	args := []string{"list", "-f", "{{.ImportPath}}"}
+	if tinygo {
+		args = append(args, "-tags", "tinygo,noasm")
+	}
+	out, err := exec.Command("go", append(args, "./applets/cmd/...")...).Output()
 	if err != nil {
 		return nil, fmt.Errorf("run appletgolden from the root of the repository: %w", err)
 	}
 	var names []string
-	for _, e := range entries {
-		if e.IsDir() {
-			names = append(names, e.Name())
-		}
+	for p := range strings.FieldsSeq(string(out)) {
+		names = append(names, path.Base(p))
 	}
 	slices.Sort(names)
 	return names, nil

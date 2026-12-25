@@ -4,10 +4,10 @@ import (
 	"bufio"
 	"context"
 	"io"
-	"slices"
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/internal/ptrsort"
 	"github.com/xo/hail/regex"
 )
 
@@ -376,7 +376,7 @@ func (x *indexer) find(ctx context.Context, file int, t string) bool {
 
 // compare compares the words a and b as GNU ptx sorts them: byte by byte,
 // folded with -f, and then by place.
-func (x *indexer) compare(a, b occur) int {
+func (x *indexer) compare(a, b *occur) int {
 	ta, tb := x.texts[a.file][a.key:a.end], x.texts[b.file][b.key:b.end]
 	n := min(len(ta), len(tb))
 	for i := range n {
@@ -539,7 +539,7 @@ func (x *indexer) fields(oc occur) line {
 
 // output sorts the words and writes the index.
 func (x *indexer) output(ctx context.Context) error {
-	slices.SortFunc(x.occurs, x.compare)
+	ptrsort.Func(x.occurs, x.compare)
 	x.widths()
 	for _, oc := range x.occurs {
 		if err := ctx.Err(); err != nil {

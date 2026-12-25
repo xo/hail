@@ -1,0 +1,378 @@
+// This file is a part of hail. appletgolden -turtle adds it to a copy of
+// the package coreutils of turtle, in a container. Each Run of a program
+// then goes through HailRecord, which writes the input and the answer of
+// the run as a line of JSON.
+package coreutils
+
+import (
+	"bytes"
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+	"unicode/utf8"
+
+	"charm.land/turtle/fsx"
+)
+
+type hailText string
+
+func (t hailText) MarshalJSON() ([]byte, error) {
+	if utf8.ValidString(string(t)) {
+		return json.Marshal(string(t))
+	}
+	return json.Marshal(map[string]string{"b64": base64.StdEncoding.EncodeToString([]byte(t))})
+}
+
+type hailFile struct {
+	Path  hailText `json:"path"`
+	Data  hailText `json:"data,omitempty"`
+	Link  hailText `json:"link,omitempty"`
+	Dir   bool     `json:"dir,omitempty"`
+	Mode  uint32   `json:"mode"`
+	Mtime string   `json:"mtime,omitempty"`
+}
+
+type hailAnswer struct {
+	Stdout hailText   `json:"stdout"`
+	Stderr hailText   `json:"stderr"`
+	Status int        `json:"status"`
+	Files  []hailFile `json:"files,omitempty"`
+}
+
+type hailCase struct {
+	Program    string      `json:"program"`
+	Test       string      `json:"test"`
+	Args       []hailText  `json:"args"`
+	Stdin      hailText    `json:"stdin"`
+	Env        []hailText  `json:"env,omitempty"`
+	Umask      uint32      `json:"umask"`
+	Dir        string      `json:"dir,omitempty"`
+	Now        string      `json:"now,omitempty"`
+	Terminal   []int       `json:"terminal,omitempty"`
+	Files      []hailFile  `json:"files,omitempty"`
+	Skip       string      `json:"skip,omitempty"`
+	SkipTurtle string      `json:"skipturtle,omitempty"`
+	Turtle     *hailAnswer `json:"turtle,omitempty"`
+}
+
+var hailLock sync.Mutex
+
+// HailRecord runs run, the program prog on the arguments args, and records
+// its input and its answer.
+func HailRecord(ctx context.Context, rt *Runtime, prog string, args []string, run func() error) (err error) {
+	out := os.Getenv("HAIL_RECORD")
+	if out == "" || rt == nil {
+		return run()
+	}
+	c := &hailCase{Program: prog, Test: hailTest(), Umask: uint32(rt.Umask.Perm())}
+	skip := func(why string) {
+		if c.Skip == "" {
+			c.Skip = why
+		}
+	}
+	defer func() {
+		if e := recover(); e != nil {
+			skip("a panic")
+			hailWrite(out, c)
+			panic(e)
+		}
+		hailWrite(out, c)
+	}()
+	if ctx.Err() != nil {
+		skip("a canceled context")
+	}
+	if _, ok := ctx.Deadline(); ok {
+		skip("a context with a deadline")
+	}
+	if rt.Clock != nil && reflect.ValueOf(rt.Clock).Pointer() != reflect.ValueOf(time.Now).Pointer() {
+		c.Now = rt.Clock().Format(time.RFC3339Nano)
+	}
+	if rt.Sleep != nil && prog != "sleep" {
+		skip("a sleep of the test")
+	}
+	if rt.IsTerminal != nil {
+		for fd := range 3 {
+			if rt.IsTerminal(fd) {
+				c.Terminal = append(c.Terminal, fd)
+			}
+		}
+	}
+	if rt.ProcessAlive != nil && !strings.HasSuffix(hailFunc(rt.ProcessAlive), ".osProcessAlive") {
+		skip("a process of the test")
+	}
+	if rt.Exec != nil && !strings.Contains(hailFunc(rt.Exec), "SystemRuntime") {
+		c.SkipTurtle = "a stand-in for the programs that it runs"
+	}
+	switch s := rt.Stdin.(type) {
+	case nil:
+	case *strings.Reader, *bytes.Reader, *bytes.Buffer:
+		b, _ := io.ReadAll(s)
+		c.Stdin = hailText(b)
+		rt.Stdin = bytes.NewReader(b)
+		if b, ok := s.(*bytes.Buffer); ok && rt.Stdout == any(b) {
+			skip("one buffer for the input and the output")
+		}
+	default:
+		name := fmt.Sprintf("%T", s)
+		switch {
+		case strings.HasSuffix(strings.ToLower(name), ".spyreader"):
+			// The test makes sure that the program reads nothing, so the
+			// input stays empty here.
+		case slices.Contains(hailPieces, name):
+			// The same bytes, in other pieces.
+			b, err := io.ReadAll(s)
+			if err != nil {
+				skip("an input of the type " + name)
+			}
+			c.Stdin = hailText(b)
+			rt.Stdin = io.MultiReader(bytes.NewReader(b), hailError{err})
+		default:
+			skip("an input of the type " + name)
+		}
+	}
+	stdout, before := hailBuffer(rt.Stdout)
+	stderr, beforeErr := hailBuffer(rt.Stderr)
+	if rt.Stdout != nil && rt.Stdout != io.Discard && stdout == nil {
+		skip(fmt.Sprintf("an output of the type %T", rt.Stdout))
+	}
+	if stdout != nil && stdout == stderr {
+		skip("one buffer for the output and the errors")
+	}
+	root := ""
+	work := rt.WorkingDir
+	var walk fs.FS
+	switch f := rt.FS.(type) {
+	case nil:
+	case fsx.MemoryFS:
+		walk = f
+	default:
+		if name := fmt.Sprintf("%T", f); strings.HasSuffix(name, "ountFS") {
+			// It counts the reads of the files in memory.
+			walk = f
+			break
+		} else if name != "*fsx.systemFS" {
+			skip("a file system of the type " + name)
+			break
+		}
+		base := reflect.ValueOf(f).Elem().Field(0).String()
+		if base == "" {
+			base = work
+		}
+		rel, err := filepath.Rel(os.TempDir(), base)
+		parts := strings.Split(rel, "/")
+		if err != nil || len(parts) < 2 || parts[0] == ".." {
+			skip("the file system of the host")
+			break
+		}
+		root = filepath.Join(os.TempDir(), parts[0], parts[1])
+		walk = os.DirFS(root)
+		if work == "" {
+			work = base
+		}
+	}
+	// text writes the temporary folder of the test as the folder of a case.
+	text := func(s string) hailText {
+		if root != "" {
+			s = strings.ReplaceAll(s, root, "/w")
+		}
+		return hailText(s)
+	}
+	switch {
+	case root != "" && work != root:
+		rel, err := filepath.Rel(root, work)
+		if err != nil || strings.HasPrefix(rel, "..") {
+			skip("a working directory outside the files")
+		}
+		c.Dir = rel
+	case root == "" && filepath.IsAbs(work):
+		skip("an absolute working directory in memory")
+	case root == "":
+		c.Dir = work
+	}
+	for _, a := range args {
+		c.Args = append(c.Args, text(a))
+	}
+	if rt.Environ != nil {
+		for _, e := range rt.Environ() {
+			c.Env = append(c.Env, text(e))
+		}
+	}
+	modes := map[string]bool{}
+	var ferr error
+	if c.Files, ferr = hailTree(walk, root, text, modes, true); ferr != nil {
+		skip(ferr.Error())
+	}
+	err = run()
+	a := &hailAnswer{}
+	if stdout != nil {
+		a.Stdout = text(stdout.String()[min(before, stdout.Len()):])
+	}
+	if stderr != nil {
+		a.Stderr = text(stderr.String()[min(beforeErr, stderr.Len()):])
+	}
+	var exit *ExitError
+	switch {
+	case err == nil:
+	case errors.As(err, &exit):
+		a.Status = exit.Code
+	default:
+		skip("an error with no status")
+	}
+	if a.Files, ferr = hailTree(walk, root, text, modes, false); ferr != nil {
+		skip(ferr.Error())
+	}
+	c.Turtle = a
+	return err
+}
+
+func hailFunc(f any) string {
+	return runtime.FuncForPC(reflect.ValueOf(f).Pointer()).Name()
+}
+
+// hailString is a [bytes.Buffer] or a [strings.Builder].
+type hailString interface {
+	String() string
+	Len() int
+}
+
+// hailBuffer returns the buffer w and its length, or nil.
+func hailBuffer(w io.Writer) (hailString, int) {
+	switch b := w.(type) {
+	case *bytes.Buffer:
+		return b, b.Len()
+	case *strings.Builder:
+		return b, b.Len()
+	}
+	return nil, 0
+}
+
+// hailError is a reader that gives the error err, or the end of the file.
+type hailError struct{ err error }
+
+func (e hailError) Read([]byte) (int, error) {
+	if e.err != nil {
+		return 0, e.err
+	}
+	return 0, io.EOF
+}
+
+// hailPieces holds the types of the readers that give the same bytes in
+// other pieces.
+var hailPieces = []string{"*iotest.oneByteReader", "*iotest.halfReader", "*iotest.dataErrReader", "*io.multiReader"}
+
+// hailTest returns the name of the test function that runs now.
+func hailTest() string {
+	pc := make([]uintptr, 64)
+	frames := runtime.CallersFrames(pc[:runtime.Callers(2, pc)])
+	for {
+		f, more := frames.Next()
+		name := f.Function[strings.LastIndex(f.Function, "/")+1:]
+		if _, name, ok := strings.Cut(name, "."); ok && (strings.HasPrefix(name, "Test") || strings.HasPrefix(name, "Fuzz")) {
+			name, _, _ = strings.Cut(name, ".")
+			return name
+		}
+		if !more {
+			return ""
+		}
+	}
+}
+
+// hailTree returns the files of walk. A file of MemoryFS with the mode 0,
+// which the tests give to most files, has the mode 0644 here.
+func hailTree(walk fs.FS, root string, text func(string) hailText, modes map[string]bool, before bool) ([]hailFile, error) {
+	if walk == nil {
+		return nil, nil
+	}
+	var files []hailFile
+	total := 0
+	err := fs.WalkDir(walk, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return errors.New("a file that cannot be read")
+		}
+		if p == "." {
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return errors.New("a file that cannot be read")
+		}
+		m := info.Mode()
+		f := hailFile{Path: text(p), Mode: uint32(m.Perm())}
+		for bit, n := range map[fs.FileMode]uint32{fs.ModeSetuid: 0o4000, fs.ModeSetgid: 0o2000, fs.ModeSticky: 0o1000} {
+			if m&bit != 0 {
+				f.Mode |= n
+			}
+		}
+		if before && f.Mode == 0 {
+			modes[p] = true
+		}
+		if t := info.ModTime(); before && !t.IsZero() {
+			f.Mtime = t.UTC().Format(time.RFC3339Nano)
+		}
+		switch {
+		case m&fs.ModeSymlink != 0:
+			target := ""
+			if root != "" {
+				target, err = os.Readlink(filepath.Join(root, p))
+			} else {
+				target, err = fs.ReadLink(walk, p)
+			}
+			f.Link, f.Mode, f.Mtime = text(target), 0, ""
+		case m.IsDir():
+			f.Dir = true
+			if f.Mode == 0 && modes[p] {
+				f.Mode = 0o755
+			}
+		case m.IsRegular():
+			if f.Mode == 0 && modes[p] {
+				f.Mode = 0o644
+			}
+			if total += int(info.Size()); total > 1<<20 {
+				return errors.New("files of more than 1 MB")
+			}
+			var b []byte
+			b, err = fs.ReadFile(walk, p)
+			f.Data = hailText(b)
+		default:
+			return errors.New("a file that is not regular")
+		}
+		if err != nil {
+			return errors.New("a file that cannot be read")
+		}
+		files = append(files, f)
+		if len(files) > 2000 {
+			return errors.New("more than 2000 files")
+		}
+		return nil
+	})
+	return files, err
+}
+
+func hailWrite(dir string, c *hailCase) {
+	b, err := json.Marshal(c)
+	if err != nil {
+		panic(err)
+	}
+	hailLock.Lock()
+	defer hailLock.Unlock()
+	f, err := os.OpenFile(filepath.Join(dir, fmt.Sprintf("%d.json", os.Getpid())), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
+	if _, err := f.Write(append(b, '\n')); err != nil {
+		panic(err)
+	}
+}

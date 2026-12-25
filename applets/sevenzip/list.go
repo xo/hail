@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/xo/hail/internal/ptrsort"
 )
 
 // archiveFiles returns the files that the command line names as archives,
@@ -41,7 +43,7 @@ func (z *sevenZip) archiveFiles() ([]diskFile, error) {
 	if len(files) == 0 {
 		return nil, &usageError{"Cannot find archive", ""}
 	}
-	slices.SortFunc(files, func(a, b diskFile) int { return strings.Compare(a.path, b.path) })
+	ptrsort.Func(files, func(a, b *diskFile) int { return strings.Compare(a.path, b.path) })
 	files = slices.CompactFunc(files, func(a, b diskFile) bool { return a.path == b.path })
 	if !quiet {
 		fmt.Fprintln(z.out, count(append(files, folders(s.files)...)))

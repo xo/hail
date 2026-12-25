@@ -103,3 +103,19 @@ cases:
     args: [chown, --from=nosuchuser, "", f]
     files:
       - {path: f, data: "x"}
+  - name: an unknown user with a colon
+    args: [chown, "nosuch:", f]
+    files:
+      - {path: f, data: "f\n"}
+  - name: an unknown user with a colon and an unknown group
+    args: [chown, "nosuch:nosuch", f]
+    files:
+      - {path: f, data: "f\n"}
+  - name: an unknown user with a dot
+    args: [chown, "nosuch.", f]
+    files:
+      - {path: f, data: "f\n"}
+  - name: an unknown user with a colon in --from
+    args: [chown, "--from=nosuch:", "0", f]
+    files:
+      - {path: f, data: "f\n"}

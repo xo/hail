@@ -276,3 +276,11 @@ cases:
     args: [md5sum, --tag=1, a]
   - name: the name of the program in a message
     args: [/usr/bin/md5sum, -x]
+  - name: a list on the standard input that names the standard input
+    args: [md5sum, -c]
+    stdin: "d41d8cd98f00b204e9800998ecf8427e  -\n"
+  - name: a list on the standard input that names the standard input and a file
+    args: [md5sum, -c]
+    stdin: "d41d8cd98f00b204e9800998ecf8427e  -\nd41d8cd98f00b204e9800998ecf8427e  e\n"
+    files:
+      - {path: e, data: ""}

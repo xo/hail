@@ -5613,3 +5613,591 @@ cases:
     data: |
       3
     mode: "644"
+- name: the times of a context diff in a locale other than C
+  stdout: "*** a\t2020-05-06 07:08:09.123456789 +0000\n--- b\t2021-05-06 07:08:09.000000000 +0000\n***************\n*** 1,4 ****\n  one\n! two\n  three\n  four\n--- 1,5 ----\n  one\n! 2\n  three\n  four\n+ five\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: the merged files of -D
+  stdout: "one\n#ifndef NAME\ntwo\n#else /* NAME */\n2\n#endif /* NAME */\nthree\nfour\n#ifdef NAME\nfive\n#endif /* NAME */\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: the merged files of --ifdef with a line that goes and one that comes
+  stdout: "#ifdef X\nzero\n#endif /* X */\none\n#ifndef X\ntwo\n#endif /* ! X */\nthree\n#ifndef X\nfour\n#else /* X */\nfour\n#endif /* X */\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: -D with a file and itself
+  stdout: |
+    one
+    two
+    three
+    four
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: -D with -B
+  stdout: "one\n#ifndef X\ntwo\n#else /* X */\n2\n#endif /* X */\nthree\nfour\n#ifdef X\nfive\n#endif /* X */\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: -D with -u
+  stdout: ""
+  stderr: "diff: conflicting output style options\ndiff: Try 'diff --help' for more information.\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: -D with -q
+  stdout: |
+    Files a and b differ
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: -D with folders
+  stdout: ""
+  stderr: "diff: -D option not supported with directories\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: a folder and itself
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: a folder and itself with -r and -s
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: a folder of only one side with -N
+  stdout: "Common subdirectories: x/s and y/s\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/s
+    dir: true
+    mode: "755"
+  - path: x/s/f
+    data: |
+      1
+    mode: "644"
+  - path: "y"
+    dir: true
+    mode: "755"
+- name: two widths
+  stdout: ""
+  stderr: "diff: conflicting width options\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: one width twice
+  stdout: |
+    one		one
+    two	      |	2
+    three		three
+    four		four
+    	      >	five
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: two sizes of a tab
+  stdout: ""
+  stderr: "diff: conflicting tabsize options\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: a missing file of -X
+  stdout: ""
+  stderr: "diff: none: No such file or directory\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+      two
+      three
+      four
+    mode: "644"
+  - path: b
+    data: |
+      one
+      2
+      three
+      four
+      five
+    mode: "644"
+  - path: c
+    data: |-
+      zero
+      one
+      three
+      four
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      one
+    mode: "644"
+  - path: d/s
+    dir: true
+    mode: "755"
+- name: -D with a common last line without a newline
+  stdout: "#ifndef X\none\n#else /* X */\n1\n#endif /* X */\ntwo\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |-
+      one
+      two
+    mode: "644"
+  - path: b
+    data: |-
+      1
+      two
+    mode: "644"
+- name: -D with a last line without a newline in both files
+  stdout: "one\n#ifndef X\ntwo\n#else /* X */\n2\n#endif /* X */\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |-
+      one
+      two
+    mode: "644"
+  - path: b
+    data: |-
+      one
+      2
+    mode: "644"
+- name: -D with a file without a newline and itself
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |-
+      one
+      two
+    mode: "644"

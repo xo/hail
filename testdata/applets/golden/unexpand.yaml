@@ -129,3 +129,30 @@ cases:
     	a        b
   stderr: ""
   status: 0
+- name: a file that ends inside a line
+  stdout: |
+    abcd	x
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abcd
+    mode: "644"
+  - path: b
+    data: "    x\n"
+    mode: "644"
+- name: a tab stop in every column
+  stdout: ""
+  stdout64: CXgKCQl4CmEgYgo=
+  stderr: ""
+  status: 0
+- name: a tab stop in every column with -a
+  stdout: ""
+  stdout64: CXgKYSBiCQljCQkJZAo=
+  stderr: ""
+  status: 0
+- name: a tab stop in the first column
+  stdout: ""
+  stdout64: CXgKCSB4Cg==
+  stderr: ""
+  status: 0

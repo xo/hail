@@ -29,7 +29,7 @@ The maintainer asked on 2026-12-06 for these properties:
    of the original command.
 3. A command that interprets a language, such as awk, sed, perl or python,
    stays out. Its real binary goes into the image. D65 and
-   D76 make python and perl applets of hail.
+   D76 make python and perl applets of hail, and D77 does so for bc.
 4. Other common commands, such as `ip`, can be applets too.
 5. The code is pure Go, with no cgo.
 6. Each applet sits behind a build tag. One build can hold every applet, and
@@ -147,7 +147,9 @@ coreutils and BusyBox that W152 to W157 add, such as `ts`, `who`, `bzip2`
 and `wget`, from later to tier 2 or 3.
 On 2026-12-25 the manifest had 45 more applets: the archivers and the
 compressors of W202 to W206, the programs of SSH (W207 to W209) and
-`cygpath` (D74).
+`cygpath` (D74). The same day the maintainer added `shasum` and `gzcat` to
+the list `other`, because scripts for macOS use them (W231), and moved `bc`
+from out to tier 3 (D77, W233).
 `applets/manifest_test.go`
 fails on a name of either release with no row, when the variables
 `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
@@ -286,7 +288,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `[[` | Out | A keyword of bash, which the parser of hail reads. It is not a command. |
 | `ascii`, `crc32`, `fatattr`, `makedevs`, `minips`, `smemcap`, `ssl_client`, `ssl_server`, `unit`, `nuke`, `mim` | Out | Commands of BusyBox only, or its helpers. A script for a host does not use them. |
 | `bash` | Out | hail is the shell. A link named `bash` starts hail as `bash` (D19). |
-| `bc` | Out | An interpreter of a language, by rule 3 of the request. |
+| `bc` | 3 | The maintainer decided on 2026-12-25 that `bc` is an applet, with code written for hail (D77). "bc" below says what is off (W233). |
 | `blkdiscard`, `blockdev`, `fsfreeze`, `fstrim`, `partprobe`, `mke2fs`, `mkfs.ext2`, `mkfs.reiser`, `tune2fs`, `flash_eraseall`, `flashcp`, `nanddump`, `nandwrite`, `ubiattach`, `ubidetach`, `ubimkvol`, `ubirename`, `ubirmvol`, `ubirsvol`, `ubiupdatevol` | Out | They write disks or change devices of storage. |
 | `bootchartd`, `halt`, `poweroff`, `reboot`, `run-init`, `resume`, `seedrng`, `uevent`, `cttyhack`, `devfsd` | Out | The start and the end of the system, and its first process. |
 | `busybox`, `bbconfig` | Out | The multi-call binary of BusyBox and its configuration. hail is the multi-call binary. |
@@ -303,7 +305,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211 add:
+that W203 to W211 and W231 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -315,8 +317,11 @@ that W203 to W211 add:
 | `xzgrep`, `xzegrep`, `xzfgrep`, `xzcmp`, `xzdiff`, `xzless`, `xzmore` | 3 | The scripts of XZ Utils, in the same way (W205). |
 | `zipinfo`, `funzip` | 3 | The other programs of Info-ZIP UnZip 6.00 (W205). |
 | `7z` | 3 | 7-Zip 26.06, with a reader and a writer of `.7z` of its own (W206). |
+| `rar`, `unrar` | 3 | RAR 7.30 of RARLAB, on `github.com/xo/magic/compress/rar` (W213). |
 | `ssh`, `sshd`, `scp`, `sftp`, `sftp-server`, `ssh-keygen`, `ssh-agent`, `ssh-add` | 3 | OpenSSH 10.6p2, on `golang.org/x/crypto/ssh`. "The programs of SSH" below says what is in and what is out (W207 to W209). |
 | `cygpath` | 2 | On Windows only, for the scripts of Git Bash (D74, W211). |
+| `gzcat` | 2 | The name of `zcat` on macOS and the BSD systems. "Compressors" below says what differs there (W231). |
+| `shasum` | 1 | The program of the Perl module Digest::SHA, on the digests and the check of `sha256sum`. "shasum" below says what differs (W231). |
 
 ### patch
 
@@ -391,7 +396,8 @@ it goes to that repository, by rule 7 of AGENTS.md. The reference is file
 5.48, under the BSD license, and the applet gives its messages, flags and
 statuses (W120). On 2026-12-10 the maintainer moved the reference to file
 at commit 43504829, after 5.48, which magic v0.10.3 follows (D51). On
-2026-12-15 it moved to commit 10b79dc6, which magic v0.10.4 follows.
+2026-12-15 it moved to commit 10b79dc6, which magic v0.10.4 follows, and on
+2026-12-25 to commit 30349adc, which magic v0.12.0 follows.
 
 On the same day the maintainer chose how the work splits:
 
@@ -498,7 +504,22 @@ The applets of W203 and W204 follow the same rules:
 - `compress` and `uncompress` follow ncompress 5.0. The applet holds a coder
   of its own, because `compress/lzw` of Go stops at 12 bits and does not
   write the groups of `.Z`.
-- `gzip`, `gunzip` and `zcat` read `.Z` files too, as GNU gzip does.
+- `gzip`, `gunzip`, `zcat` and `gzcat` read `.Z` files too, as GNU gzip
+  does.
+
+`gzcat` is `zcat` of GNU gzip under another name, and names itself `gzcat`
+in its messages (W231). GNU gzip has no such name. The `gzcat` of macOS
+and of the BSD systems is another program, and hail does not follow it:
+
+- It also reads the files of bzip2, lzip and xz. The applet refuses them.
+- Its messages have other words. An error of an operand gives the status 1,
+  and an error that ends the program gives 2. In GNU gzip an error gives 1
+  and a warning gives 2.
+- It reads every flag of the variable `GZIP`. GNU gzip reads only the
+  levels.
+- On macOS, `zcat x` reads `x.Z` in the mode of Unix 2003, and `gzcat x`
+  does not. That is why scripts for macOS use `gzcat`. In hail the two names
+  do the same.
 
 `zstd` differs from its reference in these ways:
 
@@ -680,9 +701,11 @@ the statuses, the listings and the extracted files, and not the bytes of
 an archive that `zip` writes.
 
 `unzip` lists with `-l`, `-v`, `-Z` and `-Z1`, tests with `-t`, writes
-the data to the standard output with `-p`, and extracts. It takes `-d`,
-`-o`, `-n`, `-q`, `-j`, `-x` and the wildcards of Info-ZIP, in which `*`
-also matches `/`. It reads its flags as Info-ZIP does: flags before the
+the data to the standard output with `-p`, or with `-c` and the names, shows
+the comment with `-z`, and extracts. `-u` extracts the members that are newer
+than their file or have none, and `-f` only those that have an older file. It
+takes `-d`, `-o`, `-n`, `-q`, `-j`, `-x`, `-C` and the wildcards of Info-ZIP,
+in which `*` also matches `/`. It reads its flags as Info-ZIP does: flags before the
 archive, and only `-x` and `-d` after it. Without `-o` or `-n`, it asks
 before it replaces a file, as Info-ZIP asks. An extraction never writes
 outside its folder:
@@ -697,8 +720,10 @@ outside its folder:
   written. A member is never written through it.
 
 `zip` adds files to a new archive or to one that exists. It takes `-r`,
-`-j`, `-q`, `-0` to `-9`, `-x`, `-m`, `-u`, `-f`, `-@`, `-d`, `-y`, `-D`
-and `--out`. It writes the archive to a temporary file beside it, and
+`-j`, `-q`, `-v`, `-0` to `-9`, `-n`, `-x`, `-i`, `-m`, `-u`, `-f`, `-g`,
+`-@`, `-d`, `-y`, `-z`, `-D`, `-X` and `--out`. Without names, `-u` and `-f`
+look at the file of each member. An update keeps the comment of the archive.
+`zip` writes the archive to a temporary file beside it, and
 renames that file at the end, as Info-ZIP does. The archive `-` goes to
 the standard output.
 
@@ -714,11 +739,10 @@ The applets differ from Info-ZIP in these ways:
   flag (D53).
 - `unzip` has no passwords. It skips an encrypted member, and a member of
   a method other than Store and Deflate, with the status 81. It has no
-  `-f`, `-u`, `-z`, `-a`, `-C`, `-L`, `-X` or `-K`. The question offers the
-  answer `r`, to rename a file, as Info-ZIP does, but the applet does not
-  take it, and asks again. `unzip -Z` runs the applet `zipinfo`.
-- `zip` has no comments, no encryption, no split archives and no `-i`,
-  `-T`, `-F`, `-l` or `-t`.
+  `-a`, `-L`, `-X` or `-K`. `unzip -Z` runs the applet `zipinfo`.
+- `zip` has no encryption, no split archives and no `-T`, `-F`, `-l`, `-t`,
+  `-o` or `-c`. With `--out` and no names, Info-ZIP copies the members that
+  match, and the applet does not.
 - A folder that is there before `unzip` keeps its mode and its time, as
   with Info-ZIP (W201).
 
@@ -747,6 +771,38 @@ They differ from Info-ZIP in these ways:
 The texts of the verbose listing follow Info-ZIP, so `zipinfo.go` names
 the license of Info-ZIP, which is in `applets/zip/LICENSE.infozip`.
 
+### shasum
+
+`shasum` follows release 6.04 of the program of the Perl module Digest::SHA,
+which macOS has too (W231). It lives in `applets/sum`, and shares the
+reading, the digests and the loop of a check with `sha256sum`. The applet
+comes from the manual of the program and from runs of it, and not from its
+code. These parts are its own:
+
+- It reads its arguments as Getopt::Long of Perl does. A long flag can be
+  cut short and takes any case, `+tag` is `--tag`, and every mistake gives
+  a line. Release 6.04 has no `-S`. `--strict` has no short name.
+- `-U` reads the ends of lines of Windows and of old Mac OS as newlines, in
+  a file that Perl takes for a text.
+- `-0` reads each `0` and `1` as one bit. Go hashes whole bytes only, so the
+  applet writes the end of the last block itself.
+- In a check, the length of a digest gives the algorithm, and the character
+  before the name gives the mode. `-a 512224` and `-a 512256` choose between
+  two algorithms of one length. A line that ends with CRLF names a file that
+  ends with a carriage return, except in the style of BSD.
+- A list that it cannot open ends the check at once. The status is the
+  number of the error, such as 2 for a missing list.
+
+The applet differs from the reference in these ways:
+
+- It reports an error of a write, with the status 1. The reference gives no
+  message and the status 0.
+- It does not write the warnings of Perl, which name a line of a module. The
+  reference writes one for a missing file with a newline at the end of its
+  name.
+- `-U` looks at the first 512 bytes to find out if a file is a text. On a
+  pipe, the reference looks only at the bytes that its first read gave.
+
 ### ar and cpio
 
 `ar` follows GNU binutils 2.47, and `cpio` follows GNU cpio 2.15 (W202).
@@ -755,8 +811,7 @@ Each applet reads and writes its formats itself.
 `ar` has the operations `d`, `m`, `p`, `q`, `r`, `s`, `t` and `x`, the
 modifiers `a`, `b`, `c`, `D`, `f`, `i`, `N`, `o`, `O`, `P`, `S`, `u`, `U`,
 `v` and `V`, and `--output`. It writes the table of symbols that a linker
-reads, with debug/elf of Go. The table holds the symbols of ELF files
-only. A thin archive, a script of MRI (`-M`) and the dependencies of a
+reads. The table holds the symbols of ELF files only. A thin archive, a script of MRI (`-M`) and the dependencies of a
 library (`-l`) end with a message. An extraction takes the last part of
 the name of a member, as in GNU ar.
 
@@ -826,6 +881,67 @@ limit, and data that `7z` holds in memory has a limit of 1 GiB.
   are read and change nothing.
 - PPMd, Deflate64, the filter for RISC-V and AES in a zip archive end with
   a message (W219).
+
+### rar and unrar
+
+`rar` and `unrar` follow RAR 7.30 of RARLAB (W213). The module
+`github.com/xo/magic/compress/rar` reads and writes the format.
+
+| Part | What works |
+| --- | --- |
+| Commands of `rar` | `a`, `u`, `f`, `m`, `mf`, `d`, `c`, `cw`, `ch`, `k`, `r`, `rc`, `rn`, `rr`, `rv`, `s` and every command of `unrar` |
+| Commands of `unrar` | `e`, `x`, `t`, `p`, `l`, `lt`, `lb`, `v`, `vt` and `vb` |
+| Read | RAR 1.3 to 7, solid and encrypted archives, volumes, recovery records, recovery volumes, comments, links and self-extracting archives |
+| Write | RAR 5, with all of these. A change keeps the format of an archive of RAR 1.5 to 4. |
+| Passwords | `-p`, `-hp`, and a prompt without echo |
+
+An extraction never writes outside its folder:
+
+- A name loses a leading `/` and each part `..`.
+- A symbolic link is refused when its target is absolute, or when a `..` in
+  the target leads out of the folder or comes after another part.
+  RARLAB accepts some targets with a later `..`. `-ola` makes such a link,
+  but no member goes through it.
+- A member never goes through a link that is below the folder, also when the
+  link was there before. A folder takes the place of the link.
+- A hard link and a copy can name only a file inside the folder.
+- The umask holds for the modes of an archive, and the set-user-ID,
+  set-group-ID and sticky bits are never set. RARLAB ignores the umask.
+- A control character of a name or of a comment is shown as `\x07`.
+
+An archive that wants a dictionary of more than 4 GiB needs `-md` or `-mdx`,
+as with RARLAB.
+
+`m`, `-df` and `-dw` keep a file that changed while `rar` ran. With `-t`,
+they keep every file when the test of the new archive finds an error.
+
+They also differ from RARLAB in these ways:
+
+- The packed bytes differ (D63). The output at the default level is about
+  9 % larger for a large tar file and more than twice as large for a small
+  text, and packing takes about 6 times as long.
+- A new archive holds a service block with the name `RARS`, which `lt`
+  shows. The module writes it.
+- hail has no self-extracting module. `-sfxNAME` and `sNAME` take the module
+  from the file NAME, such as the `default.sfx` of RARLAB.
+- The first lines show the version, and no copyright and no state of a
+  license. The help is the help of hail (D53).
+- The switches `-log`, `-lim`, `-ilog`, `-mc`, `-me`, `-e`, `-scc`, `-sca`,
+  `-vp`, `-os`, `-oi3` and `-oi4` and the command `i` end
+  with the status 7. `-mt`, `-ri`, `-isnd`, `-dh`, `-idv`, `-vn`, `-scf` and
+  `-scu` are read and change nothing.
+- A percentage can differ for volumes with recovery records or encrypted
+  headers, for old volumes, for more than one archive in a run, and in `r`.
+- A member with a damaged header is not in the list, and `a` and `u` refuse
+  such an archive. RARLAB shows the damaged name.
+- A change of an archive that is cut gives a whole archive. RARLAB leaves the
+  cut in, and does not find the files that it adds after it.
+- `k`, `s-` and `rv` of a file that is no archive end with the status 13,
+  and those of RARLAB with 0.
+- A link to a folder above it ends the walk of `-r` at once. RARLAB follows
+  it about 40 times.
+- Volumes of about 10 to 40 kB with a recovery record can fail with "the
+  volumes are too small for the headers". The fault is in the module.
 
 ### column, colrm, look and rename
 
@@ -942,11 +1058,10 @@ The applet differs from curl in these ways, which D64 allows:
 - `%{certs}`, `%{num_certs}` and the times of `%{json}` are not those of
   curl. The times follow the clock of the invocation.
 
-Under TinyGo the applet speaks HTTP, and fails for HTTPS with the status 1
-and `Protocol "https" not supported`, as a curl built without TLS fails.
-The package crypto/tls of TinyGo leaves TLS to the network device of a
-board, and on a host it sends the data without TLS. The part `Sockets` of
-TinyGo on Linux reaches the network with system calls.
+A build by TinyGo lists `curl` and does not hold it, because TinyGo has no TLS
+on a host (D78). The package of the applet still builds there, for its tests.
+It speaks HTTP, and fails for HTTPS with the status 1 and
+`Protocol "https" not supported`, as a curl built without TLS fails.
 
 `applets/curl/compare_test.go` runs the curl of the host and the applet
 against the same servers of httptest on 127.0.0.1. It compares the bodies,
@@ -964,7 +1079,8 @@ This changes rule 3 of the request for `awk`. GoAWK is an interpreter of
 AWK in pure Go, under the MIT license. The maintainer decided
 on 2026-12-18 that hail keeps a copy of its code, in
 `applets/awk/internal/goawk`, and follows its commits (D60, W146). The copy
-is at v1.33.0, with the hook `Config.Exec` that hail offered to GoAWK.
+is at the commit 254dc8e70bd9 of 2026-12-25, after v1.34.0. GoAWK has the
+hook `Config.Exec` since v1.34.0, and the applet uses it.
 `appletvet` checks the copy as a part of the applet. The cases compare the
 applet with GNU awk 5.4.1, the `awk` of Arch Linux.
 
@@ -1082,6 +1198,75 @@ in these ways, and the applet gives the answer of gojq:
   event. `--stream-errors` is `--stream`.
 - Under its own name, the applet prints the version line `jq-1.8.2` first
   (D53). Its help has the words of hail.
+
+### bc
+
+The maintainer decided on 2026-12-25 that `bc` is an applet, with the
+exception to rule 2 of D47 that `awk` has (D77, W233). hail has its own
+code for it, on `math/big` of Go. The cases compare the applet with GNU bc
+1.08.2, the `bc` of Arch Linux. Its tier is 3.
+
+The applet has the language of POSIX and the extensions of GNU bc: long names,
+`print`, `else`, `&&`, `||`, `!`, comments that start with `#`, `halt`,
+`last`, `.`, `history`, `read()`, `random()`, void functions, array
+parameters, also by name, `limits` and `warranty`. It takes `-i`, `-l`, `-w`,
+`-s`, `-q`, `-v`, `-h` and their long forms, and the variables `BC_ENV_ARGS`,
+`BC_LINE_LENGTH` and `POSIXLY_CORRECT`.
+
+`applets/bc` has these parts:
+
+- `grammar.y` holds the grammar. `goyacc` makes `grammar.go` from it, and
+  `go generate ./applets/bc` runs `goyacc`. A parser of this kind finds the
+  same errors on the same lines as that of GNU bc. It also needs no
+  recursion, so a program with many brackets cannot fill a stack.
+- `code.go` emits the code of a small machine, and `machine.go` runs it. Each
+  operation has the address that it has in GNU bc, because a message of a
+  runtime error holds that address, as in `(func=(main), adr=3)`.
+- `num.go`, `big.go` and `text.go` hold the arithmetic. A small number is an
+  `int64`, and a longer one is a `big.Int`. `big.go` splits a long
+  multiplication, a division or a root into parts, and asks between the
+  parts whether the applet must stop. So Ctrl-C ends `2^10000000`.
+- `math.go` holds the functions of `-l`: `s`, `c`, `a`, `l`, `e` and `j`. They
+  add series in fixed point, with a higher precision where a digit is in
+  doubt.
+
+On a terminal, the applet reads one line at a time as the terminal gives it,
+and prints the answer before it reads the next line. It has no editing of
+lines and no history of its own, and Ctrl-C ends it. GNU bc prints a banner
+there, and the applet prints the version of hail. `-q` turns this off.
+
+The answers differ from those of GNU bc in these ways:
+
+- `read()` at the end of the input is an error of the applet. GNU bc waits
+  without an end.
+- A comment that has no end is an error. GNU bc waits here too.
+- The program and `read()` take their bytes from one buffer. GNU bc has two,
+  so `read()` there loses or skips input that a pipe gave at once.
+- `random()` gives other numbers in each run. GNU bc gives the same ones.
+- The last digits of `s` and `c` can differ. GNU bc has too few digits of pi
+  for a large argument, so `s(1000000)` at a scale of 5 is `-.27332` there. The
+  applet gives `-.34999`, which is right. For a small argument at a scale
+  below 20, GNU bc is sometimes wrong in the last digit, and rarely above.
+  The same holds for `a` and `j`, and is rare there. No difference is known
+  in `e` and `l`.
+- A negative number to a power can lose all its digits, as in `(-.25)^5`. GNU
+  bc then has the number `-0`, which is less than 0 and not equal to it. The
+  applet gives `0`.
+- A number between 0 and 1 is an index of 0, and sets `scale` to 0. GNU bc
+  takes such a number for one that is too large.
+- A backslash at the end of a line can come after a number, with an operator on
+  the next line. GNU bc then reports an illegal character.
+- An argument of the wrong kind gives one message. GNU bc prints two
+  messages, or ends with a fault.
+- With `-w` and `-l` and an `ibase` above 16, GNU bc also warns about its own
+  library.
+- `--help`, the banner, the text of `warranty` and the message of a wrong
+  option have the words of hail (D53).
+
+The applet has two limits that GNU bc does not have. A number has at most
+2^28 bits, which is about 80 million digits, and the error is `number too
+large`. A program can have 500,000 calls of functions open, and the error is
+`function calls nested too deeply`.
 
 ### sed
 
@@ -1356,8 +1541,8 @@ progress and the other lines of the log can differ.
   faults as wget does, and ends with the status 5, unless
   `--no-check-certificate` is given. `--ca-certificate` names a file of
   PEM that replaces the authorities of the system. The `crypto/tls` of
-  TinyGo sends the data without TLS. So a build by TinyGo has no HTTPS, and
-  `wget` there fails with a message and the status 4.
+  TinyGo sends the data without TLS. So a build by TinyGo lists `wget` and
+  does not hold it (D78).
 - The flags that are in: `-O`, `-q`, `-nv`, `-v`, `-S`, `-c`, `-t`,
   `--retry-connrefused`, `--waitretry`, `-T`, `--timeout`, `--dns-timeout`,
   `--connect-timeout`, `--read-timeout`, `-P`, `-U`, `--user-agent`,
@@ -1693,6 +1878,16 @@ the middle of a read. `nice cp`,
 `nohup cp`, `chroot / cp` and `setsid cp` start a real process, because the
 attribute belongs to a process. Their program is then a copy of hail named
 `cp`.
+
+`hail --install-links=DIR` makes a link to hail in the folder DIR for each
+applet of the build, and `hail --remove-links=DIR` removes them.
+`hail --list-applets` prints the names, one on each line, for a package that
+makes the links on its own. Each option counts only as the first argument of
+hail, and never under the name of an applet or of another shell. The folder
+must exist. hail makes symbolic links, and hard links on Windows. It keeps
+a link to hail that is there. It leaves every other file alone, names it, and
+ends with status 1. It
+removes only a file with the name of an applet that is hail itself.
 
 ### When another program runs a link
 
@@ -2164,7 +2359,8 @@ status 126 (W142), which bash gives to a command that it finds and
 cannot run. The name keeps its link in `/usr/bin`, so a user who types
 `ps aux` learns why it fails. A row of tier "Later" or "Out" can have the
 field too, such as `uptime`, `w` and `mount`. Its tag adds only the command
-that fails. It joins the tools of rule 13 of AGENTS.md, and rules 4, 12 and
+that fails. A row with `tinygo: false`, such as `curl`, does the same for a
+build by TinyGo, in `applets/all/<name>_tinygo.go` (D78). So does each guest. It joins the tools of rule 13 of AGENTS.md, and rules 4, 12 and
 14 do not apply to it.
 
 Some applets are large Go programs that must have a process of their own,
@@ -2609,7 +2805,8 @@ When the tests run:
   (0BSD), u-root (BSD-3-Clause), uutils (MIT), musl (MIT) and FreeBSD. The
   GNU programs only give the answers to compare. The same holds for icdiff
   and Python, which are under the PSF license. `icdiff` is written from
-  the behavior of icdiff, and not from its code (W133).
+  the behavior of icdiff, and not from its code (W133). The same holds for
+  `shasum`, whose reference is under the license of Perl.
 - The applet awk runs a copy of GoAWK, under the MIT license, in
   `applets/awk/internal/goawk` (W137, D60).
   GNU programs only give the answers to compare.
@@ -2619,6 +2816,9 @@ When the tests run:
 - `zstd` uses `github.com/klauspost/compress`, under the BSD license, and
   `brotli` uses `github.com/andybalholm/brotli`, under the MIT license
   (W203, W204).
+- `applets/bc` has no code of GNU bc or of another bc (D77). The tool
+  goyacc of `golang.org/x/tools`, under the BSD license, writes
+  `applets/bc/grammar.go` from the grammar of hail.
 - OpenSSH, ncompress, brotli, and zstd under its BSD option have licenses
   that let the author of an applet read the code. The applets for lz4 and
   lzip come from the documents of the format and from runs of the program,

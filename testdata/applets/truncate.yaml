@@ -238,3 +238,10 @@ cases:
     args: [truncate, -o, -s, "1", f]
     files:
       - {path: f, data: "0123456789"}
+  - name: an empty name of a reference
+    args: [truncate, -r, "", f]
+    files: &f
+      - {path: f, data: "x\n"}
+  - name: an empty name of a reference with a size
+    args: [truncate, -r, "", -s, "5", f]
+    files: *f

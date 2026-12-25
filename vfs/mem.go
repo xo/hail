@@ -323,6 +323,10 @@ func (m *Mem) walk(name string, follow bool) (*memNode, string, *memNode, error)
 		if !m.can(cur, permExec) {
 			return nil, "", nil, syscall.EACCES
 		}
+		if e == "." {
+			// Only the target of a link holds this element.
+			continue
+		}
 		if e == ".." {
 			if len(stack) > 1 {
 				stack = stack[:len(stack)-1]

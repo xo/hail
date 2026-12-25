@@ -16,11 +16,13 @@ import (
 	"context"
 	"errors"
 	"math"
+	"math/big"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/ldouble"
 	"github.com/xo/hail/internal/cformat"
 )
 
@@ -355,8 +357,12 @@ func (p *printer) conversion(f string) (int, error) {
 			spec.Prec = atoiClamp(f[j:i])
 		}
 	}
+	// sized is true after a letter of the size of a type of C, which the
+	// conversions of the shell do not take.
+	sized := false
 	for i < len(f) && strings.IndexByte("hlLjzt", f[i]) >= 0 {
 		i++
+		sized = true
 	}
 	if i >= len(f) {
 		return invalid()
@@ -366,7 +372,7 @@ func (p *printer) conversion(f string) (int, error) {
 	if !ok || strings.Trim(spec.Flags, allowed) != "" {
 		return invalid()
 	}
-	if (conv == 'b' || conv == 'q') && (spec.HasWidth || spec.HasPrec || starWidth) ||
+	if (conv == 'b' || conv == 'q') && (sized || spec.HasWidth || spec.HasPrec || starWidth) ||
 		conv == 'c' && spec.HasPrec {
 		return invalid()
 	}
@@ -402,7 +408,12 @@ func (p *printer) conversion(f string) (int, error) {
 	case 'o', 'u', 'x', 'X':
 		p.pad(spec, cformat.Uint(spec, conv, p.uintArg(a, have)))
 	case 'f', 'F', 'e', 'E', 'g', 'G', 'a', 'A':
-		p.pad(spec, cformat.Float(spec, conv, p.floatArg(a, have)))
+		v := p.floatArg(a, have)
+		if v == nil {
+			p.pad(spec, cformat.Float(spec, conv, math.NaN()))
+			break
+		}
+		p.out.WriteString(ldouble.Format(ldouble.Spec{Flags: spec.Flags, Width: spec.Width, Prec: spec.Prec, HasPrec: spec.HasPrec}, conv, v))
 	case 'c':
 		c := "\x00"
 		if a != "" {
@@ -620,18 +631,19 @@ func scanInt(a string) (neg bool, u uint64, end int, over bool) {
 	return neg, u, i, over
 }
 
-// floatArg reads the argument a as a floating point number, as strtold
-// reads it.
-func (p *printer) floatArg(a string, have bool) float64 {
+// floatArg reads the argument a as a long double, as strtold reads it. It
+// returns nil for a value that is not a number, such as "nan".
+func (p *printer) floatArg(a string, have bool) *big.Float {
+	zero := ldouble.New()
 	if !have {
-		return 0
+		return zero
 	}
 	if a != "" && (a[0] == '\'' || a[0] == '"') {
 		v, ok := p.charValue(a)
 		if !ok {
 			p.fail(a, "expected a numeric value")
 		}
-		return float64(v)
+		return zero.SetInt64(int64(v))
 	}
 	i := 0
 	for i < len(a) && strings.IndexByte(" \t\n\v\f\r", a[i]) >= 0 {
@@ -640,17 +652,22 @@ func (p *printer) floatArg(a string, have bool) float64 {
 	n := cformat.FloatPrefix(a[i:])
 	if n == 0 {
 		p.fail(a, "expected a numeric value")
-		return 0
+		return zero
 	}
 	num := a[i : i+n]
-	if l := strings.ToLower(num); strings.Contains(l, "0x") && !strings.Contains(l, "p") {
-		// strtold takes a hex number without an exponent, and Go does not.
-		num += "p0"
-	}
-	v, err := strconv.ParseFloat(num, 64)
-	if err != nil && !errors.Is(err, strconv.ErrRange) {
+	v, err := ldouble.Parse(num)
+	switch {
+	case errors.Is(err, ldouble.ErrNaN):
+		v = nil
+	case errors.Is(err, ldouble.ErrRange):
+		p.fail(a, "Numerical result out of range")
+		return ldouble.New().SetInf(num[0] == '-')
+	case err != nil:
 		p.fail(a, "expected a numeric value")
-		return 0
+		return zero
+	case ldouble.Tiny(v, num):
+		p.fail(a, "Numerical result out of range")
+		return v
 	}
 	if i+n < len(a) {
 		p.fail(a, "value not completely converted")

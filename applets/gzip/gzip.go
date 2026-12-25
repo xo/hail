@@ -1,6 +1,8 @@
-// Package gzip holds the applets gzip, gunzip and zcat, which follow GNU
-// gzip (D47, D51). gunzip and zcat of GNU are scripts that run gzip -d
-// and gzip -dc, so all three name gzip in their messages. The compressed
+// Package gzip holds the applets gzip, gunzip, zcat and gzcat, which follow
+// GNU gzip (D47, D51). gunzip and zcat of GNU are scripts that run gzip -d
+// and gzip -dc, so all three name gzip in their messages. gzcat is the name
+// of zcat on macOS and the BSD systems, which GNU gzip does not have. It
+// does what zcat does, and names gzcat in its messages. The compressed
 // bytes come from compress/flate, and differ from the bytes of GNU gzip,
 // which D63 allows. The file format, the names, the messages and the
 // decompressed bytes are the same, and each program reads what the other
@@ -34,15 +36,19 @@ import (
 var (
 	// Gzip is the applet gzip.
 	Gzip = &applet.Command{Name: "gzip", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
-		return run(ctx, inv, false, false)
+		return run(ctx, inv, "gzip", false, false)
 	}}
 	// Gunzip is the applet gunzip.
 	Gunzip = &applet.Command{Name: "gunzip", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
-		return run(ctx, inv, true, false)
+		return run(ctx, inv, "gzip", true, false)
 	}}
 	// Zcat is the applet zcat.
 	Zcat = &applet.Command{Name: "zcat", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
-		return run(ctx, inv, true, true)
+		return run(ctx, inv, "gzip", true, true)
+	}}
+	// Gzcat is the applet gzcat.
+	Gzcat = &applet.Command{Name: "gzcat", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
+		return run(ctx, inv, "gzcat", true, true)
 	}}
 )
 
@@ -65,7 +71,9 @@ type options struct {
 
 // gz runs one command line.
 type gz struct {
-	inv    *applet.Invocation
+	inv *applet.Invocation
+	// name is the name of the program in the messages.
+	name   string
 	o      options
 	status int
 	out    *bufio.Writer
@@ -76,9 +84,10 @@ type gz struct {
 	lastOverhead  int64
 }
 
-// run runs gzip, and gunzip with decompress, and zcat with cat.
-func run(ctx context.Context, inv *applet.Invocation, decompress, cat bool) applet.Result {
-	g := &gz{inv: inv}
+// run runs gzip, and gunzip with decompress, and zcat with cat. The messages
+// name the program program.
+func run(ctx context.Context, inv *applet.Invocation, program string, decompress, cat bool) applet.Result {
+	g := &gz{inv: inv, name: program}
 	g.o = options{decompress: decompress, stdout: cat, suffix: ".gz", level: envLevel(inv, 6)}
 	level := func(n int) func(*ox.Context) {
 		return func(*ox.Context) { g.o.level = n }
@@ -90,6 +99,10 @@ func run(ctx context.Context, inv *applet.Invocation, decompress, cat bool) appl
 		}
 		if a == "-h" {
 			args = []string{args[0], "--help"}
+			break
+		}
+		if a == "-V" {
+			args = []string{args[0], "--version"}
 			break
 		}
 	}
@@ -126,11 +139,14 @@ func run(ctx context.Context, inv *applet.Invocation, decompress, cat bool) appl
 	})
 	if !ok {
 		// gunzip and zcat of GNU are scripts that run gzip, and gzip
-		// quotes the help as `gzip --help'.
+		// quotes the help as `gzip --help'. gzcat names itself, as gzip
+		// does when it runs under another name.
 		text := msg.String()
 		name := inv.Name()
-		text = strings.Replace(text, name+": ", "gzip: ", 1)
-		text = strings.Replace(text, "'"+name+" --help'", "`gzip --help'", 1)
+		if g.name == "gzip" {
+			text = strings.Replace(text, name+": ", "gzip: ", 1)
+		}
+		text = strings.Replace(text, "'"+name+" --help'", "`"+g.name+" --help'", 1)
 		_, _ = io.WriteString(inv.Stderr, text)
 		return res
 	}
@@ -170,7 +186,7 @@ func run(ctx context.Context, inv *applet.Invocation, decompress, cat bool) appl
 
 // errorf writes a message of gzip and sets the status 1.
 func (g *gz) errorf(format string, args ...any) {
-	fmt.Fprintf(g.inv.Stderr, "gzip: "+format+"\n", args...)
+	fmt.Fprintf(g.inv.Stderr, "%s: %s\n", g.name, fmt.Sprintf(format, args...))
 	g.status = 1
 }
 
@@ -180,7 +196,7 @@ func (g *gz) warnf(format string, args ...any) {
 	if g.o.quiet {
 		return
 	}
-	fmt.Fprintf(g.inv.Stderr, "gzip: "+format+"\n", args...)
+	fmt.Fprintf(g.inv.Stderr, "%s: %s\n", g.name, fmt.Sprintf(format, args...))
 	if g.status == 0 {
 		g.status = 2
 	}
@@ -208,7 +224,7 @@ func (g *gz) dataError(name string, err error) {
 	default:
 		msg = "invalid compressed data--format violated"
 	}
-	fmt.Fprintf(g.inv.Stderr, "\ngzip: %s: %s\n", g.inv.QuoteFile(name), msg)
+	fmt.Fprintf(g.inv.Stderr, "\n%s: %s: %s\n", g.name, g.inv.QuoteFile(name), msg)
 	g.status = 1
 }
 
@@ -303,10 +319,10 @@ func (g *gz) directory(ctx context.Context, name string) error {
 func (g *gz) stream(ctx context.Context) error {
 	switch {
 	case g.o.decompress && !g.o.force && g.inv.IsTerminal(0):
-		g.errorf("compressed data not read from a terminal. Use -f to force decompression.\nFor help, type: gzip -h")
+		g.errorf("compressed data not read from a terminal. Use -f to force decompression.\nFor help, type: %s -h", g.name)
 		return nil
 	case !g.o.decompress && !g.o.force && !g.o.test && g.inv.IsTerminal(1):
-		g.errorf("compressed data not written to a terminal. Use -f to force compression.\nFor help, type: gzip -h")
+		g.errorf("compressed data not written to a terminal. Use -f to force compression.\nFor help, type: %s -h", g.name)
 		return nil
 	}
 	in := bufio.NewReader(g.inv.Stdin)
@@ -350,7 +366,7 @@ func (g *gz) decompressed(name string, err error) error {
 	case errors.Is(err, errGarbage):
 		_ = g.out.Flush()
 		if !g.o.quiet {
-			fmt.Fprintf(g.inv.Stderr, "\ngzip: %s: decompression OK, trailing garbage ignored\n", g.inv.QuoteFile(name))
+			fmt.Fprintf(g.inv.Stderr, "\n%s: %s: decompression OK, trailing garbage ignored\n", g.name, g.inv.QuoteFile(name))
 		}
 		if g.status == 0 {
 			g.status = 2
@@ -489,9 +505,9 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 
 // compressFile compresses the file name.
 func (g *gz) compressFile(ctx context.Context, name string, fi fs.FileInfo) error {
-	if strings.HasSuffix(name, g.o.suffix) && !g.o.stdout {
+	if strings.HasSuffix(name, g.o.suffix) && !g.o.stdout && !g.o.force {
 		if !g.o.quiet {
-			fmt.Fprintf(g.inv.Stderr, "gzip: %s already has %s suffix -- unchanged\n", g.inv.QuoteFile(name), g.o.suffix)
+			fmt.Fprintf(g.inv.Stderr, "%s: %s already has %s suffix -- unchanged\n", g.name, g.inv.QuoteFile(name), g.o.suffix)
 		}
 		return nil
 	}
@@ -538,7 +554,7 @@ func (g *gz) compressFile(ctx context.Context, name string, fi fs.FileInfo) erro
 func (g *gz) write(name string, data []byte, fi fs.FileInfo, setTime bool, mtime time.Time) bool {
 	if _, err := g.inv.Lstat(name); err == nil {
 		if !g.o.force {
-			fmt.Fprintf(g.inv.Stderr, "gzip: %s already exists;\tnot overwritten\n", g.inv.QuoteFile(name))
+			fmt.Fprintf(g.inv.Stderr, "%s: %s already exists;\tnot overwritten\n", g.name, g.inv.QuoteFile(name))
 			if g.status == 0 {
 				g.status = 2
 			}

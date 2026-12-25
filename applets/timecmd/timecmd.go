@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/sigtab"
 	"github.com/xo/hail/proc"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
@@ -67,6 +68,7 @@ type options struct {
 	appendOut      bool
 	quiet          bool
 	output         string
+	outputSet      bool
 }
 
 // report holds what time reports about one run.
@@ -107,11 +109,11 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		Status:        125,
 		StopAtOperand: true,
 		VersionShort:  "V",
-		LongOptions:   []string{"append", "format", "help", "output", "portability", "quiet", "verbose", "version"},
+		LongOptions:   []string{"append", "format", "help", "output-file", "portability", "quiet", "verbose", "version"},
 		Flags: ox.Flags().
 			Bool("append", "with -o, add to FILE and keep what it holds", ox.Short("a"), ox.Bind(&o.appendOut)).
 			Var("format", "show the resources in the format FORMAT", ox.HookT, ox.Default(setFormat), ox.Short("f"), ox.Spec("FORMAT")).
-			String("output", "write the report to FILE and not to the standard error", ox.Short("o"), ox.Bind(&o.output), ox.Spec("FILE")).
+			String("output-file", "write the report to FILE and not to the standard error", ox.Short("o"), ox.BindSet(&o.output, &o.outputSet), ox.Spec("FILE")).
 			Hook("portability", "use the format of POSIX", portable, ox.Short("p")).
 			Bool("quiet", "do not say how the program ended", ox.Short("q"), ox.Bind(&o.quiet)).
 			Hook("verbose", "show every resource, one on each line", verbose, ox.Short("v")),
@@ -129,7 +131,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		o.format, o.posix = verboseFormat, false
 	}
 	var out io.Writer = inv.Stderr
-	if o.output != "" {
+	if o.outputSet {
 		flag := vfs.O_WRONLY | vfs.O_CREATE | vfs.O_TRUNC
 		if o.appendOut {
 			flag = vfs.O_WRONLY | vfs.O_CREATE | vfs.O_APPEND
@@ -195,7 +197,16 @@ func (r *report) format(b *strings.Builder, format string) {
 		switch {
 		case c == '%' && i+1 < len(format):
 			i++
-			r.resource(b, format[i])
+			if format[i] != 'T' {
+				r.resource(b, format[i])
+				continue
+			}
+			if i+1 == len(format) {
+				b.WriteString("T=missing letter")
+				continue
+			}
+			i++
+			r.end(b, format[i])
 		case c == '%':
 			b.WriteByte('?')
 		case c == '\\' && i+1 < len(format):
@@ -216,6 +227,27 @@ func (r *report) format(b *strings.Builder, format string) {
 		default:
 			b.WriteByte(c)
 		}
+	}
+}
+
+// end writes how the program ended, for the letter c after %T.
+func (r *report) end(b *strings.Builder, c byte) {
+	signal := int(r.res.Signal)
+	switch {
+	case strings.IndexByte("txnso", c) < 0:
+		b.WriteString("T?=unknown")
+	case c == 't' && signal != 0:
+		b.WriteString("signalled")
+	case c == 't':
+		b.WriteString("normal")
+	case c == 'x' && signal == 0:
+		b.WriteString(strconv.Itoa(r.res.Status))
+	case c == 'n' && signal != 0:
+		b.WriteString(strconv.Itoa(signal))
+	case c == 's' && signal != 0:
+		b.WriteString(sigtab.Name(signal))
+	case c == 'o' && signal == 0 && r.res.Status == 0:
+		b.WriteString("ok")
 	}
 }
 

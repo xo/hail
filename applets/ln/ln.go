@@ -115,7 +115,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			if _, err := inv.Stat(last); err != nil {
 				inv.Errorf("target %s: %s", inv.QuoteAlways(last), applet.ErrorText(err))
 			} else {
-				inv.Errorf("target %s is not a directory", inv.QuoteAlways(last))
+				inv.Errorf("target %s: %s", inv.QuoteAlways(last), applet.ErrorText(syscall.ENOTDIR))
 			}
 			return applet.Exit(1)
 		}

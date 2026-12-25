@@ -3293,3 +3293,304 @@ cases:
     data: |
       b
     mode: "644"
+- name: exclude-dir with a slash at the end
+  stdout: |
+    d/a:foo
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      foo
+    mode: "644"
+  - path: d/sub
+    dir: true
+    mode: "755"
+  - path: d/sub/b
+    data: |
+      foo
+    mode: "644"
+- name: blanks at the end of a line of exclude-from
+  stdout: |
+    d/b:foo
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      foo
+    mode: "644"
+  - path: d/b
+    data: |
+      foo
+    mode: "644"
+  - path: ex
+    data: |
+      a 	
+    mode: "644"
+- name: the width of -T with a line number
+  stdout: |
+    1:	a line
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a line
+    mode: "644"
+- name: the width of -T with an offset
+  stdout: |
+    0:	a line
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a line
+    mode: "644"
+- name: -L with a count of zero
+  stdout: |
+    a
+  stderr: ""
+  status: 1
+  files:
+  - path: a
+    data: |
+      foo
+      bar
+      foo
+      zip
+    mode: "644"
+- name: -o with -v writes the matches of the context
+  stdout: |
+    1-foo
+    3-foo
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo
+      bar
+      foo
+      zip
+    mode: "644"
+- name: -o with -v and colors
+  stdout: |
+    [04m[Kfoo[m[K
+    [04m[Kfoo[m[K
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo
+      bar
+      foo
+      zip
+    mode: "644"
+- name: -o with context in two files
+  stdout: |
+    a:2:bar
+    --
+    a:2:bar
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo
+      bar
+      foo
+      zip
+    mode: "644"
+- name: the separator after a binary file
+  stdout: |
+    --
+    a:foo
+  stderr: "grep: n: binary file matches\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      foo
+    mode: "644"
+  - path: "n"
+    data: |
+      x foo
+    mode: "644"
+- name: context around a line that is not valid text
+  stdout: |
+    1:foo
+    --
+    4-y
+    5:foo
+  stderr: "grep: f: binary file matches\n"
+  status: 0
+  files:
+  - path: f
+    data64: Zm9vCv9mb28KeAp5CmZvbwo=
+    mode: "644"
+- name: context after a line that is not valid text
+  stdout: |
+    1:foo
+    --
+    5:foo
+  stderr: "grep: f: binary file matches\n"
+  status: 0
+  files:
+  - path: f
+    data64: Zm9vCv9mb28KeAp5CmZvbwo=
+    mode: "644"
+- name: -I with a line that is not valid text
+  stdout: |
+    1:foo
+    5:foo
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data64: Zm9vCv9mb28KeAp5CmZvbwo=
+    mode: "644"
+- name: the names of binary files with -m
+  stdout: |
+    b
+    c
+    t
+  stderr: "grep: b: binary file matches\ngrep: c: binary file matches\n"
+  status: 0
+  files:
+  - path: b
+    data: |
+      foo
+      x 
+      foo
+    mode: "644"
+  - path: c
+    data: |
+       foo
+      foo
+    mode: "644"
+  - path: t
+    data: |
+      foo
+      foo
+    mode: "644"
+- name: the names of binary files without a match with -m
+  stdout: ""
+  stderr: "grep: b: binary file matches\ngrep: c: binary file matches\n"
+  status: 0
+  files:
+  - path: b
+    data: |
+      foo
+      x 
+      foo
+    mode: "644"
+  - path: c
+    data: |
+       foo
+      foo
+    mode: "644"
+  - path: t
+    data: |
+      foo
+      foo
+    mode: "644"
+- name: the names of binary files with -m and -a
+  stdout: |
+    b
+    c
+    t
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      foo
+      x 
+      foo
+    mode: "644"
+  - path: c
+    data: |
+       foo
+      foo
+    mode: "644"
+  - path: t
+    data: |
+      foo
+      foo
+    mode: "644"
+- name: the names of files that are not binary with -m and -I
+  stdout: |
+    t
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      foo
+      x 
+      foo
+    mode: "644"
+  - path: c
+    data: |
+       foo
+      foo
+    mode: "644"
+  - path: t
+    data: |
+      foo
+      foo
+    mode: "644"
+- name: counts of binary files with -m
+  stdout: |
+    b:1
+    c:1
+    t:1
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      foo
+      x 
+      foo
+    mode: "644"
+  - path: c
+    data: |
+       foo
+      foo
+    mode: "644"
+  - path: t
+    data: |
+      foo
+      foo
+    mode: "644"
+- name: the names of binary files with -m0
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: b
+    data: |
+      foo
+      x 
+      foo
+    mode: "644"
+  - path: c
+    data: |
+       foo
+      foo
+    mode: "644"
+  - path: t
+    data: |
+      foo
+      foo
+    mode: "644"

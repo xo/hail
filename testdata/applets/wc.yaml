@@ -216,3 +216,7 @@ cases:
     args: [wc, --total]
   - name: a value for a flag that takes none
     args: [wc, --lines=1]
+  - name: an empty name
+    args: [wc, "", f]
+    files:
+      - {path: f, data: "a b\n"}

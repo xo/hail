@@ -291,6 +291,29 @@ cases:
     args: [file, -e, csv, c]
     files:
       - {path: c, data: "a,b,c\n1,2,3\n4,5,6\n"}
+  - name: separated values
+    args: [file, c, t, s, one]
+    files:
+      - {path: c, data: "a,b,c\n1,2,3\n4,5,6\n"}
+      - {path: t, data: "a\tb\tc\n1\t2\t3\n4\t5\t6\n"}
+      - {path: s, data: "a;b;c\n1;2;3\n4;5;6\n"}
+      - {path: one, data: "a;b\n1;2;3\n"}
+  - name: the mime type of separated values
+    args: [file, -i, c, t, s]
+    files:
+      - {path: c, data: "a,b,c\n1,2,3\n4,5,6\n"}
+      - {path: t, data: "a\tb\tc\n1\t2\t3\n4\t5\t6\n"}
+      - {path: s, data: "a;b;c\n1;2;3\n4;5;6\n"}
+  - name: exclude csv for tabs and semicolons
+    args: [file, -e, csv, t, s]
+    files:
+      - {path: t, data: "a\tb\tc\n1\t2\t3\n4\t5\t6\n"}
+      - {path: s, data: "a;b;c\n1;2;3\n4;5;6\n"}
+  - name: files of Affinity
+    args: [file, designer, affinity]
+    files:
+      - {path: designer, data64: "AP9LQQkAAABuc3JQI0luZgAAAAA="}
+      - {path: affinity, data64: "AP9LQQwAAABuc3JQI0luZgAAAAA="}
   - name: exclude tokens
     args: [file, -e, tokens, a]
     files:

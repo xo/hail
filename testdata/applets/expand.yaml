@@ -107,3 +107,13 @@ cases:
     args: [expand, -t]
   - name: a value for a flag that takes none
     args: [expand, --initial=1]
+  - name: a file that ends inside a line
+    args: [expand, a, b]
+    files:
+      - {path: a, data: "x\ty"}
+      - {path: b, data: "z\tw\n"}
+  - name: a missing file after a file that ends inside a line
+    args: [expand, a, none, b]
+    files:
+      - {path: a, data: "x\ty"}
+      - {path: b, data: "z\tw"}

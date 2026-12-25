@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/xo/hail/internal/ptrsort"
 )
 
 // sortKey is the key of GLOBSORT.
@@ -112,7 +114,7 @@ func (g *globber) sort(names []string) {
 	for i, name := range names {
 		keys[i] = g.fileKeys(name)
 	}
-	slices.SortFunc(keys, func(a, b fileKeys) int {
+	ptrsort.Func(keys, func(a, b *fileKeys) int {
 		var c int
 		switch key {
 		case sortSize:

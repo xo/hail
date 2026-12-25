@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"math/bits"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/xo/hail/applets/internal/ldouble"
 )
@@ -75,6 +76,9 @@ func (n *numfmt) parse(s string) (parsed, string) {
 		}
 		fracPart = s[start:i]
 		if fracPart == "" {
+			if strings.HasPrefix(s[i:], ".") {
+				return parsed{}, "invalid suffix in input: " + q(s)
+			}
 			return bad()
 		}
 	}
@@ -98,10 +102,7 @@ func (n *numfmt) parse(s string) (parsed, string) {
 	}
 	p := parsed{v: v, prec: len(fracPart)}
 	rest := s[i:]
-	if sep := n.o.unitSep; sep != "" && strings.HasPrefix(rest, sep) {
-		rest = rest[len(sep):]
-	}
-	rest = trimSpace(rest)
+	rest = n.beforeUnit(rest)
 	if rest == "" {
 		return p, ""
 	}
@@ -135,6 +136,20 @@ func (n *numfmt) parse(s string) (parsed, string) {
 	p.v = ldouble.Mul(p.v, powerld(base, pow))
 	p.prec = 0
 	return p, ""
+}
+
+// beforeUnit returns the text rest after a number without the separator
+// before its unit: the text of --unit-separator, or else white space.
+func (n *numfmt) beforeUnit(rest string) string {
+	if n.o.unitSepSet && strings.HasPrefix(rest, n.o.unitSep) {
+		return rest[len(n.o.unitSep):]
+	}
+	if n.utf8 {
+		if r, size := utf8.DecodeRuneInString(rest); noBreak(r) {
+			return rest[size:]
+		}
+	}
+	return trimSpace(rest)
 }
 
 // trimSpace returns s without the white space at its start.

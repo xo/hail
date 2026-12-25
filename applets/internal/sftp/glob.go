@@ -5,6 +5,8 @@ import (
 	"io/fs"
 	"slices"
 	"strings"
+
+	"github.com/xo/hail/internal/ptrsort"
 )
 
 // GlobFlags say how [Client.Glob] and [Files.Glob] expand a pattern.
@@ -427,7 +429,7 @@ func (g *globber) one(p []char) error {
 		return g.add(Match{Path: text(p)})
 	}
 	if g.flags&GlobNoSort == 0 {
-		slices.SortStableFunc(g.out[before:], func(a, b Match) int { return strings.Compare(a.Path, b.Path) })
+		ptrsort.StableFunc(g.out[before:], func(a, b *Match) int { return strings.Compare(a.Path, b.Path) })
 	}
 	return nil
 }

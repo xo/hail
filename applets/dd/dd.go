@@ -95,6 +95,18 @@ func number(s string) (uint64, bool) {
 	return n, true
 }
 
+// warnZero warns about a number such as 0x10. It looks like a hexadecimal
+// number, and dd reads it as 0 times 10.
+func warnZero(inv *applet.Invocation, s string) {
+	rest, ok := strings.CutPrefix(s, "0x")
+	if !ok {
+		return
+	}
+	if _, ok := number(rest); ok {
+		inv.Errorf("warning: %s is a zero multiplier; use %s if that is intended", inv.Quote("0x"), inv.Quote("00x"))
+	}
+}
+
 // mul64 returns the product of a and b in two words.
 func mul64(a, b uint64) (uint64, uint64) {
 	if a == 0 || b == 0 {
@@ -114,6 +126,7 @@ func (o *options) operand(inv *applet.Invocation, a string) (applet.Result, bool
 		return inv.Usage(1, "unrecognized operand %s", inv.QuoteAlways(a)), false
 	}
 	size := func(dst *int64) (applet.Result, bool) {
+		warnZero(inv, value)
 		n, ok := number(value)
 		if !ok || n == 0 || n > 1<<62 {
 			inv.Errorf("invalid number: %s", inv.QuoteAlways(value))
@@ -123,6 +136,7 @@ func (o *options) operand(inv *applet.Invocation, a string) (applet.Result, bool
 		return applet.Result{}, true
 	}
 	count := func(dst *uint64) (applet.Result, bool) {
+		warnZero(inv, value)
 		n, ok := number(value)
 		if !ok {
 			inv.Errorf("invalid number: %s", inv.QuoteAlways(value))
@@ -134,7 +148,7 @@ func (o *options) operand(inv *applet.Invocation, a string) (applet.Result, bool
 	words := func(dst map[string]bool, allowed, refused, what string) (applet.Result, bool) {
 		for _, w := range strings.Split(value, ",") {
 			if !contains(allowed, w) || contains(refused, w) {
-				return inv.Usage(1, "invalid %s: %s", what, inv.QuoteAlways(w)), false
+				return inv.Usage(1, "invalid %s: %s", what, inv.Quote(w)), false
 			}
 			dst[w] = true
 		}
@@ -175,7 +189,7 @@ func (o *options) operand(inv *applet.Invocation, a string) (applet.Result, bool
 		case "none", "noxfer", "progress":
 			o.status = value
 		default:
-			return inv.Usage(1, "invalid status level: %s", inv.QuoteAlways(value)), false
+			return inv.Usage(1, "invalid status level: %s", inv.Quote(value)), false
 		}
 	default:
 		return inv.Usage(1, "unrecognized operand %s", inv.QuoteAlways(a)), false

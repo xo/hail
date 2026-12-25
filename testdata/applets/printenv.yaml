@@ -33,3 +33,6 @@ cases:
     args: [printenv, --null=1, A]
   - name: an empty name
     args: [printenv, ""]
+  - name: a flag after a name is a name
+    args: [printenv, A, "-0"]
+    env: [A=1]

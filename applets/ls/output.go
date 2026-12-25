@@ -51,7 +51,7 @@ func (l *lister) show(es []*entry, dir bool, extra []*entry) {
 			anyQuoted = true
 		}
 		if o.format != formatLong {
-			c.ind = l.indicator(e.mode(), e.info != nil || !e.failed && e.typ != 0 || e.isDir())
+			c.ind = l.indicator(e.mode(), e.info != nil || (!e.failed || e.typ&fs.ModeSymlink != 0) && e.typ != 0 || e.isDir())
 		}
 		if o.inode {
 			c.inode = "?"

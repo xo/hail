@@ -199,11 +199,7 @@ scan:
 			case '\\', '\'', '"', '#', '$':
 				cur.WriteByte(e)
 			default:
-				open, end := "'", "'"
-				if inv.UTF8() {
-					open, end = "‘", "’"
-				}
-				return fail("invalid sequence %s\\%c%s in -S", open, e, end)
+				return fail("invalid sequence '\\%c' in -S", e)
 			}
 			if e != '_' || quote == '"' {
 				inWord = true

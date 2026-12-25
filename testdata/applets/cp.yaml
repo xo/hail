@@ -313,3 +313,22 @@ cases:
       - {path: a, data: "a"}
   - name: an unknown option
     args: [cp, --nosuch, a, b]
+  - name: a new name with a slash
+    args: [cp, a, missing/]
+    files: &slash
+      - {path: a, data: "a\n"}
+      - {path: ln, link: nope}
+  - name: a new name with a slash below nothing
+    args: [cp, a, missing/x/]
+    files: *slash
+  - name: a link to nothing as the target
+    args: [cp, a, ln]
+    files: *slash
+  - name: a link to nothing as the target with --remove-destination
+    args: [cp, --remove-destination, a, ln]
+    files: *slash
+  - name: a backup that is the source
+    args: [cp, -b, "b~", b]
+    files:
+      - {path: "b~", data: "new\n"}
+      - {path: b, data: "old\n"}

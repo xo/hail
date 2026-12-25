@@ -180,7 +180,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return applet.Exit(1)
 	case 2:
 	default:
-		inv.Usage(1, "extra operand %s", inv.Quote(files[2]))
+		inv.Usage(1, "extra operand %s", inv.QuoteAlways(files[2]))
 		return applet.Exit(1)
 	}
 	if files[0] == "-" && files[1] == "-" {

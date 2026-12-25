@@ -900,3 +900,43 @@ cases:
   stdout: ""
   stderr: "numfmt: option '--grouping' doesn't allow an argument\nTry 'numfmt --help' for more information.\n"
   status: 1
+- name: a number that is too large in UTF-8
+  stdout: ""
+  stderr: "numfmt: value too large to be printed: '1e+19' (consider using --to)\n"
+  status: 2
+- name: two points
+  stdout: |
+    ..1
+    1..2
+    .5.5
+    1.x
+  stderr: "numfmt: invalid suffix in input: '..1'\nnumfmt: invalid suffix in input: '1..2'\nnumfmt: invalid suffix in input: '.5.5'\nnumfmt: invalid number: '1.x'\n"
+  status: 0
+- name: a delimiter of more than one byte
+  stdout: |
+    1·2.0k·x
+  stderr: ""
+  status: 0
+- name: a delimiter of more than one byte in the C locale
+  stdout: ""
+  stderr: "numfmt: the delimiter must be a single character\n"
+  status: 1
+- name: a space that does not break before the unit
+  stdout: |
+    2097152
+    2097152
+  stderr: ""
+  status: 0
+- name: a wide space between fields
+  stdout: |
+    2 M
+  stderr: ""
+  status: 0
+- name: an empty separator before the unit
+  stdout: ""
+  stderr: "numfmt: invalid suffix in input: '1 K'\n"
+  status: 2
+- name: another separator before the unit
+  stdout: "1000\n1000\n1:: K\n"
+  stderr: "numfmt: invalid suffix in input: '1:: K'\n"
+  status: 0

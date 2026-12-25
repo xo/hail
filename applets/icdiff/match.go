@@ -2,7 +2,8 @@ package icdiff
 
 import (
 	"cmp"
-	"slices"
+
+	"github.com/xo/hail/internal/ptrsort"
 )
 
 // block is a run of n elements that two sequences share, at a[i:i+n] and
@@ -163,7 +164,7 @@ func (m *matcher[T]) matchingBlocks() []block {
 			todo = append(todo, span{x.i + x.n, s.ahi, x.j + x.n, s.bhi})
 		}
 	}
-	slices.SortFunc(found, func(x, y block) int {
+	ptrsort.Func(found, func(x, y *block) int {
 		if c := cmp.Compare(x.i, y.i); c != 0 {
 			return c
 		}

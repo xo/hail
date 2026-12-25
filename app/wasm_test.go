@@ -78,7 +78,7 @@ type wasiRunner struct {
 // that build runs under wasmtime, and its link needs wasm-tools. The test
 // skips when a program that it needs is not on the path.
 //
-// wasmtime 51.0.0 refuses a status of 126 or more from a module for
+// wasmtime 52.0.1 refuses a status of 126 or more from a module for
 // "wasip1", and exits with 1. The exit of WASI 0.2.0, which TinyGo uses
 // for "wasip2", says only whether the module failed, so wasmtime exits
 // with 0 or 1.

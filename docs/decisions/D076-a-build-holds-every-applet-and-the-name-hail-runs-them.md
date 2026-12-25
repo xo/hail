@@ -1,6 +1,6 @@
 # D76. A build holds every applet, and the name hail runs them
 
-Status: Decided. Amends D48, D50, D52 and D65.
+Status: Decided. Amends D48, D50, D52 and D65. Amended by D78 for a build by TinyGo.
 
 The maintainer decided on 2026-12-25 that a build of hail holds every applet
 by default, as a build of usql holds its drivers. On the same day the

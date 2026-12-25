@@ -4651,3 +4651,7 @@ cases:
   stdout: ""
   stderr: "join: option '--header' doesn't allow an argument\nTry 'join --help' for more information.\n"
   status: 1
+- name: three files in UTF-8
+  stdout: ""
+  stderr: "join: extra operand 'c'\nTry 'join --help' for more information.\n"
+  status: 1

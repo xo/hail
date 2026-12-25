@@ -274,7 +274,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	if o.check != checkNone {
 		if len(files) > 1 {
-			inv.Errorf("extra operand %s not allowed with -c", inv.Quote(files[1]))
+			inv.Errorf("extra operand %s not allowed with -c", inv.QuoteAlways(files[1]))
 			return applet.Exit(usage)
 		}
 		return checkFile(ctx, inv, &o, files[0])

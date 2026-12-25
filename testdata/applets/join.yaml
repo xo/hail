@@ -435,3 +435,6 @@ cases:
     args: [join, --he, x, y]
   - name: a value for a flag that takes none
     args: [join, --header=1, x, y]
+  - name: three files in UTF-8
+    args: [join, a, b, c]
+    env: [LC_ALL=C.UTF-8]

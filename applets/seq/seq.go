@@ -183,7 +183,7 @@ func scan(inv *applet.Invocation, s string, op *operand) (applet.Result, bool) {
 	v, err := ldouble.Parse(s)
 	switch {
 	case errors.Is(err, ldouble.ErrNaN):
-		return inv.Usage(1, "invalid 'not-a-number' argument: %s", inv.Quote(s)), false
+		return inv.Usage(1, "invalid %s argument: %s", inv.Quote("not-a-number"), inv.Quote(s)), false
 	case err != nil:
 		return inv.Usage(1, "invalid floating point argument: %s", inv.Quote(s)), false
 	}
@@ -296,6 +296,13 @@ func (f *format) text(v *big.Float) string {
 	return f.prefix + ldouble.Format(f.spec, f.conv, v) + f.suffix
 }
 
+// is reports whether the text t of f reads as the number v.
+func (f *format) is(t string, v *big.Float) bool {
+	t = strings.TrimSuffix(strings.TrimPrefix(t, f.prefix), f.suffix)
+	x, err := ldouble.Parse(strings.TrimSpace(t))
+	return err == nil && x.Cmp(v) == 0
+}
+
 // parseFormat reads the format of -f. It returns the message of a bad
 // format.
 func parseFormat(s string) (*format, string) {
@@ -362,9 +369,9 @@ func parseFormat(s string) (*format, string) {
 
 // loop writes the numbers first, first+step, first+2*step and so on, up
 // to last, in long doubles. Each number is first+i*step, so errors do not
-// add up. When the number past last writes as last does, and not as the
-// number before it does, it is written too, as GNU seq does, because the
-// rounding of the binary numbers can put it just past last.
+// add up. When the text of the number past last reads as last, and is not
+// the text of the number before it, it is written too, as GNU seq does,
+// because the rounding of the binary numbers can put it just past last.
 func loop(ctx context.Context, w *bufio.Writer, f *format, first, step, last *big.Float, sep string) error {
 	up := step.Sign() > 0
 	past := func(x *big.Float) bool {
@@ -378,7 +385,6 @@ func loop(ctx context.Context, w *bufio.Writer, f *format, first, step, last *bi
 	}
 	x := first
 	prev := f.text(x)
-	lastText := ""
 	for i := uint64(1); ; i++ {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -389,10 +395,7 @@ func loop(ctx context.Context, w *bufio.Writer, f *format, first, step, last *bi
 		n := ldouble.New().SetUint64(i)
 		next := ldouble.Add(first, ldouble.Mul(n, step))
 		if past(next) {
-			if lastText == "" {
-				lastText = f.text(last)
-			}
-			if t := f.text(next); t == lastText && t != prev {
+			if t := f.text(next); t != prev && f.is(t, last) {
 				if _, err := io.WriteString(w, sep+t); err != nil {
 					return err
 				}

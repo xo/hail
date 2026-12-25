@@ -20,6 +20,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/ox"
@@ -175,7 +176,7 @@ func factors(ctx context.Context, n *big.Int) []*big.Int {
 		return out
 	}
 	m := new(big.Int).Set(n)
-	for _, p := range smallPrimes {
+	for _, p := range smallPrimes() {
 		bp := big.NewInt(int64(p))
 		r := new(big.Int)
 		for {
@@ -192,8 +193,10 @@ func factors(ctx context.Context, n *big.Int) []*big.Int {
 	return out
 }
 
-// smallPrimes holds the primes below 1000, for trial division.
-var smallPrimes = func() []uint64 {
+// smallPrimes returns the primes below 1000, for trial division. The first
+// call finds them, so that no other applet waits for them at the start of the
+// process.
+var smallPrimes = sync.OnceValue(func() []uint64 {
 	var ps []uint64
 	for p := uint64(2); p < 1000; p++ {
 		prime := true
@@ -208,7 +211,7 @@ var smallPrimes = func() []uint64 {
 		}
 	}
 	return ps
-}()
+})
 
 // divisor is an odd prime p for trial division by a multiplication. inv
 // is the inverse of p modulo 2^64, and lim is the largest quotient by p in
@@ -217,14 +220,15 @@ type divisor struct {
 	p, inv, lim uint64
 }
 
-// divisors holds the odd primes below 1000.
-var divisors = func() []divisor {
-	ds := make([]divisor, 0, len(smallPrimes)-1)
-	for _, p := range smallPrimes[1:] {
+// divisors returns the odd primes below 1000.
+var divisors = sync.OnceValue(func() []divisor {
+	primes := smallPrimes()[1:]
+	ds := make([]divisor, 0, len(primes))
+	for _, p := range primes {
 		ds = append(ds, divisor{p: p, inv: inverse(p), lim: math.MaxUint64 / p})
 	}
 	return ds
-}()
+})
 
 // inverse returns the inverse of the odd number n modulo 2^64. Each step
 // of Newton doubles the bits that are right, and n is its own inverse in
@@ -326,7 +330,7 @@ func factors64(ctx context.Context, n uint64) []uint64 {
 		out = append(out, 2)
 	}
 	n >>= k
-	for _, d := range divisors {
+	for _, d := range divisors() {
 		if d.p*d.p > n {
 			// n has no factor below p, and so it is 1 or a prime
 			if n > 1 {

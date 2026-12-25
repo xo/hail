@@ -1,0 +1,4451 @@
+# The answers of RAR 7.30 to the cases in testdata/applets/rar.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: RAR 7.30
+cases:
+- name: add a folder
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a folder without percentages
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a folder without names
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+     13% 33%100%100%
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add in silence
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add without any message
+  stdout: ""
+  stderr: ""
+  status: 10
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add files
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             40%  OK 
+    Adding    t/d/b                                                          100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add everything
+  stdout: "\nRAR 7.30\n\nCreating archive ../a.rar\n\nWARNING: No files\n"
+  stderr: ""
+  status: 10
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add everything below
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a mask
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             16%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a mask in every folder
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/d/b                                                          100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a mask with -r0
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/d/b                                                          100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a folder without what is in it
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add the files in a folder
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             16%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a name that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                            100%  OK 
+    Done
+  stderr: |-
+    
+    Cannot open nope
+    No such file or directory
+  status: 10
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add only a name that is not there
+  stdout: "\nRAR 7.30\n\nCreating archive ../a.rar\n\nWARNING: No files\n"
+  stderr: |-
+    
+    Cannot open nope
+    No such file or directory
+  status: 10
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add without a match
+  stdout: "\nRAR 7.30\n\nCreating archive ../a.rar\n\nWARNING: No files\n"
+  stderr: ""
+  status: 10
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add to a folder that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Program aborted
+  stderr: |-
+    
+    Cannot create no/a.rar
+    No such file or directory
+  status: 9
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add names from a list
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             40%  OK 
+    Adding    t/d/b                                                          100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    data: |
+      t/a
+      "t/d/b"
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add names from the standard input
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             16%  OK 
+    Adding    t/x                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add from a list that is not there
+  stdout: |
+    
+    Program aborted
+  stderr: |-
+    
+    Cannot open l
+    No such file or directory
+  status: 6
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a name with an at sign
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    @l                                                             100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: "@l"
+    data: |
+      x
+    mode: "644"
+- name: add and leave files out
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             16%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and leave out the names of a list
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    data: |
+      t/a
+      t/d
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add only some names
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add without folders
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add without paths
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add without the path of the command line
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/d/b                                                           60%  OK 
+    Adding    t/a                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add below a path
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add small files
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add large files
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/d/b                                                           23%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add new files
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             16%  OK 
+    Adding    t/x                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add old files
+  stdout: "\nRAR 7.30\n\nCreating archive ../a.rar\n\nWARNING: No files\n"
+  stderr: ""
+  status: 10
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a file twice
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a solid archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating solid archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and test
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a password and test
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with encrypted headers and test
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and give the password
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    All OK
+    Done
+  stderr: "\nEnter password (will not be echoed): \n"
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with BLAKE2 and test
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with every level
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a wrong level
+  stdout: "\nERROR: Unknown option: m6\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a wrong dictionary
+  stdout: "\nERROR: Unknown option: md4k\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a recovery record
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Adding the data recovery record     
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    Testing the recovery record         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a recovery record that is too large
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding the data recovery record     
+    Done
+  stderr: |-
+    
+    Adjusting -rr2000 value to 1000.
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and lock
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Locking archive
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a comment
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Reading comment from l
+    Adding a comment to ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Archive comment:
+    two
+    lines
+    
+    
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    data: |
+      two
+      lines
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a comment from the standard input
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Reading comment from stdin
+    
+    Adding a comment to ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add the standard input
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    stdin                                                                                  5                        5 OK 
+    Done
+  stderr: ""
+  status: 0
+- name: add the standard input with a name
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    n.txt                                                                                  5                        5 OK 
+    Done
+  stderr: ""
+  status: 0
+- name: add and delete the files
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Deleting t/z                               deleted  14%
+    Deleting t/x                               deleted  28%
+    Deleting directory t/n                               deleted  42%
+    Deleting t/d/b                             deleted  57%
+    Deleting directory t/d                               deleted  71%
+    Deleting t/a                               deleted  85%
+    Deleting directory t                                 deleted 100%
+    Done
+  stderr: ""
+  status: 0
+- name: add and wipe the files
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                            100%  OK 
+    Deleting t/a                               deleted 100%
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: move files
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Deleting t/z                               deleted  14%
+    Deleting t/x                               deleted  28%
+    Deleting directory t/n                               deleted  42%
+    Deleting t/d/b                             deleted  57%
+    Deleting directory t/d                               deleted  71%
+    Deleting t/a                               deleted  85%
+    Deleting directory t                                 deleted 100%
+    Done
+  stderr: ""
+  status: 0
+- name: move files without the folders
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Deleting t/z                               deleted  14%
+    Deleting t/x                               deleted  28%
+    Deleting t/d/b                             deleted  42%
+    Deleting t/a                               deleted  57%
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/n
+    dir: true
+    mode: "755"
+- name: add links
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/l                                                              OK 
+    Adding    t/a                                                             12%  OK 
+    Adding    t/d/b                                                           31%  OK 
+    Adding    t/x                                                             93%  OK 
+    Adding    t/z                                                             93%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/l
+    link: a
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add what links point to
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/l                                                             11%  OK 
+    Adding    t/a                                                             23%  OK 
+    Adding    t/d/b                                                           41%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/l
+    link: a
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add without links
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             12%  OK 
+    Adding    t/d/b                                                           31%  OK 
+    Adding    t/x                                                             93%  OK 
+    Adding    t/z                                                             93%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/l
+    link: a
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a link to nothing
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: |-
+    
+    Cannot open t/l
+    No such file or directory
+  status: 6
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/l
+    link: nope
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add equal files
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Searching for identical files   1 found.
+    
+    Adding    b                                                               OK 
+    Adding    c                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     b                                                         OK 
+    Testing     c                                                         OK 
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+  - path: c
+    data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+- name: add volumes
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../v.rar
+    
+    Adding    big                                                             99%    
+    
+    Creating archive ../v.part2.rar
+    
+    ...       big                                                                
+    
+    Creating archive ../v.part3.rar
+    
+    ...       big                                                              OK 
+    Adding    t/a                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add volumes and test
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../v.rar
+    
+    Adding    big                                                                
+    
+    Creating archive ../v.part2.rar
+    
+    ...       big                                                                
+    
+    Creating archive ../v.part3.rar
+    
+    ...       big                                                             OK 
+    Adding    t/a                                                             OK 
+    Testing archive ../v.part1.rar
+    
+    Testing     big                                                     
+    
+    Testing archive ../v.part2.rar
+    
+    ...         big                                                     
+    
+    Testing archive ../v.part3.rar
+    
+    ...         big                                                       OK 
+    Testing     t/a                                                       OK 
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add volumes that one file holds
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../v.rar
+    
+    Adding    big                                                             99%  OK 
+    Adding    t/a                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add to a folder with a number
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../aXyZ.rar
+    
+    Adding    t/a                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and convert names to upper case
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a self-extracting archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.sfx
+    
+    Adding    t/a                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: m.sfx
+    data: "#!/bin/sh\n"
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a module that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Program aborted
+  stderr: |-
+    
+    Cannot open ./nope.sfx
+    No such file or directory
+  status: 6
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: update an archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Updating archive ../a.rar
+    
+    Updating  t/a                                                             OK 
+    Updating  t/d/b                                                           OK 
+    Updating  t/x                                                             OK 
+    Updating  t/z                                                             OK 
+    Updating  t/d                                                             OK 
+    Updating  t/n                                                             OK 
+    Updating  t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: update with newer files
+  stdout: |
+    
+    RAR 7.30
+    
+    Updating archive ../a.rar
+    
+    Updating  t/a                                                             OK 
+    Updating  t/d/b                                                           OK 
+    Updating  t/x                                                             OK 
+    Updating  t/z                                                             OK 
+    Updating  t/d                                                             OK 
+    Updating  t/n                                                             OK 
+    Updating  t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: update with older files
+  stdout: "\nRAR 7.30\n\nUpdating archive ../a.rar\n\nWARNING: No files\n"
+  stderr: ""
+  status: 10
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: freshen an archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Updating archive ../a.rar
+    
+    Updating  t/a                                                             OK 
+    Updating  t/d/b                                                           OK 
+    Updating  t/x                                                             OK 
+    Updating  t/z                                                             OK 
+    Updating  t/d                                                             OK 
+    Updating  t/n                                                             OK 
+    Updating  t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/new
+    data: |
+      new
+    mode: "644"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: freshen an archive that is not there
+  stdout: "\nRAR 7.30\n\nCreating archive ../a.rar\n\nWARNING: No files\n"
+  stderr: ""
+  status: 10
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add new files to an archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Updating archive ../a.rar
+    
+    Adding    u/f                                                             OK 
+    Adding    u                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: u
+    dir: true
+    mode: "755"
+  - path: u/f
+    data: |
+      f
+    mode: "644"
+- name: add to an encrypted archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Updating archive ../a.rar
+    
+    Adding    u/f                                                             OK 
+    Adding    u                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     u/f                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     u                                                         OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: u
+    dir: true
+    mode: "755"
+  - path: u/f
+    data: |
+      f
+    mode: "644"
+- name: add to encrypted headers
+  stdout: |
+    
+    RAR 7.30
+    
+    Updating archive ../a.rar
+    
+    Adding    u/f                                                             OK 
+    Adding    u                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     u/f                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     u                                                         OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: u
+    dir: true
+    mode: "755"
+  - path: u/f
+    data: |
+      f
+    mode: "644"
+- name: add to RAR 29
+  stdout: |
+    
+    RAR 7.30
+    
+    Updating archive ../a.rar
+    
+    Adding    u/f                                                             OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: u
+    dir: true
+    mode: "755"
+  - path: u/f
+    data: |
+      f
+    mode: "644"
+- name: add to RAR 13
+  stdout: |
+    
+    RAR 7.30
+    
+    Program aborted
+  stderr: "\n\nERROR: Cannot modify old format archive"
+  status: 4
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add to a locked archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Program aborted
+  stderr: "\n\nERROR: Locked archive"
+  status: 4
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add to a volume
+  stdout: |
+    
+    RAR 7.30
+    
+    Program aborted
+  stderr: "\n\nERROR: Cannot modify volume"
+  status: 4
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add to a file that is no archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Program aborted
+  stderr: "\nERROR: Bad archive ../a.rar\n"
+  status: 13
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a comment in the archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Archive comment:
+    a comment
+    of two lines
+    
+    
+    Updating archive ../a.rar
+    
+    Updating  t/a                                                             OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add to the same files as the archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Updating archive ../a.rar
+    
+    Updating  t/a                                                             OK 
+    Deleting t/d/b
+    Updating  t/x                                                             OK 
+    Deleting t/z
+    Deleting t/d
+    Deleting t/n
+    Deleting t
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add an old copy
+  stdout: |
+    
+    RAR 7.30
+    
+    Updating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add another old copy
+  stdout: |
+    
+    RAR 7.30
+    
+    Updating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and keep two old copies
+  stdout: |
+    
+    RAR 7.30
+    
+    Updating archive ../a.rar
+    
+    Deleting t/a;1
+    Adding    t/a                                                             OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: delete a file
+  stdout: |
+    
+    RAR 7.30
+    
+    Deleting from ../a.rar
+    Deleting t/a
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: delete with a mask
+  stdout: |
+    
+    RAR 7.30
+    
+    Deleting from ../a.rar
+    Deleting t/a
+    Deleting t/d/b
+    Deleting t/x
+    Deleting t/z
+    Deleting t/d
+    Deleting t/n
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: delete a folder
+  stdout: |
+    
+    RAR 7.30
+    
+    Deleting from ../a.rar
+    Deleting t/d/b
+    Deleting t/d
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: delete a name that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Deleting from ../a.rar
+    No files to delete
+  stderr: ""
+  status: 10
+  files:
+  - path: keep
+    mode: "644"
+- name: delete everything
+  stdout: |
+    
+    RAR 7.30
+    
+    Deleting from ../a.rar
+    Deleting t/a
+    Deleting t/d/b
+    Deleting t/x
+    Deleting t/z
+    Deleting t/d
+    Deleting t/n
+    Deleting t
+    Erasing empty archive ../a.rar
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: delete from an archive that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Program aborted
+  stderr: |-
+    
+    Cannot open nope.rar
+    No such file or directory
+  status: 6
+- name: delete from a locked archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Program aborted
+  stderr: "\n\nERROR: Locked archive"
+  status: 4
+  files:
+  - path: keep
+    mode: "644"
+- name: delete from a volume
+  stdout: |
+    
+    RAR 7.30
+    
+    Program aborted
+  stderr: "\n\nERROR: Cannot modify volume"
+  status: 4
+  files:
+  - path: keep
+    mode: "644"
+- name: delete from RAR 29
+  stdout: |
+    
+    RAR 7.30
+    
+    Deleting from ../a.rar
+    Deleting a.txt
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: delete an old copy
+  stdout: |
+    
+    RAR 7.30
+    
+    Deleting from ../a.rar
+    Deleting t/a;1
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: lock
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Locking archive
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: lock a locked archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Done
+  stderr: "\n\nERROR: Locked archive"
+  status: 4
+  files:
+  - path: keep
+    mode: "644"
+- name: lock a volume
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../v.part2.rar
+    Locking archive
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: lock RAR 29
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Locking archive
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: lock an archive that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Done
+  stderr: |-
+    
+    Cannot open nope.rar
+    No such file or directory
+  status: 10
+- name: add a recovery record
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Adding the data recovery record     100%
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: add a recovery record of 200 percent
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Adding the data recovery record     100%
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: add a recovery record that is too large to an archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Adding the data recovery record     100%
+    Done
+  stderr: |-
+    
+    Adjusting -rr1500 value to 1000.
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: add a recovery record to a locked archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Done
+  stderr: "\n\nERROR: Locked archive"
+  status: 4
+  files:
+  - path: keep
+    mode: "644"
+- name: set a comment
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Reading comment from l
+    Adding a comment to ../a.rar
+    
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    data: |
+      text
+    mode: "644"
+- name: set a comment from the standard input
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Reading comment from stdin
+    
+    Adding a comment to ../a.rar
+    
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: replace a comment
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Reading comment from l
+    Adding a comment to ../a.rar
+    
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    data: |
+      text
+    mode: "644"
+- name: delete a comment
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Reading comment from l
+    Deleting a comment from ../a.rar
+    
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    mode: "644"
+- name: set a comment from a file that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Reading comment from nope
+    Done
+  stderr: |-
+    
+    Cannot open nope
+    No such file or directory
+  status: 6
+  files:
+  - path: keep
+    mode: "644"
+- name: write a comment to a file
+  stdout: |
+    
+    RAR 7.30
+    
+    Write comment to l
+  stderr: ""
+  status: 0
+  files:
+  - path: a.rar
+    data64: UmFyIRoHAQAzkrXlCgEFBgAFAQGAgAAUtbr6EwMClwAElwAAo1LH+oAAAQNDTVRhIGNvbW1lbnQKb2YgdHdvIGxpbmVzCrOiM70ZAgKCAAaCAKSDAvKbN14HoerdgAABA3QvYWEKFbb2phsCAoMABoMAgIMC8ps3XmcmDAOAAAEFdC9kL2JiYgqWMsuaGQICigAGigDtgwLymzdeHZ37BIAAAQN0L3gjIS9iaW4vc2gK7tKvTRkCAoAABoAApIMC8ps3XgAAAACAAAEDdC96lGGjaBMCAgADAO2DAfKbN16AAAEDdC9kioh2iBMCAgADAO2DAfKbN16AAAEDdC9uTGARMRECAgADAO2DAfKbN16AAAEBdB13VlEDBQQA
+    mode: "644"
+  - path: l
+    data: |
+      a comment
+      of two lines
+    mode: "644"
+- name: write a comment to the standard output
+  stdout: |+
+    
+    RAR 7.30
+    a comment
+    of two lines
+
+  stderr: ""
+  status: 0
+  files:
+  - path: a.rar
+    data64: UmFyIRoHAQAzkrXlCgEFBgAFAQGAgAAUtbr6EwMClwAElwAAo1LH+oAAAQNDTVRhIGNvbW1lbnQKb2YgdHdvIGxpbmVzCrOiM70ZAgKCAAaCAKSDAvKbN14HoerdgAABA3QvYWEKFbb2phsCAoMABoMAgIMC8ps3XmcmDAOAAAEFdC9kL2JiYgqWMsuaGQICigAGigDtgwLymzdeHZ37BIAAAQN0L3gjIS9iaW4vc2gK7tKvTRkCAoAABoAApIMC8ps3XgAAAACAAAEDdC96lGGjaBMCAgADAO2DAfKbN16AAAEDdC9kioh2iBMCAgADAO2DAfKbN16AAAEDdC9uTGARMRECAgADAO2DAfKbN16AAAEBdB13VlEDBQQA
+    mode: "644"
+- name: write a comment that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Comment is not present
+  stderr: ""
+  status: 0
+  files:
+  - path: a.rar
+    data64: UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQdd1ZRAwUEAA==
+    mode: "644"
+- name: rename a file
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Renaming t/a to t/c
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: rename a folder
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Renaming t to u/a
+    Renaming t to u/d/b
+    Renaming t to u/x
+    Renaming t to u/z
+    Renaming t to u/d
+    Renaming t to u/n
+    Renaming t to u
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: rename with a mask
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Renaming t/a to u/a.old
+    Renaming t/x to u/x.old
+    Renaming t/z to u/z.old
+    Renaming t/d to u/d.old
+    Renaming t/n to u/n.old
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: rename two files
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Renaming t/a to t/1
+    Renaming t/x to t/2
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: rename a name that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: rename in RAR 29
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Renaming a.txt to z.txt
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: change an archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Locking archive
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: change the names to upper case
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: convert to a self-extracting archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Convert archives to SFX
+    Converting ../a.rar OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: m.sfx
+    data: "#!/bin/sh\n"
+    mode: "644"
+- name: convert from a self-extracting archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Removing SFX module
+    Converting ../a.sfx OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: convert a normal archive back
+  stdout: |
+    
+    RAR 7.30
+    
+    Removing SFX module
+    Converting ../a.rar
+    ../a.rar is not SFX archive
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: make recovery volumes
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating ../v.part1.rev       0%100%
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: make recovery volumes of no volume
+  stdout: |+
+    
+    RAR 7.30
+
+  stderr: |-
+    
+    ../a.rar is not volume
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: make a missing volume again
+  stdout: |
+    
+    RAR 7.30
+    
+    1 recovery volumes found
+    Calculating checksums of all volumes.
+    ../w.part1.rar
+    ../w.part3.rar
+    ../w.part1.rev
+    1 volumes missing
+    Reconstructing...
+    Creating ../w.part2.rar       0%100%
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: nothing to make again
+  stdout: |
+    
+    RAR 7.30
+    
+    1 recovery volumes found
+    Calculating checksums of all volumes.
+    ../w.part1.rar
+    ../w.part2.rar
+    ../w.part3.rar
+    ../w.part1.rev
+    0 volumes missing
+    Nothing to reconstruct
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: two missing volumes
+  stdout: |
+    
+    RAR 7.30
+    
+    1 recovery volumes found
+    Calculating checksums of all volumes.
+    ../w.part1.rar
+    ../w.part1.rev
+    2 volumes missing
+    Reconstruction impossible
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: make a missing volume again without recovery volumes
+  stdout: |
+    
+    RAR 7.30
+    
+    0 recovery volumes found
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: repair an archive that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Done
+  stderr: |-
+    
+    Cannot open nope.rar
+    No such file or directory
+  status: 10
+- name: list
+  stdout: "\nRAR 7.30\n\nArchive: a.rar\nDetails: RAR 5\n\n Attributes       Size     Packed Ratio    Date    Time   Checksum  Name\n----------- ---------- ---------- ----- ---------- -----  --------  ----\n -rw-r--r--          2          2 100%  2020-02-03 04:05  DDEAA107  t/a\n -rw-------          3          3 100%  2020-02-03 04:05  030C2667  t/d/b\n -rwxr-xr-x         10         10 100%  2020-02-03 04:05  04FB9D1D  t/x\n -rw-r--r--          0          0   0%  2020-02-03 04:05  00000000  t/z\n drwxr-xr-x          0          0   0%  2020-02-03 04:05            t/d\n drwxr-xr-x          0          0   0%  2020-02-03 04:05            t/n\n drwxr-xr-x          0          0   0%  2020-02-03 04:05            t\n----------- ---------- ---------- ----- ---------- -----  --------  ----\n                    15         15 100%                              7\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.rar
+    data64: UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQdd1ZRAwUEAA==
+    mode: "644"
+- name: list names
+  stdout: |
+    t/a
+    t/d/b
+    t/x
+    t/z
+    t/d
+    t/n
+    t
+  stderr: ""
+  status: 0
+  files:
+  - path: a.rar
+    data64: UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQdd1ZRAwUEAA==
+    mode: "644"
+- name: list encrypted headers
+  stdout: "\nRAR 7.30\n\nArchive: a.rar\nDetails: RAR 5, encrypted headers\n\n Attributes       Size     Date    Time   Name\n----------- ----------  ---------- -----  ----\n*-rw-r--r--          2  2020-02-03 04:05  t/a\n*-rw-------          3  2020-02-03 04:05  t/d/b\n*-rwxr-xr-x         10  2020-02-03 04:05  t/x\n*-rw-r--r--          0  2020-02-03 04:05  t/z\n drwxr-xr-x          0  2020-02-03 04:05  t/d\n drwxr-xr-x          0  2020-02-03 04:05  t/n\n drwxr-xr-x          0  2020-02-03 04:05  t\n----------- ----------  ---------- -----  ----\n                    15                    7\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.rar
+    data64: UmFyIRoHAQABxHjYIQQAAAEPkjkBynaG0bAX9tk2hHH2KA2XTKUwNTbmKbho75KATG/L/FBbxT68gdwQdo/3w22P3jZC8g9Uk5VSsnUTmXyWiGPcPLLgTyCBYFJWChaqMCIYaGbdPWdk9QJ8BdF/solU1HtxjTgPuWfC9+3EcueVF1LARN21LgS/YTK209w8DWp3zDpUYw8gBaZt84els/eXzog4eZhG01BM1q+08hrK/wHxXlzhw+8YAZLiMqCH94EeJGi7uOEXflzjtmvo0LI8PY+NiCDQddTV0rvslyOHkPYF/9HlXfjxLXDrz/wa8jpEBSF+Bf0ajUChkhiilriza/bp1X5NP9hLgPy8B8Jtq3/PU97LbLbKMzzDYGDKzx9kjp1KmzyabnDXL91Xff+4Q8ydIp8ZWVOnahNDDj+sTfS3j0JRVLcsKMwNZWQTjFhV2wSMKMGzbtkx5xzqNmm4rb9ACcDSLtLxP3KNw+G6RfBrVSHVplArUWW6d0bedyEPshQ6p88it8GipzFkzlv6n+/WZfWi9c3yYFkF1OWTpvSwpVMwcnLPEzDuxDLTW1IdhHrS7dUPSelL5M9qKGBwwMxZbVxWmQw9zKQFtUdnKk1BnOJrAg5gDlUExn7q0e377P4ZuR0078e+yGYa/aWZiRUZk+rCUXgeQiKcwJWbrWGX6JZD6PH6xKyZVC8ZnBlIkAy6CRMGGdXhD7fESoKs6baWbY3OuxNE/KJwoMOmuXmW/mjae5ktq0tnV52lWOJln9MZG4BmJQujnpuVpae8yySmZm5hpJ7H+wkFwKsRkqRbvREZTkvxzNYFZsLuPOtEbaYmNNpC2JBfeQdKjRJ6CK5B+2+Hc6s9D6uRGEHcsggCDEi/SnLjy9P8/AwY/V9JQaeZK+YuRsifXpqumZ43kvzgvwkPru3GuKZl4fXGn0vltu0uJW/B+oAfH2RRBGacOKe9qowaL7vAks8=
+    mode: "644"
+- name: test
+  stdout: |
+    
+    RAR 7.30
+    
+    Testing archive a.rar
+    
+    Testing     t/a                                                           25%  OK 
+    Testing     t/d/b                                                         41%  OK 
+    Testing     t/x                                                           60%  OK 
+    Testing     t/z                                                           74%  OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: a.rar
+    data64: UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQdd1ZRAwUEAA==
+    mode: "644"
+- name: test an encrypted archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Testing archive a.rar
+    
+    Testing     t/a                                                           24%  OK 
+    Testing     t/d/b                                                         45%  OK 
+    Testing     t/x                                                           68%  OK 
+    Testing     t/z                                                           88%  OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: a.rar
+    data64: UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACHCdNhSwIDMZAABoIApIMC8ps3Xly9MLmAAwEDdC9hMAEAAw+BkZYZ4EEX47TiEmKSwk8yeNEPstwZ9ZjSaeELejoA/eu3ibVF2m+zwC+47n5cE0dDevuyUadG0W4ILbAPEndwTQIDMZAABoMAgIMC8ps3XgQmBaiAAwEFdC9kL2IwAQADD4GRlhngQRfjtOISYpLCTzItKFmlAZ++CSwAkx+/aM4367eJtUXab7PAL7juwNY56eO5YFCUJxfNfqxbTQ9TPmpLAgMxoAAGigDtgwLymzdeZcV224ADAQN0L3gwAQADD4GRlhngQRfjtOISYpLCTzITw/YkqVe8zkIEDSBcK9mL67eJtUXab7PAL7juD8WWazOJ0JppuNn9NZanqFq6hcx0q0zotL0ssZ4lkdx0ZJGBSwIDMZAABoAApIMC8ps3Xi379mqAAwEDdC96MAEAAw+BkZYZ4EEX47TiEmKSwk8yY3QRy8oJS3QMru2sTbeCKOu3ibVF2m+zwC+47nSA/hRQHALy/kG1DVCEL9KUYaNoEwICAAMA7YMB8ps3XoAAAQN0L2SKiHaIEwICAAMA7YMB8ps3XoAAAQN0L25MYBExEQICAAMA7YMB8ps3XoAAAQF0HXdWUQMFBAA=
+    mode: "644"
+- name: extract
+  stdout: |
+    
+    RAR 7.30
+    
+    Extracting from a.rar
+    
+    Creating    o                                                         OK
+    Creating    o/t                                                       OK
+    Extracting  o/t/a                                                         25%  OK 
+    Creating    o/t/d                                                     OK
+    Extracting  o/t/d/b                                                       41%  OK 
+    Extracting  o/t/x                                                         60%  OK 
+    Extracting  o/t/z                                                         74%  OK 
+    Creating    o/t/n                                                     OK
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: a.rar
+    data64: UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQdd1ZRAwUEAA==
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: extract without paths
+  stdout: |
+    
+    RAR 7.30
+    
+    Extracting from a.rar
+    
+    Creating    o                                                         OK
+    Extracting  o/a                                                           25%  OK 
+    Extracting  o/b                                                           41%  OK 
+    Extracting  o/x                                                           60%  OK 
+    Extracting  o/z                                                           74%  OK 
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: a.rar
+    data64: UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQdd1ZRAwUEAA==
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/a
+    data: |
+      a
+    mode: "644"
+  - path: o/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: o/z
+    mode: "644"
+- name: extract and delete the archive
+  stdout: |
+    
+    RAR 7.30
+    
+    Extracting from ../a.rar
+    
+    Creating    o                                                         OK
+    Creating    o/t                                                       OK
+    Extracting  o/t/a                                                     OK 
+    Creating    o/t/d                                                     OK
+    Extracting  o/t/d/b                                                   OK 
+    Extracting  o/t/x                                                     OK 
+    Extracting  o/t/z                                                     OK 
+    Creating    o/t/n                                                     OK
+    Deleting ../a.rar                          deleted
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/t
+    dir: true
+    mode: "755"
+  - path: o/t/a
+    data: |
+      a
+    mode: "644"
+  - path: o/t/d
+    dir: true
+    mode: "755"
+  - path: o/t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: o/t/n
+    dir: true
+    mode: "755"
+  - path: o/t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: o/t/z
+    mode: "644"
+- name: print
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+  files:
+  - path: a.rar
+    data64: UmFyIRoHAQAzkrXlCgEFBgAFAQGAgACzojO9GQICggAGggCkgwLymzdeB6Hq3YAAAQN0L2FhChW29qYbAgKDAAaDAICDAvKbN15nJgwDgAABBXQvZC9iYmIKljLLmhkCAooABooA7YMC8ps3Xh2d+wSAAAEDdC94IyEvYmluL3NoCu7Sr00ZAgKAAAaAAKSDAvKbN14AAAAAgAABA3QvepRho2gTAgIAAwDtgwHymzdegAABA3QvZIqIdogTAgIAAwDtgwHymzdegAABA3QvbkxgETERAgIAAwDtgwHymzdegAABAXQdd1ZRAwUEAA==
+    mode: "644"
+- name: the version
+  stdout: |
+    7.30
+  stderr: ""
+  status: 0
+- name: an unknown switch
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Reading comment from zz
+    Adding    t/a                                                             13%  OK 
+    Adding    t/d/b                                                           33%  OK 
+    Adding    t/x                                                            100%  OK 
+    Adding    t/z                                                            100%  OK 
+    Adding    t/d                                                              OK 
+    Adding    t/n                                                              OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: |-
+    
+    Cannot open zz
+    No such file or directory
+  status: 6
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a mask of folders
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/d/b                                                          100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a mask of folders below
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/d/b                                                          100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and store some types
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a solid archive by extensions
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating solid archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a solid archive by count
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating solid archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add a solid archive by volumes
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add an archive that is not solid
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and keep more times
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and keep times of a second
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Testing archive ../a.rar
+    
+    Testing     t/a                                                       OK 
+    Testing     t/d/b                                                     OK 
+    Testing     t/x                                                       OK 
+    Testing     t/z                                                       OK 
+    Testing     t/d                                                       OK
+    Testing     t/n                                                       OK
+    Testing     t                                                         OK
+    All OK
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add volumes over a file
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../v.rar
+    
+    Adding    big                                                                
+    
+    Creating archive ../v.part2.rar
+    
+    ...       big                                                                
+    
+    Creating archive ../v.part3.rar
+    
+    ...       big                                                             OK 
+    Done
+  stderr: "\n\nOverwrite ../v.part2.rar?\n[Y]es, [N]o, [A]ll, n[E]ver, [R]ename, [Q]uit "
+  status: 0
+  files:
+  - path: big
+    data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add volumes and recovery volumes
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../v.rar
+    
+    Adding    big                                                            100%    
+    
+    Creating archive ../v.part2.rar
+    
+    ...       big                                                                
+    
+    Creating archive ../v.part3.rar
+    
+    ...       big                                                              OK 
+    Creating ../v.part1.rev       0%100%
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: big
+    data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: lock a volume of RAR 29
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../v.part2.rar
+    Calculating the checksum         
+    Locking archive
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: lock an old volume
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../v.r00
+    Calculating the checksum         
+    Locking archive
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: make recovery volumes of RAR 29
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating ../v.part1.rev       0%100%
+    Calculating checksums of all volumes.
+    ../v.part1.rev
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: make recovery volumes of old volumes
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating ../v3_1_1.rev       0%100%
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: make two recovery volumes
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating ../v.part1.rev
+    Creating ../v.part2.rev       0%100%
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: make recovery volumes of half
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating ../v.part1.rev
+    Creating ../v.part2.rev       0%100%
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: rename with a question mark
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Renaming t/a to t/newa
+    Renaming t/x to t/newx
+    Renaming t/z to t/newz
+    Renaming t/d to t/newd
+    Renaming t/n to t/newn
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: rename and leave out the mask
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../a.rar
+    Renaming t/a to same
+    Renaming t/x to same
+    Renaming t/z to same
+    Renaming t/d to same
+    Renaming t/n to same
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"

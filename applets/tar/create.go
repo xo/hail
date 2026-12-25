@@ -135,7 +135,7 @@ func (t *tarrer) osPath(name string) string {
 // folder. top is true for an operand. A write error of the archive is
 // returned. Any other error is written, and tar goes on.
 func (t *tarrer) storePath(a *archiveWriter, name string, top bool, links map[[2]uint64]string, newer func(string, int64) bool) error {
-	if t.excluded(name) {
+	if t.excluded(name) || !t.confirm("add", name) {
 		return nil
 	}
 	p := t.osPath(name)
@@ -289,8 +289,10 @@ func (t *tarrer) walk(a *archiveWriter, name string, fi fs.FileInfo, links map[[
 // whole block. A file that shrank is padded with zeros, as GNU tar pads
 // it.
 func (t *tarrer) copyData(a *archiveWriter, f io.Reader, size int64, name string) error {
-	buf := make([]byte, 32*1024)
-	left := size
+	if t.buf == nil {
+		t.buf = make([]byte, 32*1024)
+	}
+	buf, left := t.buf, size
 	for left > 0 {
 		n, err := f.Read(buf[:min(int64(len(buf)), left)])
 		if n > 0 {

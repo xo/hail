@@ -195,9 +195,12 @@ func runID(_ context.Context, inv *applet.Invocation) applet.Result {
 	}
 	for _, t := range targets {
 		var w *who
-		if t == "" {
+		switch {
+		case len(operands) == 0:
 			w, err = process(u)
-		} else {
+		case t == "":
+			err = applet.ErrNotFound
+		default:
 			w, err = lookup(u, t)
 		}
 		if err != nil {
@@ -328,9 +331,12 @@ func runGroups(_ context.Context, inv *applet.Invocation) applet.Result {
 	}
 	for _, t := range targets {
 		var w *who
-		if t == "" {
+		switch {
+		case len(operands) == 0:
 			w, err = process(u)
-		} else {
+		case t == "":
+			err = applet.ErrNotFound
+		default:
 			w, err = lookup(u, t)
 		}
 		if err != nil {

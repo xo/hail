@@ -126,7 +126,7 @@ func (t *translator) build(set1, set2 []part, complement, del, squeeze, truncate
 		t.table[i] = byte(i)
 	}
 	for _, p := range set1 {
-		if p.kind == partRepeat {
+		if p.kind == partRepeat && p.count == 0 {
 			return &setError{"the [c*] repeat construct may not appear in string1"}
 		}
 	}

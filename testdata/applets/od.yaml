@@ -337,3 +337,27 @@ cases:
   - name: a bad width in C.UTF-8
     args: [od, -w, "it's é"]
     env: [LC_ALL=C.UTF-8]
+  - name: bad types in UTF-8
+    args: [od, -t, q]
+    env: [LC_ALL=C.UTF-8]
+  - name: a bad size in UTF-8
+    args: [od, -t, d16]
+    env: [LC_ALL=C.UTF-8]
+  - name: a width that is too large
+    args: [od, -w100000000000]
+    stdin: abc
+  - name: a string that -N ends
+    args: [od, -S, "3", -N, "5"]
+    stdin: abcdef
+  - name: a string that the input ends before -N
+    args: [od, -S, "3", -N, "9"]
+    stdin: abcdef
+  - name: an offset and a label without a plus
+    args: [od, --traditional, "10", "20"]
+    stdin: abcdefghijklmnopqrs
+  - name: an offset without a plus
+    args: [od, --traditional, "10"]
+    stdin: abcdefghijklmnopqrs
+  - name: two files with --traditional
+    args: [od, --traditional, f, g]
+    stdin: a

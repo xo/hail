@@ -1247,3 +1247,35 @@ cases:
   - name: version
     args: [sed, --version]
     skip: "the version of hail differs from the version of GNU after the first line (D53)"
+  - name: r of a folder
+    args: [sed, 1r d]
+    stdin: "a\nb\n"
+    files: &dir
+      - {path: d, dir: true}
+      - {path: a, data: "a\n"}
+      - {path: b, data: "one\ntwo\n"}
+  - name: R of a folder
+    args: [sed, 1R d]
+    stdin: "a\nb\n"
+    files: *dir
+  - name: q before a missing file
+    args: [sed, q0, a, missing]
+    files: *dir
+  - name: q after a missing file
+    args: [sed, q5, missing, a]
+    files: *dir
+  - name: q in the second file
+    args: [sed, "2q", a, missing, b, gone]
+    files: *dir
+  - name: the last line before a missing file
+    args: [sed, -n, "$p", a, missing]
+    files: *dir
+  - name: the hold space of -s
+    args: [sed, -s, -n, "/one/h;$x;p", b, a]
+    files: *dir
+  - name: the hold space without -s
+    args: [sed, -n, "/one/h;$x;p", b, a]
+    files: *dir
+  - name: the hold space of -i
+    args: [sed, -i, "1h;$G", b, a]
+    files: *dir

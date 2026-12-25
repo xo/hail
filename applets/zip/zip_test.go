@@ -402,3 +402,40 @@ func TestInfoZIP(t *testing.T) {
 		t.Errorf("unzip -t:\n%s", out)
 	}
 }
+
+// TestUpdateAll runs -f and -u without names, which look at the file of
+// each member, and checks that an update keeps the comment that -z wrote.
+// The messages are those of Info-ZIP zip.
+func TestUpdateAll(t *testing.T) {
+	mem := newMem(t)
+	run(t, mem, "/w", Zip, 0, "-qr", "a.zip", "t/d", "t/x")
+	inv, out := newInv(mem, "/w", "zip", "-z", "a.zip")
+	inv.Stdin = strings.NewReader("one\ntwo\n.\nthree\n")
+	if res := Zip.Run(t.Context(), inv); res.Status != 0 || out.String() != "enter new zip file comment (end with .):\n" {
+		t.Fatalf("-z: %d, %q", res.Status, out)
+	}
+	later := old()
+	for _, test := range []struct {
+		flag, want string
+	}{
+		{"-f", "freshening: t/d/a (stored 0%)\n"},
+		{"-u", "updating: t/d/a (stored 0%)\n"},
+	} {
+		if out := run(t, mem, "/w", Zip, statusNothing, test.flag, "a.zip"); out != "" {
+			t.Errorf("%s with nothing newer: %q", test.flag, out)
+		}
+		later = later.Add(time.Hour)
+		if err := vfs.Chtimes(mem, "w/t/d/a", later, later, true); err != nil {
+			t.Fatal(err)
+		}
+		if out := run(t, mem, "/w", Zip, 0, test.flag, "a.zip"); out != test.want {
+			t.Errorf("%s: %q, want %q", test.flag, out, test.want)
+		}
+	}
+	if out := run(t, mem, "/w", Unzip, 0, "-zq", "a.zip"); out != "one\ntwo\n" {
+		t.Errorf("the comment: %q", out)
+	}
+	if out := run(t, mem, "/w", Unzip, 0, "-Z1", "a.zip"); out != "t/d/\nt/d/a\nt/x\n" {
+		t.Errorf("the members: %q", out)
+	}
+}

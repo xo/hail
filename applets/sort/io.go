@@ -165,7 +165,11 @@ func (s *sorter) open(name string) (io.Reader, func(), error) {
 	}
 	f, err := s.inv.Open(name)
 	if err != nil {
-		return nil, nil, s.fail("cannot read: %s: %s", s.inv.QuoteFile(name), applet.ErrorText(err))
+		text := "cannot read: %s: %s"
+		if s.o.check != checkNone {
+			text = "open failed: %s: %s"
+		}
+		return nil, nil, s.fail(text, s.inv.QuoteFile(name), applet.ErrorText(err))
 	}
 	return f, func() { _ = f.Close() }, nil
 }
@@ -870,7 +874,7 @@ func checkFile(ctx context.Context, inv *applet.Invocation, o *options, name str
 					var b bytes.Buffer
 					fmt.Fprintf(&b, "%s: %s:%d: disorder: ", inv.ShortName(), name, n)
 					b.Write(line)
-					b.WriteByte('\n')
+					b.WriteByte(o.eol)
 					_, _ = inv.Stderr.Write(b.Bytes())
 				}
 				return applet.Exit(1)

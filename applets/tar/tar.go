@@ -17,6 +17,7 @@ package tar
 import (
 	"bufio"
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -32,6 +33,9 @@ var Tar = &applet.Command{Name: "tar", Run: run}
 // statusFail is the status of tar when it fails, and statusDiffer the
 // status when files differ.
 const statusFail = 2
+
+// statusUsage is the status of tar after an option that it does not know.
+const statusUsage = 64
 
 // options holds what the flags of tar ask for.
 type options struct {
@@ -66,6 +70,10 @@ type options struct {
 	wildcards bool
 	mtime     time.Time
 	hasMtime  bool
+	// interactive asks before each member, for -w.
+	interactive bool
+	// old is set for -o.
+	old bool
 }
 
 // tarrer holds the state of one run of tar.
@@ -73,6 +81,8 @@ type tarrer struct {
 	ctx context.Context
 	inv *applet.Invocation
 	o   *options
+	// buf takes the data of a file that goes into the archive.
+	buf []byte
 	// out takes the listing and the names of -v. It is the standard
 	// error when the archive goes to the standard output.
 	out *bufio.Writer
@@ -93,6 +103,8 @@ type tarrer struct {
 	found []bool
 	// ids holds the users and the groups that owners looked up.
 	ids idCache
+	// answers reads the answers to the questions of -w.
+	answers *bufio.Reader
 }
 
 // opFlag returns a hook that selects the operation op.
@@ -147,12 +159,18 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			o.preserve, o.sameOwner = true, true
 		}
 	}
-	inv.Args = oldStyle(inv.Args)
+	args, bad := oldStyle(inv.Args)
+	if bad != "" {
+		inv.Errorf("Old option '%s' requires an argument.", bad)
+		fmt.Fprintf(inv.Stderr, "Try '%s --help' or '%[1]s --usage' for more information.\n", inv.Applet)
+		return applet.Exit(statusFail)
+	}
+	inv.Args = args
 	spec := func() applet.Spec {
 		return applet.Spec{
 			Usage:    "store files in an archive, and list and extract them",
 			Operands: "[FILE]...",
-			Status:   statusFail,
+			Status:   statusUsage,
 			Argp:     true,
 			Flags: ox.Flags().
 				Hook("catenate", "append the members of archives to an archive", opFlag(o, 'A'), ox.Short("A")).
@@ -197,6 +215,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				Bool("keep-old-files", "do not replace a file that exists, and fail", ox.Short("k"), ox.Bind(&o.keepOld)).
 				Hook("overwrite", "replace a file that exists, the default", func(*ox.Context) { o.keepOld = false }).
 				Bool("touch", "do not extract the times of the files", ox.Short("m"), ox.Bind(&o.touch)).
+				Bool("interactive", "ask before each file", ox.Short("w"), ox.Bind(&o.interactive)).
+				Bool("confirmation", "the same as --interactive", ox.Bind(&o.interactive)).
+				Bool("seek", "the archive can be read from any place, which tar finds on its own", ox.Short("n")).
+				Hook("old-owner", "extract the files as the user who runs tar, or create an archive in the format v7", func(*ox.Context) { o.old = true }, ox.Short("o"), ox.ShortOnly()).
 				Bool("dereference", "store the files that symbolic links point to", ox.Short("h"), ox.Bind(&o.deref)).
 				Bool("absolute-names", "keep a leading / in the names", ox.Short("P"), ox.Bind(&o.absolute)).
 				String("blocking-factor", "write records of BLOCKS blocks of 512 bytes, 20 by default", ox.Short("b"), ox.Spec("BLOCKS"), ox.Bind(&o.blockText)),
@@ -217,6 +239,13 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	t := &tarrer{ctx: ctx, inv: inv, o: o, removed: map[string]bool{}, waiting: map[string]int{}, width: 19}
 	t.loc = inv.Zone()
+	if o.old {
+		if o.op == 'x' {
+			o.sameOwner = false
+		} else {
+			o.format = formatV7
+		}
+	}
 	if o.stripText != "" {
 		n, err := strconv.Atoi(o.stripText)
 		if err != nil || n < 0 {
@@ -276,6 +305,11 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if o.op == 'x' && o.toStdout {
 		t.out = bufio.NewWriter(inv.Stderr)
 	}
+	if o.interactive {
+		if res, ok := t.openAnswers(); !ok {
+			return res
+		}
+	}
 	var st applet.Result
 	switch o.op {
 	case 'c':
@@ -291,6 +325,38 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return inv.WriteError(err)
 	}
 	return st
+}
+
+// openAnswers opens the input of the answers for -w: the standard input,
+// or the terminal when the archive comes from the standard input.
+func (t *tarrer) openAnswers() (applet.Result, bool) {
+	t.answers = bufio.NewReader(t.inv.Stdin)
+	if t.o.file != "-" || t.o.op != 'x' && t.o.op != 't' {
+		return applet.Result{}, true
+	}
+	f, err := t.inv.Open("/dev/tty")
+	if err != nil {
+		return t.fatal("/dev/tty: Cannot open: %s", applet.ErrorText(err)), false
+	}
+	t.answers = bufio.NewReader(f)
+	return applet.Result{}, true
+}
+
+// confirm asks whether to do what to the file name, for -w. An answer
+// that starts with "y" is a yes. The end of the input is a no for each
+// file that is left.
+func (t *tarrer) confirm(what, name string) bool {
+	if !t.o.interactive {
+		return true
+	}
+	fmt.Fprintf(t.out, "%s %s?", what, t.inv.Quote(name))
+	_ = t.out.Flush()
+	line, err := t.answers.ReadString('\n')
+	if err != nil {
+		fmt.Fprintln(t.out)
+		return false
+	}
+	return line[0] == 'y' || line[0] == 'Y'
 }
 
 // end ends a run: status 2 after an error, with the message of GNU tar.
@@ -342,20 +408,23 @@ const takesArg = "fbCHTXgKLNV"
 // oldStyle returns args with an old-style first argument, such as "cvf",
 // written as flags: "-c -v -f", each with its argument from the words
 // after it.
-func oldStyle(args []string) []string {
+func oldStyle(args []string) ([]string, string) {
 	if len(args) < 2 || args[1] == "" || args[1][0] == '-' {
-		return args
+		return args, ""
 	}
 	out := []string{args[0]}
 	rest := args[2:]
 	for _, c := range args[1] {
 		out = append(out, "-"+string(c))
-		if strings.ContainsRune(takesArg, c) && len(rest) > 0 {
+		if strings.ContainsRune(takesArg, c) {
+			if len(rest) == 0 {
+				return nil, string(c)
+			}
 			out = append(out, rest[0])
 			rest = rest[1:]
 		}
 	}
-	return append(out, rest...)
+	return append(out, rest...), ""
 }
 
 // parseMtime reads the date of --mtime. With -v, it says how it read a

@@ -1,15 +1,15 @@
 package sed
 
 import (
-	"errors"
 	"io"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/sed/internal/gosed"
 )
 
 // errRead stops sed after a read error, which source has reported. GNU sed
 // ends with the status 4 after such an error.
-var errRead = errors.New("read error")
+var errRead = gosed.ErrRead
 
 // source is the input of one run of the engine: the files of names, read
 // one after another as one stream. "-" is the standard input. GNU sed
@@ -41,6 +41,29 @@ type source struct {
 	// where each file that gave a byte starts in them, for F.
 	total  int64
 	starts []fileStart
+	// unread holds the files that did not open, and that source has not
+	// reported.
+	unread []unreadFile
+}
+
+// unreadFile is a file that did not open, with the error and the offset in
+// the stream of the bytes after it.
+type unreadFile struct {
+	off  int64
+	name string
+	err  error
+}
+
+// report writes the errors of the files that did not open, up to the offset
+// off. sed reads one line ahead, so that it knows the last line, and a file
+// after the line where q ends the script gets no error.
+func (s *source) report(off int64) {
+	for len(s.unread) > 0 && s.unread[0].off <= off {
+		u := s.unread[0]
+		s.unread = s.unread[1:]
+		s.c.inv.Errorf("can't read %s: %s", u.name, applet.ErrorText(u.err))
+		s.c.status = max(s.c.status, statusMissing)
+	}
 }
 
 // fileStart is where the file name starts in the stream of a source.
@@ -70,6 +93,7 @@ func (s *source) Read(p []byte) (int, error) {
 			return 0, err
 		}
 	}
+	s.report(s.total)
 	for {
 		if len(s.pending) > 0 {
 			n := copy(p, s.pending)
@@ -140,8 +164,7 @@ func (s *source) next() bool {
 		}
 		f, err := s.c.inv.Open(name)
 		if err != nil {
-			s.c.inv.Errorf("can't read %s: %s", name, applet.ErrorText(err))
-			s.c.status = max(s.c.status, statusMissing)
+			s.unread = append(s.unread, unreadFile{s.total, name, err})
 			continue
 		}
 		s.cur, s.file, s.name = f, f, name

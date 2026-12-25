@@ -249,3 +249,10 @@ cases:
     args: [cut, -c2]
     env: [LC_ALL=, LC_CTYPE=C.UTF-8]
     stdin: "aé日b\n"
+  - name: the output delimiter between ranges that touch
+    args: [cut, -b, "1-2,3-4,6", -O, "-"]
+    stdin: "abcdefgh\n"
+  - name: the output delimiter between ranges that overlap
+    args: [cut, -c, "1-3,2-4,5", --output-delimiter=:]
+    env: [LC_ALL=C.UTF-8]
+    stdin: "abçdéfgh\n"

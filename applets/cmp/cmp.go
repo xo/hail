@@ -11,11 +11,13 @@ import (
 	"io"
 	"io/fs"
 	"math"
+	"math/bits"
 	"strconv"
 	"strings"
 	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/locale"
 	"github.com/xo/hail/applets/internal/num"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
@@ -78,7 +80,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		case err2 != nil:
 			return usage("invalid --ignore-initial value %s", inv.Quote(b))
 		}
-		o.skip = [2]uint64{v1, v2}
+		// The largest of all skips counts, as in GNU cmp.
+		o.skip = [2]uint64{max(o.skip[0], v1), max(o.skip[1], v2)}
 		return nil
 	}
 	limit := func(_ *ox.Context, s string) error {
@@ -124,7 +127,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			usage("invalid --ignore-initial value %s", inv.Quote(ops[i]))
 			return applet.Exit(2)
 		}
-		o.skip[i-2] = v
+		o.skip[i-2] = max(o.skip[i-2], v)
 	}
 	names := [2]string{ops[0], "-"}
 	if len(ops) > 1 {
@@ -158,11 +161,45 @@ func version(args []string) []string {
 // count reads a count of bytes. A count too large for 64 bits counts
 // everything.
 func count(s string) (uint64, error) {
-	v, err := num.Parse(s, suffixes)
+	v, err := parseCount(s)
 	if errors.Is(err, num.ErrOverflow) {
 		return math.MaxUint64, nil
 	}
 	return v, err
+}
+
+// parseCount reads s as a number with a suffix: hexadecimal after "0x",
+// octal after "0", and decimal otherwise.
+func parseCount(s string) (uint64, error) {
+	base, digits, set := 0, s, "01234567"
+	switch {
+	case len(s) > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X'):
+		base, digits, set = 16, s[2:], "0123456789abcdefABCDEF"
+	case len(s) > 1 && s[0] == '0':
+		base = 8
+	default:
+		return num.Parse(s, suffixes)
+	}
+	suffix := strings.TrimLeft(digits, set)
+	v, err := strconv.ParseUint(digits[:len(digits)-len(suffix)], base, 64)
+	if errors.Is(err, strconv.ErrRange) {
+		return 0, num.ErrOverflow
+	}
+	if err != nil {
+		return 0, err
+	}
+	if suffix != "" && suffix[0] >= '0' && suffix[0] <= '9' {
+		return 0, strconv.ErrSyntax
+	}
+	scale, err := num.Parse("1"+suffix, suffixes)
+	if err != nil {
+		return 0, err
+	}
+	hi, lo := bits.Mul64(v, scale)
+	if hi != 0 {
+		return 0, num.ErrOverflow
+	}
+	return lo, nil
 }
 
 // comparer compares two files.
@@ -313,7 +350,13 @@ func (c *comparer) run(ctx context.Context) applet.Result {
 					c.names[0], c.names[1], offset, line, b0, show(b0), b1, show(b1))
 				return c.end(out, 1)
 			default:
-				fmt.Fprintf(out, "%s %s differ: char %d, line %d\n", c.names[0], c.names[1], offset, line)
+				// POSIX fixes the text of the POSIX locale, and GNU cmp
+				// says byte in every other one.
+				unit := "char"
+				if locale.Hard(inv, applet.LCMessages) {
+					unit = "byte"
+				}
+				fmt.Fprintf(out, "%s %s differ: %s %d, line %d\n", c.names[0], c.names[1], unit, offset, line)
 				return c.end(out, 1)
 			}
 		}

@@ -15,6 +15,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"math"
 	"math/rand/v2"
 	"path"
 	"strings"
@@ -331,7 +332,12 @@ func (c *cmd) ReadFile(name string) ([]byte, error) {
 		return nil, err
 	}
 	defer f.Close()
-	return io.ReadAll(f)
+	b, err := io.ReadAll(f)
+	if err != nil {
+		c.inv.Errorf("read error on %s: %s", name, applet.ErrorText(err))
+		return nil, errRead
+	}
+	return b, nil
 }
 
 // Create opens the file name of the command w or W, empty, through the
@@ -390,6 +396,13 @@ func (c *cmd) stream(ctx context.Context, names []string, out *bufio.Writer) (qu
 		src.flush = func() error { return flush(out) }
 	}
 	r := c.engine.Wrap(src)
+	defer func() {
+		off := int64(math.MaxInt64)
+		if quit {
+			off = r.Offset()
+		}
+		src.report(off)
+	}()
 	buf := make([]byte, size)
 	for i := 0; ; i++ {
 		if i%1024 == 0 && ctx.Err() != nil {
@@ -411,6 +424,9 @@ func (c *cmd) stream(ctx context.Context, names []string, out *bufio.Writer) (qu
 			return r.Quit(), nil
 		case errors.Is(err, errRead):
 			c.status = statusFatal
+			if ferr := flush(out); ferr != nil {
+				return false, ferr
+			}
 			return false, err
 		case errors.As(err, &we):
 			return false, err

@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"io/fs"
+	"syscall"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/ox"
@@ -24,7 +25,7 @@ func runRealpath(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return func(*ox.Context) { o.Missing = m }
 	}
 	logical := func(l bool) func(*ox.Context) {
-		return func(*ox.Context) { o.Logical = l }
+		return func(*ox.Context) { o.Logical, o.NoLinks = l, false }
 	}
 	files, res, ok := inv.Parse(applet.Spec{
 		Usage:    "print the absolute name of each FILE, with no symbolic link",
@@ -38,7 +39,7 @@ func runRealpath(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("quiet", "print fewer messages", ox.Short("q"), ox.Bind(&quiet)).
 			String("relative-to", "print each name relative to DIR", ox.Spec("DIR"), ox.Bind(&relTo)).
 			String("relative-base", "print a name relative only when it is under DIR", ox.Spec("DIR"), ox.Bind(&relBase)).
-			Bool("strip", "follow no symbolic link", ox.Short("s"), ox.Aliases("no-symlinks"), ox.Bind(&o.NoLinks)).
+			Hook("strip", "follow no symbolic link", func(*ox.Context) { o.Logical, o.NoLinks = false, true }, ox.Short("s"), ox.Aliases("no-symlinks")).
 			Bool("zero", "end each line with NUL, not a newline", ox.Short("z"), ox.Bind(&zero)),
 	})
 	if !ok {
@@ -57,15 +58,31 @@ func runRealpath(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 		return c, true
 	}
+	// directory is canon for the directory of an option. -e needs a
+	// directory there.
+	directory := func(p string) (string, bool) {
+		c, ok := canon(p)
+		if !ok || o.Missing != Existing {
+			return c, ok
+		}
+		info, err := inv.Stat(c)
+		if err == nil && !info.IsDir() {
+			err = syscall.ENOTDIR
+		}
+		if err != nil && !quiet {
+			inv.Error(&fs.PathError{Op: "realpath", Path: p, Err: applet.Unwrap(err)})
+		}
+		return c, err == nil
+	}
 	if relBase != "" {
-		b, ok := canon(relBase)
+		b, ok := directory(relBase)
 		if !ok {
 			return applet.Exit(1)
 		}
 		relBase = b
 	}
 	if relTo != "" {
-		t, ok := canon(relTo)
+		t, ok := directory(relTo)
 		if !ok {
 			return applet.Exit(1)
 		}
@@ -160,9 +177,10 @@ func runReadlink(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 		_, _ = out.WriteString(v)
 		switch {
+		case noNewline:
 		case zero:
 			_ = out.WriteByte(0)
-		case !noNewline:
+		default:
 			_ = out.WriteByte('\n')
 		}
 	}

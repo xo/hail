@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/xo/hail/applet"
@@ -66,6 +67,8 @@ type finder struct {
 	status int
 	// quit ends the walk, for -quit.
 	quit bool
+	// errOut writes to the error output, for -fprint /dev/stderr.
+	errOut *bufio.Writer
 	// batches are the commands of -exec ... +.
 	batches  []*batch
 	files    []io.Closer
@@ -114,7 +117,19 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				return applet.Exit(1)
 			}
 			args = args[1:]
+			for _, w := range strings.Split(args[0], ",") {
+				if !slices.Contains(debugWords, w) {
+					inv.Errorf("Ignoring unrecognised debug flag %s", inv.Quote(w))
+				}
+			}
+		case a == "-O":
+			inv.Errorf("The -O option must be immediately followed by a decimal integer")
+			return applet.Exit(1)
 		case strings.HasPrefix(a, "-O"):
+			if a[2] < '0' || a[2] > '9' {
+				inv.Errorf("Please specify a decimal number immediately after -O")
+				return applet.Exit(1)
+			}
 		default:
 			// -HL and such.
 			for _, c := range a[1:] {
@@ -190,6 +205,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	return applet.Exit(f.status)
 }
+
+// debugWords holds the words that -D takes. hail has nothing to show for
+// them.
+var debugWords = []string{"exec", "opt", "rates", "search", "stat", "time", "tree", "all", "help"}
 
 // startList walks the starting points that the file of -files0-from
 // names, each ended by a NUL. It returns false when the file cannot be
@@ -358,9 +377,12 @@ func (f *finder) entry(path, start string, depth int, follow bool) (*entry, erro
 	e := &entry{path: path, start: start, depth: depth, info: linfo, linfo: linfo}
 	if follow && linfo.Mode()&fs.ModeSymlink != 0 {
 		info, err := f.inv.Stat(path)
-		if err != nil {
+		switch {
+		case errors.Is(err, syscall.ELOOP):
+			return nil, syscall.ELOOP
+		case err != nil:
 			e.broken = true
-		} else {
+		default:
 			e.info = info
 		}
 	}
@@ -374,6 +396,12 @@ func (f *finder) visit(e *entry, dev uint64, ancestors []fs.FileInfo) {
 		return
 	}
 	isDir := e.info.IsDir()
+	if isDir && slices.ContainsFunc(ancestors, func(a fs.FileInfo) bool { return sameFile(a, e.info) }) {
+		f.status = 1
+		f.flushOut()
+		f.inv.Errorf("File system loop detected; the following directory is part of the cycle: %s", f.inv.Quote(e.path))
+		return
+	}
 	if !f.depth || !isDir {
 		if e.depth >= f.minDepth {
 			f.expr.eval(e)
@@ -383,17 +411,6 @@ func (f *finder) visit(e *entry, dev uint64, ancestors []fs.FileInfo) {
 	if descend && f.xdev {
 		if st, ok := vfs.StatOf(e.info); ok && st.Dev != dev {
 			descend = false
-		}
-	}
-	if descend {
-		for _, a := range ancestors {
-			if sameFile(a, e.info) {
-				f.status = 1
-				f.flushOut()
-				f.inv.Errorf("File system loop detected; %s is part of the same file system loop as %s.", f.inv.Quote(e.path), f.inv.Quote(e.start))
-				descend = false
-				break
-			}
 		}
 	}
 	if descend {
@@ -470,9 +487,12 @@ func (f *finder) entryIn(de fs.DirEntry, path, start string, depth int, follow b
 	e := &entry{path: path, start: start, depth: depth, info: linfo, linfo: linfo}
 	if follow && linfo.Mode()&fs.ModeSymlink != 0 {
 		info, err := f.inv.Stat(path)
-		if err != nil {
+		switch {
+		case errors.Is(err, syscall.ELOOP):
+			return nil, syscall.ELOOP
+		case err != nil:
 			e.broken = true
-		} else {
+		default:
 			e.info = info
 		}
 	}

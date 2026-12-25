@@ -31,7 +31,7 @@ func (d *differ) dirs(x, y *file, top bool) int {
 	status := 0
 	i, j := 0, 0
 	for i < len(na) || j < len(nb) {
-		if d.ctx.Err() != nil || d.werr != nil {
+		if d.ctx.Err() != nil || d.werr != nil || d.fatal {
 			return 2
 		}
 		var a, b string

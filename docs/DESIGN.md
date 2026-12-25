@@ -1527,6 +1527,48 @@ module can build hail with commands of its own (W86). The names are proposals:
 | `web` | The host page of the browser build and the tool that packs it, until the repository of D21 exists (W19) |
 | `test` | A module of its own, for the tests that need modules that hail does not need, such as chromedp |
 
+## Where the bytes of a build go
+
+These are the sizes of 2026-12-25 for Linux on amd64, built by Go 1.27.5
+with `CGO_ENABLED=0`, `-trimpath` and `-ldflags='-s -w'`, as a release is.
+1 MB is 10^6 bytes:
+
+| Part | Size, MB | What it holds |
+| --- | ---: | --- |
+| The shell | 12.3 | The build with `no_applets` |
+| The applets without Python and Perl | 19.5 | The largest groups are SSH (2.5), curl and wget (1.4), jq (1.0), brotli (1.0), the tools for processes (0.7) and 7z (0.7) |
+| Python | 25.1 | 19.6 of code with its tables, 2.6 of its library as a zip file, 2.9 of the memory at its start |
+| Perl | 30.8 | 13.2 of code with its tables, 10.3 of its library as a zip file, 7.3 of the memory at its start |
+| The default build | 87.7 | |
+
+turtlebox of charmbracelet/turtle has 107 names and no shell, and is 6.7 MB.
+hail with only the applets of these names was 16.9 MB on the same day, and
+12.3 MB of that is the shell. A Go program that prints one line is 1.5 MB. So
+the shared programs cost about the same in both, 4.6 MB in hail and 5.2 MB in
+turtlebox.
+
+In the build without Python and Perl, 16.2 MB is code and 10.3 MB is the table
+that Go keeps for each function (`.gopclntab`). Go needs that table to grow a
+stack, to collect garbage and to print a trace, so `-s` and `-w` keep it.
+
+Four things decide what a change costs:
+
+- The linker removes each method that nothing calls. It stops doing so when
+  one reachable function looks up a method by a name that is not a constant.
+  `text/template` does this. A call of it in hail adds 1.9 MB to the build
+  without Python and Perl. No package of hail does this today.
+- An import runs the `init` functions of a package, and the linker keeps all
+  that they use. An import of `net/http` costs 0.3 MB for this reason, even
+  for one function.
+- `slices.SortFunc` compiles again for each type of struct. The package
+  `internal/ptrsort` sorts through pointers, which share one copy.
+- A regular expression in a variable of a package compiles at each start of
+  hail, for every applet. Compile it at its first use.
+
+`go build -ldflags=-dumpdep` prints which symbol keeps which other symbol, and
+`go tool nm -size -sort size` prints the largest symbols of a build that has
+its symbols.
+
 ## Risks
 
 The models ranked the risks in this order. The ranking of Astra comes first,
@@ -1548,8 +1590,9 @@ because DeepSeek gave the same list in a different order:
 | Repository | Change |
 | --- | --- |
 | rline | After a resize, draw a line that wraps with the new layout, so that no row of the old draw stays on the screen (backlog 89 of rline). rline v0.15.0 gave the items before it: the prompt written once (rline D90), the layout of readline for a line that wraps (rline D91), the double press of completion (rline D92), and `RunAtPrompt` that can end the line (rline D94). |
+| inputrc | Write `DefaultBinds` as a table of strings and a loop, and not as a map literal of 1,482 entries. This saves 60 KB (W236). |
 | transit | Fix each case of the shared set that the bash grammar colors wrongly. Run its tests under TinyGo. |
-| ox | Nothing at the moment. ox v0.7.0 reads long options as bash does (ox D54), and ox v0.7.1 keeps a backslash in a default as written. |
+| ox | Put `//go:noinline` before each function that returns an option of a flag, such as `Short`, `Bind` and `Spec`, and before each method of `FlagSet` that adds a flag. Go copies these functions into each of the declarations of flags in hail, and without the copies the default build is 1.25 MB smaller (W236). ox v0.7.0 reads long options as bash does (ox D54), and ox v0.7.1 keeps a backslash in a default as written. |
 
 Each change goes to that repository, through a session there, and not into
 hail.

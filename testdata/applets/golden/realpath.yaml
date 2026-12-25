@@ -914,3 +914,192 @@ cases:
     link: loop
   - path: rel
     link: ../w/f
+- name: -s with a missing parent
+  stdout: |
+    /w/missing/x
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+  - path: ln
+    link: nope
+- name: -s with a file as a directory
+  stdout: |
+    /w/ln/x
+    /w/missing
+  stderr: "realpath: a/x: Not a directory\nrealpath: a/.: Not a directory\nrealpath: missing/.: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+  - path: ln
+    link: nope
+- name: -L with a dot dot after a missing name
+  stdout: |
+    /w/d/k
+  stderr: "realpath: l/missing/..: No such file or directory\nrealpath: l/k/../k: Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+  - path: ln
+    link: nope
+- name: -L and -m with a dot dot after a missing name
+  stdout: |
+    /w/d
+    /w/d/k
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+  - path: ln
+    link: nope
+- name: the last of -s and -L and -P wins
+  stdout: |
+    /w/d
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+  - path: ln
+    link: nope
+- name: -L and then -s
+  stdout: |
+    /w/l
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+  - path: ln
+    link: nope
+- name: -e with a file for --relative-to
+  stdout: ""
+  stderr: "realpath: a: Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+  - path: ln
+    link: nope
+- name: -e with a file for --relative-base
+  stdout: ""
+  stderr: "realpath: d/k: Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+  - path: ln
+    link: nope
+- name: a file for --relative-to
+  stdout: |
+    .
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/k
+    data: |
+      k
+    mode: "644"
+  - path: l
+    link: d
+  - path: ln
+    link: nope

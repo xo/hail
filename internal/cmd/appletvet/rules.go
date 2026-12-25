@@ -337,7 +337,7 @@ var allowImports = set(
 	"compress/zlib", "container/heap", "container/list", "container/ring",
 	"context", "crypto/aes", "crypto/cipher", "crypto/md5", "crypto/rand",
 	"crypto/sha1", "crypto/sha256",
-	"crypto/sha3", "crypto/sha512", "debug/elf", "encoding", "encoding/ascii85",
+	"crypto/sha3", "crypto/sha512", "encoding", "encoding/ascii85",
 	"encoding/base32", "encoding/base64", "encoding/binary", "encoding/csv",
 	"encoding/hex", "encoding/json", "errors", "hash", "hash/adler32",
 	"hash/crc32", "hash/crc64", "hash/fnv", "html", "io", "io/fs", "iter",
@@ -350,11 +350,16 @@ var allowImports = set(
 	"github.com/xo/hail/vfs", "github.com/xo/hail/regex",
 	"github.com/xo/hail/pattern", "github.com/xo/hail/internal/cformat",
 	"github.com/xo/hail/internal/errtext",
+	"github.com/xo/hail/internal/ptrsort",
 	// modules of the go.mod of hail, read on 2026-12-07
 	"github.com/xo/terminfo", "github.com/xo/magic",
 	"github.com/xo/magic/compress/bzip2", "github.com/xo/magic/compress/xz",
 	"github.com/xo/magic/compress/zlib", "github.com/xo/magic/compress/zstd",
 	"github.com/ulikunitz/xz", "github.com/ulikunitz/xz/lzma",
+	// the format RAR, for the applets rar and unrar, read on 2026-12-25. Its
+	// functions read and write only what the applet hands them. The applet
+	// always gives TempFile, so the package makes no file by itself.
+	"github.com/xo/magic/compress/rar",
 	// the coder of brotli, read on 2026-12-25. Its functions for net/http
 	// are not used.
 	"github.com/andybalholm/brotli",

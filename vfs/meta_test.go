@@ -264,6 +264,25 @@ var meta = []struct {
 			t.Errorf("O_NOFOLLOW on a link: error = %v", err)
 		}
 	}},
+	{"links with a dot", func(t *testing.T, e env) {
+		needSymlink(t, e)
+		if err := Mkdir(e.fsys, e.name("d"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, e.fsys, e.name("d", "f"), "x", O_CREATE)
+		for name, target := range map[string]string{"dot": ".", "inside": "./d/.", "up": "d/./../d"} {
+			if err := Symlink(e.fsys, target, e.name(name)); err != nil {
+				t.Fatal(err)
+			}
+			p := e.name(name, "f")
+			if target == "." {
+				p = e.name(name, "d", "f")
+			}
+			if b, err := fs.ReadFile(e.fsys, p); err != nil || string(b) != "x" {
+				t.Errorf("a file through a link to %q: %q, %v", target, b, err)
+			}
+		}
+	}},
 	{"open directory", func(t *testing.T, e env) {
 		needUnix(t, e)
 		writeFile(t, e.fsys, e.name("f"), "x", O_CREATE)

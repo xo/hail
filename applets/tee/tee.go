@@ -74,6 +74,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		f, err := inv.OpenFile(name, flag, 0o666)
 		if err != nil {
 			inv.Error(err)
+			if mode == modeExit || mode == modeExitNoPipe {
+				return applet.Exit(1)
+			}
 			status = 1
 			continue
 		}

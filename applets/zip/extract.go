@@ -106,19 +106,28 @@ func (u *unzipper) test(sel []int) {
 	}
 }
 
-// pipe writes the data of the members sel to the standard output, for -p.
+// pipe writes the data of the members sel to the standard output, for -p
+// and -c. For -c, each member has a line with its name, unless -q leaves
+// it out.
 func (u *unzipper) pipe(sel []int) {
 	for _, i := range sel {
 		if u.ctx.Err() != nil {
 			return
 		}
 		f := u.files[i]
-		if strings.HasSuffix(f.Name, "/") || !u.readable(f, f.Name) {
+		names := u.o.mode == 'c' && u.o.quiet == 0
+		if strings.HasSuffix(f.Name, "/") && !names || !u.readable(f, f.Name) {
 			continue
 		}
+		if names {
+			fmt.Fprintf(u.out, "%11s: %-22s  \n", verb(f), f.Name)
+		}
 		sum, err := copyData(u.out, f)
+		if names {
+			_ = u.out.WriteByte('\n')
+		}
 		if err == nil && sum != f.CRC32 {
-			u.warn(" bad CRC %08x  (should be %08x)\n", sum, f.CRC32)
+			u.warn("%-22s  bad CRC %08x  (should be %08x)\n", f.Name, sum, f.CRC32)
 			u.raise(statusError)
 		}
 		if err != nil {
@@ -135,6 +144,7 @@ func (u *unzipper) pipe(sel []int) {
 func (u *unzipper) safeName(name string) string {
 	if strings.HasPrefix(name, "/") {
 		u.warn("warning:  stripped absolute path spec from %s\n", name)
+		u.raise(statusWarn)
 	}
 	dir := strings.HasSuffix(name, "/")
 	var parts []string
@@ -150,6 +160,7 @@ func (u *unzipper) safeName(name string) string {
 	}
 	if dots {
 		fmt.Fprintf(u.out, "warning:  skipped \"../\" path component(s) in %s\n", name)
+		u.raise(statusWarn)
 	}
 	if u.o.junk {
 		if dir || len(parts) == 0 {
@@ -162,6 +173,14 @@ func (u *unzipper) safeName(name string) string {
 		s += "/"
 	}
 	return s
+}
+
+// verb returns the word for the work that the member f takes.
+func verb(f *zip.File) string {
+	if f.Method == zip.Deflate {
+		return "inflating"
+	}
+	return "extracting"
 }
 
 // extract extracts the members sel.
@@ -234,6 +253,12 @@ func isLink(f *zip.File) bool {
 // as shown. It returns errStop when unzip must stop.
 func (u *unzipper) member(f *zip.File, name, shown string, links *[]deferredLink, dirs *[]dirTime) error {
 	target := shown
+	if u.o.freshen {
+		// -f makes no folder for a file that does not exist.
+		if _, err := u.inv.Lstat(target); err != nil {
+			return nil
+		}
+	}
 	if strings.HasSuffix(name, "/") {
 		target = strings.TrimSuffix(target, "/")
 		if !u.parents(shown, target) {
@@ -271,6 +296,10 @@ func (u *unzipper) member(f *zip.File, name, shown string, links *[]deferredLink
 	if !u.parents(shown, target) {
 		return nil
 	}
+	target, shown, err := u.place(f, target, shown)
+	if err != nil || target == "" {
+		return err
+	}
 	fsys, rel, err := u.inv.Resolve(target)
 	if err != nil {
 		u.warn("error:  cannot create %s\n        %s\n", shown, applet.ErrorText(err))
@@ -278,10 +307,6 @@ func (u *unzipper) member(f *zip.File, name, shown string, links *[]deferredLink
 		return nil
 	}
 	if fi, err := fs.Lstat(fsys, rel); err == nil {
-		replace, err := u.replace(shown)
-		if err != nil || !replace {
-			return err
-		}
 		if fi.IsDir() {
 			u.warn("error:  cannot delete old %s\n        Is a directory\n", shown)
 			u.raise(statusDisk)
@@ -296,12 +321,8 @@ func (u *unzipper) member(f *zip.File, name, shown string, links *[]deferredLink
 	if isLink(f) {
 		return u.link(f, fsys, rel, target, shown, links)
 	}
-	verb := "extracting"
-	if f.Method == zip.Deflate {
-		verb = "inflating"
-	}
 	if u.o.quiet == 0 {
-		fmt.Fprintf(u.out, "%11s: %-22s  ", verb, shown)
+		fmt.Fprintf(u.out, "%11s: %-22s  ", verb(f), shown)
 	}
 	mode := u.mode(f, false)
 	w, err := vfs.OpenFile(fsys, rel, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
@@ -388,14 +409,74 @@ func (u *unzipper) makeLink(l deferredLink) {
 	}
 }
 
+// place returns the path where the member f goes, with the name for the
+// messages. The path is target, or the new name that the answer to a
+// question gives. It is empty when the member is left out: the answer or
+// -n keeps the file, or for -u and -f the file is not older than f. place
+// returns errStop when unzip must stop.
+func (u *unzipper) place(f *zip.File, target, shown string) (string, string, error) {
+	for renamed := false; ; renamed = true {
+		found, older := u.existing(f, target, shown)
+		switch {
+		case !found && u.o.freshen && !renamed:
+			return "", "", nil
+		case !found:
+			return target, shown, nil
+		case u.o.update && !older:
+			return "", "", nil
+		}
+		name, replace, err := u.replace(shown)
+		if err != nil || name == "" && !replace {
+			return "", "", err
+		}
+		if replace {
+			return target, shown, nil
+		}
+		if u.o.dir != "" && !strings.HasPrefix(name, "/") {
+			name = strings.TrimSuffix(u.o.dir, "/") + "/" + name
+		}
+		target, shown = name, name
+		if !u.parents(shown, target) {
+			return "", "", nil
+		}
+	}
+}
+
+// existing reports whether the path target exists, and whether it is
+// older than the member f. A symbolic link is always older. existing says
+// that the path is a link, as Info-ZIP does.
+func (u *unzipper) existing(f *zip.File, target, shown string) (found, older bool) {
+	fsys, rel, err := u.inv.Resolve(target)
+	if err != nil {
+		return false, false
+	}
+	li, err := fs.Lstat(fsys, rel)
+	if err != nil {
+		return false, false
+	}
+	fi, err := u.inv.Stat(target)
+	if li.Mode()&fs.ModeSymlink != 0 && !u.o.overwrite && !u.all && u.o.quiet == 0 {
+		end := "."
+		if err != nil {
+			end = " with no real file."
+		}
+		fmt.Fprintf(u.out, "%s exists and is a symbolic link%s\n", shown, end)
+	}
+	if err != nil || li.Mode()&fs.ModeSymlink != 0 {
+		return true, true
+	}
+	return true, fi.ModTime().Unix() < modTime(&f.FileHeader, u.loc).Unix()
+}
+
 // replace asks whether to replace the file shown, as Info-ZIP asks,
-// unless -o or -n answers. It returns errStop when the input ends.
-func (u *unzipper) replace(shown string) (bool, error) {
+// unless -o or -n answers. It returns a new name when the answer gives
+// one, and errStop when no answer is one of the five.
+func (u *unzipper) replace(shown string) (string, bool, error) {
 	switch {
 	case u.o.overwrite || u.all:
-		return true, nil
+		return "", true, nil
 	case u.o.never || u.none:
-		return false, nil
+		return "", false, nil
 	}
 	// Each answer that is not one of the five asks again, up to a bound
 	// that holds when the input never ends.
@@ -407,24 +488,46 @@ func (u *unzipper) replace(shown string) (bool, error) {
 			fmt.Fprint(u.inv.Stderr, " NULL\n(EOF or read error, treating as \"[N]one\" ...)\n")
 			u.none = true
 			u.raise(statusWarn)
-			return false, nil
+			return "", false, nil
 		}
-		switch strings.TrimSpace(line) {
-		case "y", "Y":
-			return true, nil
-		case "n":
-			return false, nil
-		case "A":
+		line = strings.TrimSuffix(line, "\n")
+		if line == "" {
+			fmt.Fprint(u.inv.Stderr, "error:  invalid response [{ENTER}]\n")
+			continue
+		}
+		switch line[0] {
+		case 'y', 'Y':
+			return "", true, nil
+		case 'n':
+			return "", false, nil
+		case 'A':
 			u.all = true
-			return true, nil
-		case "N":
+			return "", true, nil
+		case 'N':
 			u.none = true
-			return false, nil
+			return "", false, nil
+		case 'r', 'R':
+			if name := u.newName(); name != "" {
+				return name, false, nil
+			}
 		default:
-			fmt.Fprintf(u.inv.Stderr, "error:  invalid response [%s]\n", strings.TrimSpace(line))
+			fmt.Fprintf(u.inv.Stderr, "error:  invalid response [%s]\n", line)
 		}
 	}
-	return false, errStop
+	return "", false, errStop
+}
+
+// newName asks for a new name until the answer has one. It returns an
+// empty name at the end of the input.
+func (u *unzipper) newName() string {
+	for range 100 {
+		fmt.Fprint(u.inv.Stderr, "new name: ")
+		line, err := u.in.ReadString('\n')
+		if line = strings.TrimSuffix(line, "\n"); line != "" || err != nil {
+			return line
+		}
+	}
+	return ""
 }
 
 // parents makes the folders above the path target that do not exist, as

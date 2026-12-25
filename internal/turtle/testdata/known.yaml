@@ -1,0 +1,358 @@
+# The cases of turtle where hail gives another answer than the reference, in
+# classes with one reason each. TestTurtle fails on a difference that is not
+# here, and on a case that is here and agrees now. A class with varies follows
+# the machine that recorded the answers, so its cases can agree.
+classes:
+  - name: the texts of --help and --version
+    reason: >-
+      D51: hail writes its own texts for --help and --version. A case can
+      also reach them with a short option, or with no argument.
+    cases:
+      "b2sum": ["76df2a31922b", "aa701e7d7dad"]
+      "base32": ["465db4683cb1", "814d999b1e95"]
+      "base64": ["3ec9a41f4c09", "b042c83b6245"]
+      "basename": ["708a61a1c8e4", "bb9437e128dc"]
+      "bc": ["3ce7243b3643", "970551f9858e"]
+      "cat": ["58afadc77330", "cd6ffefb5c3a"]
+      "chgrp": ["24cefd01afc9", "ecd3f35356c7"]
+      "chmod": ["c3dfb50d5e42", "dac4b6b7ef13"]
+      "chown": ["217ba1f824b4", "3be530c84c0b"]
+      "cksum": ["7b31c2262e1b", "e1cdbf68fd42"]
+      "cmp": ["318d94c2e0bd", "3380d380f718", "f5ef6e1038cf", "f6dccb0c8ecd"]
+      "comm": ["0bc6d6a8fb20", "a879d3cfbf0c"]
+      "compress": ["91c6ecedc29a", "e4ded73208b9"]
+      "cp": ["c08f0ee710b1", "fa9007a8993b"]
+      "csplit": ["675ab1e07570", "6f36ecfa2ebb"]
+      "cut": ["0c72d113c1ba", "9abaa01ce529"]
+      "date": ["3d9526e9dc12", "e539066458ca"]
+      "dd": ["11aa82026d82", "23bd555540ab", "bd50d2319a3c"]
+      "diff": ["0a8673ce9e60", "a39910ba4331", "d37a35eb74d4"]
+      "dirname": ["6feb1613794c", "f83b2c510b28"]
+      "du": ["2aa01939b8b9", "948e27a98f5f"]
+      "env": ["50948fb88c4c", "e71e585de3b2"]
+      "expand": ["4c1836afc125", "c7fe64a66a95"]
+      "expr": ["bff91aa54590", "ca4960153336"]
+      "false": ["3bda643bf920", "525ca49b3540"]
+      "find": ["5e331afdb122", "f3a02c22743b"]
+      "fmt": ["05168555179f", "ebefb2d94dc0"]
+      "fold": ["7f6fe80c36b3", "f26eef6a18e8"]
+      "grep": ["1f9c450dcd7a", "4e5131d9357c", "99c08ed2f051"]
+      "gunzip": [
+        "1582e9ca0695", "94cf27b0bc92", "c055acf94a5d", "eb03935710d1",
+        "fcf0e235ece5"
+      ]
+      "gzip": ["3954067a0f0c", "4f9edefcbd86", "7df4be70bab3", "ec536e3af632"]
+      "head": ["1eafe33396ca", "cb4469669bba"]
+      "id": ["d0e5be1789d5", "d680c47ef5b3"]
+      "install": ["134e6fb6e64d", "796ea0d45f37"]
+      "join": ["506bb816b83f", "6e2d6fa40af6"]
+      "link": ["b3deab2c2f29", "bc09ed9d251e"]
+      "ln": ["137b44e0fcf1", "de05de866529"]
+      "logname": ["54bd847e1a38", "9e9aaacbf637"]
+      "look": ["6988b2bb297c", "ff546073ffe0"]
+      "ls": ["2f503312ab30", "9e1a5957f1ae"]
+      "md5sum": ["ad7889cfc8ef", "e3e5b991829a"]
+      "mkdir": ["074ffa64c12f", "6fcd4745d424"]
+      "mktemp": ["0cc42014c640", "5fb9cd0b71da"]
+      "mv": ["5dddcf7d40ad", "d3dfc22c217f"]
+      "nice": ["1b878285dc1b", "3ca7e9a9a343", "ce24e3205a4b"]
+      "nl": ["8ba7e332e71a", "a88722b24231"]
+      "nohup": ["575255376e36", "81b9618ee537", "d887c6a99ee2"]
+      "nproc": ["3f6331e86b12", "a57212cc2075"]
+      "numfmt": ["754524fdc796", "f4b575fdd956"]
+      "od": ["6406051d91ff", "800cbe0499ba"]
+      "paste": ["166dee3ff261", "81a7be8ffcfa"]
+      "patch": ["9f7c3408bdb8", "c263732c1e40"]
+      "pr": ["17487c121e7d", "d87e5a9f297c"]
+      "printenv": ["8c6180635992", "b1d7a574a18b"]
+      "pwd": ["d3b901b3a5c2", "fbe995029e7a"]
+      "readlink": ["aad66cc08fc8", "eb0da8328f02"]
+      "realpath": ["5fea9788b9e5", "d59e956aded9"]
+      "rm": ["45326e0eca66", "f8c5a3fbe31b"]
+      "rmdir": ["1b2cde2d6aff", "bbcaa46f9885"]
+      "sed": ["9cf119a97574", "f0269e66c567"]
+      "seq": ["6d5e44b451e9", "70ca1e3e8a6e", "eb1d2cadb8a8"]
+      "sha1sum": ["348217c22f45", "7b188db7ed7c"]
+      "sha224sum": ["453fc4ccb4cb", "6154ddc8ad76"]
+      "sha256sum": ["c5c6dbbc491d", "edf158a766c8"]
+      "sha384sum": ["b3e1b2eb6153", "f8153ec809d5"]
+      "sha512sum": ["2c881993e879", "60458dcfb1f2"]
+      "shasum": ["b6ecc690c5fb", "de3aa7e613c8", "e087b525535c", "f83791168e71"]
+      "shuf": ["72a640dad1f7", "7ca99ac5d414"]
+      "sleep": ["5d2af08d1136", "9292ba1cc884"]
+      "sort": ["5890542e73cd", "92d413d628b7"]
+      "split": ["0a0c8d75c063", "57a233dc91a3"]
+      "stat": ["cfed3be81e3e", "d1ffb8315aad", "f87de14565bd"]
+      "strings": ["4c86cfa10ff4", "848a6fb4d36a"]
+      "sum": ["58a67814f5e6", "bfb044d28936"]
+      "sync": ["2caee573630c", "4e69bdd3a3d1"]
+      "tac": ["1ee202f120f4", "f1a662d95d03"]
+      "tail": ["3c9b24e758bf", "cb0f5c0361d7"]
+      "tar": ["4b79a3ed7363", "9446838b27a8"]
+      "tee": ["1a6e51974b7c", "a586be73c046"]
+      "time": ["0a88af305766", "3e76bad3f3d7", "fa661c0272e0"]
+      "timeout": ["0492a77786ec", "66c8a7c2cad0"]
+      "touch": ["9cab88ed2c90", "aa9bece179de"]
+      "tr": ["1f2af0cacef8", "f18928a5893e"]
+      "true": ["032991e93dfd", "f4bb68910924"]
+      "truncate": ["918523765365", "c49083369de8"]
+      "tsort": ["267d1aceaddf", "dfd89aca2df9"]
+      "tty": ["2d7ab514afb0", "f9edd96a574d"]
+      "uname": ["67176cb58d7e", "760daaaa7982", "884ff93113a3"]
+      "uncompress": ["2942f4469d5c", "3e8d60b07ea2", "d9e2067067e5", "f4670c95d7fc"]
+      "unexpand": ["26ac99720765", "a95a585d3691"]
+      "uniq": ["3f8043ecb301", "f62bb5e688c7"]
+      "unlink": ["8dd2a4d10963", "e5b7d365cbf3"]
+      "unzip": ["0ff2a0f3c86a", "421b50ba345e", "436082ca8f06", "6916783086af"]
+      "uudecode": ["43c8c09bbede", "856f82143a6a"]
+      "uuencode": ["8753ff790bb0", "b0208fe8a5e6"]
+      "wc": ["3e36cffb3104", "b148bce9c274"]
+      "which": ["740659f99537", "9805ca20b230", "b0e86815f580", "bf1585e08ef5"]
+      "whoami": ["1161894f09a9", "16d36fc4c19c"]
+      "xargs": ["795e2052ad1c", "870660ba52d7"]
+      "yes": ["4845765aac9f", "5ca37a01e66a"]
+      "zcat": [
+        "0034160b0ddf", "805c4c3a0404", "cfffa2acdb9e", "e4e7f5547fb8",
+        "efb829d72e64"
+      ]
+      "zip": [
+        "20dfbdf568b5", "23bb8c267b00", "4954c52cc3a0", "5e6f43328a93",
+        "68c78283699e"
+      ]
+  - name: the text after a wrong option
+    reason: >-
+      hail writes its own short text after a wrong option, or the text of
+      its own --help, where the reference writes its whole help. The status
+      is the same.
+    cases:
+      "bc": ["3665f2cdea26", "8c0b0b7f511b"]
+      "compress": [
+        "042314e5b422", "26c04cdf70a3", "286d9116ba87", "3e2f8192b56e",
+        "49cbec9eb396", "59c313a25424", "7fd235a54d0c", "97deb44ecd94",
+        "c84d895ec24c", "d19bb27d20fd", "dca270b178b6", "e79a92ca3fdc",
+        "e90fd2f787da", "f1957811c700", "f451afd0ab25", "f889a1983b09"
+      ]
+      "sed": [
+        "0f7b2e5d40a3", "49a0cb7174e9", "622e34916e24", "8ce30a2fdedf",
+        "8d4586e461a9", "98e73e7f1390", "d6fa2fa1f14e"
+      ]
+      "strings": ["5c760c7da560"]
+      "uncompress": ["650fca160c59"]
+      "which": ["4e414624c242"]
+  - name: the bytes of compressed data
+    reason: >-
+      D63: hail compresses with the packages of Go. The bytes differ from
+      those of the reference, and so do the ratios in the messages. Each
+      program reads what the other writes. An archive of zip also has no
+      field for the owner of a file.
+    cases:
+      "gzip": [
+        "004627db4e80", "0057185abb3e", "01d0eaa762b3", "05390bacb247",
+        "0d986b99a5ee", "14d60d1eb2bd", "298f1fb1be26", "3253a1c181fd",
+        "35a632fd09c8", "42959306af57", "458e5967a715", "560d81bf504b",
+        "64b44f5630fc", "6654c5901508", "6907ac01ae19", "6ecb6072bfa1",
+        "70469ee36d65", "7abd160807e6", "7c0948e9185e", "8a93ad97de72",
+        "92a38608ab06", "9787872ec4bf", "99ad2f1cd7f0", "9e57fa5746e1",
+        "9f01e6168b5c", "a21571fe285b", "a42d6171961c", "a7792a6756e1",
+        "aed2928ced6d", "afd75760eeee", "bce58d4954e1", "be9f42add0ec",
+        "c0abad44870e", "c567341be53b", "c57feca92a33", "c8bae093ef25",
+        "d264cabf2bd6", "e061b07ae874", "ebf55f5d43d6", "ed784cdaec08",
+        "f6a12775f8a8"
+      ]
+      "tar": ["320b49e55bed", "4e1e6302138c"]
+      "zip": [
+        "006b7b89fafd", "0b99752aab0c", "0d51838657a9", "17380f6822aa",
+        "1847973f6421", "2433ca7ae79d", "263266dee1a8", "2ab88d23c2d6",
+        "2e368eb44de7", "32adbeb3198a", "38c9e8f6a56a", "411383da8249",
+        "4bf22ce7eb17", "4c782f9fe083", "514df001ae5f", "54b39a6672e8",
+        "594e7ce31bb0", "647662710ed1", "681bceac99c1", "6a088fbee207",
+        "6e49dead7b7f", "72c324fb2c8a", "75c1405a11d4", "7a30d22c04d9",
+        "7af90df1b2fb", "88aa0c858742", "8a432c38519b", "8e46c93dde48",
+        "95587363dab5", "9da8bcb3fc47", "a55058739ae0", "a72fcfa3bacb",
+        "b15762781240", "c0d8f3abaee1", "c32c5f5246a8", "cd5a67148278",
+        "d193c931c0ab", "d68cfd20a216", "df2cb1031b8b", "e164d42c7a3c",
+        "e7467372ce2c", "ef0bc7403be0", "efa0920ad616", "efdf235e47e3"
+      ]
+  - name: the order of a folder
+    reason: >-
+      The reference lists a folder in the order of the file system. hail
+      lists it in the order of the names.
+    varies: true
+    cases:
+      "find": [
+        "035bcd030b5a", "0e762dddf6c3", "1c4a67990ea6", "26b9bb350ff3",
+        "2996a6e9ee24", "2bb87c8c9d3a", "2bcaaee0b026", "3383e0c4b57e",
+        "401d3fb0c5da", "40e146534a08", "45a3b5422d97", "465d30ca0ccd",
+        "49315c8943c4", "5cccda277861", "6180851abd1e", "695f572b239d",
+        "71ef79f900bb", "745e92c3107e", "74aa10d761db", "75195e32a373",
+        "786ea2c7eba2", "7a0493503b46", "8152521e1021", "adf874fd07cb",
+        "b540681f1daf", "beb14e72c656", "cceeb9509bae", "d4b9f4287edc",
+        "d558aee76ccf", "d9f3cf5a49e8", "e2999cfa6e30", "e33792f9857a",
+        "f7d7d2207614", "fe40b85f12ee"
+      ]
+      "grep": [
+        "1976eebcd029", "43abf6dffdf0", "57db5ea61b52", "a9d98b024df7",
+        "f620ded67275"
+      ]
+      "tar": ["cdc264518eb9"]
+  - name: the machine that recorded
+    reason: >-
+      The answer holds something of the machine: its name, its clock, the
+      numbers of its devices and its inodes, the resources that a program
+      used, or its terminal.
+    varies: true
+    cases:
+      "cp": ["afd28d1e6a52"]
+      "find": ["5c335875fbe5"]
+      "ls": [
+        "053b0915b22c", "256487af7625", "5bd148aa6498", "5c53e9188ade",
+        "5f34c2183133", "75cf6e95b2c2", "81464c05fdd9", "a1ffd66bc932",
+        "e12cb341a0f4", "e7efdf454425", "ef5646c1bf90", "f85fb2ec3182",
+        "f9e5bda419f0"
+      ]
+      "stat": [
+        "02f0796259ed", "2be5e4bbe304", "7262ece46513", "afcfb842d2b8",
+        "cdb67f4e364a", "dc2f925fb3b8", "f4ceee8e87e0"
+      ]
+      "tar": [
+        "4f089a3714a0", "5afc446990a0", "5c37b3b109af", "a5b11d70f9c5",
+        "a847c4f19298", "c44d5eb60e17"
+      ]
+      "time": [
+        "16ffe281dadc", "3381b75c69f7", "7011ed11e6a4", "ca7536f8497d",
+        "f060249cbd65", "f3a55c9ff90b"
+      ]
+      "uname": [
+        "10b46e60a760", "12f5ca4fec57", "66678cc2e799", "6ee9abd897d8",
+        "76b5bd74a3e0", "9f92fc24a32a", "cea5fb31673d", "f9d312f2a2b6",
+        "fb6efac9c998"
+      ]
+      "xargs": ["7183c9bc67c1", "772ff5774466", "fb6a7744aeab"]
+  - name: the rights of the user
+    reason: >-
+      The reference ran as a user without rights in a container. The run in
+      memory has other rights and other owners, and it holds the whole file
+      system of the case.
+    varies: true
+    cases:
+      "chgrp": ["25239101690b", "f20b146a6595"]
+      "chmod": ["227361b9b693"]
+      "chown": ["4f6d5c043470", "8ff46d920232"]
+      "find": ["471aee889e8a", "6c8f3647065b", "6ce4a9cd9582"]
+      "nice": ["4f0445166e45", "c36f767b22cc", "e8b1ac69982c"]
+  - name: the scope of patch
+    reason: >-
+      docs/APPLETS.md: patch reads unified diffs only, and it has no -b, -c,
+      -o and -r.
+    cases:
+      "patch": [
+        "1226e84638bd", "13a3843dfa64", "1aec4ef83033", "38dae639aee4",
+        "3f3652b9bef9", "486d0d3074c1", "4f7a31a04165", "519d16675d5a",
+        "58cf4f2ee799", "6067a0464d2d", "7cc313f6ef69", "82c2c5350913",
+        "ac862438a743", "ae88643800b2", "b55e2cf1c892", "b7cd6a5affc1",
+        "c3543c6f277c", "ebc31b625d2d"
+      ]
+  - name: archives that are damaged, and options for more than one volume
+    reason: >-
+      The texts for a damaged archive differ. tar of hail does not keep the
+      bytes before the first member when it adds one, and it stops where GNU
+      tar looks for the next header. zip of hail has no passwords and no
+      archives in parts.
+    cases:
+      "tar": ["1f2f31435d42", "753a44e32f0a", "975979e0f812"]
+      "unzip": ["12b466f0dad5", "634422f1eb4a"]
+      "zip": ["0c1a3fb48ade", "9d5a3580e971"]
+  - name: slips of the reference
+    reason: >-
+      The reference reads past an error, loses its place after a file that
+      is missing, or prints a number that the input does not hold. bc of
+      GNU also gives a wrong last digit of s(1), and runs out of memory. hail
+      gives the answer that the manual describes.
+    cases:
+      "bc": ["c28eb7daed9c", "dabddcaae841", "e6aeab500333"]
+      "cmp": ["cadfde496b20"]
+      "find": ["3eca4e461d84", "4b8f72dc5e6a", "7eef8e7dae8a"]
+      "gzip": ["bd60065aebdb"]
+      "od": [
+        "11552a5493e7", "13589f41b12c", "6afd072683c8", "80235d8a6081",
+        "9939abc672a8", "e159baa70d03", "fb549d1f849c"
+      ]
+      "xargs": ["931ccc465bc6"]
+  - name: 'grep -i with the Kelvin sign, and \b beside bytes that are not text'
+    reason: >-
+      GNU grep takes another way through its matchers when a line is not
+      valid UTF-8, and then finds other matches than on valid text. Most of
+      these cases come from a random test of turtle.
+    cases:
+      "grep": [
+        "34552151cc62", "48a102456b4d", "69a6287d59f3", "6ba0c014986e",
+        "a9a471a31001", "b4fb071e78ad"
+      ]
+  - name: the words of a message
+    reason: >-
+      The message names the same error in other words. The status is the
+      same.
+    cases:
+      "csplit": ["95b7a6060190"]
+      "gunzip": ["bbf67ceee290"]
+      "gzip": ["8b7e05d73065"]
+      "zcat": ["662790e172e0"]
+  - name: which goes on after a wrong option
+    reason: >-
+      GNU which goes on after an option that it does not know. It also
+      prints (null) without PATH. hail stops with a message.
+    cases:
+      "which": [
+        "15b761c2387a", "3b80224833cf", "3bbc4cacfb83", "a429a2693256",
+        "b8a1263845a7", "f91568d6bec1"
+      ]
+  - name: an error text that is left over
+    reason: >-
+      The reference adds the text of an earlier error to its message.
+    varies: true
+    cases:
+      "id": ["53e5d10c0fd7"]
+      "join": ["a485ec259e16"]
+  - name: memory that uudecode does not set
+    reason: >-
+      uudecode of sharutils decodes a short line into memory that it did not
+      set. hail writes zeros or an error.
+    varies: true
+    cases:
+      "uudecode": [
+        "1822ebe4861e", "5af0bc7a69c6", "5be52b51543f", "b421761a2328",
+        "b479993fc0cb"
+      ]
+  - name: limits of memory
+    reason: >-
+      shuf of GNU asks for memory for each number of the range at once, and
+      fails. hail does not need it.
+    varies: true
+    cases:
+      "shuf": ["5ebb2c3145f6", "d3fad9f9d389", "feebfc81eb60"]
+  - name: names of more than 255 bytes
+    reason: >-
+      The file system in memory has no limit for the length of a name.
+    cases:
+      "gzip": ["f4ee85ca2697"]
+      "split": ["a90e52b24d82"]
+      "unzip": ["01e96d8b32d6"]
+  - name: random answers
+    reason: >-
+      The answer is random.
+    varies: true
+    cases:
+      "shuf": ["134f76f1d6fc", "e8b93b081272"]
+      "sort": ["18d73a0d9b55", "814835083b17"]
+  - name: programs that are not in the case
+    reason: >-
+      The run in memory has no shell.
+    cases:
+      "sed": ["e1931bf81069"]
+  - name: the guard of the host
+    reason: >-
+      A guard of the host that recorded the answers stood in the place of
+      GNU rm, and refused these cases.
+    varies: true
+    cases:
+      "rm": ["3882b9ca4a40", "c84b8ef750d1"]

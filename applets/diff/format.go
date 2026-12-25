@@ -360,3 +360,40 @@ func (p *printer) rcs(hs []hunk) {
 		}
 	}
 }
+
+// ifdef writes the format of -D: every line of both files, with the lines
+// of the C preprocessor around the differences.
+func (p *printer) ifdef(hs []hunk) {
+	name := p.o.ifdef
+	at := 0
+	for _, h := range reported(hs) {
+		p.merged(p.a, at, h.a0)
+		at = h.a1
+		switch {
+		case h.b0 == h.b1:
+			p.w.WriteString("#ifndef " + name + "\n")
+			p.merged(p.a, h.a0, h.a1)
+			p.w.WriteString("#endif /* ! " + name + " */\n")
+		case h.a0 == h.a1:
+			p.w.WriteString("#ifdef " + name + "\n")
+			p.merged(p.b, h.b0, h.b1)
+			p.w.WriteString("#endif /* " + name + " */\n")
+		default:
+			p.w.WriteString("#ifndef " + name + "\n")
+			p.merged(p.a, h.a0, h.a1)
+			p.w.WriteString("#else /* " + name + " */\n")
+			p.merged(p.b, h.b0, h.b1)
+			p.w.WriteString("#endif /* " + name + " */\n")
+		}
+	}
+	p.merged(p.a, at, len(p.a.lines))
+}
+
+// merged writes the lines from lo to hi of the text t. A last line without a
+// newline gets one.
+func (p *printer) merged(t *text, lo, hi int) {
+	for i := lo; i < hi; i++ {
+		p.w.Write(p.expand(t.lines[i]))
+		p.w.WriteByte('\n')
+	}
+}

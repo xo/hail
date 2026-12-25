@@ -12,7 +12,7 @@
 // --version does not show it, so -commit must name that commit to say that
 // the reference on PATH is built at it.
 //
-// Three more modes run the applets themselves, on a real folder, outside
+// Three modes run the applets themselves, on a real folder, outside
 // the file system in memory of go test (W87, W107):
 //
 //	go run ./internal/cmd/appletgolden -build go -dir DIR [NAME...]
@@ -26,6 +26,15 @@
 // compares the answer with the golden one. -fuzz runs random arguments and
 // random input under the program in DIR and under the reference, and
 // compares the two answers.
+//
+// -turtle takes the runs of the programs out of the tests of
+// charmbracelet/turtle and records the answers of the references to them:
+//
+//	go run ./internal/cmd/appletgolden -turtle DIR
+//
+// It runs both in a container with no network and no folder of the host
+// that it can write, because the tests hold commands such as "rm -r /".
+// The package internal/turtle reads the result.
 //
 // appletgolden is not part of hail (rule 13 of AGENTS.md). -check and -fuzz
 // run hail, so they start themselves again inside limits of processes and
@@ -67,9 +76,13 @@ func main() {
 	fuzz := flag.String("fuzz", "", "compare the programs in this folder with their references on random arguments and input")
 	runs := flag.Int("n", 200, "the number of random runs of each applet, with -fuzz")
 	seed := flag.Uint64("seed", 1, "the seed of the random runs, with -fuzz")
-	out := flag.String("out", "", "write each case that differs into this folder, with -fuzz")
+	out := flag.String("out", "", "write each case that differs into this folder, with -fuzz, or the cases of turtle, with -turtle")
 	jobs := flag.Int("jobs", 4, "how many applets run at once, with -check and -fuzz, or build at once, with -build")
 	verbose := flag.Bool("v", false, "print each difference, with -check")
+	turtleDir := flag.String("turtle", "", "take the cases out of the tests of turtle in this folder, and record the answers of the references, in a container")
+	image := flag.String("image", defaultImage, "the image of the container, with -turtle")
+	again := flag.Bool("again", false, "keep the cases that -out holds and record only the references again, with -turtle")
+	answers := flag.String("answers", "", "record the answers of the references to the cases in this folder, inside the container of -turtle")
 	skipped := flag.Bool("skipped", false, "also run the cases that skip the runs in memory, with -check")
 	flag.Parse()
 	var err error
@@ -84,11 +97,16 @@ func main() {
 		err = checkPrograms(*check, flag.Args(), *jobs, *verbose, *skipped)
 	case *fuzz != "":
 		err = fuzzPrograms(*fuzz, flag.Args(), fuzzOptions{runs: *runs, seed: *seed, out: *out, jobs: *jobs})
+	case *turtleDir != "":
+		err = turtleCases(*turtleDir, *out, *image, *jobs, *again)
+	case *answers != "":
+		err = turtleAnswers(*answers, os.Stdout)
 	case flag.NArg() == 0:
 		fmt.Fprintln(os.Stderr, "usage: appletgolden [-any] [-commit HASH] NAME...")
 		fmt.Fprintln(os.Stderr, "       appletgolden -build go|tinygo|hail|hail-tinygo|links -dir DIR [NAME...]")
 		fmt.Fprintln(os.Stderr, "       appletgolden -check DIR [-v] [-skipped] [NAME...]")
 		fmt.Fprintln(os.Stderr, "       appletgolden -fuzz DIR [-n N] [-seed N] [-out DIR] NAME...")
+		fmt.Fprintln(os.Stderr, "       appletgolden -turtle DIR [-again] [-out DIR] [-image IMAGE]")
 		os.Exit(2)
 	default:
 		if err := needTmpfs(); err != nil {
@@ -207,6 +225,9 @@ func referenceLine(name string) (string, error) {
 	case "7z":
 		// 7-Zip has no --version. i prints its version first.
 		flag = "i"
+	case "rar", "unrar":
+		// RAR has no --version. Its help prints its version first.
+		flag = "-?"
 	case "compress", "uncompress":
 		// ncompress has no long flags.
 		flag = "-V"
@@ -253,10 +274,25 @@ func referenceLine(name string) (string, error) {
 		first = sevenZipFacts(strings.TrimPrefix(string(out), "\n"))
 		first, _, _ = strings.Cut(first, "\n")
 	}
+	if name == "rar" || name == "unrar" {
+		first = strings.TrimSpace(rarFacts(string(out)))
+		first, _, _ = strings.Cut(first, "\n")
+	}
 	if name == "test" {
 		first = "test" + strings.TrimPrefix(first, "[")
 	}
 	return first, nil
+}
+
+// rarVersion matches the first line of RAR, whose copyright and date rarFacts
+// leaves out.
+var rarVersion = regexp.MustCompile(`(?m)^((?:UN)?RAR \d+\.\d+)(?: freeware)? .*\n(?:Trial version .*\n)?`)
+
+// rarFacts returns the output s of RAR without its copyright, the date of its
+// release and the state of its license, which the applet does not print.
+func rarFacts(s string) string {
+	s = rarVersion.ReplaceAllString(s, "$1\n")
+	return strings.Replace(s, "\nEvaluation copy. Please register.\n", "", 1)
 }
 
 // sevenZipFacts returns the output s of 7-Zip without the facts of its build
@@ -290,6 +326,10 @@ type runner struct {
 	limit int
 	// skipped runs the cases whose field skip skips the runs in memory.
 	skipped bool
+	// work is the folder of every run, one after the other, in place of a
+	// temporary folder for each. Then the program gets only the environment
+	// of the case, with no PATH.
+	work string
 }
 
 // recorder is the runner of the recorder.
@@ -316,6 +356,47 @@ func makeFolders() (tmp, work string, err error) {
 	return tmp, work, nil
 }
 
+// treeFits fails when the files under dir hold more than limit bytes in
+// all, such as the file of 1 TB that truncate makes.
+func treeFits(dir string, limit int64) error {
+	var total int64
+	return filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || !d.Type().IsRegular() {
+			return nil
+		}
+		if fi, err := d.Info(); err == nil {
+			total += fi.Size()
+		}
+		if total > limit {
+			return fmt.Errorf("%w of %d bytes", errTooLong, limit)
+		}
+		return nil
+	})
+}
+
+// emptyFolder removes everything in the folder dir, and keeps dir, which can
+// be the mount of a container. A run can take the rights of its own folders
+// away, so it gives them back first.
+func emptyFolder(dir string) error {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		p := filepath.Join(dir, e.Name())
+		_ = filepath.WalkDir(p, func(p string, d fs.DirEntry, err error) error {
+			if d != nil && d.IsDir() {
+				_ = os.Chmod(p, 0o700)
+			}
+			return nil
+		})
+		if err := os.RemoveAll(p); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // runCase runs the case c under the reference, in a new temporary folder.
 func runCase(c *applettest.Case) (*applettest.Answer, error) {
 	return recorder.run(c)
@@ -331,11 +412,17 @@ func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
 	if err != nil {
 		return nil, err
 	}
-	tmp, work, err := makeFolders()
-	if err != nil {
+	work := r.work
+	if work == "" {
+		tmp, w, err := makeFolders()
+		if err != nil {
+			return nil, err
+		}
+		defer os.RemoveAll(tmp)
+		work = w
+	} else if err := emptyFolder(work); err != nil {
 		return nil, err
 	}
-	defer os.RemoveAll(tmp)
 	fsys, base, err := vfs.OS().Resolve(work)
 	if err != nil {
 		return nil, err
@@ -351,7 +438,7 @@ func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
 	defer cancel()
 	cmd := exec.CommandContext(ctx, p)
 	cmd.Args = c.Args
-	cmd.Dir = work
+	cmd.Dir = filepath.Join(work, filepath.FromSlash(c.Dir))
 	// A child of the program that keeps a pipe open does not hold the run
 	// past its time.
 	cmd.WaitDelay = 2 * time.Second
@@ -364,11 +451,13 @@ func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
 		}
 		cmd.Env = append(cmd.Env, name+"="+v)
 	}
-	path := os.Getenv("PATH")
-	if r.programs != "" {
-		path = r.programs + string(filepath.ListSeparator) + path
+	if r.work == "" {
+		path := os.Getenv("PATH")
+		if r.programs != "" {
+			path = r.programs + string(filepath.ListSeparator) + path
+		}
+		cmd.Env = append(cmd.Env, "PATH="+path)
 	}
-	cmd.Env = append(cmd.Env, "PATH="+path)
 	cmd.Stdin = strings.NewReader(c.Stdin)
 	stdout, stderr := &capped{limit: r.limit}, &capped{limit: r.limit}
 	cmd.Stdout, cmd.Stderr = stdout, stderr
@@ -383,6 +472,10 @@ func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
 	err = cmd.Start()
 	setUmask(old)
 	umaskLock.Unlock()
+	if err == nil && r.work != "" {
+		// The program can end before this call, which then fails.
+		_ = limitMemory(cmd.Process.Pid, 1<<30)
+	}
 	if err == nil {
 		if term != nil {
 			term.started(r.timeout)
@@ -427,8 +520,16 @@ func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
 	if c.Args[0] == "7z" {
 		a.Stdout, a.Stderr = sevenZipFacts(a.Stdout), sevenZipFacts(a.Stderr)
 	}
+	if c.Args[0] == "rar" || c.Args[0] == "unrar" {
+		a.Stdout, a.Stderr = rarFacts(a.Stdout), rarFacts(a.Stderr)
+	}
 	if r.programs == "" && isScript(p) {
 		a.Stdout, a.Stderr = scriptName(a.Stdout, p), scriptName(a.Stderr, p)
+	}
+	if r.work != "" {
+		if err := treeFits(work, int64(r.limit)); err != nil {
+			return nil, err
+		}
 	}
 	files, err := applettest.ReadTree(fsys, base, len(c.Files) > 0)
 	if err != nil {
@@ -555,6 +656,12 @@ type capped struct {
 	bytes.Buffer
 	limit int
 	over  bool
+}
+
+// ReadFrom hides the method of [bytes.Buffer], which io.Copy calls in place
+// of Write and which reads without a limit.
+func (c *capped) ReadFrom(r io.Reader) (int64, error) {
+	return io.Copy(struct{ io.Writer }{c}, r)
 }
 
 func (c *capped) Write(p []byte) (int, error) {

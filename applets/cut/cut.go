@@ -320,7 +320,7 @@ func (o *options) line(out *bufio.Writer, p []byte) error {
 func (o *options) bytes(out *bufio.Writer, p []byte) {
 	wrote := false
 	if !o.noPartial || !o.utf8 {
-		// The ranges are sorted and do not touch, so that each range
+		// The ranges are sorted and do not overlap, so that each range
 		// is one run of bytes, and the output delimiter goes between
 		// two runs.
 		n := uint64(len(p))

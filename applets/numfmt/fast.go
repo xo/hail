@@ -74,10 +74,7 @@ func (n *numfmt) fast(s string) (number, bool) {
 // and returns the base and the power of its unit. It reports false for a
 // fraction, and for a text that parse refuses.
 func (n *numfmt) fastUnit(rest string) (uint64, int, bool) {
-	if sep := n.o.unitSep; sep != "" && strings.HasPrefix(rest, sep) {
-		rest = rest[len(sep):]
-	}
-	rest = trimSpace(rest)
+	rest = n.beforeUnit(rest)
 	if rest == "" {
 		return 1, 0, true
 	}

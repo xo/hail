@@ -259,7 +259,7 @@ func parseFlags(inv *applet.Invocation, o *options) (operands []string, res appl
 			return &applet.Stop{Status: statusTrouble}
 		}
 		for _, g := range strings.Split(data, "\n") {
-			if g != "" {
+			if g = strings.TrimRight(g, " \t\r\v\f"); g != "" {
 				o.rules = append(o.rules, rule{glob: g})
 			}
 		}

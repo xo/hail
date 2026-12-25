@@ -157,6 +157,18 @@ func Name(fsys fs.FS, name string, m Mode, suffix string) (string, error) {
 	return name + ".~" + strconv.Itoa(high+1) + "~", nil
 }
 
+// Destroys reports whether the backup of the file name of fsys in the mode m
+// can replace src, the source of the same copy or move, whose information
+// is info. That is so when src has the name of a simple backup of name. The
+// GNU programs then refuse to work.
+func Destroys(fsys fs.FS, name string, m Mode, suffix, src string, info fs.FileInfo) bool {
+	if m == None || m == Numbered || path.Base(src) != path.Base(name)+suffix {
+		return false
+	}
+	old, err := fs.Stat(fsys, name+suffix)
+	return err == nil && vfs.SameFile(old, info)
+}
+
 // number returns N of a name base.~N~.
 func number(name, base string) (int, bool) {
 	rest, ok := strings.CutPrefix(name, base+".~")

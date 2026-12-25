@@ -208,3 +208,14 @@ cases:
     args: [shuf, --r]
   - name: another ambiguous flag
     args: [shuf, --h]
+  - name: no line of a missing file
+    args: [shuf, -n, "0", none]
+  - name: no line into a file
+    args: [shuf, -n, "0", -o, out, f]
+    files:
+      - {path: f, data: "1\n2\n"}
+      - {path: out, data: "old\n"}
+  - name: no line of a missing file into a file
+    args: [shuf, -n, "0", -o, out, none]
+    files:
+      - {path: out, data: "old\n"}

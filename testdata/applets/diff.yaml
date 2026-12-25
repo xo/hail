@@ -1052,3 +1052,73 @@ cases:
   - name: a palette with a bad entry and folders
     args: [diff, --color=always, "--palette=ad=35:hd=4:de=^!", -r, -u, -L, old, -L, new, d1, d2]
     files: *pdirs
+  - name: the times of a context diff in a locale other than C
+    args: [diff, -c, a, b]
+    env: [LC_ALL=C.UTF-8, TZ=UTC]
+    files: &ifdef
+      - {path: a, data: "one\ntwo\nthree\nfour\n", mtime: "2020-05-06T07:08:09.123456789Z"}
+      - {path: b, data: "one\n2\nthree\nfour\nfive\n", mtime: "2021-05-06T07:08:09Z"}
+      - {path: c, data: "zero\none\nthree\nfour"}
+      - {path: d, dir: true}
+      - {path: d/a, data: "one\n"}
+      - {path: d/s, dir: true}
+  - name: the merged files of -D
+    args: [diff, -D, NAME, a, b]
+    files: *ifdef
+  - name: the merged files of --ifdef with a line that goes and one that comes
+    args: [diff, --ifdef=X, a, c]
+    files: *ifdef
+  - name: -D with a file and itself
+    args: [diff, -DX, a, a]
+    files: *ifdef
+  - name: -D with -B
+    args: [diff, -B, -DX, a, b]
+    files: *ifdef
+  - name: -D with -u
+    args: [diff, -D, X, -u, a, b]
+    files: *ifdef
+  - name: -D with -q
+    args: [diff, -q, -D, X, a, b]
+    files: *ifdef
+  - name: -D with folders
+    args: [diff, -r, -D, X, d, d]
+    files: *ifdef
+  - name: a folder and itself
+    args: [diff, d, d]
+    files: *ifdef
+  - name: a folder and itself with -r and -s
+    args: [diff, -r, -s, d, d]
+    files: *ifdef
+  - name: a folder of only one side with -N
+    args: [diff, -N, x, y]
+    files:
+      - {path: x, dir: true}
+      - {path: x/s, dir: true}
+      - {path: x/s/f, data: "1\n"}
+      - {path: y, dir: true}
+  - name: two widths
+    args: [diff, -y, -W, 20, -W, 30, a, b]
+    files: *ifdef
+  - name: one width twice
+    args: [diff, -y, -W, 30, -W, 30, a, b]
+    files: *ifdef
+  - name: two sizes of a tab
+    args: [diff, --tabsize=4, --tabsize=8, a, b]
+    files: *ifdef
+  - name: a missing file of -X
+    args: [diff, -r, -X, none, d, d]
+    files: *ifdef
+  - name: -D with a common last line without a newline
+    args: [diff, -D, X, a, b]
+    files:
+      - {path: a, data: "one\ntwo"}
+      - {path: b, data: "1\ntwo"}
+  - name: -D with a last line without a newline in both files
+    args: [diff, -D, X, a, b]
+    files:
+      - {path: a, data: "one\ntwo"}
+      - {path: b, data: "one\n2"}
+  - name: -D with a file without a newline and itself
+    args: [diff, -D, X, a, a]
+    files:
+      - {path: a, data: "one\ntwo"}

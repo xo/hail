@@ -268,3 +268,178 @@ cases:
     args: [unzip, bad.zip]
     files:
       - {path: bad.zip, data: "hi\n"}
+  - name: extract an archive with a comment
+    args: [unzip, c.zip]
+    files:
+      - {path: c.zip, data64: &c "UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAABEAYSBjb21tZW50DQpsaW5lIDI="}
+  - name: list an archive with a comment
+    args: [unzip, -l, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+  - name: list an archive with a comment and -q
+    args: [unzip, -lq, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+  - name: list with -v an archive with a comment
+    args: [unzip, -v, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+  - name: test an archive with a comment
+    args: [unzip, -t, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+  - name: the comment
+    args: [unzip, -z, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+  - name: the comment with -q
+    args: [unzip, -zq, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+  - name: members and their names to the output
+    args: [unzip, -c, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+  - name: members and their names to the output with -q
+    args: [unzip, -cq, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+  - name: a member that is compressed to the output with its name
+    args: [unzip, -c, a.zip, x, "b*"]
+    files:
+      - {path: a.zip, data64: *a}
+  - name: freshen without files
+    args: [unzip, -f, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+  - name: freshen an older file
+    args: [unzip, -fo, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n", mtime: "1999-01-02T03:04:05Z"}
+  - name: freshen a newer file
+    args: [unzip, -fo, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n", mtime: "2001-01-02T03:04:05Z"}
+  - name: freshen a file with the same time
+    args: [unzip, -fo, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n", mtime: "2000-01-02T03:04:05Z"}
+  - name: freshen an older file with a question
+    args: [unzip, -f, c.zip]
+    stdin: "y\n"
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n", mtime: "1999-01-02T03:04:05Z"}
+  - name: update
+    args: [unzip, -u, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n", mtime: "2001-01-02T03:04:05Z"}
+  - name: update an older file and never replace
+    args: [unzip, -un, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n", mtime: "1999-01-02T03:04:05Z"}
+  - name: update an older file
+    args: [unzip, -uoq, c.zip]
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n", mtime: "1999-01-02T03:04:05Z"}
+  - name: update a link
+    args: [unzip, -u, c.zip, l]
+    stdin: "y\n"
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: f, data: "f\n"}
+      - {path: l, link: f}
+  - name: replace a link to nothing
+    args: [unzip, c.zip, l]
+    stdin: "y\n"
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: l, link: gone}
+  - name: keep a link to nothing
+    args: [unzip, -n, c.zip, l]
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: l, link: gone}
+  - name: a link to nothing with -q
+    args: [unzip, -qn, c.zip, l]
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: l, link: gone}
+  - name: replace a link without a question
+    args: [unzip, -o, c.zip, l]
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: l, link: gone}
+  - name: a link with -n
+    args: [unzip, -n, c.zip, l]
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: f, data: "f\n"}
+      - {path: l, link: f}
+  - name: answer with a new name
+    args: [unzip, c.zip, d/a]
+    stdin: "r\nnew\n"
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: answer with a new name in a new folder
+    args: [unzip, c.zip, d/a]
+    stdin: "r\ne/f/new\n"
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: answer with a new name under -d
+    args: [unzip, c.zip, d/a, -d, o]
+    stdin: "r\nnew\n"
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: o, dir: true}
+      - {path: o/d, dir: true}
+      - {path: o/d/a, data: "old\n"}
+  - name: answer with a new name that exists
+    args: [unzip, c.zip, d/a]
+    stdin: "r\nd/a\ny\n"
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: answer with empty names
+    args: [unzip, c.zip, d/a]
+    stdin: "r\n\n\nnew\n"
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: a new name at the end of the input
+    args: [unzip, c.zip, d/a]
+    stdin: "r\n"
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: an empty answer
+    args: [unzip, c.zip, d/a]
+    stdin: "\nyes\n"
+    files:
+      - {path: c.zip, data64: *c}
+      - {path: d, dir: true}
+      - {path: d/a, data: "old\n"}
+  - name: names without regard to case
+    args: [unzip, -C, a.zip, BIG, D/a]
+    files:
+      - {path: a.zip, data64: *a}

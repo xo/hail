@@ -128,3 +128,176 @@ cases:
   - name: an exclude without a pattern
     args: [zip, ../a.zip, c, -x]
     files: *tree
+  - name: include
+    args: [zip, -r, ../a.zip, d, c.txt, -i, "*.txt"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: include and exclude
+    args: [zip, -r, ../a.zip, d, c.txt, -i, "*.txt", "*.go", -x, "c*"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: include with the value attached
+    args: [zip, "-ri*.go", ../a.zip, d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: exclude with the value attached
+    args: [zip, -r, ../a.zip, d, "-x*.go"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: include with a long option
+    args: [zip, -r, "--include=*.go", ../a.zip, d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: a list of include that @ ends
+    args: [zip, -r, -i, "*.go", "*.txt", "@", ../a.zip, d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: include nothing
+    args: [zip, -r, ../a.zip, d, -i, zz]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: exclude everything
+    args: [zip, -r, ../a.zip, d, -x, "*"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: include without a value
+    args: [zip, -r, ../a.zip, d, -i]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: verbose
+    args: [zip, -rv, ../a.zip, d, c.txt]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: quiet and then verbose
+    args: [zip, -qv, ../a.zip, c.txt]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: verbose and then quiet
+    args: [zip, -vq, ../a.zip, c.txt]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: do not compress a suffix
+    args: [zip, -n, .txt, ../a.zip, c.txt]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: do not compress one of the suffixes
+    args: [zip, -n, ".go:.txt", ../a.zip, c.txt]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: without extra fields
+    args: [zip, -X, ../a.zip, c.txt]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: grow
+    args: [zip, -g, ../a.zip, c.txt]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: freshen an archive that is missing
+    args: [zip, -f, ../a.zip, c.txt]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: update an archive that is missing
+    args: [zip, -u, ../a.zip, c.txt]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: update an archive that is missing without names
+    args: [zip, -u, ../a.zip]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: a comment
+    args: [zip, -z, ../a.zip, c.txt]
+    stdin: "one\ntwo\n.\nthree\n"
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: a comment with -q
+    args: [zip, -qz, ../a.zip, c.txt]
+    stdin: "one\n"
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: a comment without files
+    args: [zip, -z, ../a.zip]
+    stdin: "one\n"
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+  - name: delete with verbose off keeps the rest
+    args: [zip, k.zip, -d, l, --out, ../o.zip]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+      - {path: k.zip, data64: "UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAAAkAYSBjb21tZW50"}
+  - name: freshen a name that is missing
+    args: [zip, -f, k.zip, nope, --out, ../o.zip]
+    files:
+      - {path: d, dir: true}
+      - {path: d/b.go, data: "bb\n"}
+      - {path: d/a.txt, data: "a\n"}
+      - {path: c.txt, data: "c\n"}
+      - {path: k.zip, data64: "UEsDBAoAAAAAAIMYIigHoerdAgAAAAIAAAADABwAZC9hVVQJAAMlwG44cSIma3V4CwABBOgDAAAE6AMAAGEKUEsDBAoAAAAAAIMYIihN0zaYAwAAAAMAAAABABwAbFVUCQADJcBuOCXAbjh1eAsAAQToAwAABOgDAABkL2FQSwECHgMKAAAAAACDGCIoB6Hq3QIAAAACAAAAAwAYAAAAAAABAAAApIEAAAAAZC9hVVQFAAMlwG44dXgLAAEE6AMAAAToAwAAUEsBAh4DCgAAAAAAgxgiKE3TNpgDAAAAAwAAAAEAGAAAAAAAAAAAAP+hPwAAAGxVVAUAAyXAbjh1eAsAAQToAwAABOgDAABQSwUGAAAAAAIAAgCQAAAAfQAAAAkAYSBjb21tZW50"}

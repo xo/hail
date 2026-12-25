@@ -565,3 +565,24 @@ cases:
   - name: a missing file in C.UTF-8
     args: [du, nofile]
     env: [LC_ALL=C.UTF-8]
+  - name: an empty name
+    args: [du, "", d]
+    files: &link
+      - {path: d, dir: true}
+      - {path: d/f, data: "x"}
+      - {path: l, link: none}
+      - {path: e, dir: true}
+      - {path: e/l, link: none}
+      - {path: g, link: d}
+  - name: a link to nothing with -L
+    args: [du, -L, l]
+    files: *link
+  - name: a link to nothing with -H
+    args: [du, -H, l]
+    files: *link
+  - name: a link to nothing in a folder with -L
+    args: [du, -L, e]
+    files: *link
+  - name: -H after -L
+    args: [du, -aL, -H, e, g]
+    files: *link
