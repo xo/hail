@@ -39,6 +39,12 @@ func (inv *Invocation) TLSClient(ctx context.Context, conn net.Conn, o TLSOption
 	}
 	now := inv.Now()
 	var problems []CertProblem
+	switch {
+	case now.After(certs[0].NotAfter):
+		problems = append(problems, CertExpired)
+	case now.Before(certs[0].NotBefore):
+		problems = append(problems, CertNotYetValid)
+	}
 	_, err := certs[0].Verify(x509.VerifyOptions{Roots: roots, Intermediates: inter, CurrentTime: now})
 	var unknown x509.UnknownAuthorityError
 	var invalid x509.CertificateInvalidError
@@ -47,15 +53,14 @@ func (inv *Invocation) TLSClient(ctx context.Context, conn net.Conn, o TLSOption
 	case errors.As(err, &unknown):
 		problems = append(problems, CertUnknownIssuer)
 	case errors.As(err, &invalid) && invalid.Reason == x509.Expired:
-		// the check of the times below names this fault
+		// Verify gives this error for the certificate of an authority too,
+		// and then it did not check who signed that one. The server chooses
+		// the certificates that it sends, so such a chain proves nothing.
+		if len(problems) == 0 {
+			problems = append(problems, CertUnknownIssuer)
+		}
 	default:
 		problems = append(problems, CertInvalid)
-	}
-	switch {
-	case now.After(certs[0].NotAfter):
-		problems = append(problems, CertExpired)
-	case now.Before(certs[0].NotBefore):
-		problems = append(problems, CertNotYetValid)
 	}
 	if err := certs[0].VerifyHostname(o.ServerName); err != nil {
 		problems = append(problems, CertHostname)
