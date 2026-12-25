@@ -55,7 +55,10 @@ const (
 	pidRegion    = 8  // PROC_PIDREGIONPATHINFO
 	pidVnodePath = 9  // PROC_PIDVNODEPATHINFO
 	pidPath      = 11 // PROC_PIDPATHINFO
-	fdVnodePath  = 2  // PROC_PIDFDVNODEPATHINFO
+	// pidFileRegion is PROC_PIDREGIONPATHINFO2, which skips the regions
+	// without a file. The header of the SDK leaves it out.
+	pidFileRegion = 22
+	fdVnodePath   = 2 // PROC_PIDFDVNODEPATHINFO
 
 	// pidPathSize is PROC_PIDPATHINFO_MAXSIZE.
 	pidPathSize = 4 * maxPath
@@ -255,11 +258,24 @@ func (darwinSource) files(pid int) ([]procFile, error) {
 const maxRegions = 1 << 20
 
 func (darwinSource) maps(pid int) ([]procMap, error) {
+	return readRegions(pid, pidRegion)
+}
+
+// fileMaps returns the maps that have a file. A process has thousands of
+// regions without one, and each region takes a call, so maps needs about 50
+// times as long.
+func (darwinSource) fileMaps(pid int) ([]procMap, error) {
+	return readRegions(pid, pidFileRegion)
+}
+
+// readRegions reads the regions of the memory of the process pid with
+// flavor.
+func readRegions(pid, flavor int) ([]procMap, error) {
 	var maps []procMap
 	b := make([]byte, macRegionSize)
 	page := uint64(unix.Getpagesize())
 	for addr := uint64(0); len(maps) < maxRegions; {
-		n, err := pidInfo(pid, pidRegion, addr, b)
+		n, err := pidInfo(pid, flavor, addr, b)
 		if err != nil {
 			if len(maps) == 0 {
 				return nil, err

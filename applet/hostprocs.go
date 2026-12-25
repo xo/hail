@@ -323,6 +323,32 @@ func (h *hostProcs) readProcess(pid int, name string) ([]byte, error) {
 	return nil, &fs.PathError{Op: "open", Path: procPath(pid, name), Err: unsupported}
 }
 
+// fileMapper is a procSource that reads the maps of files alone, faster than
+// all maps.
+type fileMapper interface {
+	fileMaps(pid int) ([]procMap, error)
+}
+
+// MappedFiles returns the paths of the files that the process pid maps. It
+// is not a method of Procs, so an applet asserts it.
+func (h *hostProcs) MappedFiles(pid int) ([]string, error) {
+	read := h.src.maps
+	if fm, ok := h.src.(fileMapper); ok {
+		read = fm.fileMaps
+	}
+	maps, err := read(pid)
+	if err != nil {
+		return nil, missing(pid, "maps", err)
+	}
+	var paths []string
+	for _, m := range maps {
+		if strings.HasPrefix(m.path, "/") {
+			paths = append(paths, m.path)
+		}
+	}
+	return paths, nil
+}
+
 // ReadLink returns the target of the link name of the process pid.
 func (h *hostProcs) ReadLink(pid int, name string) (string, error) {
 	if pid <= 0 {

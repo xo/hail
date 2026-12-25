@@ -4,6 +4,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"io/fs"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -260,5 +261,26 @@ func TestDecodeTimespec(t *testing.T) {
 	}
 	if _, err := decodeTimespec(b[:8]); err == nil {
 		t.Error("8 bytes gave no error")
+	}
+}
+
+// fileMapSource is a fakeSource that reads the maps of files alone, as the
+// source of macOS does.
+type fileMapSource struct{ *fakeSource }
+
+func (fileMapSource) fileMaps(int) ([]procMap, error) {
+	return []procMap{{path: "/lib/x"}}, nil
+}
+
+// TestMappedFiles checks that MappedFiles names the maps that have a file,
+// and that it asks a source for these maps alone when the source can.
+func TestMappedFiles(t *testing.T) {
+	h, src := fakeProcs()
+	if got, err := h.MappedFiles(1); err != nil || !slices.Equal(got, []string{"/bin/sh"}) {
+		t.Errorf("MappedFiles = %q, %v", got, err)
+	}
+	h = newHostProcs(fileMapSource{src}, 16)
+	if got, err := h.MappedFiles(1); err != nil || !slices.Equal(got, []string{"/lib/x"}) {
+		t.Errorf("MappedFiles of files alone = %q, %v", got, err)
 	}
 }

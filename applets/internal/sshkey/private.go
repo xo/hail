@@ -278,14 +278,14 @@ func readPEM(data, pass []byte) (crypto.Signer, error) {
 	}
 	var raw any
 	var err error
+	der := block.Bytes
 	switch {
 	case block.Type == "ENCRYPTED PRIVATE KEY":
 		if len(pass) == 0 {
 			return nil, ErrPassphrase
 		}
-		der, derr := decryptPKCS8(block.Bytes, pass)
-		if derr != nil {
-			return nil, derr
+		if der, err = decryptPKCS8(block.Bytes, pass); err != nil {
+			return nil, err
 		}
 		defer clear(der)
 		raw, err = x509.ParsePKCS8PrivateKey(der)
@@ -293,14 +293,24 @@ func readPEM(data, pass []byte) (crypto.Signer, error) {
 		if len(pass) == 0 {
 			return nil, ErrPassphrase
 		}
-		raw, err = ssh.ParseRawPrivateKeyWithPassphrase(data, pass)
+		if raw, err = ssh.ParseRawPrivateKeyWithPassphrase(data, pass); err != nil {
+			// The function is deprecated because the format is weak, and
+			// ssh-keygen -m PEM writes the format.
+			if der, err = x509.DecryptPEMBlock(block, pass); err != nil { //nolint:staticcheck
+				return nil, bad
+			}
+			defer clear(der)
+			err = ErrFormat
+		}
 	case block.Type == "OPENSSH PRIVATE KEY":
 		return nil, bad
 	default:
 		raw, err = ssh.ParseRawPrivateKey(data)
 	}
 	if err != nil {
-		return nil, bad
+		if raw, err = parseExplicitEC(der); err != nil {
+			return nil, bad
+		}
 	}
 	switch k := raw.(type) {
 	case *rsa.PrivateKey:

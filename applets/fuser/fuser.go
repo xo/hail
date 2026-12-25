@@ -462,18 +462,36 @@ func (f *finder) uses(procs applet.Procs, p *proc.Proc, t target) int {
 			}
 		}
 	}
-	if t.sockets == nil {
-		if buf, err := procs.ReadFile(p.PID, "maps"); err == nil {
-			for _, line := range strings.Split(string(buf), "\n") {
-				fields := strings.Fields(line)
-				if len(fields) >= 6 && match(strings.Join(fields[5:], " ")) {
-					u |= useMap
-					break
-				}
-			}
-		}
+	if t.sockets == nil && slices.ContainsFunc(mappedFiles(procs, p.PID), match) {
+		u |= useMap
 	}
 	return u
+}
+
+// fileMapper is a part Procs that names the files that a process maps,
+// without a read of all its maps.
+type fileMapper interface {
+	MappedFiles(pid int) ([]string, error)
+}
+
+// mappedFiles returns the paths in the maps of the process pid, or nil when
+// the maps cannot be read.
+func mappedFiles(procs applet.Procs, pid int) []string {
+	if fm, ok := procs.(fileMapper); ok {
+		paths, _ := fm.MappedFiles(pid)
+		return paths
+	}
+	buf, err := procs.ReadFile(pid, "maps")
+	if err != nil {
+		return nil
+	}
+	var paths []string
+	for line := range strings.Lines(string(buf)) {
+		if fields := strings.Fields(line); len(fields) >= 6 {
+			paths = append(paths, strings.Join(fields[5:], " "))
+		}
+	}
+	return paths
 }
 
 // writable reports whether the fdinfo info is of a file open to write.
