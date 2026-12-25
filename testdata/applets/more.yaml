@@ -644,3 +644,9 @@ cases:
     stdin: ""
     terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: [" ", " "]}
     files: [*tid, *tih, *ti, *f1]
+  - name: a missing file with an escape sequence in its name
+    args: [more, "a\e[31mb"]
+    env: [TERM=hail, TERMINFO=/w/ti]
+    terminal: {stdin: true, stdout: true, stderr: true, rows: 10, cols: 40}
+    files: [*tid, *tih, *ti]
+    skip: "on a terminal, the applet writes a control character of a name as an escape (D82)"

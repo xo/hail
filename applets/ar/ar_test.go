@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -88,5 +89,40 @@ func TestObjects(t *testing.T) {
 	}
 	if !bytes.Equal(got, want) {
 		t.Errorf("the applet wrote %d bytes that differ from the %d bytes of ar", len(got), len(want))
+	}
+}
+
+// TestTerminalNames checks that a name of an archive sends no control
+// character to a terminal, and that a pipe gets the name as it is.
+func TestTerminalNames(t *testing.T) {
+	const name = "a\x1b[31mb"
+	made, err := applettest.Run(Ar, &applettest.Case{
+		Args: []string{"ar", "rc", "x.a", name}, Files: []applettest.File{{Path: name, Data: "x"}},
+	})
+	if err != nil || made.Status != 0 {
+		t.Fatalf("ar rc = %+v, %v", made, err)
+	}
+	i := slices.IndexFunc(made.Files, func(f applettest.File) bool { return f.Path == "x.a" })
+	if i < 0 {
+		t.Fatalf("no archive in %v", made.Files)
+	}
+	for _, tt := range []struct {
+		args     []string
+		terminal *applettest.Terminal
+		want     string
+	}{
+		{[]string{"t", "x.a"}, nil, name + "\n"},
+		{[]string{"t", "x.a"}, &applettest.Terminal{Stdout: true}, `a\033[31mb` + "\n"},
+		{[]string{"tv", "x.a"}, &applettest.Terminal{Stdout: true}, ` a\033[31mb` + "\n"},
+		{[]string{"xv", "x.a"}, &applettest.Terminal{Stdout: true}, `x - a\033[31mb` + "\n"},
+		{[]string{"t", "x.a", name + "c"}, &applettest.Terminal{Stdout: true, Stderr: true}, `no entry a\033[31mbc in archive` + "\n"},
+	} {
+		got, err := applettest.Run(Ar, &applettest.Case{Args: append([]string{"ar"}, tt.args...), Files: made.Files[i : i+1], Terminal: tt.terminal})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if out := got.Stdout; !strings.HasSuffix(out, tt.want) || tt.terminal != nil && strings.Contains(out, "\x1b") {
+			t.Errorf("ar %q = %q, want the end %q", tt.args, out, tt.want)
+		}
 	}
 }

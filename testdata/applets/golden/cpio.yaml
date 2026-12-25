@@ -2066,3 +2066,15 @@ cases:
   - path: b
     data: x
     mode: "644"
+- name: list a name that holds an escape sequence
+  stdout: |
+    a[31mb
+  stderr: |
+    1 block
+  status: 0
+- name: list a name that holds an escape sequence on a terminal
+  stdout: |
+    a[31mb
+  stderr: |
+    1 block
+  status: 0

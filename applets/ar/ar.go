@@ -23,6 +23,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/mode"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
@@ -129,7 +130,7 @@ func help(inv *applet.Invocation, w io.Writer) {
 // the help.
 func usage(inv *applet.Invocation, format string, args ...any) applet.Result {
 	if format != "" {
-		fmt.Fprintf(inv.Stderr, "%s: %s\n", inv.Name(), fmt.Sprintf(format, args...))
+		fmt.Fprintf(inv.Stderr, "%s: %s\n", inv.Name(), quotestyle.Message(inv, format, args...))
 	}
 	help(inv, inv.Stderr)
 	return applet.Exit(1)
@@ -137,7 +138,7 @@ func usage(inv *applet.Invocation, format string, args ...any) applet.Result {
 
 // fatal writes a message and ends ar.
 func fatal(inv *applet.Invocation, format string, args ...any) applet.Result {
-	fmt.Fprintf(inv.Stderr, "%s: %s\n", inv.Name(), fmt.Sprintf(format, args...))
+	fmt.Fprintf(inv.Stderr, "%s: %s\n", inv.Name(), quotestyle.Message(inv, format, args...))
 	return applet.Exit(1)
 }
 
@@ -356,7 +357,7 @@ func (a *archiver) run() applet.Result {
 	switch {
 	case errors.Is(err, fs.ErrNotExist) && writes:
 		if !o.quietNew {
-			fmt.Fprintf(a.inv.Stderr, "%s: creating %s\n", a.inv.Name(), o.archive)
+			fmt.Fprint(a.inv.Stderr, quotestyle.Message(a.inv, "%s: creating %s\n", a.inv.Name(), o.archive))
 		}
 		created = true
 	case errors.Is(err, fs.ErrNotExist) && o.op == 0:
@@ -486,7 +487,7 @@ func (a *archiver) each() applet.Result {
 		}
 		if !found {
 			_ = a.out.Flush()
-			fmt.Fprintf(a.inv.Stderr, "no entry %s in archive\n", name)
+			fmt.Fprint(a.inv.Stderr, quotestyle.Message(a.inv, "no entry %s in archive\n", name))
 		}
 	}
 	return applet.Exit(0)
@@ -498,12 +499,18 @@ func (a *archiver) list(m *member) (applet.Result, bool) {
 		t := time.Unix(m.date, 0).In(a.inv.Zone())
 		fmt.Fprintf(a.out, "%s %d/%d %6d %s ", modeText(m.mode), m.uid, m.gid, m.size, t.Format("Jan _2 15:04 2006"))
 	}
-	a.out.WriteString(m.name)
+	a.out.WriteString(a.shown(m.name))
 	if a.o.offsets {
 		fmt.Fprintf(a.out, " 0x%x", m.off)
 	}
 	a.out.WriteByte('\n')
 	return applet.Result{}, true
+}
+
+// shown returns the name s of a member for the standard output: as GNU ar
+// writes it, but on a terminal with no control character.
+func (a *archiver) shown(s string) string {
+	return quotestyle.Terminal(a.inv, 1, s)
 }
 
 // modeText returns the permissions of mode as ls shows them.
@@ -537,7 +544,7 @@ func (a *archiver) print(m *member) (applet.Result, bool) {
 		return a.fatal("%s is not a valid archive", a.o.archive), false
 	}
 	if a.o.verbose {
-		fmt.Fprintf(a.out, "\n<%s>\n\n", m.name)
+		fmt.Fprintf(a.out, "\n<%s>\n\n", a.shown(m.name))
 	}
 	if err := a.copy(a.out, m); err != nil {
 		return a.copyFailed(err), false
@@ -603,13 +610,13 @@ func (a *archiver) extract(m *member) (applet.Result, bool) {
 	name := lastPart(m.name)
 	if name != m.name {
 		_ = a.out.Flush()
-		fmt.Fprintf(a.inv.Stderr, "%s: illegal output pathname for archive member: %s, using '%s' instead\n", a.inv.Name(), m.name, name)
+		fmt.Fprint(a.inv.Stderr, quotestyle.Message(a.inv, "%s: illegal output pathname for archive member: %s, using '%s' instead\n", a.inv.Name(), m.name, name))
 	}
 	if m.cut || name == "" || name == "." || name == ".." {
 		return a.fatal("%s is not a valid archive", a.o.archive), false
 	}
 	if a.o.verbose {
-		fmt.Fprintf(a.out, "x - %s\n", name)
+		fmt.Fprintf(a.out, "x - %s\n", a.shown(name))
 	}
 	if a.o.output != "" {
 		name = strings.TrimRight(a.o.output, "/") + "/" + name
@@ -621,7 +628,7 @@ func (a *archiver) extract(m *member) (applet.Result, bool) {
 	}
 	if err != nil {
 		_ = a.out.Flush()
-		fmt.Fprintf(a.inv.Stderr, "%s: %s\n", name, applet.ErrorText(err))
+		fmt.Fprint(a.inv.Stderr, quotestyle.Message(a.inv, "%s: %s\n", name, applet.ErrorText(err)))
 		return applet.Exit(1), false
 	}
 	err = a.copy(f, m)
@@ -687,12 +694,12 @@ func (a *archiver) remove() {
 		i := a.find(a.key(name))
 		if i < 0 {
 			if a.o.verbose {
-				fmt.Fprintf(a.out, "No member named `%s'\n", name)
+				fmt.Fprintf(a.out, "No member named `%s'\n", a.shown(name))
 			}
 			continue
 		}
 		if a.o.verbose {
-			fmt.Fprintf(a.out, "d - %s\n", name)
+			fmt.Fprintf(a.out, "d - %s\n", a.shown(name))
 		}
 		a.members = slices.Delete(a.members, i, i+1)
 	}
@@ -709,7 +716,7 @@ func (a *archiver) move() (applet.Result, bool) {
 		a.members = slices.Delete(a.members, i, i+1)
 		a.members = slices.Insert(a.members, a.place(), m)
 		if a.o.verbose {
-			fmt.Fprintf(a.out, "m - %s\n", name)
+			fmt.Fprintf(a.out, "m - %s\n", a.shown(name))
 		}
 	}
 	return applet.Result{}, true
@@ -739,7 +746,7 @@ func (a *archiver) add() (applet.Result, bool) {
 		if i < 0 {
 			a.members = slices.Insert(a.members, a.place(), m)
 			if a.o.verbose {
-				fmt.Fprintf(a.out, "a - %s\n", name)
+				fmt.Fprintf(a.out, "a - %s\n", a.shown(name))
 			}
 			continue
 		}
@@ -753,7 +760,7 @@ func (a *archiver) add() (applet.Result, bool) {
 			a.members = slices.Insert(a.members, a.place(), m)
 		}
 		if a.o.verbose {
-			fmt.Fprintf(a.out, "r - %s\n", name)
+			fmt.Fprintf(a.out, "r - %s\n", a.shown(name))
 		}
 	}
 	return applet.Result{}, true

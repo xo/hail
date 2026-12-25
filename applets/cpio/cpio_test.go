@@ -595,3 +595,37 @@ func FuzzRead(f *testing.F) {
 		}
 	})
 }
+
+// TestTerminalNames checks that a name of an archive sends no control
+// character to a terminal, and that a pipe gets the name as it is.
+func TestTerminalNames(t *testing.T) {
+	const name = "a\x1b[31m\nb"
+	made, err := applettest.Run(Cpio, &applettest.Case{
+		Args: []string{"cpio", "-o0", "--quiet"}, Stdin: name + "\x00",
+		Files: []applettest.File{{Path: name, Data: "x"}},
+	})
+	if err != nil || made.Status != 0 {
+		t.Fatalf("cpio -o = %+v, %v", made, err)
+	}
+	tests := []struct {
+		args     []string
+		terminal *applettest.Terminal
+		want     string
+	}{
+		{[]string{"-t"}, nil, name + "\n"},
+		{[]string{"-t"}, &applettest.Terminal{Stdout: true}, `a\033[31m\nb` + "\n"},
+		{[]string{"-tv"}, &applettest.Terminal{Stdout: true}, `a\033[31m\nb` + "\n"},
+		{[]string{"-iv"}, &applettest.Terminal{Stdout: true, Stderr: true}, `a\033[31m\nb` + "\n"},
+	}
+	for _, tt := range tests {
+		got, err := applettest.Run(Cpio, &applettest.Case{
+			Args: append([]string{"cpio", "--quiet"}, tt.args...), Stdin: made.Stdout, Terminal: tt.terminal,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if out := got.Stdout; !strings.HasSuffix(out, tt.want) || tt.terminal != nil && strings.Contains(out, "\x1b") {
+			t.Errorf("cpio %q = %q, want the end %q", tt.args, out, tt.want)
+		}
+	}
+}

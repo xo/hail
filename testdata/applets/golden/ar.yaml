@@ -1040,3 +1040,21 @@ cases:
   stdout: ""
   stderr: "Usage: ar [emulation options] [-]{dmpqrstx}[abcDfilMNoOPsSTuvV] [--plugin <name>] [member-name] [count] archive-file file...\n       ar -M [<mri-script]\n commands:\n  d            - delete file(s) from the archive\n  m[ab]        - move file(s) in the archive\n  p            - print file(s) found in the archive\n  q[f]         - quick append file(s) to the archive\n  r[ab][f][u]  - replace existing or insert new file(s) into the archive\n  s            - act as ranlib\n  t[O][v]      - display contents of the archive\n  x[o]         - extract file(s) from the archive\n command specific modifiers:\n  [a]          - put file(s) after [member-name]\n  [b]          - put file(s) before [member-name] (same as [i])\n  [D]          - use zero for timestamps and uids/gids (default)\n  [U]          - use actual timestamps and uids/gids\n  [N]          - use instance [count] of name\n  [f]          - truncate inserted file names\n  [P]          - use full path names when matching\n  [o]          - preserve original dates\n  [O]          - display offsets of files in the archive\n  [u]          - only replace files that are newer than current archive contents\n generic modifiers:\n  [c]          - do not warn if the library had to be created\n  [s]          - create an archive index (cf. ranlib)\n  [l <text> ]  - specify the dependencies of this library\n  [S]          - do not build a symbol table\n  [T]          - deprecated, use --thin instead\n  [v]          - be verbose\n  [V]          - display the version number\n  @<file>      - read options from <file>\n  --target=BFDNAME - specify the target object format as BFDNAME\n  --output=DIRNAME - specify the output directory for extraction operations\n  --record-libdeps=<text> - specify the dependencies of this library\n  --thin       - make a thin archive\n optional:\n  --plugin <p> - load the specified plugin\n emulation options: \n  No emulation specific options\nar: supported targets: elf64-x86-64 elf32-i386 elf32-x86-64 pei-i386 pe-x86-64 pei-x86-64 elf64-little elf64-big elf32-little elf32-big pe-bigobj-x86-64 pe-i386 pe-bigobj-i386 pdb elf64-bpfle elf64-bpfbe srec symbolsrec verilog tekhex binary ihex plugin\n"
   status: 1
+- name: list a name that holds an escape sequence
+  stdout: |
+    a[31mb
+  stderr: ""
+  status: 0
+  files:
+  - path: e.a
+    data: "!<arch>\na\x1b[31mb/        0           0     0     644     1         `\nx\n"
+    mode: "644"
+- name: list a name that holds an escape sequence on a terminal
+  stdout: |
+    a[31mb
+  stderr: ""
+  status: 0
+  files:
+  - path: e.a
+    data: "!<arch>\na\x1b[31mb/        0           0     0     644     1         `\nx\n"
+    mode: "644"

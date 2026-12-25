@@ -26,6 +26,7 @@ import (
 	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
@@ -97,7 +98,7 @@ type options struct {
 // at once, as in the reference.
 func (o *options) flags(inv *applet.Invocation) *ox.FlagSet {
 	bad := func(text string, args ...any) error {
-		inv.Errorf(text, args...)
+		quotestyle.Errorf(inv, text, args...)
 		return &applet.Stop{Status: statusFail, Usage: true}
 	}
 	mode := func(m byte) func(*ox.Context) error {
@@ -460,12 +461,12 @@ type fileKey struct {
 // warn writes a message and marks the run as failed.
 func (c *copier) warn(format string, args ...any) {
 	c.failed = true
-	c.inv.Errorf(format, args...)
+	quotestyle.Errorf(c.inv, format, args...)
 }
 
 // fatal writes a message and returns the result of a failed run.
 func (c *copier) fatal(format string, args ...any) applet.Result {
-	c.inv.Errorf(format, args...)
+	quotestyle.Errorf(c.inv, format, args...)
 	return applet.Exit(statusFail)
 }
 
@@ -496,7 +497,7 @@ func (c *copier) changeDir(make bool) (applet.Result, bool) {
 // named writes the name of a file for -v, and a dot for -V.
 func (c *copier) named(name string) {
 	if c.o.verbose {
-		_, _ = io.WriteString(c.inv.Stderr, name+"\n")
+		_, _ = io.WriteString(c.inv.Stderr, quotestyle.Terminal(c.inv, 2, name)+"\n")
 	}
 	if c.o.dot {
 		_, _ = io.WriteString(c.inv.Stderr, ".")
@@ -534,7 +535,7 @@ func (c *copier) remote(name string) bool {
 	if c.o.forceLocal || !colon || host == "" || strings.Contains(host, "/") || vfs.IsAbs(name) {
 		return false
 	}
-	c.inv.Errorf("Cannot open %s: an archive of another host is not supported (use --force-local for a file with a colon in its name)", name)
+	quotestyle.Errorf(c.inv, "Cannot open %s: an archive of another host is not supported (use --force-local for a file with a colon in its name)", name)
 	return true
 }
 
@@ -599,7 +600,7 @@ func (c *copier) stripPrefix(name string) string {
 	}
 	if prefix := name[:end]; !c.removed[prefix] {
 		c.removed[prefix] = true
-		c.inv.Errorf("Removing leading `%s' from member names", prefix)
+		quotestyle.Errorf(c.inv, "Removing leading `%s' from member names", prefix)
 	}
 	if end == len(name) {
 		return "."

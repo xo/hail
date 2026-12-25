@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/applets/internal/width"
 	"github.com/xo/hail/regex"
 	"github.com/xo/terminfo"
@@ -196,7 +197,7 @@ func (p *pager) main() applet.Result {
 		p.printBanner = true
 	}
 	if !p.noTTYIn && len(p.names) == 0 {
-		p.inv.Errorf("bad usage")
+		quotestyle.Errorf(p.inv, "bad usage")
 		return p.inv.Usage(1, "")
 	}
 	if !p.noTTYOut {
@@ -326,6 +327,12 @@ func (p *pager) fseek(pos int64) {
 	p.cur.seek(pos)
 }
 
+// shown returns the name s of a file as more writes it. On a terminal it
+// holds no control character.
+func (p *pager) shown(s string) string {
+	return quotestyle.Terminal(p.inv, 1, s)
+}
+
 // checkf opens the file name, and checks that it is a text file.
 func (p *pager) checkf(name string) {
 	p.curLine = 0
@@ -341,24 +348,24 @@ func (p *pager) checkf(name string) {
 		if p.clearLineEnds {
 			p.putp(p.eraseLine)
 		}
-		p.inv.Errorf("cannot open %s: %s", name, applet.ErrorText(err))
+		quotestyle.Errorf(p.inv, "cannot open %s: %s", name, applet.ErrorText(err))
 		return
 	}
 	fi, err := f.Stat()
 	if err != nil {
 		f.Close()
-		p.inv.Errorf("stat of %s failed: %s", name, applet.ErrorText(err))
+		quotestyle.Errorf(p.inv, "stat of %s failed: %s", name, applet.ErrorText(err))
 		return
 	}
 	if fi.IsDir() {
 		f.Close()
-		p.out.writeString("\n*** " + name + ": directory ***\n\n")
+		p.out.writeString("\n*** " + p.shown(name) + ": directory ***\n\n")
 		return
 	}
 	p.cur = newSource(f, true)
 	p.fileSize = fi.Size()
 	if p.fileSize > 0 && !p.isText(f) {
-		p.out.writeString("\n******** " + name + ": Not a text file ********\n\n")
+		p.out.writeString("\n******** " + p.shown(name) + ": Not a text file ********\n\n")
 		p.cur.close()
 		p.cur = nil
 		return
@@ -439,7 +446,7 @@ func (p *pager) displayFile(left int) error {
 			if p.clearLineEnds {
 				p.putp(p.eraseLine)
 			}
-			p.out.writeString(p.names[p.argvPos] + "\n")
+			p.out.writeString(p.shown(p.names[p.argvPos]) + "\n")
 			if p.clearLineEnds {
 				p.putp(p.eraseLine)
 			}
@@ -689,7 +696,7 @@ func (p *pager) outputPrompt(filename *string) {
 	p.printPrompt("--More--")
 	switch {
 	case filename != nil:
-		p.printPrompt("(Next file: " + *filename + ")")
+		p.printPrompt("(Next file: " + p.shown(*filename) + ")")
 	case !p.noTTYIn && p.fileSize > 0:
 		if pos := p.filePos * 100 / p.fileSize; pos == 100 {
 			p.eraseToCol(0)
@@ -969,7 +976,7 @@ func (p *pager) changeFile(nskip int) {
 	} else {
 		p.out.writeString("...Skipping back to file ")
 	}
-	p.out.writeString(p.names[p.argvPos] + "\n")
+	p.out.writeString(p.shown(p.names[p.argvPos]) + "\n")
 	if p.clearLineEnds {
 		p.putp(p.eraseLine)
 	}
@@ -1478,7 +1485,7 @@ func (p *pager) keyCommand(filename *string) (int, error) {
 			p.eraseToCol(0)
 			var s string
 			if !p.noTTYIn {
-				s = fmt.Sprintf("\"%s\" line %d", p.names[p.argvPos], p.curLine)
+				s = fmt.Sprintf("\"%s\" line %d", p.shown(p.names[p.argvPos]), p.curLine)
 			} else {
 				s = fmt.Sprintf("[Not a file] line %d", p.curLine)
 			}

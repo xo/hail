@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/internal/ptrsort"
 	"github.com/xo/hail/vfs"
 )
@@ -62,7 +63,7 @@ func (c *copier) eachName(do func(name string) error) error {
 			return err
 		}
 		if name == "" {
-			c.inv.Errorf("blank line ignored")
+			quotestyle.Errorf(c.inv, "blank line ignored")
 			continue
 		}
 		if err := do(name); err != nil {
@@ -227,7 +228,7 @@ func (w *creation) add(name string) error {
 	}
 	if w.o.truncate {
 		for _, s := range h.truncated(w.o.format) {
-			w.inv.Errorf("%s: truncating %s", h.name, s)
+			quotestyle.Errorf(w.inv, "%s: truncating %s", h.name, s)
 		}
 	}
 	var stored bool
@@ -247,7 +248,7 @@ func (w *creation) add(name string) error {
 		stored, err = w.write(in, nil)
 	default:
 		if h.special() && w.o.format == formatTar {
-			w.inv.Errorf("%s not dumped: not a regular file", name)
+			quotestyle.Errorf(w.inv, "%s not dumped: not a regular file", name)
 			return nil
 		}
 		if h.special() && tar && w.oldName(in, key) {
@@ -436,7 +437,7 @@ func (w *creation) write(in *input, data io.Reader) (stored bool, err error) {
 	}
 	b, err := h.encode(w.o.format)
 	if err != nil {
-		w.inv.Errorf("%s: %v", h.name, err)
+		quotestyle.Errorf(w.inv, "%s: %v", h.name, err)
 		// The reference names a link that it leaves out, and not a file.
 		return errors.Is(err, errLinkLong), nil
 	}
@@ -452,7 +453,7 @@ func (w *creation) write(in *input, data io.Reader) (stored bool, err error) {
 			return false, err
 		}
 		if n < h.size {
-			w.inv.Errorf("File %s shrunk by %d bytes, padding with zeros", in.path, h.size-n)
+			quotestyle.Errorf(w.inv, "File %s shrunk by %d bytes, padding with zeros", in.path, h.size-n)
 			if err := w.zeros(h.size - n); err != nil {
 				return false, err
 			}

@@ -417,3 +417,13 @@ cases:
   - name: "no archive"
     args: ["ar", "t"]
     skip: "the text of the usage is that of hail (D53)"
+  - name: "list a name that holds an escape sequence"
+    args: ["ar", "t", "e.a"]
+    files:
+      - {path: e.a, data64: "ITxhcmNoPgphG1szMW1iLyAgICAgICAgMCAgICAgICAgICAgMCAgICAgMCAgICAgNjQ0ICAgICAxICAgICAgICAgYAp4Cg=="}
+  - name: "list a name that holds an escape sequence on a terminal"
+    args: ["ar", "t", "e.a"]
+    terminal: {stdout: true}
+    files:
+      - {path: e.a, data64: "ITxhcmNoPgphG1szMW1iLyAgICAgICAgMCAgICAgICAgICAgMCAgICAgMCAgICAgNjQ0ICAgICAxICAgICAgICAgYAp4Cg=="}
+    skip: "on a terminal, the applet writes a control character of a name as an escape (D82)"

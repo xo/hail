@@ -73,7 +73,7 @@ number means a decision of hail.
 | [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Proposed. Amended by D76 for the name hail, and by D79 for making the links |
 | [D49](D049-an-applet-takes-its-whole-world-from-its-invocation.md) | An applet takes its whole world from its invocation | Proposed |
 | [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed. Amended by D76 for the tags and the module of the guests. Amended by D78 for a build by TinyGo |
-| [D51](D051-gnu-on-linux-amd64-is-the-reference-for-every-applet-through-golden-files.md) | GNU on Linux amd64 is the reference for every applet, through golden files | Proposed. Amended by D58 for hail nano, by D73 for dmesg on two BSD systems, and on 2026-12-11 for commands that GNU does not have |
+| [D51](D051-gnu-on-linux-amd64-is-the-reference-for-every-applet-through-golden-files.md) | GNU on Linux amd64 is the reference for every applet, through golden files | Proposed. Amended by D58 for hail nano, by D73 for dmesg on two BSD systems, by D82 for ar, cpio and more on a terminal, and on 2026-12-11 for commands that GNU does not have |
 | [D52](D052-a-guest-program-runs-as-a-copy-of-hail.md) | A guest program runs as a copy of hail | Proposed. Amended on 2026-12-11 for builds that cannot start a process, and by D76 for the module |
 | [D53](D053-an-applet-gives-its-help-and-its-version-as-hail-gives-them.md) | An applet gives its help and its version as hail gives them | Decided |
 | [D54](D054-each-applet-also-builds-as-a-standalone-binary-from-applets-cmd.md) | Each applet also builds as a standalone binary from applets/cmd | Proposed |
@@ -95,3 +95,4 @@ number means a decision of hail.
 | [D77](D077-bc-is-an-applet-written-for-hail.md) | bc is an applet written for hail | Decided. Amends rule 2 of D47 for this applet only |
 | [D78](D078-a-build-by-tinygo-has-no-curl-and-no-wget.md) | A build by TinyGo has no curl and no wget | Decided. Amends D50, D64 and D76 for a build by TinyGo |
 | [D79](D079-hail-lists-its-applets-and-makes-and-removes-their-links.md) | hail lists its applets, and makes and removes their links | Decided. Amends D48 for the way that the links reach the disk |
+| [D82](D082-a-name-sends-no-control-character-to-a-terminal.md) | A name of a file sends no control character to a terminal | Decided. Amends D51 for the applets ar, cpio and more |

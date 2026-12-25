@@ -7,6 +7,7 @@ import (
 	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/vfs"
 )
 
@@ -78,7 +79,7 @@ func (p *passing) file(name string) error {
 			done = p.device(h)
 		}
 	default:
-		p.inv.Errorf("%s: unknown file type", name)
+		quotestyle.Errorf(p.inv, "%s: unknown file type", name)
 	}
 	if done {
 		p.named(h.name)
@@ -98,11 +99,11 @@ func (p *passing) linkSource(name, target string) bool {
 		})
 	})
 	if err != nil {
-		p.inv.Errorf("cannot link %s to %s: %s", name, target, applet.ErrorText(err))
+		quotestyle.Errorf(p.inv, "cannot link %s to %s: %s", name, target, applet.ErrorText(err))
 		return false
 	}
 	if p.o.verbose {
-		p.inv.Errorf("%s linked to %s", name, target)
+		quotestyle.Errorf(p.inv, "%s linked to %s", name, target)
 	}
 	return true
 }

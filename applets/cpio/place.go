@@ -10,6 +10,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/mode"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/vfs"
 )
 
@@ -27,7 +28,7 @@ func (c *copier) makeRoom(name string, mtime int64, dir bool) (exists, ok bool) 
 		return true, true
 	}
 	if !c.o.replace && fi.ModTime().Unix() >= mtime {
-		c.inv.Errorf("%s not created: newer or same age version exists", name)
+		quotestyle.Errorf(c.inv, "%s not created: newer or same age version exists", name)
 		return false, false
 	}
 	err = syscall.EINVAL
@@ -35,7 +36,7 @@ func (c *copier) makeRoom(name string, mtime int64, dir bool) (exists, ok bool) 
 		err = c.at(name, vfs.Remove)
 	}
 	if err != nil {
-		c.inv.Errorf("cannot remove current %s: %s", name, applet.ErrorText(err))
+		quotestyle.Errorf(c.inv, "cannot remove current %s: %s", name, applet.ErrorText(err))
 		return false, false
 	}
 	return false, true
@@ -197,7 +198,7 @@ func (c *copier) hardLink(old, name string) bool {
 		return false
 	}
 	if c.o.verbose {
-		c.inv.Errorf("%s linked to %s", old, name)
+		quotestyle.Errorf(c.inv, "%s linked to %s", old, name)
 	}
 	c.newName(name)
 	return true
@@ -237,7 +238,7 @@ func (c *copier) setTime(h *header) {
 	t := time.Unix(h.mtime, 0)
 	err := c.at(h.name, func(fsys fs.FS, rel string) error { return vfs.Chtimes(fsys, rel, t, t, false) })
 	if err != nil && !errors.Is(err, errors.ErrUnsupported) {
-		c.inv.Errorf("%s: Cannot change time: %s", h.name, applet.ErrorText(err))
+		quotestyle.Errorf(c.inv, "%s: Cannot change time: %s", h.name, applet.ErrorText(err))
 	}
 }
 

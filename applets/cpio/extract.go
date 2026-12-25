@@ -14,6 +14,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/mode"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/pattern"
 	"github.com/xo/hail/vfs"
 )
@@ -167,7 +168,7 @@ func (x *extraction) file(h *header) error {
 				return err
 			}
 		} else if !h.special() && h.kind() != typeDir && h.kind() != typeLink {
-			x.inv.Errorf("%s: unknown file type", h.name)
+			quotestyle.Errorf(x.inv, "%s: unknown file type", h.name)
 		}
 		x.named(h.name)
 	default:
@@ -201,12 +202,18 @@ func (x *extraction) list(h *header) {
 	if x.o.verbose {
 		x.longLine(h)
 	} else {
-		end := "\n"
+		name, end := x.shown(h.name), "\n"
 		if x.o.null {
-			end = "\x00"
+			name, end = h.name, "\x00"
 		}
-		_, _ = x.out.WriteString(h.name + end)
+		_, _ = x.out.WriteString(name + end)
 	}
+}
+
+// shown returns the name s of the archive as -t writes it: as GNU cpio does,
+// but on a terminal with no control character.
+func (x *extraction) shown(s string) string {
+	return quotestyle.Terminal(x.inv, 1, s)
 }
 
 // halfYear is the age in seconds from which a listing shows the year of a
@@ -242,9 +249,9 @@ func (x *extraction) longLine(h *header) {
 		layout = "Jan _2 15:04"
 	}
 	_, _ = fmt.Fprintf(x.out, "%s%s %3d %-8.8s %-8.8s %s %s %s", letter, mode.String(h.mode&mode.All), h.nlink,
-		x.userName(int(h.uid)), x.groupName(int(h.gid)), size, mtime.Format(layout), h.name)
+		x.userName(int(h.uid)), x.groupName(int(h.gid)), size, mtime.Format(layout), x.shown(h.name))
 	if h.kind() == typeLink {
-		_, _ = x.out.WriteString(" -> " + h.link)
+		_, _ = x.out.WriteString(" -> " + x.shown(h.link))
 	}
 	_ = x.out.WriteByte('\n')
 }
@@ -252,7 +259,7 @@ func (x *extraction) longLine(h *header) {
 // rename asks for a new name for h. It returns false for an empty answer,
 // which leaves the file out.
 func (x *extraction) rename(h *header) bool {
-	_, _ = fmt.Fprintf(x.inv.Stderr, "rename %s -> ", h.name)
+	_, _ = fmt.Fprintf(x.inv.Stderr, "rename %s -> ", quotestyle.Terminal(x.inv, 2, h.name))
 	line, _ := x.answers.ReadString('\n')
 	h.name = strings.TrimSuffix(line, "\n")
 	return h.name != ""
@@ -312,7 +319,7 @@ func (x *extraction) place(h *header, data *fileData, exists bool) error {
 	case typeChar, typeBlock, typeFifo, typeSocket:
 		x.device(h)
 	default:
-		x.inv.Errorf("%s: unknown file type", h.name)
+		quotestyle.Errorf(x.inv, "%s: unknown file type", h.name)
 	}
 	return nil
 }
@@ -322,7 +329,7 @@ func (x *extraction) regular(h *header, data *fileData) error {
 	if h.hard {
 		if target, ok := x.safeName(h.link); ok {
 			if !x.hardLink(target, h.name) {
-				x.inv.Errorf("cannot link %s to %s: %s", target, h.name, applet.ErrorText(x.linkErr))
+				quotestyle.Errorf(x.inv, "cannot link %s to %s: %s", target, h.name, applet.ErrorText(x.linkErr))
 			}
 		}
 		return nil
@@ -350,7 +357,7 @@ func (x *extraction) linkSame(h *header) {
 		if w := x.waiting[i]; w.key() == h.key() {
 			x.waiting = append(x.waiting[:i], x.waiting[i+1:]...)
 			if w.name != h.name && !x.hardLink(h.name, w.name) {
-				x.inv.Errorf("cannot link %s to %s: %s", w.name, h.name, applet.ErrorText(x.linkErr))
+				quotestyle.Errorf(x.inv, "cannot link %s to %s: %s", w.name, h.name, applet.ErrorText(x.linkErr))
 			}
 		}
 	}
@@ -442,11 +449,11 @@ func (x *extraction) create(h *header, data *fileData) (made bool, err error) {
 func (x *extraction) copyData(w io.Writer, h *header, data io.Reader) error {
 	swapHalf, swapBytes := x.o.swapHalf, x.o.swapBytes
 	if swapHalf && h.size%4 != 0 {
-		x.inv.Errorf("cannot swap halfwords of %s: odd number of halfwords", h.name)
+		quotestyle.Errorf(x.inv, "cannot swap halfwords of %s: odd number of halfwords", h.name)
 		swapHalf = false
 	}
 	if swapBytes && h.size%2 != 0 {
-		x.inv.Errorf("cannot swap bytes of %s: odd number of bytes", h.name)
+		quotestyle.Errorf(x.inv, "cannot swap bytes of %s: odd number of bytes", h.name)
 		swapBytes = false
 	}
 	var sum uint32
@@ -470,7 +477,7 @@ func (x *extraction) copyData(w io.Writer, h *header, data io.Reader) error {
 		}
 	}
 	if x.a.format == formatCRC && sum != h.check {
-		x.inv.Errorf("%s: checksum error (0x%x, should be 0x%x)", h.name, sum, h.check)
+		quotestyle.Errorf(x.inv, "%s: checksum error (0x%x, should be 0x%x)", h.name, sum, h.check)
 	}
 	return nil
 }

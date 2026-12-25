@@ -1,6 +1,8 @@
 package quotestyle
 
 import (
+	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/xo/hail/applet"
@@ -66,4 +68,40 @@ func (q *Quoter) Variable(kv string) string {
 		return q.Name(kv)
 	}
 	return q.Name(name) + "=" + q.Name(value)
+}
+
+// Terminal returns the name s for the descriptor fd. On a terminal, a name
+// that holds a byte that does not print comes back in the style escape, so
+// that it cannot send a sequence to the terminal or look like two names. Any
+// other name, and any other descriptor, gets s as it is.
+func Terminal(inv *applet.Invocation, fd int, s string) string {
+	t := inv.QuoteEscape(s)
+	if t == strings.ReplaceAll(s, `\`, `\\`) || !inv.IsTerminal(fd) {
+		return s
+	}
+	return t
+}
+
+// Errorf writes a message as [applet.Invocation.Errorf] does, with each
+// string of args as [Terminal] returns it for the standard error.
+func Errorf(inv *applet.Invocation, format string, args ...any) {
+	inv.Errorf(format, terminalArgs(inv, args)...)
+}
+
+// Message returns the message that format and args give, with each string of
+// args as [Terminal] returns it for the standard error.
+func Message(inv *applet.Invocation, format string, args ...any) string {
+	return fmt.Sprintf(format, terminalArgs(inv, args)...)
+}
+
+// terminalArgs returns a copy of args with each string as [Terminal] returns
+// it for the standard error.
+func terminalArgs(inv *applet.Invocation, args []any) []any {
+	out := slices.Clone(args)
+	for i, a := range out {
+		if s, ok := a.(string); ok {
+			out[i] = Terminal(inv, 2, s)
+		}
+	}
+	return out
 }

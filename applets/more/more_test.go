@@ -231,3 +231,28 @@ func TestContextEndsWaitForKey(t *testing.T) {
 		t.Error("the terminal kept the mode of more after its end")
 	}
 }
+
+// TestTerminalNames checks that the name of a file sends no control character
+// to a terminal.
+func TestTerminalNames(t *testing.T) {
+	const name = "a\x1b]0;x\x07b"
+	for _, tt := range []struct {
+		files []applettest.File
+		want  string
+	}{
+		{nil, `cannot open a\033]0;x\ab: No such file or directory`},
+		{[]applettest.File{{Path: name, Dir: true}}, `*** a\033]0;x\ab: directory ***`},
+		{[]applettest.File{{Path: name, Data: "\x7fELF\x01\x02"}}, `******** a\033]0;x\ab: Not a text file ********`},
+	} {
+		got, err := applettest.Run(More, &applettest.Case{
+			Args: []string{"more", name}, Env: []string{"TERM=dumb"}, Files: tt.files,
+			Terminal: &applettest.Terminal{Stdin: true, Stdout: true, Stderr: true, Rows: 24, Cols: 80},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(got.Stdout, tt.want) || strings.Contains(got.Stdout, name) {
+			t.Errorf("more = %q, want %q in it", got.Stdout, tt.want)
+		}
+	}
+}

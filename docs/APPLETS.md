@@ -846,6 +846,10 @@ reads. The table holds the symbols of ELF files only. A thin archive, a script o
 library (`-l`) end with a message. An extraction takes the last part of
 the name of a member, as in GNU ar.
 
+On a terminal, `ar`, `cpio` and `more` write a control character of a name
+as an escape, such as `\033`. Their references write it as it is. A pipe
+gets the name as it is (D82).
+
 `cpio` reads and writes the formats bin, odc, newc, crc, tar, ustar, hpbin
 and hpodc, with `-i`, `-o`, `-p` and `-t`. An extraction is safer than that
 of GNU cpio:
