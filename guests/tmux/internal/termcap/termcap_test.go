@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -56,6 +57,42 @@ func TestReadFindsTheDatabaseOfTheUser(t *testing.T) {
 	}
 }
 
+// sortPairs sorts the pairs of an acsc by their first byte, as xo/terminfo
+// does. The order means nothing to tmux, but the last of two pairs with the
+// same first byte wins.
+func sortPairs(capability string) string {
+	pairs, ok := strings.CutPrefix(capability, "acsc=")
+	if !ok {
+		return capability
+	}
+	to := map[byte]byte{}
+	for i := 0; i+1 < len(pairs); i += 2 {
+		to[pairs[i]] = pairs[i+1]
+	}
+	sorted := []byte("acsc=")
+	for _, from := range slices.Sorted(maps.Keys(to)) {
+		sorted = append(sorted, from, to[from])
+	}
+	if len(pairs)%2 == 1 {
+		sorted = append(sorted, pairs[len(pairs)-1])
+	}
+	return string(sorted)
+}
+
+func TestSortPairs(t *testing.T) {
+	t.Parallel()
+	for s, want := range map[string]string{
+		"acsc=": "acsc=", "am=1": "am=1", "acsc=x-q-x+": "acsc=q-x+", "acsc=x|q-y": "acsc=q-x|y",
+		// These are of hurd and rxvt-unicode in Ubuntu 24.04.
+		"acsc=++,,--..00ii``aaffgg":     "acsc=++,,--..00``aaffggii",
+		"acsc=``aaffggjj-A.B+C,D0EhFiG": "acsc=+C,D-A.B0E``aaffgghFiGjj",
+	} {
+		if got := sortPairs(s); got != want {
+			t.Errorf("%q: expected %q, got: %q", s, want, got)
+		}
+	}
+}
+
 // TestReadAgreesWithNcurses reads every terminal of this system.
 func TestReadAgreesWithNcurses(t *testing.T) {
 	t.Parallel()
@@ -92,7 +129,7 @@ func TestReadAgreesWithNcurses(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				want = append(want, string(b))
+				want = append(want, sortPairs(string(b)))
 			}
 		}
 		if i := slices.Index(want, "acsc="); i >= 0 && !slices.Contains(got, "acsc=") {
