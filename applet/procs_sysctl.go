@@ -1,4 +1,4 @@
-//go:build darwin || freebsd || netbsd
+//go:build darwin || freebsd || netbsd || openbsd
 
 package applet
 
@@ -12,8 +12,8 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// This file holds what the parts Procs of macOS, FreeBSD and NetBSD share:
-// each reads the processes and the counters through sysctl.
+// This file holds what the parts Procs of macOS, FreeBSD, NetBSD and
+// OpenBSD share: each reads the processes and the counters through sysctl.
 
 // bsdMaxComLen is MAXCOMLEN of NetBSD and macOS, the most bytes of the name
 // of a command.
@@ -73,7 +73,7 @@ func sysctlBoot() (time.Time, error) {
 	return decodeTimeval(b)
 }
 
-// sysctlSystem returns the counters that the three systems give by the same
+// sysctlSystem returns the counters that these systems give by the same
 // names: the times and the averages of the load.
 func sysctlSystem() (procSystem, error) {
 	boot, err := sysctlBoot()

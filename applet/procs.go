@@ -14,9 +14,9 @@ import (
 
 // Procs is the part of the host that reads the processes, as /proc of
 // Linux shows them. The applets that list or inspect processes, such as ps,
-// pgrep, pidof and pwdx, read it. On FreeBSD, NetBSD, macOS and Windows,
-// hostProcs writes the same files from the calls of the system. Another
-// platform without /proc fails with an error that wraps
+// pgrep, pidof and pwdx, read it. On FreeBSD, NetBSD, OpenBSD, macOS and
+// Windows, hostProcs writes the same files from the calls of the system.
+// Another platform without /proc fails with an error that wraps
 // errors.ErrUnsupported.
 type Procs interface {
 	// PIDs returns the IDs of the processes, in increasing order.

@@ -7,7 +7,7 @@ cases:
   - name: a file that does not exist
     args: [fuser, nofile]
   - name: a file that no process uses
-    skipos: &nofiles {dragonfly: "hail does not read the processes of DragonFly BSD", netbsd: "NetBSD does not tell which file a descriptor has open, and fuser says so", openbsd: "hail does not read the processes of OpenBSD"}
+    skipos: &nofiles {dragonfly: "hail does not read the processes of DragonFly BSD", netbsd: "NetBSD does not tell which file a descriptor has open, and fuser says so", openbsd: "OpenBSD does not tell the path of an open file, and fuser says so"}
     args: [fuser, f]
     files:
       - path: f

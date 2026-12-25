@@ -16,7 +16,7 @@ cases:
   - name: a bad bracket
     args: [pgrep, "[a"]
   - name: no match
-    skipos: &noprocs {dragonfly: "hail does not read the processes of DragonFly BSD", openbsd: "hail does not read the processes of OpenBSD"}
+    skipos: &noprocs {dragonfly: "hail does not read the processes of DragonFly BSD"}
     args: [pgrep, nosuchprocess]
   - name: no match, counted
     skipos: *noprocs

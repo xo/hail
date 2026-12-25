@@ -26,7 +26,7 @@ const kernelPriority = 5
 //     "<pri>[1.000000] text".
 //   - NetBSD writes "[   1.0000000] text", or "<pri>[   1.0000000] text".
 //     kern.log_ts_prec sets the number of digits, from 0 to 9.
-//   - DragonFly BSD writes "text" or "<pri>text".
+//   - DragonFly BSD and OpenBSD write "text" or "<pri>text".
 //   - macOS writes "text" or "[    1.000000]: text", and drops the
 //     priority.
 //

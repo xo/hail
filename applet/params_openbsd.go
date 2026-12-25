@@ -8,9 +8,7 @@ import (
 )
 
 // systemParams is the part Params of OpenBSD, which only reads the
-// parameters of openbsdParams. A program on OpenBSD makes its system calls
-// through libc, and golang.org/x/sys has no call of libc that sets a
-// parameter.
+// parameters of openbsdParams. It sets none yet (W220).
 type systemParams struct{}
 
 // hostParams returns the part Params of the system.

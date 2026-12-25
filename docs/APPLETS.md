@@ -1700,10 +1700,10 @@ macOS and the BSD systems keep their records in other files with other
 layouts, and NetBSD and OpenBSD have a `/var/run/utmp` of another layout.
 So on a system other than Linux the default file gives no records, and
 `who`, `users` and `pinky` print nothing. A file named as an operand is
-read as glibc records on every system. On FreeBSD, NetBSD, macOS and
-Windows, `uptime`, `w` and `top` take the rest of their answer from the
-host, and count no users (W210). On OpenBSD and DragonFly BSD, which have
-no such part, `uptime` and `w` fail with the messages of procps-ng.
+read as glibc records on every system. On FreeBSD, NetBSD, OpenBSD, macOS
+and Windows, `uptime`, `w` and `top` take the rest of their answer from the
+host, and count no users (W210, W220). On DragonFly BSD, which has no such
+part, `uptime` and `w` fail with the messages of procps-ng.
 
 ### wget
 
@@ -1955,7 +1955,7 @@ from the system. W212 holds the results on the real systems.
 | `uname`, `arch`, `df` | yes | yes | yes | yes | yes | yes |
 | `hostid` | `kern.hostid` | `kern.hostid` | `kern.hostid` | `kern.hostid` | `kern.hostid` | from `MachineGuid` |
 | `sysctl` | read and set | read and set | reads a fixed table of names | read and set | read and set | no |
-| `dmesg` | yes, with `-a` | yes | no (W220) | yes, with `-a` | as root, without `-C` | no |
+| `dmesg` | yes, with `-a` | yes | yes, without `-C` | yes, with `-a` | as root, without `-C` | no |
 | `lsblk` | partial | partial | partial | partial | partial | partial |
 | `setarch` | the machine itself, and `-R` on 64 bits | the machine itself | the machine itself | the machine itself | the machine itself, and `x86_64` on arm64 | the machine itself |
 
@@ -1995,8 +1995,8 @@ manifest says so. The tag `applet_cygpath` adds it on any system.
 
 `ps`, `pgrep`, `pkill`, `pidof`, `killall`, `kill`, `pstree`, `pwdx`,
 `pmap`, `fuser`, `free`, `uptime`, `w`, `vmstat`, `top`, `renice` and
-`tail --pid` work on FreeBSD, NetBSD, macOS and Windows (W210). OpenBSD and
-DragonFly BSD have no such part yet.
+`tail --pid` work on FreeBSD, NetBSD, macOS and Windows (W210), and on
+OpenBSD (W220). DragonFly BSD has no such part yet.
 
 The part `Procs` of the host reads the processes through the calls of the
 system, and writes them in the layout of `/proc` of Linux
@@ -2004,7 +2004,7 @@ system, and writes them in the layout of `/proc` of Linux
 and a clock tick is 10 ms on every system. On macOS, hail calls libSystem
 without cgo.
 
-These limits hold on all four systems: `ps -L` and `top -H` show no
+These limits hold on all five systems: `ps -L` and `top -H` show no
 threads, `fuser` finds no sockets, `vmstat -d` shows no disks, and there are
 no control groups and no namespaces. `fuser` says when it cannot read the
 sockets or the open files. Each system has more limits:
@@ -2013,6 +2013,7 @@ sockets or the open files. Each system has more limits:
 | --- | --- |
 | FreeBSD | 64-bit builds only. |
 | NetBSD | `fuser` sees the working folder, the program and the maps of a process, and no other open files. `pmap -x` shows no resident pages. |
+| OpenBSD | `fuser` sees only the working folder of a process. `killall` cannot find a process by the path of its program, and says so. `pidof` compares such a path with the first argument only. `pmap` needs root, and shows a map of a file as `[ anon ]` and no resident pages. Only root sees the working folder and the environment of another user. |
 | macOS | The times, sizes and files of a process show only to its user and to root. There is one line for all processors. A user of Open Directory shows as a number. |
 | Windows | There are no user IDs, so the user is `?` and `pgrep -u` finds nothing. The load is 0. Most signals end the process, and STOP and CONT fail. `fuser -m` does not find every open file. |
 
@@ -2022,8 +2023,13 @@ On Windows, a nice value becomes a priority class: -20 is real time, -19 to
 and `fuser` compare a name without `.exe` and without its case.
 
 `pgrep` and `killall` cut a name at 15 characters on Linux. FreeBSD keeps
-19. The message of `pgrep` about a long pattern names the length of the
-system.
+19, and OpenBSD keeps 23. The message of `pgrep` about a long pattern names
+the length of the system.
+
+On OpenBSD, the lists leave out the threads of the kernel, as `ps` of
+OpenBSD does without `-k`. The size in the column `VSZ` is that of `ps` of
+OpenBSD: the text, the data and the stack. `free` counts the cache of the
+files as available memory, and does not count the inactive pages.
 
 ## How hail finds an applet
 

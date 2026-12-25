@@ -129,8 +129,8 @@ func number(b []byte) uint64 {
 }
 
 // loads returns the averages of the load of struct loadavg, which FreeBSD,
-// NetBSD and macOS share: three numbers of 32 bits, and a long that divides
-// them.
+// NetBSD, OpenBSD and macOS share: three numbers of 32 bits, and a long that
+// divides them.
 func loads(b []byte) (av [3]float64) {
 	// The long has 4 bytes on a system of 32 bits.
 	if len(b) <= 16 {
@@ -146,7 +146,7 @@ func loads(b []byte) (av [3]float64) {
 	return av
 }
 
-// The states of a processor in kern.cp_time of the BSD systems.
+// The states of a processor in kern.cp_time of FreeBSD and NetBSD.
 const (
 	cpUser = iota
 	cpNice

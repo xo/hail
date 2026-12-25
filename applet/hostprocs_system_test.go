@@ -19,7 +19,7 @@ import (
 // form than hail expects.
 func TestSystemProcs(t *testing.T) {
 	switch runtime.GOOS {
-	case "linux", "freebsd", "netbsd", "darwin", "windows":
+	case "linux", "freebsd", "netbsd", "openbsd", "darwin", "windows":
 	default:
 		t.Skip("hail has no part Procs for this system")
 	}

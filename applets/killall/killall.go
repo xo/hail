@@ -258,6 +258,12 @@ func (k *killer) matcher(name string) (func(*proc.Proc) bool, error) {
 		if _, err := k.inv.Stat(name); err != nil {
 			return nil, fmt.Errorf("%s: %s", name, applet.ErrorText(err))
 		}
+		// OpenBSD does not tell the program of a process. An answer that no
+		// process has it would be wrong there.
+		self, _ := proc.Self(k.inv)
+		if _, err := k.procs.ReadLink(self, "exe"); errors.Is(err, errors.ErrUnsupported) {
+			return nil, fmt.Errorf("%s: cannot read the programs of the processes: %s", name, applet.ErrorText(errors.ErrUnsupported))
+		}
 		return func(p *proc.Proc) bool {
 			exe, err := k.procs.ReadLink(p.PID, "exe")
 			return err == nil && proc.SameName(strings.TrimSuffix(exe, " (deleted)"), abs)

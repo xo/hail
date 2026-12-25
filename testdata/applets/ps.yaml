@@ -8,7 +8,7 @@ cases:
   - name: a process that does not exist
     args: [ps, --no-headers, -p, "4194303"]
   - name: a command that does not run
-    skipos: &skip1 {dragonfly: "hail does not read the processes of DragonFly BSD", openbsd: "hail does not read the processes of OpenBSD"}
+    skipos: &skip1 {dragonfly: "hail does not read the processes of DragonFly BSD"}
     args: [ps, -C, hail_no_such_command, -o, pid=]
   - name: an empty header for each column
     args: [ps, -p, "4194303", -o, pid=, -o, comm=]

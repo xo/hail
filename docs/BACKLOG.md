@@ -4541,7 +4541,7 @@ This item stays open until W212 holds the results of each system.
   system, so their tests run on Linux.
 
 Left for later: threads, sockets in `fuser`, logged-in users outside Linux,
-and a part for OpenBSD and DragonFly BSD.
+and a part for DragonFly BSD. W220 added the part for OpenBSD.
 
 ## W211. The system applets outside Linux, and cygpath
 
@@ -4572,7 +4572,7 @@ This table holds the results:
 | --- | --- | --- | --- |
 | FreeBSD 14.5 | 2026-12-25 | Pass | `uname`, `df`, `dmesg`, `lsblk`, `ps`, `pgrep`, `pidof`, `pkill`, `pwdx`, `pmap`, `renice`, `fuser`, `free`, `vmstat`, `uptime`, `top` and `setarch -R` agree. `sysctl` shows 7,961 of 7,975 values. |
 | NetBSD 11.1 | 2026-12-25 | Pass | `uname`, `df`, `dmesg`, `lsblk`, `ps`, `pgrep`, `pidof`, `pkill`, `pwdx`, `renice`, `free`, `vmstat`, `uptime` and `top` agree. `fuser` says that it cannot read the open files. `setarch -R` fails, because the system has no such setting for a program. `sysctl` lacks the names under `user`, and writes times and averages as FreeBSD does. |
-| OpenBSD 8.0 | 2026-12-25 | Pass | `uname`, `df` and `lsblk` agree. `sysctl` shows 39 of 395 names. hail does not read the processes or the kernel messages of OpenBSD, and the applets that need them say so and fail (W220). |
+| OpenBSD 8.0 | 2026-12-26 | Pass | `uname`, `df`, `lsblk`, `dmesg`, `ps`, `pgrep`, `pkill`, `pidof`, `pwdx`, `free`, `vmstat`, `uptime` and `top` agree. `fuser` says that it cannot read the open files. `sysctl` shows 39 of 395 names. W220 holds the limits. |
 | Windows 11 | 2026-12-25 | Pass | `uname`, `hostid`, `df`, `lsblk`, `ps`, `pidof`, `pwdx`, `renice`, `fuser`, `free` and `uptime` agree with the values of PowerShell. `ssh`, `scp` and `sftp` work with an OpenSSH server on Linux. `cygpath` agrees with Git Bash on 56 of 75 paths, and W220 lists the rest. `pgrep -x ping` does not find `PING.EXE`, and PLAN.md asks about it. `dmesg` is unsupported, and `sysctl -a` prints nothing. |
 | macOS | No VM | | |
 | DragonFly BSD | No VM | | |
@@ -4683,11 +4683,23 @@ A maintainer says first which of these are wanted.
 
 ## W220. What the system applets lack outside Linux
 
-- The processes of OpenBSD and DragonFly BSD. hail has no reader for them, so
-  `ps`, `pgrep`, `free` and the others that need one fail there.
-- `dmesg` on OpenBSD. The call of `golang.org/x/sys` gets the size 0 for
-  `kern.msgbuf`.
-- `sysctl` on OpenBSD reads a fixed table of names and sets nothing.
+Done on 2026-12-26: hail reads the processes, the counters and the kernel
+messages of OpenBSD. `applet/procs_openbsd.go`, `applet/kernlog_openbsd.go`
+and `applet/procdecode_obsd.go` hold the reader. The package `unix` of
+`golang.org/x/sys` has no names for most of the tables, so the reader calls
+`sysctl(3)` of libc by number, through `unix.Syscall6`. Go sends that one
+call to libc on OpenBSD.
+
+What is left:
+
+- The processes of DragonFly BSD. hail has no reader for them, so `ps`,
+  `pgrep`, `free` and the others that need one fail there.
+- `fuser` on OpenBSD. The kernel gives the device and the inode of each open
+  file, of the program and of the root folder of a process, and no path. An
+  applet that compares inodes can find the users of a file. The same numbers
+  can serve `killall` with the path of a program.
+- `sysctl` on OpenBSD reads a fixed table of names and sets nothing. The call
+  of the reader of processes can also set a value.
 - `lsblk`: swap and ZFS on FreeBSD, the sizes on OpenBSD and DragonFly BSD,
   and the model of a disk.
 - `cygpath` on Windows. Git Bash makes the letter of a drive upper case,

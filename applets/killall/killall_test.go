@@ -3,6 +3,7 @@ package killall
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"runtime"
 	"slices"
@@ -141,6 +142,38 @@ func TestSignals(t *testing.T) {
 		if !slices.Equal(sigs.got, test.want) || errOut.String() != test.errOut || st != test.status || out.Len() > 0 {
 			t.Errorf("%v: got %v, %q, %d; want %v, %q, %d", test.args, sigs.got, errOut.String(), st, test.want, test.errOut, test.status)
 		}
+	}
+}
+
+// noPrograms is a part Procs of a system that does not tell the program of a
+// process, such as OpenBSD.
+type noPrograms struct{ applet.Procs }
+
+func (noPrograms) ReadLink(int, string) (string, error) {
+	return "", errors.ErrUnsupported
+}
+
+// TestNoPrograms checks that killall does not say that no process runs a
+// program when the system does not tell the programs.
+func TestNoPrograms(t *testing.T) {
+	mem := vfs.NewMem()
+	f, err := vfs.OpenFile(mem, "vim", vfs.O_WRONLY|vfs.O_CREATE, 0o755)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+	sigs := &signals{}
+	var out, errOut bytes.Buffer
+	inv := &applet.Invocation{
+		Args: []string{"killall", "/vim", "sleep"}, Stdin: strings.NewReader(""), Stdout: &out, Stderr: &errOut,
+		FS: mem, Dir: "/", Host: applet.Host{Procs: noPrograms{fakeProcs(t)}, Signals: sigs, Users: users{}},
+	}
+	st := Killall.Run(context.Background(), inv).Status
+	if want := "/vim: cannot read the programs of the processes: Unsupported operation\n"; errOut.String() != want || st != 1 {
+		t.Errorf("got %q, status %d, want %q", errOut.String(), st, want)
+	}
+	if want := []sent{{10, 15}, {11, 15}}; !slices.Equal(sigs.got, want) {
+		t.Errorf("sent %v, want %v", sigs.got, want)
 	}
 }
 

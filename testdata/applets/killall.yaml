@@ -9,7 +9,7 @@ cases:
     skipos: &skip1 {dragonfly: "DragonFly BSD numbers and names its signals in another way than Linux", darwin: "macOS numbers and names its signals in another way than Linux", freebsd: "FreeBSD numbers and names its signals in another way than Linux", netbsd: "NetBSD numbers and names its signals in another way than Linux", openbsd: "OpenBSD numbers and names its signals in another way than Linux", windows: "Windows has no signals. hail names the signals of Linux there, without the real-time signals and the second names CLD and POLL"}
     args: [killall, -l]
   - name: a name that no process has
-    skipos: &noprocs {dragonfly: "hail does not read the processes of DragonFly BSD", openbsd: "hail does not read the processes of OpenBSD"}
+    skipos: &noprocs {dragonfly: "hail does not read the processes of DragonFly BSD"}
     args: [killall, nosuchprocess]
   - name: two names that no process has
     skipos: *noprocs

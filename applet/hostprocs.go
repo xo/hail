@@ -18,10 +18,10 @@ import (
 )
 
 // This file holds the part Procs of the systems without the /proc of
-// Linux: FreeBSD, NetBSD, macOS and Windows. A procSource reads the
-// processes and the counters through the calls of its system, and hostProcs
-// writes them in the layout of the files of /proc, so that ps, top and the
-// other applets read one format on every system.
+// Linux: FreeBSD, NetBSD, OpenBSD, macOS and Windows. A procSource reads
+// the processes and the counters through the calls of its system, and
+// hostProcs writes them in the layout of the files of /proc, so that ps, top
+// and the other applets read one format on every system.
 //
 // The files procs_GOOS.go hold the calls. The files procdecode*.go turn the
 // structures that the calls return into the types of this file. They build
