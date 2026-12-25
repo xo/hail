@@ -3,6 +3,7 @@
 package vfs
 
 import (
+	"io/fs"
 	"os"
 	"time"
 )
@@ -10,6 +11,11 @@ import (
 // linkText returns the text of a symbolic link as os.Readlink gives it.
 func linkText(target string) string {
 	return target
+}
+
+// openShared opens the file p, which others can remove while it is open.
+func openShared(p string, flag int, perm fs.FileMode) (*os.File, error) {
+	return os.OpenFile(p, flag, perm)
 }
 
 // remove removes the file p.

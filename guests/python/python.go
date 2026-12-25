@@ -26,12 +26,17 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
+	"path"
+	"runtime"
+	"slices"
 	"strings"
 	"syscall"
+	"time"
 
 	python "github.com/goccy/go-python"
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/guests/internal/host"
+	"github.com/xo/hail/vfs"
 )
 
 // Python3 is the guest python3, and Python is the same guest for the
@@ -116,6 +121,24 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	return applet.Exit(report(inv, name, runProgram(ctx, p, inv, c, src)))
 }
 
+// environ returns the environment of the interpreter. On Windows it finds no
+// file of the time zone of the system, so TZ gives it the zone.
+func environ(inv *applet.Invocation) []string {
+	if zone := hostZone(inv); zone != "" {
+		return append(slices.Clone(inv.Env), "TZ="+zone)
+	}
+	return inv.Env
+}
+
+// hostZone returns the value of TZ that hail gives to the interpreter, or ""
+// when the interpreter needs none.
+func hostZone(inv *applet.Invocation) string {
+	if _, ok := inv.Env.Lookup("TZ"); ok || runtime.GOOS != "windows" {
+		return ""
+	}
+	return host.Zone(inv.Now(), time.Local)
+}
+
 // readFile reads the program file name.
 func readFile(inv *applet.Invocation, name string) ([]byte, error) {
 	f, err := inv.Open(name)
@@ -136,7 +159,7 @@ func start(inv *applet.Invocation) (*python.Python, error) {
 	return python.New(python.Config{
 		FS:        fsys,
 		StdlibDir: stdlibDir,
-		Env:       inv.Env,
+		Env:       environ(inv),
 		Stdin:     inv.Stdin,
 		Stdout:    inv.Stdout,
 		Stderr:    inv.Stderr,
@@ -164,7 +187,7 @@ func runProgram(ctx context.Context, p *python.Python, inv *applet.Invocation, c
 			return err
 		}
 	}
-	if err := runPrelude(ctx, p); err != nil {
+	if err := runPrelude(ctx, p, inv); err != nil {
 		return err
 	}
 	if exe := executable(inv); exe != "" {
@@ -187,7 +210,7 @@ func runProgram(ctx context.Context, p *python.Python, inv *applet.Invocation, c
 	case modeModule:
 		argv0, path0 = "-m", inv.Dir
 	case modeFile:
-		argv0, path0 = c.text, filepath.Dir(inv.Abs(c.text))
+		argv0, path0 = c.text, path.Dir(shellPath(inv.Abs(c.text)))
 	case modeStdin:
 		if c.dash {
 			argv0 = "-"
@@ -218,8 +241,11 @@ func runProgram(ctx context.Context, p *python.Python, inv *applet.Invocation, c
 	return runErr
 }
 
-// runPrelude runs the code of prelude in a namespace of its own.
-func runPrelude(ctx context.Context, p *python.Python) error {
+// runPrelude runs the code of prelude in a namespace of its own. On Windows,
+// the namespace also gets what the prelude needs to start a program through
+// hail: the program file of hail, the TZ that hail set, and the names of the
+// applets.
+func runPrelude(ctx context.Context, p *python.Python, inv *applet.Invocation) error {
 	builtins, err := p.Import(ctx, "builtins")
 	if err != nil {
 		return err
@@ -227,6 +253,48 @@ func runPrelude(ctx context.Context, p *python.Python) error {
 	globals, err := p.NewDict(ctx)
 	if err != nil {
 		return err
+	}
+	var self string
+	var names []python.Value
+	if runtime.GOOS == "windows" {
+		if len(inv.Self) != 0 {
+			self = inv.Self[0]
+		}
+		for _, name := range applet.KnownNames() {
+			names = append(names, python.ValueOf(name))
+		}
+	}
+	applets, err := p.NewList(ctx, names...)
+	if err != nil {
+		return err
+	}
+	changed, err := p.NewDict(ctx)
+	if err != nil {
+		return err
+	}
+	if self != "" {
+		for _, kv := range inv.Env {
+			name, value, _ := strings.Cut(kv, "=")
+			native := os.Getenv(name)
+			if native == "" || native == value {
+				continue
+			}
+			pair, err := p.NewList(ctx, python.ValueOf(value), python.ValueOf(native))
+			if err != nil {
+				return err
+			}
+			if err := changed.SetItem(ctx, python.ValueOf(name), pair); err != nil {
+				return err
+			}
+		}
+	}
+	for name, v := range map[string]python.Value{
+		"_hail_env":  changed,
+		"_hail_self": python.ValueOf(self), "_hail_zone": python.ValueOf(hostZone(inv)), "_hail_applets": applets,
+	} {
+		if err := globals.SetItem(ctx, python.ValueOf(name), v); err != nil {
+			return err
+		}
 	}
 	code, err := builtins.CallMethod(ctx, "compile", python.ValueOf(prelude), python.ValueOf("<hail>"), python.ValueOf("exec"))
 	if err != nil {
@@ -357,7 +425,16 @@ func executable(inv *applet.Invocation) string {
 		}
 		exe = path
 	}
-	return inv.Abs(exe)
+	return shellPath(inv.Abs(exe))
+}
+
+// shellPath returns the path p in the form of the shell, as in /c/x for C:/x
+// on Windows, which the interpreter takes for an absolute path.
+func shellPath(p string) string {
+	if runtime.GOOS != "windows" {
+		return p
+	}
+	return vfs.HostMSYS().Shell(p)
 }
 
 // report writes what the end of a run err gives, as python does, and

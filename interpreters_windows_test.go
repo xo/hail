@@ -1,0 +1,88 @@
+//go:build !no_applets && !no_applet_perl && !no_applet_python3 && !tinygo && !386
+
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+// hailOn runs the test binary as hail -c script in the directory dir, with
+// only the programs of Windows on PATH, and returns its output.
+func hailOn(t *testing.T, dir, script string) run {
+	t.Helper()
+	self, err := os.Executable()
+	if err != nil {
+		t.Skip(err)
+	}
+	var env []string
+	for _, kv := range os.Environ() {
+		if name, _, _ := strings.Cut(kv, "="); !strings.EqualFold(name, "TZ") && !strings.EqualFold(name, "PATH") {
+			env = append(env, kv)
+		}
+	}
+	env = append(env, asHail+"=1", `PATH=C:\Windows\System32`)
+	return runProgram(t, self, dir, "", env, "hail", "-c", script)
+}
+
+// TestInterpretersWindows runs python3 and perl from the shell on Windows,
+// with files under the paths of the shell, and programs that python starts.
+func TestInterpretersWindows(t *testing.T) {
+	now := time.Now().Format("2006-01-02 15")
+	for _, tt := range []struct {
+		name, script, out string
+	}{
+		{"python directory", `[ "$(python3 -c 'import os; print(os.getcwd())')" = "$PWD" ]; echo $?`, "0\n"},
+		{"python files", `python3 -c 'open("o", "w").write("a"); open("o", "a").write("b")'; cat o`, "ab"},
+		{"python path", `python3 -c 'import os, sys; print(sorted(os.listdir(sys.argv[1])))' "$PWD/d"`, "['x', 'y']\n"},
+		{"python script", `python3 d/../s.py a "b c"`, "['d/../s.py', 'a', 'b c'] 7\n"},
+		{"python chdir", `python3 -c 'import os, sys, subprocess as s; os.chdir(sys.argv[1]); print(os.listdir("."), s.check_output("ls", text=True))' "$PWD/d"`, "['x', 'y'] x\ny\n\n"},
+		{"python module", `echo 'V = 8' > m.py; echo 'import m; print(m.V)' > t.py; python3 "$PWD/t.py"`, "8\n"},
+		{"python time", `python3 -c 'import time; print(time.strftime("%Y-%m-%d %H"))'`, now + "\n"},
+		{"python status", `python3 -c 'raise SystemExit(3)'; echo $?`, "3\n"},
+		{"python applet", `python3 -c 'import subprocess as s; print(s.run(["cat", "in"], capture_output=True, text=True).stdout)'`, "one two\n"},
+		{"python windows program", `python3 -c 'import subprocess as s; print(s.run(["cmd.exe", "//c", "exit 5"]).returncode)'`, "5\n"},
+		{"python extension", `python3 -c 'import subprocess as s; print(s.run(["cmd", "//c", "exit 6"]).returncode)'`, "6\n"},
+		{"python shell", `python3 -c 'import subprocess as s; print(s.check_output("echo a b | tr a-z A-Z", shell=True, text=True), end="")'`, "A B\n"},
+		{"python arguments", `python3 -c 'import subprocess as s; print(s.check_output(["printf", "%s,", "a b", "", "*", "$x", "\"q\""], text=True))'`, "a b,,*,$x,\"q\",\n"},
+		{"python system", `python3 -c 'import os; print(os.system("exit 2") >> 8)'`, "2\n"},
+		{"python cwd", `python3 -c 'import os, subprocess as s; print(s.check_output(["ls"], cwd="d", text=True), end=""); print(os.path.exists("d"))'`, "x\ny\nTrue\n"},
+		{"python no program", `python3 -c '
+import subprocess
+try: subprocess.run(["no-such-program"])
+except FileNotFoundError as e: print("none", e.filename)'`, "none no-such-program\n"},
+		{"python TZ", `python3 -c 'import subprocess as s; print(s.check_output("echo ${TZ-unset}", shell=True, text=True), end="")'`, "unset\n"},
+		{"perl directory", `[ "$(perl -MCwd -e 'print getcwd()')" = "$PWD" ]; echo $?`, "0\n"},
+		{"perl files", `perl -e 'open(my $f, ">", "p") or die $!; print $f "x"; close $f; open($f, ">>", "p"); print $f "y"; close $f; print -s "p", "\n"'; cat p`, "2\nxy"},
+		{"perl path", `perl -e 'opendir(my $d, $ARGV[0]) or die $!; print join(",", sort grep { !/^\./ } readdir $d), "\n"' "$PWD/d"`, "x,y\n"},
+		{"perl lines", `perl -pi -e 's/one/ONE/' in2; cat in2`, "ONE two"},
+		{"perl unlink", `perl -e 'print unlink("gone"), -e "gone" ? "there" : "", unlink("d"), -d "d" ? "d" : "", "\n"'`, "10d\n"},
+		{"perl time", `perl -MPOSIX -e 'print strftime("%Y-%m-%d %H", localtime), "\n"'`, now + "\n"},
+		{"perl status", `perl -e 'exit 4'; echo $?`, "4\n"},
+		{"perl system", `perl -e 'print system("cmd.exe", "/c", "exit 0"), "\n"' 2> /dev/null`, "-1\n"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			dir := t.TempDir()
+			for name, text := range map[string]string{
+				"d/x": "", "d/y": "", "in": "one two", "in2": "one two", "gone": "",
+				"s.py": "import sys\nprint(sys.argv, 7)\n",
+			} {
+				p := filepath.Join(dir, filepath.FromSlash(name))
+				if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			r := hailOn(t, dir, tt.script)
+			if out := strings.ReplaceAll(r.stdout, "\r\n", "\n"); out != tt.out {
+				t.Errorf("got %q, want %q, with the errors %q", out, tt.out, r.stderr)
+			}
+		})
+	}
+}

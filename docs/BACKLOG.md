@@ -5074,6 +5074,26 @@ time, which only the owner of a file can set. So it fails with `Operation not
 permitted` for a file that the user can write and does not own. `ChtimesFS`
 of `vfs` needs a way to say now, as `UTIME_NOW` does. Found on 2026-12-26.
 
+## W247. Python and Perl on Windows
+
+Until 2026-12-26, `python3` and `perl` did not start on Windows. The shell gives
+them its directory in the form of D36, such as `/c/x`, and their modules open
+that path on the current drive. The tests of both ran on Unix only.
+
+`guests/internal/host` now opens the files of both through `vfs`, and gives them
+the time zone. `python3` starts programs through a copy of hail.
+`TestInterpretersWindows` runs both from the shell. These parts are left, and
+each one needs a change in `go-perl`:
+
+- `system`, `exec`, `qx` and a pipe of Perl. The module starts a program with
+  the path that the script gives, and has no hook that changes it.
+- The process ID, the signals and the descriptors of the process in Perl. With
+  `HostProcess`, the module changes the directory of the process to the path of
+  the script, which Windows does not know.
+
+A hook in `Config` that turns a path of the interpreter into one of the host
+solves both. A maintainer decides whether hail proposes it to the project.
+
 ## W248. The users of Windows: Done
 
 On Windows, `id`, `whoami`, `groups` and `logname` failed, because Windows has

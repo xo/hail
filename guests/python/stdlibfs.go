@@ -5,9 +5,12 @@ package python
 import (
 	"io/fs"
 	"os"
+	"runtime"
 	"strings"
 
 	pyfs "github.com/goccy/go-python/fs"
+	"github.com/xo/hail/guests/internal/host"
+	"github.com/xo/hail/vfs"
 )
 
 // stdlibDir is the directory, as the interpreter names it, that holds the
@@ -30,7 +33,30 @@ func newStdlibFS() (*stdlibFS, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &stdlibFS{host: pyfs.NewHostFS(), lib: lib}, nil
+	return &stdlibFS{host: hostFS(), lib: lib}, nil
+}
+
+// hostFS returns the files of the host. go-python does not know the paths
+// that the shell uses on Windows, so hail opens them there.
+func hostFS() pyfs.FS {
+	if runtime.GOOS != "windows" {
+		return pyfs.NewHostFS()
+	}
+	return shellFS{host.FS{NS: vfs.OS()}}
+}
+
+// shellFS is [host.FS] in the form that go-python takes.
+type shellFS struct {
+	host.FS
+}
+
+// OpenFile opens the file name.
+func (s shellFS) OpenFile(name string, flag int, perm os.FileMode) (pyfs.File, error) {
+	f, err := s.FS.OpenFile(name, flag, perm)
+	if err != nil {
+		return nil, err
+	}
+	return f, nil
 }
 
 // inLib returns the name of name in the standard library, and whether name

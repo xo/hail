@@ -55,7 +55,9 @@ needs a change in each module.
 go-perl runs the program as the process (`HostProcess`). The process
 follows the directory and the environment of the program, so go-perl calls
 `os.Chdir` and `os.Setenv` in the copy of hail. Rule 4 of AGENTS.md allows
-this only because that process holds only the guest.
+this only because that process holds only the guest. On Windows, the program
+is not the process, because Windows does not know the paths of the shell that
+go-perl gives to `os.Chdir` (W247).
 
 ## The audit of init
 

@@ -12,8 +12,88 @@ package python
 // os.posix_spawn, which go-python gives, and gives os a system that runs
 // /bin/sh -c. It patches subprocess when the program imports it, because an
 // import of subprocess at each start costs about 0.15 s.
+//
+// On Windows, go-python starts a program with the path and the directory as
+// Python names them, and Windows does not know those of the shell, such as
+// /c/x. So the prelude starts hail there, with the path of Windows of its
+// program file, and hail changes the directory and executes the program. It
+// finds the program, its extension and its interpreter as a script of the
+// shell does. The program gets its arguments in the form of Windows, as from
+// Git Bash. The program /bin/sh, which shell=True and os.system start, is
+// hail under its own name, because it runs the applets under that name only.
 const prelude = `
 import os, sys
+
+_hail_run = (
+    'cd "$1" || exit 126; n=$2 p=$3; shift 3; '
+    'case $p in /bin/sh|/usr/bin/sh) p=$BASH n=hail;; '
+    'sh|bash|/bin/bash|/usr/bin/bash) p=$BASH;; esac; '
+    'exec -a "$n" "$p" "$@"')
+
+def _hail_find(names, env):
+    """Returns the program to start through hail on Windows, or None."""
+    names = [os.fsdecode(n) for n in names]
+    exts = [""] + env.get("PATHEXT", ".COM;.EXE;.BAT;.CMD").lower().split(";")
+    for name in names:
+        if name in ("/bin/sh", "/bin/bash", "/usr/bin/sh", "/usr/bin/bash"):
+            return name
+        for ext in exts:
+            if os.path.isfile(name + ext):
+                return name + ext
+    base = os.path.basename(names[-1]) if names else ""
+    if base in ("sh", "bash") or base in _hail_applets:
+        return base
+    return None
+
+def _hail_spawn_windows(names, args, env, actions):
+    import errno
+    if env is None:
+        env = os.environ
+    env = {os.fsdecode(k): os.fsdecode(v) for k, v in env.items()}
+    prog = _hail_find(names, env)
+    if prog is None:
+        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT))
+    args = [os.fsdecode(a) for a in args]
+    if _hail_zone and env.get("TZ") == _hail_zone:
+        del env["TZ"]
+    # hail reads the folder of /tmp and other paths from the environment in
+    # the form of Windows, so a variable that did not change gets it back.
+    for name, (shell, native) in _hail_env.items():
+        if env.get(name) == shell:
+            env[name] = native
+    old = cwd = os.getcwd()
+    # A path of Windows follows the directory before it, as in /c/x/C:/y.
+    i = cwd.rfind(":/")
+    if i > 1 and cwd[i - 2] == "/":
+        cwd = cwd[i - 1:]
+    # The directory of the interpreter must be one that Windows knows by the
+    # same name while the program starts. "/" is the root of the drive.
+    os.chdir("/")
+    try:
+        return _hail_posix_spawn(
+            _hail_self,
+            ["hail", "-c", _hail_run, "hail", cwd, args[0] if args else prog, prog] + args[1:],
+            env, file_actions=actions)
+    finally:
+        os.chdir(old)
+
+if _hail_self:
+    # subprocess and scripts call os.posix_spawn with the path of a program.
+    _hail_posix_spawn = os.posix_spawn
+
+    def _hail_spawn_path(path, argv, env, *, file_actions=(), **kwargs):
+        import errno
+        # A child on Windows starts with the default of each signal.
+        kwargs.pop("setsigdef", None)
+        if any(kwargs.values()):
+            raise OSError(errno.ENOTSUP, "this python cannot give a child "
+                          "a session, a process group or signals")
+        try:
+            return _hail_spawn_windows([path], list(argv), env, list(file_actions or ()))
+        except FileNotFoundError as e:
+            raise FileNotFoundError(e.errno, e.strerror, path) from None
+
+    os.posix_spawn = _hail_spawn_path
 
 def _hail_fork_exec(args, executable_list, close_fds, fds_to_keep, cwd,
                     env_list, p2cread, p2cwrite, c2pread, c2pwrite, errread,
@@ -46,6 +126,11 @@ def _hail_fork_exec(args, executable_list, close_fds, fds_to_keep, cwd,
         os.chdir(cwd)
     try:
         failure = None
+        if _hail_self:
+            try:
+                return _hail_spawn_windows(executable_list, args, env, actions)
+            except FileNotFoundError as e:
+                executable_list, failure = [], e
         for exe in executable_list:
             try:
                 return os.posix_spawn(exe, args, env, file_actions=actions)

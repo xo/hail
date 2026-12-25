@@ -1,5 +1,10 @@
 package applet
 
+import (
+	"maps"
+	"slices"
+)
+
 // Info is what the project knows of an applet name: the program that it
 // follows (D51), and the first line of the version of that program (D53).
 type Info struct {
@@ -49,4 +54,10 @@ func Known(name string) Info {
 func IsKnown(name string) bool {
 	_, ok := known[name]
 	return ok
+}
+
+// KnownNames returns the names of the applets that the project knows, in
+// order.
+func KnownNames() []string {
+	return slices.Sorted(maps.Keys(known))
 }

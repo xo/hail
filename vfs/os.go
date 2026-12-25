@@ -211,13 +211,19 @@ func (f *osFS) OpenFile(name string, flag int, perm fs.FileMode) (File, error) {
 	// Where the system has no O_NOFOLLOW and O_DIRECTORY, the backend
 	// checks them itself, before and after the open.
 	emulated := flag & (O_NOFOLLOW | O_DIRECTORY) &^ nativeFlags
+	shared := flag&O_SHARE_DELETE != 0
 	flag &^= emulated | droppedFlags
 	if emulated&O_NOFOLLOW != 0 {
 		if info, err := os.Lstat(p); err == nil && info.Mode()&fs.ModeSymlink != 0 {
 			return nil, &fs.PathError{Op: "open", Path: name, Err: syscall.ELOOP}
 		}
 	}
-	file, err := os.OpenFile(p, flag|openCloexec, perm)
+	var file *os.File
+	if shared && !f.device {
+		file, err = openShared(p, flag|openCloexec, perm)
+	} else {
+		file, err = os.OpenFile(p, flag|openCloexec, perm)
+	}
 	if err != nil {
 		if flag&O_NOFOLLOW != 0 {
 			err = noFollowErr(err, p)

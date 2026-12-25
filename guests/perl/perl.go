@@ -26,13 +26,19 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"runtime"
+	"slices"
 	"strings"
 	"syscall"
+	"time"
 
 	goperl "github.com/goccy/go-perl"
 	goperlfs "github.com/goccy/go-perl/fs"
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/signame"
+	"github.com/xo/hail/guests/internal/host"
+	"github.com/xo/hail/vfs"
 )
 
 // Perl is the guest perl.
@@ -133,6 +139,9 @@ func start(inv *applet.Invocation) (*goperl.Perl, error) {
 	if err != nil {
 		return nil, err
 	}
+	if runtime.GOOS == "windows" {
+		return startWindows(inv, vfs.HostMSYS().Shell(lib))
+	}
 	return goperl.New(goperl.Config{
 		FS:                 goperlfs.NewHostFS(),
 		StdlibDir:          lib,
@@ -148,6 +157,45 @@ func start(inv *applet.Invocation) (*goperl.Perl, error) {
 		InheritDescriptors: true,
 		Syslog:             true,
 	})
+}
+
+// startWindows starts an interpreter on Windows, with the standard library in
+// the folder lib. go-perl does not know the paths that the shell uses there,
+// so hail opens the files. The program is not the process, because go-perl
+// then changes the directory of the process to the path of the shell, which
+// Windows does not know. For the same reason the program cannot start
+// another program: system gives the error ENOSYS.
+func startWindows(inv *applet.Invocation, lib string) (*goperl.Perl, error) {
+	env := inv.Env
+	if _, ok := env.Lookup("TZ"); !ok {
+		env = append(slices.Clone(env), "TZ="+host.Zone(inv.Now(), time.Local))
+	}
+	return goperl.New(goperl.Config{
+		FS:        shellFS{host.FS{NS: vfs.OS()}},
+		StdlibDir: lib,
+		Env:       env,
+		Stdin:     inv.Stdin,
+		Stdout:    inv.Stdout,
+		Stderr:    inv.Stderr,
+		Dial:      func(string, string, string, int) bool { return true },
+		Resolve:   func(string) bool { return true },
+		Exec:      func(string, []string) bool { return true },
+		Fork:      true,
+	})
+}
+
+// shellFS is [host.FS] in the form that go-perl takes.
+type shellFS struct {
+	host.FS
+}
+
+// OpenFile opens the file name.
+func (s shellFS) OpenFile(name string, flag int, perm os.FileMode) (goperlfs.File, error) {
+	f, err := s.FS.OpenFile(name, flag, perm)
+	if err != nil {
+		return nil, err
+	}
+	return f, nil
 }
 
 // setUpProgram is a routine that puts the interpreter in the directory of

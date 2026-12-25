@@ -2728,6 +2728,22 @@ hail, and `fork` makes a pseudo-process in that copy. `system`, `exec`,
 `qx` and pipes start the programs of the host. A command line that perl
 refuses ends with status 255.
 
+On Windows, both interpreters name a path as the shell does, as in `/c/x`
+(D36). A path of Windows, such as `C:\x`, also opens, but the interpreters take
+it for a relative path, so `os.path.isabs` reports false. hail opens the files,
+because the modules do not know these paths. It also sets `TZ` when it is not
+set, because the interpreters do not find the time zone of Windows.
+
+Python starts a program through a copy of hail, so a script can start an applet,
+a program of Windows or a script of the shell. The arguments change as in the
+shell, so a script writes `cmd //c`, and not `cmd /c`. Perl cannot start a
+program there, and `system` returns -1 (W247). Its process ID is always 42, and
+it gets no signals.
+
+Windows 11 has a program `python3.exe` on `PATH` that only opens the Microsoft
+Store. A program on `PATH` wins over an applet (D76), so `python3` runs that
+one until the user turns it off in the settings of Windows.
+
 In both modules, the code of the module starts the children, and not the
 package `proc` of hail (D65). W160 holds the sizes and the tests.
 

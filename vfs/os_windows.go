@@ -23,6 +23,40 @@ func linkText(target string) string {
 	return filepath.ToSlash(target)
 }
 
+// openShared opens the file p so that others can remove or replace it while
+// it is open. os.OpenFile opens without the share mode FILE_SHARE_DELETE, and
+// a Root opens with it. A Root refuses a symbolic link that leads out of its
+// folder, and such a file opens with os.OpenFile.
+func openShared(p string, flag int, perm fs.FileMode) (*os.File, error) {
+	if dir, base := filepath.Split(filepath.Clean(p)); dir != "" && base != "" {
+		if root, err := os.OpenRoot(dir); err == nil {
+			defer root.Close()
+			if file, err := root.OpenFile(base, flag, perm); err == nil {
+				return file, nil
+			}
+		}
+	}
+	return os.OpenFile(p, flag, perm)
+}
+
+// renameOpen moves the file oldp to the name newp in the same folder, also
+// when newp is open with the share mode FILE_SHARE_DELETE. The function of
+// Windows that os.Rename calls refuses that, and the one that a Root calls
+// replaces the file as Unix does.
+func renameOpen(oldp, newp string) error {
+	dir, oldBase := filepath.Split(filepath.Clean(oldp))
+	newDir, newBase := filepath.Split(filepath.Clean(newp))
+	if dir == "" || dir != newDir || oldBase == "" || newBase == "" {
+		return fs.ErrPermission
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	return root.Rename(oldBase, newBase)
+}
+
 // rename moves the file oldp to newp. Windows refuses to replace a file
 // that has the attribute read-only, where Unix replaces it. rename then
 // clears the attribute and tries once more. When that fails too, the
@@ -31,6 +65,9 @@ func rename(oldp, newp string) error {
 	err := os.Rename(oldp, newp)
 	if !errors.Is(err, fs.ErrPermission) {
 		return err
+	}
+	if renameOpen(oldp, newp) == nil {
+		return nil
 	}
 	fi, serr := os.Lstat(newp)
 	if serr != nil || !fi.Mode().IsRegular() || fi.Mode().Perm()&0o200 != 0 {

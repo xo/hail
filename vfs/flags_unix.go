@@ -16,6 +16,9 @@ const (
 	O_DIRECTORY = syscall.O_DIRECTORY
 	// O_NONBLOCK opens a named pipe without a wait for its other end.
 	O_NONBLOCK = syscall.O_NONBLOCK
+	// O_SHARE_DELETE lets a file be removed or replaced while it is open.
+	// Unix always does, so the flag is empty here.
+	O_SHARE_DELETE = 0
 )
 
 // nativeFlags are the flags of this file that the system takes as they
