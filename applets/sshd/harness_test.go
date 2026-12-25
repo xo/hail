@@ -292,8 +292,16 @@ func openSSH(e *env, stdin string, args ...string) result {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, bin, append(e.flags(), args...)...)
+	// The input is a file. os/exec copies any other reader into a pipe, and
+	// a write of TinyGo to a pipe can take part of the bytes and return no
+	// error, which ends that copy.
+	in, err := os.Open(e.write("stdin", stdin, 0o600))
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	defer in.Close()
 	stdout, stderr := &lockedBuffer{}, &lockedBuffer{}
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = strings.NewReader(stdin), stdout, stderr
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = in, stdout, stderr
 	cmd.Env = []string{"LC_ALL=C", "LC_TEST=sent", "HOME=" + e.home, "PATH=" + os.Getenv("PATH")}
 	cmd.WaitDelay = time.Second
 	_ = cmd.Run()

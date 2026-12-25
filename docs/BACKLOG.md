@@ -4758,3 +4758,25 @@ every applet, `wasm-opt --asyncify -Oz` took 31 GB for `wasip1` on
 2026-12-25, and with `-no-debug` it went past 12 GB for both targets. The
 browser build with its applets fits in the 16 GB of the runner. Find out which
 applets cost the most, and whether another level of `-opt` needs less.
+
+## W229. Partial writes of a standalone applet under TinyGo
+
+A standalone applet that TinyGo builds can lose output that goes into a pipe.
+So can a link to such a build of hail that another program starts.
+A write to a full pipe waits. When the garbage collector of TinyGo stops that
+thread with a signal, the kernel returns the part that it wrote. `os.File` of
+TinyGo returns this part with no error, and `io.Copy` then stops. Go writes
+the rest.
+
+On 2026-12-25 a standalone `ssh` wrote 20,000,000 bytes into a slow pipe. The
+build of TinyGo delivered between 1,388,544 and 13,959,168 bytes in six runs,
+and gave no message. A link `ssh` to hail lost output in the same way. The
+build of Go delivered every byte each time. An applet with one thread is not
+known to lose output.
+
+In the shell, an applet writes through `fileWriter` of `interp`, which writes
+until every byte is out, and the same test lost nothing. A standalone applet
+and such a link write to `os.Stdout`. The
+releases hold no native build of TinyGo. The fix is a writer for
+`applet.Process` that does what `fileWriter` does. `ProcessRunner` must still
+find the `*os.File` in it, to give the file to a child.

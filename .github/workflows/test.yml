@@ -110,7 +110,9 @@ jobs:
       # for Unix, and Windows has no ulimit, so there they run without it.
       # The tests of the interactive shell make a pseudo-terminal of their
       # own on Linux, and need no terminal from the runner. TestForeground
-      # needs one, and skips
+      # needs one, and skips. go test runs vet again for each package that a
+      # test needs. For Python and Perl vet needs more memory than
+      # contain.sh allows, and the step Vet did it already, so -vet=off
       - name: Test
         run: |
           if [ "$RUNNER_OS" = Windows ]; then
@@ -119,7 +121,7 @@ jobs:
             mkdir -p /c/hail
             go test -timeout 20m ./...
           else
-            contrib/contain.sh go test -timeout 20m ./...
+            contrib/contain.sh go test -vet=off -timeout 20m ./...
           fi
           (cd pattern && go test ./...)
 
@@ -368,8 +370,9 @@ jobs:
 
       - name: Test
         run: |
-          contrib/contain.sh go test -tags gnubash -run 'Help|PlusOptions' ./app ./interp
-          contrib/contain.sh tinygo test -tags gnubash,noasm -stack-size=8MB -run 'Help' ./app ./interp
+          contrib/contain.sh go test -vet=off -tags gnubash -run 'Help|PlusOptions' ./app ./interp
+          # TinyGo needs almost 4 GB to build these two, the default limit
+          HAIL_MEMORY=8G contrib/contain.sh tinygo test -tags gnubash,noasm -stack-size=8MB -run 'Help' ./app ./interp
 
   # Both builds for WebAssembly, by both compilers (D22), and their tests.
   # Only TinyGo builds the WASI build for wasip2 (W31). The test of
@@ -463,7 +466,7 @@ jobs:
           HAIL_WASM_TEST: '1'
           HAIL_MEMORY: 12G
         run: |
-          contrib/contain.sh go test -run 'TestWASI|TestBrowser' -timeout 30m -v ./app
+          contrib/contain.sh go test -vet=off -run 'TestWASI|TestBrowser' -timeout 30m -v ./app
 
       # chromedp finds google-chrome on the path
       - name: Test the page in Chrome
@@ -472,7 +475,7 @@ jobs:
           HAIL_MEMORY: 12G
         run: |
           cd test
-          ../contrib/contain.sh go test -timeout 30m -v ./...
+          ../contrib/contain.sh go test -vet=off -timeout 30m -v ./...
 
   # The release builds of each pair that no runner above tests. The Release
   # workflow runs only for a tag, so this job finds a pair that does not

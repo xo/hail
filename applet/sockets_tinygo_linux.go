@@ -245,12 +245,21 @@ func (s systemSockets) bound(ctx context.Context, network, address string) (int,
 
 // fdSock is an open socket. When the context of its call ends, it shuts the
 // socket down, which ends a read or an accept that waits in another thread.
-// Close closes the descriptor once.
+//
+// Each call of the system on fd runs between acquire and release. Close
+// closes the descriptor when the last of these calls ends, as the package
+// net of Go does. If Close closed it at once, the next socket could get the
+// same number, and a thread that still read the old socket would take the
+// bytes of the new one.
 type fdSock struct {
 	fd      int
 	network string
 	stop    func() bool
-	once    sync.Once
+
+	mu sync.Mutex
+	// refs counts the calls that use fd. closed is true after Close.
+	refs   int
+	closed bool
 	// halted is true once the socket is shut down, after which a read
 	// that gives no bytes means that the socket closed.
 	halted atomic.Bool
@@ -262,11 +271,42 @@ func newFDSock(ctx context.Context, fd int, network string) *fdSock {
 	return s
 }
 
+// acquire keeps fd open until release. It fails with net.ErrClosed after
+// Close.
+func (s *fdSock) acquire() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		return net.ErrClosed
+	}
+	s.refs++
+	return nil
+}
+
+// release ends a call that acquire began, and closes fd when it was the
+// last call after Close.
+func (s *fdSock) release() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.refs--; s.refs == 0 && s.closed {
+		_ = unix.Close(s.fd)
+	}
+}
+
 // halt shuts the socket down. On Linux this wakes a read, a receive or an
 // accept that waits in another thread, which a close of the descriptor
 // does not. A socket of datagrams that is not connected gives ENOTCONN,
 // and is still woken.
 func (s *fdSock) halt() {
+	if s.acquire() != nil {
+		return
+	}
+	defer s.release()
+	s.shutdown()
+}
+
+// shutdown does the work of halt for a caller that holds fd.
+func (s *fdSock) shutdown() {
 	s.halted.Store(true)
 	_ = unix.Shutdown(s.fd, unix.SHUT_RDWR)
 }
@@ -280,17 +320,28 @@ func (s *fdSock) closedErr(err error) error {
 	return err
 }
 
+// Close shuts the socket down, which ends the calls that wait, and gives
+// the descriptor back.
 func (s *fdSock) Close() error {
-	err := net.ErrClosed
-	s.once.Do(func() {
-		s.stop()
-		s.halt()
-		err = unix.Close(s.fd)
-	})
-	return err
+	s.mu.Lock()
+	if s.closed {
+		s.mu.Unlock()
+		return net.ErrClosed
+	}
+	s.closed = true
+	s.refs++
+	s.mu.Unlock()
+	defer s.release()
+	s.stop()
+	s.shutdown()
+	return nil
 }
 
 func (s *fdSock) LocalAddr() net.Addr {
+	if err := s.acquire(); err != nil {
+		return nil
+	}
+	defer s.release()
 	sa, err := unix.Getsockname(s.fd)
 	if err != nil {
 		return nil
@@ -301,6 +352,10 @@ func (s *fdSock) LocalAddr() net.Addr {
 // setTimeout sets the option opt, SO_RCVTIMEO or SO_SNDTIMEO, for the
 // deadline t. The zero time means no deadline.
 func (s *fdSock) setTimeout(opt int, t time.Time) error {
+	if err := s.acquire(); err != nil {
+		return err
+	}
+	defer s.release()
 	var tv unix.Timeval
 	if !t.IsZero() {
 		d := time.Until(t)
@@ -351,6 +406,10 @@ func ioErr(op string, err error) error {
 }
 
 func (c *fdConn) Read(p []byte) (int, error) {
+	if err := c.acquire(); err != nil {
+		return 0, err
+	}
+	defer c.release()
 	for {
 		n, err := unix.Read(c.fd, p)
 		switch {
@@ -371,6 +430,10 @@ func (c *fdConn) Read(p []byte) (int, error) {
 // not SIGPIPE. The signal ends a program by TinyGo, and so one client could
 // end a whole server.
 func (c *fdConn) Write(p []byte) (int, error) {
+	if err := c.acquire(); err != nil {
+		return 0, err
+	}
+	defer c.release()
 	written := 0
 	for written < len(p) {
 		n, err := unix.SendmsgN(c.fd, p[written:], nil, nil, unix.MSG_NOSIGNAL)
@@ -387,10 +450,18 @@ func (c *fdConn) Write(p []byte) (int, error) {
 
 // CloseWrite shuts down the side of the connection that writes.
 func (c *fdConn) CloseWrite() error {
+	if err := c.acquire(); err != nil {
+		return err
+	}
+	defer c.release()
 	return unix.Shutdown(c.fd, unix.SHUT_WR)
 }
 
 func (c *fdConn) RemoteAddr() net.Addr {
+	if err := c.acquire(); err != nil {
+		return nil
+	}
+	defer c.release()
 	sa, err := unix.Getpeername(c.fd)
 	if err != nil {
 		return nil
@@ -422,6 +493,10 @@ type fdListener struct {
 }
 
 func (l *fdListener) Accept() (net.Conn, error) {
+	if err := l.acquire(); err != nil {
+		return nil, err
+	}
+	defer l.release()
 	for {
 		nfd, _, err := unix.Accept4(l.fd, unix.SOCK_CLOEXEC)
 		if err == unix.EINTR || err == unix.ECONNABORTED {
@@ -447,6 +522,10 @@ type fdPacket struct {
 }
 
 func (p *fdPacket) ReadFrom(b []byte) (int, net.Addr, error) {
+	if err := p.acquire(); err != nil {
+		return 0, nil, err
+	}
+	defer p.release()
 	for {
 		n, sa, err := unix.Recvfrom(p.fd, b, 0)
 		if err == unix.EINTR {
@@ -467,6 +546,10 @@ func (p *fdPacket) WriteTo(b []byte, addr net.Addr) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	if err := p.acquire(); err != nil {
+		return 0, err
+	}
+	defer p.release()
 	if err := unix.Sendto(p.fd, b, 0, sa); err != nil {
 		return 0, ioErr("sendto", err)
 	}

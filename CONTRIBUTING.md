@@ -53,12 +53,14 @@ Run the tests that start hail through `contrib/contain.sh`, as the section
 on running a build of hail safely says:
 
 ```bash
-contrib/contain.sh go test ./...
+go build ./... && go vet ./...
+contrib/contain.sh go test -vet=off ./...
 ```
 
-The first build compiles Python and Perl, which needs about 5 GB of memory.
-`contrib/contain.sh` allows 4 GB, and ends such a run with no message. So
-build hail once with `go build .` before you run the tests.
+`contrib/contain.sh` allows 4 GB of memory, and ends a run that needs more
+with no message but `Terminated`. The compiler and `go vet` need more than
+that for Python and Perl, so the first line runs both outside the limit.
+`go test` runs a `go vet` of its own, and `-vet=off` leaves it out.
 
 Under TinyGo each goroutine is a thread, and the tests of `interp` start
 more than the 1024 tasks that `contrib/contain.sh` allows by default. Give
@@ -1137,7 +1139,7 @@ of the help with the tag. TestGNUHelpAsBash compares hail with the bash 5.3
 that comes first on the path, and skips when there is none:
 
 ```bash
-contrib/contain.sh go test -tags gnubash -run 'Help|PlusOptions' ./app ./interp
+contrib/contain.sh go test -vet=off -tags gnubash -run 'Help|PlusOptions' ./app ./interp
 ```
 
 ## Measuring hail
