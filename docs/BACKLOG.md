@@ -5483,7 +5483,13 @@ The port then needs a release of it.
 
 ## W279. Read the database of terminals on each BSD
 
-FreeBSD 14.5 has no folder of terminfo in its base system. It has
-`/usr/share/misc/termcap` and `termcap.db`, which `xo/terminfo` does not read.
-Find where NetBSD and OpenBSD keep theirs, and decide how the port reads each
-one. The terminals that the program holds for Windows can serve there too.
+Only OpenBSD 8.0 has `/usr/share/terminfo`. `xo/terminfo` does not read what
+the other two have in their base systems:
+
+| System | Files in `/usr/share/misc` |
+| --- | --- |
+| FreeBSD 14.5 | `termcap` and `termcap.db` |
+| NetBSD 11.1 | `terminfo` and `terminfo.cdb` |
+
+Decide how the port reads each one. The terminals that the program holds for
+Windows can serve there too.
