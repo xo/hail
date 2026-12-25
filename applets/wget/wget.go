@@ -354,6 +354,21 @@ func (w *wget) parse() ([]string, applet.Result, bool) {
 			return nil
 		}
 	}
+	// inBrowser returns f, or in a browser a function that ends the run,
+	// for the flag name that fetch cannot serve (D80).
+	inBrowser := func(name, why string, f func(string) error) func(string) error {
+		if inv.Host.Fetch == nil {
+			return f
+		}
+		return func(string) error { return stop("%s does not work in a browser: %s", name, why) }
+	}
+	hook := func(name, why string, f func()) func(*ox.Context) error {
+		g := inBrowser(name, why, func(string) error {
+			f()
+			return nil
+		})
+		return func(*ox.Context) error { return g("") }
+	}
 	str := func(dst *string, set *bool) func(string) error {
 		return func(s string) error {
 			*dst = s
@@ -407,7 +422,7 @@ func (w *wget) parse() ([]string, applet.Result, bool) {
 			o.tries = v
 			return nil
 		})).
-		Hook("retry-connrefused", "try again when the server refuses the connection", on(&o.retryRefuse)).
+		Hook("retry-connrefused", "try again when the server refuses the connection", hook("--retry-connrefused", whyConnect, func() { o.retryRefuse = true })).
 		Var("waitretry", "wait at most SECONDS between the tries", ox.HookT, ox.Spec("SECONDS"), value(seconds("--waitretry", &o.waitRetry))).
 		Var("output-document", "write every file to FILE, or - for the standard output", ox.HookT, ox.Short("O"), ox.Spec("FILE"), value(str(&o.output, &o.outputSet))).
 		Hook("no-clobber", "do not fetch a file that is there", on(&o.noClobber)).
@@ -429,21 +444,24 @@ func (w *wget) parse() ([]string, applet.Result, bool) {
 			o.dnsTimeout, o.connTimeout, o.readTimeout = d, d, d
 			return nil
 		})).
-		Var("dns-timeout", "set the timeout of the lookup of a name", ox.HookT, ox.Spec("SECONDS"), value(seconds("--dns-timeout", &o.dnsTimeout))).
-		Var("connect-timeout", "set the timeout of a connect", ox.HookT, ox.Spec("SECONDS"), value(seconds("--connect-timeout", &o.connTimeout))).
+		Var("dns-timeout", "set the timeout of the lookup of a name", ox.HookT, ox.Spec("SECONDS"), value(inBrowser("--dns-timeout", whyConnect, seconds("--dns-timeout", &o.dnsTimeout)))).
+		Var("connect-timeout", "set the timeout of a connect", ox.HookT, ox.Spec("SECONDS"), value(inBrowser("--connect-timeout", whyConnect, seconds("--connect-timeout", &o.connTimeout)))).
 		Var("read-timeout", "set the timeout of an idle read", ox.HookT, ox.Spec("SECONDS"), value(seconds("--read-timeout", &o.readTimeout))).
-		Var("bind-address", "connect from the local address ADDRESS", ox.HookT, ox.Spec("ADDRESS"), value(str(&o.bind, nil))).
+		Var("bind-address", "connect from the local address ADDRESS", ox.HookT, ox.Spec("ADDRESS"), value(inBrowser("--bind-address", whyConnect, str(&o.bind, nil)))).
 		Var("user", "the user of HTTP", ox.HookT, ox.Spec("USER"), value(str(&o.user, &o.userSet)), ox.Aliases("http-user")).
 		Var("password", "the password of HTTP", ox.HookT, ox.Spec("PASS"), value(str(&o.pass, &o.passSet)), ox.Aliases("http-password")).
 		Hook("no-proxy", "use no proxy", on(&o.noProxy)).
-		Hook("inet4-only", "connect to addresses of IPv4 only", func(*ox.Context) { o.family = "4" }, ox.Short("4")).
-		Hook("inet6-only", "connect to addresses of IPv6 only", func(*ox.Context) { o.family = "6" }, ox.Short("6")).
+		Hook("inet4-only", "connect to addresses of IPv4 only", hook("--inet4-only", whyConnect, func() { o.family = "4" }), ox.Short("4")).
+		Hook("inet6-only", "connect to addresses of IPv6 only", hook("--inet6-only", whyConnect, func() { o.family = "6" }), ox.Short("6")).
 		Var("default-page", "the name of the file of a URL that ends with /", ox.HookT, ox.Spec("NAME"), value(str(&o.defaultPage, nil))).
 		Var("directory-prefix", "save the files under the folder PREFIX", ox.HookT, ox.Short("P"), ox.Spec("PREFIX"), value(str(&o.prefix, nil))).
 		Var("header", "add the header STRING to each request", ox.HookT, ox.Spec("STRING"), value(func(s string) error {
 			if s == "" {
 				o.headers = nil
 				return nil
+			}
+			if name, _, _ := strings.Cut(s, ":"); inv.Host.Fetch != nil && applet.FetchKeepsHeader(strings.TrimSpace(name)) {
+				return stop("--header=%s does not work in a browser: %s", strings.TrimSpace(name), whyHeader)
 			}
 			o.headers = append(o.headers, s)
 			return nil
@@ -453,12 +471,15 @@ func (w *wget) parse() ([]string, applet.Result, bool) {
 			if !ok {
 				return stop("--max-redirect: Invalid number '%s'.", s)
 			}
+			if v != 0 && inv.Host.Fetch != nil {
+				return stop("--max-redirect does not work in a browser: it follows the redirects itself")
+			}
 			o.maxRedirect = v
 			return nil
 		})).
-		Var("referer", "send the header Referer: URL", ox.HookT, ox.Spec("URL"), value(str(&o.referer, nil))).
+		Var("referer", "send the header Referer: URL", ox.HookT, ox.Spec("URL"), value(inBrowser("--referer", whyHeader, str(&o.referer, nil)))).
 		Hook("save-headers", "save the headers of the response before the file", on(&o.saveHeaders)).
-		Var("user-agent", "send AGENT as the header User-Agent", ox.HookT, ox.Short("U"), ox.Spec("AGENT"), value(str(&o.agent, &o.agentSet))).
+		Var("user-agent", "send AGENT as the header User-Agent", ox.HookT, ox.Short("U"), ox.Spec("AGENT"), value(inBrowser("--user-agent", whyHeader, str(&o.agent, &o.agentSet)))).
 		Var("post-data", "send STRING with the method POST", ox.HookT, ox.Spec("STRING"), value(func(s string) error {
 			o.body, o.bodySet, o.bodyFile, o.postForm = s, true, "", true
 			return nil
@@ -482,9 +503,9 @@ func (w *wget) parse() ([]string, applet.Result, bool) {
 		Hook("content-disposition", "name the file as the header Content-Disposition names it", on(&o.disposition)).
 		Hook("auth-no-challenge", "send the user and the password before the server asks", on(&o.noChallenge)).
 		Hook("no-cache", "ask the server and the proxies not to send a copy from a cache", on(&o.noCache)).
-		Hook("no-check-certificate", "do not end the run for a fault of the certificate of the server", on(&o.noCheck)).
+		Hook("no-check-certificate", "do not end the run for a fault of the certificate of the server", hook("--no-check-certificate", whyTLS, func() { o.noCheck = true })).
 		Hook("check-certificate", "end the run for a fault of the certificate, the default", off(&o.noCheck)).
-		Var("ca-certificate", "trust the authorities in FILE, in place of those of the system", ox.HookT, ox.Spec("FILE"), value(str(&o.caFile, nil)))
+		Var("ca-certificate", "trust the authorities in FILE, in place of those of the system", ox.HookT, ox.Spec("FILE"), value(inBrowser("--ca-certificate", whyTLS, str(&o.caFile, nil))))
 	for _, f := range outFlags() {
 		name := "--" + f.long
 		var opts []ox.Option

@@ -1,4 +1,4 @@
-//go:build tinygo
+//go:build tinygo && !js
 
 package curl
 
@@ -8,5 +8,5 @@ package curl
 // TLS.
 const (
 	protocols = "http"
-	features  = ""
+	features  = "IPv6 Largefile libz UnixSockets"
 )

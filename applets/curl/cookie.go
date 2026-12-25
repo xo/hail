@@ -94,6 +94,18 @@ func tailMatch(domain, host string) bool {
 	return host == domain || strings.HasSuffix(host, "."+domain)
 }
 
+// onPublicSuffix reports whether domain, which is host or a domain over it,
+// is a public suffix, such as co.uk or github.io, or lies over one. The
+// hosts under a public suffix belong to different owners, so a host must not
+// set a cookie for all of them. A cookie of a file for a public suffix goes to
+// that host only. curl asks libpsl the same question.
+func onPublicSuffix(domain, host string) bool {
+	if net.ParseIP(domain) != nil {
+		return false
+	}
+	return len(strings.TrimSuffix(domain, ".")) <= len(publicSuffix(strings.TrimSuffix(host, ".")))
+}
+
 // load reads a file of cookies: lines in the format of Netscape, or
 // Set-Cookie headers.
 func (j *jar) load(text string, now time.Time) {
@@ -128,6 +140,7 @@ func (j *jar) load(text string, now time.Time) {
 			path: cookiePath(f[2]), secure: strings.EqualFold(f[3], "TRUE"),
 			expires: exp, name: f[5], value: f[6], httpOnly: httpOnly,
 		}
+		c.tail = c.tail && !onPublicSuffix(c.domain, c.domain)
 		if c.name == "" || hasControl(c.name) || hasControl(c.value) || !c.prefixOK() {
 			continue
 		}
@@ -245,6 +258,7 @@ func parseSetCookie(v string, t *target, now time.Time, secure bool) *cookie {
 		c.expires = (limit + 30) / 60 * 60
 	}
 	if t == nil {
+		c.tail = c.tail && !onPublicSuffix(c.domain, c.domain)
 		if c.path == "" {
 			c.path = "/"
 		}
@@ -253,13 +267,13 @@ func parseSetCookie(v string, t *target, now time.Time, secure bool) *cookie {
 	switch {
 	case !c.tail:
 		c.domain = t.host
-	case net.ParseIP(t.host) != nil || net.ParseIP(c.domain) != nil:
+	case net.ParseIP(t.host) != nil, net.ParseIP(c.domain) != nil, onPublicSuffix(c.domain, t.host):
+		// such a domain is good for its own host only
 		if c.domain != t.host {
 			return nil
 		}
 		c.tail = false
-	case !tailMatch(c.domain, t.host),
-		!strings.Contains(strings.TrimSuffix(c.domain, "."), ".") && c.domain != "localhost":
+	case !tailMatch(c.domain, t.host):
 		return nil
 	}
 	if c.path == "" {

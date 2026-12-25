@@ -309,6 +309,71 @@ func rawName(text string) string {
 	return "f?r=" + strings.NewReplacer("/", "%2F", "\n", "%0A", " ", "+").Replace(text)
 }
 
+// secrets is the reason of the cases where the applet differs from GNU Wget
+// about the secrets of the command line.
+const secrets = "GNU Wget sends the user, the password and the headers Authorization and Cookie to another origin after a redirect (CVE-2021-31879), and the applet does not (D81)"
+
+// TestRedirectSecrets checks where the secrets of the command line go after a
+// redirect (D81): to the scheme, the host and the port of the first URL, and
+// to no other.
+func TestRedirectSecrets(t *testing.T) {
+	if runtime.GOOS == "js" || runtime.GOOS == "wasip1" {
+		t.Skip("the build has no sockets")
+	}
+	s := server(t)
+	other := server(t)
+	local := strings.Replace(s.URL, "127.0.0.1", "localhost", 1)
+	to := func(us ...string) string {
+		u := us[len(us)-1]
+		for i := len(us) - 2; i >= 0; i-- {
+			u = us[i] + "/go?u=" + url.QueryEscape(u)
+		}
+		return u
+	}
+	options := []string{"--auth-no-challenge", "--user=u", "--password=p", "--header=Cookie: k=v"}
+	headers := []string{"--header=authorization: x", "--header=COOKIE: k=v"}
+	const auth, basic, cookie = "Authorization: x\n", "Authorization: Basic dTpw\n", "Cookie: k=v\n"
+	for _, tt := range []struct {
+		name       string
+		args       []string
+		url        string
+		want, none []string
+	}{
+		{"no redirect", options, s.URL + "/echo", []string{basic, cookie}, nil},
+		{"the same origin", options, to(s.URL, "/echo"), []string{basic, cookie}, nil},
+		{"the same origin, headers", headers, to(s.URL, s.URL+"/echo"), []string{auth, cookie}, nil},
+		{"another host", options, to(s.URL, local+"/echo"), nil, []string{"Authorization", "Cookie"}},
+		{"another host, headers", headers, to(s.URL, local+"/echo"), nil, []string{"Authorization", "Cookie"}},
+		{"another port", options, to(s.URL, other.URL+"/echo"), nil, []string{"Authorization", "Cookie"}},
+		{"back at the first host", options, to(s.URL, local, s.URL+"/echo"), []string{basic, cookie}, nil},
+		{"the user of the new URL", options, to(s.URL, strings.Replace(local, "//", "//a:b@", 1)+"/echo"), []string{"Authorization: Basic YTpi\n"}, []string{"Cookie"}},
+		// the password of the options does not join the user of the new URL
+		{"the user of the new URL without a password", options, to(s.URL, strings.Replace(local, "//", "//a@", 1)+"/echo"), []string{"Authorization: Basic YTo=\n"}, nil},
+	} {
+		a := runCase(t, s.URL, nil, append(append([]string{"-q", "-O", "-"}, tt.args...), tt.url)...)
+		if a.Status != 0 || !strings.HasPrefix(a.Stdout, "GET /echo\n") {
+			t.Errorf("%s: status %d, %q", tt.name, a.Status, a.Stdout)
+		}
+		for _, v := range tt.want {
+			if !strings.Contains(a.Stdout, v) {
+				t.Errorf("%s: the request lacks %q:\n%s", tt.name, v, a.Stdout)
+			}
+		}
+		for _, v := range tt.none {
+			if strings.Contains(a.Stdout, v) {
+				t.Errorf("%s: the request holds %q:\n%s", tt.name, v, a.Stdout)
+			}
+		}
+	}
+	// a server that asks for the user after the redirect does not get it
+	a := runCase(t, s.URL, nil, "-nv", "-O", "-", "--user=u", "--password=p", to(s.URL, local+"/ask"))
+	want := "The user and the password go only to @U.\nUsername/Password Authentication Failed.\n"
+	// localhost can also have an address of IPv6, where no server listens
+	if a.Status != exitAuth || a.Stdout != "" || !strings.HasSuffix(a.Stderr, want) {
+		t.Errorf("a server that asks: status %d, %q, %q, want %d, no output, %q", a.Status, a.Stdout, a.Stderr, exitAuth, want)
+	}
+}
+
 // TestReference runs GNU Wget and the applet against the same server, and
 // compares the statuses, the files, the lines of -nv and those of -S.
 func TestReference(t *testing.T) {
@@ -326,6 +391,10 @@ func TestReference(t *testing.T) {
 	tests := []struct {
 		args  []string
 		setup map[string]string
+		// differs gives the reason that the applet differs from GNU Wget
+		// on purpose. The two answers must then differ, and
+		// TestRedirectSecrets holds that of the applet.
+		differs string
 	}{
 		{args: []string{"-nv", "@U/hello"}},
 		{args: []string{"-nv", "-S", "@U/hello"}},
@@ -361,9 +430,9 @@ func TestReference(t *testing.T) {
 		{args: []string{"-nv", "foo:bar"}},
 		{args: []string{"-nv", "a.b:c"}},
 		// the user and the headers after a redirect to another host
-		{args: []string{"-nv", "-O", "-", "--user=u", "--password=p", "@U/go?u=" + url.QueryEscape("@L/ask")}},
-		{args: []string{"-nv", "-O", "-", "--auth-no-challenge", "--user=u", "--password=p", "@U/go?u=" + url.QueryEscape("@L/ask")}},
-		{args: []string{"-nv", "-O", "-", "--auth-no-challenge", "--user=u", "--password=p", "@U/go?u=" + url.QueryEscape("@L/echo")}},
+		{args: []string{"-nv", "-O", "-", "--user=u", "--password=p", "@U/go?u=" + url.QueryEscape("@L/ask")}, differs: secrets},
+		{args: []string{"-nv", "-O", "-", "--auth-no-challenge", "--user=u", "--password=p", "@U/go?u=" + url.QueryEscape("@L/ask")}, differs: secrets},
+		{args: []string{"-nv", "-O", "-", "--auth-no-challenge", "--user=u", "--password=p", "@U/go?u=" + url.QueryEscape("@L/echo")}, differs: secrets},
 		{args: []string{"-nv", "-O", "-", "http://u:p@@H/go?u=" + url.QueryEscape("@L/ask")}},
 		{args: []string{"-nv", "-O", "-", "http://u:p@@H/go?u=" + url.QueryEscape("@U/ask")}},
 		{args: []string{"-nv", "-O", "-", "http://u:p@@H/go?u=/ask"}},
@@ -372,7 +441,7 @@ func TestReference(t *testing.T) {
 		{args: []string{"-nv", "-O", "-", "@U/go?u=" + url.QueryEscape("http://a:b@localhost:PORT/ask")}},
 		{args: []string{"-nv", "-O", "-", "--user=u", "--password=p", "@U/go?u=" + url.QueryEscape("http://a:b@localhost:PORT/ask")}},
 		{args: []string{"-nv", "-O", "-", "--user=u", "--password=p", "http://a:b@@H/ask"}},
-		{args: []string{"-nv", "-O", "-", "--header=Authorization: x", "--header=Cookie: k=v", "--header=X-A: 1", "@U/go?u=" + url.QueryEscape("@L/echo")}},
+		{args: []string{"-nv", "-O", "-", "--header=Authorization: x", "--header=Cookie: k=v", "--header=X-A: 1", "@U/go?u=" + url.QueryEscape("@L/echo")}, differs: secrets},
 		{args: []string{"-nv", "-O", "-", "--header=Host: h.test", "@U/go?u=" + url.QueryEscape("@L/echo")}},
 		{args: []string{"-nv", "--user=u", "--password=p", "@U/ask", "@U/echo", "@L/echo"}},
 		// the text of a server on the terminal, and the names that it gives
@@ -447,6 +516,12 @@ func TestReference(t *testing.T) {
 				stderr = strings.ReplaceAll(stderr, "failed: Connection refused.\n", "")
 			}
 			got[i] = fmt.Sprintf("status %d\nstdout:\n%s\nstderr:\n%s\nfiles:\n%s", st, clean(stdout, s.URL), clean(stderr, s.URL), clean(tree(t, dir), s.URL))
+		}
+		if tt.differs != "" {
+			if got[0] == got[1] {
+				t.Errorf("%q: the applet does not differ from GNU Wget: %s", tt.args, tt.differs)
+			}
+			continue
 		}
 		if got[0] != got[1] {
 			t.Errorf("%q:\nGNU Wget:\n%s\nthe applet:\n%s", tt.args, got[0], got[1])

@@ -1049,12 +1049,15 @@ What is in:
 - Cookies: `-b` with text or a file, and `-c`, in the format of Netscape.
   A cookie lasts 400 days at most, as in curl. The applet has the bounds of
   curl on the size and the number of cookies, and the rules of curl for
-  `Secure`, `__Secure-` and `__Host-`. It has no list of public suffixes,
-  so a server of `a.co.uk` can set a cookie for `co.uk`.
+  `Secure`, `__Secure-` and `__Host-`. The applet has the list of public
+  suffixes of `golang.org/x/net/publicsuffix`. A public suffix is a domain
+  under which anybody can get a name, such as `co.uk` or `github.io`. So a
+  server of `a.co.uk` cannot set a cookie for `co.uk`, and a cookie of the
+  host `github.io` goes to that host only. curl asks libpsl the same.
 - The secrets of the command line, `-u`, `-n` and the headers
   `Authorization` and `Cookie` of `-H`, go only to the first server: the
   same scheme, host and port. A redirect to another one gets them only with
-  `--location-trusted`.
+  `--location-trusted`. `wget` has the same rule (D81).
 - Connections: `-x` and `-U` for a proxy of HTTP, with CONNECT for HTTPS,
   the variables `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy`,
   `--noproxy`, `-4`, `-6`, `--resolve` and `--unix-socket`.
@@ -1100,8 +1103,8 @@ The applet differs from curl in these ways, which D64 allows:
 - `%{certs}`, `%{num_certs}` and the times of `%{json}` are not those of
   curl. The times follow the clock of the invocation.
 
-A build by TinyGo lists `curl` and does not hold it, because TinyGo has no TLS
-on a host (D78). The package of the applet still builds there, for its tests.
+Outside a browser, a build by TinyGo lists `curl` and does not hold it, because
+TinyGo has no TLS on a host (D78). The package of the applet still builds there, for its tests.
 It speaks HTTP, and fails for HTTPS with the status 1 and
 `Protocol "https" not supported`, as a curl built without TLS fails.
 
@@ -1112,6 +1115,99 @@ the headers of `-i` and `-D` with the header `Date` hidden, the output of
 YAML cases need no server. They cover the faults of the arguments and
 connections to the closed port 1 of 127.0.0.1. No test needs the
 internet.
+
+### curl and wget in a browser
+
+The browser build holds `curl` and `wget` with both compilers (D80, W242). They
+send each request with `fetch`, the function of a browser for HTTP. The browser
+opens the connection, checks the certificate, follows the redirects and
+decompresses the body, and it does not tell a program about these steps.
+
+What the applets do in a browser:
+
+- The body of an answer goes to the output as it comes. `--max-filesize`, `-r`,
+  `-C`, `--retry` and the two time limits, `-m` of `curl` and `-T` of `wget`,
+  work. Ctrl-C ends the request.
+- The body of a request goes to `fetch` in one part, so the whole body is in
+  memory, also with `-T` and `--post-file`.
+- A request carries no cookie, no login and no address of the page. The browser
+  keeps no copy of an answer.
+- `curl -i` and `-D` always write `HTTP/1.1`, because the browser does not tell
+  the version. The names of the headers are in lower case, in the order of the
+  alphabet.
+
+Another site must allow the request with the header
+`Access-Control-Allow-Origin`. This rule of a browser is called CORS. On
+2026-12-25, raw.githubusercontent.com, api.github.com, PyPI, npm and
+proxy.golang.org allowed it. github.com, go.dev, deb.debian.org and ftp.gnu.org
+did not. The browser gives no reason when a request fails, so the message names
+the likely causes. `curl` ends with the status 7, and `wget` with the status 4
+after one try. These are the limits of CORS:
+
+- For a header of `-H`, `--header` or `-u`, or a method such as `PUT`, the
+  browser first asks the site if it allows the header or the method. When the
+  site can refuse it, the message names it.
+- Of the headers of another site, the applets see `Cache-Control`,
+  `Content-Language`, `Content-Length`, `Content-Type`, `Expires`,
+  `Last-Modified` and `Pragma`, and those that the site shows with
+  `Access-Control-Expose-Headers`. No site shows `Set-Cookie`.
+- When the site hides `WWW-Authenticate`, `wget` takes a status 401 as a
+  question for Basic authentication. When it hides `Content-Range`, `wget -c`
+  fails with the status 1, because it cannot know where the data starts.
+
+These options cannot work. Each one ends the applet before it sends a request,
+with the status 2 and a message such as `curl: option -k: does not work in a
+browser: it checks the certificate of a server itself`:
+
+- The certificate: `-k` and `--cacert` of `curl`, `--no-check-certificate` and
+  `--ca-certificate` of `wget`.
+- The connection: `-x`, `-U`, `--resolve`, `--unix-socket`, `-4`, `-6`,
+  `--connect-timeout`, `--retry-connrefused`, `--http1.0`, `--http1.1` and
+  `--path-as-is` of `curl`, and `-4`, `-6`, `--bind-address`, `--dns-timeout`,
+  `--connect-timeout` and `--retry-connrefused` of `wget`.
+- The redirects: `--max-redirs`, `--location-trusted`, `--post301`, `--post302`
+  and `--post303` of `curl`, and `--max-redirect` of `wget`. The value 0 works,
+  and refuses each redirect.
+- The cookies: `-b` and `-c` of `curl`.
+- The headers that the browser sets itself: `-A` and `-e` of `curl`, `-U` and
+  `--referer` of `wget`, and a header such as `User-Agent`, `Referer`, `Cookie`,
+  `Host`, `Origin` or `Accept-Encoding` in `-H` and `--header`.
+- The variables of `-w` for a single step or for the connection, such as
+  `%{time_connect}`, `%{remote_ip}`, `%{http_version}` and `%{num_redirects}`.
+  `%{json}` gives `null` for them. `%{time_total}`,
+  `%{time_starttransfer}`, `%{http_code}` and `%{url_effective}` work.
+
+A variable of the environment for a proxy does not work either, and neither do
+`SSL_CERT_FILE`, `SSL_CERT_DIR` and, for `curl`, `CURL_CA_BUNDLE`. `curl` ends
+with the status 4 for them, and `wget` with the status 1. So do a body with the method `GET` or `HEAD`, and for
+`curl` the methods `CONNECT`, `TRACE` and `TRACK`.
+
+The browser shows no redirect. It follows it, or it gives an answer without the
+status, the `Location` and the body. So:
+
+- `curl` without `-L` fails with the status 4 when the server answers with a
+  redirect. The message is `The server answered with a redirect. A browser hides
+  its status and its target, so only -L works`. `%{http_code}` is `000`.
+- With `-L`, `%{url_effective}` gives the last URL. `-i`, `-D` and `-v` show
+  the last answer only. The browser changes `POST` to `GET` as curl does for
+  the statuses 301, 302 and 303. For a method of `-X`, `curl` warns after a
+  redirect, because the browser can have changed the method.
+- The browser takes the header `Authorization` off when a redirect leads to
+  another origin. It keeps the other headers of `-H`.
+- `wget` follows redirects, and the log names the last URL.
+- The browser follows 20 redirects at most.
+
+The browser asks for compression by itself and decompresses the body. So
+`--compressed` changes nothing, and `%{size_download}` counts the decompressed
+bytes.
+
+The function `fetch` of node does not have the rules of CORS, and it shows a
+redirect. There `curl` without `-L` writes the redirect as on a host.
+
+`applets/curl/fetch_test.go` and `applets/wget/browser_test.go` give the applets
+a browser that is not there, on every system. `TestBrowser` runs them with the
+`fetch` of node, and `TestPage` in Chrome against a site that allows the page
+and one that does not.
 
 ### awk
 
@@ -1585,8 +1681,10 @@ progress and the other lines of the log can differ.
   PEM that replaces the authorities of the system, and so do
   `SSL_CERT_FILE` and `SSL_CERT_DIR`. If the system has none, hail trusts the
   list of Mozilla that it holds (D83). The `crypto/tls` of
-  TinyGo sends the data without TLS. So a build by TinyGo lists `wget` and
-  does not hold it (D78).
+  TinyGo sends the data without TLS. So outside a browser, a build by TinyGo
+  lists `wget` and does not hold it (D78).
+- In the browser build, `wget` uses the function `fetch` of the browser. "curl
+  and wget in a browser" above holds its limits (D80).
 - The flags that are in: `-O`, `-q`, `-nv`, `-v`, `-S`, `-c`, `-t`,
   `--retry-connrefused`, `--waitretry`, `-T`, `--timeout`, `--dns-timeout`,
   `--connect-timeout`, `--read-timeout`, `-P`, `-U`, `--user-agent`,
@@ -1615,7 +1713,16 @@ progress and the other lines of the log can differ.
   wget, with its usage and the status 2.
 - The authentication is Basic only. Digest and NTLM are out.
 - The user and the password of a URL do not go with a redirect to another
-  URL. Those of `--user` and the fields of `--header` do, as in GNU Wget.
+  URL.
+- `--user`, `--password` and the fields `Authorization` and `Cookie` of
+  `--header` go only to the origin of the URL that the user gave: the same
+  scheme, host and port (D81). A redirect from `http` to `https` on the same
+  host leads to another origin. GNU Wget sends them to every server, which
+  CVE-2021-31879 describes. When the other origin asks for a user, the applet
+  writes `The user and the password go only to` with the origin, and ends with
+  the status 6.
+- The applet keeps no cookie of a server, so it needs no list of public
+  suffixes. GNU Wget has cookies, and asks libpsl.
 - The name of a file holds no control character, and the log shows the
   text of a server without one. The head of a response has a bound.
 - A URL with a scheme other than `http` or `https`, such as `ftp`, fails
@@ -2152,6 +2259,7 @@ type Host struct {
 
 	Resolver Resolver // the addresses of names, for nc and wget
 	Sockets  Sockets  // connections, listeners and datagrams, for nc and wget
+	Fetch    Fetcher  // the requests of a browser, for curl and wget, nil outside one
 
 	Params Params // the parameters of the kernel, for sysctl outside Linux
 	Mounts Mounts // the table of mounts, for df and lsblk outside Linux
@@ -2412,7 +2520,9 @@ cannot run. The name keeps its link in `/usr/bin`, so a user who types
 `ps aux` learns why it fails. A row of tier "Later" or "Out" can have the
 field too, such as `uptime`, `w` and `mount`. Its tag adds only the command
 that fails. A row with `tinygo: false`, such as `curl`, does the same for a
-build by TinyGo, in `applets/all/<name>_tinygo.go` (D78). So does each guest. It joins the tools of rule 13 of AGENTS.md, and rules 4, 12 and
+build by TinyGo, in `applets/all/<name>_tinygo.go` (D78). Its tags leave out
+the browser build, where TinyGo builds the applet too (D80). Each guest has
+such a file for every build by TinyGo. The generator joins the tools of rule 13 of AGENTS.md, and rules 4, 12 and
 14 do not apply to it.
 
 Some applets are large Go programs that must have a process of their own,

@@ -37,6 +37,11 @@
 # build, and status 126. A row of tier Later or Out can have the field too,
 # so that the browser build lists a name that hail does not have yet.
 #
+# The field tinygo is false for an applet that needs TLS, such as curl. A
+# build by TinyGo has no TLS outside a browser, so it lists the name and the
+# name fails there (D78). In the browser build the browser speaks TLS, and
+# both compilers build the applet (D80).
+#
 # The field guest is true for a program that runs only as a copy of hail,
 # such as perl (D52). Its package is a folder under guests/, and it has no
 # binary of its own. The field bits64 is true for a command that no target
@@ -806,7 +811,6 @@ applets:
   - name: curl
     lists: [other]
     tier: "3"
-    browser: false
     tinygo: false
     reference: curl
     package: curl
@@ -3221,7 +3225,6 @@ applets:
     lists: [busybox]
     tier: "3"
     job: always
-    browser: false
     tinygo: false
     reference: wget
     package: wget

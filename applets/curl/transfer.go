@@ -332,7 +332,7 @@ func (s *state) perform(ctx context.Context, r *result, t *target, out *sink, up
 		return f, false, 0
 	}
 	r.method = req.method
-	if s.rootsErr != "" && cur.scheme == "https" {
+	if s.rootsErr != "" && cur.scheme == "https" && s.inv.Host.Fetch == nil {
 		return fail(77, "error setting certificate file: %s", s.rootsErr), false, 0
 	}
 	if c.maxTime > 0 {
@@ -354,6 +354,9 @@ func (s *state) perform(ctx context.Context, r *result, t *target, out *sink, up
 		if out.name != "" {
 			out.appendMode = true
 		}
+	}
+	if s.inv.Host.Fetch != nil {
+		return s.fetch(ctx, r, cur, req, out, resume, start)
 	}
 	referer := c.referer
 	first, custom := cur, s.customHeaders()
@@ -441,14 +444,7 @@ func (s *state) perform(ctx context.Context, r *result, t *target, out *sink, up
 		}
 		f, httpRetry = s.body(ctx, r, resp, out, req, resume)
 		cn.Close()
-		if ra := resp.Header.Get("Retry-After"); ra != "" {
-			if n, err := strconv.Atoi(strings.TrimSpace(ra)); err == nil && n > 0 {
-				after = time.Duration(n) * time.Second
-			} else if tm, err := http.ParseTime(ra); err == nil {
-				after = tm.Sub(s.inv.Now())
-			}
-		}
-		return f, httpRetry, after
+		return f, httpRetry, s.retryAfter(resp.Header)
 	}
 }
 

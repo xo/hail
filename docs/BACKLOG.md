@@ -4936,6 +4936,9 @@ that has tinygo-org/tinygo#5700 or #6768, do this:
 - Remove `tinygo: false` from the two rows of the manifest, and run appletgen.
 - Use `applet/tls_go.go` for both compilers, with its test of the chains of
   certificates.
+- Use `applets/curl/suffix.go` for both compilers. The list of public suffixes
+  needs net/http/cookiejar, which TinyGo 0.45.0 lacks. Without the list, a
+  server of `a.co.uk` can set a cookie for `co.uk`.
 - Find out which cipher suites the build offers. The AES of TinyGo 0.45.0 does
   not run in constant time.
 - Measure the size and the time of the build.
@@ -4970,13 +4973,13 @@ bash computes the conversions `%f`, `%e`, `%g` and `%a` of its builtin
 `interp/builtin_printf.go`, and measure what `math/big` adds to the shell
 alone and to the WebAssembly builds.
 
-## W242. curl and wget in the browser build
+## W242. curl and wget in the browser build: Done
 
-The browser build lists `curl` and `wget` and cannot run them. The function
+The browser build listed `curl` and `wget` and could not run them. The function
 `fetch` of the browser can carry their requests. On 2026-12-25 a test program
 by Go and one by TinyGo got pages over HTTPS in Chromium, through `net/http`,
 which uses `fetch` there. The body arrived in parts, as the server sent it.
-Before the work starts, the maintainer decides if these limits are acceptable:
+On the same day, the maintainer accepted these limits:
 
 - The browser refuses an answer from another site that does not allow it with
   the header `Access-Control-Allow-Origin`. raw.githubusercontent.com,
@@ -4989,6 +4992,22 @@ Before the work starts, the maintainer decides if these limits are acceptable:
 - For another site, a program sees only a few headers of the answer.
 - There is no `-k`, `-x`, `--resolve`, `--cacert`, `--unix-socket`, and no
   time of a single step for `-w`. Each of them must fail with a message.
+
+D80 holds the rules, and "curl and wget in a browser" in
+[APPLETS.md](APPLETS.md) holds each option and each limit.
+
+- `applet.Fetcher` is a new part of the host, `Host.Fetch`. `applet/fetch_js.go`
+  is the part on `fetch`, through `syscall/js`. Outside js the part is nil.
+- `applets/curl/fetch.go` and `applets/wget/browser.go` send the requests
+  through it, and hold the options that fail, each with its reason.
+- The rows of the two applets lost `browser: false`. `tinygo: false` now means a
+  build by TinyGo outside a browser.
+- js has no sockets and no TLS of Go, so its build has the empty parts of
+  `applet/sockets_none.go` and `applet/tls_other.go`.
+
+On 2026-12-25 the build of Go for the browser went from 52.8 MB to 54.2 MB, and
+from 8.8 MB to 9.0 MB with brotli. The build of TinyGo went from 21.6 MB to
+22.1 MB, and from 5.3 MB to 5.4 MB with brotli.
 
 ## W243. The tests of coreutils 9.13 that hail still loses
 

@@ -163,19 +163,29 @@ func (w *wget) fetch(t *target) {
 	}
 }
 
+// trusted reports whether the secrets of the command line can go to the
+// server of t: the server of the URL that the user gave. A redirect to
+// another scheme, host or port does not get them (D81). The applet curl has
+// the same rule.
+func (j *job) trusted(t *target) bool {
+	return j.orig.sameOrigin(t)
+}
+
 // creds returns the user and the password for the URL t: those of the URL,
-// or those of the options. The user of a URL does not go with a redirect to
-// another URL.
-func (w *wget) creds(t *target) (user, pass string, ok bool) {
-	o := &w.o
-	user, pass = o.user, o.pass
+// or those of the options when the server is trusted. The user of a URL does
+// not go with a redirect to another URL.
+func (j *job) creds(t *target) (user, pass string, ok bool) {
+	o := &j.w.o
+	if j.trusted(t) {
+		user, pass, ok = o.user, o.pass, o.userSet || o.passSet
+	}
 	if t.hasUser {
-		user = t.user
+		user, ok = t.user, true
 		if t.pass != "" {
 			pass = t.pass
 		}
 	}
-	return user, pass, o.userSet || o.passSet || t.hasUser
+	return user, pass, ok
 }
 
 // withPrefix returns the local name name under the folder of -P.
@@ -402,7 +412,7 @@ func (j *job) request(t *target, proxy bool, rangeFrom int64, since time.Time) *
 		r.head = append(r.head, header{"User-Agent", agent})
 	}
 	r.head = append(r.head, header{"Accept", "*/*"}, header{"Accept-Encoding", "identity"})
-	if user, pass, ok := j.w.creds(t); ok && (j.sendAuth || o.noChallenge || j.w.basic[t.host]) {
+	if user, pass, ok := j.creds(t); ok && (j.sendAuth || o.noChallenge || j.w.basic[t.host]) {
 		r.head = append(r.head, header{"Authorization", basicAuth(user, pass)})
 	}
 	if rangeFrom > 0 {
@@ -432,6 +442,9 @@ func (j *job) request(t *target, proxy bool, rangeFrom int64, since time.Time) *
 			continue
 		}
 		name, value = strings.TrimSpace(name), strings.TrimSpace(value)
+		if !j.trusted(t) && (strings.EqualFold(name, "Authorization") || strings.EqualFold(name, "Cookie")) {
+			continue
+		}
 		if value == "" {
 			r.head.del(name)
 			continue
@@ -456,6 +469,9 @@ type localFile struct {
 // attempt makes one try of the job.
 func (j *job) attempt() outcome {
 	w := j.w
+	if w.inv.Host.Fetch != nil {
+		return j.browserAttempt()
+	}
 	o := &w.o
 	t := j.cur
 	p := w.proxyFor(t)
@@ -503,21 +519,7 @@ func (j *job) attempt() outcome {
 			_ = c.Close()
 		}
 	}()
-	// What -c and -N ask of the server depends on the local file.
-	var rangeFrom int64
-	var since time.Time
-	target := ""
-	if !o.outputSet {
-		target = w.withPrefix(j.local)
-		if info, err := w.inv.Stat(target); err == nil && info.Mode().IsRegular() {
-			if o.cont && info.Size() > 0 {
-				rangeFrom = info.Size()
-			}
-			if o.timestamp {
-				since = info.ModTime()
-			}
-		}
-	}
+	target, rangeFrom, since := j.localState()
 	req := j.request(t, p != nil && t.scheme == "http", rangeFrom, since)
 	bw := bufio.NewWriter(c)
 	err := req.write(bw)
@@ -578,6 +580,27 @@ func (j *job) attempt() outcome {
 	return out
 }
 
+// localState returns the name of the local file under -P, or "" with -O,
+// and what -c and -N ask of the server for it: the first byte that is
+// missing, and the time of the file.
+func (j *job) localState() (target string, rangeFrom int64, since time.Time) {
+	w := j.w
+	o := &w.o
+	if o.outputSet {
+		return "", 0, time.Time{}
+	}
+	target = w.withPrefix(j.local)
+	if info, err := w.inv.Stat(target); err == nil && info.Mode().IsRegular() {
+		if o.cont && info.Size() > 0 {
+			rangeFrom = info.Size()
+		}
+		if o.timestamp {
+			since = info.ModTime()
+		}
+	}
+	return target, rangeFrom, since
+}
+
 // respond acts on the response resp to the request for t.
 func (j *job) respond(resp *response, t *target, target string, rangeFrom int64) outcome {
 	w := j.w
@@ -585,7 +608,11 @@ func (j *job) respond(resp *response, t *target, target string, rangeFrom int64)
 	switch {
 	case resp.code == 401:
 		challenge := resp.head.get("WWW-Authenticate")
-		if _, _, ok := w.creds(t); ok && !j.authTried && strings.HasPrefix(strings.ToLower(challenge), "basic") {
+		if challenge == "" && w.inv.Host.Fetch != nil {
+			// A browser hides the header of another site.
+			challenge = "Basic"
+		}
+		if _, _, ok := j.creds(t); ok && !j.authTried && strings.HasPrefix(strings.ToLower(challenge), "basic") {
 			w.log.nvf("Authentication selected: %s\n", w.inv.QuoteEscape(challenge))
 			j.authTried, j.sendAuth = true, true
 			if w.basic == nil {
@@ -595,6 +622,9 @@ func (j *job) respond(resp *response, t *target, target string, rangeFrom int64)
 			return outAuth
 		}
 		w.log.verbosef("\n")
+		if (o.userSet || o.passSet) && !j.trusted(t) {
+			w.log.errorf("The user and the password go only to %s.\n", j.orig.origin())
+		}
 		w.log.errorf("Username/Password Authentication Failed.\n")
 		j.status = exitAuth
 		return outDone

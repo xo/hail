@@ -113,6 +113,11 @@ func (p *parser) apply(opt *option, a, v string, on bool) error {
 	if opt.kind == kindUnsupported {
 		return &optionError{opt: a, err: &argError{status: 2, text: "is not supported by the applet curl of hail"}}
 	}
+	if on && p.inv.Host.Fetch != nil {
+		if ae := browserFault(opt, v); ae != nil {
+			return &optionError{opt: a, err: ae}
+		}
+	}
 	if err := opt.set(p, v, on); err != nil {
 		var ae *argError
 		if errors.As(err, &ae) {

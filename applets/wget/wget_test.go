@@ -69,6 +69,35 @@ func TestParseURL(t *testing.T) {
 	}
 }
 
+// TestSameOrigin checks which URLs get the secrets of the first one. A change
+// from HTTP to HTTPS on one host is another origin, as in curl.
+func TestSameOrigin(t *testing.T) {
+	for _, tt := range []struct {
+		a, b string
+		want bool
+	}{
+		{"http://h/", "http://h/x", true},
+		{"http://h/", "http://H:80/", true},
+		{"http://h/", "https://h/", false},
+		{"https://h/", "http://h/", false},
+		{"http://h:443/", "https://h/", false},
+		{"http://h/", "http://h:81/", false},
+		{"http://h/", "http://www.h/", false},
+	} {
+		a, _, err := parseURL(tt.a)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _, err := parseURL(tt.b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := a.sameOrigin(b); got != tt.want {
+			t.Errorf("%s to %s: %v, want %v", tt.a, tt.b, got, tt.want)
+		}
+	}
+}
+
 func TestFileName(t *testing.T) {
 	tests := []struct{ in, out string }{
 		{"http://h/", "index.html"},

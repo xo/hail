@@ -1624,9 +1624,10 @@ tinygo build -tags noasm -no-debug -stack-size=8MB -target wasm -o hail.wasm .
 ```
 
 The page ships the build of TinyGo (D22). Build it with `-no-debug`, which
-drops the debug information. On 2026-11-29 that build was 7.4 MB, and
-1.5 MB with brotli. The build of Go with `-ldflags='-s -w'` was 19.2 MB,
-and 3.0 MB with brotli. Without `-no-debug`, the build of TinyGo is 15.1 MB.
+drops the debug information. On 2026-12-25 that build was 22.1 MB, and
+5.4 MB with brotli. The build of Go with `-ldflags='-s -w'` was 54.2 MB,
+and 9.0 MB with brotli. Of these, `curl` and `wget` are 0.5 MB with TinyGo and
+1.5 MB with Go (W242).
 
 ### Running the WASI build
 
@@ -1750,7 +1751,8 @@ HAIL_WASM_TEST=1 HAIL_MEMORY=16G PATH=/var/tmp/wazero:/var/tmp/wasi/bin:$PATH \
 	contrib/contain.sh go test -run 'TestWASI|TestBrowser' -v .
 ```
 
-The tests take about three minutes, most of it in the builds of TinyGo.
+`TestBrowser` also runs `curl` and `wget` with the function `fetch` of node
+(D80). The tests take several minutes, most of it in the builds of TinyGo.
 
 `TestPage` drives the host page in a headless Chrome through chromedp. It
 lives in the folder `test/`, which is a Go module of its own, so that
@@ -1758,7 +1760,9 @@ chromedp stays out of the `go.mod` of hail. `go test ./...` at the root
 does not enter it. The test packs the page with each compiler through
 `go run ./web`, serves it, and types into the terminal. It checks `echo`,
 a pipeline, `read`, the arrows, history, Tab, a resize, Ctrl-C on a loop
-and `exit`. It gives Chrome the time zone Asia/Tokyo, and checks that the
+and `exit`. It also runs `curl` and `wget` against servers on 127.0.0.1: one
+that allows requests from other sites, one that does not, and one with HTTPS
+(D80). It gives Chrome the time zone Asia/Tokyo, and checks that the
 shell gets it in `TZ`. It runs only when `HAIL_WASM_TEST` is set. It looks for Chrome
 on the path, or at the path in `HAIL_CHROME`, and skips when it finds
 none. Run it inside limits, because it starts Chrome:
@@ -1768,7 +1772,8 @@ cd test
 HAIL_WASM_TEST=1 HAIL_MEMORY=8G ../contrib/contain.sh go test -run TestPage -v ./...
 ```
 
-The test takes about 40 seconds, most of it in the build of TinyGo.
+The part for Go takes about 20 seconds. The part for TinyGo needs several
+minutes for its build.
 
 A runner of CI is slower than a desktop. To run the test as on a slow
 machine, set `HAIL_CPU_THROTTLE` to the factor by which Chrome slows down

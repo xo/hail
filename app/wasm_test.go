@@ -9,6 +9,10 @@ package app
 
 import (
 	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -32,7 +36,7 @@ func wasmTest(t *testing.T) {
 // not on the path. The build has the tag no_applets, because the tests are
 // about the shell, and TinyGo builds the shell alone three times faster. The
 // build of js has the tags of ps and uptime, which the browser build lists
-// and cannot run (W139).
+// and cannot run (W139), and those of curl and wget, which use fetch (D80).
 func buildWasm(t *testing.T, compiler, target string) string {
 	t.Helper()
 	if _, err := exec.LookPath(compiler); err != nil {
@@ -41,7 +45,7 @@ func buildWasm(t *testing.T, compiler, target string) string {
 	out := filepath.Join(t.TempDir(), "hail.wasm")
 	tags := []string{"-tags", "no_applets"}
 	if target == "js" {
-		tags = []string{"-tags", "no_applets,applet_ps,applet_uptime"}
+		tags = []string{"-tags", "no_applets,applet_ps,applet_uptime,applet_curl,applet_wget"}
 	}
 	var cmd *exec.Cmd
 	if compiler == "go" {
@@ -197,6 +201,17 @@ func TestBrowser(t *testing.T) {
 	if _, err := exec.LookPath("node"); err != nil {
 		t.Skip("node is not on the path")
 	}
+	// The function fetch of node has no rules about other sites, and shows a
+	// redirect. The test in test/ covers those of a browser.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/redirect" {
+			http.Redirect(w, r, "/end", http.StatusFound)
+			return
+		}
+		b, _ := io.ReadAll(r.Body)
+		_, _ = fmt.Fprintf(w, "%s %s <%s>\n", r.Method, r.URL.Path, b)
+	}))
+	defer srv.Close()
 	for _, compiler := range []string{"go", "tinygo"} {
 		t.Run(compiler, func(t *testing.T) {
 			wasm := buildWasm(t, compiler, "js")
@@ -224,6 +239,9 @@ func TestBrowser(t *testing.T) {
 				"while :; do :; done; echo after\r", "^C",
 				"echo \"int=$?\"; echo $COLUMNS\r",
 				"ps aux; echo \"ps=$?\"; uptime; echo \"uptime=$?\"\r",
+				"curl -sL -d a=1 " + srv.URL + "/post " + srv.URL + "/redirect\r",
+				"wget -nv -O /tmp/w " + srv.URL + "/redirect; echo \"wget=$?\"; read v < /tmp/w; echo \"$v\"\r",
+				"curl -sk " + srv.URL + "; echo \"curl=$?\"\r",
 				"shopt -q hailz && echo \"z=$(type -t z)\"\r",
 				"exit 7\r",
 			}
@@ -245,6 +263,10 @@ func TestBrowser(t *testing.T) {
 				"typed\r\ngot typed\r\n", "^C", "int=130\r\n100\r\n",
 				"hail: ps: command not available in js/wasm build\r\nps=126\r\n",
 				"hail: uptime: command not available in js/wasm build\r\nuptime=126\r\n",
+				"\nPOST /post <a=1>\r\nGET /end <>\r\n",
+				" URL:" + srv.URL + "/end [12/12] -> \"/tmp/w\" [1]\r\nwget=0\r\nGET /end <>\r\n",
+				"curl: option -sk: does not work in a browser: it checks the certificate of a server itself\r\n",
+				"curl=2\r\n",
 				// The page writes a config.yaml that turns on z (W143).
 				"z=builtin\r\n",
 			} {

@@ -37,6 +37,9 @@ type result struct {
 	filename    *string
 	method      string
 	proxyUsed   bool
+	// browser is true for a transfer through a browser, which does not
+	// tell the hiddenVariables.
+	browser bool
 
 	numRedirects, numConnects, numRetries int
 
@@ -160,8 +163,12 @@ func urlPart(t *target, part string) value {
 }
 
 // variable returns the value of the variable name, and false for a name
-// that -w does not know.
+// that -w does not know. A variable that the browser does not tell has no
+// value, which %{json} writes as null.
 func (r *result) variable(name string) (value, bool) {
+	if r.browser && hiddenVariables[name] {
+		return value{}, true
+	}
 	if part, ok := strings.CutPrefix(name, "url."); ok {
 		return urlPart(r.input, part), true
 	}

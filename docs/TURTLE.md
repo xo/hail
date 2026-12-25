@@ -22,7 +22,7 @@ amd64, with Go 1.27.5. The computer has 16 CPUs.
 | One binary | `hail` | `turtlebox` |
 | Use in a Go program | The packages `interp`, `applet`, `applets/...` and `vfs` | The modules `coreutils`, `fsx` and `shcoreutils` |
 | WebAssembly | Releases for WASI and for a browser | `turtlebox` compiles for `wasip1` and `js`. There is no release |
-| TinyGo | Linux and WebAssembly. A build by TinyGo has no `curl` and no `wget`, because it has no HTTPS (D78) | Not a goal of turtle, and not measured |
+| TinyGo | Linux and WebAssembly. Outside a browser, a build by TinyGo has no `curl` and no `wget`, because it has no HTTPS (D78, D80) | Not a goal of turtle, and not measured |
 
 hail has every program of turtle. At commit `dcbe7c9` it lacked `bc`, `gzcat`
 and `shasum`, and it got them on the same day. hail also has more than 150

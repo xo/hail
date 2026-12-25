@@ -87,7 +87,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return res
 	case c.versionAsked:
 		inv.WriteVersion()
-		fmt.Fprintf(inv.Stdout, "Protocols: %s\nFeatures: IPv6 Largefile libz UnixSockets%s\n", protocols, features)
+		fmt.Fprintf(inv.Stdout, "Protocols: %s\nFeatures: %s\n", protocols, features)
 		return applet.Exit(0)
 	case err != nil:
 		res, _ := parseFault(inv, err)
@@ -110,6 +110,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return applet.Exit(statusUsage)
 	}
 	s := &state{inv: inv, c: c, stdout: inv.Stdout, stderr: inv.Stderr, stdinUsed: p.stdinUsed}
+	if inv.Host.Fetch != nil {
+		if err := s.browserFaults(); err != nil {
+			res, _ := parseFault(inv, err)
+			return res
+		}
+	}
 	switch c.stderrFile {
 	case "":
 	case "-":

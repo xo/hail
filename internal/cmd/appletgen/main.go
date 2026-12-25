@@ -8,7 +8,7 @@
 //   - applets/all/<name>_js.go, one file for each name that the browser
 //     build lists and cannot run, which adds a command that fails (W139).
 //   - applets/all/<name>_tinygo.go, the same for each name that a build by
-//     TinyGo lists and does not hold (D78).
+//     TinyGo lists and does not hold outside a browser (D78, D80).
 //   - applets/cmd/<name>/main.go, the standalone binary of each applet that
 //     has a package under applets/.
 //
@@ -107,8 +107,8 @@ type row struct {
 	// Browser is false for a command that the browser build cannot run,
 	// such as ps (W139).
 	Browser *bool `yaml:"browser"`
-	// TinyGo is false for an applet that a build by TinyGo does not hold,
-	// such as curl, which needs TLS (D78).
+	// TinyGo is false for an applet that a build by TinyGo does not hold
+	// outside a browser, such as curl, which needs TLS (D78, D80).
 	TinyGo *bool `yaml:"tinygo"`
 	// Windows is true for a command that a build has by default only on
 	// Windows, such as cygpath. Its own tag adds it on every system.
@@ -129,7 +129,7 @@ func (r row) browserLacks() bool {
 }
 
 // tinygoLacks reports whether a build by TinyGo lists the name of the row r
-// and does not run it (D78). A guest builds with Go only (D52).
+// and does not run it outside a browser (D78, D80). A guest builds with Go only (D52).
 func (r row) tinygoLacks() bool {
 	return r.Guest || r.TinyGo != nil && !*r.TinyGo
 }
@@ -454,7 +454,7 @@ func init() {
 // (W139), and only a build for Windows has an applet for Windows by
 // default. A guest needs a process of its own and the packages of Go that
 // TinyGo lacks (D52, D65). A build by TinyGo leaves out an applet that needs
-// TLS (D78).
+// TLS (D78), but not in a browser, which speaks TLS itself (D80).
 func constraint(r row, tag string) string {
 	byDefault := "!no_applets"
 	if r.Windows {
@@ -467,8 +467,12 @@ func constraint(r row, tag string) string {
 	case r.browserLacks():
 		line += " && !js"
 	}
-	if r.tinygoLacks() && !r.Guest {
+	switch {
+	case !r.tinygoLacks() || r.Guest:
+	case r.browserLacks():
 		line += " && !tinygo"
+	default:
+		line += " && (!tinygo || js)"
 	}
 	if r.Bits64 {
 		line += " && !386 && !arm && !mips && !mipsle"
@@ -494,13 +498,10 @@ func init() {
 
 // tinygoLackFile returns applets/all/<name>_tinygo.go for the row r, whose
 // name a build by TinyGo lists and does not run (D78). The browser build has
-// the file of lackFile for a name that it lacks too.
+// the applet (D80), or the file of lackFile for a name that it lacks.
 func tinygoLackFile(r row) string {
 	tag := Tag(r.Name)
-	line := fmt.Sprintf("tinygo && (!no_applets || %s) && !no_%s", tag, tag)
-	if r.browserLacks() {
-		line += " && !js"
-	}
+	line := fmt.Sprintf("tinygo && (!no_applets || %s) && !no_%s && !js", tag, tag)
 	return header + fmt.Sprintf(`//go:build %s
 
 package all

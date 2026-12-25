@@ -63,7 +63,7 @@ type row struct {
 	// cannot run, such as ps (W139).
 	Browser *bool `yaml:"browser"`
 	// TinyGo is false for an applet that a build by TinyGo lists and does
-	// not hold, such as curl (D78).
+	// not hold outside a browser, such as curl (D78, D80).
 	TinyGo *bool `yaml:"tinygo"`
 	// Windows is true for a command that a build has by default only on
 	// Windows, such as cygpath.

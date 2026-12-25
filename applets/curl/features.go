@@ -1,4 +1,4 @@
-//go:build !tinygo
+//go:build !tinygo && !js
 
 package curl
 
@@ -6,5 +6,5 @@ package curl
 // the invocation speaks TLS in a build of Go.
 const (
 	protocols = "http https"
-	features  = " SSL"
+	features  = "IPv6 Largefile libz PSL SSL UnixSockets"
 )

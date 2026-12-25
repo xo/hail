@@ -16,6 +16,8 @@ package test
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -62,9 +64,13 @@ func TestPage(t *testing.T) {
 			url := servePage(t, compiler)
 			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Minute)
 			defer cancel()
+			sites := startSites(t)
 			opts := append(chromedp.DefaultExecAllocatorOptions[:],
 				chromedp.ExecPath(chrome),
 				chromedp.WindowSize(1000, 700),
+				// Chrome trusts the certificate of the test, and no other
+				// that no authority signed.
+				chromedp.Flag("ignore-certificate-errors-spki-list", sites.key),
 			)
 			ctx, cancel = chromedp.NewExecAllocator(ctx, opts...)
 			defer cancel()
@@ -97,6 +103,9 @@ func TestPage(t *testing.T) {
 			drive(t, &page{t: t, ctx: ctx})
 			t.Run("insertText", func(t *testing.T) {
 				insert(t, &page{t: t, ctx: ctx})
+			})
+			t.Run("fetch", func(t *testing.T) {
+				fetch(t, &page{t: t, ctx: ctx}, strings.TrimSuffix(url, "/"), sites)
 			})
 		})
 	}
@@ -208,6 +217,10 @@ func servePage(t *testing.T, compiler string) string {
 	}
 	files := http.FileServer(http.Dir(dir))
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/headers" {
+			_, _ = fmt.Fprintf(w, "cookie=<%s> referer=<%s>\n", r.Header.Get("Cookie"), r.Header.Get("Referer"))
+			return
+		}
 		if filepath.Ext(r.URL.Path) == ".wasm" {
 			w.Header().Set("Content-Type", "application/wasm")
 		}
@@ -393,5 +406,125 @@ func drive(t *testing.T, p *page) {
 	p.keys("x")
 	p.check("a key starts a new shell", p.waitMore(prompt, before, wait))
 	p.run("the new shell runs", "echo again", regexp.MustCompile(`(?m)^again$`))
+	t.Logf("the screen:\n%s", p.screen())
+}
+
+// sites are the servers that curl and wget fetch from. Each is another site
+// than the page.
+type sites struct {
+	// open allows requests from every site, and closed from none.
+	open, closed string
+	// tls is the server open over HTTPS.
+	tls string
+	// key is the SHA-256 of the public key of tls, as Chrome takes it.
+	key string
+	// release lets the answer of /parts go on after its first part.
+	release chan struct{}
+}
+
+// startSites starts the servers of a test.
+func startSites(t *testing.T) *sites {
+	t.Helper()
+	s := &sites{release: make(chan struct{})}
+	mux := http.NewServeMux()
+	mux.HandleFunc("/hello", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Secret", "1")
+		_, _ = fmt.Fprintf(w, "%s hello\n", strings.ToLower(r.Method))
+	})
+	mux.HandleFunc("/user", func(w http.ResponseWriter, r *http.Request) {
+		user, pass, _ := r.BasicAuth()
+		_, _ = fmt.Fprintf(w, "user=%s-%s\n", user, pass)
+	})
+	mux.HandleFunc("/redirect", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/hello", http.StatusFound)
+	})
+	mux.HandleFunc("/away", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, s.tls+"/user", http.StatusFound)
+	})
+	mux.HandleFunc("/parts", func(w http.ResponseWriter, r *http.Request) {
+		_, _ = fmt.Fprintln(w, "first part")
+		w.(http.Flusher).Flush()
+		select {
+		case <-s.release:
+		case <-r.Context().Done():
+		case <-time.After(2 * wait):
+		}
+		_, _ = fmt.Fprintln(w, "last part")
+	})
+	mux.HandleFunc("/never", func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-r.Context().Done():
+		case <-time.After(2 * wait):
+		}
+	})
+	allow := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Headers", "Authorization")
+		w.Header().Set("Access-Control-Expose-Headers", "X-Shown")
+		w.Header().Set("X-Shown", "yes")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+	open, closed, secure := httptest.NewServer(allow), httptest.NewServer(mux), httptest.NewTLSServer(allow)
+	t.Cleanup(open.Close)
+	t.Cleanup(closed.Close)
+	t.Cleanup(secure.Close)
+	sum := sha256.Sum256(secure.Certificate().RawSubjectPublicKeyInfo)
+	s.open, s.closed, s.tls = open.URL, closed.URL, secure.URL
+	s.key = base64.StdEncoding.EncodeToString(sum[:])
+	return s
+}
+
+// fetch runs curl and wget in the page, and checks what the rules of a
+// browser let them do (D80). home is the address of the page. Each command
+// prints a value that its own line does not hold, because the screen shows the
+// line too, and breaks it at any place.
+func fetch(t *testing.T, p *page, home string, s *sites) {
+	line := func(text string) *regexp.Regexp {
+		return regexp.MustCompile("(?m)^" + regexp.QuoteMeta(text) + "$")
+	}
+	p.run("the addresses", "O="+s.open+" C="+s.closed+" T="+s.tls+" H="+home+`; echo "set=$?"`, line("set=0"))
+	p.run("curl from a site that allows it", `curl -s $O/hello`, line("get hello"))
+	p.run("curl over HTTPS", `curl -s $T/hello -d x`, line("post hello"))
+	p.run("a site that does not allow it", `curl -sS $C/hello 2>e; echo "closed=$?"`, line("closed=7"))
+	p.run("the cause of the failure", `[[ $(<e) == *"not allow requests from other sites (CORS)"* ]]; echo "cors=$?"`, line("cors=0"))
+	p.run("a header that the site must allow", `curl -sS -H 'X-A: 1' $O/hello 2>e; [[ $(<e) == *"allow the header X-A" ]]; echo "header=$?"`, line("header=0"))
+	p.run("a user", `curl -s -u me:pw $O/user`, line("user=me-pw"))
+	p.run("a redirect without -L", `curl -s -w 'code=%{http_code}\n' $O/redirect; echo "redirect=$?"`, line("redirect=4"))
+	p.check("the status of the redirect", p.count(line("code=000")) == 1)
+	p.run("a redirect with -L", `curl -sL -o f -w 'end=%{url_effective}\n' $O/redirect`, line("end="+s.open+"/hello"))
+	p.run("a user and a redirect to another site", `curl -sL -u me:pw $O/away`, line("user=-"))
+	p.run("the headers that the site shows", `curl -s -D h -o f $O/hello; [[ $(<h) == "HTTP/1.1 200 OK"*x-shown:\ yes* && $(<h) != *x-secret* ]]; echo "shown=$?"`, line("shown=0"))
+	p.run("an option that does not work", `curl -sk $T/hello; echo "k=$?"`, line("k=2"))
+	p.run("a time limit", `curl -s -m 0.5 $O/never; echo "time=$?"`, line("time=28"))
+
+	// The requests carry nothing of the page.
+	if err := chromedp.Do(p.ctx, chromedp.Evaluate[chromedp.Void](`document.cookie = "login=secret"`)); err != nil {
+		t.Fatal(err)
+	}
+	p.run("the cookies and the address of the page", `curl -s $H/headers`, line("cookie=<> referer=<>"))
+
+	last := p.count(line("last part"))
+	p.run("the first part of a body", `curl -sN $O/parts`, line("first part"))
+	p.check("the last part waits", p.count(line("last part")) == last)
+	close(s.release)
+	p.check("the last part of a body", p.waitMore(line("last part"), last, wait))
+
+	// A shell that runs curl gets Ctrl-C.
+	typed := regexp.MustCompile(`/never`)
+	before := p.count(typed)
+	p.keys("curl -s $O/never" + kb.Enter)
+	p.check("the request is typed", p.waitMore(typed, before, wait))
+	time.Sleep(time.Second)
+	p.keys("c", chromedp.KeyModifiers(chromedp.ModifierCtrl))
+	p.run("Ctrl-C stops curl", `echo "stop=$?"`, line("stop=130"))
+
+	p.run("wget", `wget -q -O - $O/hello --post-data=x`, line("post hello"))
+	p.run("wget follows a redirect", `wget -nv -O f $O/redirect 2>e; [[ $(<e) == *"URL:$O/hello "* ]]; echo "final=$?"`, line("final=0"))
+	p.run("wget from a site that does not allow it", `wget -nv $C/hello 2>e; echo "wget=$?"`, line("wget=4"))
+	p.run("the cause that wget names", `[[ $(<e) == *CORS* ]]; echo "wcors=$?"`, line("wcors=0"))
 	t.Logf("the screen:\n%s", p.screen())
 }

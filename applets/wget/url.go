@@ -49,6 +49,17 @@ func (t *target) addr() string {
 	return net.JoinHostPort(t.host, strconv.Itoa(t.port))
 }
 
+// origin returns the scheme, the host and the port of the URL, with the port
+// only when it is not the port of the scheme.
+func (t *target) origin() string {
+	return t.scheme + "://" + t.hostPort()
+}
+
+// sameOrigin reports whether u has the scheme, the host and the port of t.
+func (t *target) sameOrigin(u *target) bool {
+	return t.scheme == u.scheme && t.host == u.host && t.port == u.port
+}
+
 // String returns the URL as wget prints it in the log, with the password
 // hidden.
 func (t *target) String() string {

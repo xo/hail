@@ -16,7 +16,7 @@ const lackingStatus = 126
 
 // addLacking adds to the build a command name that the build lists and
 // cannot run, such as ps in the browser build (W139) and curl in a build by
-// TinyGo (D78). The command writes "hail: ps: command not available in
+// TinyGo outside a browser (D78). The command writes "hail: ps: command not available in
 // js/wasm build", or "TinyGo build" outside a browser, and ends with
 // lackingStatus (W142). The generated files <name>_js.go and
 // <name>_tinygo.go call it, for the rows of applets/manifest.yaml whose

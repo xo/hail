@@ -364,6 +364,9 @@ var allowImports = set(
 	// are not used.
 	"github.com/andybalholm/brotli",
 	"golang.org/x/crypto/blake2b",
+	// the list of public suffixes, for the cookies of curl, read on
+	// 2026-12-25. It only looks up a name in a table of the build.
+	"golang.org/x/net/publicsuffix",
 	// the format of Zstandard, for the applets zstd, unzstd and zstdcat,
 	// read on 2026-12-25. It starts no goroutine with a concurrency of 1,
 	// and reads no file and no environment.

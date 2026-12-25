@@ -142,6 +142,13 @@ var hail = &policy{
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",
+			files: []string{"fetch_js.go"},
+			rules: []string{"import"},
+			reason: "the function fetch of the browser is the part of Host that sends the requests of curl and wget in the browser build (D80), " +
+				"and a program reaches it only through syscall/js",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
 			files: []string{"tls_go.go", "tls_roots.go"},
 			rules: []string{"import"},
 			reason: "inv.TLSClient starts TLS on a connection that the sockets of Host opened, and checks the chain of the server with crypto/x509, " +

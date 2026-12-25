@@ -393,6 +393,14 @@ func TestCompare(t *testing.T) {
 	names := []string{"-s", "--resolve", "a.test:{P}:127.0.0.1", "--resolve", "b.test:{P}:127.0.0.1", "--resolve", "x.a.test:{P}:127.0.0.1"}
 	named := func(args ...string) []string { return append(slices.Clone(names), args...) }
 	set := func(lines ...string) string { return "/set?c=" + url.QueryEscape(strings.Join(lines, "\n")) }
+	// a server of the name host that sets a cookie for each of the domains
+	suffixed := func(host string, domains ...string) []string {
+		lines := make([]string, len(domains))
+		for i, d := range domains {
+			lines[i] = fmt.Sprintf("c%d=1; domain=%s", i, d)
+		}
+		return []string{"-s", "-c", "-", "--resolve", "*:{P}:127.0.0.1", "http://" + host + ":{P}" + set(lines...)}
+	}
 	other := "{U}/go?u=" + url.QueryEscape("http://b.test:"+port+"/echo")
 	back := "http://a.test:{P}/go?u=" + url.QueryEscape("http://b.test:"+port+"/go?u="+url.QueryEscape("http://a.test:"+port+"/echo"))
 	cases := []compareCase{
@@ -409,6 +417,25 @@ func TestCompare(t *testing.T) {
 		{args: []string{"-s", "-b", "jar", "-c", "out", "{U}/echo"}, files: map[string]string{"jar": "Set-Cookie: all=1\n"}},
 		{args: named("-b", "jar", "-H", "Host: b.test:99", "http://a.test:{P}/echo"), files: map[string]string{"jar": "a.test\tFALSE\t/\tFALSE\t0\ta\t1\nb.test\tFALSE\t/\tFALSE\t0\tb\t1\n"}},
 		{args: []string{"-s", "{U}/longhead"}},
+		// the domains of the list of public suffixes, and the hosts on it
+		{args: suffixed("a.co.uk", "co.uk", ".co.uk", "uk", "a.co.uk", "CO.UK", "co.uk.")},
+		{args: suffixed("x.a.co.uk", "a.co.uk", "co.uk")},
+		{args: suffixed("co.uk", "co.uk", "uk", "")},
+		{args: suffixed("A.CO.UK", "CO.UK", "a.co.uk")},
+		{args: suffixed("a.github.io", "github.io", "io", "a.github.io")},
+		{args: suffixed("github.io", "github.io")},
+		{args: suffixed("a.com", "com", "a.com")},
+		{args: suffixed("a.local", "local")},
+		{args: suffixed("one", "one")},
+		{args: suffixed("a.localhost", "localhost")},
+		{args: suffixed("localhost", "localhost")},
+		{args: suffixed("a.b.ck", "b.ck", "ck", "a.b.ck")},
+		{args: suffixed("x.www.ck", "www.ck", "ck")},
+		{args: suffixed("a.city.kawasaki.jp", "city.kawasaki.jp", "kawasaki.jp")},
+		{args: suffixed("a.xn--p1ai", "xn--p1ai")},
+		{args: suffixed("x.a.co.uk.", "a.co.uk.", "co.uk.", "a.co.uk")},
+		{args: suffixed("127.0.0.1", "0.0.1", "127.0.0.1")},
+		{args: named("-b", "jar", "-c", "out", "http://a.test:{P}/echo"), files: map[string]string{"jar": ".co.uk\tTRUE\t/\tFALSE\t0\ta\t1\nSet-Cookie: b=1; domain=com\n.a.co.uk\tTRUE\t/\tFALSE\t0\tc\t1\nlocalhost\tTRUE\t/\tTRUE\t0\t__Host-d\t1\nSet-Cookie: __Host-e=1; domain=com; secure; path=/\nSet-Cookie: f=1; domain=x.com\n127.0.0.1\tTRUE\t/\tFALSE\t0\tg\t1\nuk\tFALSE\t/\tFALSE\t0\th\t1\n"}},
 		// the secrets after a redirect to another server
 		{args: named("-L", "-b", "k=v", "-u", "me:pw", other)},
 		{args: named("-L", "-b", "k=v", "-u", "me:pw", "--location-trusted", other)},

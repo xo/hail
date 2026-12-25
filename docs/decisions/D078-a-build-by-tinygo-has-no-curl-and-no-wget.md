@@ -1,6 +1,6 @@
 # D78. A build by TinyGo has no curl and no wget
 
-Status: Decided. Amends D50, D64 and D76 for a build by TinyGo.
+Status: Decided. Amends D50, D64 and D76 for a build by TinyGo. Amended by D80 for the browser build.
 
 The maintainer decided on 2026-12-25 that hail waits for a TinyGo that has TLS
 on a host. Until then, a build by TinyGo does not hold an applet that needs
@@ -11,6 +11,8 @@ HTTPS. W238 holds the work.
 - A row of `applets/manifest.yaml` with `tinygo: false` names such an applet.
   Today these are `curl` and `wget`. A guest, such as `python3` and `perl`,
   builds with Go only (D52), and needs no such field.
+- D80 takes the browser build out of these rules. There the browser speaks TLS,
+  so the build by TinyGo holds `curl` and `wget`.
 - A build by TinyGo lists each of these names. The command writes
   `hail: curl: command not available in TinyGo build`, and ends with the
   status 126. The browser build does the same for the names that it lacks
