@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -626,6 +627,11 @@ func TestInterop(t *testing.T) {
 			if want == nil {
 				want = got
 				return
+			}
+			if p.add != nil && slices.ContainsFunc(want, func(s string) bool { return strings.Contains(s, "unknown option -- Q") }) {
+				// The ssh-add 9.6 of Ubuntu 24.04 has no -Q, and writes
+				// other messages than the release that hail follows.
+				t.Skip("the ssh-add of the system is older than the one that hail follows")
 			}
 			for i, g := range got {
 				if g != want[i] {

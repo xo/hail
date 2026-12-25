@@ -494,6 +494,11 @@ func TestReference(t *testing.T) {
 	if out, _, _ := applettest.Reference(t, nil, "cpio", "--version"); !bytes.HasPrefix(out, []byte("cpio (GNU cpio) 2.15")) {
 		t.Skip("cpio on PATH is not GNU cpio 2.15")
 	}
+	// Debian and Ubuntu patch cpio to write each name between quotes, and to
+	// end an archive in another way.
+	if _, errText, _ := applettest.Reference(t, []byte("cpio.go\n"), "cpio", "-ov"); !strings.HasPrefix(errText, "cpio.go\n") {
+		t.Skipf("cpio on PATH is not as GNU released it: cpio -ov writes %q", errText)
+	}
 	dir := t.TempDir()
 	src := filepath.Join(dir, "src")
 	fsys, rel, err := (&applet.Invocation{FS: vfs.OS(), Dir: dir}).Resolve("src")

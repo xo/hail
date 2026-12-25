@@ -136,6 +136,15 @@ func TestPrivate(t *testing.T) {
 						}
 					}
 				}
+				if name == "ed25519" && o.Format == FormatPKCS8 {
+					// The OpenSSH 9.6 of Ubuntu 24.04 and that of macOS cannot
+					// read such a key. With a passphrase, macOS names the
+					// passphrase as the cause.
+					_, errText, _ := applettest.Reference(t, nil, "ssh-keygen", "-y", "-P", string(o.Passphrase), "-f", p)
+					if strings.Contains(errText, "invalid format") || runtime.GOOS == "darwin" && strings.Contains(errText, "incorrect passphrase") {
+						t.Skipf("the OpenSSH of the system cannot read the format: %s", errText)
+					}
+				}
 				out := keygen(t, "-y", "-P", string(o.Passphrase), "-f", p)
 				if !strings.HasPrefix(out, Text(k.Public())) {
 					t.Errorf("ssh-keygen -y = %q, expected %q", out, Text(k.Public()))

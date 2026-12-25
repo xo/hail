@@ -30,6 +30,10 @@ func TestGolden(t *testing.T) {
 // compresses, and the other way, for each way to compress and each format
 // (D63).
 func TestRoundTrip(t *testing.T) {
+	version, _, _ := applettest.Reference(t, nil, "zstd", "-vV")
+	_, list, _ := strings.Cut(string(version), "supports: ")
+	list, _, _ = strings.Cut(list, "\n")
+	supported := strings.Fields(strings.ReplaceAll(list, ",", " "))
 	for _, flags := range [][]string{
 		{"-1"},
 		{"-3", "--no-check"},
@@ -47,8 +51,9 @@ func TestRoundTrip(t *testing.T) {
 		{"--format=lz4"},
 		{"--format=lz4", "-9"},
 	} {
-		// The zstd of FreeBSD is built without the other formats.
-		if runtime.GOOS != "linux" && strings.HasPrefix(flags[0], "--format=") {
+		// The zstd of FreeBSD is built without the other formats, and the
+		// zstd of Ubuntu without xz and lzma.
+		if f, ok := strings.CutPrefix(flags[0], "--format="); ok && !slices.Contains(supported, f) {
 			continue
 		}
 		pack := append([]string{"zstd", "-qc"}, flags...)
