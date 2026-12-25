@@ -69,7 +69,7 @@ number means a decision of hail.
 | [D44](D044-tests-that-need-a-subshell-to-be-a-process-are-skipped.md) | Tests that need a subshell to be a process are skipped | Decided |
 | [D45](D045-ci-pins-tinygo-0-45-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.45.0, and the go line follows it | Decided. Supersedes D16 |
 | [D46](D046-a-coprocess-ends-for-its-variables-after-1-ms.md) | A coprocess ends for its variables after 1 ms | Decided |
-| [D47](D047-the-applets-of-hail-are-the-simple-commands-whose-answers-can-match-gnu.md) | The applets of hail are the simple commands whose answers can match GNU | Proposed |
+| [D47](D047-the-applets-of-hail-are-the-simple-commands-whose-answers-can-match-gnu.md) | The applets of hail are the simple commands whose answers can match GNU | Proposed. Amended by D84 for the scope of patch |
 | [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Proposed. Amended by D76 for the name hail, and by D79 for making the links |
 | [D49](D049-an-applet-takes-its-whole-world-from-its-invocation.md) | An applet takes its whole world from its invocation | Proposed |
 | [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed. Amended by D76 for the tags and the module of the guests. Amended by D78 for a build by TinyGo, and by D80 for the browser build |
@@ -99,3 +99,4 @@ number means a decision of hail.
 | [D81](D081-wget-keeps-its-secrets-from-another-origin.md) | wget keeps its secrets from another origin | Decided. Amends D51 for wget only |
 | [D82](D082-a-name-sends-no-control-character-to-a-terminal.md) | A name of a file sends no control character to a terminal | Decided. Amends D51 for the applets ar, cpio and more |
 | [D83](D083-hail-holds-the-authorities-of-mozilla-for-a-system-with-none.md) | hail holds the authorities of Mozilla for a system with none | Decided |
+| [D84](D084-patch-reads-context-and-normal-diffs.md) | patch reads context and normal diffs | Decided. Amends D47 for the scope of patch |

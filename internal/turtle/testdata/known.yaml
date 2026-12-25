@@ -240,18 +240,6 @@ classes:
       "chown": ["4f6d5c043470", "8ff46d920232"]
       "find": ["471aee889e8a", "6c8f3647065b", "6ce4a9cd9582"]
       "nice": ["4f0445166e45", "c36f767b22cc", "e8b1ac69982c"]
-  - name: the scope of patch
-    reason: >-
-      docs/APPLETS.md: patch reads unified diffs only, and it has no -b, -c,
-      -o and -r.
-    cases:
-      "patch": [
-        "1226e84638bd", "13a3843dfa64", "1aec4ef83033", "38dae639aee4",
-        "3f3652b9bef9", "486d0d3074c1", "4f7a31a04165", "519d16675d5a",
-        "58cf4f2ee799", "6067a0464d2d", "7cc313f6ef69", "82c2c5350913",
-        "ac862438a743", "ae88643800b2", "b55e2cf1c892", "b7cd6a5affc1",
-        "c3543c6f277c", "ebc31b625d2d"
-      ]
   - name: archives that are damaged, and options for more than one volume
     reason: >-
       The texts for a damaged archive differ. tar of hail does not keep the

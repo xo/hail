@@ -615,3 +615,717 @@ cases:
     args: [patch, -d, d, l/f]
     stdin: "--- f\n+++ f\n@@ -1 +1 @@\n-1\n+2\n"
     files: *out
+  # Context diffs.
+  - name: a context diff
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,5 ****\n  1\n  2\n! 3\n  4\n  5\n--- 1,5 ----\n  1\n  2\n! X\n  4\n  5\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff with -c
+    args: [patch, "-c"]
+    stdin: "*** f\n--- f\n***************\n*** 1,5 ****\n  1\n  2\n! 3\n  4\n  5\n--- 1,5 ----\n  1\n  2\n! X\n  4\n  5\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff in reverse
+    args: [patch, "-R"]
+    stdin: "*** f\n--- f\n***************\n*** 1,5 ****\n  1\n  2\n! 3\n  4\n  5\n--- 1,5 ----\n  1\n  2\n! X\n  4\n  5\n"
+    files:
+      - {path: f, data: "1\n2\nX\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff that is applied
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,5 ****\n  1\n  2\n! 3\n  4\n  5\n--- 1,5 ----\n  1\n  2\n! X\n  4\n  5\n"
+    files:
+      - {path: f, data: "1\n2\nX\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff with lines that only come
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,4 ****\n--- 1,5 ----\n  1\n  2\n+ X\n  3\n  4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff with lines that only go
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,5 ****\n  1\n  2\n- 3\n  4\n  5\n--- 1,4 ----\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff with an offset
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,3 ****\n  4\n! 5\n  6\n--- 1,3 ----\n  4\n! X\n  6\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff with fuzz
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 2,6 ****\n  Q\n  3\n! 4\n  5\n  6\n--- 2,6 ----\n  Q\n  3\n! X\n  5\n  6\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff without fuzz
+    args: [patch, "-F0"]
+    stdin: "*** f\n--- f\n***************\n*** 2,6 ****\n  Q\n  3\n! 4\n  5\n  6\n--- 2,6 ----\n  Q\n  3\n! X\n  5\n  6\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff of two hunks, of which one fails
+    args: [patch]
+    stdin: "*** f\t2020-01-01 00:00:00 +0000\n--- f\t2020-01-02 00:00:00 +0000\n*************** one\n*** 1,3 ****\n  1\n! 2\n  3\n--- 1,3 ----\n  1\n! X\n  3\n*************** two\n*** 6,9 ****\n  6\n- 7\n! Q\n  9\n--- 6,8 ----\n  6\n! Y\n  9\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff of the old style that fails
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,3\n  1\n! Q\n  3\n--- 1,3\n  1\n! X\n  3\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: the rejects of a context diff as a unified diff
+    args: [patch, "--reject-format=unified"]
+    stdin: "*** f\n--- f\n***************\n*** 1,3 ****\n  1\n! Q\n  3\n--- 1,3 ----\n  1\n! X\n  3\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: the rejects of a unified diff as a context diff
+    args: [patch, "--reject-format=context"]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a format of rejects that does not exist
+    args: [patch, "--reject-format=con"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff that creates a file
+    args: [patch]
+    stdin: "*** /dev/null\n--- n\n***************\n*** 0 ****\n--- 1,2 ----\n+ a\n+ b\n"
+  - name: a context diff that removes a file
+    args: [patch]
+    stdin: "*** f\n--- /dev/null\n***************\n*** 1,2 ****\n- a\n- b\n--- 0 ----\n"
+    files:
+      - {path: f, data: "a\nb\n"}
+  - name: a context diff without a newline at the end
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,2 ****\n  1\n! 2\n\\ No newline at end of file\n--- 1,2 ----\n  1\n! X\n\\ No newline at end of file\n"
+    files:
+      - {path: f, data: "1\n2"}
+  - name: a context diff in CR and LF
+    args: [patch]
+    stdin: "*** f\r\n--- f\r\n***************\r\n*** 1,5 ****\r\n  1\r\n  2\r\n! 3\r\n  4\r\n  5\r\n--- 1,5 ----\r\n  1\r\n  2\r\n! X\r\n  4\r\n  5\r\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff of two files
+    args: [patch, "-p1"]
+    stdin: "diff -c a/f b/f\n*** a/f\n--- b/f\n***************\n*** 1 ****\n! 1\n--- 1 ----\n! X\ndiff -c a/g b/g\n*** a/g\n--- b/g\n***************\n*** 1 ****\n! 1\n--- 1 ----\n! Y\n"
+    files:
+      - {path: f, data: "1\n"}
+      - {path: g, data: "1\n"}
+  - name: a context diff that names no file that exists
+    args: [patch, "-p1"]
+    stdin: "*** f\n--- f\n***************\n*** 1,5 ****\n  1\n  2\n! 3\n  4\n  5\n--- 1,5 ----\n  1\n  2\n! X\n  4\n  5\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff with the wrong number of lines
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,5 ****\n  1\n! 2\n  3\n--- 1,3 ----\n  1\n! X\n  3\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff with a new side that does not fit
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,3 ****\n  1\n! 2\n  3\n--- 1,3 ----\n  1\n  3\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff that ends too soon
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,3 ****\n  1\n! 2\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff with a line that is not a line of a diff
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,3 ****\n  1\n? 2\n  3\n--- 1,3 ----\n  1\n! X\n  3\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff with changes on one side only
+    args: [patch]
+    stdin: "*** f\n--- f\n***************\n*** 1,3 ****\n  1\n! 2\n  3\n--- 1,2 ----\n  1\n  3\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a context diff with -u
+    args: [patch, "-u"]
+    stdin: "*** f\n--- f\n***************\n*** 1,5 ****\n  1\n  2\n! 3\n  4\n  5\n--- 1,5 ----\n  1\n  2\n! X\n  4\n  5\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a unified diff with -c
+    args: [patch, "-c"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  # Normal diffs, which name no file. An operand or a line "Index:" does.
+  - name: a normal diff
+    args: [patch, "f"]
+    stdin: "2c2,3\n< 2\n---\n> X\n> Y\n5d5\n< 5\n8a9\n> Z\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a normal diff with a line Index
+    args: [patch]
+    stdin: "Index: f\n3c3\n< 3\n---\n> X\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a normal diff with -n
+    args: [patch, "-n", "f"]
+    stdin: "3c3\n< 3\n---\n> X\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a normal diff in reverse
+    args: [patch, "-R", "f"]
+    stdin: "3c3\n< 3\n---\n> X\n"
+    files:
+      - {path: f, data: "1\n2\nX\n4\n5\n6\n7\n8\n9\n"}
+  - name: a normal diff with an offset
+    args: [patch, "f"]
+    stdin: "2c2\n< 5\n---\n> X\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a normal diff that fails
+    args: [patch, "f"]
+    stdin: "1c1\n< 1\n---\n> X\n6,7c6\n< 6\n< Q\n---\n> Y\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: the rejects of a normal diff as a unified diff
+    args: [patch, "--reject-format=unified", "f"]
+    stdin: "6,7c6\n< 6\n< Q\n---\n> Y\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a normal diff without a newline at the end
+    args: [patch, "f"]
+    stdin: "2c2\n< 2\n\\ No newline at end of file\n---\n> X\n\\ No newline at end of file\n"
+    files:
+      - {path: f, data: "1\n2"}
+  - name: a normal diff that names no file
+    args: [patch]
+    stdin: "3c3\n< 3\n---\n> X\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a normal diff with no separator
+    args: [patch, "f"]
+    stdin: "3c3\n< 3\n> X\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a normal diff that ends too soon
+    args: [patch, "f"]
+    stdin: "3,5c3\n< 3\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  # Backups.
+  - name: a backup
+    args: [patch, "-b"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a backup of a new file
+    args: [patch, "-b"]
+    stdin: "--- /dev/null\n+++ n\n@@ -0,0 +1 @@\n+1\n"
+  - name: a backup of a file that goes
+    args: [patch, "-b"]
+    stdin: "--- f\n+++ /dev/null\n@@ -1 +0,0 @@\n-1\n"
+    files:
+      - {path: f, data: "1\n", mode: "755"}
+  - name: a backup when each hunk fails
+    args: [patch, "-b"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n", mode: "751"}
+      - {path: f.orig, data: "old"}
+  - name: a backup of a file with two patches
+    args: [patch, "-b"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n--- f\n+++ f\n@@ -5 +5 @@\n-5\n+Y\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: no backup with --dry-run
+    args: [patch, "-b", "--dry-run"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a backup with a suffix
+    args: [patch, "-b", "-z", ".old"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a suffix without -b
+    args: [patch, "-z", ".old"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a suffix without -b for an offset
+    args: [patch, "-z", ".old"]
+    stdin: "--- f\n+++ f\n@@ -3,3 +3,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a backup with a prefix
+    args: [patch, "-b", "-B", "bak/", "-p0"]
+    stdin: "--- d/f\n+++ d/f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a backup with a prefix of the last part
+    args: [patch, "-b", "--basename-prefix=.old/", "-p0"]
+    stdin: "--- d/f\n+++ d/f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a backup with both prefixes and a suffix
+    args: [patch, "-b", "-B", "p-", "-Y", "q-", "-z", ".s", "-p0"]
+    stdin: "--- d/f\n+++ d/f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a suffix from the environment
+    args: [patch, "-b"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    env: ["SIMPLE_BACKUP_SUFFIX=.env"]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a numbered backup
+    args: [patch, "-b", "-V", "numbered"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: f.~4~, data: "x"}
+  - name: a numbered backup for a file that has one
+    args: [patch, "-b"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: f.~1~, data: "x"}
+  - name: a simple backup for a file with a numbered one
+    args: [patch, "-b", "-V", "simple"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: f.~1~, data: "x"}
+  - name: a method of backups from the environment
+    args: [patch, "-b"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    env: ["VERSION_CONTROL=numbered"]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: the variable that patch reads first
+    args: [patch, "-b"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    env: ["VERSION_CONTROL=numbered", "PATCH_VERSION_CONTROL=simple"]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a method of backups that does not exist
+    args: [patch, "-V", "bogus"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a method of backups in the environment that does not exist
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    env: ["VERSION_CONTROL=bogus"]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: an empty suffix
+    args: [patch, "-z", ""]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: an empty prefix
+    args: [patch, "-B", ""]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: an empty prefix of the last part
+    args: [patch, "-Y", ""]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a backup in a directory that is a file
+    args: [patch, "-b", "-z", "/x"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a backup in the place of a directory
+    args: [patch, "-b"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: f.orig, dir: true}
+  - name: a deletion before a fatal error
+    args: [patch]
+    stdin: "--- f\n+++ /dev/null\n@@ -1 +0,0 @@\n-1\n--- g\n+++ g\n@@ -1 +1 @@\n1\n"
+    files:
+      - {path: f, data: "1\n"}
+      - {path: g, data: "1\n"}
+  - name: a deletion, and a new file of the same name
+    args: [patch, "-b"]
+    stdin: "--- f\n+++ /dev/null\n@@ -1 +0,0 @@\n-1\n--- /dev/null\n+++ f\n@@ -0,0 +1 @@\n+2\n"
+    files:
+      - {path: f, data: "1\n"}
+  # Other files for the result and for the rejects.
+  - name: a file for the output
+    args: [patch, "-o", "out"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a file for the output that exists
+    args: [patch, "--output=out"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: out, data: "a long text\nof two lines\n", mode: "640"}
+  - name: a file for the output of two files
+    args: [patch, "-o", "out"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n--- g\n+++ g\n@@ -1 +1 @@\n-1\n+2\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: g, data: "1\n"}
+  - name: the standard output for the output
+    args: [patch, "-o", "-"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: the standard output and a hunk that fails
+    args: [patch, "-o", "-"]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a file for the output and a hunk that fails
+    args: [patch, "-o", "out", "-b"]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a file for the output and an empty patch
+    args: [patch, "-o", "out", "f"]
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a file for the output and a deletion
+    args: [patch, "-o", "out"]
+    stdin: "--- f\n+++ /dev/null\n@@ -1 +0,0 @@\n-1\n"
+    files:
+      - {path: f, data: "1\n"}
+  - name: a file for the output that is the file
+    args: [patch, "-o", "f"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a file for the output that is a directory
+    args: [patch, "-o", "d"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+  - name: an empty name for the output
+    args: [patch, "-o", ""]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a file for the rejects
+    args: [patch, "-r", "rej"]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: rej, data: "old\n", mode: "600"}
+  - name: a file for the rejects of two files
+    args: [patch, "-r", "rej"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n--- g\n+++ g\n@@ -1 +1 @@\n-Q\n+2\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: g, data: "1\n"}
+  - name: no file for the rejects
+    args: [patch, "-r", "-"]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a file for the rejects in a directory that does not exist
+    args: [patch, "-r", "d/rej"]
+    stdin: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-2\n+X\n 3\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  # A context diff, a backup, the rejects and the output must not lead out of
+  # the working directory. A link that leads out counts as a way out.
+  - name: a context diff for a file under a link that leads out
+    args: [patch, "-p0", "-d", "d"]
+    stdin: "*** l/f\n--- l/f\n***************\n*** 1,5 ****\n  1\n  2\n! 3\n  4\n  5\n--- 1,5 ----\n  1\n  2\n! X\n  4\n  5\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a context diff for a name with two dots
+    args: [patch, "-p0", "-d", "d"]
+    stdin: "*** ../o/f\n--- ../o/f\n***************\n*** 1,5 ****\n  1\n  2\n! 3\n  4\n  5\n--- 1,5 ----\n  1\n  2\n! X\n  4\n  5\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a normal diff for a name with two dots
+    args: [patch, "-p0", "-d", "d"]
+    stdin: "Index: ../o/f\n3c3\n< 3\n---\n> X\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a backup with a prefix that leads out
+    args: [patch, "-p0", "-d", "d", "-b", "-B", "../o/x-"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a backup with a prefix under a link that leads out
+    args: [patch, "-p0", "-d", "d", "-b", "-B", "l/"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a backup with a prefix under a link that stays inside
+    args: [patch, "-p0", "-d", "d", "-b", "-B", "k/x-"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a backup that leads out when each hunk fails
+    args: [patch, "-p0", "-d", "d", "-b", "-B", "../o/x-"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a backup through a link when each hunk fails
+    args: [patch, "-p0", "-d", "d"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+      - {path: d/f.orig, link: ../o/f}
+  - name: a backup in the place of a link
+    args: [patch, "-p0", "-d", "d", "-b"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+      - {path: d/f.orig, link: ../o/f}
+  - name: rejects in the place of a link
+    args: [patch, "-p0", "-d", "d"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+      - {path: d/f.rej, link: ../o/f}
+  - name: a file for the rejects that leads out
+    args: [patch, "-p0", "-d", "d", "-r", "../o/rej"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a file for the rejects under a link that leads out
+    args: [patch, "-p0", "-d", "d", "-r", "l/rej"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a file for the rejects that is a link
+    args: [patch, "-p0", "-d", "d", "-r", "g"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+      - {path: d/g, link: in/f}
+  - name: a file for the rejects under a link that stays inside
+    args: [patch, "-p0", "-d", "d", "-r", "k/rej"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a file for the output that leads out
+    args: [patch, "-p0", "-d", "d", "-o", "../o/out"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a file for the output under a link that leads out
+    args: [patch, "-p0", "-d", "d", "-o", "l/out"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a file for the output under a link that stays inside
+    args: [patch, "-p0", "-d", "d", "-o", "k/out"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a link that leads out and comes back
+    args: [patch, "-p0", "-d", "d"]
+    stdin: "--- r/f\n+++ r/f\n@@ -1 +1 @@\n-1\n+X\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+      - {path: d/r, link: ../d/in}
+  - name: a file as a directory
+    args: [patch, "-p0", "-d", "d"]
+    stdin: "--- /dev/null\n+++ f/n\n@@ -0,0 +1 @@\n+1\n"
+    files:
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  # Hunks out of order. GNU patch looks for the second one before its line
+  # only for a certain distance.
+  - name: a hunk before the hunk before it
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -6 +6 @@\n-6\n+X\n@@ -3 +3 @@\n-2\n+Y\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a hunk too far before the hunk before it
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -6 +6 @@\n-6\n+X\n@@ -5 +5 @@\n-2\n+Y\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a hunk out of order that fuzz moves before the file
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -6 +6 @@\n-6\n+X\n@@ -1,2 +1 @@\n Q\n-1\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n1\n"}
+  - name: a hunk out of order that is taken before the first line
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,2 @@\n-b\n Q\n b\n@@ -1,1 +1,2 @@\n+a\n b\n@@ -1,2 +1,3 @@\n a\n b\n+a\n"
+    files:
+      - {path: f, data: "b\na\n"}
+  - name: a refused hunk that moves the next one
+    args: [patch, "-f"]
+    stdin: "--- f\n+++ f\n@@ -4,3 +4,3 @@\n b\n-b\n+a\n Q\n@@ -7,1 +7,0 @@\n-a\n@@ -6,3 +6,2 @@\n-a\n-a\n a\n+b\n"
+    files:
+      - {path: f, data: "a\na\na\na\na\nb\nb\na\na\na\nb\n"}
+  - name: a hunk for the start of the file after another hunk
+    args: [patch, "-N"]
+    stdin: "--- f\n+++ f\n@@ -7,4 +7,5 @@\n a\n+a\n a\n a\n a\n@@ -1,3 +1,2 @@\n-a\n a\n Q\n@@ -6,2 +6,1 @@\n a\n-a\n"
+    files:
+      - {path: f, data: "a\na\na\na\na\n"}
+  # The names in the header.
+  - name: a name with too few parts after a good one
+    args: [patch, "-p1"]
+    stdin: "--- a/f\n+++ b/f\n--- 1,3 ----\n@@ -1 +1 @@\n-1\n+X\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a time of the epoch
+    args: [patch]
+    stdin: "--- a\t1970-01-01 00:00:00 +0000\n+++ b\t2020-01-01 00:00:00 +0000\n@@ -0,0 +1 @@\n+1\n"
+  - name: a file that is empty already
+    args: [patch]
+    stdin: "--- f\n+++ /dev/null\n@@ -1 +0,0 @@\n-1\n"
+    files:
+      - {path: f, data: ""}
+  - name: a file that is empty already with -f
+    args: [patch, "-f"]
+    stdin: "--- f\n+++ /dev/null\n@@ -1 +0,0 @@\n-1\n"
+    files:
+      - {path: f, data: ""}
+  - name: a file for creation that exists with -N and -s
+    args: [patch, "-N", "-s"]
+    stdin: "--- /dev/null\n+++ f\n@@ -0,0 +1 @@\n+1\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+  - name: a debugging option that is not a number
+    args: [patch, "-x", "f"]
+    stdin: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    files:
+      - {path: f, data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}

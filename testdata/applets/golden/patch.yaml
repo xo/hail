@@ -2533,3 +2533,3232 @@ cases:
     data: |
       2
     mode: "644"
+- name: a context diff
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff with -c
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff in reverse
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff that is applied
+  stdout: "patching file f\nReversed (or previously applied) patch detected!  Assume -R? [n] \nApply anyway? [n] \nSkipping patch.\n1 out of 1 hunk ignored -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.rej
+    data: "*** f\n--- f\n***************\n*** 1,5 ****\n  1\n  2\n! 3\n  4\n  5\n--- 1,5 ----\n  1\n  2\n! X\n  4\n  5\n"
+    mode: "644"
+- name: a context diff with lines that only come
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff with lines that only go
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff with an offset
+  stdout: "patching file f\nHunk #1 succeeded at 4 (offset 3 lines).\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      X
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff with fuzz
+  stdout: "patching file f\nHunk #1 succeeded at 2 with fuzz 1.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      X
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff without fuzz
+  stdout: "patching file f\nHunk #1 FAILED at 2.\n1 out of 1 hunk FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.rej
+    data: "*** f\n--- f\n***************\n*** 2,6 ****\n  Q\n  3\n! 4\n  5\n  6\n--- 2,6 ----\n  Q\n  3\n! X\n  5\n  6\n"
+    mode: "644"
+- name: a context diff of two hunks, of which one fails
+  stdout: "patching file f\nHunk #2 FAILED at 6.\n1 out of 2 hunks FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      X
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.rej
+    data: "*** f\t2020-01-01 00:00:00 +0000\n--- f\t2020-01-02 00:00:00 +0000\n*************** two\n*** 6,9 ****\n  6\n- 7\n! Q\n  9\n--- 6,8 ----\n  6\n! Y\n  9\n"
+    mode: "644"
+- name: a context diff of the old style that fails
+  stdout: "patching file f\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.rej
+    data: "*** f\n--- f\n***************\n*** 1,3\n  1\n! Q\n  3\n--- 1,3 -----\n  1\n! X\n  3\n"
+    mode: "644"
+- name: the rejects of a context diff as a unified diff
+  stdout: "patching file f\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.rej
+    data: "--- f\n+++ f\n@@ -1,3 +1,3 @@\n 1\n-Q\n+X\n 3\n"
+    mode: "644"
+- name: the rejects of a unified diff as a context diff
+  stdout: "patching file f\nHunk #2 FAILED at 7.\n1 out of 2 hunks FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      X
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.rej
+    data: "*** f\n--- f\n***************\n*** 7,9 ****\n  7\n! Q\n  9\n--- 7,9 ----\n  7\n! Y\n  9\n"
+    mode: "644"
+- name: a format of rejects that does not exist
+  stdout: ""
+  stderr: "patch: Try 'patch --help' for more information.\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff that creates a file
+  stdout: |
+    patching file n
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      a
+      b
+    mode: "644"
+- name: a context diff that removes a file
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+- name: a context diff without a newline at the end
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |-
+      1
+      X
+    mode: "644"
+- name: a context diff in CR and LF
+  stdout: |
+    (Stripping trailing CRs from patch; use --binary to disable.)
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff of two files
+  stdout: |
+    patching file f
+    patching file g
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      X
+    mode: "644"
+  - path: g
+    data: |
+      Y
+    mode: "644"
+- name: a context diff that names no file that exists
+  stdout: "can't find file to patch at input line 3\nPerhaps you used the wrong -p or --strip option?\nThe text leading up to this was:\n--------------------------\n|*** f\n|--- f\n--------------------------\nFile to patch: \nSkip this patch? [y] \nSkipping patch.\n1 out of 1 hunk ignored\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff with the wrong number of lines
+  stdout: ""
+  stderr: "patch: **** Premature '---' at line 8; check line numbers at line 4\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff with a new side that does not fit
+  stdout: ""
+  stderr: "patch: **** context mangled in hunk at line 4\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff that ends too soon
+  stdout: ""
+  stderr: "patch: **** unexpected end of file in patch\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff with a line that is not a line of a diff
+  stdout: ""
+  stderr: "patch: **** malformed patch at line 6: ? 2\n\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff with changes on one side only
+  stdout: |
+    patching file f
+  stderr: "patch: **** Out-of-sync patch, lines 6,10 -- mangled text or line numbers, maybe?\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff with -u
+  stdout: ""
+  stderr: "patch: **** Only garbage was found in the patch input.\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a unified diff with -c
+  stdout: ""
+  stderr: "patch: **** Only garbage was found in the patch input.\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a normal diff
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      X
+      Y
+      3
+      4
+      6
+      7
+      8
+      Z
+      9
+    mode: "644"
+- name: a normal diff with a line Index
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a normal diff with -n
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a normal diff in reverse
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a normal diff with an offset
+  stdout: "patching file f\nHunk #1 succeeded at 5 (offset 3 lines).\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      X
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a normal diff that fails
+  stdout: "patching file f\nHunk #2 FAILED at 6.\n1 out of 2 hunks FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      X
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.rej
+    data: "*** /dev/null\n--- /dev/null\n***************\n*** 6,7\n- 6\n- Q\n--- 6 -----\n+ Y\n"
+    mode: "644"
+- name: the rejects of a normal diff as a unified diff
+  stdout: "patching file f\nHunk #1 FAILED at 6.\n1 out of 1 hunk FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.rej
+    data: "--- /dev/null\n+++ /dev/null\n@@ -6,2 +6 @@\n-6\n-Q\n+Y\n"
+    mode: "644"
+- name: a normal diff without a newline at the end
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |-
+      1
+      X
+    mode: "644"
+- name: a normal diff that names no file
+  stdout: ""
+  stderr: "patch: **** Only garbage was found in the patch input.\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a normal diff with no separator
+  stdout: |
+    patching file f
+  stderr: "patch: **** '---' expected at line 3 of patch\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a normal diff that ends too soon
+  stdout: |
+    patching file f
+  stderr: "patch: **** unexpected end of file in patch at line 2\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup of a new file
+  stdout: |
+    patching file n
+  stderr: ""
+  status: 0
+  files:
+  - path: "n"
+    data: |
+      1
+    mode: "644"
+  - path: n.orig
+    mode: "644"
+- name: a backup of a file that goes
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f.orig
+    data: |
+      1
+    mode: "755"
+- name: a backup when each hunk fails
+  stdout: "patching file f\nHunk #1 FAILED at 2.\n1 out of 1 hunk FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "751"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "751"
+  - path: f.rej
+    data: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    mode: "644"
+- name: a backup of a file with two patches
+  stdout: |
+    patching file f
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      Y
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: no backup with --dry-run
+  stdout: |
+    checking file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup with a suffix
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.old
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a suffix without -b
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a suffix without -b for an offset
+  stdout: "patching file f\nHunk #1 succeeded at 2 (offset -1 lines).\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.old
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup with a prefix
+  stdout: |
+    patching file d/f
+  stderr: ""
+  status: 0
+  files:
+  - path: bak
+    dir: true
+    mode: "755"
+  - path: bak/d
+    dir: true
+    mode: "755"
+  - path: bak/d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup with a prefix of the last part
+  stdout: |
+    patching file d/f
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/.old
+    dir: true
+    mode: "755"
+  - path: d/.old/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup with both prefixes and a suffix
+  stdout: |
+    patching file d/f
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: p-d
+    dir: true
+    mode: "755"
+  - path: p-d/q-f.s
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a suffix from the environment
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.env
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a numbered backup
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.~4~
+    data: x
+    mode: "644"
+  - path: f.~5~
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a numbered backup for a file that has one
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.~1~
+    data: x
+    mode: "644"
+  - path: f.~2~
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a simple backup for a file with a numbered one
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.~1~
+    data: x
+    mode: "644"
+- name: a method of backups from the environment
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.~1~
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: the variable that patch reads first
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a method of backups that does not exist
+  stdout: ""
+  stderr: "patch: invalid argument 'bogus' for '--version-control or -V option'\nValid arguments are:\n  - 'none', 'off'\n  - 'simple', 'never'\n  - 'existing', 'nil'\n  - 'numbered', 't'\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a method of backups in the environment that does not exist
+  stdout: ""
+  stderr: "patch: invalid argument 'bogus' for '$VERSION_CONTROL'\nValid arguments are:\n  - 'none', 'off'\n  - 'simple', 'never'\n  - 'existing', 'nil'\n  - 'numbered', 't'\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: an empty suffix
+  stdout: ""
+  stderr: "patch: **** backup suffix is empty\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: an empty prefix
+  stdout: ""
+  stderr: "patch: **** backup prefix is empty\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: an empty prefix of the last part
+  stdout: ""
+  stderr: "patch: **** backup basename prefix is empty\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup in a directory that is a file
+  stdout: |
+    patching file f
+  stderr: "patch: **** Can't rename file f to f/x : Too many levels of symbolic links\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup in the place of a directory
+  stdout: |
+    patching file f
+  stderr: "patch: **** Can't rename file f to f.orig : Is a directory\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    dir: true
+    mode: "755"
+- name: a deletion before a fatal error
+  stdout: |
+    patching file f
+    patching file g
+  stderr: "patch: **** malformed patch at line 8: 1\n\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+    mode: "644"
+  - path: g
+    data: |
+      1
+    mode: "644"
+- name: a deletion, and a new file of the same name
+  stdout: |
+    patching file f
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      2
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+    mode: "644"
+- name: a file for the output
+  stdout: |
+    patching file out (read from f)
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: out
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "600"
+- name: a file for the output that exists
+  stdout: |
+    patching file out (read from f)
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: out
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "640"
+- name: a file for the output of two files
+  stdout: |
+    patching file out (read from f)
+    patching file out (read from g)
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: g
+    data: |
+      1
+    mode: "644"
+  - path: out
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+      2
+    mode: "600"
+- name: the standard output for the output
+  stdout: |
+    1
+    2
+    X
+    4
+    5
+    6
+    7
+    8
+    9
+  stderr: "patching file - (read from f)\n"
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: the standard output and a hunk that fails
+  stdout: |
+    1
+    X
+    3
+    4
+    5
+    6
+    7
+    8
+    9
+  stderr: "patching file - (read from f)\nHunk #2 FAILED at 7.\n1 out of 2 hunks FAILED -- saving rejects to file -.rej\n"
+  status: 1
+  files:
+  - path: -.rej
+    data: "--- f\n+++ f\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    mode: "644"
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a file for the output and a hunk that fails
+  stdout: "patching file out (read from f)\nHunk #2 FAILED at 7.\n1 out of 2 hunks FAILED -- saving rejects to file out.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: out
+    data: |
+      1
+      X
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "600"
+  - path: out.rej
+    data: "--- f\n+++ f\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    mode: "644"
+- name: a file for the output and an empty patch
+  stdout: |
+    patching file out (read from f)
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: out
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "600"
+- name: a file for the output and a deletion
+  stdout: |
+    patching file out (read from f)
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      1
+    mode: "644"
+  - path: out
+    mode: "600"
+- name: a file for the output that is the file
+  stdout: "patching file f\nHunk #1 FAILED at 2.\n1 out of 1 hunk FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+  - path: f.rej
+    data: "--- f\n+++ f\n@@ -2,3 +2,3 @@\n 2\n-3\n+X\n 4\n"
+    mode: "644"
+- name: a file for the output that is a directory
+  stdout: ""
+  stderr: "patch: **** Can't create file d : Is a directory\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: an empty name for the output
+  stdout: ""
+  stderr: "patch: **** Can't create file '' : No such file or directory\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a file for the rejects
+  stdout: "patching file f\nHunk #2 FAILED at 7.\n1 out of 2 hunks FAILED -- saving rejects to file rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      X
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: rej
+    data: "--- f\n+++ f\n@@ -7,3 +7,3 @@\n 7\n-Q\n+Y\n 9\n"
+    mode: "600"
+- name: a file for the rejects of two files
+  stdout: "patching file f\nHunk #1 FAILED at 2.\n1 out of 1 hunk FAILED -- saving rejects to file rej\npatching file g\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: g
+    data: |
+      1
+    mode: "644"
+  - path: g.orig
+    data: |
+      1
+    mode: "644"
+  - path: rej
+    data: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n--- g\n+++ g\n@@ -1 +1 @@\n-Q\n+2\n"
+    mode: "644"
+- name: no file for the rejects
+  stdout: "patching file f\nHunk #2 FAILED at 7.\n1 out of 2 hunks FAILED\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      X
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a file for the rejects in a directory that does not exist
+  stdout: "patching file f\nHunk #2 FAILED at 7.\n1 out of 2 hunks FAILED -- saving rejects to file d/rej\n"
+  stderr: "patch: **** Can't create file d/rej : No such file or directory\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      X
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff for a file under a link that leads out
+  stdout: "can't find file to patch at input line 3\nPerhaps you used the wrong -p or --strip option?\nThe text leading up to this was:\n--------------------------\n|*** l/f\n|--- l/f\n--------------------------\nFile to patch: \nSkip this patch? [y] \nSkipping patch.\n1 out of 1 hunk ignored\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a context diff for a name with two dots
+  stdout: "Ignoring potentially dangerous file name ../o/f\ncan't find file to patch at input line 3\nPerhaps you used the wrong -p or --strip option?\nThe text leading up to this was:\n--------------------------\n|*** ../o/f\n|--- ../o/f\n--------------------------\nFile to patch: \nSkip this patch? [y] \nSkipping patch.\n1 out of 1 hunk ignored\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a normal diff for a name with two dots
+  stdout: "Ignoring potentially dangerous file name ../o/f\ncan't find file to patch at input line 2\nThe text leading up to this was:\n--------------------------\n|Index: ../o/f\n--------------------------\nFile to patch: \nSkip this patch? [y] \nSkipping patch.\n1 out of 1 hunk ignored\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup with a prefix that leads out
+  stdout: |
+    patching file f
+  stderr: "patch: **** Can't create file ../o/x-f : Invalid cross-device link\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup with a prefix under a link that leads out
+  stdout: |
+    patching file f
+  stderr: "patch: **** Can't create file l/f : Invalid cross-device link\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup with a prefix under a link that stays inside
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in/x-f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup that leads out when each hunk fails
+  stdout: "patching file f\nHunk #1 FAILED at 2.\n"
+  stderr: "patch: **** Can't create file ../o/x-f : Invalid cross-device link\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup through a link when each hunk fails
+  stdout: "patching file f\nHunk #1 FAILED at 2.\n"
+  stderr: "patch: **** Can't create file f.orig : Too many levels of symbolic links\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/f.orig
+    link: ../o/f
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a backup in the place of a link
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: rejects in the place of a link
+  stdout: "patching file f\nHunk #1 FAILED at 2.\n1 out of 1 hunk FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/f.rej
+    data: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a file for the rejects that leads out
+  stdout: "patching file f\nHunk #1 FAILED at 2.\n1 out of 1 hunk FAILED -- saving rejects to file ../o/rej\n"
+  stderr: "patch: **** Can't create file ../o/rej : Invalid cross-device link\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a file for the rejects under a link that leads out
+  stdout: "patching file f\nHunk #1 FAILED at 2.\n1 out of 1 hunk FAILED -- saving rejects to file l/rej\n"
+  stderr: "patch: **** Can't create file l/rej : Invalid cross-device link\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a file for the rejects that is a link
+  stdout: "patching file f\nHunk #1 FAILED at 2.\n1 out of 1 hunk FAILED -- saving rejects to file g\n"
+  stderr: "patch: **** Can't create file g : Too many levels of symbolic links\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/g
+    link: in/f
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a file for the rejects under a link that stays inside
+  stdout: "patching file f\nHunk #1 FAILED at 2.\n1 out of 1 hunk FAILED -- saving rejects to file k/rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in/rej
+    data: "--- f\n+++ f\n@@ -2,3 +2,3 @@ func\n 2\n-Q\n+X\n 4\n"
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a file for the output that leads out
+  stdout: ""
+  stderr: "patch: **** Can't create file ../o/out : Invalid cross-device link\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a file for the output under a link that leads out
+  stdout: ""
+  stderr: "patch: **** Can't create file l/out : Invalid cross-device link\n"
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a file for the output under a link that stays inside
+  stdout: |
+    patching file k/out (read from f)
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in/out
+    data: |
+      1
+      2
+      X
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "600"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a link that leads out and comes back
+  stdout: "can't find file to patch at input line 3\nPerhaps you used the wrong -p or --strip option?\nThe text leading up to this was:\n--------------------------\n|--- r/f\n|+++ r/f\n--------------------------\nFile to patch: \nSkip this patch? [y] \nSkipping patch.\n1 out of 1 hunk ignored\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: d/r
+    link: ../d/in
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a file as a directory
+  stdout: "Invalid file name f/n -- skipping patch\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a hunk before the hunk before it
+  stdout: "patching file f\nmisordered hunks! output would be garbled\nHunk #2 FAILED at 2.\n1 out of 2 hunks FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      X
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.rej
+    data: "--- f\n+++ f\n@@ -3 +3 @@\n-2\n+Y\n"
+    mode: "644"
+- name: a hunk too far before the hunk before it
+  stdout: "patching file f\nHunk #2 FAILED at 5.\n1 out of 2 hunks FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      X
+      7
+      8
+      9
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+  - path: f.rej
+    data: "--- f\n+++ f\n@@ -5 +5 @@\n-2\n+Y\n"
+    mode: "644"
+- name: a hunk out of order that fuzz moves before the file
+  stdout: "patching file f\nHunk #2 FAILED at 1.\n1 out of 2 hunks FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      X
+      1
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      1
+    mode: "644"
+  - path: f.rej
+    data: "--- f\n+++ f\n@@ -1,2 +1 @@\n Q\n-1\n"
+    mode: "644"
+- name: a hunk out of order that is taken before the first line
+  stdout: "patching file f\nHunk #1 succeeded at 1 with fuzz 2 (offset -1 lines).\nmisordered hunks! output would be garbled\nHunk #2 FAILED at -3.\nmisordered hunks! output would be garbled\nHunk #3 FAILED at -7.\n2 out of 3 hunks FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+    mode: "644"
+  - path: f.orig
+    data: |
+      b
+      a
+    mode: "644"
+  - path: f.rej
+    data: "--- f\n+++ f\n@@ -0 +0,2 @@\n+a\n b\n@@ -0,2 +0,3 @@\n a\n b\n+a\n"
+    mode: "644"
+- name: a refused hunk that moves the next one
+  stdout: "patching file f\nHunk #1 succeeded at 5 with fuzz 1 (offset 1 line).\nHunk #2 succeeded at 8 (offset 1 line).\nmisordered hunks! output would be garbled\nHunk #3 FAILED at 7.\n1 out of 3 hunks FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      a
+      a
+      a
+      a
+      a
+      a
+      b
+      a
+      a
+      b
+    mode: "644"
+  - path: f.orig
+    data: |
+      a
+      a
+      a
+      a
+      a
+      b
+      b
+      a
+      a
+      a
+      b
+    mode: "644"
+  - path: f.rej
+    data: "--- f\n+++ f\n@@ -5,3 +5,2 @@\n-a\n-a\n a\n+b\n"
+    mode: "644"
+- name: a hunk for the start of the file after another hunk
+  stdout: "patching file f\nHunk #1 succeeded at 2 (offset -5 lines).\nHunk #2 succeeded at 4 with fuzz 2 (offset 2 lines).\nHunk #3 succeeded at 4 (offset -2 lines).\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      a
+      a
+      a
+      a
+    mode: "644"
+  - path: f.orig
+    data: |
+      a
+      a
+      a
+      a
+      a
+    mode: "644"
+- name: a name with too few parts after a good one
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      X
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a time of the epoch
+  stdout: |
+    patching file a
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: a file that is empty already
+  stdout: |
+    The next patch would empty out the file f,
+    which is already empty!  Assume -R? [n] 
+    Apply anyway? [n] 
+    Skipping patch.
+    1 out of 1 hunk ignored
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: a file that is empty already with -f
+  stdout: "The next patch would empty out the file f,\nwhich is already empty!  Applying it anyway.\npatching file f\nHunk #1 FAILED at 1.\n1 out of 1 hunk FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f.orig
+    mode: "644"
+  - path: f.rej
+    data: "--- f\n+++ /dev/null\n@@ -1 +0,0 @@\n-1\n"
+    mode: "644"
+- name: a file for creation that exists with -N and -s
+  stdout: |
+    The next patch would create the file f,
+    which already exists!  Skipping patch.
+    1 out of 1 hunk ignored
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"
+- name: a debugging option that is not a number
+  stdout: ""
+  stderr: "patch: **** debugging option f is not a number\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+      4
+      5
+      6
+      7
+      8
+      9
+    mode: "644"

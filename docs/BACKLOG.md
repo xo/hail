@@ -5028,3 +5028,17 @@ of hail that a user can meet:
   writes.
 - In a folder that is gone, `ls`, `du`, `find` and `stat` say that `.` does
   not exist. GNU lists it.
+
+## W244. What patch does not read
+
+On 2026-12-25 the applet `patch` got context diffs, normal diffs, backups,
+`-o` and `-r`. "patch" of [APPLETS.md](APPLETS.md) lists what is still out.
+These parts are the ones that a user can meet:
+
+- The extended headers of git for a rename, a copy and a mode. The applet
+  ends with status 2 for them. `git diff` writes them often.
+- `-t`, `--binary`, `-T`, `-Z` and `--merge`.
+- A diff that is indented, and a line `Prereq:`, which the applet ignores.
+
+`appletgolden -fuzz` does not know `patch`. The comparison on random runs of
+2026-12-25 used a script outside the repository.

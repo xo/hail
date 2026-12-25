@@ -95,7 +95,7 @@ each measure, and BACKLOG.md holds what is left.
   as root removes the variables of the Go runtime (D56). TinyGo builds the
   release for embedded use, and hail and every applet still build with Go
   (rule 1 of AGENTS.md). `patch` is an
-  applet with the scope of toybox and BusyBox, and
+  applet, which since 2026-12-25 also reads context and normal diffs, and
   `more` and `less` stay out (D47). D54 proposes a standalone binary for
   each applet, D55 the fuzzing of the applets, and D56 the rules of
   security that keep an applet from giving a user more than GNU and bash

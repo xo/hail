@@ -1,13 +1,12 @@
 // Package patch is the applet patch, which follows GNU patch 2.8.1 (D51,
-// W106). It applies unified diffs, as diff -u and git diff write them, with
-// the messages, the files and the statuses of GNU patch.
+// W106). It applies unified diffs, context diffs and normal diffs, with the
+// messages, the files and the statuses of GNU patch.
 //
-// The applet reads only unified diffs, as the patch of toybox and of
-// BusyBox does. A context diff, a normal diff, an ed script or an extended
-// header of git for a rename, a copy, a mode or a binary file ends the run
-// with status 2. GNU patch asks its questions on the terminal. The applet
-// asks none, and answers each question as GNU patch answers it without a
-// terminal.
+// The applet never runs an ed script, because ed can run any command. An ed
+// script, or an extended header of git for a rename, a copy, a mode or a
+// binary file, ends the run with status 2. GNU patch asks its questions on
+// the terminal. The applet asks none, and answers each question as GNU patch
+// answers it without a terminal.
 package patch
 
 import (
@@ -20,6 +19,7 @@ import (
 	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/backup"
 	"github.com/xo/ox"
 )
 
@@ -40,9 +40,25 @@ type options struct {
 	dryRun      bool
 	removeEmpty bool
 	ignoreSpace bool
-	// backup is true when a hunk that needs an offset or fuzz, or fails,
-	// leaves a copy FILE.orig of the old file.
-	backup bool
+	// format is the format that -c, -n or -u asks for, or anyFormat.
+	format format
+
+	// backup is true under -b, which keeps a backup of each file.
+	// backupMismatch is true when a hunk that needs an offset or fuzz, or
+	// fails, also leaves a backup.
+	backup, backupMismatch bool
+	// control is the method of -V. prefix, basePrefix and suffix are the
+	// values of -B, -Y and -z, or "".
+	control                    backup.Mode
+	prefix, basePrefix, suffix string
+
+	// output is the value of -o and reject the value of -r, when
+	// outputSet and rejectSet are true.
+	output, reject       string
+	outputSet, rejectSet bool
+	// rejectFormat is the format of --reject-format, or anyFormat for the
+	// format of the patch.
+	rejectFormat format
 }
 
 // longOptions holds the long flags of GNU patch, in the order of its table,
@@ -80,7 +96,7 @@ func (e *fatalError) Error() string { return e.msg }
 
 // run runs patch.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
-	o := &options{strip: -1, fuzz: 2, backup: true}
+	o := &options{strip: -1, fuzz: 2, backupMismatch: true, control: backup.Existing}
 	sub := *inv
 	sub.Stderr = &tryWriter{w: inv.Stderr, prefix: inv.ShortName() + ": "}
 	var fatal string
@@ -89,7 +105,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			n, err := strconv.Atoi(s)
 			switch {
 			case err != nil && !isNumber(s):
-				fatal = what + " " + s + " is not a number"
+				fatal = what + " " + inv.QuoteFile(s) + " is not a number"
 			case err != nil:
 				n = int(^uint(0) >> 1)
 			case n < 0:
@@ -108,6 +124,31 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			return nil
 		}
 	}
+	// text sets dst to a value that must not be empty.
+	text := func(dst *string, what string) func(*ox.Context, string) error {
+		return func(_ *ox.Context, s string) error {
+			if s == "" {
+				fatal = what + " is empty"
+				return &applet.Stop{Status: 2}
+			}
+			*dst = s
+			return nil
+		}
+	}
+	given := func(dst *string, isSet *bool) func(*ox.Context, string) error {
+		return func(_ *ox.Context, s string) error {
+			*dst, *isSet = s, true
+			return nil
+		}
+	}
+	read := func(f format) func(*ox.Context) error {
+		return func(*ox.Context) error {
+			o.format = f
+			return nil
+		}
+	}
+	controlled := false
+	var badControl *backup.Error
 	unsupported := func(name string) func(*ox.Context, string) error {
 		return func(*ox.Context, string) error {
 			fatal = name + " is not supported by this patch"
@@ -118,16 +159,42 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		Var("strip", "remove NUM leading parts from each file name", ox.HookT, ox.Default(count(&o.strip, "strip count")), ox.Short("p"), ox.Spec("NUM")).
 		Var("fuzz", "allow NUM (2) lines of context that do not match", ox.HookT, ox.Default(count(&o.fuzz, "fuzz factor")), ox.Short("F"), ox.Spec("NUM")).
 		Bool("ignore-whitespace", "match the context with any amount of white space", ox.Short("l"), ox.Bind(&o.ignoreSpace)).
-		Bool("unified", "read the patch as a unified diff, which it must be", ox.Short("u")).
+		Hook("unified", "read the patch as a unified diff", read(unified), ox.Short("u")).
+		Hook("context", "read the patch as a context diff", read(contextual), ox.Short("c")).
+		Hook("normal", "read the patch as a normal diff", read(normal), ox.Short("n")).
 		Bool("forward", "skip a patch that seems reversed or applied", ox.Short("N"), ox.Bind(&o.forward)).
 		Bool("reverse", "apply the patch in reverse", ox.Short("R"), ox.Bind(&o.reverse)).
 		Var("input", "read the patch from FILE, not from the standard input", ox.HookT, ox.Default(set(&o.input)), ox.Short("i"), ox.Spec("FILE")).
 		Bool("remove-empty-files", "remove a file that the patch empties", ox.Short("E"), ox.Bind(&o.removeEmpty)).
-		Bool("backup-if-mismatch", "keep FILE.orig when a hunk does not match exactly, the default", ox.Bind(&o.backup)).
-		Hook("no-backup-if-mismatch", "keep no FILE.orig", func(*ox.Context) error {
-			o.backup = false
+		Var("output", "write the result to FILE, and change no other file", ox.HookT, ox.Default(given(&o.output, &o.outputSet)), ox.Short("o"), ox.Spec("FILE")).
+		Var("reject-file", "write the hunks that fail to FILE, or to no file for -", ox.HookT, ox.Default(given(&o.reject, &o.rejectSet)), ox.Short("r"), ox.Spec("FILE")).
+		Var("reject-format", "write the hunks that fail as FORMAT, which is context or unified", ox.HookT, ox.Default(func(_ *ox.Context, s string) error {
+			switch s {
+			case "context":
+				o.rejectFormat = contextual
+			case "unified":
+				o.rejectFormat = unified
+			default:
+				return &applet.Stop{Status: 2, Usage: true}
+			}
+			return nil
+		}), ox.Spec("FORMAT")).
+		Bool("backup", "keep a backup of each file that changes", ox.Short("b"), ox.Bind(&o.backup)).
+		Bool("backup-if-mismatch", "keep a backup when a hunk does not match exactly, the default", ox.Bind(&o.backupMismatch)).
+		Hook("no-backup-if-mismatch", "keep a backup only with -b", func(*ox.Context) error {
+			o.backupMismatch = false
 			return nil
 		}).
+		Var("version-control", "name the backups by METHOD: simple, numbered or existing", ox.HookT, ox.Default(func(_ *ox.Context, s string) error {
+			controlled = true
+			if o.control, badControl = backup.Control(s, "--version-control or -V option"); badControl != nil {
+				return &applet.Stop{Status: 2}
+			}
+			return nil
+		}), ox.Short("V"), ox.Spec("METHOD")).
+		Var("prefix", "put PREFIX before the name of a backup", ox.HookT, ox.Default(text(&o.prefix, "backup prefix")), ox.Short("B"), ox.Spec("PREFIX")).
+		Var("basename-prefix", "put PREFIX before the last part of the name of a backup", ox.HookT, ox.Default(text(&o.basePrefix, "backup basename prefix")), ox.Short("Y"), ox.Spec("PREFIX")).
+		Var("suffix", "put SUFFIX after the name of a backup", ox.HookT, ox.Default(text(&o.suffix, "backup suffix")), ox.Short("z"), ox.Spec("SUFFIX")).
 		Var("get", "take NUM, and do nothing with it", ox.HookT, ox.Default(func(*ox.Context, string) error { return nil }), ox.Short("g"), ox.Spec("NUM")).
 		Bool("force", "ask nothing, and take each patch as not reversed", ox.Short("f"), ox.Bind(&o.force)).
 		Bool("silent", "write only the errors", ox.Short("s"), ox.Bind(&o.silent)).
@@ -135,9 +202,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		Bool("dry-run", "write what happens, and change no file", ox.Bind(&o.dryRun)).
 		Var("directory", "work in the directory DIR", ox.HookT, ox.Default(set(&o.dir)), ox.Short("d"), ox.Spec("DIR"))
 	for _, f := range []struct{ long, short string }{
-		{"output", "o"}, {"reject-file", "r"}, {"ifdef", "D"}, {"prefix", "B"},
-		{"basename-prefix", "Y"}, {"suffix", "z"}, {"version-control", "V"},
-		{"quoting-style", ""}, {"reject-format", ""}, {"read-only", ""}, {"debug", "x"},
+		{"ifdef", "D"}, {"quoting-style", ""}, {"read-only", ""},
 	} {
 		opts := []ox.Option{ox.Default(unsupported(name(f.long, f.short))), ox.Hidden(true)}
 		if f.short != "" {
@@ -146,8 +211,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		flags = flags.Var(f.long, "", append([]ox.Option{ox.HookT}, opts...)...)
 	}
 	for _, f := range []struct{ long, short string }{
-		{"backup", "b"}, {"batch", "t"}, {"set-time", "T"}, {"set-utc", "Z"},
-		{"ed", "e"}, {"normal", "n"}, {"context", "c"}, {"merge", ""}, {"posix", ""},
+		{"batch", "t"}, {"set-time", "T"}, {"set-utc", "Z"},
+		{"ed", "e"}, {"merge", ""}, {"posix", ""},
 		{"verbose", ""}, {"binary", ""}, {"follow-symlinks", ""},
 	} {
 		u := unsupported(name(f.long, f.short))
@@ -157,8 +222,16 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 		flags = flags.Hook(f.long, "", func(c *ox.Context) error { return u(c, "") }, opts...)
 	}
+	flags = flags.Var("debug", "", ox.HookT, ox.Default(func(_ *ox.Context, s string) error {
+		// GNU patch prints more messages. The applet has none to print.
+		if !isNumber(s) {
+			fatal = "debugging option " + inv.QuoteFile(s) + " is not a number"
+			return &applet.Stop{Status: 2}
+		}
+		return nil
+	}), ox.Short("x"), ox.Hidden(true))
 	operands, res, ok := sub.Parse(applet.Spec{
-		Usage:        "apply a unified diff to files",
+		Usage:        "apply a diff to files",
 		Operands:     "[ORIGFILE [PATCHFILE]]",
 		Status:       2,
 		LongOptions:  longOptions,
@@ -168,6 +241,18 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if fatal != "" {
 		return die(inv, fatal)
 	}
+	if ok && !controlled {
+		for _, name := range []string{"PATCH_VERSION_CONTROL", "VERSION_CONTROL"} {
+			if s, set := inv.Env.Lookup(name); set {
+				o.control, badControl = backup.Control(s, "$"+name)
+				break
+			}
+		}
+	}
+	if badControl != nil {
+		badControl.Write(inv)
+		return applet.Exit(2)
+	}
 	if !ok {
 		return res
 	}
@@ -175,7 +260,11 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		inv.Errorf("%s: extra operand", operands[2])
 		return sub.Usage(2, "")
 	}
-	p := &patcher{ctx: ctx, inv: inv, o: o, w: bufio.NewWriter(inv.Stdout), backedUp: map[string]bool{}, rejected: map[string]bool{}}
+	messages := inv.Stdout
+	if o.output == "-" {
+		messages = inv.Stderr
+	}
+	p := &patcher{ctx: ctx, inv: inv, o: o, w: bufio.NewWriter(messages), backedUp: map[string]bool{}, rejected: map[string]bool{}, removed: map[string]*removal{}}
 	defer p.w.Flush()
 	if o.dir != "" {
 		fi, err := inv.Stat(o.dir)
@@ -190,11 +279,25 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		p.inv = &d
 	}
 	if len(operands) > 0 {
-		p.orig = operands[0]
+		p.orig, p.named = operands[0], true
 	}
 	if len(operands) > 1 {
 		o.input = operands[1]
 	}
+	if o.outputSet {
+		if err := p.openOutput(); err != nil {
+			return p.die(p.cannotCreate(o.output, err))
+		}
+	}
+	res = p.start()
+	if err := p.close(); err != nil && res.Status < 2 {
+		return p.die("write error : " + errText(err))
+	}
+	return res
+}
+
+// start reads the patch and applies it.
+func (p *patcher) start() applet.Result {
 	data, err := p.readPatch()
 	if err != nil {
 		var fe *fatalError

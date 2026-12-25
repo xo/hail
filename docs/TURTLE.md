@@ -42,7 +42,7 @@ Its references are GNU coreutils 9.13, and those of the column Before 9.12.
 | | Before | After |
 | --- | --- | --- |
 | hail gives the answer that the test of turtle expects | 7,058 of 9,684 | 7,552 of 10,120 |
-| hail gives the answer of GNU | 8,882 of 9,748 | 9,643 of 10,159 |
+| hail gives the answer of GNU | 8,882 of 9,748 | 9,661 of 10,159 |
 | turtle gives the answer of GNU | 7,028 of 9,748 | 7,379 of 10,159 |
 | hail agrees with both | 6,776 | 7,351 |
 | hail agrees with neither | 654 | 433 |
@@ -77,7 +77,7 @@ symbolic link to `/`.
 
 ### What is left
 
-hail differs from the reference in 520 cases.
+hail differs from the reference in 502 cases.
 `internal/turtle/testdata/known.yaml` names each one. The table of the programs
 uses the word in the first column.
 
@@ -88,7 +88,6 @@ uses the word in the first column.
 | machine | 46 | The answer holds the name, the clock, the devices or the terminal of the machine |
 | order | 40 | GNU lists a folder in the order of the file system, and hail in the order of the names |
 | usage | 28 | After a wrong option, the reference writes its whole help |
-| scope | 18 | `patch` reads unified diffs only, as "patch" in [APPLETS.md](APPLETS.md) says |
 | slips | 15 | The reference reads past an error, or prints a number that the input does not hold |
 | rights | 11 | The reference ran as a user without rights in the container |
 | archives | 7 | The texts for a damaged archive, and options of split archives |
@@ -162,7 +161,7 @@ lacked before has a `-`. The host that recorded the answers had no `gzcat`.
 | `numfmt` | 320 | 2 | 300, 306 of 318 | 300, 311 of 313 | 306 of 313 | help 2 |
 | `od` | 135 | 4 | 96, 100 of 131 | 114, 123 of 131 | 98 of 131 | slips 6, help 2 |
 | `paste` | 77 | 6 | 64, 64 of 71 | 69, 69 of 71 | 64 of 71 | help 2 |
-| `patch` | 66 | 2 | 6, 6 of 64 | 44, 44 of 64 | 4 of 64 | scope 18, help 2 |
+| `patch` | 66 | 2 | 6, 4 of 64 | 44, 62 of 64 | 4 of 64 | help 2 |
 | `pr` | 170 | 4 | 154, 155 of 166 | 161, 164 of 166 | 155 of 166 | help 2 |
 | `printenv` | 36 | 5 | 17, 18 of 31 | 28, 29 of 31 | 18 of 31 | help 2 |
 | `printf` | 110 | 1 | 94, 95 of 109 | 106, 108 of 108 | 94 of 108 | - |
@@ -179,9 +178,9 @@ lacked before has a `-`. The host that recorded the answers had no `gzcat`.
 | `sha384sum` | 8 | 0 | 6, 6 of 8 | 6, 6 of 8 | 6 of 8 | help 2 |
 | `sha512sum` | 8 | 0 | 6, 6 of 8 | 6, 6 of 8 | 6 of 8 | help 2 |
 | `shasum` | 41 | 0 | -, 34 of 41 | -, 37 of 41 | 34 of 41 | help 4 |
-| `shuf` | 102 | 5 | 41, 43 of 97 | 69, 69 of 74 | 44 of 74 | limits 3, help 2, random 2 |
+| `shuf` | 102 | 5 | 41, 44 of 97 | 69, 69 of 74 | 44 of 74 | limits 3, help 2, random 2 |
 | `sleep` | 35 | 5 | 20, 20 of 30 | 14, 14 of 16 | 6 of 16 | help 2 |
-| `sort` | 166 | 7 | 143, 146 of 159 | 147, 150 of 152 | 144 of 152 | help 2, random 2 |
+| `sort` | 166 | 7 | 143, 147 of 159 | 147, 150 of 152 | 144 of 152 | help 2, random 2 |
 | `split` | 202 | 4 | 171, 171 of 198 | 194, 195 of 198 | 172 of 198 | help 2, names 1 |
 | `stat` | 145 | 1 | 73, 102 of 144 | 89, 123 of 133 | 100 of 133 | machine 7, help 3 |
 | `strings` | 21 | 2 | 8, 8 of 19 | 16, 16 of 19 | 8 of 19 | help 2, usage 1 |
@@ -215,7 +214,7 @@ lacked before has a `-`. The host that recorded the answers had no `gzcat`.
 | `yes` | 18 | 16 | 0, 0 of 2 | 0, 0 of 2 | 0 of 2 | help 2 |
 | `zcat` | 13 | 0 | 8, 8 of 13 | 7, 7 of 13 | 8 of 13 | help 5, words 1 |
 | `zip` | 69 | 6 | 5, 6 of 63 | 10, 12 of 63 | 6 of 63 | bytes 44, help 5, archives 2 |
-| All | 12193 | 1743 | 7058, 7552 of 10120 | 8882, 9643 of 10159 | 7379 of 10159 | 520 |
+| All | 12193 | 1743 | 7058, 7552 of 10120 | 8882, 9661 of 10159 | 7379 of 10159 | 502 |
 
 ## The cases of hail under turtle
 
@@ -243,11 +242,10 @@ the options that turtle has and hail lacked. hail now has these:
 - `tar -w`, `-n` and `-o`.
 - `gzip -V`, and numbers in octal and hexadecimal in `cmp`.
 
-hail has no context diffs and no `-b`, `-c`, `-o` and `-r` in `patch`, because
-the maintainer chose the scope of toybox. It also lacks
-`timeout -f` and `-p` as turtle reads them, `tail -r`, `tr -u` and
-`sed --extended-regexp`. The GNU programs refuse these or read them in another
-way.
+`patch` also reads context and normal diffs since 2026-12-25, and has `-b`, `-c`,
+`-o` and `-r` (D84). hail lacks `timeout -f` and `-p` as turtle reads them,
+`tail -r`, `tr -u` and `sed --extended-regexp`. The GNU programs refuse these or
+read them in another way.
 
 turtle lacks, for example, the format of `compress` itself (LZW), `cksum -c`,
 `grep -P` and back references in `grep`, numbers of more than 64 bits in `expr`,

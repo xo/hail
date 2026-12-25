@@ -243,7 +243,7 @@ of coreutils are not repeated.
 | `awk` | 3 | The maintainer decided on 2026-12-12 that `awk` is an applet that runs GoAWK. "awk" below says what is off (W137). |
 | `sed` | 3 | The maintainer decided on 2026-12-12 that `sed` is an applet on a copy of Go.Sed that hail keeps, which need not match GNU sed in every case. "sed" below gives the design (W138). |
 | `less`, `more` | 3 | Pagers. The maintainer decided on 2026-12-06 that they stay out, and on 2026-12-09 that they are applets. `more` follows util-linux (W126), and `less` follows less 710 (W127). |
-| `patch` | 3 | The maintainer decided on 2026-12-06 that `patch` is an applet with the scope of toybox and BusyBox: unified diffs only. "patch" below lists what is in and what is out (W106). |
+| `patch` | 3 | The maintainer decided on 2026-12-06 that `patch` is an applet, and on 2026-12-25 that it reads context and normal diffs too, and has the flags for backups, for the output and for the rejects. "patch" below lists what is in and what is out (W106). |
 | `cmp`, `rev` | 1 | Byte streams. `rev` follows util-linux. |
 | `grep`, `egrep`, `fgrep` | 3 | Needs the engine of W93, `-r`, context, binary files and the exit statuses. |
 | `diff` | 3 | The same edits are not the same output. The choice among equal edits follows GNU diffutils. |
@@ -349,26 +349,35 @@ that W203 to W211 and W231 add:
 The maintainer decided on 2026-12-06 that `patch` is an applet, with a
 scope similar to the `patch` of toybox and of BusyBox. On that date, both
 read only unified diffs. The `patch` of BusyBox is a port of the `patch` of
-toybox. Inside that scope, the applet gives what GNU patch 2.8 gives, as
-D51 holds for every applet: its messages, its files and its statuses.
+toybox. On 2026-12-25 the maintainer decided to add context diffs, backups,
+and the flags `-o` and `-r`. Inside this scope, the applet gives what GNU
+patch 2.8 gives, as D51 holds for every applet: its messages, its files and
+its statuses.
 
 The input that is in:
 
 - A unified diff, as `diff -u` and `git diff` write it, with any text before
   and between the files, such as the header of a mail.
+- A context diff, as `diff -c` writes it, also in the old style, where the
+  lines with the numbers have no stars and dashes at the end.
+- A normal diff, as `diff` writes it without a flag. It names no file, so an
+  operand or a line `Index:` must give the name.
 - A file that the diff compares with `/dev/null`, which the applet creates
   or removes. Both toybox and BusyBox do this.
 - Lines that end in CR and LF.
 
-The input that is out: context diffs, normal diffs, ed scripts, the
-extended headers of git for a rename, a copy, a mode or a binary file, and
-`-D` with `#ifdef`. Neither toybox nor BusyBox reads them. GNU patch
-applies a context or a normal diff, so there the applet differs from GNU. It
-applies no hunk, names the format that it does not read, and ends with
-status 2, as GNU patch ends for trouble.
+The input that is out: ed scripts, the extended headers of git for a rename,
+a copy, a mode or a binary file, and `-D` with `#ifdef`. The applet names
+what it does not read, and ends with status 2, as GNU patch ends for trouble.
 
-The flags that are in are the union of the flags of toybox and of BusyBox,
-with the meaning that GNU gives them:
+GNU patch gives an ed script to the program `ed`. An ed script can hold a
+command for the shell, and CVE-2018-20969, CVE-2018-1000156 and
+CVE-2019-13638 are faults of this step. The applet never starts a program. For
+an ed script it writes `this patch does not run ed scripts` and ends with
+status 2.
+
+The flags have the meaning that GNU gives them. The first table holds the
+flags of toybox and of BusyBox:
 
 | Flag | Toybox | BusyBox | What GNU patch does |
 | --- | --- | --- | --- |
@@ -387,6 +396,24 @@ with the meaning that GNU gives them:
 | `-g N`, `--get` | ignored | ignored | Gets a file from RCS or SCCS. The applet takes the flag and does nothing. |
 | `--no-backup-if-mismatch`, `--backup-if-mismatch` | ignored | ignored | Writes or does not write `FILE.orig` when a hunk needed an offset or fuzz. |
 
+The second table holds the flags that toybox and BusyBox did not have on
+2026-12-06:
+
+| Flag | What GNU patch does |
+| --- | --- |
+| `-c`, `--context` | Reads the diff as a context diff. |
+| `-n`, `--normal` | Reads the diff as a normal diff. |
+| `-b`, `--backup` | Keeps a backup of each file that changes. |
+| `-V METHOD`, `--version-control` | Names the backups as `simple`, `numbered` or `existing`. `PATCH_VERSION_CONTROL` and then `VERSION_CONTROL` give the default. |
+| `-z SUFFIX`, `--suffix` | Ends the name of a simple backup in SUFFIX, not in `.orig`. `SIMPLE_BACKUP_SUFFIX` gives the default. |
+| `-B PREFIX`, `--prefix` | Puts PREFIX before the name of a simple backup. |
+| `-Y PREFIX`, `--basename-prefix` | Puts PREFIX before the last part of the name of a simple backup. |
+| `-o FILE`, `--output` | Writes the result to FILE and changes no other file. `-` is the standard output, and the messages then go to the standard error. |
+| `-r FILE`, `--reject-file` | Writes the hunks that fail to FILE. `-` drops them. |
+| `--reject-format FORMAT` | Writes the hunks that fail as `context` or `unified`. Without the flag, they keep the format of the diff. |
+
+With `-z`, `-B` or `-Y`, each backup is a simple one, also with `-V numbered`.
+
 `-v` is the version of GNU patch, not the verbose flag of toybox. The
 answers follow GNU in these cases:
 
@@ -402,12 +429,32 @@ answers follow GNU in these cases:
 - The status: 0 when every hunk applies, 1 when a hunk fails, and 2 for
   trouble.
 - A name that leads out of the working directory, also through a symbolic
-  link. The applet refuses it, as GNU patch does.
+  link. The applet refuses it, as GNU patch does. The same rule holds for a
+  backup, for the file of `-r` and for the file of `-o`. The applet replaces a
+  link in the place of a backup or of `FILE.rej`, and does not write through
+  it. It refuses a link that `-r` names.
+- A file that the diff removes. GNU patch removes the files at the end of the
+  run, so a fatal error before the end keeps them.
 
-These flags of GNU patch are out for now, because neither toybox nor
-BusyBox has them: `-b`, `-o`, `-r`, `-B`, `-V`, `-z`, `-Y`, `-t`, `-T`,
-`-Z`, `-e`, `-n`, `-c`, `--merge`, `--posix` and `--set-time`. W106 can
-add one when a case needs it.
+These flags of GNU patch are out: `-t`, `-T`, `-Z`, `-D`, `-e`, `--merge`,
+`--posix`, `--verbose`, `--binary`, `--follow-symlinks`, `--quoting-style` and
+`--read-only`. The applet names the flag and ends with status 2. W244 holds
+them.
+
+The applet differs from GNU patch 2.8 in these cases:
+
+- A file of rejects keeps the line `\ No newline at end of file`. GNU leaves
+  it out, and joins the line before it with the next line, so that the file is
+  not a diff any more.
+- The applet does not read a diff that is indented, or that a mailer changed
+  as RFC 934 says. GNU removes the added characters.
+- The applet ignores a line `Prereq:`. GNU looks for the version in the file,
+  and stops or asks when it is not there.
+- GNU writes a temporary file before the first message. So in a directory
+  where the user cannot write, the applet writes `patching file` first, and its
+  error names the file and not the temporary file.
+- For a diff that is damaged, the text of the error can differ, and one of the
+  two programs can apply what the other refuses.
 
 ### file
 

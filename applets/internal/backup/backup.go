@@ -1,6 +1,7 @@
 // Package backup makes the backups of ln, cp, mv and install, as the GNU
 // programs make them with --backup and --suffix. The rules come from what
-// GNU coreutils 9.13 does. No code of GNU is in it.
+// GNU coreutils 9.13 does. The applet patch takes the names of its backups
+// from it. No code of GNU is in it.
 package backup
 
 import (
@@ -87,11 +88,27 @@ func Parse(inv *applet.Invocation, o Options) (Mode, string, *Error) {
 		}
 		what = "$VERSION_CONTROL"
 	}
+	m, err := control(word, what)
+	return m, suffix, err
+}
+
+// Control returns the mode that the word word names for GNU patch, which reads
+// it from -V or from the environment. An empty word is Existing. what names
+// the source of word in the error.
+func Control(word, what string) (Mode, *Error) {
+	if word == "" {
+		return Existing, nil
+	}
+	return control(word, what)
+}
+
+// control returns the mode that the word word names.
+func control(word, what string) (Mode, *Error) {
 	i := match(word)
 	if i < 0 {
-		return None, suffix, &Error{what: what, word: word, res: i}
+		return None, &Error{what: what, word: word, res: i}
 	}
-	return Mode(values[i]), suffix, nil
+	return Mode(values[i]), nil
 }
 
 // match returns the index in words of the word that s names, as

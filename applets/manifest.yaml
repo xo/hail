@@ -2046,7 +2046,7 @@ applets:
     reference: patch
     package: patch
     suites: [patch, busybox, toybox]
-    reason: "The maintainer decided on 2026-12-06 that `patch` is an applet with the scope of toybox and BusyBox: unified diffs only. \"patch\" below lists what is in and what is out (W106)."
+    reason: "The maintainer decided on 2026-12-06 that `patch` is an applet, and on 2026-12-25 that it reads context and normal diffs too, and has the flags for backups, for the output and for the rejects. \"patch\" below lists what is in and what is out (W106)."
   - name: pathchk
     lists: [coreutils]
     tier: "1"
