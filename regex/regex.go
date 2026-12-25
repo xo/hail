@@ -111,6 +111,11 @@ type Regexp struct {
 	// It is nil when any byte can, or when the expression matches the
 	// empty string.
 	starts *[256]bool
+	// root is the parsed expression, for ends, when re is not nil. hasBOL
+	// and hasEOL are true when it holds a ^ or a $.
+	root           *node
+	hasBOL, hasEOL bool
+	ends           lineEnds
 }
 
 // renumber adds k to the number of each group and back reference in n.
@@ -186,15 +191,14 @@ func CompileAll(exprs []string, flags Flags) (*Regexp, error) {
 	}
 	if !needsBacktrack(root) {
 		var b strings.Builder
-		if flags&ICase != 0 {
-			b.WriteString("(?i)")
-		}
-		b.WriteString("(?s)")
-		re.translate(&b, root)
+		b.WriteString(prefix(flags))
+		re.translate(&b, root, false, false)
 		if r, err := regexp.Compile(b.String()); err == nil {
 			r.Longest()
 			re.re = r
 			re.src = b.String()
+			re.root = root
+			re.hasBOL, re.hasEOL = holds(root, opBOL), holds(root, opEOL)
 		}
 	}
 	var set [256]bool
@@ -559,13 +563,13 @@ func (re *Regexp) FindAll(s string, n int) [][]int {
 		return nil
 	}
 	if re.re != nil && (re.flags&UTF8 == 0 || utf8.ValidString(s)) {
-		return re.findAllRegexp(s, n)
+		return findAllRegexp(re.re, s, n, re.flags&UTF8 != 0)
 	}
 	t := newText(s, re.flags&UTF8 != 0)
 	var out [][]int
 	prevEnd := -1
 	for pos := 0; pos <= len(t.runes) && (n < 0 || len(out) < n); {
-		m := re.search(t, pos)
+		m := re.search(t, pos, &budget{})
 		if m == nil {
 			break
 		}
@@ -584,10 +588,10 @@ func (re *Regexp) FindAll(s string, n int) [][]int {
 	return out
 }
 
-// findAllRegexp is FindAll through the package regexp.
-func (re *Regexp) findAllRegexp(s string, n int) [][]int {
-	if re.flags&UTF8 != 0 || isASCII(s) {
-		return re.re.FindAllStringSubmatchIndex(s, n)
+// findAllRegexp is FindAll through the expression r of the package regexp.
+func findAllRegexp(r *regexp.Regexp, s string, n int, isUTF8 bool) [][]int {
+	if isUTF8 || isASCII(s) {
+		return r.FindAllStringSubmatchIndex(s, n)
 	}
 	// Outside UTF-8 each byte is a character: the text goes to the
 	// package regexp as Latin-1, and the offsets come back.
@@ -604,7 +608,7 @@ func (re *Regexp) findAllRegexp(s string, n int) [][]int {
 		back = append(back, i)
 	}
 	back = append(back, len(s))
-	ms := re.re.FindAllStringSubmatchIndex(b.String(), n)
+	ms := r.FindAllStringSubmatchIndex(b.String(), n)
 	for _, m := range ms {
 		for i, v := range m {
 			if v >= 0 {
@@ -625,8 +629,20 @@ func isASCII[T string | []byte](s T) bool {
 	return true
 }
 
+// prefix returns the flags of the package regexp for the flags flags.
+func prefix(flags Flags) string {
+	if flags&ICase != 0 {
+		return "(?i)(?s)"
+	}
+	return "(?s)"
+}
+
+// never is an expression of the package regexp that matches nothing.
+const never = `[^\x{0}-\x{10ffff}]`
+
 // translate writes the expression n in the syntax of the package regexp.
-func (re *Regexp) translate(b *strings.Builder, n *node) {
+// With notBOL, a ^ matches nowhere, and with notEOL, a $ matches nowhere.
+func (re *Regexp) translate(b *strings.Builder, n *node, notBOL, notEOL bool) {
 	switch n.op {
 	case opEmpty:
 		b.WriteString("(?:)")
@@ -637,13 +653,17 @@ func (re *Regexp) translate(b *strings.Builder, n *node) {
 	case opClass:
 		re.translateClass(b, n.class)
 	case opBOL:
-		if re.flags&NewlineAnchor != 0 {
+		if notBOL {
+			b.WriteString(never)
+		} else if re.flags&NewlineAnchor != 0 {
 			b.WriteString("(?m:^)")
 		} else {
 			b.WriteByte('^')
 		}
 	case opEOL:
-		if re.flags&NewlineAnchor != 0 {
+		if notEOL {
+			b.WriteString(never)
+		} else if re.flags&NewlineAnchor != 0 {
 			b.WriteString("(?m:$)")
 		} else {
 			b.WriteByte('$')
@@ -658,11 +678,11 @@ func (re *Regexp) translate(b *strings.Builder, n *node) {
 		b.WriteString(`\B`)
 	case opGroup:
 		b.WriteByte('(')
-		re.translate(b, n.subs[0])
+		re.translate(b, n.subs[0], notBOL, notEOL)
 		b.WriteByte(')')
 	case opConcat:
 		for _, s := range n.subs {
-			re.translate(b, s)
+			re.translate(b, s, notBOL, notEOL)
 		}
 	case opAlt:
 		b.WriteString("(?:")
@@ -670,12 +690,12 @@ func (re *Regexp) translate(b *strings.Builder, n *node) {
 			if i > 0 {
 				b.WriteByte('|')
 			}
-			re.translate(b, s)
+			re.translate(b, s, notBOL, notEOL)
 		}
 		b.WriteByte(')')
 	case opRepeat:
 		b.WriteString("(?:")
-		re.translate(b, n.subs[0])
+		re.translate(b, n.subs[0], notBOL, notEOL)
 		b.WriteByte(')')
 		switch {
 		case n.min == 0 && n.max == -1:
@@ -774,6 +794,8 @@ type text struct {
 	runes []rune
 	off   []int
 	utf8  bool
+	// notBOL and notEOL are the options of the search.
+	notBOL, notEOL bool
 }
 
 // newText splits s into characters.

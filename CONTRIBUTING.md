@@ -32,12 +32,20 @@ under Go only, so leave them out:
 tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /guests/)
 ```
 
-The package `pattern` is a Go module of its own (D40), and `./...` at the
-root does not enter it. Run its tests in its folder, with each compiler:
+The packages `pattern` (D40) and `regex` (D86) are Go modules of their own,
+and `./...` at the root does not enter them. Run the tests of each one in its
+folder, with each compiler:
 
 ```bash
-cd pattern && go test ./... && tinygo test -stack-size=8MB ./...
+(cd pattern && go test ./... && tinygo test -stack-size=8MB ./...)
 ```
+
+```bash
+(cd regex && go test ./... && tinygo test -stack-size=8MB ./...)
+```
+
+hail builds both from their tags. To try a change of one in hail, run
+`go work init . ./pattern ./regex` at the root, and do not commit `go.work`.
 
 Every build of hail by TinyGo, and every test, needs `-stack-size=8MB`. Under
 TinyGo each goroutine has a stack of fixed size, 64 KB without the flag, and

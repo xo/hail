@@ -101,3 +101,4 @@ number means a decision of hail.
 | [D83](D083-hail-holds-the-authorities-of-mozilla-for-a-system-with-none.md) | hail holds the authorities of Mozilla for a system with none | Decided |
 | [D84](D084-patch-reads-context-and-normal-diffs.md) | patch reads context and normal diffs | Decided. Amends D47 for the scope of patch |
 | [D85](D085-a-pushed-tag-publishes-the-release.md) | A pushed tag publishes the release | Decided. Amends D61 for the draft release |
+| [D86](D086-the-package-regex-is-a-module-of-its-own.md) | The package regex is a module of its own | Decided |

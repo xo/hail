@@ -21,6 +21,7 @@ require (
 	github.com/mattn/go-runewidth v0.0.34
 	github.com/ulikunitz/xz v0.5.18
 	github.com/xo/hail/pattern v0.1.0
+	github.com/xo/hail/regex v0.0.0
 	github.com/xo/inputrc v0.11.6
 	github.com/xo/magic v0.13.0
 	github.com/xo/magic/compress/xz v0.10.1
@@ -46,3 +47,5 @@ require (
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 )
+
+replace github.com/xo/hail/regex => ./regex

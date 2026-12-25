@@ -1515,6 +1515,7 @@ module can build hail with commands of its own (W86). The names are proposals:
 | `expand` | Word expansion: tilde, parameter, command substitution, field splitting, quote removal |
 | `arith` | Arithmetic expansion and `(( ))` |
 | `pattern` | Patterns, extglob and the matching of `case`, `[[ == ]]` and HISTIGNORE. A module of its own, with no dependency (D40) |
+| `regex` | The regular expressions of POSIX, as glibc reads them, for `=~` and the applets. A module of its own, with no dependency (D86) |
 | `glob` | The expansion of a pattern into the names of files, through `vfs` |
 | `interp` | The shell state, the interpreter, subshells and the table of file descriptors |
 | `vfs` | The file interface of hail, built on `io/fs`, with its implementations (D23) |

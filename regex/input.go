@@ -76,7 +76,7 @@ func (re *Regexp) FindIn(in *Input, start, end int) []int {
 	t := in.chars()
 	lo, hi := t.index(start), t.index(end)
 	view := &text{runes: t.runes[lo:hi], off: t.off[lo : hi+1], utf8: t.utf8}
-	m := re.search(view, 0)
+	m := re.search(view, 0, &budget{})
 	if m == nil {
 		return nil
 	}
@@ -154,7 +154,7 @@ func (re *Regexp) MatchAt(in *Input, start, end int) []int {
 		st.slots[i] = -1
 	}
 	st.v.reset()
-	m := re.run(view, lo, st.slots, nslots, st.v)
+	m := re.run(view, lo, st.slots, nslots, st.v, &budget{left: maxSteps})
 	if m == nil {
 		return nil
 	}

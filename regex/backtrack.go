@@ -135,14 +135,16 @@ type job struct {
 	n       int
 }
 
-// maxSteps bounds the work of one search with back references, which can
-// take time that grows without bound. A search that passes it finds no
-// more matches.
+// maxSteps bounds the work with back references, which can take time that
+// grows without bound. Search takes at most this many steps, unless its
+// options say otherwise. Any other search takes them at each start of a
+// match, and goes on to the next start with what it found.
 const maxSteps = 50_000_000
 
 // search finds the leftmost longest match in t at pos or after it, and
-// returns the match and the groups as indices of characters.
-func (re *Regexp) search(t *text, pos int) []int {
+// returns the match and the groups as indices of characters. It returns nil
+// when it passes the limit of b for the whole search.
+func (re *Regexp) search(t *text, pos int, b *budget) []int {
 	nslots := 2 * (re.ngroups + 1)
 	loops := 0
 	for _, in := range re.prog {
@@ -164,7 +166,14 @@ func (re *Regexp) search(t *text, pos int) []int {
 			slots[i] = -1
 		}
 		v.reset()
-		if best := re.run(t, start, slots, nslots, v); best != nil {
+		if !b.whole {
+			b.left = maxSteps
+		}
+		best := re.run(t, start, slots, nslots, v, b)
+		if b.whole && b.passed {
+			return nil
+		}
+		if best != nil {
 			return best
 		}
 	}
@@ -209,11 +218,11 @@ func (v *visits) visit(pc, pos int) bool {
 }
 
 // run tries every way to match at start, and returns the longest match,
-// with the first groups found for that length.
-func (re *Regexp) run(t *text, start int, slots []int, nslots int, v *visits) []int {
+// with the first groups found for that length. It stops when b is used up,
+// with the longest match so far.
+func (re *Regexp) run(t *text, start int, slots []int, nslots int, v *visits, b *budget) []int {
 	var best []int
 	stack := []job{{pc: 0, pos: start}}
-	steps := 0
 	for len(stack) > 0 {
 		j := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
@@ -224,8 +233,12 @@ func (re *Regexp) run(t *text, start int, slots []int, nslots int, v *visits) []
 		pc, pos := j.pc, j.pos
 	thread:
 		for {
-			if steps++; steps > maxSteps {
-				return best
+			if !b.none {
+				if b.left <= 0 {
+					b.passed = true
+					return best
+				}
+				b.left--
 			}
 			if v != nil && v.visit(pc, pos-start) {
 				break
@@ -281,6 +294,11 @@ func (re *Regexp) run(t *text, start int, slots []int, nslots int, v *visits) []
 				if pos+n > len(t.runes) {
 					break thread
 				}
+				if b.whole {
+					// The text of a group can be long, so each
+					// character of it is a step.
+					b.left -= n
+				}
 				for k := 0; k < n; k++ {
 					a, b := t.runes[s+k], t.runes[pos+k]
 					if a != b && !(re.flags&ICase != 0 && foldEqual(a, b)) {
@@ -308,14 +326,18 @@ func (re *Regexp) run(t *text, start int, slots []int, nslots int, v *visits) []
 func (t *text) assert(o op, pos int) bool {
 	before, after := t.wordAt(pos-1), t.wordAt(pos)
 	switch o {
-	case opBOL, opBufStart:
+	case opBufStart:
 		return pos == 0
-	case opEOL, opBufEnd:
+	case opBufEnd:
 		return pos == len(t.runes)
+	case opBOL:
+		return pos == 0 && !t.notBOL
+	case opEOL:
+		return pos == len(t.runes) && !t.notEOL
 	case opLineStart:
-		return pos == 0 || t.runes[pos-1] == '\n'
+		return pos == 0 && !t.notBOL || pos > 0 && t.runes[pos-1] == '\n'
 	case opLineEnd:
-		return pos == len(t.runes) || t.runes[pos] == '\n'
+		return pos == len(t.runes) && !t.notEOL || pos < len(t.runes) && t.runes[pos] == '\n'
 	case opWordB:
 		return before != after
 	case opNotWordB:

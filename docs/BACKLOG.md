@@ -5128,3 +5128,38 @@ showed UTC. `Get-Date` of PowerShell showed the time of New York. An applet read
 zone from `TZ` or from `/etc/localtime`, and Windows has no such file. The
 builtin `printf '%(%H)T'` takes the zone from Go, which knows that of Windows.
 `Zone` of the package `applet` can do the same there.
+
+## W252. Make regex a module of its own, with Search: Done
+
+`regex` is a module of its own since 2026-12-26 (D86). `Regexp.Search` takes the
+options of `REG_NOTBOL` and `REG_NOTEOL` and a limit of steps. The tests hold
+the answers of glibc 2.44. On 80,000 random expressions with these options, the
+two matchers of the package gave the same match each time.
+
+## W253. An expression with a back reference is slow, and can end without an error
+
+On 2026-12-26, `grep -E '(x+x+)+\1y'` of hail took 8.4 seconds for a line of 40
+letters `x`, and GNU grep took 5 ms. `sed` of hail took as long. The matcher of
+hail tries every way to match, up to 50 million steps at each start, and then
+goes on as if there was no match. So the answer can also be wrong, with no
+error.
+
+Two changes can help:
+
+1. Look first for a character that each match must hold, such as the `y`
+   here. GNU grep does this.
+2. Give an error when a search passes its limit. GNU grep and GNU sed have no
+   limit, so what the applets and `=~` do then is a question for the
+   maintainers.
+
+## W254. glibc differs from regex for a ^ or a $ in a group
+
+On 2026-12-26, a comparison with `regexec` of glibc 2.44 on 80,500 random
+expressions gave another match for 279 of them, and another group for 856. Each
+of the 279 holds a `^` or a `$`. The shortest one is `(^.)+` on `cabb `: hail
+finds `c`, and glibc, bash and GNU grep find no match. The package `regexp` of
+Go gives the answer of hail there, and it looks like a fault of glibc. The
+shortest expression with another group is `(a?$)*` on an empty text, where glibc
+sets no group.
+
+Decide whether hail follows glibc here.
