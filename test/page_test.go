@@ -315,6 +315,24 @@ func (p *page) run(name, line string, want *regexp.Regexp) {
 	p.check(name, p.waitMore(want, before, wait))
 }
 
+// pages runs line, which writes the numbers from 500 to 700 to a pager, and
+// checks that the pager shows the first screen, that G goes to the end, and
+// that q gives the terminal back to the shell.
+func (p *page) pages(name, line string) {
+	p.t.Helper()
+	first, last := regexp.MustCompile(`(?m)^501$`), regexp.MustCompile(`(?m)^700$`)
+	p.keys(line + kb.Enter)
+	p.check(name+" shows the first screen", p.waitMore(first, 0, wait))
+	if n := p.count(last); n != 0 {
+		p.t.Errorf("%s: the output went past the first screen:\n%s", name, p.screen())
+	}
+	p.keys("G")
+	p.check(name+" goes to the end", p.waitMore(last, 0, wait))
+	p.keys("q")
+	p.run(name+" ends", "echo left $?", regexp.MustCompile(`(?m)^left 0$`))
+	p.check(name+" gives the screen back", p.count(last) == 0)
+}
+
 // drive types into the shell, and checks what the terminal shows.
 func drive(t *testing.T, p *page) {
 	// translateToString trims the space after the prompt.
@@ -365,6 +383,11 @@ func drive(t *testing.T, p *page) {
 	time.Sleep(300 * time.Millisecond)
 	p.keys("tabbed" + kb.Enter)
 	p.check("Tab completes a builtin", p.waitMore(tabbed, before, wait))
+
+	// Programs start the pager of PAGER with sh -c, and give it a pipe. less
+	// reads its keys from the terminal then.
+	p.pages("less", "seq 500 700 | less")
+	p.pages("PAGER", `seq 500 700 | sh -c "$PAGER"`)
 
 	cols := p.cols()
 	if err := chromedp.Do(p.ctx, chromedp.EmulateViewport(640, 480)); err != nil {
