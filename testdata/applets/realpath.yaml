@@ -416,9 +416,11 @@ cases:
       - {path: a, data: "a\n"}
       - {path: ln, link: nope}
   - name: -s with a file as a directory
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [realpath, -s, a/x, a/., missing/., ln/x, missing/]
     files: *real
   - name: -L with a dot dot after a missing name
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [realpath, -L, l/missing/.., l/k/../k, l/k]
     files: *real
   - name: -L and -m with a dot dot after a missing name
@@ -431,9 +433,11 @@ cases:
     args: [realpath, -L, -s, l]
     files: *real
   - name: -e with a file for --relative-to
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [realpath, -e, --relative-to=a, a]
     files: *real
   - name: -e with a file for --relative-base
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [realpath, -e, --relative-base=d/k, a]
     files: *real
   - name: a file for --relative-to
@@ -444,6 +448,7 @@ cases:
   - name: no links and a missing folder before two dots
     args: ["realpath", "-s", "--relative-to=.", "no/../y"]
   - name: no links and a file before two dots
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["realpath", "-s", "--relative-to=.", "a/../y"]
     files:
       - {path: a, data: "a"}

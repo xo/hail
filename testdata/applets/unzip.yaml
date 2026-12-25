@@ -463,6 +463,7 @@ cases:
     args: [unzip, -t, c.zip]
     files: *control
   - name: extract names with control characters
+    skipos: {windows: "On Windows a backslash in a name separates folders, so a file with one in its name cannot exist"}
     args: [unzip, c.zip, -x, "l*"]
     files: *control
   - name: names that hide a part of two dots
@@ -487,6 +488,7 @@ cases:
     args: [unzip, "-^o", c.zip, "d*"]
     files: *control
   - name: replace a link with no file
+    skipos: {windows: "On Windows a backslash in a name separates folders, so a file with one in its name cannot exist"}
     skiprealos: {windows: "Windows has no such names"}
     args: [unzip, l.zip]
     stdin: "y\n"

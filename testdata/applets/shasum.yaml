@@ -373,6 +373,7 @@ cases:
     files:
       - {path: "l", link: "l"}
   - name: "odd names"
+    skipos: {windows: "On Windows a backslash in a name separates folders, so a file with one in its name cannot exist"}
     args: ["shasum", "b\\c", "n\nl", " s", "*st", "t ", "x\\ny", "(p) = "]
     skiprealos: {windows: "Windows does not allow these names"}
     files:
@@ -384,6 +385,7 @@ cases:
       - {path: "x\\ny", data: "w"}
       - {path: "(p) = ", data: "p"}
   - name: "odd names in the style of BSD"
+    skipos: {windows: "On Windows a backslash in a name separates folders, so a file with one in its name cannot exist"}
     args: ["shasum", "--tag", "b\\c", "n\nl", " s", "*st", "t ", "x\\ny", "(p) = "]
     skiprealos: {windows: "Windows does not allow these names"}
     files:
@@ -809,6 +811,7 @@ cases:
       - {path: "a", data: "abc"}
       - {path: "sums", data: "SHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d junk\nSHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d0\nSHA1 (a) = abc\nSHA256 (a) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA512256 (a) = 53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23\nSHA2/56 (a) = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nSHA1 (a) = a9993e364706816aba3e25717850c26c9cd0d89d x (y) = a9993e364706816aba3e25717850c26c9cd0d89d\nSHA1 (a) (b) = a9993e364706816aba3e25717850c26c9cd0d89d\n"}
   - name: "check escaped names"
+    skipos: {windows: "On Windows a backslash in a name separates folders, so a file with one in its name cannot exist"}
     args: ["shasum", "-c", "-w", "sums"]
     skiprealos: {windows: "Windows does not allow these names"}
     files:
@@ -846,6 +849,7 @@ cases:
       - {path: "d", dir: true}
       - {path: "s1", data: "a9993e364706816aba3e25717850c26c9cd0d89d  a\n"}
   - name: "check a list below a file"
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["shasum", "-c", "a/x"]
     skiprealos: {windows: "Windows gives the error of a missing file"}
     files:

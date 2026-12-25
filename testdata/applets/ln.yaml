@@ -192,6 +192,7 @@ cases:
   - name: an empty name
     args: [ln, -s, "", g]
   - name: many files and a file as the target
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [ln, a, b, c]
     files:
       - {path: a, data: "a\n"}
@@ -233,12 +234,14 @@ cases:
     files:
       - {path: a, data: "a"}
   - name: a file as the target of two links
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["ln", "a", "b", "c"]
     files:
       - {path: a, data: "a"}
       - {path: b, data: "b"}
       - {path: c, data: "c"}
   - name: a link to a missing directory as the target of two links with -n
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["ln", "-n", "a", "b", "s"]
     files:
       - {path: a, data: "a"}

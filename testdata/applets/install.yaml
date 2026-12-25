@@ -284,9 +284,11 @@ cases:
       - {path: b.x, data: "new\n"}
       - {path: b, data: "old\n"}
   - name: a new name with a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [install, b, missing/]
     files: *tilde
   - name: a file with a slash as the target
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [install, b, "b~/"]
     files: *tilde
   - name: a directory as the target with -b and -T
@@ -306,20 +308,24 @@ cases:
     env: [LC_ALL=C.UTF-8]
     files: *tilde
   - name: -D and -t below a file
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [install, -D, -t, b/x, "b~"]
     files: *tilde
   - name: a folder below a file with -D in UTF-8
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [install, -D, a, f/b]
     env: [LC_ALL=C.UTF-8]
     files:
       - {path: a, data: "a\n"}
       - {path: f, data: "f\n"}
   - name: a folder below a file with -d in UTF-8
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [install, -d, f/d]
     env: [LC_ALL=C.UTF-8]
     files:
       - {path: f, data: "f\n"}
   - name: a folder below a folder below a file with -D in UTF-8
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [install, -D, a, f/c/b]
     env: [LC_ALL=C.UTF-8]
     files:
@@ -340,14 +346,17 @@ cases:
       - {path: e, dir: true}
       - {path: e/a, data: "x"}
   - name: a new target that ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["install", "a", "x/"]
     files:
       - {path: a, data: "a"}
   - name: a new target that ends in a slash with -D
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["install", "-D", "a", "x/y/"]
     files:
       - {path: a, data: "a"}
   - name: a target that is a file and ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["install", "a", "b/"]
     files:
       - {path: a, data: "a"}

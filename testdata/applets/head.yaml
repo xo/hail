@@ -226,6 +226,7 @@ cases:
   - name: a bad count before an unknown flag
     args: [head, -n, y, -x]
   - name: a file that ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["head", "a/"]
     files:
       - {path: a, data: "a"}

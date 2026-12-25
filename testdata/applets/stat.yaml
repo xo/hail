@@ -163,6 +163,7 @@ cases:
     env: [LC_ALL=C.UTF-8]
     files: *f
   - name: a file that ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["stat", "-c", "%n", "a/"]
     files:
       - {path: a, data: "a"}
@@ -179,6 +180,7 @@ cases:
       - {path: d, dir: true}
       - {path: l, link: d}
   - name: a dot after a file
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["stat", "-c", "%n %F", "a/."]
     files:
       - {path: a, data: "a"}

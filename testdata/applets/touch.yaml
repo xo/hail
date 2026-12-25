@@ -148,6 +148,7 @@ cases:
     args: [touch, -d, bogus, f]
     env: [LC_ALL=C.UTF-8]
   - name: a file that ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["touch", "a/"]
     files:
       - {path: a, data: "a"}

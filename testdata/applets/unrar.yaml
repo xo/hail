@@ -848,6 +848,7 @@ cases:
       - {path: "t/a/f", data: ""}
       - *a1
   - name: "a file in the place of a folder"
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["unrar", "x", "a", "t/d/b"]
     env: [TZ=UTC]
     files: &f55

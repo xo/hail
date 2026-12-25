@@ -131,6 +131,7 @@ cases:
       - {path: d, dir: true}
       - {path: d/l, link: no}
   - name: a file that ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["chown", "", "a/"]
     files:
       - {path: a, data: "a"}

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io/fs"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -34,10 +35,15 @@ func TestLinks(t *testing.T) {
 			}
 		}
 		var errs strings.Builder
-		l := &linker{ns: mem, target: "/opt/hail", dir: "/bin", hard: hard, errs: &errs}
+		// The option gives an absolute path, which has a drive on Windows.
+		dir := "/bin"
+		if runtime.GOOS == "windows" {
+			dir = `C:\bin`
+		}
+		l := &linker{ns: mem, target: "/opt/hail", dir: dir, hard: hard, errs: &errs}
 		// file is the name in mem of the link of an applet.
 		file := func(name string) string {
-			return strings.TrimPrefix(filepath.ToSlash(l.path(name)), "/")
+			return "bin/" + filepath.Base(l.path(name))
 		}
 		write("opt/hail", "hail")
 		write(file("cp"), "GNU")

@@ -482,6 +482,7 @@ cases:
     args: [mv, b, ""]
     files: *tilde
   - name: a destination below a file
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [mv, a, f/b]
     files:
       - {path: a, data: "a\n"}
@@ -502,15 +503,18 @@ cases:
       - {path: a, data: "a"}
       - {path: b, data: "b"}
   - name: a new target that ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["mv", "a", "x/"]
     files:
       - {path: a, data: "a"}
   - name: a target that is a file and ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["mv", "a", "b/"]
     files:
       - {path: a, data: "a"}
       - {path: b, data: "b"}
   - name: a target that is a dangling link and ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["mv", "a", "s/"]
     files:
       - {path: a, data: "a"}
@@ -591,6 +595,7 @@ cases:
       - {path: a, data: "a"}
       - {path: d, dir: true}
   - name: strip-trailing-slashes and a new name with a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["mv", "--strip-trailing-slashes", "a", "x/"]
     files:
       - {path: a, data: "a"}

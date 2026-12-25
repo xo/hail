@@ -587,6 +587,7 @@ cases:
     args: [du, -aL, -H, e, g]
     files: *link
   - name: a file that ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["du", "a/"]
     files:
       - {path: a, data: "a"}

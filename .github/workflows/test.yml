@@ -206,7 +206,9 @@ jobs:
   # The unit tests of the packages under applets, under TinyGo on Linux
   # (D54). TinyGo builds a program for each package, so the packages run
   # in four parts at once. Each part takes each fourth package of the list.
-  # The packages under internal run under Go only, as in the job tinygo
+  # The packages under internal run under Go only, as in the job tinygo.
+  # The tags leave out a package that TinyGo does not build, such as
+  # applets/cmd/curl (D78)
   unit-tinygo:
     name: Test the TinyGo units of the applets (${{ matrix.part }} of 4)
     runs-on: ubuntu-24.04
@@ -238,7 +240,7 @@ jobs:
           HAIL_MEMORY: 8G
           PART: ${{ matrix.part }}
         run: |
-          pkgs=$(go list ./applets/... | grep /applets/ | grep -v /internal/ | awk -v k="$PART" 'NR % 4 == k % 4')
+          pkgs=$(go list -tags tinygo,noasm ./applets/... | grep /applets/ | grep -v /internal/ | awk -v k="$PART" 'NR % 4 == k % 4')
           # shellcheck disable=SC2086
           contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $pkgs
 

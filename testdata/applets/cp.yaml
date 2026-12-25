@@ -314,6 +314,7 @@ cases:
   - name: an unknown option
     args: [cp, --nosuch, a, b]
   - name: a new name with a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: [cp, a, missing/]
     files: &slash
       - {path: a, data: "a\n"}
@@ -348,15 +349,18 @@ cases:
       - {path: a, data: "a"}
       - {path: b, data: "b"}
   - name: a new target that ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["cp", "a", "x/"]
     files:
       - {path: a, data: "a"}
   - name: a target that is a file and ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["cp", "a", "b/"]
     files:
       - {path: a, data: "a"}
       - {path: b, data: "b"}
   - name: a target that is a dangling link and ends in a slash
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["cp", "a", "s/"]
     files:
       - {path: a, data: "a"}
@@ -538,6 +542,7 @@ cases:
     files:
       - {path: e, dir: true}
   - name: parents of a file that is not a directory
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
     args: ["cp", "--parents", "f/g", "d"]
     files:
       - {path: d, dir: true}

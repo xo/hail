@@ -21,6 +21,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/awk/internal/goawk/interp"
 	"github.com/xo/hail/applets/awk/internal/goawk/parser"
 )
@@ -34,9 +35,15 @@ func TestMain(m *testing.M) {
 	// path, because the runners of hail on macOS and on arm64 have none.
 	// They never do on Windows by default. The gawk of Git for Windows, on
 	// the runners of hail, reads the quotes of its arguments in another way
-	// than the gawk that GoAWK installs.
+	// than the gawk that GoAWK installs. The tests hold the answers of the
+	// release that hail pins, and an older gawk, such as 5.2 of Ubuntu 24.04,
+	// formats some numbers in another way. So the first two numbers of the
+	// release must be those of the pin.
 	defaultAwk := ""
-	if _, err := exec.LookPath("gawk"); err == nil && runtime.GOOS != "windows" {
+	pin := applet.Known("awk").Release
+	pin = pin[:strings.LastIndexByte(pin, '.')+1]
+	if out, err := exec.Command("gawk", "--version").Output(); err == nil && runtime.GOOS != "windows" &&
+		strings.HasPrefix(string(out), "GNU Awk "+pin) {
 		defaultAwk = "gawk"
 	}
 	flag.StringVar(&awkExe, "awk", defaultAwk, "awk executable name")
