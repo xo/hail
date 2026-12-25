@@ -142,10 +142,11 @@ var hail = &policy{
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",
-			files: []string{"tls_go.go"},
+			files: []string{"tls_go.go", "tls_roots.go"},
 			rules: []string{"import"},
 			reason: "inv.TLSClient starts TLS on a connection that the sockets of Host opened, and checks the chain of the server with crypto/x509, " +
-				"so that wget writes each fault of the certificate as GNU Wget does (W157)",
+				"so that wget writes each fault of the certificate as GNU Wget does (W157). The authorities of a system with none are the list of Mozilla, " +
+				"in a package of golang.org/x/crypto (D83)",
 		},
 		{
 			pkg:    "github.com/xo/hail/applet",

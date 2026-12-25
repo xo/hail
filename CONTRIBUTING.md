@@ -156,6 +156,13 @@ and the browser build with TinyGo and `-no-debug`. The archive of the browser bu
 `wasm_exec.js` of TinyGo. The job makes a draft release with the archives,
 and a maintainer publishes it.
 
+hail holds a list of certificate authorities for a system that has none (D83).
+Before a release, take the newest list, and commit `go.mod` and `go.sum`:
+
+```bash
+go get golang.org/x/crypto/x509roots/fallback@latest && go mod tidy
+```
+
 `apt.yml`, `rpm.yml` and `homebrew.yml` publish the latest published
 release to `apt.xoxo.sh`, to `rpm.xoxo.sh` and to the formula of hail in
 xo/homebrew-xo (D61). They run every 12 hours, and a maintainer can run

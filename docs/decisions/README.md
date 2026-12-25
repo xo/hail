@@ -96,3 +96,4 @@ number means a decision of hail.
 | [D78](D078-a-build-by-tinygo-has-no-curl-and-no-wget.md) | A build by TinyGo has no curl and no wget | Decided. Amends D50, D64 and D76 for a build by TinyGo |
 | [D79](D079-hail-lists-its-applets-and-makes-and-removes-their-links.md) | hail lists its applets, and makes and removes their links | Decided. Amends D48 for the way that the links reach the disk |
 | [D82](D082-a-name-sends-no-control-character-to-a-terminal.md) | A name of a file sends no control character to a terminal | Decided. Amends D51 for the applets ar, cpio and more |
+| [D83](D083-hail-holds-the-authorities-of-mozilla-for-a-system-with-none.md) | hail holds the authorities of Mozilla for a system with none | Decided |

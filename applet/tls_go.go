@@ -17,7 +17,9 @@ import (
 // send data on a connection whose faults it does not accept.
 func (inv *Invocation) TLSClient(ctx context.Context, conn net.Conn, o TLSOptions) (net.Conn, []CertProblem, error) {
 	var roots *x509.CertPool
-	if o.Roots != nil {
+	if o.Roots == nil {
+		roots = inv.roots()
+	} else {
 		roots = x509.NewCertPool()
 		if !roots.AppendCertsFromPEM(o.Roots) {
 			return nil, nil, errors.New("no certificate in PEM")

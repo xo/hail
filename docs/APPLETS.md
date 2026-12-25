@@ -1029,8 +1029,9 @@ transport of net/http, for three reasons:
 What is in:
 
 - HTTP/1.1 and HTTP/1.0 over TCP and over a Unix socket, and HTTPS with
-  the authorities of the system, of `--cacert`, of `CURL_CA_BUNDLE` or of
-  `SSL_CERT_FILE`.
+  the authorities of the system, of `--cacert`, of `CURL_CA_BUNDLE`, of
+  `SSL_CERT_FILE` or of `SSL_CERT_DIR`. If the system has none, hail trusts
+  the list of Mozilla that it holds (D83).
 - Output: `-o`, `-O`, `--remote-name-all`, `--output-dir`,
   `--create-dirs`, `-i`, `-I`, `-D`, `-w`, `-s`, `-S`, `-v` and
   `--stderr`.
@@ -1581,7 +1582,9 @@ progress and the other lines of the log can differ.
   server with `crypto/x509` and returns each fault. The applet writes the
   faults as wget does, and ends with the status 5, unless
   `--no-check-certificate` is given. `--ca-certificate` names a file of
-  PEM that replaces the authorities of the system. The `crypto/tls` of
+  PEM that replaces the authorities of the system, and so do
+  `SSL_CERT_FILE` and `SSL_CERT_DIR`. If the system has none, hail trusts the
+  list of Mozilla that it holds (D83). The `crypto/tls` of
   TinyGo sends the data without TLS. So a build by TinyGo lists `wget` and
   does not hold it (D78).
 - The flags that are in: `-O`, `-q`, `-nv`, `-v`, `-S`, `-c`, `-t`,

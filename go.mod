@@ -2,6 +2,14 @@ module github.com/xo/hail
 
 go 1.27.4
 
+// curl and wget of GNU accept a certificate with a negative serial number, as
+// some old servers of private networks have, and Go does not by default. hail
+// reads SSL_CERT_FILE and SSL_CERT_DIR itself (D83).
+godebug (
+	x509negativeserial=1
+	x509sslcertoverrideplatform=0
+)
+
 require (
 	github.com/andybalholm/brotli v1.3.0
 	github.com/goccy/go-perl v0.4.0
@@ -25,6 +33,7 @@ require (
 	github.com/xo/transit/grammars/bash v0.14.0
 	github.com/xo/transit/styles v0.14.0
 	golang.org/x/crypto v0.62.0
+	golang.org/x/crypto/x509roots/fallback v0.0.0-20261222204925-9fdfd382df7f
 	golang.org/x/net v0.65.0
 	golang.org/x/sys v0.51.0
 	golang.org/x/tools v0.54.0

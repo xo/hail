@@ -115,3 +115,54 @@ func TestTLSClientChain(t *testing.T) {
 		})
 	}
 }
+
+// negativeSerial is a certificate for example.com with the serial number
+// -1234567 and its key, from openssl req with -set_serial. Go makes none. It
+// is valid until the year 2126, and nothing else uses the key.
+const negativeSerial = `-----BEGIN CERTIFICATE-----
+MIIBajCCAQ+gAwIBAgID7Sl5MAoGCCqGSM49BAMCMBYxFDASBgNVBAMMC2V4YW1w
+bGUuY29tMCAXDTI2MTIyNTE0NTA1MVoYDzIxMjYxMjAxMTQ1MDUxWjAWMRQwEgYD
+VQQDDAtleGFtcGxlLmNvbTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABNSKZIFa
+A4nyLLvvCdiVmNGHHV0U1U1XbrUPFMY/AMuwGd9p2cGUk9yNDYlM7QdiyK67SsDg
+BcKg/MvZvOAfHM6jSjBIMB0GA1UdDgQWBBTgGegHiqeOx8V9EZ9Oq/++VQOhmTAP
+BgNVHRMBAf8EBTADAQH/MBYGA1UdEQQPMA2CC2V4YW1wbGUuY29tMAoGCCqGSM49
+BAMCA0kAMEYCIQCiiJQVoR7G9puPGH0lWK+Gsh963Z2xlxZJwGIxIgxmiAIhAIEo
+dcB90dfe8gCNQ+sV4Jj0HtDtLBOj0spxf6kmyS/b
+-----END CERTIFICATE-----
+-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgeJm9r0p23Y1YcleQ
+UmFozFm/N9o6tyxqBfg4jI5upTyhRANCAATUimSBWgOJ8iy77wnYlZjRhx1dFNVN
+V261DxTGPwDLsBnfadnBlJPcjQ2JTO0HYsiuu0rA4AXCoPzL2bzgHxzO
+-----END PRIVATE KEY-----
+`
+
+// TestTLSClientNegativeSerial checks that a negative serial number of a
+// certificate is no fault, as for curl and GNU wget. The setting
+// x509negativeserial in go.mod allows it.
+func TestTLSClientNegativeSerial(t *testing.T) {
+	pair, err := tls.X509KeyPair([]byte(negativeSerial), []byte(negativeSerial))
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := newTestCert(t, "other", nil, -time.Hour, time.Hour, true)
+	for _, test := range []struct {
+		name  string
+		roots []byte
+		exp   []CertProblem
+	}{
+		{"trusted", []byte(negativeSerial), nil},
+		{"not trusted", pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: other.cert.Raw}), []CertProblem{CertUnknownIssuer}},
+	} {
+		client, server := net.Pipe()
+		s := tls.Server(server, &tls.Config{Certificates: []tls.Certificate{pair}})
+		go func() { _ = s.Handshake() }()
+		ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+		_, problems, err := new(Invocation).TLSClient(ctx, client, TLSOptions{ServerName: "example.com", Roots: test.roots})
+		cancel()
+		_ = client.Close()
+		_ = server.Close()
+		if err != nil || !slices.Equal(problems, test.exp) {
+			t.Errorf("%s: the faults are %v, %v, want %v", test.name, problems, err, test.exp)
+		}
+	}
+}

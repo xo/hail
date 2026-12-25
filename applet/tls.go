@@ -25,6 +25,8 @@ type TLSOptions struct {
 	// which the certificate must name.
 	ServerName string
 	// Roots holds the certificates in PEM of the authorities to trust in
-	// place of those of the system, when it is not nil.
+	// place of those of the system, when it is not nil. When it is nil,
+	// SSL_CERT_FILE and SSL_CERT_DIR name them, and hail has a list of its
+	// own for a system with none (D83).
 	Roots []byte
 }
