@@ -1,6 +1,6 @@
 # D61. A release publishes hail to apt, rpm and Homebrew
 
-Status: Decided.
+Status: Decided. Amended by D85 for the draft release.
 
 The maintainer decided on 2026-12-19 that hail has workflows that publish
 each release to the apt and rpm repositories of xo and to the Homebrew tap
@@ -13,7 +13,7 @@ which made the design for repositories that the programs of xo share
 1. The workflow `Release` runs on a pushed tag `vX.Y.Z`. It builds
    `hail-VERSION-OS-ARCH.tar.bz2`, or `.zip` for windows, with the binary
    and `LICENSE`, and makes a draft release with the archives. A maintainer
-   publishes it. The other workflows read only a published release, and
+   publishes it. Since 2026-12-26 the workflow publishes it (D85). The other workflows read only a published release, and
    find its archives by these names. Since 2026-12-20 the release also
    holds `hail-VERSION-darwin-universal.tar.bz2`, one binary for amd64 and
    arm64 (W161).

@@ -151,10 +151,20 @@ builds hail with Go for Linux, macOS and Windows on amd64 and arm64, and for
 FreeBSD, NetBSD and OpenBSD on amd64. main.go has no variable for the
 version. Go
 takes the version from the tag, and the job makes sure that each binary
-holds it. The job also builds the WASI builds for `wasip1` and `wasip2`
-and the browser build with TinyGo and `-no-debug`. The archive of the browser build holds the
-`wasm_exec.js` of TinyGo. The job makes a draft release with the archives,
-and a maintainer publishes it.
+holds it. `GO_VERSION` in the workflow names the release of Go. Before a
+release, set it to the newest patch release, which can hold security fixes.
+The job also builds the WASI builds for `wasip1` and `wasip2`, which hold the
+shell alone (D76), and the browser build with TinyGo and `-no-debug`. The archive of the browser build holds the
+`wasm_exec.js` of TinyGo. When every archive is there, the job publishes the
+release (D85). A tag with a `-` in its version makes a prerelease.
+
+The message of the tag holds the notes of the release. Write the notes to a
+file, and make the tag from it. Without `--cleanup=whitespace`, git drops each
+line that starts with `#`:
+
+```bash
+git tag -a --cleanup=whitespace -F notes.md vX.Y.Z
+```
 
 hail holds a list of certificate authorities for a system that has none (D83).
 Before a release, take the newest list, and commit `go.mod` and `go.sum`:

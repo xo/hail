@@ -83,7 +83,7 @@ number means a decision of hail.
 | [D58](D058-hail-nano-is-an-applet-with-its-own-specification.md) | hail nano is an applet with its own specification | Decided. Amends D51 and D56 for this applet only |
 | [D59](D059-hail-writes-a-commented-config-yaml-at-its-first-start-and-a-page-turns-on-z.md) | hail writes a commented config.yaml at its first start, and a page turns on z | Decided. Amends D19 |
 | [D60](D060-hail-keeps-a-copy-of-goawk-and-follows-its-commits.md) | hail keeps a copy of GoAWK and follows its commits | Decided. Amends the decision of 2026-12-12 on awk in docs/APPLETS.md (W137) |
-| [D61](D061-a-release-publishes-hail-to-apt-rpm-and-homebrew.md) | A release publishes hail to apt, rpm and Homebrew | Decided |
+| [D61](D061-a-release-publishes-hail-to-apt-rpm-and-homebrew.md) | A release publishes hail to apt, rpm and Homebrew | Decided. Amended by D85 for the draft release |
 | [D62](D062-jq-is-an-applet-on-gojq.md) | jq is an applet on gojq | Decided. Amends rule 2 of D47 for this applet only |
 | [D63](D063-a-compression-applet-matches-the-interface-and-the-round-trip-not-the-bytes.md) | A compression applet matches the interface and the round trip, not the bytes | Decided. Amends rule 1 of D47 for the applets that compress |
 | [D64](D064-curl-is-an-applet-with-the-flags-that-scripts-use-most.md) | curl is an applet with the flags that scripts use most | Decided. Amends rule 1 of D47 for this applet only. Amended by D78 for a build by TinyGo, and by D80 for the browser build |
@@ -100,3 +100,4 @@ number means a decision of hail.
 | [D82](D082-a-name-sends-no-control-character-to-a-terminal.md) | A name of a file sends no control character to a terminal | Decided. Amends D51 for the applets ar, cpio and more |
 | [D83](D083-hail-holds-the-authorities-of-mozilla-for-a-system-with-none.md) | hail holds the authorities of Mozilla for a system with none | Decided |
 | [D84](D084-patch-reads-context-and-normal-diffs.md) | patch reads context and normal diffs | Decided. Amends D47 for the scope of patch |
+| [D85](D085-a-pushed-tag-publishes-the-release.md) | A pushed tag publishes the release | Decided. Amends D61 for the draft release |

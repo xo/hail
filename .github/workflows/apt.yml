@@ -94,7 +94,7 @@ jobs:
           VER=$(gh release view --repo "$REPO" --json tagName --jq .tagName)
           echo "latest release: $VER"
           # the Release workflow attaches the archives some minutes after the
-          # tag, and a maintainer publishes the draft release after that
+          # tag, and publishes the release after that (D85)
           if ! gh release view "$VER" --repo "$REPO" --json assets --jq '.assets[].name' \
               |grep -qxF "$APP-${VER#v}-linux-amd64.tar.bz2"; then
             echo "::notice::$VER has no archives of $APP yet, so there is nothing to publish"

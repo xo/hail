@@ -15,6 +15,10 @@ env:
   # hail is pure Go (AGENTS.md rule 2), so one Linux runner builds every
   # target, and no build links the C library
   CGO_ENABLED: '0'
+  # the newest patch release of Go, because Go fixes security faults in them.
+  # The builds by TinyGo follow the go line of go.mod (D45). Move this line
+  # before a release
+  GO_VERSION: 1.27.5
   # CI pins TinyGo (D45)
   TINYGO_VERSION: 0.45.0
   # TinyGo links the build for wasip2 with wasm-tools (W31)
@@ -48,7 +52,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          go-version: ${{ env.GO_VERSION }}
       # main.go has no variable for the version. Go takes the version from
       # the tag of the checkout, and --version prints it
       - name: Build
@@ -65,6 +69,11 @@ jobs:
       # go version reads the binary of any target, and runs on the host
       - name: Check the version
         run: |
+          go=$(GOOS= GOARCH= go version "$DIR/$BIN" | awk '{ print $NF }')
+          if [ "$go" != "go$GO_VERSION" ]; then
+            echo "::error::$DIR/$BIN was built with '$go', want 'go$GO_VERSION'"
+            exit 1
+          fi
           got=$(GOOS= GOARCH= go version -m "$DIR/$BIN" | awk '$1 == "mod" { print $3 }')
           if [ "$got" != "$VER" ]; then
             echo "::error::$DIR/$BIN has the version '$got', want '$VER'"
@@ -144,7 +153,8 @@ jobs:
 
   # the builds for WebAssembly by TinyGo, without debug information. The page
   # of the browser build ships the build of TinyGo (D22). Only TinyGo builds
-  # wasip2 (W31)
+  # wasip2 (W31). The builds for WASI hold the shell alone, because wasm-opt
+  # needs more memory than the runner has for a build with every applet (D76)
   build_for_wasm:
     name: Build for ${{ matrix.goos }}/wasm
     runs-on: ubuntu-24.04
@@ -152,9 +162,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { goos: wasip1, target: wasip1 }
-          - { goos: wasip2, target: wasip2 }
-          - { goos: js, target: wasm }
+          - { goos: wasip1, target: wasip1, tags: 'noasm,no_applets' }
+          - { goos: wasip2, target: wasip2, tags: 'noasm,no_applets' }
+          - { goos: js, target: wasm, tags: noasm }
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -180,7 +190,7 @@ jobs:
         run: |
           dir=build/${{ matrix.goos }}/wasm
           mkdir -p "$dir"
-          tinygo build -tags noasm -stack-size=8MB -no-debug -target ${{ matrix.target }} -o "$dir/$APP.wasm" .
+          tinygo build -tags ${{ matrix.tags }} -stack-size=8MB -no-debug -target ${{ matrix.target }} -o "$dir/$APP.wasm" .
           cp LICENSE "$dir"
           files=("$APP.wasm" LICENSE)
           if [ "${{ matrix.goos }}" = js ]; then
@@ -199,7 +209,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    name: Draft Release
+    name: Release
     needs:
       - build
       - build_for_macos_universal
@@ -208,14 +218,50 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      # the message of the tag holds the notes. The checkout can give the tag
+      # without its message, so this step fetches the tag again. GitHub adds
+      # its own list of changes after the notes. A message that holds only
+      # the version gives no notes
+      - name: Notes
+        run: |
+          git fetch --force --depth=1 origin "refs/tags/$VER:refs/tags/$VER"
+          : > "$RUNNER_TEMP/notes.md"
+          if [ "$(git cat-file -t "refs/tags/$VER")" = tag ]; then
+            git for-each-ref --format='%(contents)' "refs/tags/$VER" > "$RUNNER_TEMP/notes.md"
+          fi
+          if [ "$(cat "$RUNNER_TEMP/notes.md")" = "$VER" ]; then
+            : > "$RUNNER_TEMP/notes.md"
+          fi
+          cat "$RUNNER_TEMP/notes.md"
       - name: Download artifacts
         uses: actions/download-artifact@v8
+      # no person looks at the archives before the release is public, so this
+      # step makes sure that each one is there
+      - name: Check the archives
+        run: |
+          v=${VER#v}
+          for t in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64 darwin-universal \
+              freebsd-amd64 netbsd-amd64 openbsd-amd64 wasip1-wasm wasip2-wasm js-wasm; do
+            echo "$APP-$v-$t.tar.bz2"
+          done > want.txt
+          for t in windows-amd64 windows-arm64; do
+            echo "$APP-$v-$t.zip"
+          done >> want.txt
+          find dist-* -type f \( -name '*.tar.bz2' -o -name '*.zip' \) -size +0 -printf '%f\n' > got.txt
+          diff <(sort want.txt) <(sort got.txt)
+      # the action publishes the release after every archive is there (D85). A
+      # version such as v0.4.0-rc1 is a prerelease
       - name: Release
         uses: softprops/action-gh-release@v3
         with:
           name: ${{ env.APP }} ${{ env.VER }}
-          draft: true
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          body_path: ${{ runner.temp }}/notes.md
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             dist-*/*/*/*.tar.bz2
             dist-*/*/*/*.zip
