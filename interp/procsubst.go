@@ -169,6 +169,9 @@ func (s *Shell) runCoproc(c *syntax.CoprocessCommand) error {
 	sub.files.set(0, inR)
 	sub.files.set(1, outW)
 	_, direct := c.Body.(*syntax.CommandSimple)
+	if !direct {
+		sub.leaveTrap()
+	}
 	j := newJob(jobCoproc, commandString(c.String()))
 	err = s.startJob(sub, j, direct, func() error { return sub.runCommand(c.Body) })
 	if err != nil {

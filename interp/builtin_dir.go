@@ -526,8 +526,9 @@ func (s *Shell) stackIndex(arg string) (int, bool, bool) {
 		return 0, false, false
 	}
 	n, err := strconv.Atoi(arg[1:])
-	if err != nil || n < 0 {
-		return 0, true, false
+	if err != nil {
+		// A number that does not fit in 64 bits is no number to bash.
+		return 0, false, false
 	}
 	size := len(s.dirStack) + 1
 	if arg[0] == '-' {
@@ -568,6 +569,17 @@ func (s *Shell) invalidStackNumber(name, arg string) int {
 	return 2
 }
 
+// stackIndexError reports an index of dirs, pushd or popd that the directory
+// stack does not have, as bash does, and returns the status 1.
+func (s *Shell) stackIndexError(name, index string) int {
+	if len(s.dirStack) == 0 {
+		s.errorf("%s: directory stack empty", name)
+	} else {
+		s.errorf("%s: %s: directory stack index out of range", name, index)
+	}
+	return 1
+}
+
 // isStackSign reports whether arg starts with + or -, as an index of the
 // directory stack does.
 func isStackSign(arg string) bool {
@@ -575,10 +587,12 @@ func isStackSign(arg string) bool {
 }
 
 // builtinDirs is dirs. As in bash, each option is a word of its own, and
-// any other word that starts with + or - must be an index.
+// any other word that starts with + or - must be an index. The last index
+// is the one that counts, and dirs looks for it in the stack only after it
+// read every word. So -c ignores an index that is out of range.
 func builtinDirs(s *Shell, args []string) (int, error) {
 	long, perLine, verbose, clearIt := false, false, false, false
-	index := -1
+	last := ""
 	for _, a := range args[1:] {
 		switch a {
 		case "-l":
@@ -600,21 +614,10 @@ func builtinDirs(s *Shell, args []string) (int, error) {
 		if !isStackSign(a) {
 			return s.usageError("dirs", a, dirsUsage["dirs"]), nil
 		}
-		if n, isIndex, ok := s.stackIndex(a); isIndex {
-			if !ok {
-				if len(s.dirStack) == 0 {
-					s.errorf("dirs: directory stack empty")
-				} else {
-					// dirs names the index without its sign, as bash
-					// does. pushd and popd keep the sign.
-					s.errorf("dirs: %s: directory stack index out of range", a[1:])
-				}
-				return 1, nil
-			}
-			index = n
-			continue
+		if _, isIndex, _ := s.stackIndex(a); !isIndex {
+			return s.invalidStackNumber("dirs", a), nil
 		}
-		return s.invalidStackNumber("dirs", a), nil
+		last = a
 	}
 	if clearIt {
 		s.dirStack = nil
@@ -628,7 +631,13 @@ func builtinDirs(s *Shell, args []string) (int, error) {
 		}
 		return s.tildeDir(d)
 	}
-	if index >= 0 {
+	if last != "" {
+		index, _, ok := s.stackIndex(last)
+		if !ok {
+			// dirs names the index without its sign, as bash does. pushd
+			// and popd keep the sign.
+			return s.stackIndexError("dirs", last[1:]), nil
+		}
 		if verbose {
 			// -v numbers the one entry too, as in bash.
 			return s.writeOut("dirs", fmt.Sprintf("%2d  %s\n", index, show(stack[index])))
@@ -688,8 +697,14 @@ func builtinPushd(s *Shell, args []string) (int, error) {
 				rest = rest[1:]
 				break opts
 			case a != "-" && isStackSign(a):
-				if _, isIndex, _ := s.stackIndex(a); !isIndex {
+				// pushd looks for each index in the stack as it reads it,
+				// unlike dirs and popd.
+				_, isIndex, ok := s.stackIndex(a)
+				if !isIndex {
 					return s.invalidStackNumber("pushd", a), nil
+				}
+				if !ok {
+					return s.stackIndexError("pushd", a), nil
 				}
 				operand = a
 			default:
@@ -732,15 +747,7 @@ func builtinPushd(s *Shell, args []string) (int, error) {
 		s.updateDirStack()
 		return s.printStack()
 	}
-	if n, isIndex, ok := s.stackIndex(operand); isIndex && !dir {
-		if !ok {
-			if len(s.dirStack) == 0 {
-				s.errorf("pushd: directory stack empty")
-			} else {
-				s.errorf("pushd: %s: directory stack index out of range", operand)
-			}
-			return 1, nil
-		}
+	if n, isIndex, _ := s.stackIndex(operand); isIndex && !dir {
 		if s.refused("pushd", "") {
 			return 1, nil
 		}
@@ -802,10 +809,11 @@ func (s *Shell) chdirStack(dir string) error {
 	return s.chdir(target)
 }
 
-// builtinPopd is popd.
+// builtinPopd is popd. The last index is the one that counts, and popd looks
+// for it in the stack only after it read every word, as bash does.
 func builtinPopd(s *Shell, args []string) (int, error) {
 	noCd := false
-	index := 0
+	last := ""
 	for _, a := range args[1:] {
 		if a == "-n" {
 			noCd = true
@@ -815,7 +823,7 @@ func builtinPopd(s *Shell, args []string) (int, error) {
 			// bash reads no argument after "--" or an empty word.
 			break
 		}
-		n, isIndex, ok := s.stackIndex(a)
+		_, isIndex, _ := s.stackIndex(a)
 		if !isIndex && isStackSign(a) {
 			return s.invalidStackNumber("popd", a), nil
 		}
@@ -824,13 +832,13 @@ func builtinPopd(s *Shell, args []string) (int, error) {
 			_, _ = s.files.writer(2).Write([]byte("popd: usage: popd [-n] [+N | -N]\n"))
 			return 2, nil
 		}
+		last = a
+	}
+	index := 0
+	if last != "" {
+		n, _, ok := s.stackIndex(last)
 		if !ok {
-			if len(s.dirStack) == 0 {
-				s.errorf("popd: directory stack empty")
-			} else {
-				s.errorf("popd: %s: directory stack index out of range", a)
-			}
-			return 1, nil
+			return s.stackIndexError("popd", last), nil
 		}
 		index = n
 	}

@@ -109,16 +109,16 @@ func TestPairTests(t *testing.T) {
 func TestProgramSuites(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
+	p := Programs["bash-completion"]
 	for _, f := range []string{"test/t/test_a.py", "test/t/unit/test_unit_b.py", "test/t/conftest.py", "bash_completion"} {
 		path := filepath.Join(dir, f)
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(path, []byte("    18 # x-release-please-minor\n"), 0o644); err != nil {
+		if err := os.WriteFile(path, []byte("    "+p.versionText+"\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	p := Programs["bash-completion"]
 	if err := p.Check(dir); err != nil {
 		t.Errorf("Check() = %v", err)
 	}

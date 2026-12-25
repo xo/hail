@@ -118,6 +118,7 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 	if top && s.recordsHistory() {
 		s.startHistory()
 	}
+	ran := false
 	for {
 		unit, err := rd.ReadCommand(s.readOptions())
 		// bash notifies as it reads each line, with the number of that
@@ -133,6 +134,11 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 			hr.commandRead()
 		}
 		if errors.Is(err, io.EOF) {
+			if !ran && !top {
+				// eval and . give 0 for a text without a command, such as
+				// a comment, whatever $? was before.
+				return 0, nil
+			}
 			return s.status, nil
 		}
 		if top && s.recordsHistory() {
@@ -160,6 +166,7 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 			// in POSIX mode that is not interactive ends.
 			s.syntaxError(err, unit)
 			s.status = 1
+			ran = true
 			if s.opts.on("posix") && !s.opts.interactive {
 				// bash ends the whole shell, even from eval or a file
 				// that . runs, with status 127 in the program of -c.
@@ -212,6 +219,7 @@ func (s *Shell) runInputAt(r io.Reader, top bool, base int) (int, error) {
 				": warning: here-document at line "+strconv.Itoa(s.lineBase+cut.Line)+" delimited by end-of-file (wanted `"+cut.Tag+"')\n")
 		}
 		prog := unit.Program
+		ran = ran || len(prog.CompleteCommands) > 0
 		if top && !s.commandString && len(prog.CompleteCommands) > 0 {
 			// bash counts each command that it reads from its input, for
 			// \# of a prompt.

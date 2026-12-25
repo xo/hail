@@ -480,11 +480,22 @@ func (e *evaluator) key(lv *lvalue) (string, error) {
 	return lv.key, nil
 }
 
-// emptyIndex reports whether lv is an element with an empty index, as in
-// a[], which bash reads as an element with a warning. With assigning, the
-// element is the target of an assignment.
+// emptyIndex reports whether lv is an element with an index that names no
+// element: an empty one, as in a[], or the @ or * of all elements where the
+// array is not associative. bash reads such an element as 0, with a
+// warning, and assigns nothing to it. With assigning, the element is the
+// target of an assignment.
 func (e *evaluator) emptyIndex(lv *lvalue, assigning bool) bool {
-	if !lv.hasSub || lv.sub != "" {
+	if !lv.hasSub {
+		return false
+	}
+	if (lv.sub == "@" || lv.sub == "*") && !e.env.IsAssoc(lv.name) {
+		if w, ok := e.env.(Warner); ok {
+			w.Warn(lv.name+"["+lv.sub+"]: bad array subscript", false)
+		}
+		return true
+	}
+	if lv.sub != "" {
 		return false
 	}
 	if w, ok := e.env.(Warner); ok {

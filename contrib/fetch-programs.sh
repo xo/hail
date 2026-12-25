@@ -25,12 +25,12 @@ declare -A file url sum
 file[bats]=bats-core-1.14.0.tar.gz
 url[bats]=https://github.com/bats-core/bats-core/archive/refs/tags/v1.14.0.tar.gz
 sum[bats]=bb537b70b15b732f6d8827dd6578e3d8ce166636ce1f18ea9a074184fcce9177
-file[bash-completion]=bash-completion-2.18.0.tar.xz
-url[bash-completion]=https://github.com/scop/bash-completion/releases/download/2.18.0/bash-completion-2.18.0.tar.xz
-sum[bash-completion]=88bcf85124f77f74f2f2f8bcd16ac4382d807a827ede742a64940c7116aea33f
-file[git]=git-2.56.1.tar.xz
-url[git]=https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz
-sum[git]=f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f
+file[bash-completion]=bash-completion-2.19.0.tar.xz
+url[bash-completion]=https://github.com/scop/bash-completion/releases/download/2.19.0/bash-completion-2.19.0.tar.xz
+sum[bash-completion]=2cd4103fedb5ab801d5dcee45fecc894a5452a76c9d4986039692b2f8899829f
+file[git]=git-2.98.0.tar.xz
+url[git]=https://www.kernel.org/pub/software/scm/git/git-2.98.0.tar.xz
+sum[git]=e47d8a27b093a7f1c3bb7dd0b11af9a9f187b14b62349033f45e7e3c7ad15725
 
 # fetch downloads and unpacks the program $1 into $root/$1.
 fetch() {

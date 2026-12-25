@@ -207,6 +207,10 @@ complete -E -W empty; complete -I -W initial`)
 		{"wordlist", request("w a", CompleteArgument), []string{"a b| ", "alpha| "}},
 		{"nospace", request("n x", CompleteArgument), []string{"xa|", "xb|"}},
 		{"base name", request("/usr/bin/w b", CompleteArgument), []string{"beta| "}},
+		{"open quote", request("w 'a", CompleteArgument), []string{"'a b'| ", "'alpha'| "}},
+		{"open double quote", request(`w "b`, CompleteArgument), []string{`"beta"| `}},
+		{"open quote and nospace", request("n '", CompleteArgument), []string{"'xa'|", "'xb'|"}},
+		{"closed quote", request("w 'b'", CompleteArgument), []string{"beta| "}},
 		{"empty line", request("", CompleteCommand), []string{"empty| "}},
 		{"initial word", request("in", CompleteCommand), []string{"initial| "}},
 	}

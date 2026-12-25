@@ -499,7 +499,8 @@ func (s *Shell) finishSpec(req CompletionRequest, word string, out []string, opt
 // directory. A directory gets no suffix, and the others a space. Each one is quoted as
 // readline quotes a file name, unless coptNoQuote. The directories that
 // the user typed in word stay as typed, and a quote that word leaves open
-// closes after a match that is not a directory.
+// closes after a match that is not a directory. A match that is no file name
+// keeps a quote that opens word, and gets no other quotes.
 func (s *Shell) finish(word string, matches []string, opts compOptions) []Completion {
 	if opts&coptNoSort == 0 {
 		matches = slices.Clone(matches)
@@ -512,6 +513,7 @@ func (s *Shell) finish(word string, matches []string, opts compOptions) []Comple
 	}
 	typedDir := dequoteWord(rawDir)
 	quote := openQuote(word)
+	opened := quote != 0 && word[0] == quote && strings.IndexByte(word[1:], quote) < 0
 	out := make([]Completion, 0, len(matches))
 	for _, m := range matches {
 		c := Completion{Text: m, Suffix: " "}
@@ -547,6 +549,8 @@ func (s *Shell) finish(word string, matches []string, opts compOptions) []Comple
 					c.Display = m
 				}
 			}
+		} else if opened {
+			c.Text, c.Display = string(quote)+m+string(quote), m
 		}
 		if opts&coptNoSpace != 0 && c.Suffix == " " {
 			c.Suffix = ""

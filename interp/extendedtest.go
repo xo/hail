@@ -608,11 +608,13 @@ func (s *Shell) varIsSetOnce(name string, once bool) bool {
 
 // testIndex evaluates the index of an element of an indexed array for -v.
 // With once, it does not expand first, as with shopt array_expand_once on.
+// [[ -v ]] quoted the index when it expanded it, and expand.Index removes
+// those quotes, so that [[ -v a[b[1]] ]] reads b[1].
 func (s *Shell) testIndex(index string, once bool) (int64, error) {
 	if once {
 		return arith.Eval(s, index)
 	}
-	return expand.Arith(s.expandConfig(), index)
+	return expand.Index(s.expandConfig(), index)
 }
 
 // ownerOf returns the owner and the group of the file of info: those that

@@ -225,11 +225,7 @@ func (s *Shell) tooMany(name string) (int, error) {
 // complete command.
 func builtinExit(s *Shell, args []string) (int, error) {
 	args = skipDashes(args[1:])
-	status := s.status
-	if st, ok := s.trapSavedStatus(); ok {
-		// exit with no number in a trap takes $? from before the trap.
-		status = st
-	}
+	status := s.bareExitStatus()
 	if s.opts.interactive && s.subshellDepth == 0 && s.trapDepth == 0 {
 		// bash runs a trap as a shell that is not interactive, so exit
 		// in a trap writes nothing.

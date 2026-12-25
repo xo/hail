@@ -286,10 +286,12 @@ type Shell struct {
 	trapDepth  int
 	trapTag    string
 	// trapNest is the depth of functions and sourced files at the start of
-	// the trap that runs, and trapDebug is true while it is the trap DEBUG
-	// (trapSavedStatus).
-	trapNest  int
-	trapDebug bool
+	// the trap that runs. trapDebug is true while it is the trap DEBUG
+	// (trapSavedStatus), and trapAtExit while it is the trap EXIT
+	// (bareExitStatus).
+	trapNest   int
+	trapDebug  bool
+	trapAtExit bool
 	// pending holds the signals that reached the process that the shell
 	// runs in: the shell at the top, or a subshell (signals.go).
 	pending *sigQueue

@@ -14,8 +14,8 @@ import (
 )
 
 // YashPin is the commit of yash whose tests the harness runs, the release
-// 2.61. contrib/fetch-posix-suites.sh fetches it.
-const YashPin = "519475a68692ba3c375e40a62a39b2b48d4a431f"
+// 2.62. contrib/fetch-posix-suites.sh fetches it.
+const YashPin = "eda5785385d1f9efb0b66c032d73d448be04d955"
 
 // YashTest is one file of the tests of yash, such as alias-p.tst. The
 // harness runs only the POSIX tests, the files *-p.tst, which every POSIX

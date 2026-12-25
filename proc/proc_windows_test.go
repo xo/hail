@@ -59,7 +59,9 @@ func TestMain(m *testing.M) {
 			os.Exit(1)
 		}
 	case "ctrlc":
-		os.Exit(statusControlCExit)
+		// The constant does not fit in an int of 32 bits.
+		status := uint32(statusControlCExit)
+		os.Exit(int(status))
 	}
 	os.Exit(0)
 }

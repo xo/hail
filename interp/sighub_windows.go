@@ -72,7 +72,9 @@ func (s *Shell) flushSignals() {}
 func (h *sigHub) die(n int) {
 	signal.Stop(h.ch)
 	if n == sigINT {
-		os.Exit(0xC000013A)
+		// A constant of this size does not fit in an int of 32 bits.
+		status := uint32(0xC000013A)
+		os.Exit(int(status))
 	}
 	os.Exit(128 + n)
 }

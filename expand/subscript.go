@@ -8,6 +8,7 @@ package expand
 import (
 	"strings"
 
+	"github.com/xo/hail/arith"
 	"github.com/xo/hail/syntax"
 )
 
@@ -37,6 +38,47 @@ func quoteSubscript(s string) string {
 	for i := 0; i < len(s); i++ {
 		if strings.IndexByte(subscriptSpecial, s[i]) >= 0 {
 			b.WriteByte('\\')
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
+}
+
+// IndexText expands text, the index of an element of an indexed array in
+// arithmetic, as [ArithText] does. The expression around the index quoted
+// the index when it expanded it, and the quotes of the brackets inside it
+// go, so that $x + a[b[1]] reads b[1].
+func IndexText(cfg *Config, text string) (string, error) {
+	s, err := ArithText(cfg, text)
+	if err != nil {
+		return "", err
+	}
+	return dequoteIndex(s), nil
+}
+
+// Index evaluates text, the index of an element of an indexed array, after
+// it expands it as [IndexText] does.
+func Index(cfg *Config, text string) (int64, error) {
+	s, err := IndexText(cfg, text)
+	if err != nil {
+		return 0, err
+	}
+	return arith.Eval(cfg.Env, s)
+}
+
+// dequoteIndex removes the backslash that quoteSubscript put before each
+// bracket and tilde of s. When s holds a "$" or a backquote, s stays as it
+// is. That byte came from the value of a variable, and with the quotes the
+// evaluation fails before a nested index expands the value a second time,
+// as in bash.
+func dequoteIndex(s string) string {
+	if strings.IndexByte(s, '\\') < 0 || strings.ContainsAny(s, "$`") {
+		return s
+	}
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		if s[i] == '\\' && i+1 < len(s) && strings.IndexByte("[]~", s[i+1]) >= 0 {
+			continue
 		}
 		b.WriteByte(s[i])
 	}

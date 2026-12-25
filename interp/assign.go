@@ -232,9 +232,11 @@ func (s *Shell) setKey(v *variable, name, key, value string, appendTo bool) erro
 	case dynAliases:
 		// An element of BASH_ALIASES is an alias, as in bash.
 		s.aliases[key] = value
+		s.refresh(v)
 	case dynCmds:
 		// An element of BASH_CMDS is a command that hash remembers.
 		s.hash[key] = &hashEntry{path: value}
+		s.refresh(v)
 	}
 	return nil
 }

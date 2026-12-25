@@ -94,6 +94,7 @@ func (s *Shell) expansionFailed(err error, posixFatal bool) error {
 		if s.subshellDepth == 0 && s.commandString && s.sourceDepth == 0 {
 			status = 127
 		}
+		status = s.fatalStatus(status)
 		s.status = status
 		return s.errorExit(status)
 	case errors.As(err, &unsupported):
@@ -565,6 +566,7 @@ func (s *Shell) assign(a *syntax.Assignment, temp bool) error {
 			if s.subshellDepth == 0 && s.commandString && s.sourceDepth == 0 {
 				s.status = 127
 			}
+			s.status = s.fatalStatus(s.status)
 			return &exitError{status: s.status}
 		}
 		if ro != nil && s.opts.on("errexit") {

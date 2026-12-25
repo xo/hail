@@ -94,6 +94,9 @@ func (s *Shell) runAsync(l *syntax.AndOrList) error {
 		j.pipeline = true
 		sub.jobPipeline = &l.First
 	}
+	if !direct && !j.pipeline {
+		sub.leaveTrap()
+	}
 	run := func() error { return sub.runAndOr(l) }
 	if len(l.Additional) == 0 && !l.First.Bang && l.First.Timed == nil && len(l.First.Seq) == 1 {
 		// A job that is one subshell runs its list in the subshell of the
@@ -472,6 +475,8 @@ func (s *Shell) runStages(seq []syntax.Command) ([]int, error) {
 			// So break and continue there act on the loops around the
 			// pipeline, in the child, and do nothing more.
 			subs[i].loopDepth = s.loopDepth
+		} else {
+			subs[i].leaveTrap()
 		}
 	}
 	for i := 0; i < len(seq)-1; i++ {
@@ -854,6 +859,7 @@ func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) error {
 	t := s.timeSubshell
 	s.timeSubshell = nil
 	sub := s.subshell()
+	sub.leaveTrap()
 	run := func() error { return sub.runList(list) }
 	if t != nil {
 		run = func() error { return sub.timeList(t, list) }

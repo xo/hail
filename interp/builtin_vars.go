@@ -493,7 +493,11 @@ func (s *Shell) printSet() (int, error) {
 	var b strings.Builder
 	for _, name := range names {
 		v := s.listed(name, vars[name])
-		s.refresh(v)
+		if v.kind == expand.Scalar {
+			// A list shows BASH_ALIASES and BASH_CMDS as the last read or
+			// assignment left them, as in bash.
+			s.refresh(v)
+		}
 		if v.kind != expand.Scalar {
 			b.WriteString(name + "=" + expand.ArrayLiteral(v) + "\n")
 			continue

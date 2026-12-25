@@ -145,13 +145,15 @@ func (s *Shell) Var(name string) (string, error) {
 // $((...)) and the other arithmetic quoted its subscripts when it expanded
 // (see expand.ArithText), so that this expansion gives the value of the
 // first one, as in bash. With shopt array_expand_once on, the index of an
-// expression of let, which was a word, does not expand again. It
-// implements [arith.IndexExpander].
+// expression of let, which was a word, does not expand again. The brackets
+// of an index inside the index lose the quotes of the first expansion, so
+// that $x + a[b[1]] reads b[1]. bash 5.3.0 kept them and failed, which its
+// patch 3 fixed. It implements [arith.IndexExpander].
 func (s *Shell) ExpandIndex(index string) (string, error) {
 	if s.arithCmd == "let" && s.expandOnce() {
 		return index, nil
 	}
-	return expand.ArithText(s.expandConfig(), index)
+	return expand.IndexText(s.expandConfig(), index)
 }
 
 // ExpandKey expands the key of an element of an associative array in

@@ -56,6 +56,17 @@ and that tag name the same release. Nobody compared their files.
 hail does not run bash beside each case. It keeps the answers of the pinned
 bash as golden files (D25), which W23 records.
 
+On 2026-12-25, bash 5.3 had 20 official patches. hail follows bash with the
+patches, and not patch level 0, in two places where patch level 0 fails:
+
+- Patch 3: an index inside an index, as in `$((x + a[b[1]]))`, where bash
+  expands the expression first.
+- Patches 11 and 14: `mapfile -C` with a callback that unsets the array or
+  makes another variable of its name.
+
+No golden answer covers either place. `interp/upstream_compat_test.go` tests
+both.
+
 ## What each part of brush holds
 
 The counts are lines of Rust, with comments and tests, as `wc -l` counts

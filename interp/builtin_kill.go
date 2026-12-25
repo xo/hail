@@ -72,7 +72,9 @@ loop:
 		_, _ = s.files.writer(2).Write([]byte("kill: usage: " + killUsage + "\n"))
 		return 2, nil
 	}
-	status := 0
+	// As in bash, kill succeeds when it sent the signal to one process at
+	// least, and a process that it cannot reach does not change that.
+	status := 1
 	for _, a := range args {
 		pid, err := strconv.Atoi(strings.TrimSpace(a))
 		switch {
@@ -81,13 +83,12 @@ loop:
 			if err != nil {
 				return st, err
 			}
-			if st != 0 {
-				status = st
+			if st == 0 {
+				status = 0
 			}
 		case strings.HasPrefix(a, "%"):
 			j, _ := s.findJob("kill", a)
 			if j == nil {
-				status = 1
 				continue
 			}
 			if stopped, _ := j.stopped(); stopped && (sig == sigTERM || sig == sigHUP) && s.fam.ctl.notices.Load() {
@@ -99,9 +100,9 @@ loop:
 				_, _ = io.WriteString(s.files.writer(2), "\n"+line)
 			}
 			s.signalJob(j, sig)
+			status = 0
 		default:
 			s.errorf("kill: `%s': not a pid or valid job spec", a)
-			status = 1
 		}
 	}
 	return status, nil
@@ -135,7 +136,7 @@ func (s *Shell) killPid(pid, sig int) (int, error) {
 		if sig == 0 {
 			return 0, nil
 		}
-		if err := s.actOn(sig); err != nil {
+		if err := s.actOnOwn(sig); err != nil {
 			var exit *exitError
 			if errors.As(err, &exit) {
 				return exit.status, err
@@ -153,7 +154,7 @@ func (s *Shell) killPid(pid, sig int) (int, error) {
 			s.fam.top.push(sig)
 			return 0, nil
 		}
-		return 0, s.actOn(sig)
+		return 0, s.actOnOwn(sig)
 	case pid == s.pid:
 		// Without the receiver of signals, a trap runs at once, and any
 		// other signal goes to the process.
@@ -161,6 +162,7 @@ func (s *Shell) killPid(pid, sig int) (int, error) {
 			if t.action == "" {
 				return 0, nil
 			}
+			s.status = 0
 			return 0, s.runTrap(sig, t.action)
 		}
 	}
@@ -189,6 +191,13 @@ func (s *Shell) killPid(pid, sig int) (int, error) {
 		return 1, nil
 	}
 	return 0, nil
+}
+
+// actOnOwn acts on the signal sig that kill sent to the shell itself. The
+// trap sees the $? of kill, which is 0, and not that of the command before.
+func (s *Shell) actOnOwn(sig int) error {
+	s.status = 0
+	return s.actOn(sig)
 }
 
 // signalOwnGroup gives the signal sig to each process of hail in its own

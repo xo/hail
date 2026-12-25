@@ -192,9 +192,9 @@ func (s *Shell) runTrap(n int, action string) error {
 	}
 	s.trapStatus = &status
 	s.trapDepth++
-	savedNest, savedDebug := s.trapNest, s.trapDebug
-	s.trapNest, s.trapDebug = s.funcDepth+s.sourceDepth, n == trapDebug
-	defer func() { s.trapNest, s.trapDebug = savedNest, savedDebug }()
+	savedNest, savedDebug, savedAtExit := s.trapNest, s.trapDebug, s.trapAtExit
+	s.trapNest, s.trapDebug, s.trapAtExit = s.funcDepth+s.sourceDepth, n == trapDebug, n == trapExit
+	defer func() { s.trapNest, s.trapDebug, s.trapAtExit = savedNest, savedDebug, savedAtExit }()
 	line := s.line
 	// BASH_TRAPSIG holds the number of the trap while it runs, as in bash
 	// 5.3. DEBUG, ERR and RETURN have the numbers 65, 66 and 67 of bash
@@ -243,6 +243,44 @@ func (s *Shell) trapSavedStatus() (int, bool) {
 		return 0, false
 	}
 	return *s.trapStatus, true
+}
+
+// bareExitStatus returns the status that exit with no number gives. In the
+// trap EXIT it is $? from before the trap, in a function or a sourced file
+// that the trap called too, so that a function that cleans up can end with
+// exit. In another trap it is the status of trapSavedStatus, and elsewhere
+// it is $?.
+func (s *Shell) bareExitStatus() int {
+	if s.trapStatus != nil && s.trapAtExit {
+		return *s.trapStatus
+	}
+	if st, ok := s.trapSavedStatus(); ok {
+		return st
+	}
+	return s.status
+}
+
+// fatalStatus returns the status that the shell ends with after an error
+// that ends it, such as the one of ${x?word}, where status is the one
+// outside a trap. In its trap EXIT, the shell ends with $? from before the
+// trap, or with 1 under set -e, as bash does.
+func (s *Shell) fatalStatus(status int) int {
+	switch {
+	case s.trapStatus == nil || !s.trapAtExit || s.exitTrapDepth != s.subshellDepth+1:
+		return status
+	case s.opts.on("errexit"):
+		return 1
+	}
+	return *s.trapStatus
+}
+
+// leaveTrap makes exit with no number take $? again in the subshell s of a
+// trap. bash forgets the trap that runs in a subshell of ( ), and in a
+// compound command that is a stage of a pipeline or a job of &. It keeps
+// the trap in a command substitution, in a process substitution, and in a
+// simple command that is a stage or a job.
+func (s *Shell) leaveTrap() {
+	s.trapStatus = nil
 }
 
 // runExitTrap runs the trap EXIT of the shell, as the shell ends with

@@ -29,11 +29,11 @@ func builtinEval(s *Shell, args []string) (int, error) {
 	return s.evalString(strings.Join(args, " "))
 }
 
-// evalString runs text as eval does, and returns its status.
+// evalString runs text as eval does, and returns its status. The text sees
+// the $? of the command before it.
 func (s *Shell) evalString(text string) (int, error) {
 	s.evalDepth++
 	defer func() { s.evalDepth-- }()
-	s.status = 0
 	line := s.line
 	status, err := s.runInputAt(strings.NewReader(text), false, s.line-1)
 	s.line = line

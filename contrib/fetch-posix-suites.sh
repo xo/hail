@@ -65,9 +65,9 @@ build() {
 
 mkdir -p "$dir"
 
-# The release 2.61 of yash.
-fetch yash magicant/yash 519475a68692ba3c375e40a62a39b2b48d4a431f \
-	b651a04bccafa20a1e730f73fd86c707dc1a0322ed08b135fe52665f5ca897a2
+# The release 2.62 of yash.
+fetch yash magicant/yash eda5785385d1f9efb0b66c032d73d448be04d955 \
+	0ac83ea37304e2809f7ac02872fc6f1edb7ebc3f4efb7341f917cbb1e3a9ada5
 # The last commit of smoosh on its main branch, on 2026-11-30.
 fetch smoosh mgree/smoosh cc67dbe6a4953e51431997eac025b5e3f46c3d2d \
 	3c666e8b986491728095232db41920d0f2b2d04bfa935b94077357a6755a20e0

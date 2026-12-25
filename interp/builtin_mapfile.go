@@ -91,19 +91,10 @@ func builtinMapfile(s *Shell, args []string) (int, error) {
 		s.errorf("%s: %d: invalid file descriptor: Bad file descriptor", name, fd)
 		return 1, nil
 	}
-	if !s.arrayRef(array) {
+	v, ok := s.mapfileArray(name, array)
+	if !ok {
 		return 1, nil
 	}
-	v := s.vars.declare(array)
-	if v.readonly {
-		s.errorf("%s: readonly variable", array)
-		return 1, nil
-	}
-	if v.kind == expand.Associative {
-		s.errorf("%s: %s: not an indexed array", name, array)
-		return 1, nil
-	}
-	v.makeIndexed()
 	if !hasOrigin {
 		v.clear()
 	}
@@ -135,6 +126,14 @@ func builtinMapfile(s *Shell, args []string) (int, error) {
 			if _, err := s.evalString(cmd); err != nil {
 				return 1, err
 			}
+			// The callback can unset the array or make another variable of
+			// its name. The line goes to the array that has the name now,
+			// as in bash since its patches 11 and 14. Before them, bash
+			// wrote to memory that it had freed.
+			if v, ok = s.mapfileArray(name, array); !ok {
+				return 1, nil
+			}
+			v.set = true
 		}
 		v.idx.set(int64(index), line)
 		index++
@@ -144,6 +143,27 @@ func builtinMapfile(s *Shell, args []string) (int, error) {
 		return 1, r.err
 	}
 	return r.status, nil
+}
+
+// mapfileArray returns the indexed array named array, which mapfile, called
+// as name, writes to. It makes the array when there is none. When the
+// variable cannot take the lines, it prints the message of bash and
+// returns false.
+func (s *Shell) mapfileArray(name, array string) (*variable, bool) {
+	if !s.arrayRef(array) {
+		return nil, false
+	}
+	v := s.vars.declare(array)
+	if v.readonly {
+		s.errorf("%s: readonly variable", array)
+		return nil, false
+	}
+	if v.kind == expand.Associative {
+		s.errorf("%s: %s: not an indexed array", name, array)
+		return nil, false
+	}
+	v.makeIndexed()
+	return v, true
 }
 
 // readLine reads up to and with the delimiter, and returns false when no
