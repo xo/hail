@@ -235,6 +235,36 @@ func (c *compiler) arrayInfo(name string) (scope resolver.Scope, index int) {
 	return scope, info.Index
 }
 
+// Add the opcode for the given scalar variable: globalOp, localOp, or
+// specialOp depending on the variable's scope, followed by args and then the
+// variable's index.
+func (c *compiler) scalarOp(name string, globalOp, localOp, specialOp Opcode, args ...Opcode) {
+	scope, index := c.scalarInfo(name)
+	op := specialOp
+	switch scope {
+	case resolver.Global:
+		op = globalOp
+	case resolver.Local:
+		op = localOp
+	}
+	c.add(op)
+	c.add(args...)
+	c.add(opcodeInt(index))
+}
+
+// Add the opcode for the given array: globalOp or localOp depending on the
+// array's scope, followed by args and then the array's index.
+func (c *compiler) arrayOp(name string, globalOp, localOp Opcode, args ...Opcode) {
+	scope, index := c.arrayInfo(name)
+	op := localOp
+	if scope == resolver.Global {
+		op = globalOp
+	}
+	c.add(op)
+	c.add(args...)
+	c.add(opcodeInt(index))
+}
+
 func (c *compiler) add(ops ...Opcode) {
 	c.code = append(c.code, ops...)
 }
@@ -264,27 +294,13 @@ func (c *compiler) stmt(stmt ast.Stmt) {
 			// Pre or post doesn't matter for an assignment expression
 			switch target := expr.Expr.(type) {
 			case *ast.VarExpr:
-				scope, index := c.scalarInfo(target.Name)
-				switch scope {
-				case resolver.Global:
-					c.add(IncrGlobal, incrAmount(expr.Op), opcodeInt(index))
-				case resolver.Local:
-					c.add(IncrLocal, incrAmount(expr.Op), opcodeInt(index))
-				default: // ScopeSpecial
-					c.add(IncrSpecial, incrAmount(expr.Op), opcodeInt(index))
-				}
+				c.scalarOp(target.Name, IncrGlobal, IncrLocal, IncrSpecial, incrAmount(expr.Op))
 			case *ast.FieldExpr:
 				c.expr(target.Index)
 				c.add(IncrField, incrAmount(expr.Op))
 			case *ast.IndexExpr:
 				c.index(target.Index)
-				scope, index := c.arrayInfo(target.Array)
-				switch scope {
-				case resolver.Global:
-					c.add(IncrArrayGlobal, incrAmount(expr.Op), opcodeInt(index))
-				default: // ScopeLocal
-					c.add(IncrArrayLocal, incrAmount(expr.Op), opcodeInt(index))
-				}
+				c.arrayOp(target.Array, IncrArrayGlobal, IncrArrayLocal, incrAmount(expr.Op))
 			}
 			return
 
@@ -309,27 +325,13 @@ func (c *compiler) stmt(stmt ast.Stmt) {
 
 			switch target := expr.Left.(type) {
 			case *ast.VarExpr:
-				scope, index := c.scalarInfo(target.Name)
-				switch scope {
-				case resolver.Global:
-					c.add(AugAssignGlobal, Opcode(augOp), opcodeInt(index))
-				case resolver.Local:
-					c.add(AugAssignLocal, Opcode(augOp), opcodeInt(index))
-				default: // ScopeSpecial
-					c.add(AugAssignSpecial, Opcode(augOp), opcodeInt(index))
-				}
+				c.scalarOp(target.Name, AugAssignGlobal, AugAssignLocal, AugAssignSpecial, Opcode(augOp))
 			case *ast.FieldExpr:
 				c.expr(target.Index)
 				c.add(AugAssignField, Opcode(augOp))
 			case *ast.IndexExpr:
 				c.index(target.Index)
-				scope, index := c.arrayInfo(target.Array)
-				switch scope {
-				case resolver.Global:
-					c.add(AugAssignArrayGlobal, Opcode(augOp), opcodeInt(index))
-				default: // ScopeLocal
-					c.add(AugAssignArrayLocal, Opcode(augOp), opcodeInt(index))
-				}
+				c.arrayOp(target.Array, AugAssignArrayGlobal, AugAssignArrayLocal, Opcode(augOp))
 			}
 			return
 		}
@@ -526,15 +528,7 @@ func incrAmount(op lexer.Token) Opcode {
 func (c *compiler) assign(target ast.Expr) {
 	switch t := target.(type) {
 	case *ast.VarExpr:
-		scope, index := c.scalarInfo(t.Name)
-		switch scope {
-		case resolver.Global:
-			c.add(AssignGlobal, opcodeInt(index))
-		case resolver.Local:
-			c.add(AssignLocal, opcodeInt(index))
-		case resolver.Special:
-			c.add(AssignSpecial, opcodeInt(index))
-		}
+		c.scalarOp(t.Name, AssignGlobal, AssignLocal, AssignSpecial)
 	case *ast.FieldExpr:
 		c.expr(t.Index)
 		c.add(AssignField)
@@ -545,13 +539,7 @@ func (c *compiler) assign(target ast.Expr) {
 }
 
 func (c *compiler) assignIndexExpr(target *ast.IndexExpr) {
-	scope, index := c.arrayInfo(target.Array)
-	switch scope {
-	case resolver.Global:
-		c.add(AssignArrayGlobal, opcodeInt(index))
-	case resolver.Local:
-		c.add(AssignArrayLocal, opcodeInt(index))
-	}
+	c.arrayOp(target.Array, AssignArrayGlobal, AssignArrayLocal)
 }
 
 // Assign to target, but instead of evaluating the index, rotate it to the top
@@ -705,15 +693,7 @@ func (c *compiler) expr(expr ast.Expr) {
 		c.add(FieldByName)
 
 	case *ast.VarExpr:
-		scope, index := c.scalarInfo(e.Name)
-		switch scope {
-		case resolver.Global:
-			c.add(Global, opcodeInt(index))
-		case resolver.Local:
-			c.add(Local, opcodeInt(index))
-		case resolver.Special:
-			c.add(Special, opcodeInt(index))
-		}
+		c.scalarOp(e.Name, Global, Local, Special)
 
 	case *ast.RegExpr:
 		c.add(Regex, opcodeInt(c.regexIndex(e.Regex)))
@@ -949,13 +929,7 @@ func (c *compiler) expr(expr ast.Expr) {
 
 	case *ast.InExpr:
 		c.index(e.Index)
-		scope, index := c.arrayInfo(e.Array)
-		switch scope {
-		case resolver.Global:
-			c.add(InGlobal, opcodeInt(index))
-		default: // ScopeLocal
-			c.add(InLocal, opcodeInt(index))
-		}
+		c.arrayOp(e.Array, InGlobal, InLocal)
 
 	case *ast.UserCallExpr:
 		funcInfo, _ := c.resolved.LookupFunc(e.Name)
@@ -1000,15 +974,7 @@ func (c *compiler) expr(expr ast.Expr) {
 		}
 		switch target := e.Target.(type) {
 		case *ast.VarExpr:
-			scope, index := c.scalarInfo(target.Name)
-			switch scope {
-			case resolver.Global:
-				c.add(GetlineGlobal, redirect(), opcodeInt(index))
-			case resolver.Local:
-				c.add(GetlineLocal, redirect(), opcodeInt(index))
-			case resolver.Special:
-				c.add(GetlineSpecial, redirect(), opcodeInt(index))
-			}
+			c.scalarOp(target.Name, GetlineGlobal, GetlineLocal, GetlineSpecial, redirect())
 		case *ast.FieldExpr:
 			c.expr(target.Index)
 			c.add(GetlineField, redirect())
@@ -1030,13 +996,7 @@ func (c *compiler) expr(expr ast.Expr) {
 }
 
 func (c *compiler) indexExpr(e *ast.IndexExpr) {
-	scope, index := c.arrayInfo(e.Array)
-	switch scope {
-	case resolver.Global:
-		c.add(ArrayGlobal, opcodeInt(index))
-	case resolver.Local:
-		c.add(ArrayLocal, opcodeInt(index))
-	}
+	c.arrayOp(e.Array, ArrayGlobal, ArrayLocal)
 }
 
 // Compile an lvalue expression, but Dupe the index for applicable expr types
@@ -1115,11 +1075,24 @@ func (c *compiler) regexIndex(r string) int {
 		return index // reuse existing constant
 	}
 	index := len(c.program.Regexes)
-	re := regexp.MustCompile(AddRegexFlags(r))
-	re.Longest() // other awks use leftmost-longest matching
+	re, err := CompileRegex(r)
+	if err != nil {
+		panic(err) // shouldn't happen: the parser has already checked regexes
+	}
 	c.program.Regexes = append(c.program.Regexes, re)
 	c.indexes.regexes[r] = index
 	return index
+}
+
+// CompileRegex compiles an AWK regex, adding the flags from AddRegexFlags and
+// using leftmost-longest matching like other AWKs.
+func CompileRegex(regex string) (*regexp.Regexp, error) {
+	re, err := regexp.Compile(AddRegexFlags(regex))
+	if err != nil {
+		return nil, err
+	}
+	re.Longest()
+	return re, nil
 }
 
 // AddRegexFlags add the necessary flags to regex to make it work like other

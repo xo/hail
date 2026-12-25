@@ -952,7 +952,7 @@ func (p *interp) callBuiltin(builtinOp compiler.BuiltinOp) error {
 			err = stream.Close()
 			code = stream.ExitCode()
 		}
-		if err != nil {
+		if err != nil && !p.ctxCanceled() {
 			p.printErrorf("error closing %q: %v\n", name, err)
 		}
 		p.replaceTop(num(float64(code)))
@@ -997,13 +997,18 @@ func (p *interp) callBuiltin(builtinOp compiler.BuiltinOp) error {
 		}
 		p.replaceTop(str(out))
 
-	case compiler.BuiltinGsub:
+	case compiler.BuiltinGsub, compiler.BuiltinSub:
 		regex, repl, in := p.peekPeekPop()
-		out, n, err := p.sub(p.toString(regex), p.toString(repl), p.toString(in), true)
+		global := builtinOp == compiler.BuiltinGsub
+		out, n, err := p.sub(p.toString(regex), p.toString(repl), p.toString(in), global)
 		if err != nil {
 			return err
 		}
-		p.replaceTwo(num(float64(n)), str(out))
+		// Preserve the original value and its type when nothing matched.
+		if n > 0 {
+			in = str(out)
+		}
+		p.replaceTwo(num(float64(n)), in)
 
 	case compiler.BuiltinIndex:
 		sValue, substr := p.peekPop()
@@ -1078,26 +1083,17 @@ func (p *interp) callBuiltin(builtinOp compiler.BuiltinOp) error {
 	case compiler.BuiltinSrand:
 		prevSeed := p.randSeed
 		// hail: the time comes from Config.Now.
-		p.randSeed = 0
+		seed := 0.0
 		if p.now != nil {
-			p.randSeed = float64(p.now().Unix())
+			seed = float64(p.now().Unix())
 		}
-		p.random.Seed(int64(math.Float64bits(p.randSeed)))
+		p.seedRandom(seed)
 		p.push(num(prevSeed))
 
 	case compiler.BuiltinSrandSeed:
 		prevSeed := p.randSeed
-		p.randSeed = p.peekTop().num()
-		p.random.Seed(int64(math.Float64bits(p.randSeed)))
+		p.seedRandom(p.peekTop().num())
 		p.replaceTop(num(prevSeed))
-
-	case compiler.BuiltinSub:
-		regex, repl, in := p.peekPeekPop()
-		out, n, err := p.sub(p.toString(regex), p.toString(repl), p.toString(in), false)
-		if err != nil {
-			return err
-		}
-		p.replaceTwo(num(float64(n)), str(out))
 
 	case compiler.BuiltinSubstr:
 		sValue, posValue := p.peekPop()
@@ -1135,11 +1131,10 @@ func (p *interp) callBuiltin(builtinOp compiler.BuiltinOp) error {
 			return newError("can't call system() due to NoExec")
 		}
 		cmdline := p.toString(p.peekTop())
-		// hail: p.exec is set, because a nil Exec sets noExec.
 		_ = p.flushAll() // ensure synchronization
-		exitCode, err := p.exec(p.execContext(), cmdline, p.stdin, p.output, p.errorOutput)
+		exitCode, err := p.exec(p.ctx, cmdline, p.stdin, p.output, p.errorOutput)
 		if err != nil {
-			if p.checkCtx && p.ctx.Err() != nil {
+			if p.ctxCanceled() {
 				return p.ctx.Err()
 			}
 			p.printErrorf("%v\n", err)

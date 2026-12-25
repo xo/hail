@@ -41,7 +41,7 @@ var (
 
 	errCSVSeparator = errors.New("invalid CSV field separator or comment delimiter")
 
-	varRegex = regexp.MustCompile(`^([_a-zA-Z][_a-zA-Z0-9]*)=(.*)`)
+	varEqualsValueRegex = regexp.MustCompile(`(?s)^([_a-zA-Z][_a-zA-Z0-9]*)=(.*)`)
 )
 
 // Error (actually *Error) is returned by Exec and Eval functions on
@@ -87,7 +87,7 @@ type returnValue struct {
 }
 
 func (r returnValue) Error() string {
-	return "<return " + r.Value.str("%.6g") + ">"
+	return "<return " + r.Value.str() + ">"
 }
 
 type interp struct {
@@ -106,7 +106,7 @@ type interp struct {
 	noExec        bool
 	noFileWrites  bool
 	noFileReads   bool
-	exec          func(context.Context, string, io.Reader, io.Writer, io.Writer) (int, error)
+	exec          ExecFunc
 	now           func() time.Time
 	skipOperand   func(string, error) bool
 	warning       func(int, string)
@@ -183,7 +183,8 @@ type interp struct {
 	randSeed          float64
 	exitStatus        int
 	regexCache        map[string]*regexp.Regexp
-	formatCache       map[string]cachedFormat
+	formatCache       map[string]*printfFormat
+	formatBuf         []byte // reused by interp.format
 	csvJoinFieldsBuf  bytes.Buffer
 	chars             bool
 	newlineOutputCRLF bool
@@ -200,6 +201,7 @@ const (
 	initialStackSize = 100
 	outputBufSize    = 64 * 1024
 	inputBufSize     = 64 * 1024
+	initialRandSeed  = 1.0 // seed before srand is called, as in most other AWKs
 )
 
 // NewlineMode specifies how newline characters are handled when reading or
@@ -287,22 +289,18 @@ type Config struct {
 	NoFileWrites bool
 	NoFileReads  bool
 
-	// Exec, if set, runs the shell command line cmdline for system(),
-	// "cmd" | getline and print | "cmd". hail: the copy has no os/exec
-	// and no ShellCommand, so a nil Exec turns these off, as NoExec does.
-	// It returns the exit status of the command, which
-	// system() and close() return (use 256 plus the signal number for a
-	// command killed by a signal, as GoAWK does with os/exec). A non-nil
-	// error means the command could not run: GoAWK prints the error, and
-	// the status is -1.
+	// Exec, if set, runs the shell command line for system(), "cmd"|getline
+	// and print|"cmd". hail: the copy has no os/exec and no ShellCommand, so
+	// a nil Exec turns these off, as NoExec does.
 	//
 	// For system(), Exec runs before the program continues. For the two
 	// pipe forms, Exec runs in its own goroutine, with stdin or stdout
-	// connected to the program by an io.Pipe, and it may write to stdout
-	// and stderr while the program also writes to them. If the program
-	// closes the pipe first, the command's reads or writes on it fail.
-	// Exec should return when ctx is done.
-	Exec func(ctx context.Context, cmdline string, stdin io.Reader, stdout, stderr io.Writer) (int, error)
+	// connected to the program by a pipe. Its stdout and stderr are safe to
+	// write to while the program also writes to them. If the program closes
+	// the pipe first, the command's reads or writes on it fail. For
+	// "cmd"|getline and system(), it's also given Stdin, which is safe to
+	// read while the program also reads it.
+	Exec ExecFunc
 
 	// List of name-value pairs to be assigned to the ENVIRON special
 	// array, for example []string{"USER", "bob", "HOME", "/home/bob"}.
@@ -402,6 +400,16 @@ type Config struct {
 	FileSystem fs.FS
 }
 
+// ExecFunc is the type of function for [Config.Exec]. It should run the shell
+// cmdline with the given stdin, stdout, and stderr, and should return when
+// ctx is done.
+//
+// It returns the exit status of the command, which system() and close()
+// return (use 256 plus the signal number for a command killed by a signal). A
+// non-nil error means the command could not run: GoAWK prints the error, and
+// the status is -1.
+type ExecFunc func(ctx context.Context, cmdline string, stdin io.Reader, stdout, stderr io.Writer) (int, error)
+
 // WriteFS is an interface extension for an [fs.FS] assigned to [Config.FileSystem].
 // If the filesystem implements WriteFS, output redirection is allowed: print >"f"
 // uses Create and print >>"f" uses Append.
@@ -475,6 +483,7 @@ func ExecProgram(program *parser.Program, config *Config) (int, error) {
 func newInterp(program *parser.Program) *interp {
 	p := &interp{
 		program:   program,
+		ctx:       context.Background(),
 		functions: program.Compiled.Functions,
 		nums:      program.Compiled.Nums,
 		strs:      program.Compiled.Strs,
@@ -500,30 +509,27 @@ func newInterp(program *parser.Program) *interp {
 
 	// Initialize defaults
 	p.regexCache = make(map[string]*regexp.Regexp, 10)
-	p.formatCache = make(map[string]cachedFormat, 10)
-	p.randSeed = 1.0
-	seed := math.Float64bits(p.randSeed)
-	p.random = rand.New(rand.NewSource(int64(seed)))
-	p.convertFormat = defaultNumFormat
-	p.outputFormat = defaultNumFormat
-	p.fieldSep = " "
-	p.savedFieldSep = " "
-	p.recordSep = "\n"
-	p.outputFieldSep = " "
-	p.outputRecordSep = "\n"
-	p.subscriptSep = "\x1c"
-	p.lineNum = num(0)
-	p.fileLineNum = num(0)
-	p.numFields = num(0)
-	p.matchStart = num(0)
-	p.matchLength = num(0)
-	// p.argc is initialized in setExecuteConfig based on config.Args
-
+	p.formatCache = make(map[string]*printfFormat, 10)
+	p.randSeed = initialRandSeed
+	p.random = rand.New(rand.NewSource(randSeedBits(initialRandSeed)))
 	p.inputStreams = make(map[string]inputStream)
 	p.outputStreams = make(map[string]outputStream)
 	p.scanners = make(map[string]*bufio.Scanner)
+	p.resetCore() // p.argc is set in setExecuteConfig based on config.Args
+	p.resetVars()
 
 	return p
+}
+
+// Set the random number generator's seed (as srand does).
+func (p *interp) seedRandom(seed float64) {
+	p.randSeed = seed
+	p.random.Seed(randSeedBits(seed))
+}
+
+// Convert an AWK seed value to the int64 seed for the rand package.
+func randSeedBits(seed float64) int64 {
+	return int64(math.Float64bits(seed))
 }
 
 // hostDefaults fills the parts of a Config that a caller left out with the
@@ -551,35 +557,21 @@ func (p *interp) setExecuteConfig(config *Config) error {
 	// Set up I/O mode config (Vars will override)
 	p.inputMode = config.InputMode
 	p.csvInputConfig = config.CSVInput
-	switch p.inputMode {
-	case CSVMode:
-		if p.csvInputConfig.Separator == 0 {
-			p.csvInputConfig.Separator = ','
-		}
-	case TSVMode:
-		if p.csvInputConfig.Separator == 0 {
-			p.csvInputConfig.Separator = '\t'
-		}
-	case DefaultMode:
+	if p.inputMode == DefaultMode {
 		if p.csvInputConfig != (CSVInputConfig{}) {
 			return newError("input mode configuration not valid in default input mode")
 		}
+	} else if p.csvInputConfig.Separator == 0 {
+		p.csvInputConfig.Separator = defaultSeparator(p.inputMode)
 	}
 	p.outputMode = config.OutputMode
 	p.csvOutputConfig = config.CSVOutput
-	switch p.outputMode {
-	case CSVMode:
-		if p.csvOutputConfig.Separator == 0 {
-			p.csvOutputConfig.Separator = ','
-		}
-	case TSVMode:
-		if p.csvOutputConfig.Separator == 0 {
-			p.csvOutputConfig.Separator = '\t'
-		}
-	case DefaultMode:
+	if p.outputMode == DefaultMode {
 		if p.csvOutputConfig != (CSVOutputConfig{}) {
 			return newError("output mode configuration not valid in default output mode")
 		}
+	} else if p.csvOutputConfig.Separator == 0 {
+		p.csvOutputConfig.Separator = defaultSeparator(p.outputMode)
 	}
 	switch fsys := config.FileSystem.(type) {
 	case nil:
@@ -591,11 +583,11 @@ func (p *interp) setExecuteConfig(config *Config) error {
 	}
 
 	// Set up ARGV and other variables from config
-	argvIndex := p.arrayIndexes["ARGV"]
-	p.setArrayValue(resolver.Global, argvIndex, "0", str(config.Argv0))
+	argv := p.arrays[p.arrayIndexes["ARGV"]]
+	argv["0"] = str(config.Argv0)
 	p.argc = num(float64(len(config.Args) + 1))
 	for i, arg := range config.Args {
-		p.setArrayValue(resolver.Global, argvIndex, strconv.Itoa(i+1), numStr(arg))
+		argv[strconv.Itoa(i+1)] = numStr(arg)
 	}
 	p.noArgVars = config.NoArgVars
 	p.filenameIndex = 1
@@ -619,9 +611,9 @@ func (p *interp) setExecuteConfig(config *Config) error {
 	}
 
 	// Set up ENVIRON from config or environment variables
-	environIndex := p.arrayIndexes["ENVIRON"]
+	environ := p.arrays[p.arrayIndexes["ENVIRON"]]
 	for i := 0; i < len(config.Environ); i += 2 {
-		p.setArrayValue(resolver.Global, environIndex, config.Environ[i], numStr(config.Environ[i+1]))
+		environ[config.Environ[i]] = numStr(config.Environ[i+1])
 	}
 
 	// Set up I/O structures
@@ -636,6 +628,7 @@ func (p *interp) setExecuteConfig(config *Config) error {
 	if p.stdin == nil {
 		p.stdin = strings.NewReader("")
 	}
+	p.stdin = newSyncReader(p.stdin)
 	p.output = config.Output
 	if p.output == nil {
 		p.output = io.Discard
@@ -692,19 +685,14 @@ func validCSVSeparator(r rune) bool {
 	return r != 0 && r != '"' && r != '\r' && r != '\n' && utf8.ValidRune(r) && r != utf8.RuneError
 }
 
-func (p *interp) executeAll() (int, error) {
-	defer p.closeAll()
+func (p *interp) executeAll() (status int, err error) {
+	// If the program is already failing, that error is the one to report.
+	defer func() { p.closeAll(err != nil) }()
 
 	// Execute the program: BEGIN, then pattern/actions, then END
-	err := p.execute(p.program.Compiled.Begin)
+	err = p.execute(p.program.Compiled.Begin)
 	if err != nil && err != errExit {
-		if p.checkCtx {
-			ctxErr := p.checkContextNow()
-			if ctxErr != nil {
-				return 0, ctxErr
-			}
-		}
-		return 0, err
+		return 0, p.contextError(err)
 	}
 	if len(p.program.Compiled.Actions) == 0 && len(p.program.Compiled.End) == 0 {
 		return p.exitStatus, nil // only BEGIN specified, don't process input
@@ -712,26 +700,25 @@ func (p *interp) executeAll() (int, error) {
 	if err != errExit {
 		err = p.execActions(p.program.Compiled.Actions)
 		if err != nil && err != errExit {
-			if p.checkCtx {
-				ctxErr := p.checkContextNow()
-				if ctxErr != nil {
-					return 0, ctxErr
-				}
-			}
-			return 0, err
+			return 0, p.contextError(err)
 		}
 	}
 	err = p.execute(p.program.Compiled.End)
 	if err != nil && err != errExit {
-		if p.checkCtx {
-			ctxErr := p.checkContextNow()
-			if ctxErr != nil {
-				return 0, ctxErr
-			}
-		}
-		return 0, err
+		return 0, p.contextError(err)
 	}
 	return p.exitStatus, nil
+}
+
+// If the execution context has been cancelled, return its error rather than
+// err, as the cancellation is most likely what caused err.
+func (p *interp) contextError(err error) error {
+	if p.checkCtx {
+		if ctxErr := p.checkContextNow(); ctxErr != nil {
+			return ctxErr
+		}
+	}
+	return err
 }
 
 // Exec provides a simple way to parse and execute an AWK program
@@ -938,11 +925,10 @@ func (p *interp) setSpecial(index int, v value) error {
 	case ast.V_FS:
 		p.fieldSep = p.toString(v)
 		if utf8.RuneCountInString(p.fieldSep) > 1 { // compare to interp.ensureFields
-			re, err := regexp.Compile(compiler.AddRegexFlags(p.fieldSep))
+			re, err := p.compileRegex(p.fieldSep)
 			if err != nil {
-				return newError("invalid regex %q: %s", p.fieldSep, err)
+				return err
 			}
-			re.Longest() // other awks use leftmost-longest matching
 			p.fieldSepRegex = re
 		}
 	case ast.V_OFMT:
@@ -956,24 +942,20 @@ func (p *interp) setSpecial(index int, v value) error {
 		p.outputRecordSep = p.toString(v)
 	case ast.V_RS:
 		p.recordSep = p.toString(v)
-		switch { // compare to interp.newScanner
+		switch { // compare to recordSplitter.scan
 		case len(p.recordSep) <= 1:
-			// Simple cases use specialized splitters, not regex. However, we still update
-			// recordSepRegex in case an active regexSplitter is still using it.
-			sep := regexp.QuoteMeta(p.recordSep)
-			p.recordSepRegex = regexp.MustCompile(sep)
-			p.recordSepRegex.Longest() // other awks use leftmost-longest matching
+			// Simple cases use specialized splitters, not regex
+			p.recordSepRegex = nil
 		case utf8.RuneCountInString(p.recordSep) == 1:
 			// Multi-byte unicode char falls back to regex splitter
 			sep := regexp.QuoteMeta(p.recordSep) // not strictly necessary as no multi-byte chars are regex meta chars
 			p.recordSepRegex = regexp.MustCompile(sep)
 			p.recordSepRegex.Longest() // other awks use leftmost-longest matching
 		default:
-			re, err := regexp.Compile(compiler.AddRegexFlags(p.recordSep))
+			re, err := p.compileRegex(p.recordSep)
 			if err != nil {
-				return newError("invalid regex %q: %s", p.recordSep, err)
+				return err
 			}
-			re.Longest() // other awks use leftmost-longest matching
 			p.recordSepRegex = re
 		}
 	case ast.V_RT:
@@ -1025,12 +1007,6 @@ func (p *interp) array(scope resolver.Scope, index int) map[string]value {
 // Return local array with given index.
 func (p *interp) localArray(index int) map[string]value {
 	return p.arrays[p.localArrays[len(p.localArrays)-1][index]]
-}
-
-// Set a value in given array by key (index)
-func (p *interp) setArrayValue(scope resolver.Scope, arrayIndex int, index string, v value) {
-	array := p.array(scope, arrayIndex)
-	array[index] = v
 }
 
 // Get the value of given numbered field, equivalent to "$index"
@@ -1140,18 +1116,29 @@ func (p *interp) toOutputString(v value) string {
 
 // Convert a number to a string using the given CONVFMT or OFMT value.
 func (p *interp) numToString(n float64, f numFormat) string {
-	if !f.isFloat && needsNumFormat(n) {
-		if f.hasStr {
-			// Converting a number with a CONVFMT that has an %s conversion
-			// would recurse forever, as %s converts using CONVFMT. Gawk and
-			// mawk produce an empty string here, so do the same.
-			return ""
-		}
-		// A format such as "%d" or "%c" that needs the number converted to
-		// something other than a float: hand it to sprintf.
-		return p.formatNum(f, num(n))
+	if !needsNumFormat(n) {
+		return numToStr(n)
 	}
-	return numToStr(n, f.goFormat)
+	switch {
+	case f.parsed == nil && f.format == defaultNumFormat.format:
+		return numToStr(n)
+	case f.parsed == nil:
+		// Format is invalid or needs more than one argument. Other AWKs
+		// raise an error here; we use the format as a literal string, which
+		// is what Gawk does for an invalid conversion.
+		return f.format
+	case f.hasStr:
+		// Converting a number with a CONVFMT that has an %s conversion
+		// would recurse forever, as %s converts using CONVFMT. Gawk and
+		// mawk produce an empty string here, so do the same.
+		return ""
+	}
+	args := [1]value{num(n)}
+	s, err := p.format(f.parsed, args[:])
+	if err != nil {
+		return f.format
+	}
+	return s
 }
 
 // Compile regex string (or fetch from regex cache)
@@ -1159,11 +1146,10 @@ func (p *interp) compileRegex(regex string) (*regexp.Regexp, error) {
 	if re, ok := p.regexCache[regex]; ok {
 		return re, nil
 	}
-	re, err := regexp.Compile(compiler.AddRegexFlags(regex))
+	re, err := compiler.CompileRegex(regex)
 	if err != nil {
 		return nil, newError("invalid regex %q: %s", regex, err)
 	}
-	re.Longest() // other awks use leftmost-longest matching
 	// Dumb, non-LRU cache: just cache the first N regexes
 	if len(p.regexCache) < maxCachedRegexes {
 		p.regexCache[regex] = re
@@ -1171,24 +1157,43 @@ func (p *interp) compileRegex(regex string) (*regexp.Regexp, error) {
 	return re, nil
 }
 
-func inputModeString(mode IOMode, csvConfig CSVInputConfig) string {
+// Return the default field separator for CSV or TSV mode.
+func defaultSeparator(mode IOMode) rune {
+	switch mode {
+	case CSVMode:
+		return ','
+	case TSVMode:
+		return '\t'
+	default:
+		return 0
+	}
+}
+
+// Format the mode name and separator option of an INPUTMODE or OUTPUTMODE
+// value ("" for the default mode).
+func modeString(mode IOMode, separator rune) string {
 	var s string
-	var defaultSep rune
 	switch mode {
 	case CSVMode:
 		s = "csv"
-		defaultSep = ','
 	case TSVMode:
 		s = "tsv"
-		defaultSep = '\t'
-	case DefaultMode:
+	default:
 		return ""
 	}
-	if csvConfig.Separator != defaultSep {
-		s += " separator=" + string([]rune{csvConfig.Separator})
+	if separator != defaultSeparator(mode) {
+		s += " separator=" + string(separator)
+	}
+	return s
+}
+
+func inputModeString(mode IOMode, csvConfig CSVInputConfig) string {
+	s := modeString(mode, csvConfig.Separator)
+	if s == "" {
+		return ""
 	}
 	if csvConfig.Comment != 0 {
-		s += " comment=" + string([]rune{csvConfig.Comment})
+		s += " comment=" + string(csvConfig.Comment)
 	}
 	if csvConfig.Header {
 		s += " header"
@@ -1196,93 +1201,81 @@ func inputModeString(mode IOMode, csvConfig CSVInputConfig) string {
 	return s
 }
 
-func parseInputMode(s string) (mode IOMode, csvConfig CSVInputConfig, err error) {
+func outputModeString(mode IOMode, csvConfig CSVOutputConfig) string {
+	return modeString(mode, csvConfig.Separator)
+}
+
+// Split an INPUTMODE or OUTPUTMODE value into its mode name ("csv" or
+// "tsv") and its key=value options. Kind is "input" or "output".
+func splitIOMode(s, kind string) (mode IOMode, options []string, err error) {
 	fields := strings.Fields(s)
 	if len(fields) == 0 {
-		return DefaultMode, CSVInputConfig{}, nil
+		return DefaultMode, nil, nil
 	}
 	switch fields[0] {
 	case "csv":
 		mode = CSVMode
-		csvConfig.Separator = ','
 	case "tsv":
 		mode = TSVMode
-		csvConfig.Separator = '\t'
 	default:
-		return DefaultMode, CSVInputConfig{}, newError("invalid input mode %q", fields[0])
+		return DefaultMode, nil, newError("invalid %s mode %q", kind, fields[0])
 	}
-	for _, field := range fields[1:] {
-		key, val, _ := strings.Cut(field, "=")
+	return mode, fields[1:], nil
+}
+
+// Parse a single-character option value, as in "separator=|".
+func parseModeChar(val, what string) (rune, error) {
+	r, n := utf8.DecodeRuneInString(val)
+	if n == 0 || n < len(val) {
+		return 0, newError("invalid CSV/TSV %s %q", what, val)
+	}
+	return r, nil
+}
+
+func parseInputMode(s string) (IOMode, CSVInputConfig, error) {
+	mode, options, err := splitIOMode(s, "input")
+	if err != nil || mode == DefaultMode {
+		return DefaultMode, CSVInputConfig{}, err
+	}
+	csvConfig := CSVInputConfig{Separator: defaultSeparator(mode)}
+	for _, option := range options {
+		key, val, _ := strings.Cut(option, "=")
 		switch key {
 		case "separator":
-			r, n := utf8.DecodeRuneInString(val)
-			if n == 0 || n < len(val) {
-				return DefaultMode, CSVInputConfig{}, newError("invalid CSV/TSV separator %q", val)
-			}
-			csvConfig.Separator = r
+			csvConfig.Separator, err = parseModeChar(val, "separator")
 		case "comment":
-			r, n := utf8.DecodeRuneInString(val)
-			if n == 0 || n < len(val) {
-				return DefaultMode, CSVInputConfig{}, newError("invalid CSV/TSV comment character %q", val)
-			}
-			csvConfig.Comment = r
+			csvConfig.Comment, err = parseModeChar(val, "comment character")
 		case "header":
 			if val != "" && val != "true" && val != "false" {
-				return DefaultMode, CSVInputConfig{}, newError("invalid header value %q", val)
+				err = newError("invalid header value %q", val)
 			}
 			csvConfig.Header = val == "" || val == "true"
 		default:
-			return DefaultMode, CSVInputConfig{}, newError("invalid input mode key %q", key)
+			err = newError("invalid input mode key %q", key)
+		}
+		if err != nil {
+			return DefaultMode, CSVInputConfig{}, err
 		}
 	}
 	return mode, csvConfig, nil
 }
 
-func outputModeString(mode IOMode, csvConfig CSVOutputConfig) string {
-	var s string
-	var defaultSep rune
-	switch mode {
-	case CSVMode:
-		s = "csv"
-		defaultSep = ','
-	case TSVMode:
-		s = "tsv"
-		defaultSep = '\t'
-	case DefaultMode:
-		return ""
+func parseOutputMode(s string) (IOMode, CSVOutputConfig, error) {
+	mode, options, err := splitIOMode(s, "output")
+	if err != nil || mode == DefaultMode {
+		return DefaultMode, CSVOutputConfig{}, err
 	}
-	if csvConfig.Separator != defaultSep {
-		s += " separator=" + string([]rune{csvConfig.Separator})
-	}
-	return s
-}
-
-func parseOutputMode(s string) (mode IOMode, csvConfig CSVOutputConfig, err error) {
-	fields := strings.Fields(s)
-	if len(fields) == 0 {
-		return DefaultMode, CSVOutputConfig{}, nil
-	}
-	switch fields[0] {
-	case "csv":
-		mode = CSVMode
-		csvConfig.Separator = ','
-	case "tsv":
-		mode = TSVMode
-		csvConfig.Separator = '\t'
-	default:
-		return DefaultMode, CSVOutputConfig{}, newError("invalid output mode %q", fields[0])
-	}
-	for _, field := range fields[1:] {
-		key, val, _ := strings.Cut(field, "=")
+	csvConfig := CSVOutputConfig{Separator: defaultSeparator(mode)}
+	for _, option := range options {
+		key, val, _ := strings.Cut(option, "=")
 		switch key {
 		case "separator":
-			r, n := utf8.DecodeRuneInString(val)
-			if n == 0 || n < len(val) {
-				return DefaultMode, CSVOutputConfig{}, newError("invalid CSV/TSV separator %q", val)
-			}
-			csvConfig.Separator = r
+			csvConfig.Separator, err = parseModeChar(val, "separator")
 		default:
-			return DefaultMode, CSVOutputConfig{}, newError("invalid output mode key %q", key)
+			err = newError("invalid output mode key %q", key)
+		}
+		if err != nil {
+			return DefaultMode, CSVOutputConfig{}, err
 		}
 	}
 	return mode, csvConfig, nil

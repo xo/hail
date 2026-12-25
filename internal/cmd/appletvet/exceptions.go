@@ -205,10 +205,17 @@ var hail = &policy{
 		},
 		{
 			pkg:   "github.com/xo/hail/applets/awk/internal/goawk/interp",
-			files: []string{"functions.go"},
+			files: []string{"native.go"},
 			rules: []string{"import"},
-			reason: "the copy of GoAWK (D60) reads the types of the Go functions of Config.Funcs with reflect. " +
-				"The applet awk gives no Funcs",
+			reason: "the copy of GoAWK (D60) calls the Go functions of Config.Funcs with reflect. " +
+				"The applet awk gives it the functions of GNU awk that way",
+		},
+		{
+			pkg:   "github.com/xo/hail/applets/awk/internal/goawk/interp",
+			files: []string{"iostream.go"},
+			rules: []string{"files", "import"},
+			reason: "the copy of GoAWK (D60) joins a command to the program with os.Pipe, as applet.ProcessRunner does, and opens no file. " +
+				"sameWriter compares two writers with reflect",
 		},
 		{
 			pkg:   "github.com/xo/hail/applets/awk/internal/goawk/internal/resolver",

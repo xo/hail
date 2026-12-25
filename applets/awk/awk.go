@@ -17,6 +17,8 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"os"
+	"runtime"
 	"strings"
 	"syscall"
 
@@ -209,8 +211,8 @@ func execute(ctx context.Context, inv *applet.Invocation, o *options, args []str
 		NewlineOutput: interp.RawNewlineMode,
 	}
 	if inv.Runner != nil {
-		cfg.Exec = func(ctx context.Context, cmdline string, stdin io.Reader, stdout, stderr io.Writer) (int, error) {
-			return runCommand(ctx, inv, output, cmdline, stdin, stdout, stderr)
+		cfg.Exec = func(ctx context.Context, cmdline string, stdin io.Reader, stdout, _ io.Writer) (int, error) {
+			return runCommand(ctx, inv, cmdline, stdin, stdout)
 		}
 	}
 	if o.csv {
@@ -220,6 +222,13 @@ func execute(ctx context.Context, inv *applet.Invocation, o *options, args []str
 	if err != nil {
 		inv.Errorf("fatal: %s", err)
 		return applet.Exit(2)
+	}
+	if runtime.Compiler == "tinygo" && !inv.PipeIgnored {
+		// A command can end before it reads the output of the program. The
+		// write to its pipe then gives EPIPE under Go, and raises SIGPIPE
+		// under TinyGo, which would end awk without a message.
+		_, stop := inv.WatchSignals(applet.SIGPIPE)
+		defer stop()
 	}
 	status, err := it.ExecuteContext(ctx, cfg)
 	if buf != nil {
@@ -281,6 +290,10 @@ func parseError(inv *applet.Invocation, text string, lines []line, pe *parser.Pa
 	inv.Errorf("%s: %s^ %s", where, strings.Repeat(" ", col), pe.Message)
 }
 
+// pipeName is the name of the end of os.Pipe that writes, which GoAWK joins
+// to a command.
+const pipeName = "|1"
+
 // runError writes the error err that ended the program, which used the
 // files fsys. lines holds the place of each line of the program.
 func runError(inv *applet.Invocation, fsys *files, lines []line, err error) {
@@ -297,6 +310,14 @@ func runError(inv *applet.Invocation, fsys *files, lines []line, err error) {
 	}
 	var pe *fs.PathError
 	switch {
+	case errors.As(err, &pe) && pe.Op == "write":
+		// A write to a file or a command failed.
+		to := "a command"
+		if pe.Path != pipeName {
+			to = `"` + pe.Path + `"`
+		}
+		inv.Errorf("%sfatal: print to %s failed: %s", at, to, applet.ErrorText(pe.Err))
+		return
 	case errors.As(err, &pe):
 		// A file operand that does not open.
 		inv.Errorf("%sfatal: cannot open file %s for reading: %s", at, gnuQuote(pe.Path), applet.ErrorText(pe.Err))
@@ -340,16 +361,21 @@ func gnuMessage(msg string) string {
 
 // runCommand runs the command line cmdline for system(), cmd | getline and
 // print | cmd, with /bin/sh -c through the runner of the invocation, as GNU
-// awk runs it. output is the standard output of the program, which the
-// command writes to without its buffer. It returns the status that GNU awk
-// gives: the exit status, or 256 plus the signal that ended the command.
-func runCommand(ctx context.Context, inv *applet.Invocation, output io.Writer, cmdline string, stdin io.Reader, stdout, stderr io.Writer) (int, error) {
-	if stdout == output {
-		// GoAWK flushed the buffer of output before the call.
-		stdout = inv.Stdout
-	}
+// awk runs it. It returns the status that GNU awk gives: the exit status, or
+// 256 plus the signal that ended the command.
+//
+// stdin and stdout are a pipe to the program, or what GoAWK made of the files
+// of the invocation: a buffer, or a reader or writer with a lock. The command
+// gets the pipe, and else the files of the invocation themselves, as a child
+// does that inherits them. GoAWK flushed its buffers before the call.
+func runCommand(ctx context.Context, inv *applet.Invocation, cmdline string, stdin io.Reader, stdout io.Writer) (int, error) {
 	child := *inv
-	child.Stdin, child.Stdout, child.Stderr = stdin, stdout, stderr
+	if isPipe(stdin) && stdin != inv.Stdin {
+		child.Stdin = stdin
+	}
+	if isPipe(stdout) && stdout != inv.Stdout {
+		child.Stdout = stdout
+	}
 	res, err := inv.Runner.Run(ctx, &child, []string{"/bin/sh", "-c", cmdline})
 	if err != nil {
 		return -1, err
@@ -358,6 +384,17 @@ func runCommand(ctx context.Context, inv *applet.Invocation, output io.Writer, c
 		return 256 + int(res.Signal), nil
 	}
 	return res.Status, nil
+}
+
+// isPipe reports whether f, which GoAWK gave a command, has the type of its
+// pipes to a command. GoAWK gives an *os.File of the invocation as it is, so
+// that a caller compares f with the file of the invocation too.
+func isPipe(f any) bool {
+	switch f.(type) {
+	case *os.File, *io.PipeReader, *io.PipeWriter:
+		return true
+	}
+	return false
 }
 
 // gnuQuote quotes s as the messages of GNU awk do, as in `x'.

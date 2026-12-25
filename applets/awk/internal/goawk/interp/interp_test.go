@@ -18,7 +18,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 	"testing/fstest"
 
@@ -110,7 +109,8 @@ NR==3, NR==5 { print NR }
 	{`BEGIN { printf "%3s:%.1s", "╋", "╋" }  # !awk !gawk`, "", "╋:\xe2", "", ""},
 	{`BEGIN { printf "[%-4s]", "╋" }  # !awk !gawk`, "", "[╋ ]", "", ""},
 	{`BEGIN { printf "[%*.*s]", 4, 1, "╋" }  # !awk !gawk`, "", "[   \xe2]", "", ""}, // dynamic width and precision too
-	{`BEGIN { printf "[%06s][%-06s]", "╋", "╋" }  # !awk !gawk`, "", "[000╋][╋   ]", "", ""},
+	// Byte-counted width; like C, the '0' flag doesn't apply to %s
+	{`BEGIN { printf "[%06s][%-06s]", "╋", "╋" }  # !awk !gawk`, "", "[   ╋][╋   ]", "", ""},
 	{`BEGIN { printf "%.1g", 42 }  # !windows-gawk`, "", "4e+01", "", ""}, // for some reason gawk gives "4e+001" on Windows
 	{`BEGIN { printf "%g", 12345.678 }`, "", "12345.7", "", ""},           // bare %g defaults to 6 significant digits (like C/awk)
 	{`BEGIN { printf "%G", 12345.678 }`, "", "12345.7", "", ""},
@@ -134,9 +134,12 @@ NR==3, NR==5 { print NR }
 	{`BEGIN { printf "%u %x %o", 1e19, 1e19, 1e19 }  # !awk`, "", "10000000000000000000 8ac7230489e80000 1053071060221172000000", "", ""},
 	{`BEGIN { printf "%d %i %d", 1e19, -1e19, 1e30 }  # !awk`, "", "10000000000000000000 -10000000000000000000 1000000000000000019884624838656", "", ""},
 	{`BEGIN { printf "[%25d][%-22u]", 1e19, 1e19 }  # !awk`, "", "[     10000000000000000000][10000000000000000000  ]", "", ""},
-	// Note that Go's fmt %a/%A always has a two-digit exponent with a leading zero, but who cares -- it's rarely used.
-	// Also, the output is normalised differently on Gawk under Windows as 0x9.a51eb851eb85p+7, so skip there.
+	// Gawk switches to %g for hex and octal values outside the uint64 range
+	{`BEGIN { printf "[%x][%X][%#o][%#x][%x][%25x]", 2^63, 2^64, 2^63, 1e30, -1e19, 2^64 }  # !awk !gawk`, "",
+		"[8000000000000000][10000000000000000][01000000000000000000000][0xc9f2c9cd04675000000000000][-8ac7230489e80000][        10000000000000000]", "", ""},
+	// The output of %a is normalised differently on Gawk under Windows (as 0x9.a51eb851eb85p+7), so skip there.
 	{`BEGIN { printf "%a %A\n", 1234.56, 1234.56 }  # !windows-gawk`, "", "0x1.34a3d70a3d70ap+10 0X1.34A3D70A3D70AP+10\n", "", ""},
+	{`BEGIN { printf "[%a][%a][%A][%#.0a][%010a][%+a]", 1, -1.5, 255, 1, 1.5, 0 }  # !windows-gawk`, "", "[0x1p+0][-0x1.8p+0][0X1.FEP+7][0x1.p+0][0x001.8p+0][+0x0p+0]", "", ""},
 	// Infinity and NaN are formatted like C's printf ("inf", "nan"), not like Go's fmt ("+Inf", "NaN").
 	{`BEGIN { inf = 2^1024; printf "%f %e %g %.2f %a|%6f|%-6f|", inf, inf, inf, -inf, inf, inf, inf }  # !gawk - newer Gawk prints "+inf"`, "", "inf inf inf -inf inf|   inf|inf   |", "", ""},
 	{`BEGIN { inf = 2^1024; printf "%E %G %A %+f|% f|%06f|", inf, -inf, inf, inf, inf, -inf }  # !gawk`, "", "INF -INF INF +inf| inf|  -inf|", "", ""},
@@ -146,6 +149,40 @@ NR==3, NR==5 { print NR }
 		"inf inf inf inf INF inf -inf|  inf|inf  |+inf|", "", ""},
 	{`BEGIN { nan = log(-1); printf "%d %u %X|%5d|", nan, nan, nan, nan }  # !awk !gawk !posix - sign of NaN varies`, "",
 		"nan nan NAN|  nan|", "", ""},
+	// Flags and precision with integer conversions, as in C
+	{`BEGIN { printf "[%.0d][%5.0d][%+.d][% .d][%.0x][%#.0o][%#x][%#o]", 0, 0, 0, 0, 0, 0, 0, 0 }`, "", "[][     ][+][ ][][0][0][0]", "", ""},
+	{`BEGIN { printf "[%.3d][%08.3d][%-8.3d][%+.3d][%#.3x][%#05x][%#.3o]", -5, 5, 5, 5, 255, 255, 1 }`, "", "[-005][     005][005     ][+005][0x0ff][0x0ff][001]", "", ""},
+	{`BEGIN { printf "[%+u][% x][%+o][%+ d][%-05d][%00005d]", 5, 5, 5, 3, 5, 6 }`, "", "[5][5][5][+3][5    ][00006]", "", ""},
+	{`BEGIN { printf "[%i][%d][%d][%x][%.20d]", 3.99, -3.99, -0.5, 23.7, 1 }`, "", "[3][-3][0][17][00000000000000000001]", "", ""},
+	// Alternate form and rounding with floating-point conversions
+	{`BEGIN { printf "[%#.0f][%#.0e][%#g][%#.3g][%#.0g][%.0g]", 2.5, 2.5, 2.5, 100, 0.5, 0.5 }  # !windows-gawk - Gawk on Windows gives 3-digit exponents`, "", "[2.][2.e+00][2.50000][100.][0.5][0.5]", "", ""},
+	{`BEGIN { printf "[%g][%g][%g][%g][%G]", 1e-4, 1e-5, 123456, 1234567, 1e-10 }  # !windows-gawk`, "", "[0.0001][1e-05][123456][1.23457e+06][1E-10]", "", ""},
+	{`BEGIN { printf "[%.20f][%.17g][%f]", 0.1, 0.1, 1e22 }`, "", "[0.10000000000000000555][0.10000000000000001][10000000000000000000000.000000]", "", ""},
+	{`BEGIN { printf "[%010.3f][%-010.3f|][%+010.3f][% 010.3f]", -3.14159, 3.14159, 3.14159, 3.14159 }`, "", "[-00003.142][3.142     |][+00003.142][ 00003.142]", "", ""},
+	{`BEGIN { printf "[%f][%e][%g][%d]", -0.0, -0.0, -0.0, -0.0 }  # !windows-gawk - Gawk on Windows gives 3-digit exponents`, "", "[-0.000000][-0.000000e+00][-0][0]", "", ""},
+	{`BEGIN { printf "[%F][%5.1F]", 1.25, 2.25 }`, "", "[1.250000][  2.2]", "", ""},
+	{`BEGIN { printf "%F %F", -log(0), log(-1) }  # !awk !gawk !posix - gawk prints "+INF", sign of NaN varies`, "", "INF NAN", "", ""},
+	// Glibc (and so Gawk) has a bug here: it drops the trailing zeros when rounding increases the exponent.
+	{`BEGIN { printf "%#g", 999999.5 }  # !gawk`, "", "1.00000e+06", "", ""},
+	// %c and %s don't use the precision (for %c) or the '0' flag
+	{`BEGIN { printf "[%.0c][%3c][%-3c][%05c][%05s]", "x", 66, "x", "y", "ab" }`, "", "[x][  B][x  ][    y][   ab]", "", ""},
+	{`BEGIN { printf "%c%c%c%c", 4294967295, -1, 256+65, 1e30 }  # !gawk - Gawk uses UTF-8 here`, "", "\xff\xffA\x00", "", ""},
+	// Like Gawk, allow C's length modifiers (and the "'" flag), and ignore flags and width for "%%"
+	{`BEGIN { printf "[%5%][%ld][%lf][%hd]", 5, 1.5, 3 }  # !posix`, "", "[%][5][1.500000][3]", "", ""},
+	{`BEGIN { printf "[%'d]", 1234567 }  # !posix !darwin-gawk !windows-gawk - Gawk's locale on macOS and Windows groups thousands`, "", "[1234567]", "", ""},
+	{`BEGIN { printf "%5" }  # !awk !gawk - Gawk prints it literally`, "", "", "format error: expected type specifier after %", ""},
+	{`BEGIN { printf "%z" }  # !awk !gawk`, "", "", "format error: invalid format type 'z'", ""},
+	{`BEGIN { printf "%5l" }  # !awk !gawk`, "", "", "format error: invalid format type 'l'", ""},
+	{`BEGIN { printf "%lq" }  # !awk !gawk`, "", "", "format error: invalid format type 'q'", ""},
+	// Like Go's fmt, a width or precision above 1e6 is an error (C and Gawk try to print it)
+	{`BEGIN { printf "%1000001d", 1 }  # !awk !gawk`, "", "", "format error: width or precision too large", ""},
+	{`BEGIN { printf "%.1000001s", "x" }  # !awk !gawk`, "", "", "format error: width or precision too large", ""},
+	{`BEGIN { printf "%*d", 1000001, 1 }  # !awk !gawk`, "", "", "format error: width or precision too large", ""},
+	{`BEGIN { printf "%*d", -1e19, 1 }  # !awk !gawk`, "", "", "format error: width or precision too large", ""},
+	{`BEGIN { printf "%.*s", 1e19, "x" }  # !awk !gawk`, "", "", "format error: width or precision too large", ""},
+	{`BEGIN { printf "%*d", -log(0), 1 }  # !awk !gawk`, "", "", "format error: width or precision too large", ""},
+	{`BEGIN { printf "%.*f", -log(0), 1 }  # !awk !gawk`, "", "", "format error: width or precision too large", ""},
+	{`BEGIN { printf "[%*d][%.*s]", 1000000.9, 1, 1000000, "x" }`, "", "[" + strings.Repeat(" ", 999999) + "1][x]", "", ""},
 
 	// if and loop statements
 	{`BEGIN { if (1) print "t"; }`, "", "t\n", "", ""},
@@ -245,6 +282,11 @@ BEGIN {
 	{`BEGIN { a["x"]; "y" in a; for (k in a) print k, a[k] }`, "", "x \n", "", ""},
 	{`BEGIN { a[] }`, "", "", "parse error at 1:11: expected expression instead of ]", "syntax error"},
 	{`BEGIN { delete a[] }`, "", "", "parse error at 1:18: expected expression instead of ]", "syntax error"},
+	{"BEGIN {", "", "", "parse error at 1:8: expected } instead of EOF", "end of string"},
+	{"BEGIN {\n", "", "", "parse error at 1:8: expected } instead of EOF", "end of string"},
+	{"BEGIN {\r\n", "", "", "parse error at 1:8: expected } instead of EOF", "end of string"},
+	{"BEGIN {\nx = 1\n", "", "", "parse error at 2:6: expected } instead of EOF", "end of string"},
+	{"BEGIN {\n\n", "", "", "parse error at 2:1: expected } instead of EOF", "end of string"},
 	{`BEGIN { a["x"] = 3; a["y"] = 4; delete a; for (k in a) print k, a[k] }`, "", "", "", ""},
 	{`function f(a) { print "x" in a, "y" in a }  BEGIN { b["x"] = 3; f(b) }`, "", "1 0\n", "", ""},
 
@@ -385,6 +427,7 @@ BEGIN {
 	{`BEGIN { CONVFMT = "%x"; print 1234.5678 "" }`, "", "4d2\n", "", ""},
 	{`BEGIN { CONVFMT = "%o"; print 1234.5678 "" }`, "", "2322\n", "", ""},
 	{`BEGIN { CONVFMT = "%e"; print 1234.5678 "" }  # !windows-gawk`, "", "1.234568e+03\n", "", ""},
+	{`BEGIN { CONVFMT = "%#.3g"; x = 2.5 ""; CONVFMT = "[%08.3f]"; print x, 3.14159 "" }`, "", "2.50 [0003.142]\n", "", ""},
 	{`BEGIN { CONVFMT = "x%dy"; print 1234.5678 "" }`, "", "x1234y\n", "", ""},
 	{`BEGIN { CONVFMT = "abc"; print 1234.5678 "" }`, "", "abc\n", "", ""},
 	{`BEGIN { CONVFMT = ""; print "[" 1234.5678 "" "]" }`, "", "[]\n", "", ""},
@@ -412,6 +455,7 @@ BEGIN {
 	{`{ print NR, FNR } END { print NR, FNR }`, "a\nb\nc\n", "1 1\n2 2\n3 3\n3 3\n", "", ""},
 	// Other FNR behaviour is tested in goawk_test.go
 	{`BEGIN { print "|" FS "|"; FS="," } { print $1, $2 }`, "a b\na,b\nx,,y", "| |\na b \na b\nx \n", "", ""},
+	{`BEGIN { FS="," } { print NF, "<"$1">", "<"$NF">" }`, "a,b,c\nx\n,y,,\n,\nz,w", "3 <a> <c>\n1 <x> <x>\n4 <> <>\n2 <> <>\n2 <z> <w>\n", "", ""},
 	{`BEGIN { print "|" FS "|"; FS="\\." } { print $1, $2 }`, "a b\na.b\nx..y", "| |\na b \na b\nx \n", "", ""},
 	// ASCII unit and record separator
 	{`BEGIN { FS="\x1f"; RS="\x1e"; OFS="," } { print $1, $2, $3 }  # !posix`,
@@ -488,6 +532,18 @@ Record = record 3 and RT = []
 	{`BEGIN { RS=".." } { print $0 RT }  # !posix`, "foo bar bazz", "fo\no \nba\nr \nba\nzz\n", "", ""},
 	// Dynamically changing RS (regex) between records
 	{`BEGIN { RS="\\.+" } NR==2 { RS="x+" } { print NR, $0 }  # !posix !awk`, "1.2..3xxx4x5", "1 1\n2 2\n3 3\n4 4\n5 5\n", "", ""},
+	// Dynamically changing RS between different kinds of separator
+	{`BEGIN { RS="x" } NR==1 { RS="," } { print NR, $0 }`, "axb,c,d", "1 a\n2 b\n3 c\n4 d\n", "", ""},
+	{`NR==1 { RS="," } { print NR, $0 }`, "a\nb,c,d", "1 a\n2 b\n3 c\n4 d\n", "", ""},
+	{`BEGIN { RS="," } NR==1 { RS="\n" } { print NR, $0 }`, "a,b\nc,d", "1 a\n2 b\n3 c,d\n", "", ""},
+	{`BEGIN { RS="x" } NR==1 { RS="\\.+" } { print NR, $0 }  # !posix`, "axb..c..d", "1 a\n2 b\n3 c\n4 d\n", "", ""},
+	{`BEGIN { RS="\\.+" } NR==1 { RS="x" } { print NR, $0 }  # !posix`, "a..bxcxd", "1 a\n2 b\n3 c\n4 d\n", "", ""},
+	{`NR==1 { RS="" } { print NR ": " $0 }`, "a\nb\n\nc\nd\n", "1: a\n2: b\n3: c\nd\n", "", ""},
+	{`BEGIN { RS="" } NR==1 { RS="\n" } { print NR ": " $0 }`, "a\nb\n\nc\n\n\nd\n", "1: a\nb\n2: c\n3: \n4: \n5: d\n", "", ""},
+	{`BEGIN { RS="\\.+" } NR==1 { RS="" } { print NR ": " $0 }  # !posix`, "a..b\n\nc\nd", "1: a\n2: b\n3: c\nd\n", "", ""},
+	{`BEGIN { RS="" } NR==1 { RS="\\.+" } { print NR ": " $0 }  # !posix`, "a\n\nb..c..d", "1: a\n2: b\n3: c\n4: d\n", "", ""},
+	// Windows line endings are still handled after changing RS to "\n"
+	{`BEGIN { RS="," } NR==1 { RS="\n" } { print NR, length($0) }  # !awk !gawk - they keep the CR`, "a,b\r\nc\r\n", "1 1\n2 1\n3 1\n", "", ""},
 	{`
 # Regression test for https://github.com/xo/hail/applets/awk/internal/goawk/issues/143
 BEGIN { RS=".{9}" }
@@ -719,6 +775,12 @@ function f() {
 	{`BEGIN { print sprintf("%d", 12, 34) }`, "", "12\n", "", ""},
 	{`BEGIN { print sprintf("% 5d", 42) }`, "", "   42\n", "", ""},
 	{`BEGIN { print sprintf("%*s %.*s", 5, "abc", 5, "abcdefghi") }`, "", "  abc abcde\n", "", ""},
+	// A negative precision from "*" is taken as if it were omitted, like C. It's truncated to an integer first.
+	{`BEGIN { printf "%.*f|%.*s|%.*d|%-*.*d|%05.*d|%.*g|%.*c|", -1, 3.14159, -2, "abc", -1, 5, 4, -1, 7, -1, 42, -1, 3.14159265, -1, "hi" }`, "", "3.141590|abc|5|7   |00042|3.14159|h|", "", ""},
+	{`BEGIN { printf "[%.*f][%.*d][%*d][%*d]", -0.5, 3.14159, -0.9, 0, 2.7, 1, -2.7, 1 }`, "", "[3][][ 1][1 ]", "", ""},
+	// A nan width or precision is taken as if it were omitted, as is any negative precision
+	{`BEGIN { nan = log(-1); inf = -log(0); printf "[%*s|][%.*f][%.*d][%.*d]", nan, "x", -inf, 1.5, -3e9, 1, -1e19, 2 }  # !awk`, "", "[x|][1.500000][1][2]", "", ""},
+	{`BEGIN { nan = log(-1); printf "[%.*s]", nan, "abc" }  # !awk !gawk - Gawk casts nan to long: on x86-64 that's negative (omitted), on arm64 it's 0`, "", "[abc]", "", ""},
 	{`BEGIN { print substr("food", 1) }`, "", "food\n", "", ""},
 	{`BEGIN { print substr("food", 1, 2) }`, "", "fo\n", "", ""},
 	{`BEGIN { print substr("food", 1, 4) }`, "", "food\n", "", ""},
@@ -756,6 +818,8 @@ function f() {
 	{`{ print sub(/\./, ",", $f()); print }  function f() { print "f"; return 2 }`,
 		"x 1.2.3 y", "f\n1\nx 1,2.3 y\n", "", ""},
 	{`{ print sub(/\./, ","); print $0 }`, "1.2.3", "1\n1,2.3\n", "", ""},
+	{`BEGIN { x = 1.23456789; print sub(/z/, "a", x); printf "%.8f\n", x }`, "", "0\n1.23456789\n", "", ""},
+	{`{ a[1] = $1; print gsub(/z/, "a", a[1]); print (a[1] < 2) }`, "10", "0\n0\n", "", ""},
 	{`BEGIN { x = "1.2.3"; print gsub(/\./, ",", x); print x }`, "", "2\n1,2,3\n", "", ""},
 	{`{ print gsub(/\./, ","); print $0 }`, "1.2.3", "2\n1,2,3\n", "", ""},
 	{`{ print gsub(/[0-9]/, "(&)"); print $0 }`, "0123x. 42y", "6\n(0)(1)(2)(3)x. (4)(2)y\n", "", ""},
@@ -1050,6 +1114,10 @@ BEGIN { x[1]=3; f5(x); print x[1] }
 	{`BEGIN { print >"out"; close("out"); getline <"out"; print >"out" }  # !awk !gawk`, "", "", "can't write to reader stream", ""},
 	{`BEGIN { print >"out"; close("out"); getline <"out"; print |"out" }  # !awk !gawk`, "", "", "can't write to reader stream", ""},
 
+	// Errors closing a file are reported, even when the write only fails at the final flush
+	{`BEGIN { print "x" >"/dev/full" }  # !windows !darwin`, "", "error closing \"/dev/full\": write /dev/full: no space left on device\n", "", "No space left on device"},
+	{`BEGIN { print "x" >"/dev/full"; close("/dev/full") }  # !windows !darwin`, "", "error closing \"/dev/full\": write /dev/full: no space left on device\n", "", "No space left on device"},
+
 	// The value of close() on a pipe emulates gawk behavior. Results are identical for both
 	// input and output. Windows does not do POSIX signals. Windows gawk uses cmd.exe, not sh.exe.
 	{`BEGIN { cmd="read FOO; exit 9"; print "" |cmd; print close(cmd) } # !awk !posix !windows-gawk`, "", "9\n", "", ""},
@@ -1061,6 +1129,18 @@ BEGIN { x[1]=3; f5(x); print x[1] }
 	{`BEGIN { print getline x < "-"; print x }`, "a\nb\n", "1\na\n", "", ""},
 	{`{ print $0; print getline x <"-"; print x }`, "one\ntwo\n", "one\n0\n\ntwo\n0\n\n", "", ""},
 	{`BEGIN { print "x" >"-"; print "y" >"-" }`, "", "x\ny\n", "", ""},
+
+	// A nested expression (parens, call args, subscript) before ">" in a
+	// print argument must not stop ">" being parsed as a redirect.
+	// (Skip Gawk on Windows, as /dev/stdout doesn't exist there.)
+	{`function f(x) { return x }  BEGIN { print f(3) >"/dev/stdout" }  # !windows-gawk`, "", "3\n", "", ""},
+	{`BEGIN { print (3) >"/dev/stdout" }  # !windows-gawk`, "", "3\n", "", ""},
+	{`BEGIN { print (1>2) >"/dev/stdout" }  # !windows-gawk`, "", "0\n", "", ""},
+	{`BEGIN { print (1) 2 >"/dev/stdout" }  # !windows-gawk`, "", "12\n", "", ""},
+	{`BEGIN { a[1]=3; print a[1] >"/dev/stdout" }  # !windows-gawk`, "", "3\n", "", ""},
+	{`BEGIN { print substr("abc", 2) >"/dev/stdout" }  # !windows-gawk`, "", "bc\n", "", ""},
+	{`BEGIN { printf "%d\n", length("abc") >"/dev/stdout" }  # !windows-gawk`, "", "3\n", "", ""},
+	{`BEGIN { print 1, (2), 3 >"/dev/stdout" }  # !windows-gawk`, "", "1 2 3\n", "", ""},
 
 	// fflush() function - tests parsing and some edge cases, but not
 	// actual flushing behavior (that's partially tested in TestFlushes).
@@ -1246,16 +1326,15 @@ func TestInterp(t *testing.T) {
 			testName = testName[:70]
 		}
 		flags := test.Flags()
-		var skipWindows bool
-		if f, ok := flags["windows"]; !f && ok && runtime.GOOS == "windows" {
-			skipWindows = true
-		}
+		// "!windows", "!darwin", and so on skip the test on that OS
+		f, ok := flags[runtime.GOOS]
+		skipOS := !f && ok
 
 		// Run it through external awk program first
 		if awkExe != "" {
 			runAWK := func(t *testing.T, posix bool) {
-				if skipWindows {
-					t.Skip("skipping windows")
+				if skipOS {
+					t.Skipf("skipping on %s", runtime.GOOS)
 				}
 
 				var f, ok bool
@@ -1327,33 +1406,13 @@ func TestInterp(t *testing.T) {
 
 		// Then test it in GoAWK
 		t.Run(testName, func(t *testing.T) {
-			if skipWindows {
-				t.Skip("skipping windows")
+			if skipOS {
+				t.Skipf("skipping on %s", runtime.GOOS)
 			}
 			testGoAWK(t, test.src, test.in, test.out, test.err, nil, nil)
 		})
 	}
 	_ = os.Remove("out")
-}
-
-// Version of bytes.Buffer that's safe for concurrent writes. This
-// makes certain tests that write to Output and Error at once (due
-// to os/exec) work correctly.
-type concurrentBuffer struct {
-	buffer bytes.Buffer
-	mutex  sync.Mutex
-}
-
-func (b *concurrentBuffer) Write(data []byte) (int, error) {
-	b.mutex.Lock()
-	defer b.mutex.Unlock()
-	return b.buffer.Write(data)
-}
-
-func (b *concurrentBuffer) String() string {
-	b.mutex.Lock()
-	defer b.mutex.Unlock()
-	return b.buffer.String()
 }
 
 func testGoAWKBase(
@@ -1382,7 +1441,7 @@ func testGoAWKBase(
 		t.Fatalf("disassembler returned an error: %v", err)
 	}
 
-	outBuf := &concurrentBuffer{}
+	outBuf := &bytes.Buffer{}
 	config := &interp.Config{
 		Stdin:  strings.NewReader(in),
 		Output: outBuf,
@@ -1767,6 +1826,98 @@ func TestConfigVarsCorrect(t *testing.T) {
 	}
 }
 
+// Test printf against Gawk with every combination of flags, and a range of
+// widths, precisions, conversions, and values.
+func TestPrintfMatchesGawk(t *testing.T) {
+	if !strings.Contains(awkExe, "gawk") || runtime.GOOS == "windows" {
+		// Windows Gawk formats some things differently, such as using three
+		// digits for the %e exponent.
+		t.Skip("only run with Gawk, and not on Windows")
+	}
+
+	flags := []string{"-", "+", " ", "#", "0"}
+	var flagSets []string
+	for mask := 0; mask < 1<<len(flags); mask++ {
+		var s string
+		for i, flag := range flags {
+			if mask&(1<<i) != 0 {
+				s += flag
+			}
+		}
+		flagSets = append(flagSets, s)
+	}
+	widths := []string{"", "1", "8"}
+	precs := []string{"", ".", ".1", ".3", ".10"}
+	// Not included: fractions between -1 and 1 for the integer conversions
+	// (Gawk checks for zero before truncating them, unlike C, so "%.0d" of 0.5
+	// gives "0" instead of ""), and values whose rounding increases the
+	// exponent with "%#g" (a glibc bug: see the "%#g" test in interpTests).
+	ints := []string{"0", "1", "-1", "42", "-42", "3.99", "-3.99", "255", "123456789", "1e15+0.3", "-0.0"}
+	floats := append(ints, "0.5", "2.5", "0.000123456", "1e-5", "1e100", "-1e-100", "100000", "1e6", "9.9999995")
+	strs := []string{`""`, `"a"`, `"hello"`, `"12abc"`, `65`, `97.9`}
+
+	var src strings.Builder
+	src.WriteString("BEGIN {\n")
+	for _, verb := range "diouxXeEfFgGcs" {
+		values := floats
+		switch verb {
+		case 'd', 'i', 'o', 'u', 'x', 'X':
+			values = ints
+		case 'c', 's':
+			values = strs
+		}
+		for _, flagSet := range flagSets {
+			for _, width := range widths {
+				for _, prec := range precs {
+					format := "%" + flagSet + width + prec + string(verb)
+					for _, value := range values {
+						fmt.Fprintf(&src, "printf \"%%s\\t[%s]\\n\", %q, %s\n", format, format+" "+value, value)
+					}
+				}
+			}
+		}
+	}
+	src.WriteString("}\n")
+
+	srcPath := filepath.Join(t.TempDir(), "printf.awk")
+	err := os.WriteFile(srcPath, []byte(src.String()), 0o644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(awkExe, "-f", srcPath)
+	cmd.Env = []string{"LC_ALL=C"}
+	expected, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("error running %s: %v", awkExe, err)
+	}
+
+	prog, err := parser.ParseProgram([]byte(src.String()), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var output bytes.Buffer
+	_, err = interp.ExecProgram(prog, &interp.Config{Output: &output})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	expectedLines := strings.Split(string(expected), "\n")
+	outputLines := strings.Split(output.String(), "\n")
+	if len(outputLines) != len(expectedLines) {
+		t.Fatalf("expected %d lines, got %d", len(expectedLines), len(outputLines))
+	}
+	failures := 0
+	for i := range expectedLines {
+		if outputLines[i] != expectedLines[i] {
+			t.Errorf("expected %q, got %q", expectedLines[i], outputLines[i])
+			failures++
+			if failures >= 20 {
+				t.Fatalf("too many failures")
+			}
+		}
+	}
+}
+
 func TestCharsMode(t *testing.T) {
 	tests := []struct {
 		src string
@@ -1855,6 +2006,36 @@ func fakeExec(ctx context.Context, cmdline string, stdin io.Reader, stdout, stde
 		return strconv.Atoi(arg)
 	case "ctx":
 		return ctx.Value(execKey{}).(int), nil
+	case "cat":
+		_, err := io.Copy(stdout, stdin)
+		return 0, err
+	case "drain":
+		// Says it has started, then reads stdin in small chunks till EOF.
+		if _, err := io.WriteString(stdout, "started\n"); err != nil {
+			return 1, nil
+		}
+		buf := make([]byte, 10)
+		for {
+			_, err := stdin.Read(buf)
+			if err == io.EOF {
+				return 0, nil
+			}
+			if err != nil {
+				return 0, err
+			}
+		}
+	case "spam":
+		// Like yes | head, but writes each line separately.
+		n, err := strconv.Atoi(arg)
+		if err != nil {
+			return 0, err
+		}
+		for i := 0; i < n; i++ {
+			if _, err := io.WriteString(stdout, "s\n"); err != nil {
+				return 1, nil
+			}
+		}
+		return 0, nil
 	}
 	return 0, fmt.Errorf("%s: not found", name)
 }
@@ -1881,12 +2062,110 @@ func TestExec(t *testing.T) {
 		{`BEGIN { print "a" | "upper"; print "b" | "upper"; print close("upper") }`, "", "A\nB\n0\n"},
 		{`BEGIN { print "a" | "exit 5"; print close("exit 5") }`, "", "5\n"},
 		{`BEGIN { print "x" | "upper" }`, "", "X\n"},
+		{`BEGIN { print "x" | "nope" }`, "", "error closing \"nope\": nope: not found\n"},
+		{`BEGIN { "nope" | getline; print "end" }`, "", "end\nerror closing \"nope\": nope: not found\n"},
 	}
 	for _, test := range tests {
 		t.Run(test.src, func(t *testing.T) {
 			testGoAWK(t, test.src, test.in, test.out, "", nil, func(config *interp.Config) {
 				config.Exec = fakeExec
 			})
+		})
+	}
+}
+
+// TestPipeConcurrentOutput tests that a command started by print | "cmd" or
+// "cmd" | getline can write to Output and Error while the program also writes
+// to them (run with -race to check), and that each record the program prints
+// is written whole, not interleaved with the command's output.
+func TestPipeConcurrentOutput(t *testing.T) {
+	const srcFormat = `BEGIN {
+	print "" | "%[1]s"  # writes lines of "s" to Output while we print
+	for (i = 0; i < 1000; i++) {
+		print "piped" | "cat"
+		print "o", "u", "t"
+		print "e", "r", "r" > "/dev/stderr"
+	}
+	close("cat")
+	while (("cat" | getline line) > 0) {
+		print "r", "e", "a", "d"
+		print "e", "r", "r" > "/dev/stderr"
+	}
+	close("%[1]s")
+}`
+	for _, name := range []string{"Exec", "os/exec"} {
+		t.Run(name, func(t *testing.T) {
+			if name == "os/exec" && runtime.GOOS == "windows" {
+				t.Skip("skipping on Windows: no cat command")
+			}
+			spam := "yes s | head -n 10000"
+			if name == "Exec" {
+				spam = "spam 10000"
+			}
+			prog, err := parser.ParseProgram([]byte(fmt.Sprintf(srcFormat, spam)), nil)
+			if err != nil {
+				t.Fatalf("error parsing: %v", err)
+			}
+			var out bytes.Buffer
+			config := &interp.Config{
+				Stdin:  strings.NewReader(strings.Repeat("x\n", 1000)),
+				Output: &out,
+				Error:  &out,
+			}
+			if name == "Exec" {
+				config.Exec = fakeExec
+			}
+			_, err = interp.ExecProgram(prog, config)
+			if err != nil {
+				t.Fatalf("error executing: %v", err)
+			}
+			counts := make(map[string]int)
+			for _, line := range strings.Split(strings.TrimSuffix(normalizeNewlines(out.String()), "\n"), "\n") {
+				counts[line]++
+			}
+			expected := map[string]int{"s": 10000, "piped": 1000, "o u t": 1000, "r e a d": 1000, "e r r": 2000}
+			if !reflect.DeepEqual(counts, expected) {
+				t.Fatalf("expected line counts %v, got %v", expected, counts)
+			}
+		})
+	}
+}
+
+// TestPipeConcurrentInput tests that a command started by "cmd" | getline can
+// read Stdin while the program also reads it (run with -race to check).
+func TestPipeConcurrentInput(t *testing.T) {
+	const src = `
+NR == 1 { "%[1]s" | getline line }  # reads Stdin while we do
+END { close("%[1]s"); print line }
+`
+	for _, name := range []string{"Exec", "os/exec"} {
+		t.Run(name, func(t *testing.T) {
+			if name == "os/exec" && runtime.GOOS == "windows" {
+				t.Skip("skipping on Windows: no cat command")
+			}
+			drain := "echo started; cat >/dev/null"
+			if name == "Exec" {
+				drain = "drain"
+			}
+			prog, err := parser.ParseProgram([]byte(fmt.Sprintf(src, drain)), nil)
+			if err != nil {
+				t.Fatalf("error parsing: %v", err)
+			}
+			var out bytes.Buffer
+			config := &interp.Config{
+				Stdin:  strings.NewReader(strings.Repeat("x\n", 100000)),
+				Output: &out,
+			}
+			if name == "Exec" {
+				config.Exec = fakeExec
+			}
+			_, err = interp.ExecProgram(prog, config)
+			if err != nil {
+				t.Fatalf("error executing: %v", err)
+			}
+			if normalizeNewlines(out.String()) != "started\n" {
+				t.Fatalf("expected output %q, got %q", "started\n", out.String())
+			}
 		})
 	}
 }
@@ -1914,6 +2193,40 @@ func TestExecContext(t *testing.T) {
 	}
 }
 
+func TestExecCancel(t *testing.T) {
+	for _, src := range []string{
+		`BEGIN { "c" | getline }`,
+		`BEGIN { "c" | getline; close("c") }`,
+		`BEGIN { print "x" | "c" }`,
+		`BEGIN { print "x" | "c"; close("c") }`,
+	} {
+		t.Run(src, func(t *testing.T) {
+			prog, err := parser.ParseProgram([]byte(src), nil)
+			if err != nil {
+				t.Fatalf("error parsing: %v", err)
+			}
+			interpreter, err := interp.New(prog)
+			if err != nil {
+				t.Fatalf("error creating interpreter: %v", err)
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			var stderr bytes.Buffer
+			_, _ = interpreter.ExecuteContext(ctx, &interp.Config{
+				Output: io.Discard,
+				Error:  &stderr,
+				Exec: func(ctx context.Context, cmdline string, stdin io.Reader, stdout, stderr io.Writer) (int, error) {
+					cancel()
+					return 0, ctx.Err()
+				},
+			})
+			if stderr.Len() != 0 {
+				t.Fatalf("expected no error output, got %q", stderr.String())
+			}
+		})
+	}
+}
+
 // TestStderrOutput tests programs that write to stderr as well as stdout
 // (interpTests compares stdout only, and testGoAWK merges the two streams).
 func TestStderrOutput(t *testing.T) {
@@ -1936,7 +2249,7 @@ func TestStderrOutput(t *testing.T) {
 			if err != nil {
 				t.Fatalf("error parsing: %v", err)
 			}
-			var outBuf, errBuf concurrentBuffer
+			var outBuf, errBuf bytes.Buffer
 			_, err = interp.ExecProgram(prog, &interp.Config{
 				Output: &outBuf,
 				Error:  &errBuf,
@@ -1992,7 +2305,7 @@ func TestSystemCommandNotFound(t *testing.T) {
 	if err != nil {
 		t.Fatalf("error parsing: %v", err)
 	}
-	outBuf := &concurrentBuffer{}
+	outBuf := &bytes.Buffer{}
 	config := &interp.Config{
 		Output: outBuf,
 		Error:  outBuf,
@@ -2001,7 +2314,7 @@ func TestSystemCommandNotFound(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
-	got := outBuf.buffer.String()
+	got := outBuf.String()
 	if !strings.Contains(got, "foobar3982") || !(strings.Contains(got, "not found") || strings.Contains(got, "denied")) {
 		t.Fatalf(`expected output to contain "foobar3982" and "not found" or "denied", got %q`, got)
 	}
@@ -2493,7 +2806,7 @@ func TestMultiRead(t *testing.T) {
 			if err != nil {
 				t.Fatalf("error parsing program: %v", err)
 			}
-			outBuf := &concurrentBuffer{}
+			outBuf := &bytes.Buffer{}
 			config := &interp.Config{
 				Stdin:  &sliceReader{reads: test.reads},
 				Output: outBuf,
@@ -3262,6 +3575,13 @@ func BenchmarkGetField(b *testing.B) {
 	input := strings.Join(inputLines, "\n")
 	expected := strings.Join(expectedLines, "\n")
 	benchmarkProgram(b, nil, input, expected, "{ print $1, $3 }")
+}
+
+func BenchmarkSingleByteFS(b *testing.B) {
+	b.StopTimer()
+	b.ReportAllocs()
+	input := strings.Repeat("a,b,c,d,e,f,g,h\n", b.N)
+	benchmarkProgram(b, nil, input, fmt.Sprint(8*b.N), `BEGIN { FS="," } { n += NF } END { print n }`)
 }
 
 func BenchmarkSetField(b *testing.B) {

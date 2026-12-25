@@ -4,7 +4,6 @@ package interp
 
 import (
 	"context"
-	"math"
 
 	"github.com/xo/hail/applets/awk/internal/goawk/internal/resolver"
 	"github.com/xo/hail/applets/awk/internal/goawk/parser"
@@ -50,15 +49,7 @@ func New(program *parser.Program) (*Interpreter, error) {
 // Note that config.Funcs must be the same value provided to
 // parser.ParseProgram, and must not change between calls to Execute.
 func (p *Interpreter) Execute(config *Config) (int, error) {
-	p.interp.resetCore()
-	p.interp.checkCtx = false
-
-	err := p.interp.setExecuteConfig(config)
-	if err != nil {
-		return 0, err
-	}
-
-	return p.interp.executeAll()
+	return p.ExecuteContext(context.Background(), config)
 }
 
 // Array returns a map representing the items in the named AWK array. AWK
@@ -157,8 +148,7 @@ func (p *Interpreter) ResetVars() {
 // rand() produces the same sequence it would have after calling New. This is
 // a relatively CPU-intensive operation.
 func (p *Interpreter) ResetRand() {
-	p.interp.randSeed = 1.0
-	p.interp.random.Seed(int64(math.Float64bits(p.interp.randSeed)))
+	p.interp.seedRandom(initialRandSeed)
 }
 
 // ExecuteContext is like Execute, but takes a context to allow the caller to

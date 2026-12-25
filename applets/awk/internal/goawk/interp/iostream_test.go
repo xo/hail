@@ -1,6 +1,7 @@
 package interp
 
 import (
+	"context"
 	"errors"
 	"io"
 	"os"
@@ -30,19 +31,17 @@ func TestStreamDoubleClose(t *testing.T) {
 		out := newOutFileStream(f, outputStreamBufferSize)
 		checkDoubleClose(t, out)
 	})
-	// hail: the copy has no os/exec, so the commands run through Exec.
-	t.Run("InExec", func(t *testing.T) {
-		// The stream closes before the command writes, so the command
-		// writes nothing.
-		in := newInExecStream(func(stdout io.Writer) (int, error) {
-			return 0, nil
+	t.Run("InCmd", func(t *testing.T) {
+		defaultExec := shellExec(defaultShellCommand)
+		in := newInCmdStream(func(stdout io.Writer) (int, error) {
+			return defaultExec(context.Background(), "echo close me", nil, stdout, nil)
 		})
 		checkDoubleClose(t, in)
 	})
-	t.Run("OutExec", func(t *testing.T) {
-		out := newOutExecStream(func(stdin io.Reader) (int, error) {
-			_, err := io.Copy(io.Discard, stdin)
-			return 0, err
+	t.Run("OutCmd", func(t *testing.T) {
+		defaultExec := shellExec(defaultShellCommand)
+		out := newOutCmdStream(func(stdin io.Reader) (int, error) {
+			return defaultExec(context.Background(), "echo close me", stdin, io.Discard, nil)
 		})
 		checkDoubleClose(t, out)
 	})
