@@ -26,9 +26,9 @@ const (
 
 // runLinks lists the applets, or makes or removes their links, and ends the
 // process, when the arguments args of the process ask for that. It returns
-// when they do not.
+// when they do not, and under the name of another shell.
 func runLinks(args []string) {
-	if len(args) < 2 {
+	if len(args) < 2 || shellName(args[0]) != "" {
 		return
 	}
 	switch dir, install := strings.CutPrefix(args[1], installOption); {

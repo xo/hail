@@ -1,6 +1,6 @@
 # D48. hail runs an applet in its own process when the file that the search finds is hail
 
-Status: Proposed. Amended by D76 for the name hail.
+Status: Proposed. Amended by D76 for the name hail, and by D79 for making the links.
 
 The maintainer proposed on 2026-12-06 that each applet is also a link on
 the disk, such as `/usr/bin/cp` to `hail`. Another program that runs the

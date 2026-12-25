@@ -86,6 +86,24 @@ func TestInstallLinks(t *testing.T) {
 	}
 }
 
+// TestLinkOptionsOfBash checks that hail under the name of another shell
+// refuses the options of the links, as bash does (D79).
+func TestLinkOptionsOfBash(t *testing.T) {
+	self, err := os.Executable()
+	if err != nil {
+		t.Skipf("finding the test binary: %v", err)
+	}
+	env := append(os.Environ(), asHail+"=1")
+	for _, name := range []string{"bash", "sh", "rbash"} {
+		for _, option := range []string{"--list-applets", "--install-links=" + t.TempDir(), "--remove-links=" + t.TempDir()} {
+			stdout, stderr, st := runProgram(t, 30*time.Second, self, env, name, option)
+			if flag, _, _ := strings.Cut(option, "="); stdout != "" || !strings.Contains(stderr, flag) || !strings.Contains(stderr, "invalid option") || st.Code != 2 {
+				t.Errorf("%s %s = %q, %q, %d", name, option, stdout, stderr, st.Code)
+			}
+		}
+	}
+}
+
 // TestAppletLinks runs hail under the name of an applet, as a link does,
 // and with --applet=NAME (D48).
 func TestAppletLinks(t *testing.T) {

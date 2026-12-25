@@ -1926,7 +1926,7 @@ attribute belongs to a process. Their program is then a copy of hail named
 `cp`.
 
 `hail --install-links=DIR` makes a link to hail in the folder DIR for each
-applet of the build, and `hail --remove-links=DIR` removes them.
+applet of the build, and `hail --remove-links=DIR` removes them (D79).
 `hail --list-applets` prints the names, one on each line, for a package that
 makes the links on its own. Each option counts only as the first argument of
 hail, and never under the name of an applet or of another shell. The folder
