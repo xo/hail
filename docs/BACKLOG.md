@@ -5042,3 +5042,15 @@ These parts are the ones that a user can meet:
 
 `appletgolden -fuzz` does not know `patch`. The comparison on random runs of
 2026-12-25 used a script outside the repository.
+
+## W245. The applets open /dev/null on Windows
+
+On Windows, an applet does not open `/dev/null`, although the shell does for
+`> /dev/null`. On 2026-12-25 `cat`, `cp`, `curl -o`, `dd`, `diff`, `sort -o`,
+`tee` and `wget -O` failed with `No such file or directory` in `hail-win11`.
+Scripts use these forms often.
+
+`Shell.resolve` names the device `NUL`, and `Invocation.Resolve` does not. The
+same rule belongs there. `cp`, `mv`, `rm` and `install` must then treat the
+device as a device, so that none of them replaces or removes it. A case of each
+of these applets runs in the VM.
