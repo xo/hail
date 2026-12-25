@@ -1,6 +1,6 @@
-# The answers of test (GNU coreutils) 9.12 to the cases in testdata/applets/test.yaml,
+# The answers of test (GNU coreutils) 9.13 to the cases in testdata/applets/test.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: test (GNU coreutils) 9.12
+reference: test (GNU coreutils) 9.13
 cases:
 - name: no argument
   stdout: ""
@@ -1438,3 +1438,31 @@ cases:
   stdout: ""
   stderr: "test: invalid integer ‘x’\n"
   status: 2
+- name: three arguments open -a close
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: three arguments open -o close
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: three arguments -f -a -d
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: three arguments not -a not
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: three arguments empty -o x
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: three arguments x -a empty
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: three arguments not -o empty
+  stdout: ""
+  stderr: ""
+  status: 0

@@ -324,3 +324,8 @@ cases:
     args: [tail, "+3", f]
     env: [POSIXLY_CORRECT=1]
     files: *six
+  - name: a missing file between two files
+    args: ["tail", "-n1", "a", "no", "b"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}

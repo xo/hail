@@ -71,6 +71,7 @@ func TestFind(t *testing.T) {
 		{[]string{"sleep"}, "30 10\n", 0},
 		{[]string{"-s", "sleep"}, "30\n", 0},
 		{[]string{"-S", ",", "sleep", "zzsl"}, "30,10,20\n", 0},
+		{[]string{"-S", "", "sleep"}, "30\x0010\n", 0},
 		{[]string{"-d", ":", "sleep"}, "30:10\n", 0},
 		{[]string{"-o", "30", "sleep"}, "10\n", 0},
 		{[]string{"/usr/bin/sleep"}, "30 10\n", 0},

@@ -226,6 +226,19 @@ func (d *osDir) Remove(name string, dir bool) error {
 	return nil
 }
 
+// Rename gives the entry oldname the name newname.
+func (d *osDir) Rename(oldname, newname string) error {
+	for _, name := range []string{oldname, newname} {
+		if err := element("rename", name); err != nil {
+			return err
+		}
+	}
+	if err := unix.Renameat(d.fd, oldname, d.fd, newname); err != nil {
+		return &fs.PathError{Op: "rename", Path: oldname, Err: err}
+	}
+	return nil
+}
+
 // Chmod sets the mode of the entry name. It fails on a symbolic link.
 func (d *osDir) Chmod(name string, mode fs.FileMode) error {
 	if err := element("chmod", name); err != nil {

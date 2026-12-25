@@ -147,3 +147,7 @@ cases:
   - name: -d with a bad date in C.UTF-8
     args: [touch, -d, bogus, f]
     env: [LC_ALL=C.UTF-8]
+  - name: a file that ends in a slash
+    args: ["touch", "a/"]
+    files:
+      - {path: a, data: "a"}

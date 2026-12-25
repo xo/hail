@@ -481,7 +481,7 @@ func (w *watcher) layout(output []byte) []string {
 				}
 			case r == 0x1b && w.o.color && i+1 < len(rs) && rs[i+1] == '[':
 				j := i + 2
-				for j < len(rs) && (rs[j] >= '0' && rs[j] <= '9' || rs[j] == ';') {
+				for j < len(rs) && (rs[j] >= '0' && rs[j] <= '9' || rs[j] == ';' || rs[j] == ':') {
 					j++
 				}
 				if j < len(rs) && rs[j] == 'm' {

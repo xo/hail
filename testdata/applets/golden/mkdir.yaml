@@ -1,6 +1,6 @@
-# The answers of mkdir (GNU coreutils) 9.12 to the cases in testdata/applets/mkdir.yaml,
+# The answers of mkdir (GNU coreutils) 9.13 to the cases in testdata/applets/mkdir.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: mkdir (GNU coreutils) 9.12
+reference: mkdir (GNU coreutils) 9.13
 cases:
 - name: a directory
   stdout: ""
@@ -353,3 +353,11 @@ cases:
   stdout: ""
   stderr: "mkdir: invalid mode ‘it's é’\n"
   status: 1
+- name: a file that ends in a slash
+  stdout: ""
+  stderr: "mkdir: cannot create directory 'a/': File exists\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"

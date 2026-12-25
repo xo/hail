@@ -245,3 +245,17 @@ cases:
   - name: an empty name of a reference with a size
     args: [truncate, -r, "", -s, "5", f]
     files: *f
+  - name: a file that ends in a slash
+    args: ["truncate", "-s", "1", "a/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a new file that ends in a slash
+    args: ["truncate", "-s", "1", "x/"]
+  - name: white space before the modifier
+    args: ["truncate", "-s", " >5", "a"]
+    files:
+      - {path: a, data: "a"}
+  - name: white space after a sign
+    args: ["truncate", "-s", "+ 1", "a"]
+    files:
+      - {path: a, data: "a"}

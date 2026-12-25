@@ -1,7 +1,7 @@
 package colordb
 
 // Database is the database of colors that dircolors -p of GNU coreutils
-// 9.12 printed on 2026-12-06, as it is. The notice at its top is the
+// 9.13 printed on 2026-12-25, as it is. The notice at its top is the
 // license of the text: the GNU all-permissive license, which lets hail hold
 // it, under the MIT license of hail, while the notice stays with it. Keep
 // the notice when this text changes.
@@ -102,13 +102,9 @@ EXEC 01;32
 #.csh 01;32
 # archives or compressed (bright red)
 .7z 01;31
-.ace 01;31
-.alz 01;31
 .apk 01;31
-.arc 01;31
-.arj 01;31
-.bz 01;31
 .bz2 01;31
+.bz3 01;31
 .cab 01;31
 .cpio 01;31
 .crate 01;31
@@ -137,8 +133,8 @@ EXEC 01;32
 .t7z 01;31
 .tar 01;31
 .taz 01;31
-.tbz 01;31
 .tbz2 01;31
+.tbz3 01;31
 .tgz 01;31
 .tlz 01;31
 .txz 01;31
@@ -152,10 +148,10 @@ EXEC 01;32
 .xz 01;31
 .z 01;31
 .zip 01;31
-.zoo 01;31
 .zst 01;31
 # image formats
 .avif 01;35
+.heic 01;35
 .jpg 01;35
 .jpeg 01;35
 .jxl 01;35
@@ -199,7 +195,6 @@ EXEC 01;32
 .fli 01;35
 .flv 01;35
 .gl 01;35
-.dl 01;35
 .xcf 01;35
 .xwd 01;35
 .yuv 01;35

@@ -86,3 +86,13 @@ cases:
     args: [timeout, "1", printf, -v]
   - name: the name of the program in a message
     args: [/usr/bin/timeout, x, "true"]
+  - name: quiet after verbose
+    args: ["timeout", "-v", "-q", "0.05", "sleep", "5"]
+  - name: verbose after quiet
+    args: ["timeout", "-q", "-v", "0.05", "sleep", "5"]
+  - name: quiet and a command that does not exist
+    args: ["timeout", "-q", "5", "./nosuch"]
+  - name: the short preserve-status
+    args: ["timeout", "-p", "0.05", "sleep", "5"]
+  - name: the short foreground
+    args: ["timeout", "-f", "0.05", "sleep", "5"]

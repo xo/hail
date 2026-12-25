@@ -2291,3 +2291,245 @@ cases:
   stdout: "Usage: patch [OPTION]... [ORIGFILE [PATCHFILE]]\n\nInput options:\n\n  -p NUM  --strip=NUM  Strip NUM leading components from file names.\n  -F LINES  --fuzz LINES  Set the fuzz factor to LINES for inexact matching.\n  -l  --ignore-whitespace  Ignore white space changes between patch and input.\n\n  -c  --context  Interpret the patch as a context difference.\n  -e  --ed  Interpret the patch as an ed script.\n  -n  --normal  Interpret the patch as a normal difference.\n  -u  --unified  Interpret the patch as a unified difference.\n\n  -N  --forward  Ignore patches that appear to be reversed or already applied.\n  -R  --reverse  Assume patches were created with old and new files swapped.\n\n  -i PATCHFILE  --input=PATCHFILE  Read patch from PATCHFILE instead of stdin.\n\nOutput options:\n\n  -o FILE  --output=FILE  Output patched files to FILE.\n  -r FILE  --reject-file=FILE  Output rejects to FILE.\n\n  -D NAME  --ifdef=NAME  Make merged if-then-else output using NAME.\n  --merge  Merge using conflict markers instead of creating reject files.\n  -E  --remove-empty-files  Remove output files that are empty after patching.\n\n  -Z  --set-utc  Set times of patched files, assuming diff uses UTC (GMT).\n  -T  --set-time  Likewise, assuming local time.\n\n  --quoting-style=WORD   output file names using quoting style WORD.\n    Valid WORDs are: literal, shell, shell-always, c, escape.\n    Default is taken from QUOTING_STYLE env variable, or 'shell' if unset.\n\nBackup and version control options:\n\n  -b  --backup  Back up the original contents of each file.\n  --backup-if-mismatch  Back up if the patch does not match exactly.\n  --no-backup-if-mismatch  Back up mismatches only if otherwise requested.\n\n  -V STYLE  --version-control=STYLE  Use STYLE version control.\n\tSTYLE is either 'simple', 'numbered', or 'existing'.\n  -B PREFIX  --prefix=PREFIX  Prepend PREFIX to backup file names.\n  -Y PREFIX  --basename-prefix=PREFIX  Prepend PREFIX to backup file basenames.\n  -z SUFFIX  --suffix=SUFFIX  Append SUFFIX to backup file names.\n\n  -g NUM  --get=NUM  Get files from RCS etc. if positive; ask if negative.\n\nMiscellaneous options:\n\n  -t  --batch  Ask no questions; skip bad-Prereq patches; assume reversed.\n  -f  --force  Like -t, but ignore bad-Prereq patches, and assume unreversed.\n  -s  --quiet  --silent  Work silently unless an error occurs.\n  --verbose  Output extra information about the work being done.\n  --dry-run  Do not actually change any files; just print what would happen.\n  --posix  Conform to the POSIX standard.\n\n  -d DIR  --directory=DIR  Change the working directory to DIR first.\n  --reject-format=FORMAT  Create 'context' or 'unified' rejects.\n  --binary  Read and write data in binary mode.\n  --read-only=BEHAVIOR  How to handle read-only input files: 'ignore' that they\n                        are read-only, 'warn' (default), or 'fail'.\n\n  -v  --version  Output version info.\n  --help  Output this help.\n\nReport bugs to <bug-patch@gnu.org>.\n"
   stderr: ""
   status: 0
+- name: a line number far past the end of the file
+  stdout: "patching file f\nHunk #1 succeeded at 1 (offset -999999999998 lines).\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      3
+      2
+      3
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: the largest line number, and a hunk that does not match
+  stdout: "patching file f\nReversed (or previously applied) patch detected!  Assume -R? [n] \nApply anyway? [n] \nSkipping patch.\n1 out of 1 hunk ignored -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: f.rej
+    data: "--- f\n+++ f\n@@ -9223372036854775806 +1 @@\n-9\n+3\n"
+    mode: "644"
+- name: a second hunk after an offset of a trillion lines
+  stdout: "patching file f\nHunk #2 FAILED at 999999999999.\n1 out of 2 hunks FAILED -- saving rejects to file f.rej\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data: |
+      1
+      2
+      4
+    mode: "644"
+  - path: f.orig
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: f.rej
+    data: "--- f\n+++ f\n@@ -999999999999 +3 @@\n-4\n+5\n"
+    mode: "644"
+- name: a count that is too large
+  stdout: |
+    patching file f
+  stderr: "patch: **** malformed patch at line 3: @@ -1,9223372036854775807 +1 @@\n\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: a count of lines that the patch does not hold
+  stdout: |
+    patching file f
+  stderr: "patch: **** unexpected end of file in patch\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: three lines of context that a mailer dropped
+  stdout: |
+    patching file f
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |+
+      1
+      4
+      
+      
+
+    mode: "644"
+- name: a hunk with no change
+  stdout: |
+    patching file f
+  stderr: "patch: **** malformed patch at line 4:  1\n\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: a hunk with no lines
+  stdout: |
+    patching file f
+  stderr: "patch: **** malformed patch at line 3: --- 8,7 ----\n\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: two marks of a missing newline in a row
+  stdout: |
+    patching file f
+  stderr: "patch: **** malformed patch at line 5: \\ No newline at end of file\n\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: the number of a line after a mark of a missing newline
+  stdout: "patching file f\nHunk #1 FAILED at 3.\n"
+  stderr: "patch: **** malformed patch at line 7: ?\n\n"
+  status: 2
+  files:
+  - path: f
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: a new file under a link that leads out
+  stdout: "Invalid file name l/new -- skipping patch\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+    mode: "644"
+- name: a file under a link that leads out
+  stdout: "can't find file to patch at input line 3\nPerhaps you used the wrong -p or --strip option?\nThe text leading up to this was:\n--------------------------\n|--- l/f\n|+++ l/f\n--------------------------\nFile to patch: \nSkip this patch? [y] \nSkipping patch.\n1 out of 1 hunk ignored\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+    mode: "644"
+- name: a file under a link that stays inside
+  stdout: |
+    patching file k/f
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      2
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      1
+    mode: "644"
+- name: an operand under a link that leads out
+  stdout: |
+    patching file l/f
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/in
+    dir: true
+    mode: "755"
+  - path: d/in/f
+    data: |
+      1
+    mode: "644"
+  - path: d/k
+    link: in
+  - path: d/l
+    link: ../o
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/f
+    data: |
+      2
+    mode: "644"

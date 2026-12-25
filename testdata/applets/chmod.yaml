@@ -533,3 +533,25 @@ cases:
     umask: "022"
     files:
       - {path: f, data: "x", mode: "666"}
+  - name: a link with -h and -v
+    args: ["chmod", "-h", "-v", "600", "l"]
+    files:
+      - {path: a, data: "a"}
+      - {path: l, link: a}
+  - name: a dangling link with -v
+    args: ["chmod", "-v", "600", "l"]
+    files:
+      - {path: l, link: no}
+  - name: a dangling link in a tree with -L
+    args: ["chmod", "-R", "-L", "-v", "go=", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/l, link: no}
+  - name: a dangling link with -R and -P
+    args: ["chmod", "-R", "-P", "-v", "go=", "l"]
+    files:
+      - {path: l, link: no}
+  - name: a file that ends in a slash
+    args: ["chmod", "600", "a/"]
+    files:
+      - {path: a, data: "a"}

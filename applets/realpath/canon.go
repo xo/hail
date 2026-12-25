@@ -48,6 +48,10 @@ func Canonicalize(inv *applet.Invocation, p string, o Options) (string, error) {
 		return "", syscall.ENOENT
 	}
 	abs := inv.Abs(p)
+	if !vfs.IsAbs(abs) {
+		// The working directory is gone.
+		return "", syscall.ENOENT
+	}
 	dirWanted := strings.HasSuffix(p, "/")
 	if o.Logical || o.NoLinks {
 		var err error
@@ -56,12 +60,20 @@ func Canonicalize(inv *applet.Invocation, p string, o Options) (string, error) {
 		}
 	}
 	rest := split(abs)
+	first := len(rest)
 	resolved := "/"
 	links := 0
 	for len(rest) > 0 {
 		e := rest[0]
 		rest = rest[1:]
 		if e == ".." {
+			if o.NoLinks && o.Missing != Any {
+				if info, err := inv.Stat(resolved); err != nil {
+					return "", applet.Unwrap(err)
+				} else if !info.IsDir() {
+					return "", syscall.ENOTDIR
+				}
+			}
 			resolved = path.Dir(resolved)
 			continue
 		}
@@ -72,7 +84,7 @@ func Canonicalize(inv *applet.Invocation, p string, o Options) (string, error) {
 			errno := applet.Unwrap(err)
 			switch {
 			case o.Missing == Any:
-			case o.Missing == AllButLast && last && errno == syscall.ENOENT:
+			case o.Missing == AllButLast && (last || o.NoLinks) && errno == syscall.ENOENT:
 			default:
 				return "", errno
 			}
@@ -81,7 +93,9 @@ func Canonicalize(inv *applet.Invocation, p string, o Options) (string, error) {
 		}
 		if info.Mode()&fs.ModeSymlink != 0 {
 			if links++; links > vfs.MaxLinks {
-				if o.Missing == Any {
+				// A link whose text starts with the link itself makes the
+				// name longer without end.
+				if o.Missing == Any && len(rest) <= first {
 					resolved = next
 					continue
 				}

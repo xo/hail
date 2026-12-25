@@ -1,7 +1,7 @@
 // Package fold is the applet fold, which follows fold of GNU coreutils
 // (D47, D51). It breaks each line that is wider than a width into lines.
 // In a locale of UTF-8 it counts the columns of each character, and never
-// breaks a character, as GNU fold 9.12 does.
+// breaks a character, as GNU fold 9.13 does.
 package fold
 
 import (

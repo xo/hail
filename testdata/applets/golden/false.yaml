@@ -1,6 +1,6 @@
-# The answers of false (GNU coreutils) 9.12 to the cases in testdata/applets/false.yaml,
+# The answers of false (GNU coreutils) 9.13 to the cases in testdata/applets/false.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: false (GNU coreutils) 9.12
+reference: false (GNU coreutils) 9.13
 cases:
 - name: no argument
   stdout: ""

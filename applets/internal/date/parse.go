@@ -2,7 +2,7 @@
 // date in words, such as date -d and touch -d take it, the writer of a
 // format of strftime with the extensions of GNU date, and the reader of TZ.
 //
-// The rules come from what date of GNU coreutils 9.12 does on Linux in the
+// The rules come from what date of GNU coreutils 9.13 does on Linux in the
 // C locale. No code of GNU is in this package.
 package date
 

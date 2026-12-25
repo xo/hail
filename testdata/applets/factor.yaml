@@ -92,3 +92,5 @@ cases:
   - name: "the help"
     args: ["factor", "--help"]
     skip: "the help of hail has its own words (D53)"
+  - name: a product of two large primes
+    args: [factor, "146077762747232966952776282887314548659"]

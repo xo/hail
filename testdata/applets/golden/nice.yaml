@@ -1,6 +1,6 @@
-# The answers of nice (GNU coreutils) 9.12 to the cases in testdata/applets/nice.yaml,
+# The answers of nice (GNU coreutils) 9.13 to the cases in testdata/applets/nice.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: nice (GNU coreutils) 9.12
+reference: nice (GNU coreutils) 9.13
 cases:
 - name: a program with the default adjustment
   stdout: ok

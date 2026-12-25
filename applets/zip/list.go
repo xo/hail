@@ -21,7 +21,7 @@ func (u *unzipper) list(sel []int) {
 	for _, i := range sel {
 		f := u.files[i]
 		t := modTime(&f.FileHeader, u.loc)
-		fmt.Fprintf(u.out, "%9d  %s   %s\n", f.UncompressedSize64, t.Format("2006-01-02 15:04"), f.Name)
+		fmt.Fprintf(u.out, "%9d  %s   %s\n", f.UncompressedSize64, t.Format("2006-01-02 15:04"), caret(f.Name))
 		total += f.UncompressedSize64
 	}
 	fmt.Fprintf(u.out, "---------                     -------\n%9d                     %s\n", total, plural(len(sel)))
@@ -59,7 +59,7 @@ func (u *unzipper) listVerbose(sel []int) {
 		f := u.files[i]
 		t := modTime(&f.FileHeader, u.loc)
 		fmt.Fprintf(u.out, "%8d  %-6s  %7d %s %s %08x  %s\n", f.UncompressedSize64, methodName(f), f.CompressedSize64,
-			ratio(f.UncompressedSize64, f.CompressedSize64), t.Format("2006-01-02 15:04"), f.CRC32, f.Name)
+			ratio(f.UncompressedSize64, f.CompressedSize64), t.Format("2006-01-02 15:04"), f.CRC32, caret(f.Name))
 		total += f.UncompressedSize64
 		csize += f.CompressedSize64
 	}

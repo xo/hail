@@ -339,7 +339,7 @@ func ParseURI(inv *applet.Invocation, scheme, s string) (Target, bool, error) {
 		if user == "" {
 			return t, false, errURI
 		}
-		if t.User, ok = urlDecode(user); !ok {
+		if t.User, ok = URLDecode(user); !ok {
 			return t, false, errURI
 		}
 		t.HasUser = true
@@ -349,7 +349,7 @@ func ParseURI(inv *applet.Invocation, scheme, s string) (Target, bool, error) {
 	if !ok || host == "" {
 		return t, false, errURI
 	}
-	if t.Host = CleanHost(host); !validHost(t.Host) {
+	if t.Host = CleanHost(host); !ValidHost(t.Host) {
 		return t, false, errURI
 	}
 	if delim == ':' && rest != "" {
@@ -360,7 +360,7 @@ func ParseURI(inv *applet.Invocation, scheme, s string) (Target, bool, error) {
 		rest = p
 	}
 	if rest != "" {
-		if t.Path, ok = urlDecode(rest); !ok {
+		if t.Path, ok = URLDecode(rest); !ok {
 			return t, false, errURI
 		}
 		t.HasPath = true
@@ -368,9 +368,9 @@ func ParseURI(inv *applet.Invocation, scheme, s string) (Target, bool, error) {
 	return t, true, nil
 }
 
-// validHost reports whether s is a name of a host or an address, as
+// ValidHost reports whether s is a name of a host or an address, as
 // valid_domain of OpenSSH says.
-func validHost(s string) bool {
+func ValidHost(s string) bool {
 	if s == "" || !isAlnum(s[0]) && s[0] != '_' {
 		return false
 	}
@@ -388,8 +388,8 @@ func validHost(s string) bool {
 	return true
 }
 
-// urlDecode replaces %XX and "+" in s. It fails for a %00 and a wrong code.
-func urlDecode(s string) (string, bool) {
+// URLDecode replaces %XX and "+" in s. It fails for a %00 and a wrong code.
+func URLDecode(s string) (string, bool) {
 	var b strings.Builder
 	for i := 0; i < len(s); i++ {
 		switch s[i] {

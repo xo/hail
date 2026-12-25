@@ -1,6 +1,6 @@
 // Package tr is the applet tr, which follows tr of GNU coreutils (D47,
 // D51). It translates, deletes or squeezes the bytes of the standard
-// input. It works on bytes in every locale, as GNU tr 9.12 does, and its
+// input. It works on bytes in every locale, as GNU tr 9.13 does, and its
 // classes are the classes of the C locale.
 package tr
 
@@ -29,7 +29,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("complement", "use the bytes that are not in STRING1", ox.Short("c"), ox.Aliases("C"), ox.Bind(&complement)).
 			Bool("delete", "delete the bytes of STRING1", ox.Short("d"), ox.Bind(&del)).
 			Bool("squeeze-repeats", "write one byte for each run of a byte of the last STRING", ox.Short("s"), ox.Bind(&squeeze)).
-			Bool("truncate-set1", "first cut STRING1 to the length of STRING2", ox.Short("t"), ox.Bind(&truncate)),
+			Bool("truncate-set1", "first cut STRING1 to the length of STRING2", ox.Short("t"), ox.Bind(&truncate)).
+			Hook("u", "write each block at once, which tr always does", func(*ox.Context) {}, ox.Short("u")),
 	})
 	if !ok {
 		return res

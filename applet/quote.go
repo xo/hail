@@ -161,6 +161,26 @@ func Quote(s string, utf8 bool) string {
 	return b.String()
 }
 
+// QuoteEscape returns the name s in the style escape of GNU: with no
+// quotes, and with an escape of C for a backslash and for each byte that
+// does not print, as in a\nb. GNU tar writes every name in this style.
+func QuoteEscape(s string, utf8 bool) string {
+	var b strings.Builder
+	for i := 0; i < len(s); {
+		n, ok := printable(s[i:], utf8)
+		switch {
+		case !ok:
+			b.WriteString(escape(s[i]))
+		case s[i] == '\\':
+			b.WriteString(`\\`)
+		default:
+			b.WriteString(s[i : i+n])
+		}
+		i += n
+	}
+	return b.String()
+}
+
 // UTF8 reports whether the locale of the environment of inv is a locale of
 // UTF-8, from LC_ALL, then LC_CTYPE, then LANG, as setlocale reads them.
 func (inv *Invocation) UTF8() bool {
@@ -177,4 +197,10 @@ func (inv *Invocation) QuoteFile(s string) string {
 // [Quote].
 func (inv *Invocation) Quote(s string) string {
 	return Quote(s, inv.UTF8())
+}
+
+// QuoteEscape returns the name s in the style escape, in the locale of inv.
+// See [QuoteEscape].
+func (inv *Invocation) QuoteEscape(s string) string {
+	return QuoteEscape(s, inv.UTF8())
 }

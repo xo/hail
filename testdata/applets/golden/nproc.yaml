@@ -1,6 +1,6 @@
-# The answers of nproc (GNU coreutils) 9.12 to the cases in testdata/applets/nproc.yaml,
+# The answers of nproc (GNU coreutils) 9.13 to the cases in testdata/applets/nproc.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: nproc (GNU coreutils) 9.12
+reference: nproc (GNU coreutils) 9.13
 cases:
 - name: OMP_NUM_THREADS
   stdout: |

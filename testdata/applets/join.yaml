@@ -371,6 +371,7 @@ cases:
     args: [join, x, y, z]
   - name: both files are the standard input
     args: [join, "-", "-"]
+    skip: "join 9.13 adds the text of an old error number to its message"
   - name: a missing file
     args: [join, nofile, y]
     files: *f

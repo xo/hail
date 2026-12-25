@@ -14,12 +14,12 @@ require (
 	github.com/ulikunitz/xz v0.5.18
 	github.com/xo/hail/pattern v0.1.0
 	github.com/xo/inputrc v0.11.6
-	github.com/xo/magic v0.12.0
+	github.com/xo/magic v0.13.0
 	github.com/xo/magic/compress/xz v0.10.1
 	github.com/xo/magic/compress/zstd v0.6.0
 	github.com/xo/ox v0.10.3
 	github.com/xo/ox/yaml v0.2.0
-	github.com/xo/rline v0.19.3
+	github.com/xo/rline v0.19.4
 	github.com/xo/terminfo v1.3.1
 	github.com/xo/transit v0.14.0
 	github.com/xo/transit/grammars/bash v0.14.0

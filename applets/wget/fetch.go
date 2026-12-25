@@ -43,10 +43,8 @@ type job struct {
 	method string
 	body   []byte
 	// sendAuth sends the user and the password with the next request.
-	sendAuth   bool
-	authTried  bool
-	user, pass string
-	hasCreds   bool
+	sendAuth  bool
+	authTried bool
 	// next is the URL of a redirect.
 	next *target
 	// status is the exit status of the try.
@@ -104,17 +102,6 @@ func (w *wget) fetch(t *target) {
 		}
 		j.body = b
 	}
-	j.user, j.pass = o.user, o.pass
-	if t.hasUser {
-		if !o.userSet {
-			j.user = t.user
-		}
-		if !o.passSet {
-			j.pass = t.pass
-		}
-	}
-	j.hasCreds = o.userSet || o.passSet || t.hasUser
-	j.sendAuth = j.hasCreds && o.noChallenge
 	if !o.outputSet {
 		j.local = t.fileName(o.defaultPage)
 		if o.noClobber {
@@ -174,6 +161,21 @@ func (w *wget) fetch(t *target) {
 			head = false
 		}
 	}
+}
+
+// creds returns the user and the password for the URL t: those of the URL,
+// or those of the options. The user of a URL does not go with a redirect to
+// another URL.
+func (w *wget) creds(t *target) (user, pass string, ok bool) {
+	o := &w.o
+	user, pass = o.user, o.pass
+	if t.hasUser {
+		user = t.user
+		if t.pass != "" {
+			pass = t.pass
+		}
+	}
+	return user, pass, o.userSet || o.passSet || t.hasUser
 }
 
 // withPrefix returns the local name name under the folder of -P.
@@ -400,8 +402,8 @@ func (j *job) request(t *target, proxy bool, rangeFrom int64, since time.Time) *
 		r.head = append(r.head, header{"User-Agent", agent})
 	}
 	r.head = append(r.head, header{"Accept", "*/*"}, header{"Accept-Encoding", "identity"})
-	if j.sendAuth {
-		r.head = append(r.head, header{"Authorization", basicAuth(j.user, j.pass)})
+	if user, pass, ok := j.w.creds(t); ok && (j.sendAuth || o.noChallenge || j.w.basic[t.host]) {
+		r.head = append(r.head, header{"Authorization", basicAuth(user, pass)})
 	}
 	if rangeFrom > 0 {
 		r.head = append(r.head, header{"Range", fmt.Sprintf("bytes=%d-", rangeFrom)})
@@ -559,10 +561,12 @@ func (j *job) attempt() outcome {
 		j.status = exitNetwork
 		return outRetry
 	}
+	// the text of the server goes to the terminal
+	resp.reason = w.inv.QuoteEscape(resp.reason)
 	if o.response {
 		w.log.verbosef("\n")
 		for _, l := range resp.lines {
-			w.log.nvf("  %s\n", l)
+			w.log.nvf("  %s\n", w.inv.QuoteEscape(l))
 		}
 	} else {
 		w.log.verbosef("%d %s\n", resp.code, resp.reason)
@@ -581,9 +585,13 @@ func (j *job) respond(resp *response, t *target, target string, rangeFrom int64)
 	switch {
 	case resp.code == 401:
 		challenge := resp.head.get("WWW-Authenticate")
-		if j.hasCreds && !j.authTried && strings.HasPrefix(strings.ToLower(challenge), "basic") {
-			w.log.nvf("Authentication selected: %s\n", challenge)
+		if _, _, ok := w.creds(t); ok && !j.authTried && strings.HasPrefix(strings.ToLower(challenge), "basic") {
+			w.log.nvf("Authentication selected: %s\n", w.inv.QuoteEscape(challenge))
 			j.authTried, j.sendAuth = true, true
+			if w.basic == nil {
+				w.basic = make(map[string]bool)
+			}
+			w.basic[t.host] = true
 			return outAuth
 		}
 		w.log.verbosef("\n")
@@ -599,6 +607,7 @@ func (j *job) respond(resp *response, t *target, target string, rangeFrom int64)
 			return outDone
 		}
 		next, err := t.resolve(loc)
+		loc = w.inv.QuoteEscape(loc)
 		if err != nil {
 			w.log.verbosef("Location: %s [following]\n", loc)
 			w.log.errorf("%s: %s\n", loc, err)
@@ -611,7 +620,7 @@ func (j *job) respond(resp *response, t *target, target string, rangeFrom int64)
 				j.method, j.body = "GET", nil
 			}
 		}
-		j.next = next
+		j.next, j.authTried, j.sendAuth = next, false, false
 		return outRedirect
 	case resp.code == 304 && o.timestamp:
 		w.log.verbosef("File %s not modified on server. Omitting download.\n\n", w.log.quote(target))
@@ -674,7 +683,14 @@ func (j *job) save(resp *response, t *target, target string, rangeFrom int64) ou
 	w := j.w
 	o := &w.o
 	ctype, _, _ := strings.Cut(resp.head.get("Content-Type"), ";")
-	ctype = strings.TrimSpace(ctype)
+	ctype = w.inv.QuoteEscape(strings.TrimSpace(ctype))
+	if resp.code == 206 && contentStart(resp.head.get("Content-Range")) != rangeFrom {
+		// The server sent another part of the file than the one that the
+		// request named.
+		w.log.verbosef("\n")
+		j.status = exitNetwork
+		return outRetry
+	}
 	partial := resp.code == 206 && rangeFrom > 0
 	var start int64
 	if partial {

@@ -1,6 +1,6 @@
-# The answers of seq (GNU coreutils) 9.12 to the cases in testdata/applets/seq.yaml,
+# The answers of seq (GNU coreutils) 9.13 to the cases in testdata/applets/seq.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: seq (GNU coreutils) 9.12
+reference: seq (GNU coreutils) 9.13
 cases:
 - name: seq 3
   stdout: |
@@ -1284,10 +1284,6 @@ cases:
 - name: seq -f %g 99999999999999999999 100000000000000000001
   stdout: |
     1e+20
-    1e+20
-    1e+20
-    1e+20
-    1e+20
   stderr: ""
   status: 0
 - name: seq 18446744073709551614 18446744073709551616
@@ -2133,3 +2129,23 @@ cases:
   stdout: ""
   stderr: "seq: invalid ‘not-a-number’ argument: ‘nan’\nTry 'seq --help' for more information.\n"
   status: 1
+- name: an increment that is too small
+  stdout: "100000000000000000000\n"
+  stderr: ""
+  status: 0
+- name: a minus zero
+  stdout: |
+    -0
+    1
+  stderr: ""
+  status: 0
+- name: an infinite step back from infinity
+  stdout: |
+    inf
+  stderr: ""
+  status: 0
+- name: an infinite step from minus infinity
+  stdout: |
+    -inf
+  stderr: ""
+  status: 0

@@ -218,3 +218,10 @@ cases:
     args: [nl, --he]
   - name: a value for a flag that takes none
     args: [nl, --no-renumber=1]
+  - name: an empty delimiter for sections
+    args: ["nl", "-d", "", "-ha", "-fa"]
+    stdin: "\\:\\:\\:\na\n\\:\\:\nb\n\\:\nc\n"
+  - name: a pattern in UTF-8
+    args: ["nl", "-bp^.$"]
+    stdin: "\u00e9\nab\nx\n"
+    env: ["LC_ALL=C.UTF-8"]

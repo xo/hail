@@ -1,6 +1,6 @@
-# The answers of users (GNU coreutils) 9.12 to the cases in testdata/applets/users.yaml,
+# The answers of users (GNU coreutils) 9.13 to the cases in testdata/applets/users.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: users (GNU coreutils) 9.12
+reference: users (GNU coreutils) 9.13
 cases:
 - name: the users of a file
   stdout: |

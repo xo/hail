@@ -225,3 +225,7 @@ cases:
     args: [head, -x, -n, y]
   - name: a bad count before an unknown flag
     args: [head, -n, y, -x]
+  - name: a file that ends in a slash
+    args: ["head", "a/"]
+    files:
+      - {path: a, data: "a"}

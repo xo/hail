@@ -2,6 +2,7 @@ package lz4
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/binary"
 	"errors"
 	"io"
@@ -49,18 +50,18 @@ func (p *prog) compress(in, out string) (ok bool, err error) {
 	if p.same(in, out) {
 		return false, nil
 	}
-	f, info, ok := p.openInput(in)
+	f, info, ok := p.openSource(in, out)
 	if !ok {
 		return false, nil
 	}
 	defer f.Close()
-	w, ok := p.openOutput(out, info)
+	w, ok := p.openOutput(in, out, info)
 	if !ok {
 		return false, nil
 	}
 	o := lz4.Options{
 		Header: lz4.Header{
-			Linked: p.o.linked, BlockChecksum: p.o.blockSum, ContentChecksum: !p.o.noFrameSum, BlockID: p.o.blockID,
+			Linked: p.o.linked, BlockChecksum: p.o.blockSum && !p.o.noBlockSum, ContentChecksum: !p.o.noFrameSum, BlockID: p.o.blockID,
 		},
 		Level: p.o.level, BlockBytes: p.o.blockBytes, Fit: true, Dict: p.dict, Legacy: p.o.legacy,
 	}
@@ -136,7 +137,7 @@ func (p *prog) encode(r io.Reader, w io.Writer, o lz4.Options, size int64) (read
 		if err := z.Close(); err != nil {
 			return 0, 0, p.encodeError(err, o.Legacy, !o.Legacy)
 		}
-		p.showRead(o.Legacy, int64(len(first)), z.Written())
+		p.showRead(int64(len(first)), z.Written())
 		return src.n, z.Written(), nil
 	}
 	done := int64(len(first))
@@ -147,7 +148,7 @@ func (p *prog) encode(r io.Reader, w io.Writer, o lz4.Options, size int64) (read
 			return 0, 0, p.encodeError(werr, o.Legacy, false)
 		}
 		if n > 0 {
-			p.showRead(o.Legacy, done, z.Written())
+			p.showRead(done, z.Written())
 		}
 		if errors.Is(err, io.EOF) {
 			break
@@ -180,16 +181,12 @@ func (p *prog) readBlock(r io.Reader, first, buf []byte, size int) (data []byte,
 }
 
 // showRead writes the progress of compress once: read bytes of the input
-// gave written bytes. lz4 counts the input of the legacy format late.
-func (p *prog) showRead(legacy bool, read, written int64) {
-	if p.shown || legacy && read == 0 {
+// gave written bytes.
+func (p *prog) showRead(read, written int64) {
+	if p.shown || read == 0 && p.o.legacy {
 		return
 	}
 	p.shown = true
-	if legacy {
-		p.log(showNormal, "\rRead : 0 MiB   ==> inf%%   ")
-		return
-	}
 	p.log(showNormal, "\rRead : %d MiB   ==> %.2f%%   ", read>>20, percent(written, read))
 }
 
@@ -242,30 +239,30 @@ func (p *prog) showWritten(n int64) {
 }
 
 // decompress decompresses the file in into the file out. ok is false after
-// a message about one of the files. lz4 makes the output before it looks at
-// the input, and leaves it after a failure, and so does the applet.
+// a message about one of the files. lz4 leaves the output after a failure,
+// and so does the applet.
 func (p *prog) decompress(in, out string) (ok bool, err error) {
 	if p.same(in, out) {
 		return false, nil
 	}
-	info, _ := p.inv.Stat(in)
-	if in == stdinName {
-		info = nil
-	}
-	w, ok := p.openOutput(out, info)
+	f, info, ok := p.openSource(in, out)
 	if !ok {
-		return false, nil
-	}
-	f, info, ok := p.openInput(in)
-	if !ok {
-		_ = w.Close()
 		return false, nil
 	}
 	defer f.Close()
+	w, ok := p.openOutput(in, out, info)
+	if !ok {
+		return false, nil
+	}
 	bw := bufio.NewWriterSize(w, 64<<10)
 	dst := &output{p: p, w: bw}
 	pass := p.o.force && out == stdoutName && p.o.mode == modeDecompress
-	ok, err = p.decode(&input{ctx: p.ctx, r: f}, dst, pass)
+	from := info
+	if in == stdinName {
+		from = p.stdinInfo()
+	}
+	src := &input{ctx: p.ctx, r: f, regular: from != nil && from.Mode().IsRegular()}
+	ok, err = p.decode(src, dst, pass)
 	// The data before a fault goes to the output too.
 	if ferr := bw.Flush(); err == nil && ferr != nil {
 		err = p.closeError(ferr, out)
@@ -296,9 +293,11 @@ func (p *prog) decode(in *input, dst *output, pass bool) (ok bool, err error) {
 		next = 0
 		if magic == 0 {
 			var word [4]byte
-			switch _, err := io.ReadFull(r, word[:]); {
+			switch n, err := io.ReadFull(r, word[:]); {
 			case errors.Is(err, io.EOF):
 				return true, nil
+			case errors.Is(err, io.ErrUnexpectedEOF) && first && pass:
+				return true, p.pass(bytes.NewReader(word[:n]), dst)
 			case errors.Is(err, io.ErrUnexpectedEOF):
 				return false, p.fail(40, "Unrecognized header : Magic Number unreadable")
 			case err != nil:
@@ -308,10 +307,12 @@ func (p *prog) decode(in *input, dst *output, pass bool) (ok bool, err error) {
 		}
 		switch {
 		case magic == lz4.Magic:
-			return true, p.frames(r, dst)
+			if _, err := p.dec.Frame(dst, r); err != nil {
+				return false, p.decodeError(err, in.regular)
+			}
 		case magic == lz4.LegacyMagic:
 			if _, next, err = p.dec.Legacy(dst, r); err != nil {
-				return false, p.decodeError(err)
+				return false, p.decodeError(err, in.regular)
 			}
 		case lz4.IsSkippable(magic):
 			if err := p.skip(r); err != nil {
@@ -335,7 +336,7 @@ func (p *prog) pass(r io.Reader, dst *output) error {
 	for {
 		n, err := r.Read(buf)
 		if _, werr := dst.w.Write(buf[:n]); werr != nil {
-			return p.decodeError(&lz4.WriteError{Err: werr})
+			return p.decodeError(&lz4.WriteError{Err: werr}, false)
 		}
 		dst.n += int64(n)
 		if errors.Is(err, io.EOF) {
@@ -365,50 +366,12 @@ func (p *prog) skip(r io.Reader) error {
 	return nil
 }
 
-// frames decodes a frame, after its magic number, and each frame after it.
-// The library LZ4F reads those, and it does not know the legacy format.
-func (p *prog) frames(r *bufio.Reader, dst *output) error {
-	const headSize = 7
-	for {
-		if _, err := p.dec.Frame(dst, r); err != nil {
-			return p.decodeError(err)
-		}
-		for {
-			head, err := r.Peek(headSize)
-			if len(head) < headSize {
-				switch {
-				case !errors.Is(err, io.EOF):
-					return p.readError(err)
-				case len(head) == 0:
-					return nil
-				}
-				return p.decodeError(io.ErrUnexpectedEOF)
-			}
-			magic := binary.LittleEndian.Uint32(head)
-			if magic != lz4.Magic && !lz4.IsSkippable(magic) {
-				return p.decodeError(lz4.ErrFrameType)
-			}
-			if _, err := r.Discard(4); err != nil {
-				return p.readError(err)
-			}
-			if magic == lz4.Magic {
-				break
-			}
-			var word [4]byte
-			_, err = io.ReadFull(r, word[:])
-			if err == nil {
-				_, err = io.CopyN(io.Discard, r, int64(binary.LittleEndian.Uint32(word[:])))
-			}
-			if err != nil {
-				return p.decodeError(io.ErrUnexpectedEOF)
-			}
-		}
-	}
-}
-
-// decodeError reports the error err of the decoder.
-func (p *prog) decodeError(err error) error {
+// decodeError reports the error err of the decoder. regular says that the
+// input is a regular file. lz4 reads another one in a thread of its own,
+// which has another message for a cut frame.
+func (p *prog) decodeError(err error, regular bool) error {
 	var we *lz4.WriteError
+	var cut *lz4.CutError
 	var fault lz4.Error
 	switch {
 	case p.ctx.Err() != nil:
@@ -419,9 +382,13 @@ func (p *prog) decodeError(err error) error {
 		}
 		return p.fail(70, "Write error : cannot write decoded block")
 	case errors.As(err, &fault):
-		return p.fail(34, "Decompression error : %s", fault)
-	case errors.Is(err, io.ErrUnexpectedEOF):
-		p.showWritten(0)
+		return p.fail(66, "Decompression error : %s", fault)
+	case errors.As(err, &cut) && regular:
+		return p.fail(68, "Unfinished stream (nextToLoad=%d)", cut.Need)
+	case errors.As(err, &cut):
+		if cut.Begun {
+			p.showWritten(0)
+		}
 		return p.fail(26, "LZ4F frame decoding could not complete: invalid frame")
 	case errors.Is(err, lz4.ErrLegacySize):
 		return p.fail(61, "Error: cannot read block size in Legacy format")

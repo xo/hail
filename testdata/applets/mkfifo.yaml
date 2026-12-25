@@ -58,3 +58,11 @@ cases:
     args: [mkfifo, "a b", "a b"]
   - name: the name of the program in a message
     args: [/usr/bin/mkfifo]
+  - name: a file that ends in a slash
+    args: ["mkfifo", "a/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a dangling link that ends in a slash
+    args: ["mkfifo", "l/"]
+    files:
+      - {path: l, link: no}

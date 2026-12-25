@@ -322,3 +322,26 @@ cases:
     skip: "needs a shell"
   - name: a suffix length below zero
     args: [split, -a, "-1"]
+  - name: a start value and more files than two digits hold
+    args: ["split", "--hex-suffixes=f0", "--number=r/241", "in"]
+    files:
+      - {path: in, data: "1\n2\n"}
+  - name: a start value and a suffix length that is too short
+    args: ["split", "-a1", "--numeric-suffixes=3", "-n9", "in"]
+    files:
+      - {path: in, data: "1\n2\n"}
+  - name: a start value of digits after one of hexadecimal digits
+    args: ["split", "--hex-suffixes=a", "--numeric-suffixes=9", "-l1", "in"]
+    files:
+      - {path: in, data: "1\n2\n3\n"}
+  - name: digits after a hexadecimal start value
+    args: ["split", "--hex-suffixes=a", "-d", "-l1", "in"]
+    files:
+      - {path: in, data: "1\n2\n3\n"}
+  - name: the last option resets the start value
+    args: ["split", "--numeric-suffixes=20", "--numeric-suffixes", "-l1", "in"]
+    files:
+      - {path: in, data: "1\n2\n3\n"}
+  - name: more files in turn than the memory holds
+    args: ["split", "-n", "r/18446744073709551615"]
+    stdin: "1\n"

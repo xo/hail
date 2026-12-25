@@ -1,7 +1,7 @@
 // Package cut is the applet cut, which follows cut of GNU coreutils (D47,
 // D51). It writes the selected bytes, characters or fields of each line.
 // In a locale of UTF-8 it counts characters as UTF-8, and takes a
-// delimiter of more than one byte, as GNU cut 9.12 does.
+// delimiter of more than one byte, as GNU cut 9.13 does.
 package cut
 
 import (

@@ -1,6 +1,6 @@
-# The answers of numfmt (GNU coreutils) 9.12 to the cases in testdata/applets/numfmt.yaml,
+# The answers of numfmt (GNU coreutils) 9.13 to the cases in testdata/applets/numfmt.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: numfmt (GNU coreutils) 9.12
+reference: numfmt (GNU coreutils) 9.13
 cases:
 - name: to si
   stdout: |
@@ -880,10 +880,9 @@ cases:
   stderr: "numfmt: value too large to be printed: '1e+33' (cannot handle values > 999Q)\n"
   status: 2
 - name: larger than Q after rounding
-  stdout: |
-    1.0(error)
-  stderr: ""
-  status: 0
+  stdout: ""
+  stderr: "numfmt: value too large to be printed: '9.995e+32' (cannot handle values > 999Q)\n"
+  status: 2
 - name: too many digits after the point
   stdout: ""
   stderr: "numfmt: value too large to be converted: '1.1234567890123456789012345678901234'\n"
@@ -940,3 +939,11 @@ cases:
   stdout: "1000\n1000\n1:: K\n"
   stderr: "numfmt: invalid suffix in input: '1:: K'\n"
   status: 0
+- name: a value that rounds to 1000Q
+  stdout: ""
+  stderr: "numfmt: value too large to be printed: '9.999e+32' (cannot handle values > 999Q)\n"
+  status: 2
+- name: a value that rounds to 1024Q
+  stdout: ""
+  stderr: "numfmt: value too large to be converted: '1298074214633706907132624082305023'\n"
+  status: 2

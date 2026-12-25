@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"runtime"
 	"slices"
 	"strconv"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/sshconf"
+	"github.com/xo/hail/applets/internal/sshrun"
 	"github.com/xo/hail/vfs"
 )
 
@@ -152,6 +154,9 @@ func (o *options) parse(ctx context.Context, inv *applet.Invocation, conf *confi
 		fmt.Fprint(inv.Stderr, "hostname contains invalid characters\r\n")
 		return applet.Exit(statusError), true
 	}
+	// The user of the command line can come from another program, so a
+	// character that a shell can read in a command of the configuration is
+	// refused (CVE-2026-106583).
 	if !validUser(conf.get("user", "")) {
 		fmt.Fprint(inv.Stderr, "remote username contains invalid characters\r\n")
 		return applet.Exit(statusError), true
@@ -174,7 +179,7 @@ func (o *options) destination(inv *applet.Invocation, conf *config, s string) (a
 		if i == 0 {
 			return usage(inv)
 		}
-		conf.set("user", dest[:i])
+		conf.setUser(dest[:i])
 		dest = dest[i+1:]
 	}
 	if port != "" {
@@ -191,8 +196,19 @@ func splitDestination(s string) (dest, port string, ok bool) {
 	if !found {
 		return s, "", s != ""
 	}
-	uri = strings.TrimSuffix(uri, "/")
-	return splitPort(uri)
+	user := ""
+	if info, rest, found := strings.Cut(uri, "@"); found {
+		info, _, _ = strings.Cut(info, ";")
+		if info, ok = sshrun.URLDecode(info); !ok || info == "" {
+			return "", "", false
+		}
+		user, uri = info+"@", rest
+	}
+	dest, port, ok = splitPort(strings.TrimSuffix(uri, "/"))
+	if !ok || !sshrun.ValidHost(dest) && net.ParseIP(dest) == nil {
+		return "", "", false
+	}
+	return user + dest, port, true
 }
 
 // splitPort takes the port out of "[user@]host[:port]".
@@ -232,11 +248,11 @@ func validHost(s string) bool {
 
 // validUser reports whether s can be the name of a user, as validHost does.
 func validUser(s string) bool {
-	if strings.HasPrefix(s, "-") || strings.HasSuffix(s, `\`) || strings.Contains(s, " -") {
+	if strings.HasPrefix(s, "-") || strings.Contains(s, " -") {
 		return false
 	}
 	return !strings.ContainsFunc(s, func(r rune) bool {
-		return strings.ContainsRune("'`\";&<>|(){}", r) || r < ' ' || r == 0x7f
+		return strings.ContainsRune("'`\"$\\;&<>|(){}", r) || r < ' ' || r == 0x7f
 	})
 }
 
@@ -359,14 +375,16 @@ func (o *options) flag(ctx context.Context, inv *applet.Invocation, conf *config
 			return fail("Cannot specify -J with ProxyCommand\r")
 		}
 		if _, err := parseJump(val); err != nil {
-			fmt.Fprintf(inv.Stderr, "%s\r\n", err)
+			if !errors.Is(err, errBadJump) {
+				fmt.Fprintf(inv.Stderr, "%s\r\n", err)
+			}
 			return fail("Invalid -J argument\r")
 		}
 		conf.setProxy("proxyjump", val)
 	case 'L':
 		return forward(&o.local, "local", false, false)
 	case 'l':
-		conf.set("user", val)
+		conf.setUser(val)
 	case 'N':
 		o.noSession, o.noTTY = true, true
 	case 'n':
@@ -532,7 +550,7 @@ const (
 // newClient returns the client of the connection that conf describes.
 func newClient(inv *applet.Invocation, conf *config) (*client, error) {
 	c := &client{inv: inv, conf: conf, log: inv.Stderr, level: levelInfo}
-	c.host = strings.ToLower(conf.expand(conf.get("hostname", conf.host), map[byte]string{'h': conf.host}))
+	c.host = conf.hostname()
 	if !validHost(c.host) {
 		return nil, errors.New("hostname contains invalid characters")
 	}
@@ -541,8 +559,19 @@ func newClient(inv *applet.Invocation, conf *config) (*client, error) {
 	if c.user == "" {
 		return nil, errors.New("no name of a user: give -l")
 	}
-	if !validUser(c.user) {
-		return nil, errors.New("remote username contains invalid characters")
+	if !conf.literalUser {
+		user, err := conf.environ(conf.expand(c.user, conf.userTokens()))
+		switch {
+		case err != nil:
+			return nil, err
+		case user == c.user:
+			// The file of the configuration gives this name, and the user
+			// can write what they want there.
+		case !validUser(user):
+			return nil, errors.New("remote username contains invalid characters")
+		}
+		c.user = user
+		conf.replace("user", user)
 	}
 	return c, nil
 }

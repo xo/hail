@@ -448,7 +448,7 @@ hail is under the [MIT license](LICENSE). The YAML test cases that come from
 brush keep the MIT notice of brush. No file of GNU bash is in this
 repository. The applets `rar` and `unrar` use `compress/rar` of
 [xo/magic](https://github.com/xo/magic), which is under the
-[Apache License 2.0](https://github.com/xo/magic/blob/v0.12.0/compress/rar/LICENSE).
+[Apache License 2.0](https://github.com/xo/magic/blob/v0.13.0/compress/rar/LICENSE).
 
 [brush]: https://github.com/reubeno/brush
 [inputrc]: https://github.com/xo/inputrc

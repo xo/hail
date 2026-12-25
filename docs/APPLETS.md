@@ -122,7 +122,7 @@ checks the SHA-256 sum of each archive:
 
 | Release | Names | Use |
 | --- | --- | --- |
-| GNU coreutils 9.12 | 109 | The programs of `build-aux/gen-lists-of-programs.sh`, without `libstdbuf.so`, and with `install` for `ginstall`. The reference of most applets, and its tests. |
+| GNU coreutils 9.13 | 109 | The programs of `build-aux/gen-lists-of-programs.sh`, without `libstdbuf.so`, and with `install` for `ginstall`. The reference of most applets, and its tests. |
 | BusyBox 1.38.0 | 440 | The first argument of each `APPLET` macro in the lines `//applet:` of the sources. Its tests. |
 | toybox 0.8.15 | | Its tests, under the 0BSD license, and the code to read for `patch` (W106). |
 | icdiff 2.0.10 | | The reference of `icdiff` and `git-icdiff`, run by Python 3.14, and the cases of its `test.sh` (D51, W133). |
@@ -162,6 +162,28 @@ the manifest holds the current state.
 The reference is upstream GNU coreutils, built from source at a pinned
 release (D51). A distribution can patch a command, as some patch `uname -p`
 and `cut -c`, and the patch is not the reference.
+
+The applets follow release 9.13 since 2026-12-25. When the system has an
+older release, build the pinned one and put its programs first on `PATH`
+before `internal/cmd/appletgolden` records an answer. These rules of 9.13
+reach many programs:
+
+- On a terminal, `basename`, `dirname`, `pwd`, `readlink`, `realpath`,
+  `du`, `stat`, `wc`, `env`, `printenv` and the programs of checksums quote
+  a name that holds a control character, so that a name cannot send a
+  sequence to the terminal. A pipe gets the name as it is.
+- A name that ends in a slash is a folder. `mv` and `cp` do not write a
+  file to `new/`.
+- `cp`, `mv`, `install` and `ln` do not replace a file that the same
+  command made, unless they make numbered backups. A numbered backup never
+  replaces another backup.
+- `cp` and `mv` end with status 0 after a question that the user answers
+  with no.
+- `shred` opens the folder of the file first. It changes the mode, the name
+  and the entry of the file through that folder, so that a link that takes
+  the place of the folder leads to no other file.
+- The last option `-d` or `-x` of `split` sets the first suffix.
+- `env --env0-from=FILE` reads variables that each end with a NUL byte.
 
 | Command | Tier | Reason |
 | --- | --- | --- |
@@ -380,6 +402,8 @@ answers follow GNU in these cases:
   applet answers as GNU patch answers when it has no terminal to ask.
 - The status: 0 when every hunk applies, 1 when a hunk fails, and 2 for
   trouble.
+- A name that leads out of the working directory, also through a symbolic
+  link. The applet refuses it, as GNU patch does.
 
 These flags of GNU patch are out for now, because neither toybox nor
 BusyBox has them: `-b`, `-o`, `-r`, `-B`, `-V`, `-z`, `-Y`, `-t`, `-T`,
@@ -490,7 +514,7 @@ The applets of W203 and W204 follow the same rules:
   size, the window and the ID of the dictionary follow the flags.
   `--format=` with `gzip`, `xz`, `lzma` or `lz4` writes that format, and
   the applet reads all of them.
-- `lz4`, `unlz4` and `lz4cat` follow LZ4 1.11.1. The package
+- `lz4`, `unlz4` and `lz4cat` follow LZ4 1.12.0. The package
   `applets/internal/lz4` holds the block format, the frame format, the
   legacy format and the checksum XXH32. It is written from the documents of
   the format.
@@ -538,8 +562,11 @@ and of the BSD systems is another program, and hail does not follow it:
 - A damaged dictionary leaves no output file. zstd leaves an empty one.
 
 `lz4` differs in the bytes, in the order of `-r` and in the texts that
-name threads, as `zstd` does. `-b` ends with a message. After a fault, the
-applet writes the data that it decoded, and lz4 drops the last part.
+name threads, as `zstd` does. `-b` ends with a message.
+As lz4 1.12.0 does, it reads a symbolic link only with `-f`, or when the
+output is the standard output or `/dev/null`. `-r` skips the links in a
+folder. An output that exists is removed and made again, so the target of a
+link and the other names of the file keep their data.
 
 `brotli` differs in these ways:
 
@@ -745,6 +772,10 @@ The applets differ from Info-ZIP in these ways:
   match, and the applet does not.
 - A folder that is there before `unzip` keeps its mode and its time, as
   with Info-ZIP (W201).
+
+`unzip` removes the control characters of a name before it looks for `..`
+in it, because they can hide a `..`. `-^` keeps them.
+The lists show a control character as `^` and a letter.
 
 ### zipinfo and funzip
 
@@ -1012,7 +1043,14 @@ What is in:
   `--retry-max-time`, `--retry-all-errors`, `--retry-connrefused` and
   `--max-filesize`.
 - Cookies: `-b` with text or a file, and `-c`, in the format of Netscape.
-  A cookie lasts 400 days at most, as in curl.
+  A cookie lasts 400 days at most, as in curl. The applet has the bounds of
+  curl on the size and the number of cookies, and the rules of curl for
+  `Secure`, `__Secure-` and `__Host-`. It has no list of public suffixes,
+  so a server of `a.co.uk` can set a cookie for `co.uk`.
+- The secrets of the command line, `-u`, `-n` and the headers
+  `Authorization` and `Cookie` of `-H`, go only to the first server: the
+  same scheme, host and port. A redirect to another one gets them only with
+  `--location-trusted`.
 - Connections: `-x` and `-U` for a proxy of HTTP, with CONNECT for HTTPS,
   the variables `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy`,
   `--noproxy`, `-4`, `-6`, `--resolve` and `--unix-socket`.
@@ -1570,6 +1608,10 @@ progress and the other lines of the log can differ.
   script does not go on with a wrong result. An unknown flag fails as in
   wget, with its usage and the status 2.
 - The authentication is Basic only. Digest and NTLM are out.
+- The user and the password of a URL do not go with a redirect to another
+  URL. Those of `--user` and the fields of `--header` do, as in GNU Wget.
+- The name of a file holds no control character, and the log shows the
+  text of a server without one. The head of a response has a bound.
 - A URL with a scheme other than `http` or `https`, such as `ftp`, fails
   with "Unsupported scheme." and the status 1. wget fetches `ftp` and
   `ftps`.
@@ -1653,6 +1695,10 @@ Forwardings are over TCP, sockets of Unix, and SOCKS 4, 4A and 5.
 - `-t` gives a basic terminal: raw mode, the keys, and the size of the
   window. The escape character does not work yet (W214).
 - `ssh -G` prints only the keywords that are set.
+- A user or a host of the command line, also in `-J`, cannot hold a
+  character that a shell reads in another way, because `ProxyCommand` and
+  `Match exec` can pass it to a shell. A user in the configuration has no
+  such rule. OpenSSH 10.6 does the same.
 - In a build by TinyGo, `ssh` reads a private key only in the form of
   OpenSSH and without a passphrase. A key with a passphrase works through
   an agent (W215).
@@ -2316,7 +2362,7 @@ follows the pattern of hail (D53):
   the name of the applet. A tool writes them into files that git ignores,
   as `internal/cmd/gnutexts` writes the texts of bash.
 - Started under the name of the applet, `--version` gives the version of
-  the reference on its first line, such as `cp (GNU coreutils) 9.12`. Some
+  the reference on its first line, such as `cp (GNU coreutils) 9.13`. Some
   scripts look for "GNU" in that line. The lines after it name hail.
 - Started in another way, such as `hail --applet=cp --version`, it gives
   the version of hail and the release of the reference.

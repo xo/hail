@@ -133,3 +133,7 @@ cases:
   - name: a bad mode in C.UTF-8
     args: [mkdir, -m, "it's é", x]
     env: [LC_ALL=C.UTF-8]
+  - name: a file that ends in a slash
+    args: ["mkdir", "-p", "a/"]
+    files:
+      - {path: a, data: "a"}

@@ -269,3 +269,18 @@ cases:
   - name: a bad status in UTF-8
     args: [dd, "status=quiet"]
     env: [LC_ALL=C.UTF-8]
+  - name: an output that ends in a slash
+    args: ["dd", "status=none", "if=a", "of=x/"]
+    files:
+      - {path: a, data: "a"}
+  - name: counts of bytes with the suffix B
+    args: ["dd", "status=none", "bs=4", "skip=3B", "count=5B"]
+    stdin: "012345678901234567890123456789"
+  - name: a seek of bytes with the suffix B
+    args: ["dd", "status=none", "bs=4", "seek=3B", "conv=notrunc", "of=a"]
+    stdin: "XY"
+    files:
+      - {path: a, data: "abcdefgh"}
+  - name: a count that starts with 0x
+    args: ["dd", "status=none", "bs=1", "count=0x3"]
+    stdin: "012345678901234567890123456789"

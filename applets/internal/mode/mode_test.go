@@ -6,7 +6,8 @@ import (
 )
 
 // TestApply checks modes against what GNU chmod 9.12 gave on 2026-12-06,
-// with the umask 022.
+// with the umask 022, and those of an operator with a number against chmod
+// 9.13 on 2026-12-25.
 func TestApply(t *testing.T) {
 	tests := []struct {
 		old  uint32
@@ -48,6 +49,13 @@ func TestApply(t *testing.T) {
 		{0o644, false, "u-g+w", 0o244},
 		{0o777, true, "+t", 0o1777},
 		{0o644, false, "u+", 0o644},
+		{0o2751, true, "=2755", 0o2755},
+		{0o2751, true, "=755", 0o755},
+		{0o640, false, "=755", 0o755},
+		{0o2751, true, "=7777,-5022", 0o2755},
+		{0o2751, true, "-7022", 0o751},
+		{0o640, false, "+2000", 0o2640},
+		{0o640, false, "=,=1", 0o1},
 	}
 	for _, tt := range tests {
 		m, err := Parse(tt.mode)
@@ -63,7 +71,7 @@ func TestApply(t *testing.T) {
 
 // TestInvalid checks the modes that GNU chmod refuses.
 func TestInvalid(t *testing.T) {
-	for _, s := range []string{"", "xyz", "9", "8", "77777", "u+rwz", ",", "a", "u", "+u,", "u+z", "07778", "u+w,"} {
+	for _, s := range []string{"", "xyz", "9", "8", "77777", "u+rwz", ",", "a", "u", "+u,", "u+z", "07778", "u+w,", "u=7", "=7u", "=8", "=17777"} {
 		if _, err := Parse(s); !errors.Is(err, ErrInvalid) {
 			t.Errorf("Parse(%q): error = %v, want ErrInvalid", s, err)
 		}

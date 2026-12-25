@@ -10,6 +10,7 @@ import (
 	"io"
 	"io/fs"
 	"math"
+	"strconv"
 	"strings"
 	"syscall"
 
@@ -135,7 +136,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	start := func(alphabet, what string) func(*ox.Context, string) error {
 		return func(_ *ox.Context, s string) error {
-			o.alphabet = alphabet
+			// The last option sets the first suffix, also without FROM.
+			o.alphabet, o.from, o.fromSet = alphabet, "", false
 			if s == "" {
 				return nil
 			}
@@ -188,11 +190,11 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				ox.Default(size(byBytes, "bytes", num.Size)), ox.Short("b"), ox.Spec("SIZE")).
 			Var("line-bytes", "write whole records of at most SIZE bytes to each file", ox.HookT,
 				ox.Default(size(byLineBytes, "lines", num.Size)), ox.Short("C"), ox.Spec("SIZE")).
-			Hook("d", "use suffixes of digits from 0", func(*ox.Context) { o.alphabet = digits },
+			Hook("d", "use suffixes of digits from 0", func(*ox.Context) { o.alphabet, o.from, o.fromSet = digits, "", false },
 				ox.Short("d"), ox.ShortOnly()).
 			Var("numeric-suffixes", "same as -d, from FROM", ox.HookT,
 				ox.Default(start(digits, "numerical")), ox.OptionalValue("FROM")).
-			Hook("x", "use suffixes of hexadecimal digits from 0", func(*ox.Context) { o.alphabet = hexa },
+			Hook("x", "use suffixes of hexadecimal digits from 0", func(*ox.Context) { o.alphabet, o.from, o.fromSet = hexa, "", false },
 				ox.Short("x"), ox.ShortOnly()).
 			Var("hex-suffixes", "same as -x, from FROM", ox.HookT,
 				ox.Default(start(hexa, "hexadecimal")), ox.OptionalValue("FROM")).
@@ -298,13 +300,26 @@ func (o *options) setChunks(inv *applet.Invocation, s string) error {
 	return nil
 }
 
+// maxRoundRobin is the largest number of files of -n r/N. GNU split has all of
+// them in memory, and fails for a larger number.
+const maxRoundRobin = 1 << 32
+
 // check checks the options against each other after the parse, and sets
 // the length of the suffix for -n.
 func (o *options) check(inv *applet.Invocation) (applet.Result, bool) {
 	chunks := o.mode == byChunks || o.mode == byLineChunks || o.mode == byRoundRobin
+	if o.mode == byRoundRobin && o.chunk == 0 && o.size > maxRoundRobin {
+		inv.Errorf("memory exhausted")
+		return applet.Exit(1), false
+	}
 	if chunks && o.chunk == 0 {
-		need := 1
-		for v := o.size - 1; v >= uint64(len(o.alphabet)); v /= uint64(len(o.alphabet)) {
+		need, last := 1, o.size-1
+		// A FROM below the number of files moves the last suffix. A larger one
+		// is of a later run, whose suffixes keep the length of the first.
+		if from, err := strconv.ParseUint(o.from, len(o.alphabet), 64); err == nil && from < o.size {
+			last += from
+		}
+		for v := last; v >= uint64(len(o.alphabet)); v /= uint64(len(o.alphabet)) {
 			need++
 		}
 		switch {

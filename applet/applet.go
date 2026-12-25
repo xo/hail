@@ -160,11 +160,22 @@ func (inv *Invocation) Resolve(p string) (fs.FS, string, error) {
 	if p == "" {
 		return nil, "", &fs.PathError{Op: "open", Path: p, Err: syscall.ENOENT}
 	}
-	fsys, name, err := inv.FS.Resolve(inv.Abs(p))
+	abs := inv.Abs(p)
+	if !vfs.IsAbs(abs) {
+		// The working directory is gone, and has no path.
+		return nil, "", &fs.PathError{Op: "open", Path: p, Err: syscall.ENOENT}
+	}
+	fsys, name, err := inv.FS.Resolve(abs)
 	if err != nil {
 		return nil, "", &fs.PathError{Op: "open", Path: p, Err: unwrapPath(err)}
 	}
 	return fsys, name, nil
+}
+
+// NamesDir reports whether the path p ends in a slash or in the element ".",
+// so that it can only name a directory.
+func NamesDir(p string) bool {
+	return strings.HasSuffix(p, "/") || strings.HasSuffix(p, "/.")
 }
 
 // unwrapPath returns the error inside a *fs.PathError, so that a caller can
@@ -184,11 +195,21 @@ func (inv *Invocation) Open(p string) (vfs.File, error) {
 }
 
 // OpenFile opens the file at the path p with the flags flag, and creates it
-// with the mode perm less the umask.
+// with the mode perm less the umask. A slash at the end of p names a
+// directory: another file gives ENOTDIR, and O_CREATE gives EISDIR, as
+// open(2) of Linux does.
 func (inv *Invocation) OpenFile(p string, flag int, perm fs.FileMode) (vfs.File, error) {
 	fsys, name, err := inv.Resolve(p)
 	if err != nil {
 		return nil, err
+	}
+	if NamesDir(p) {
+		if flag&vfs.O_CREATE != 0 {
+			return nil, &fs.PathError{Op: "open", Path: p, Err: syscall.EISDIR}
+		}
+		if fi, err := fs.Stat(fsys, name); err == nil && !fi.IsDir() {
+			return nil, &fs.PathError{Op: "open", Path: p, Err: syscall.ENOTDIR}
+		}
 	}
 	f, err := vfs.OpenFile(fsys, name, flag, perm&^inv.Umask)
 	if err != nil {
@@ -198,7 +219,8 @@ func (inv *Invocation) OpenFile(p string, flag int, perm fs.FileMode) (vfs.File,
 }
 
 // Stat returns the information of the file at the path p, after it follows
-// each symbolic link.
+// each symbolic link. A slash at the end of p gives ENOTDIR for a file that
+// is not a directory.
 func (inv *Invocation) Stat(p string) (fs.FileInfo, error) {
 	fsys, name, err := inv.Resolve(p)
 	if err != nil {
@@ -208,12 +230,19 @@ func (inv *Invocation) Stat(p string) (fs.FileInfo, error) {
 	if err != nil {
 		return nil, &fs.PathError{Op: "stat", Path: p, Err: unwrapPath(err)}
 	}
+	if NamesDir(p) && !fi.IsDir() {
+		return nil, &fs.PathError{Op: "stat", Path: p, Err: syscall.ENOTDIR}
+	}
 	return fi, nil
 }
 
 // Lstat returns the information of the file at the path p, and does not
-// follow a symbolic link at the end of p.
+// follow a symbolic link at the end of p. With a slash after the link, it
+// follows it, as lstat(2) does.
 func (inv *Invocation) Lstat(p string) (fs.FileInfo, error) {
+	if NamesDir(p) {
+		return inv.Stat(p)
+	}
 	fsys, name, err := inv.Resolve(p)
 	if err != nil {
 		return nil, err

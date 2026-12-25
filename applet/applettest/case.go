@@ -119,7 +119,7 @@ type File struct {
 // Goldens is the content of testdata/applets/golden/NAME.yaml.
 type Goldens struct {
 	// Reference is the first line of the version of the reference that
-	// gave the answers, such as "cat (GNU coreutils) 9.12".
+	// gave the answers, such as "cat (GNU coreutils) 9.13".
 	Reference string `yaml:"reference"`
 	// Cases holds the answers, by the name of each case.
 	Cases []Answer `yaml:"cases"`

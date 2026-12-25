@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
@@ -48,7 +49,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		dir = p
 	}
 	out := bufio.NewWriter(inv.Stdout)
-	out.WriteString(dir)
+	out.WriteString(quotestyle.Output(inv, false).Name(dir))
 	out.WriteByte('\n')
 	if err := out.Flush(); err != nil {
 		return inv.WriteError(err)

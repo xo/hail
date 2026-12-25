@@ -1,6 +1,6 @@
-# The answers of mv (GNU coreutils) 9.12 to the cases in testdata/applets/mv.yaml,
+# The answers of mv (GNU coreutils) 9.13 to the cases in testdata/applets/mv.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: mv (GNU coreutils) 9.12
+reference: mv (GNU coreutils) 9.13
 cases:
 - name: a rename
   stdout: |
@@ -594,7 +594,7 @@ cases:
 - name: interactive no
   stdout: ""
   stderr: "mv: overwrite 'b'? "
-  status: 1
+  status: 0
   files:
   - path: a
     data: a
@@ -614,7 +614,7 @@ cases:
 - name: interactive at the end of the input
   stdout: ""
   stderr: "mv: overwrite 'b'? "
-  status: 1
+  status: 0
   files:
   - path: a
     data: a
@@ -785,7 +785,7 @@ cases:
     mode: "644"
 - name: exchange with a missing target
   stdout: ""
-  stderr: "mv: cannot exchange 'a' and 'b': Unknown error -1\n"
+  stderr: "mv: cannot exchange 'a' and 'b': No such file or directory\n"
   status: 1
   files:
   - path: a
@@ -1021,3 +1021,273 @@ cases:
     data: |
       f
     mode: "644"
+- name: questions with no as an answer to one of them
+  stdout: ""
+  stderr: "mv: overwrite 'd/a'? mv: overwrite 'd/b'? "
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    data: b
+    mode: "644"
+- name: the debug line of a file that stays
+  stdout: |
+    skipped 'b'
+  stderr: "mv: overwrite 'b'? "
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a new target that ends in a slash
+  stdout: ""
+  stderr: "mv: cannot move 'a' to 'x/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a target that is a file and ends in a slash
+  stdout: ""
+  stderr: "mv: cannot stat 'b/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a target that is a dangling link and ends in a slash
+  stdout: ""
+  stderr: "mv: cannot move 'a' to 's/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    link: "no"
+- name: two sources with one name
+  stdout: |
+    renamed 'a' -> 'd/a'
+  stderr: "mv: will not overwrite just-created 'd/a' with 'e/a'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: x
+    mode: "644"
+- name: two sources with one name and a simple backup
+  stdout: |
+    renamed 'a' -> 'd/a'
+  stderr: "mv: will not overwrite just-created 'd/a' with 'e/a'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: x
+    mode: "644"
+- name: two sources with one name and numbered backups
+  stdout: "renamed 'a' -> 'd/a'\nrenamed 'e/a' -> 'd/a' (backup: 'd/a.~1~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/a.~1~
+    data: a
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+- name: a directory over one that is not empty
+  stdout: ""
+  stderr: "mv: cannot overwrite 't/d': Directory not empty\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: x
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/y
+    data: "y"
+    mode: "644"
+- name: a directory over an empty one
+  stdout: |
+    renamed 'd' -> 't/d'
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/x
+    data: x
+    mode: "644"
+- name: a backup that replaces the source
+  stdout: ""
+  stderr: "mv: backing up 'a' might destroy source;  'a~' not moved\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: a~
+    data: old
+    mode: "644"
+- name: the directory itself with a dot
+  stdout: ""
+  stderr: "mv: cannot move 'd/.' to 'e': Device or resource busy\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+- name: an exchange with a dot
+  stdout: ""
+  stderr: "mv: cannot exchange 'a' and 'd/.': Device or resource busy\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory with a backup of a file
+  stdout: "renamed 'd' -> 'f' (backup: 'f~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    dir: true
+    mode: "755"
+  - path: f~
+    data: f
+    mode: "644"
+- name: a file with a backup of a directory
+  stdout: "renamed 'f' -> 'd' (backup: 'd~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    data: f
+    mode: "644"
+  - path: d~
+    dir: true
+    mode: "755"
+- name: a suffix alone makes backups and excludes no-clobber
+  stdout: ""
+  stderr: "mv: cannot combine --backup with --exchange, -n, or --update=none-fail\nTry 'mv --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a backup that is not possible with -n and -T
+  stdout: ""
+  stderr: "mv: cannot combine --backup with --exchange, -n, or --update=none-fail\nTry 'mv --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: strip-trailing-slashes of a file
+  stdout: |
+    renamed 'a' -> 'd/a'
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+- name: strip-trailing-slashes and a new name with a slash
+  stdout: ""
+  stderr: "mv: cannot move 'a' to 'x': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: debug of a file that stays
+  stdout: |
+    skipped 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a loop of links with a slash
+  stdout: ""
+  stderr: "mv: cannot stat 's/': Too many levels of symbolic links\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: s
+    link: s
+- name: a directory twice into itself
+  stdout: ""
+  stderr: "mv: cannot move './b' to a subdirectory of itself, 'b/b'\nmv: warning: source directory 'b' specified more than once\n"
+  status: 1
+  files:
+  - path: b
+    dir: true
+    mode: "755"

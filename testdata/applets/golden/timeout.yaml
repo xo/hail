@@ -1,6 +1,6 @@
-# The answers of timeout (GNU coreutils) 9.12 to the cases in testdata/applets/timeout.yaml,
+# The answers of timeout (GNU coreutils) 9.13 to the cases in testdata/applets/timeout.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: timeout (GNU coreutils) 9.12
+reference: timeout (GNU coreutils) 9.13
 cases:
 - name: no operand
   stdout: ""
@@ -168,3 +168,23 @@ cases:
   stdout: ""
   stderr: "timeout: invalid time interval 'x'\nTry '/usr/bin/timeout --help' for more information.\n"
   status: 125
+- name: quiet after verbose
+  stdout: ""
+  stderr: ""
+  status: 124
+- name: verbose after quiet
+  stdout: ""
+  stderr: "timeout: sending signal TERM to command 'sleep'\n"
+  status: 124
+- name: quiet and a command that does not exist
+  stdout: ""
+  stderr: ""
+  status: 127
+- name: the short preserve-status
+  stdout: ""
+  stderr: ""
+  status: 143
+- name: the short foreground
+  stdout: ""
+  stderr: ""
+  status: 124

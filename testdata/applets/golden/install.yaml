@@ -1,6 +1,6 @@
-# The answers of install (GNU coreutils) 9.12 to the cases in testdata/applets/install.yaml,
+# The answers of install (GNU coreutils) 9.13 to the cases in testdata/applets/install.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: install (GNU coreutils) 9.12
+reference: install (GNU coreutils) 9.13
 cases:
 - name: a copy
   stdout: "'a' -> 'b'\n"
@@ -736,7 +736,7 @@ cases:
     mode: "644"
 - name: a directory as the target with -b and -T
   stdout: ""
-  stderr: "install: cannot create regular file 'd': Is a directory\n"
+  stderr: "install: cannot overwrite directory 'd' with non-directory 'b'\n"
   status: 1
   files:
   - path: b
@@ -833,3 +833,174 @@ cases:
     data: |
       f
     mode: "644"
+- name: two sources with one name
+  stdout: "'a' -> 'd/a'\n"
+  stderr: "install: will not overwrite just-created 'd/a' with 'e/a'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: x
+    mode: "644"
+- name: two sources with one name and numbered backups
+  stdout: "'a' -> 'd/a'\n'e/a' -> 'd/a' (backup: 'd/a.~1~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "755"
+  - path: d/a.~1~
+    data: a
+    mode: "755"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: x
+    mode: "644"
+- name: a new target that ends in a slash
+  stdout: ""
+  stderr: "install: cannot create regular file 'x/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a new target that ends in a slash with -D
+  stdout: ""
+  stderr: "install: cannot create regular file 'x/y/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+- name: a target that is a file and ends in a slash
+  stdout: ""
+  stderr: "install: cannot stat 'b/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: the umask does not apply to the directories of -D
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "600"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/y
+    dir: true
+    mode: "755"
+  - path: x/y/z
+    data: a
+    mode: "755"
+- name: the umask does not apply to the parents of -d
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/y
+    dir: true
+    mode: "755"
+  - path: x/y/z
+    dir: true
+    mode: "755"
+- name: a directory that exists as a file
+  stdout: ""
+  stderr: "install: cannot create directory 'a/': File exists\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: --strip-program without -s
+  stdout: ""
+  stderr: "install: WARNING: ignoring --strip-program option as -s option was not specified\n"
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: x
+    mode: "755"
+- name: --strip-program without -s and no operand
+  stdout: ""
+  stderr: "install: missing file operand\nTry 'install --help' for more information.\n"
+  status: 1
+- name: --strip-program without -s and one operand
+  stdout: ""
+  stderr: "install: missing destination file operand after 'f'\nTry 'install --help' for more information.\n"
+  status: 1
+- name: a backup that replaces the source
+  stdout: ""
+  stderr: "install: backing up 'a' might destroy source;  'a~' not copied\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: a~
+    data: old
+    mode: "644"
+- name: a new name that ends in a dot
+  stdout: ""
+  stderr: "install: cannot create regular file 'd/.': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a link to the source
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    data: a
+    mode: "755"
+- name: a link and its target
+  stdout: ""
+  stderr: "install: 's' and 'a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    link: a

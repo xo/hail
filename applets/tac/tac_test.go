@@ -123,3 +123,17 @@ func TestReverseAt(t *testing.T) {
 		}
 	}
 }
+
+// TestExactSize checks the sizes of a file that holds another number of
+// bytes, as the files of /proc and /sys do.
+func TestExactSize(t *testing.T) {
+	r := bytes.NewReader([]byte("a\nb\n"))
+	for size, want := range map[int64]bool{0: false, 3: false, 4: true, 5: false, 4096: false} {
+		if got := exactSize(r, size); got != want {
+			t.Errorf("exactSize(%d) = %t, want %t", size, got, want)
+		}
+	}
+	if !exactSize(bytes.NewReader(nil), 0) {
+		t.Error("exactSize(0) = false for an empty file")
+	}
+}

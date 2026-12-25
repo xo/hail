@@ -172,7 +172,8 @@ func run(ctx context.Context, inv *applet.Invocation, program string, decompress
 			return inv.WriteError(err)
 		}
 	}
-	if g.o.list && g.listed > 1 && !g.o.quiet {
+	// GNU gzip writes no totals when all files are empty.
+	if g.o.list && g.listed > 1 && g.sumOut > 0 && !g.o.quiet {
 		if g.o.verbose {
 			fmt.Fprint(g.out, strings.Repeat(" ", 28))
 		}
@@ -452,9 +453,11 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 			return nil
 		}
 		if g.o.name && r.name != "" {
-			base = r.name
+			// The name comes from the file, so it can hold a path or a
+			// sequence for the terminal.
+			base = storedName(r.name)
 		}
-		g.listOne(r, base, fi.ModTime())
+		g.listOne(r, g.inv.QuoteFile(base), fi.ModTime())
 		return nil
 	case g.o.test:
 		_, err := decompress(ctx, io.Discard, in, false)
@@ -489,7 +492,20 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 	}
 	outName := base
 	if g.o.name && r.name != "" {
-		outName = path.Join(path.Dir(name), path.Base(r.name))
+		stored := storedName(r.name)
+		var err error
+		switch {
+		case stored == "":
+			err = syscall.ENOENT
+		case strings.HasSuffix(stored, "/"):
+			err = syscall.EISDIR
+		}
+		if err != nil {
+			fmt.Fprintf(g.inv.Stderr, "\ngzip: %s: %s\n", g.inv.QuoteFile(stored), applet.ErrorText(err))
+			g.status = 1
+			return nil
+		}
+		outName = path.Join(path.Dir(name), stored)
 	}
 	if !g.write(outName, buf.Bytes(), fi, g.o.name && !r.mtime.IsZero(), r.mtime) {
 		return nil
@@ -519,7 +535,7 @@ func (g *gz) compressFile(ctx context.Context, name string, fi fs.FileInfo) erro
 	defer f.Close()
 	h := gzip.Header{OS: 3}
 	if !g.o.noName {
-		h.Name = path.Base(name)
+		h.Name = fromLatin1(path.Base(name))
 		h.ModTime = fi.ModTime()
 	}
 	if g.o.stdout {
@@ -552,12 +568,16 @@ func (g *gz) compressFile(ctx context.Context, name string, fi fs.FileInfo) erro
 // time mtime when setTime is true. It reports an error and returns false
 // when it cannot.
 func (g *gz) write(name string, data []byte, fi fs.FileInfo, setTime bool, mtime time.Time) bool {
-	if _, err := g.inv.Lstat(name); err == nil {
+	if old, err := g.inv.Lstat(name); err == nil {
 		if !g.o.force {
 			fmt.Fprintf(g.inv.Stderr, "%s: %s already exists;\tnot overwritten\n", g.name, g.inv.QuoteFile(name))
 			if g.status == 0 {
 				g.status = 2
 			}
+			return false
+		}
+		if old.IsDir() {
+			g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(syscall.EISDIR))
 			return false
 		}
 		if fsys, rel, err := g.inv.Resolve(name); err == nil {
@@ -590,6 +610,16 @@ func (g *gz) write(name string, data []byte, fi fs.FileInfo, setTime bool, mtime
 	return true
 }
 
+// storedName returns the last part of the name s in the header of a file,
+// with the slashes after it. It is empty for a name of slashes only.
+func storedName(s string) string {
+	t := strings.TrimRight(s, "/")
+	if t == "" {
+		return ""
+	}
+	return s[strings.LastIndexByte(t, '/')+1:]
+}
+
 // done removes the input name unless -k, and writes the line of -v.
 func (g *gz) done(name, outName, ratio string) {
 	verb := "created"
@@ -610,7 +640,7 @@ func (g *gz) done(name, outName, ratio string) {
 func headerLen(h gzip.Header) int64 {
 	n := int64(10)
 	if h.Name != "" {
-		n += int64(len(h.Name)) + 1
+		n += int64(len(latin1(h.Name))) + 1
 	}
 	return n
 }
@@ -767,7 +797,7 @@ func decompress(ctx context.Context, w io.Writer, in *bufio.Reader, pass bool) (
 		}
 		zr.Multistream(false)
 		if r.members == 0 {
-			r.name, r.mtime = zr.Name, zr.ModTime
+			r.name, r.mtime = string(latin1(zr.Name)), zr.ModTime
 		}
 		sum := crc32.NewIEEE()
 		n, err := io.Copy(io.MultiWriter(&outWriter{w}, sum), zr)
@@ -814,6 +844,17 @@ func latin1(s string) []byte {
 		b = append(b, byte(r))
 	}
 	return b
+}
+
+// fromLatin1 turns the bytes of s into characters of Latin-1, which
+// compress/gzip writes as the same bytes. The name of a file is in UTF-8 or
+// holds any other bytes, and gzip stores them as they are.
+func fromLatin1(s string) string {
+	r := make([]rune, len(s))
+	for i := range len(s) {
+		r[i] = rune(s[i])
+	}
+	return string(r)
 }
 
 // envLevel returns the level of compression of the variable GZIP, or def.

@@ -875,13 +875,5 @@ func (i *informer) match(p, name string) bool {
 // name writes the name s on a line, with each control character as ^ and a
 // letter.
 func (i *informer) name(s string) {
-	for k := 0; k < len(s); k++ {
-		if s[k] < ' ' {
-			_ = i.out.WriteByte('^')
-			_ = i.out.WriteByte(s[k] + '@')
-			continue
-		}
-		_ = i.out.WriteByte(s[k])
-	}
-	_ = i.out.WriteByte('\n')
+	_, _ = i.out.WriteString(caret(s) + "\n")
 }

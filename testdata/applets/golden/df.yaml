@@ -1,6 +1,6 @@
-# The answers of df (GNU coreutils) 9.12 to the cases in testdata/applets/df.yaml,
+# The answers of df (GNU coreutils) 9.13 to the cases in testdata/applets/df.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: df (GNU coreutils) 9.12
+reference: df (GNU coreutils) 9.13
 cases:
 - name: a missing file
   stdout: ""

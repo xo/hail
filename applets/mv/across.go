@@ -8,8 +8,10 @@ import (
 	"io/fs"
 	"path"
 	"slices"
+	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/walk"
 	"github.com/xo/hail/vfs"
 )
 
@@ -23,26 +25,37 @@ type copier struct {
 	// links maps the device and the inode of a file with more than one
 	// link to the name of its copy, so that the copy keeps the links.
 	links map[[2]uint64]string
+	// backup is the name of the backup of the target, for -v.
+	backup string
 }
 
 // across moves the file sname of sfs, the path src, to dname of dfs, the
 // path dest, on another file system. It copies the tree, and then removes
-// it, as GNU mv does. exists is true when dest exists. It reports whether
+// it, as GNU mv does. exists is true when dest exists, and backupName is the
+// name of its backup, or "". It reports whether
 // it passed.
-func (m *mover) across(ctx context.Context, sfs fs.FS, sname, src string, dfs fs.FS, dname, dest string, exists bool) bool {
+func (m *mover) across(ctx context.Context, sfs fs.FS, sname, src string, dfs fs.FS, dname, dest string, exists bool, backupName string) bool {
 	inv := m.inv
 	if exists {
-		if err := vfs.Remove(dfs, dname); err != nil {
+		err := error(syscall.EINVAL)
+		if !dots(dest) {
+			err = vfs.Remove(dfs, dname)
+		}
+		if err != nil {
 			inv.Errorf("inter-device move failed: %s to %s; unable to remove target: %s",
 				inv.QuoteAlways(src), inv.QuoteAlways(dest), applet.ErrorText(applet.Unwrap(err)))
 			return false
 		}
 	}
-	c := &copier{m: m, ctx: ctx, sfs: sfs, dfs: dfs, links: map[[2]uint64]string{}}
+	c := &copier{m: m, ctx: ctx, sfs: sfs, dfs: dfs, links: m.links, backup: backupName}
 	if !c.copy(sname, src, dname, dest) {
 		return false
 	}
-	parent, err := vfs.OpenDir(sfs, path.Dir(sname))
+	if dots(src) {
+		inv.Errorf("refusing to remove '.' or '..' directory: skipping %s", inv.QuoteAlways(src))
+		return false
+	}
+	parent, err := walk.Parent(inv, src)
 	if err != nil {
 		inv.Errorf("cannot remove %s: %s", inv.QuoteAlways(src), applet.ErrorText(applet.Unwrap(err)))
 		return false
@@ -74,6 +87,7 @@ func (c *copier) copy(sname, src, dname, dest string) bool {
 		}
 		if c.m.verbose {
 			fmt.Fprintf(inv.Stdout, "created directory %s\n", q(dest))
+			c.backup = ""
 		}
 		entries, err := readdir(c.sfs, sname)
 		if err != nil {
@@ -119,7 +133,7 @@ func (c *copier) copy(sname, src, dname, dest string) bool {
 			inv.Errorf("cannot create symbolic link %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
 			return false
 		}
-	case hasStat && st.Nlink > 1 && c.links[[2]uint64{st.Dev, st.Ino}] != "":
+	case hasStat && !m.IsDir() && c.links[[2]uint64{st.Dev, st.Ino}] != "":
 		if err := vfs.Link(c.dfs, c.links[[2]uint64{st.Dev, st.Ino}], dname); err != nil {
 			inv.Errorf("cannot create hard link %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
 			return false
@@ -177,9 +191,17 @@ func readdir(fsys fs.FS, name string) ([]fs.DirEntry, error) {
 
 // verbose reports the copy of src to dest with -v.
 func (c *copier) verbose(src, dest string) {
-	if c.m.verbose {
-		fmt.Fprintf(c.m.inv.Stdout, "copied %s -> %s\n", c.m.inv.QuoteAlways(src), c.m.inv.QuoteAlways(dest))
+	if !c.m.verbose {
+		return
 	}
+	q := c.m.inv.QuoteAlways
+	fmt.Fprintf(c.m.inv.Stdout, "copied %s -> %s", q(src), q(dest))
+	if c.backup != "" {
+		// Only the first copy, of the operand, replaces a file.
+		fmt.Fprintf(c.m.inv.Stdout, " (backup: %s)", q(c.backup))
+		c.backup = ""
+	}
+	fmt.Fprintln(c.m.inv.Stdout)
 }
 
 // data copies the bytes of the regular file sname to the new file dname.

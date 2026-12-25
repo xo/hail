@@ -177,6 +177,11 @@ func (t *tester) three() bool {
 	switch {
 	case isBinary(t.word(1)):
 		return t.binary(false)
+	case t.word(1) == "-a", t.word(1) == "-o":
+		// Both sides are strings, even when they look like operators.
+		a, b, and := t.word(0) != "", t.word(2) != "", t.word(1) == "-a"
+		t.pos += 3
+		return and && a && b || !and && (a || b)
 	case t.word(0) == "!":
 		t.advance(true)
 		return !t.two()
@@ -185,8 +190,6 @@ func (t *tester) three() bool {
 		v := t.one()
 		t.advance(false)
 		return v
-	case t.word(1) == "-a" || t.word(1) == "-o":
-		return t.or()
 	}
 	t.fail("%s: binary operator expected", t.inv.Quote(t.word(1)))
 	return false

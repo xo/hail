@@ -257,8 +257,8 @@ func (x *indexer) skipSomething(file, i, limit int) int {
 }
 
 // find finds the words of the text of the file number file. It returns
-// false when the expression of the end of a line or sentence matches at
-// the start of one, as GNU ptx refuses it.
+// false when the expression of the end of a line or sentence matches no
+// text at the start of one, as GNU ptx refuses it.
 func (x *indexer) find(ctx context.Context, file int, t string) bool {
 	x.texts = append(x.texts, t)
 	in := (*regex.Input)(nil)
@@ -286,7 +286,7 @@ func (x *indexer) find(ctx context.Context, file int, t string) bool {
 		next = len(t)
 		if x.contextRe != nil {
 			if m := x.contextRe.FindIn(in, cursor, len(t)); m != nil {
-				if m[0] == cursor {
+				if m[1] == cursor {
 					return false
 				}
 				next = m[1]

@@ -1,6 +1,6 @@
-# The answers of factor (GNU coreutils) 9.12 to the cases in testdata/applets/factor.yaml,
+# The answers of factor (GNU coreutils) 9.13 to the cases in testdata/applets/factor.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: factor (GNU coreutils) 9.12
+reference: factor (GNU coreutils) 9.13
 cases:
 - name: one number
   stdout: "12: 2 2 3\n"
@@ -170,5 +170,9 @@ cases:
   status: 1
 - name: the help
   stdout: "Usage: factor [OPTION] [NUMBER]...\nPrint the prime factors of each specified integer NUMBER.  If none\nare specified on the command line, read them from standard input.\n\n  -h, --exponents\n         print repeated factors in form p^e unless e is 1\n      --help\n         display this help and exit\n      --version\n         output version information and exit\n\nReport bugs to: <bug-coreutils@gnu.org>.\nGNU coreutils home page: <https://www.gnu.org/software/coreutils/>\nGeneral help using GNU software: <https://www.gnu.org/gethelp/>\nFull documentation <https://www.gnu.org/software/coreutils/factor>\nor available locally via: info '(coreutils) factor invocation'\n"
+  stderr: ""
+  status: 0
+- name: a product of two large primes
+  stdout: "146077762747232966952776282887314548659: 37853 3859080198325970648370704643946703\n"
   stderr: ""
   status: 0

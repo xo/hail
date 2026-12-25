@@ -657,7 +657,7 @@ func maxScaled() *big.Float {
 }
 
 // renderScaled formats v with the unit of --to. A value that rounds up to
-// a unit past Q gets the unit "(error)", as in the reference.
+// a unit past Q is too large.
 func (n *numfmt) renderScaled(v *big.Float) (number, string) {
 	base := int64(1024)
 	if n.o.to == scaleSI {
@@ -690,6 +690,9 @@ func (n *numfmt) renderScaled(v *big.Float) (number, string) {
 		v = ldouble.Quo(v, fb)
 		pow++
 	}
+	if pow > len(units) {
+		return tooBig()
+	}
 	var show int64
 	switch {
 	case n.f.hasPrec:
@@ -703,18 +706,14 @@ func (n *numfmt) renderScaled(v *big.Float) (number, string) {
 }
 
 // unit returns the unit of --to for the power pow, with the separator of
-// --unit-separator, or "" for the power 0. A power past Q gives the unit
-// "(error)", as in the reference.
+// --unit-separator, or "" for the power 0.
 func (n *numfmt) unit(pow int) string {
 	if pow == 0 {
 		return ""
 	}
-	u := "(error)"
-	switch {
-	case n.o.to == scaleSI && pow == 1:
+	u := units[pow-1 : pow]
+	if n.o.to == scaleSI && pow == 1 {
 		u = "k"
-	case pow <= len(units):
-		u = units[pow-1 : pow]
 	}
 	u = n.o.unitSep + u
 	if n.o.to == scaleIECI {

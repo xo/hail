@@ -1,6 +1,6 @@
-# The answers of *** lz4 v1.11.1 64-bit multithread, by Yann Collet *** to the cases in testdata/applets/unlz4.yaml,
+# The answers of *** lz4 v1.12.0 64-bit multithread, by Yann Collet *** to the cases in testdata/applets/unlz4.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***"
+reference: "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***"
 cases:
 - name: decompress a file
   stdout: ""
@@ -33,7 +33,7 @@ cases:
   status: 0
 - name: a file with no suffix
   stdout: ""
-  stderr: "Cannot determine an output filename \nIncorrect parameters\nUsage : \n      unlz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
+  stderr: "Cannot determine an output filename \nIncorrect parameters\nUsage : \n      unlz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting, follow input links \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
   status: 1
   files:
   - path: c

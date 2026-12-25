@@ -47,10 +47,7 @@ func (l *logger) errorf(format string, args ...any) {
 // quote quotes the name s, as quote of gnulib does: with ‘ and ’ in a
 // locale of UTF-8, and with ' and ' in another.
 func (l *logger) quote(s string) string {
-	if l.utf8 {
-		return "‘" + s + "’"
-	}
-	return "'" + s + "'"
+	return applet.Quote(s, l.utf8)
 }
 
 // humanSize returns n as wget writes a size: the bytes, or a number of K,

@@ -45,3 +45,20 @@ func TestNetConfigLoopback(t *testing.T) {
 		t.Errorf("setting the same MTU: %v", err)
 	}
 }
+
+// TestFromKernel checks which senders of a netlink message are the kernel.
+// iproute2 7.4.0 ignores the messages of the others.
+func TestFromKernel(t *testing.T) {
+	for _, tt := range []struct {
+		from unix.Sockaddr
+		want bool
+	}{
+		{&unix.SockaddrNetlink{Family: unix.AF_NETLINK}, true},
+		{&unix.SockaddrNetlink{Family: unix.AF_NETLINK, Pid: 4242}, false},
+		{nil, false},
+	} {
+		if got := fromKernel(tt.from); got != tt.want {
+			t.Errorf("fromKernel(%v) = %v, want %v", tt.from, got, tt.want)
+		}
+	}
+}

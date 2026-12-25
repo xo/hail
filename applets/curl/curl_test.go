@@ -146,11 +146,12 @@ func TestCookies(t *testing.T) {
 		"d=4; Secure",
 		"e=5; Max-Age=60; HttpOnly",
 	} {
-		if c := parseSetCookie(v, u, now); c != nil {
-			j.add(c, now)
+		if c := parseSetCookie(v, u, now, false); c != nil {
+			j.add(c, now, false)
 		}
 	}
-	if got, want := j.header(u, now), "e=5; a=1; b=2"; got != want {
+	if got, _ := j.header(u, u.host, now, false); got != "e=5; a=1; b=2" {
+		want := "e=5; a=1; b=2"
 		t.Errorf("header %q, want %q", got, want)
 	}
 	var b strings.Builder
@@ -165,8 +166,8 @@ func TestCookies(t *testing.T) {
 	if b.String() != want {
 		t.Errorf("jar %q, want %q", b.String(), want)
 	}
-	j.add(parseSetCookie("a=gone; Max-Age=0", u, now), now)
-	if got := j.header(u, now); got != "e=5; b=2" {
+	j.add(parseSetCookie("a=gone; Max-Age=0", u, now, false), now, false)
+	if got, _ := j.header(u, u.host, now, false); got != "e=5; b=2" {
 		t.Errorf("after Max-Age=0: %q", got)
 	}
 }
@@ -175,12 +176,12 @@ func TestCookies(t *testing.T) {
 func TestNetrc(t *testing.T) {
 	text := "machine a.example login la password pa\nmachine b.example\n  login lb\n  password pb\ndefault login ld password pd\n"
 	for host, want := range map[string]string{"a.example": "la:pa", "b.example": "lb:pb", "c.example": "ld:pd"} {
-		l, p, ok := netrcLogin(text, host)
-		if !ok || l+":"+p != want {
+		l, p, ok, err := netrcLogin(text, host, "")
+		if err != nil || !ok || l+":"+p != want {
 			t.Errorf("%s: %q %q %v, want %q", host, l, p, ok, want)
 		}
 	}
-	if _, _, ok := netrcLogin("machine a login b password c\n", "x"); ok {
+	if _, _, ok, _ := netrcLogin("machine a login b password c\n", "x", ""); ok {
 		t.Errorf("x: found an entry")
 	}
 }

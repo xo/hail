@@ -1,6 +1,6 @@
-# The answers of sha1sum (GNU coreutils) 9.12 to the cases in testdata/applets/sha1sum.yaml,
+# The answers of sha1sum (GNU coreutils) 9.13 to the cases in testdata/applets/sha1sum.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: sha1sum (GNU coreutils) 9.12
+reference: sha1sum (GNU coreutils) 9.13
 cases:
 - name: the standard input
   stdout: |

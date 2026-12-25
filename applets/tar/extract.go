@@ -28,7 +28,7 @@ func (t *tarrer) openInput() (io.Reader, func(), applet.Result, bool) {
 	if o.file != "-" {
 		f, err := t.inv.Open(o.file)
 		if err != nil {
-			return nil, nil, t.fatal("%s: Cannot open: %s", o.file, applet.ErrorText(err)), false
+			return nil, nil, t.fatal("%s: Cannot open: %s", t.esc(o.file), applet.ErrorText(err)), false
 		}
 		r, closeIt = f, func() { _ = f.Close() }
 	}
@@ -77,7 +77,7 @@ func (t *tarrer) openInput() (io.Reader, func(), applet.Result, bool) {
 		zr, err := gzip.NewReader(br)
 		if err != nil {
 			closeIt()
-			return nil, nil, t.fatal("%s: Cannot read: %s", o.file, applet.ErrorText(err)), false
+			return nil, nil, t.fatal("%s: Cannot read: %s", t.esc(o.file), applet.ErrorText(err)), false
 		}
 		return zr, closeIt, applet.Result{}, true
 	case isBzip2:
@@ -122,7 +122,7 @@ func (t *tarrer) read() applet.Result {
 			if err == nil {
 				err = &fs.PathError{Err: errNotDir}
 			}
-			return t.fatal("%s: Cannot open: %s", t.o.dir, applet.ErrorText(err))
+			return t.fatal("%s: Cannot open: %s", t.esc(t.o.dir), applet.ErrorText(err))
 		}
 	}
 	head := make([]byte, blockSize)
@@ -174,7 +174,7 @@ func (t *tarrer) read() applet.Result {
 			continue
 		}
 		if err := t.extract(tr, hdr, &links, &dirs); err != nil {
-			return t.fatal("%s: %s", t.o.file, applet.ErrorText(err))
+			return t.fatal("%s: %s", t.esc(t.o.file), applet.ErrorText(err))
 		}
 	}
 	for i, l := range links {
@@ -204,7 +204,7 @@ func (t *tarrer) read() applet.Result {
 	}
 	for i, name := range t.names {
 		if !t.found[i] {
-			t.warn("%s: Not found in archive", name)
+			t.warn("%s: Not found in archive", t.esc(name))
 		}
 	}
 	return t.end()
@@ -263,7 +263,7 @@ func (t *tarrer) list(hdr *tar.Header) {
 		t.longLine(hdr, hdr.Name)
 		return
 	}
-	t.out.WriteString(hdr.Name + "\n")
+	t.out.WriteString(t.esc(hdr.Name) + "\n")
 }
 
 // verboseHeader writes the member hdr for -v of an extraction.
@@ -272,7 +272,7 @@ func (t *tarrer) verboseHeader(hdr *tar.Header) {
 	case t.o.verbose > 1:
 		t.longLine(hdr, hdr.Name)
 	case t.o.verbose > 0:
-		t.out.WriteString(hdr.Name + "\n")
+		t.out.WriteString(t.esc(hdr.Name) + "\n")
 	}
 }
 
@@ -289,7 +289,7 @@ func (t *tarrer) verbose(m *member, name string, mtime time.Time) {
 		}
 		t.longLine(hdr, name)
 	case t.o.verbose > 0:
-		t.out.WriteString(name + "\n")
+		t.out.WriteString(t.esc(name) + "\n")
 	}
 }
 
@@ -314,12 +314,12 @@ func (t *tarrer) longLine(hdr *tar.Header, name string) {
 		t.width = n
 	}
 	fmt.Fprintf(t.out, "%s %s %*s %s %s", modeString(hdr), ug, t.width-len(ug)-1, size,
-		hdr.ModTime.In(t.loc).Format("2006-01-02 15:04"), name)
+		hdr.ModTime.In(t.loc).Format("2006-01-02 15:04"), t.esc(name))
 	switch hdr.Typeflag {
 	case tar.TypeSymlink:
-		t.out.WriteString(" -> " + hdr.Linkname)
+		t.out.WriteString(" -> " + t.esc(hdr.Linkname))
 	case tar.TypeLink:
-		t.out.WriteString(" link to " + hdr.Linkname)
+		t.out.WriteString(" link to " + t.esc(hdr.Linkname))
 	}
 	t.out.WriteString("\n")
 }
@@ -388,7 +388,7 @@ func (t *tarrer) safeName(name, kind string) (string, bool) {
 		rest := t.memberName(name, kind)
 		if hasDotDot(name) {
 			if kind == "member names" {
-				t.warn("%s: Member name contains '..'", name)
+				t.warn("%s: Member name contains '..'", t.esc(name))
 				return "", false
 			}
 		}
@@ -426,7 +426,7 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 	target := t.osPath(name)
 	fsys, rel, err := t.inv.Resolve(target)
 	if err != nil {
-		t.warn("%s: Cannot open: %s", name, applet.ErrorText(err))
+		t.warn("%s: Cannot open: %s", t.esc(name), applet.ErrorText(err))
 		return nil
 	}
 	// The bits setuid, setgid and sticky come only with the modes of the
@@ -452,7 +452,7 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 				fi, err = fs.Lstat(fsys, rel)
 			}
 			if err != nil {
-				t.warn("%s: Cannot mkdir: %s", name, applet.ErrorText(err))
+				t.warn("%s: Cannot mkdir: %s", t.esc(name), applet.ErrorText(err))
 				return nil
 			}
 		}
@@ -474,12 +474,12 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 			return err
 		}
 		if cerr != nil {
-			t.warn("%s: Cannot close: %s", name, applet.ErrorText(cerr))
+			t.warn("%s: Cannot close: %s", t.esc(name), applet.ErrorText(cerr))
 		}
 		t.finishFile(fsys, rel, name, hdr, mode)
 	case tar.TypeSymlink:
 		if _, err := fs.Lstat(fsys, rel); err == nil && t.o.keepOld {
-			t.warn("%s: Cannot create symlink to %s: %s", name, t.inv.Quote(hdr.Linkname), applet.ErrorText(fs.ErrExist))
+			t.warn("%s: Cannot create symlink to %s: %s", t.esc(name), t.inv.Quote(hdr.Linkname), applet.ErrorText(fs.ErrExist))
 			return nil
 		}
 		// A placeholder holds the place of the link until the end, so
@@ -517,7 +517,7 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 			}
 		}
 		if err != nil {
-			t.warn("%s: Cannot hard link to %s: %s", name, t.inv.Quote(old), applet.ErrorText(err))
+			t.warn("%s: Cannot hard link to %s: %s", t.esc(name), t.inv.Quote(old), applet.ErrorText(err))
 			return nil
 		}
 		if i, ok := t.waiting[path.Clean(old)]; ok {
@@ -531,7 +531,7 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 			return nil
 		}
 		if err := vfs.Mkfifo(fsys, rel, mode.Perm()); err != nil {
-			t.warn("%s: Cannot mkfifo: %s", name, applet.ErrorText(err))
+			t.warn("%s: Cannot mkfifo: %s", t.esc(name), applet.ErrorText(err))
 			return nil
 		}
 		t.finishFile(fsys, rel, name, hdr, mode)
@@ -545,12 +545,12 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 		}
 		dev := uint64(hdr.Devminor&0xff) | uint64(hdr.Devmajor&0xfff)<<8 | uint64(hdr.Devminor&^0xff)<<12 | uint64(hdr.Devmajor&^0xfff)<<32
 		if err := vfs.Mknod(fsys, rel, m, dev); err != nil {
-			t.warn("%s: Cannot mknod: %s", name, applet.ErrorText(err))
+			t.warn("%s: Cannot mknod: %s", t.esc(name), applet.ErrorText(err))
 			return nil
 		}
 		t.finishFile(fsys, rel, name, hdr, mode)
 	default:
-		t.warn("%s: Unknown file type '%c', extracted as normal file", name, hdr.Typeflag)
+		t.warn("%s: Unknown file type '%c', extracted as normal file", t.esc(name), hdr.Typeflag)
 		f, ok := t.createFile(fsys, rel, name, mode.Perm())
 		if ok {
 			_, _ = io.Copy(f, tr)
@@ -579,7 +579,7 @@ func (t *tarrer) parents(name string) {
 			err = vfs.Mkdir(fsys, rel, 0o777&^t.inv.Umask)
 		}
 		if err != nil && !errors.Is(err, fs.ErrExist) {
-			t.warn("%s: Cannot mkdir: %s", missing[i], applet.ErrorText(err))
+			t.warn("%s: Cannot mkdir: %s", t.esc(missing[i]), applet.ErrorText(err))
 			return
 		}
 	}
@@ -594,7 +594,7 @@ func (t *tarrer) removeOld(fsys fs.FS, rel, name string) bool {
 		return true
 	}
 	if t.o.keepOld {
-		t.warn("%s: Cannot open: %s", name, applet.ErrorText(fs.ErrExist))
+		t.warn("%s: Cannot open: %s", t.esc(name), applet.ErrorText(fs.ErrExist))
 		return false
 	}
 	clean := path.Clean(name)
@@ -608,7 +608,7 @@ func (t *tarrer) removeOld(fsys fs.FS, rel, name string) bool {
 	}
 	delete(t.waiting, clean)
 	if err := vfs.Remove(fsys, rel); err != nil {
-		t.warn("%s: Cannot unlink: %s", name, applet.ErrorText(err))
+		t.warn("%s: Cannot unlink: %s", t.esc(name), applet.ErrorText(err))
 		return false
 	}
 	return true
@@ -622,7 +622,7 @@ func (t *tarrer) createFile(fsys fs.FS, rel, name string, mode fs.FileMode) (vfs
 	}
 	f, err := vfs.OpenFile(fsys, rel, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, mode)
 	if err != nil {
-		t.warn("%s: Cannot open: %s", name, applet.ErrorText(err))
+		t.warn("%s: Cannot open: %s", t.esc(name), applet.ErrorText(err))
 		return nil, false
 	}
 	return f, true
@@ -661,7 +661,7 @@ func (t *tarrer) setOwner(fsys fs.FS, rel, name string, hdr *tar.Header) {
 		}
 	}
 	if err := vfs.Lchown(fsys, rel, uid, gid); err != nil {
-		t.warn("%s: Cannot change ownership to uid %d, gid %d: %s", name, uid, gid, applet.ErrorText(err))
+		t.warn("%s: Cannot change ownership to uid %d, gid %d: %s", t.esc(name), uid, gid, applet.ErrorText(err))
 	}
 }
 
@@ -725,7 +725,7 @@ func (t *tarrer) makeLink(l symlink) {
 	}
 	_ = vfs.Remove(fsys, rel)
 	if err := vfs.Symlink(fsys, l.target, rel); err != nil {
-		t.warn("%s: Cannot create symlink to %s: %s", l.name, t.inv.Quote(l.target), applet.ErrorText(err))
+		t.warn("%s: Cannot create symlink to %s: %s", t.esc(l.name), t.inv.Quote(l.target), applet.ErrorText(err))
 		return
 	}
 	t.setOwner(fsys, rel, l.name, l.hdr)
@@ -775,12 +775,12 @@ func (t *tarrer) readArchive(name string) ([]byte, applet.Result, bool) {
 		return nil, applet.Result{}, true
 	}
 	if err != nil {
-		return nil, t.fatal("%s: Cannot open: %s", name, applet.ErrorText(err)), false
+		return nil, t.fatal("%s: Cannot open: %s", t.esc(name), applet.ErrorText(err)), false
 	}
 	defer f.Close()
 	b, err := io.ReadAll(f)
 	if err != nil {
-		return nil, t.fatal("%s: Cannot read: %s", name, applet.ErrorText(err)), false
+		return nil, t.fatal("%s: Cannot read: %s", t.esc(name), applet.ErrorText(err)), false
 	}
 	if bytes.HasPrefix(b, []byte{0x1f, 0x8b}) || bytes.HasPrefix(b, []byte("BZh")) {
 		return nil, t.fatal("Cannot update compressed archives"), false
@@ -852,7 +852,7 @@ func (t *tarrer) catenate() applet.Result {
 		return res
 	}
 	if err := a.finish(); err != nil {
-		return t.fatal("%s: Cannot write: %s", t.o.file, applet.ErrorText(err))
+		return t.fatal("%s: Cannot write: %s", t.esc(t.o.file), applet.ErrorText(err))
 	}
 	return t.end()
 }

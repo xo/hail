@@ -253,7 +253,7 @@ func special(name string) (argKind, bool) {
 
 // validate checks the settings before stty opens the terminal, as the
 // reference does: the names, the arguments that are missing, and the
-// numbers of control characters, min, time and line.
+// numbers of control characters, speeds, min, time and line.
 func validate(inv *applet.Invocation, settings []string) bool {
 	for i := 0; i < len(settings); i++ {
 		s := settings[i]
@@ -289,6 +289,11 @@ func validate(inv *applet.Invocation, settings []string) bool {
 			switch k {
 			case argChar:
 				if _, ok := charValue(inv, v); !ok {
+					return false
+				}
+			case argSpeed:
+				if _, ok := parseSpeed(v); !ok {
+					inv.Usage(1, "invalid %s %s", name, inv.Quote(v))
 					return false
 				}
 			case argCount:
@@ -428,7 +433,7 @@ func parseSpeed(s string) (uint32, bool) {
 			n++
 		}
 	}
-	if n >= math.MaxUint32 {
+	if n > math.MaxUint32 {
 		return 0, false
 	}
 	return uint32(n), true

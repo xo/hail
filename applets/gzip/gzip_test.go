@@ -42,13 +42,15 @@ func TestCompress(t *testing.T) {
 		xfl  byte
 		out  string
 	}{
+		{[]string{"gzip", "日本"}, "日本", 0, "日本.gz"},
+		{[]string{"gzip", "\xffé"}, "\xffé", 0, "\xffé.gz"},
 		{[]string{"gzip", "-k", "a"}, "a", 0, "a.gz"},
 		{[]string{"gzip", "-9", "a"}, "a", 2, "a.gz"},
 		{[]string{"gzip", "--fast", "-n", "a"}, "", 4, "a.gz"},
 		{[]string{"gzip", "-S", ".zz", "a"}, "a", 0, "a.zz"},
 		{[]string{"gzip", "-c", "a"}, "a", 0, ""},
 	} {
-		c := &applettest.Case{Name: "compress", Args: tt.args, Files: []applettest.File{{Path: "a", Data: "hello\nhello\nhello\n", Mode: "640"}}}
+		c := &applettest.Case{Name: "compress", Args: tt.args, Files: []applettest.File{{Path: tt.args[len(tt.args)-1], Data: "hello\nhello\nhello\n", Mode: "640"}}}
 		a, err := applettest.Run(Gzip, c)
 		if err != nil {
 			t.Fatal(err)
@@ -65,7 +67,7 @@ func TestCompress(t *testing.T) {
 				if f.Mode != "640" {
 					t.Errorf("%q: mode %s", tt.args, f.Mode)
 				}
-			case "a":
+			case tt.args[len(tt.args)-1]:
 				kept = true
 			}
 		}
@@ -80,7 +82,7 @@ func TestCompress(t *testing.T) {
 			t.Fatal(err)
 		}
 		got, err := io.ReadAll(zr)
-		if err != nil || string(got) != "hello\nhello\nhello\n" || zr.Name != tt.name {
+		if err != nil || string(got) != "hello\nhello\nhello\n" || string(latin1(zr.Name)) != tt.name {
 			t.Errorf("%q: %q, name %q, %v", tt.args, got, zr.Name, err)
 		}
 	}

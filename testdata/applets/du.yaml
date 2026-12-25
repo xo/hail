@@ -586,3 +586,34 @@ cases:
   - name: -H after -L
     args: [du, -aL, -H, e, g]
     files: *link
+  - name: a file that ends in a slash
+    args: ["du", "a/"]
+    files:
+      - {path: a, data: "a"}
+  - name: names with a space and a newline on a terminal
+    args: ["du", "--apparent-size", "a b", "c\nd", "plain"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}
+  - name: names with a space and a newline on a terminal with QUOTING_STYLE
+    args: ["du", "--apparent-size", "a b", "c\nd", "plain"]
+    env: ["QUOTING_STYLE=c"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}
+  - name: the inodes and the sizes
+    args: ["du", "--inodes", "-A", "a"]
+    files:
+      - {path: a, data: "a"}
+  - name: the size of a file with -A
+    args: ["du", "-A", "-B1", "a"]
+    files:
+      - {path: a, data: "abc"}
+  - name: many inodes with -h
+    args: ["du", "--inodes", "-h", "a"]
+    files:
+      - {path: a, data: "a"}

@@ -1,6 +1,6 @@
-# The answers of [ (GNU coreutils) 9.12 to the cases in testdata/applets/[.yaml,
+# The answers of [ (GNU coreutils) 9.13 to the cases in testdata/applets/[.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: "[ (GNU coreutils) 9.12"
+reference: "[ (GNU coreutils) 9.13"
 cases:
 - name: no argument
   stdout: ""

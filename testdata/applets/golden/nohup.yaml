@@ -1,6 +1,6 @@
-# The answers of nohup (GNU coreutils) 9.12 to the cases in testdata/applets/nohup.yaml,
+# The answers of nohup (GNU coreutils) 9.13 to the cases in testdata/applets/nohup.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: nohup (GNU coreutils) 9.12
+reference: nohup (GNU coreutils) 9.13
 cases:
 - name: no operand
   stdout: ""

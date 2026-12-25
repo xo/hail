@@ -1,6 +1,6 @@
-# The answers of nl (GNU coreutils) 9.12 to the cases in testdata/applets/nl.yaml,
+# The answers of nl (GNU coreutils) 9.13 to the cases in testdata/applets/nl.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: nl (GNU coreutils) 9.12
+reference: nl (GNU coreutils) 9.13
 cases:
 - name: the standard input
   stdout: "     1\ta\n       \n     2\tb\n"
@@ -342,7 +342,7 @@ cases:
   stderr: ""
   status: 0
 - name: an empty delimiter
-  stdout: "     1\t\\:\\:\\:\n     2\th1\n     3\t\\:\\:\n     4\tb1\n\n       b2\n       \\:\n       f1\n       \\:\\:\\:\n       h2\n       \\:\\:\n       b3\n"
+  stdout: "     1\t\\:\\:\\:\n     2\th1\n     3\t\\:\\:\n     4\tb1\n       \n     5\tb2\n     6\t\\:\n     7\tf1\n     8\t\\:\\:\\:\n     9\th2\n    10\t\\:\\:\n    11\tb3\n"
   stderr: ""
   status: 0
   files:
@@ -1187,3 +1187,11 @@ cases:
   stdout: ""
   stderr: "nl: option '--no-renumber' doesn't allow an argument\nTry 'nl --help' for more information.\n"
   status: 1
+- name: an empty delimiter for sections
+  stdout: "     1\t\\:\\:\\:\n     2\ta\n     3\t\\:\\:\n     4\tb\n     5\t\\:\n     6\tc\n"
+  stderr: ""
+  status: 0
+- name: a pattern in UTF-8
+  stdout: "     1\té\n       ab\n     2\tx\n"
+  stderr: ""
+  status: 0

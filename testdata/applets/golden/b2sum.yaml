@@ -1,6 +1,6 @@
-# The answers of b2sum (GNU coreutils) 9.12 to the cases in testdata/applets/b2sum.yaml,
+# The answers of b2sum (GNU coreutils) 9.13 to the cases in testdata/applets/b2sum.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: b2sum (GNU coreutils) 9.12
+reference: b2sum (GNU coreutils) 9.13
 cases:
 - name: the standard input
   stdout: |
@@ -84,7 +84,7 @@ cases:
   status: 1
 - name: a negative length
   stdout: ""
-  stderr: "b2sum: invalid length: '-8': Value too large for defined data type\n"
+  stderr: "b2sum: invalid length: '-8'\nb2sum: length is not a multiple of 8\n"
   status: 1
 - name: a bad length
   stdout: ""

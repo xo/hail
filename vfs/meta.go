@@ -352,6 +352,9 @@ type Dir interface {
 	// Remove removes the entry name: an empty directory when dir is true,
 	// and a file of another kind otherwise, as unlinkat(2) does.
 	Remove(name string, dir bool) error
+	// Rename gives the entry oldname the name newname in the same
+	// directory, as [RenameFS.Rename] does.
+	Rename(oldname, newname string) error
 	// Chmod sets the mode of the entry name, as [ChmodFS.Chmod] does, and
 	// fails on a symbolic link.
 	Chmod(name string, mode fs.FileMode) error

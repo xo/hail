@@ -1,6 +1,6 @@
-# The answers of chmod (GNU coreutils) 9.12 to the cases in testdata/applets/chmod.yaml,
+# The answers of chmod (GNU coreutils) 9.13 to the cases in testdata/applets/chmod.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: chmod (GNU coreutils) 9.12
+reference: chmod (GNU coreutils) 9.13
 cases:
 - name: an octal mode
   stdout: ""
@@ -1214,3 +1214,49 @@ cases:
   - path: f
     data: x
     mode: "466"
+- name: a link with -h and -v
+  stdout: |
+    neither symbolic link 'l' nor referent has been changed
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: l
+    link: a
+- name: a dangling link with -v
+  stdout: "'l' could not be accessed\n"
+  stderr: "chmod: cannot operate on dangling symlink 'l'\n"
+  status: 1
+  files:
+  - path: l
+    link: "no"
+- name: a dangling link in a tree with -L
+  stdout: |
+    mode of 'd' changed from 0755 (rwxr-xr-x) to 0700 (rwx------)
+    'd/l' could not be accessed
+  stderr: "chmod: cannot operate on dangling symlink 'd/l'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "700"
+  - path: d/l
+    link: "no"
+- name: a dangling link with -R and -P
+  stdout: |
+    neither symbolic link 'l' nor referent has been changed
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    link: "no"
+- name: a file that ends in a slash
+  stdout: ""
+  stderr: "chmod: cannot access 'a/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"

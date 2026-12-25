@@ -481,3 +481,11 @@ cases:
   - name: not a number in UTF-8
     args: [seq, nan]
     env: [LC_ALL=C.UTF-8]
+  - name: an increment that is too small
+    args: ["seq", "1e20", "1", "1e20"]
+  - name: a minus zero
+    args: ["seq", "-0", "1"]
+  - name: an infinite step back from infinity
+    args: ["seq", "inf", "-inf", "0"]
+  - name: an infinite step from minus infinity
+    args: ["seq", "-s,", "--", "-inf", "inf", "inf"]

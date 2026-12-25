@@ -1,6 +1,6 @@
-# The answers of ln (GNU coreutils) 9.12 to the cases in testdata/applets/ln.yaml,
+# The answers of ln (GNU coreutils) 9.13 to the cases in testdata/applets/ln.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: ln (GNU coreutils) 9.12
+reference: ln (GNU coreutils) 9.13
 cases:
 - name: a hard link
   stdout: "'g' => 'f'\n"
@@ -425,7 +425,7 @@ cases:
     mode: "644"
 - name: target and no target
   stdout: ""
-  stderr: "ln: cannot combine --target-directory and --no-target-directory\n"
+  stderr: "ln: cannot combine --target-directory (-t) and --no-target-directory (-T)\n"
   status: 1
   files:
   - path: d
@@ -476,3 +476,112 @@ cases:
     data: |
       c
     mode: "644"
+- name: two sources with one name and -f
+  stdout: "'d/a' => 'a'\n"
+  stderr: "ln: will not overwrite just-created 'd/a' with 'e/a'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: x
+    mode: "644"
+- name: two sources with one name and -sf
+  stdout: "'d/a' -> 'a'\n'd/a' -> 'e/a'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    link: e/a
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: x
+    mode: "644"
+- name: a forced hard link of a link to itself
+  stdout: ""
+  stderr: "ln: 's' and './s' are the same file\n"
+  status: 1
+  files:
+  - path: s
+    link: nowhere
+- name: a hard link of a link to itself with a backup
+  stdout: ""
+  stderr: "ln: 's' and './s' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    link: a
+- name: a symbolic link with a backup of its target
+  stdout: "'./a~' ~ './a' -> 'a'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    link: a
+  - path: a~
+    data: a
+    mode: "644"
+- name: a hard link to a new name that ends in a slash
+  stdout: ""
+  stderr: "ln: failed to create hard link 'x/' => 'a': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a symbolic link to a new name that ends in a dot
+  stdout: ""
+  stderr: "ln: failed to create symbolic link 'd/.': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a file as the target of two links
+  stdout: ""
+  stderr: "ln: target 'c': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+  - path: c
+    data: c
+    mode: "644"
+- name: a link to a missing directory as the target of two links with -n
+  stdout: ""
+  stderr: "ln: target 's': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+  - path: s
+    link: nowhere

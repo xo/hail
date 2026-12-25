@@ -1,6 +1,6 @@
-# The answers of yes (GNU coreutils) 9.12 to the cases in testdata/applets/yes.yaml,
+# The answers of yes (GNU coreutils) 9.13 to the cases in testdata/applets/yes.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: yes (GNU coreutils) 9.12
+reference: yes (GNU coreutils) 9.13
 cases:
 - name: an unknown short flag
   stdout: ""

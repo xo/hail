@@ -1,6 +1,6 @@
 // Package blocks reads the block sizes of du, df and ls, and writes sizes in
 // them, as the GNU programs do with --block-size, -h and --si. The rules
-// come from what GNU coreutils 9.12 does in the C locale. No code of GNU is
+// come from what GNU coreutils 9.13 does in the C locale. No code of GNU is
 // in it.
 package blocks
 

@@ -162,3 +162,23 @@ cases:
     args: [stat, -c, "%5", f]
     env: [LC_ALL=C.UTF-8]
     files: *f
+  - name: a file that ends in a slash
+    args: ["stat", "-c", "%n", "a/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a name with QUOTING_STYLE
+    args: ["stat", "-c", "%N", "a b"]
+    env: ["QUOTING_STYLE=c"]
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}
+  - name: a dot after a link to a directory
+    args: ["stat", "-c", "%n %F", "l/."]
+    files:
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: a dot after a file
+    args: ["stat", "-c", "%n %F", "a/."]
+    files:
+      - {path: a, data: "a"}

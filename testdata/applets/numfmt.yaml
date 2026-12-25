@@ -396,3 +396,7 @@ cases:
     args: [numfmt, -d, "", --from=si, --unit-separator=, "1 K"]
   - name: another separator before the unit
     args: [numfmt, --invalid=warn, -d, "", --from=si, "--unit-separator=::", "1 K", "1::K", "1:: K"]
+  - name: a value that rounds to 1000Q
+    args: ["numfmt", "--to=si", "999900000000000000000000000000000"]
+  - name: a value that rounds to 1024Q
+    args: ["numfmt", "--to=iec", "1298074214633706907132624082305023"]

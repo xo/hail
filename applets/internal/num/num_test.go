@@ -67,3 +67,29 @@ func TestParse(t *testing.T) {
 		t.Errorf("Parse(1k) with no suffixes = %d, %v", got, err)
 	}
 }
+
+// TestParseC checks the numbers in base 8 and 16 against what shred -s of GNU
+// coreutils 9.13 gave on 2026-12-25.
+func TestParseC(t *testing.T) {
+	tests := []struct {
+		s    string
+		want uint64
+		err  error
+	}{
+		{"010", 8, nil},
+		{"0x10", 16, nil},
+		{"0x1k", 1024, nil},
+		{" +5", 5, nil},
+		{"0", 0, nil},
+		{"5k", 5120, nil},
+		{"08", 0, ErrInvalid},
+		{"0x", 0, ErrInvalid},
+		{"-1", 0, ErrInvalid},
+	}
+	for _, test := range tests {
+		got, err := ParseC(test.s, Size)
+		if got != test.want || err != test.err {
+			t.Errorf("ParseC(%q) = %d, %v, want %d, %v", test.s, got, err, test.want, test.err)
+		}
+	}
+}

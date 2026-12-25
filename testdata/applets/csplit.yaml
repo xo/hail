@@ -469,3 +469,14 @@ cases:
     args: [csplit, --, f, "-3"]
     files:
       - {path: f, data: "a\n"}
+  - name: a piece that would replace the input
+    args: ["csplit", "xx01", "2"]
+    files:
+      - {path: xx01, data: "1\n2\n3\n"}
+  - name: a pattern in UTF-8
+    args: ["csplit", "-", "/^.$/"]
+    stdin: "ab\n\u00e9\nx\n"
+    env: ["LC_ALL=C.UTF-8"]
+  - name: a pattern without its end in UTF-8
+    args: [csplit, "-", /abc]
+    env: [LC_ALL=C.UTF-8]

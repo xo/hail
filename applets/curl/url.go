@@ -226,8 +226,15 @@ func (t *target) requestTarget() string {
 	return t.path
 }
 
-// String returns the URL, without its user and its password, as curl
-// gives url_effective.
+// public returns the URL without its user and its password, as curl gives
+// url_effective, so that they do not go to a log.
+func (t *target) public() string {
+	u := *t
+	u.hasUser = false
+	return u.String()
+}
+
+// String returns the URL.
 func (t *target) String() string {
 	s := t.scheme + "://"
 	if t.hasUser {

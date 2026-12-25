@@ -197,3 +197,50 @@ cases:
       - {path: a, data: "a\n"}
       - {path: b, data: "b\n"}
       - {path: c, data: "c\n"}
+  - name: two sources with one name and -f
+    args: ["ln", "-fv", "a", "e/a", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/a, data: "x"}
+  - name: two sources with one name and -sf
+    args: ["ln", "-sfv", "a", "e/a", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/a, data: "x"}
+  - name: a forced hard link of a link to itself
+    args: ["ln", "-f", "s"]
+    files:
+      - {path: s, link: nowhere}
+  - name: a hard link of a link to itself with a backup
+    args: ["ln", "-b", "s", "./s"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: a}
+  - name: a symbolic link with a backup of its target
+    args: ["ln", "-sbv", "a", "./a"]
+    files:
+      - {path: a, data: "a"}
+  - name: a hard link to a new name that ends in a slash
+    args: ["ln", "a", "x/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a symbolic link to a new name that ends in a dot
+    args: ["ln", "-s", "a", "d/."]
+    files:
+      - {path: a, data: "a"}
+  - name: a file as the target of two links
+    args: ["ln", "a", "b", "c"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: c, data: "c"}
+  - name: a link to a missing directory as the target of two links with -n
+    args: ["ln", "-n", "a", "b", "s"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: s, link: nowhere}

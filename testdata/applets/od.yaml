@@ -361,3 +361,15 @@ cases:
   - name: two files with --traditional
     args: [od, --traditional, f, g]
     stdin: a
+  - name: a string at the limit of -N
+    args: ["od", "-A", "n", "-S", "3", "-N", "5"]
+    stdin: "abcdefgh\u0000"
+  - name: a string before the limit of -N
+    args: ["od", "-S", "3", "-N", "9"]
+    stdin: "abcdefgh\u0000xyz\u0000"
+  - name: a count that is too large
+    args: ["od", "-N", "9223372036854775808"]
+    stdin: "a"
+  - name: a skip that is too large
+    args: ["od", "-j", "18446744073709551615"]
+    stdin: "a"

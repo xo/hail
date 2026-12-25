@@ -17,6 +17,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/argmatch"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/applets/internal/width"
 	"github.com/xo/ox"
 )
@@ -95,7 +96,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	o.utf8 = inv.UTF8()
 	_, posix := inv.Env.Lookup("POSIXLY_CORRECT")
 	o.nbsp = !posix
-	w := &wc{inv: inv, o: &o, out: bufio.NewWriterSize(inv.Stdout, 64*1024)}
+	w := &wc{inv: inv, o: &o, out: bufio.NewWriterSize(inv.Stdout, 64*1024), names: quotestyle.Output(inv, false)}
 	if o.files0Set {
 		if len(operands) > 0 {
 			inv.Errorf("extra operand %s", inv.Quote(operands[0]))
@@ -132,6 +133,7 @@ type wc struct {
 	inv   *applet.Invocation
 	o     *options
 	out   *bufio.Writer
+	names *quotestyle.Quoter
 	total counts
 	// width is the width of each number.
 	width int
@@ -209,6 +211,16 @@ func (w *wc) setWidth(names []string) {
 	w.width = max(len(strconv.FormatUint(size, 10)), minimum)
 }
 
+// quote returns the name of a file as wc writes it. It quotes a name with a
+// newline for every output, so that each file has one line.
+func (w *wc) quote(name string) string {
+	if w.names.Style == quotestyle.Literal && strings.Contains(name, "\n") {
+		q := quotestyle.Quoter{Style: quotestyle.ShellEscape, UTF8: w.names.UTF8}
+		return q.Name(name)
+	}
+	return w.names.Name(name)
+}
+
 // write writes the counts c and the name name, when hasName is true.
 func (w *wc) write(c counts, name string, hasName bool) {
 	o := w.o
@@ -247,6 +259,10 @@ func (w *wc) write(c counts, name string, hasName bool) {
 // after an error, which it writes.
 func (w *wc) file(ctx context.Context, name string, implicit bool) bool {
 	inv := w.inv
+	if name == "" {
+		inv.Errorf("invalid zero-length file name")
+		return false
+	}
 	var r io.Reader
 	if name == "-" {
 		r = inv.Stdin
@@ -265,7 +281,7 @@ func (w *wc) file(ctx context.Context, name string, implicit bool) bool {
 	c, err := w.count(ctx, r)
 	w.total.add(c)
 	if w.o.total != totalOnly {
-		w.write(c, name, !implicit)
+		w.write(c, w.quote(name), !implicit)
 	}
 	if err != nil {
 		inv.Error(&fs.PathError{Op: "read", Path: name, Err: err})

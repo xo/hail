@@ -676,13 +676,9 @@ func (u *updater) fill(w packer) error {
 		case s.file != nil:
 			err = u.pack(w, k, s)
 		case s.name != "":
-			// The library writes the number of a copy only for a file that
-			// had one.
-			old := *s.old
-			old.Version = max(old.Version, s.version)
-			h := old.FileHeader
+			h := s.old.FileHeader
 			h.Name, h.Version = s.name, s.version
-			err = w.CopyHeader(&h, &old)
+			err = w.CopyHeader(&h, s.old)
 		default:
 			err = w.Copy(s.old)
 		}

@@ -1,6 +1,6 @@
-# The answers of mkfifo (GNU coreutils) 9.12 to the cases in testdata/applets/mkfifo.yaml,
+# The answers of mkfifo (GNU coreutils) 9.13 to the cases in testdata/applets/mkfifo.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: mkfifo (GNU coreutils) 9.12
+reference: mkfifo (GNU coreutils) 9.13
 cases:
 - name: a pipe
   stdout: ""
@@ -131,3 +131,18 @@ cases:
   stdout: ""
   stderr: "mkfifo: missing operand\nTry '/usr/bin/mkfifo --help' for more information.\n"
   status: 1
+- name: a file that ends in a slash
+  stdout: ""
+  stderr: "mkfifo: cannot create fifo 'a/': File exists\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a dangling link that ends in a slash
+  stdout: ""
+  stderr: "mkfifo: cannot create fifo 'l/': File exists\n"
+  status: 1
+  files:
+  - path: l
+    link: "no"

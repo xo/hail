@@ -1,6 +1,6 @@
 // Package ranges reads the lists of positions that cut takes, such as
 // "1,3-5,7-", and answers whether a position is in a list. The rules come
-// from what cut of GNU coreutils 9.12 does. No code of GNU is in it.
+// from what cut of GNU coreutils 9.13 does. No code of GNU is in it.
 package ranges
 
 import (

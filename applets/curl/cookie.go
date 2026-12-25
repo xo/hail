@@ -3,6 +3,7 @@ package curl
 import (
 	"fmt"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"slices"
@@ -13,6 +14,21 @@ import (
 
 // maxCookieAge is the longest time that curl keeps a cookie, in seconds.
 const maxCookieAge = 400 * 24 * 3600
+
+// The bounds of curl on cookies, so that a server cannot fill the memory or
+// make a request that another server refuses.
+const (
+	// maxCookieLine is the longest header Set-Cookie, in bytes.
+	maxCookieLine = 5000
+	// maxCookieSize is the most bytes of a name and its value.
+	maxCookieSize = 4096
+	// maxSetCookies is the most cookies that one response sets.
+	maxSetCookies = 50
+	// maxSentCookies is the most cookies that one request sends.
+	maxSentCookies = 150
+	// maxCookieHeader is the longest header Cookie, in bytes.
+	maxCookieHeader = 8190
+)
 
 // cookie is one cookie of the engine of cookies.
 type cookie struct {
@@ -40,17 +56,42 @@ type jar struct {
 }
 
 // add adds c, in place of a cookie of the same name, domain and path. A
-// cookie whose time passed removes that cookie.
-func (j *jar) add(c *cookie, now time.Time) {
+// cookie whose time passed removes that cookie. secure reports whether c
+// came over a connection that nobody can change. Another connection cannot
+// hide a cookie that is only for secure connections.
+func (j *jar) add(c *cookie, now time.Time, secure bool) {
+	if !secure && !c.secure && slices.ContainsFunc(j.cookies, func(o *cookie) bool { return o.secure && o.name == c.name && overlays(o, c) }) {
+		return
+	}
 	j.next++
 	c.created = j.next
 	j.cookies = slices.DeleteFunc(j.cookies, func(o *cookie) bool {
-		return o.name == c.name && o.domain == c.domain && o.path == c.path
+		return o.name == c.name && o.domain == c.domain && o.path == c.path && o.tail == c.tail
 	})
 	if c.expires != 0 && c.expires <= now.Unix() {
 		return
 	}
 	j.cookies = append(j.cookies, c)
+}
+
+// overlays reports whether the cookie c goes to a host and a path that the
+// cookie o goes to.
+func overlays(o, c *cookie) bool {
+	if !tailMatch(o.domain, c.domain) && !tailMatch(c.domain, o.domain) {
+		return false
+	}
+	path := o.path
+	if len(path) > 1 {
+		if i := strings.IndexByte(path[1:], '/'); i >= 0 {
+			path = path[:i+1]
+		}
+	}
+	return strings.HasPrefix(c.path, path)
+}
+
+// tailMatch reports whether host is domain or a host under it.
+func tailMatch(domain, host string) bool {
+	return host == domain || strings.HasSuffix(host, "."+domain)
 }
 
 // load reads a file of cookies: lines in the format of Netscape, or
@@ -59,9 +100,8 @@ func (j *jar) load(text string, now time.Time) {
 	for _, line := range strings.Split(text, "\n") {
 		line = strings.TrimRight(line, "\r")
 		if rest, ok := cutPrefixFold(line, "Set-Cookie:"); ok {
-			// a header names no host. curl takes it for every host.
-			if c := parseSetCookie(strings.TrimSpace(rest), nil, now); c != nil {
-				j.add(c, now)
+			if c := parseSetCookie(strings.TrimSpace(rest), nil, now, true); c != nil {
+				j.add(c, now, true)
 			}
 			continue
 		}
@@ -85,11 +125,53 @@ func (j *jar) load(text string, now time.Time) {
 		dom := strings.ToLower(strings.TrimPrefix(f[0], "."))
 		c := &cookie{
 			domain: dom, tail: strings.EqualFold(f[1], "TRUE"),
-			path: f[2], secure: strings.EqualFold(f[3], "TRUE"),
+			path: cookiePath(f[2]), secure: strings.EqualFold(f[3], "TRUE"),
 			expires: exp, name: f[5], value: f[6], httpOnly: httpOnly,
 		}
-		j.add(c, now)
+		if c.name == "" || hasControl(c.name) || hasControl(c.value) || !c.prefixOK() {
+			continue
+		}
+		j.add(c, now, true)
 	}
+}
+
+// hasControl reports whether s holds a control character, which some servers
+// refuse in a request, and which breaks the lines of a file of cookies.
+func hasControl(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] < ' ' || s[i] == 0x7f {
+			return true
+		}
+	}
+	return false
+}
+
+// prefixOK reports whether c keeps the promise of its name. A name that
+// starts with __Secure- is of a cookie for secure connections only. One
+// that starts with __Host- is also for one host and all its paths.
+func (c *cookie) prefixOK() bool {
+	switch {
+	case strings.HasPrefix(c.name, "__Secure-"):
+		return c.secure
+	case strings.HasPrefix(c.name, "__Host-"):
+		return c.secure && c.path == "/" && !c.tail
+	}
+	return true
+}
+
+// cookiePath returns the path of a cookie from the text s, which can have
+// quotes and a slash at the end.
+func cookiePath(s string) string {
+	if rest, ok := strings.CutPrefix(s, `"`); ok {
+		s = strings.TrimSuffix(rest, `"`)
+	}
+	if !strings.HasPrefix(s, "/") {
+		return "/"
+	}
+	if len(s) > 1 {
+		s = strings.TrimSuffix(s, "/")
+	}
+	return s
 }
 
 // cutPrefixFold cuts the prefix prefix from s, in upper or lower case.
@@ -101,31 +183,42 @@ func cutPrefixFold(s, prefix string) (string, bool) {
 }
 
 // parseSetCookie reads the value of a header Set-Cookie of a response for
-// the URL t, or of a file of cookies when t is nil. It returns nil for a
-// cookie that the URL cannot set.
-func parseSetCookie(v string, t *target, now time.Time) *cookie {
+// the URL t, or of a file of cookies when t is nil. secure reports whether
+// the response came over a connection that nobody can change. It returns nil
+// for a cookie that the URL cannot set.
+func parseSetCookie(v string, t *target, now time.Time, secure bool) *cookie {
+	if len(v) > maxCookieLine {
+		return nil
+	}
 	parts := strings.Split(v, ";")
 	name, value, ok := strings.Cut(parts[0], "=")
-	name, value = strings.TrimSpace(name), strings.TrimSpace(value)
-	if !ok || name == "" {
+	name, value = strings.Trim(name, " \t"), strings.Trim(value, " \t")
+	if !ok || name == "" || len(name)+len(value) > maxCookieSize || hasControl(name) || hasControl(value) {
 		return nil
 	}
 	c := &cookie{name: name, value: value}
-	maxAge, hasMaxAge := int64(0), false
+	hasMaxAge := false
+	limit := now.Unix() + maxCookieAge
 	for _, a := range parts[1:] {
-		k, val, _ := strings.Cut(a, "=")
-		k, val = strings.ToLower(strings.TrimSpace(k)), strings.TrimSpace(val)
-		switch k {
+		k, val, hasVal := strings.Cut(a, "=")
+		k, val = strings.Trim(k, " \t"), strings.Trim(val, " \t")
+		if hasControl(k) || hasControl(val) {
+			return nil
+		}
+		switch strings.ToLower(k) {
 		case "domain":
 			val = strings.ToLower(strings.TrimPrefix(val, "."))
 			if val != "" {
 				c.domain, c.tail = val, true
 			}
 		case "path":
-			if strings.HasPrefix(val, "/") {
-				c.path = val
+			if strings.HasPrefix(strings.TrimPrefix(val, `"`), "/") {
+				c.path = cookiePath(val)
 			}
 		case "secure":
+			if !secure {
+				return nil
+			}
 			c.secure = true
 		case "httponly":
 			c.httpOnly = true
@@ -137,22 +230,18 @@ func parseSetCookie(v string, t *target, now time.Time) *cookie {
 				}
 			}
 		case "max-age":
-			n, err := strconv.ParseInt(val, 10, 64)
-			if err == nil {
-				maxAge, hasMaxAge = n, true
+			if n, ok := parseMaxAge(val); hasVal && ok {
+				hasMaxAge = true
+				c.expires = 1
+				if n > 0 {
+					c.expires = now.Unix() + min(n, maxCookieAge+1)
+				}
 			}
-		}
-	}
-	if hasMaxAge {
-		if maxAge <= 0 {
-			c.expires = 1
-		} else {
-			c.expires = now.Unix() + maxAge
 		}
 	}
 	// curl keeps a cookie for 400 days at most, and rounds the end of a
 	// cookie that it shortens to a minute.
-	if limit := now.Unix() + maxCookieAge; c.expires > limit {
+	if c.expires > limit {
 		c.expires = (limit + 30) / 60 * 60
 	}
 	if t == nil {
@@ -161,52 +250,75 @@ func parseSetCookie(v string, t *target, now time.Time) *cookie {
 		}
 		return c
 	}
-	if c.tail {
-		if net.ParseIP(t.host) != nil || net.ParseIP(c.domain) != nil {
-			if c.domain != t.host {
-				return nil
-			}
-			c.tail = false
-		} else if c.domain != t.host && !strings.HasSuffix(t.host, "."+c.domain) || !strings.Contains(c.domain, ".") {
+	switch {
+	case !c.tail:
+		c.domain = t.host
+	case net.ParseIP(t.host) != nil || net.ParseIP(c.domain) != nil:
+		if c.domain != t.host {
 			return nil
 		}
-	} else {
-		c.domain = t.host
+		c.tail = false
+	case !tailMatch(c.domain, t.host),
+		!strings.Contains(strings.TrimSuffix(c.domain, "."), ".") && c.domain != "localhost":
+		return nil
 	}
 	if c.path == "" {
-		c.path = "/"
-		if i := strings.LastIndexByte(t.path, '/'); i > 0 {
-			c.path = t.path[:i]
-		}
+		c.path = cookiePath(t.path[:strings.LastIndexByte(t.path, '/')+1])
 	}
-	if c.secure && t.scheme != "https" {
+	if !c.prefixOK() {
 		return nil
 	}
 	return c
 }
 
+// parseMaxAge returns the number of seconds of the attribute Max-Age. A
+// number that is too large gives the largest one.
+func parseMaxAge(s string) (int64, bool) {
+	if rest, ok := strings.CutPrefix(s, `"`); ok {
+		s = strings.TrimSuffix(rest, `"`)
+	}
+	digits, negative := strings.CutPrefix(s, "-")
+	if digits == "" || strings.Trim(digits, "0123456789") != "" {
+		return 0, false
+	}
+	if negative {
+		return 0, true
+	}
+	n, err := strconv.ParseInt(digits, 10, 64)
+	if err != nil {
+		n = math.MaxInt64
+	}
+	return n, true
+}
+
 // header returns the value of the header Cookie for the URL t: the
-// cookies that match, the longest path first.
-func (j *jar) header(t *target, now time.Time) string {
+// cookies that match, the longest path first. host is the host that the
+// cookies are for, and secure reports whether the request goes over a
+// connection that nobody can read. full is true when a cookie did not fit.
+func (j *jar) header(t *target, host string, now time.Time, secure bool) (v string, full bool) {
 	var match []*cookie
 	for _, c := range j.cookies {
 		if c.expires != 0 && c.expires <= now.Unix() {
 			continue
 		}
-		if c.secure && t.scheme != "https" {
+		if c.secure && !secure {
 			continue
 		}
-		if c.tail {
-			if t.host != c.domain && !strings.HasSuffix(t.host, "."+c.domain) {
-				continue
-			}
-		} else if t.host != c.domain {
+		ip := net.ParseIP(host) != nil
+		switch {
+		case host == c.domain, c.tail && !ip && tailMatch(c.domain, host):
+		case c.domain == "" && ip:
+			// a file of cookies can hold a header Set-Cookie with no
+			// domain. curl sends its cookie to each address.
+		default:
 			continue
 		}
 		if !pathMatch(t.path, c.path) {
 			continue
 		}
-		match = append(match, c)
+		if match = append(match, c); len(match) >= maxSentCookies {
+			break
+		}
 	}
 	slices.SortStableFunc(match, func(a, b *cookie) int {
 		if len(a.path) != len(b.path) {
@@ -220,11 +332,20 @@ func (j *jar) header(t *target, now time.Time) string {
 		}
 		return b.created - a.created
 	})
-	var parts []string
-	for _, c := range match {
-		parts = append(parts, c.name+"="+c.value)
+	var b strings.Builder
+	size := len("Cookie: ")
+	for i, c := range match {
+		if size+len(c.name)+len(c.value)+1 >= maxCookieHeader {
+			return b.String(), true
+		}
+		if i > 0 {
+			b.WriteString("; ")
+			size += 2
+		}
+		b.WriteString(c.name + "=" + c.value)
+		size += len(c.name) + len(c.value) + 1
 	}
-	return strings.Join(parts, "; ")
+	return b.String(), false
 }
 
 // pathMatch reports whether the path of a request p matches the path of a
@@ -247,7 +368,7 @@ func (j *jar) write(w io.Writer, now time.Time) error {
 	list := slices.Clone(j.cookies)
 	slices.SortStableFunc(list, func(a, b *cookie) int { return b.created - a.created })
 	for _, c := range list {
-		if c.expires != 0 && c.expires <= now.Unix() {
+		if c.domain == "" || c.expires != 0 && c.expires <= now.Unix() {
 			continue
 		}
 		if c.httpOnly {

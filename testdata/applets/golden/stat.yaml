@@ -1,6 +1,6 @@
-# The answers of stat (GNU coreutils) 9.12 to the cases in testdata/applets/stat.yaml,
+# The answers of stat (GNU coreutils) 9.13 to the cases in testdata/applets/stat.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: stat (GNU coreutils) 9.12
+reference: stat (GNU coreutils) 9.13
 cases:
 - name: the kinds of files
   stdout: |
@@ -420,4 +420,47 @@ cases:
   - path: f
     data: |
       x
+    mode: "644"
+- name: a file that ends in a slash
+  stdout: ""
+  stderr: "stat: cannot statx 'a/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a name with QUOTING_STYLE
+  stdout: "\"a b\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: x
+    mode: "644"
+  - path: |-
+      c
+      d
+    data: "y"
+    mode: "644"
+  - path: plain
+    data: z
+    mode: "644"
+- name: a dot after a link to a directory
+  stdout: |
+    l/. directory
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+- name: a dot after a file
+  stdout: ""
+  stderr: "stat: cannot statx 'a/.': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
     mode: "644"

@@ -17,9 +17,11 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -134,6 +136,33 @@ func handler(t *testing.T, tlsURL func() string) http.Handler {
 		buf.WriteString("HTTP/1.1 200 OK\r\nX-First: 1\r\nset-cookie: s=1\r\nX-Multi: a\r\nX-Multi: b\r\nContent-Type: application/json\r\nContent-Length: 3\r\n\r\n{}\n")
 		buf.Flush()
 		c.Close()
+	})
+	// the headers Set-Cookie are the lines of the query c, as they are
+	m.HandleFunc("/set", func(w http.ResponseWriter, r *http.Request) {
+		c, buf, _ := w.(http.Hijacker).Hijack()
+		buf.WriteString("HTTP/1.1 200 OK\r\n")
+		for _, v := range strings.Split(r.URL.Query().Get("c"), "\n") {
+			buf.WriteString("Set-Cookie: " + v + "\r\n")
+		}
+		buf.WriteString("Content-Length: 0\r\n\r\n")
+		buf.Flush()
+		c.Close()
+	})
+	// many cookies, and one that is too long
+	m.HandleFunc("/many", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Set-Cookie", "long="+strings.Repeat("x", 4100))
+		for i := range 60 {
+			w.Header().Add("Set-Cookie", fmt.Sprintf("n%d=%s", i, strings.Repeat("y", 300)))
+		}
+	})
+	m.HandleFunc("/longhead", func(w http.ResponseWriter, r *http.Request) {
+		for range 400 {
+			w.Header().Add("X-Long", strings.Repeat("x", 1000))
+		}
+	})
+	m.HandleFunc("/go", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Location", r.URL.Query().Get("u"))
+		w.WriteHeader(http.StatusFound)
 	})
 	m.HandleFunc("/to-tls", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, tlsURL()+"/echo", http.StatusMovedPermanently)
@@ -360,7 +389,80 @@ func TestCompare(t *testing.T) {
 	_, port, _ := net.SplitHostPort(strings.TrimPrefix(srv.URL, "http://"))
 	repl := strings.NewReplacer("{U}", srv.URL, "{S}", tlsSrv.URL, "{P}", port, "{H}", strings.TrimPrefix(srv.URL, "http://"), "{SOCK}", sock, "{CLOSED}", closedAddr)
 	cafile := map[string]string{"ca.pem": ca}
+	// two servers of two names, and the cookies that c sets
+	names := []string{"-s", "--resolve", "a.test:{P}:127.0.0.1", "--resolve", "b.test:{P}:127.0.0.1", "--resolve", "x.a.test:{P}:127.0.0.1"}
+	named := func(args ...string) []string { return append(slices.Clone(names), args...) }
+	set := func(lines ...string) string { return "/set?c=" + url.QueryEscape(strings.Join(lines, "\n")) }
+	other := "{U}/go?u=" + url.QueryEscape("http://b.test:"+port+"/echo")
+	back := "http://a.test:{P}/go?u=" + url.QueryEscape("http://b.test:"+port+"/go?u="+url.QueryEscape("http://a.test:"+port+"/echo"))
 	cases := []compareCase{
+		// the cookies that curl refuses
+		{args: []string{"-s", "-c", "jar", "{U}" + set("a=1\tb", "b\tc=1", "d=1\t", "e=2; path=/x\ty", "=x", "f", "g=", "h=1; domain=", "i=\"q q\"")}},
+		{args: []string{"-s", "-c", "jar", "{U}" + set("__Secure-a=1", "__Secure-b=2; secure", "__Host-c=3; secure", "__Host-d=4; secure; path=/", "__host-e=5")}},
+		{args: named("-c", "jar", "http://a.test:{P}"+set("a=1; secure", "__Secure-b=2; secure", "b=2; domain=a.test", "c=3; domain=.a.test", "d=4; domain=b.test", "e=5; domain=x.a.test"))},
+		{args: named("-c", "jar", "http://x.a.test:{P}"+set("a=1; domain=a.test; path=/", "a=2; path=/", "b=1; path=/p/", "c=1; path=\"/q/\"", "d=1; path=r"), "http://a.test:{P}/echo", "http://x.a.test:{P}/echo")},
+		{args: named("-b", "jar", "-c", "out", "http://a.test:{P}"+set("s=new; path=/login/en", "s=new; path=/loginx", "s=new; path=/", "t=new; path=/")), files: map[string]string{"jar": "a.test\tFALSE\t/login\tTRUE\t0\ts\told\na.test\tFALSE\t/\tTRUE\t0\tt\told\n"}},
+		{args: []string{"-s", "-b", "jar", "-c", "out", "{U}/echo"}, files: map[string]string{"jar": "127.0.0.1\tFALSE\t/\tFALSE\t0\t__Secure-a\t1\n127.0.0.1\tTRUE\t/\tTRUE\t0\t__Host-b\t1\n127.0.0.1\tFALSE\t/\tTRUE\t0\t__Host-c\t1\n127.0.0.1\tFALSE\t/\tFALSE\t0\td\t\x01\n127.0.0.1\tFALSE\t/echo/\tFALSE\t0\te\t1\n"}},
+		{args: []string{"-s", "-c", "jar", "{U}/many", "{U}/echo"}},
+		{args: []string{"-s", "-c", "jar", "{U}" + set("b=1; max-age=9223372036854775807", "d=1; max-age=\"-5\"", "f=1; max-age=")}},
+		{args: named("-b", "jar", "-c", "out", "http://a.test:{P}/echo", "http://b.test:{P}/echo"), files: map[string]string{"jar": "Set-Cookie: all=1\nSet-Cookie: one=1; domain=a.test\n"}},
+		{args: []string{"-s", "-b", "jar", "-c", "out", "{U}/echo"}, files: map[string]string{"jar": "Set-Cookie: all=1\n"}},
+		{args: named("-b", "jar", "-H", "Host: b.test:99", "http://a.test:{P}/echo"), files: map[string]string{"jar": "a.test\tFALSE\t/\tFALSE\t0\ta\t1\nb.test\tFALSE\t/\tFALSE\t0\tb\t1\n"}},
+		{args: []string{"-s", "{U}/longhead"}},
+		// the secrets after a redirect to another server
+		{args: named("-L", "-b", "k=v", "-u", "me:pw", other)},
+		{args: named("-L", "-b", "k=v", "-u", "me:pw", "--location-trusted", other)},
+		{args: named("-L", "-H", "Host: h.test", "-H", "Cookie: k=v", "-H", "Authorization: x", "-H", "X-Other: 1", other)},
+		{args: named("--location-trusted", "-H", "Host: h.test", "-H", "Cookie: k=v", "-H", "Authorization: x", other)},
+		{args: named("-L", "-b", "k=v", "-u", "me:pw", "-H", "Host: h.test", "-H", "Authorization: x", back)},
+		{args: named("-L", "-b", "k=v", "-u", "me:pw", back)},
+		{args: named("-L", "http://me:pw@{H}/redir/1", "-w", "%{url_effective}\\n")},
+		{args: named("-L", "-e", ";auto", "http://me:pw@{H}/redir/1#f")},
+		{args: named("-L", "http://me:pw@{H}/go?u="+url.QueryEscape("http://b.test:"+port+"/echo"), "-w", "%{url_effective} %{redirect_url}\\n")},
+		{args: named("-L", "{U}/go?u="+url.QueryEscape("http://u:p@b.test:"+port+"/echo"), "-w", "%{url_effective}\\n")},
+		{args: named("{U}/go?u="+url.QueryEscape("http://u:p@b.test:"+port+"/echo"), "-w", "%{redirect_url}\\n")},
+		{args: named("-L", "-u", "me:pw", "{U}/go?u="+url.QueryEscape("http://u:p@b.test:"+port+"/echo"))},
+		{args: named("-L", "-u", "me:pw", "http://u:p@{H}/echo")},
+		{args: named("-L", "-u", "me:pw", "{U}/go?u="+url.QueryEscape("http://u:p@127.0.0.1:"+port+"/echo"))},
+		{args: named("-L", "-u", "me:pw", "{U}/go?u="+url.QueryEscape("http://u:p@b.test:"+port+"/redir/1"))},
+		{args: named("--location-trusted", "-u", "me:pw", "{U}/go?u="+url.QueryEscape("http://u:p@b.test:"+port+"/redir/1"))},
+		{args: named("--location-trusted", "http://me:pw@{H}/go?u="+url.QueryEscape("http://b.test:"+port+"/redir/1"))},
+		{args: named("-L", "http://me:pw@{H}/go?u="+url.QueryEscape("http://b.test:"+port+"/go?u="+url.QueryEscape("http://127.0.0.1:"+port+"/echo")))},
+		{args: named("-L", "http://me:pw@{H}/go?u="+url.QueryEscape("http://127.0.0.1:"+port+"/echo"))},
+		{args: named("-L", "-u", "me:pw", "http://{H}/go?u="+url.QueryEscape("http://127.0.0.1:"+port+"/echo"))},
+		{args: named("-L", "--netrc-file", "n", other), files: map[string]string{"n": "machine 127.0.0.1 login l1 password p1\nmachine b.test login l2 password p2\n"}},
+		{args: named("-L", "--netrc-file", "n", other), files: map[string]string{"n": "default login l1 password p1\n"}},
+		{args: named("-L", "-n", back), files: map[string]string{".netrc": "machine a.test login l1 password p1\n"}},
+		{args: []string{"-s", "-n", "{U}/echo"}, env: []string{"NETRC=n"}, files: map[string]string{"n": "default login l1 password p1\n"}},
+		{args: []string{"-sS", "-n", "{U}/echo"}, stderr: true},
+		{args: []string{"-sS", "--netrc-optional", "{U}/echo"}, stderr: true},
+	}
+	// the entries of a .netrc file, for no user, for a user and for a user
+	// with a password
+	for _, n := range []string{
+		"machine 127.0.0.1 login l1 password p1\nmachine 127.0.0.1 login u password p3\n",
+		"machine 127.0.0.1 login l1 password p1\ndefault login d password p3\n",
+		"machine 127.0.0.1 password p1\n",
+		"machine 127.0.0.1 login u\n",
+		"machine 127.0.0.1 login \"a b\" password \"p\\\"\\\\q\"\n",
+		"machine 127.0.0.1 login u password \"p\n",
+		"machine 127.0.0.1 login u password \"a\\nb\"\n",
+		"# machine 127.0.0.1 login no password no\nMachine 127.0.0.1 LOGIN u account x Password p # c\n",
+		"macdef m\nmachine 127.0.0.1 login no password no\n\nmachine 127.0.0.1 login u password p\n",
+		"machine 127.0.0.1\nmachine other login u password p\n",
+		"login x password y machine 127.0.0.1 junk login u junk password p",
+		"machine 127.0.0.1 login",
+		"default password p machine 127.0.0.1 login u password q",
+		"",
+	} {
+		f := map[string]string{"n": n}
+		for _, user := range []string{"", "u@", "u:own@"} {
+			cases = append(cases,
+				compareCase{args: []string{"-sS", "--netrc-file", "n", "http://" + user + "{H}/echo"}, files: f, stderr: true},
+				compareCase{args: []string{"-sS", "--netrc-optional", "--netrc-file", "n", "http://" + user + "{H}/echo"}, files: f, stderr: true})
+		}
+	}
+	cases = append(cases, []compareCase{
 		{args: []string{"-s", "{U}/echo"}},
 		{args: []string{"-si", "{U}/echo"}},
 		{args: []string{"{U}/echo", "-s", "--include"}},
@@ -459,7 +561,7 @@ func TestCompare(t *testing.T) {
 		{args: []string{"-s", "{U}/echo#frag", "-w", "%{url_effective}\\n"}},
 		{args: []string{"-s", "{U}/echo?q=1&r", "-w", "%{url.query} %{urle.query}\\n"}},
 		{args: []string{"-s", "-o", "/dev/null", "-w", "%{remote_ip} %{remote_port} %{local_ip} %{num_connects}\\n", "{U}/range"}},
-	}
+	}...)
 	for i, k := range cases {
 		t.Run(strconv.Itoa(i)+" "+strings.Join(k.args, " "), func(t *testing.T) {
 			want := runCompare(t, true, k, repl)

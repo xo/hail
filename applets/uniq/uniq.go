@@ -66,6 +66,13 @@ var flags = oldopt.Flags{
 	LongArg:  []string{"skip-fields", "skip-chars", "check-chars"},
 }
 
+// minusZero reports whether s is a zero with a minus sign, which strtoumax
+// takes.
+func minusZero(s string) bool {
+	s, ok := strings.CutPrefix(strings.TrimLeft(s, " \t\n\v\f\r"), "-")
+	return ok && s != "" && strings.Trim(s, "0") == ""
+}
+
 // run runs uniq.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	o := options{unique: true, first: true, checkChars: math.MaxUint64, eol: '\n', utf8: inv.UTF8()}
@@ -73,10 +80,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return func(_ *ox.Context, s string) error {
 			v, err := num.Parse(s, "")
 			switch {
+			case err != nil && minusZero(s):
+				v = 0
 			case errors.Is(err, num.ErrOverflow):
 				v = math.MaxUint64
 			case err != nil:
-				inv.Errorf("%s: invalid number of %s", s, what)
+				inv.Errorf("%s: invalid number of %s", inv.Quote(s), what)
 				return &applet.Stop{Status: 1}
 			}
 			*dst = v

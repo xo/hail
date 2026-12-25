@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/ox"
 )
 
@@ -50,11 +51,12 @@ func runBasename(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if zero {
 		end = 0
 	}
+	q := quotestyle.Output(inv, zero)
 	for _, name := range names {
 		if ctx.Err() != nil {
 			break
 		}
-		_, _ = out.WriteString(Base(name, suffix))
+		_, _ = out.WriteString(q.Name(Base(name, suffix)))
 		_ = out.WriteByte(end)
 	}
 	if err := out.Flush(); err != nil {
@@ -102,11 +104,12 @@ func runDirname(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if zero {
 		end = 0
 	}
+	q := quotestyle.Output(inv, zero)
 	for _, name := range names {
 		if ctx.Err() != nil {
 			break
 		}
-		_, _ = out.WriteString(Dir(name))
+		_, _ = out.WriteString(q.Name(Dir(name)))
 		_ = out.WriteByte(end)
 	}
 	if err := out.Flush(); err != nil {

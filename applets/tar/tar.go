@@ -392,6 +392,13 @@ func (t *tarrer) warn(format string, args ...any) {
 	t.failed = true
 }
 
+// esc returns the name s as GNU tar writes it, in the style escape. A name
+// of an archive must not reach the terminal with an escape sequence, or
+// with a newline that makes it look like two names.
+func (t *tarrer) esc(s string) string {
+	return t.inv.QuoteEscape(s)
+}
+
 // hasSuffix reports whether s ends with one of the suffixes.
 func hasSuffix(s string, suffixes ...string) bool {
 	for _, x := range suffixes {

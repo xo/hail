@@ -213,7 +213,7 @@ func (r *remover) operand(ctx context.Context, p string, preserve, preserveAll b
 	}
 	if err != nil {
 		err = applet.Unwrap(err)
-		if r.ignoreMissing && errors.Is(err, syscall.ENOENT) {
+		if r.ignoreMissing && (errors.Is(err, syscall.ENOENT) || errors.Is(err, syscall.ENOTDIR)) {
 			return true
 		}
 		r.fail(p, err)

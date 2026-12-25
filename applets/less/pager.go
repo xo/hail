@@ -118,7 +118,7 @@ func (p *pager) puts(s string)     { p.out.WriteString(s) }
 func (p *pager) lowerLeft()        { p.puts(p.tc.goTo(p.rows-1, 0)) }
 func (p *pager) clearEOL()         { p.puts(p.tc.el) }
 func (p *pager) clearBot()         { p.puts(p.tc.cr); p.clearEOL() }
-func (p *pager) standout(s string) { p.puts(p.tc.so + s + p.tc.se) }
+func (p *pager) standout(s string) { p.puts(p.tc.so + p.mode.printable(s) + p.tc.se) }
 
 // bell rings the bell, unless -Q.
 func (p *pager) bell() {
@@ -699,7 +699,7 @@ func (p *pager) prompt() {
 		p.clearBot()
 	}
 	p.forwPrompt = false
-	text := p.promptText()
+	text := p.mode.printable(p.promptText())
 	if text == "" {
 		p.puts(":")
 	} else {

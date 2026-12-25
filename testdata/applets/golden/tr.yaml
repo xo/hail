@@ -1,6 +1,6 @@
-# The answers of tr (GNU coreutils) 9.12 to the cases in testdata/applets/tr.yaml,
+# The answers of tr (GNU coreutils) 9.13 to the cases in testdata/applets/tr.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: tr (GNU coreutils) 9.12
+reference: tr (GNU coreutils) 9.13
 cases:
 - name: a range to a range
   stdout: |
@@ -357,5 +357,9 @@ cases:
 - name: a repeat with a count in the first set
   stdout: |
     yyzzcc
+  stderr: ""
+  status: 0
+- name: unbuffered
+  stdout: bbb
   stderr: ""
   status: 0

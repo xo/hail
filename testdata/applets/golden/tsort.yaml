@@ -1,6 +1,6 @@
-# The answers of tsort (GNU coreutils) 9.12 to the cases in testdata/applets/tsort.yaml,
+# The answers of tsort (GNU coreutils) 9.13 to the cases in testdata/applets/tsort.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: tsort (GNU coreutils) 9.12
+reference: tsort (GNU coreutils) 9.13
 cases:
 - name: a chain
   stdout: |

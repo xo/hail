@@ -325,3 +325,68 @@ cases:
     files:
       - {path: a, data: "a\n"}
       - {path: f, data: "f\n"}
+  - name: two sources with one name
+    args: ["install", "-v", "a", "e/a", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/a, data: "x"}
+  - name: two sources with one name and numbered backups
+    args: ["install", "--backup=numbered", "-v", "a", "e/a", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/a, data: "x"}
+  - name: a new target that ends in a slash
+    args: ["install", "a", "x/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a new target that ends in a slash with -D
+    args: ["install", "-D", "a", "x/y/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a target that is a file and ends in a slash
+    args: ["install", "a", "b/"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: the umask does not apply to the directories of -D
+    args: ["install", "-D", "a", "x/y/z"]
+    umask: "077"
+    files:
+      - {path: a, data: "a"}
+  - name: the umask does not apply to the parents of -d
+    args: ["install", "-d", "x/y/z"]
+    umask: "077"
+  - name: a directory that exists as a file
+    args: ["install", "-d", "a/"]
+    files:
+      - {path: a, data: "a"}
+  - name: --strip-program without -s
+    args: [install, --strip-program=nosuch, f, g]
+    files: [{path: f, data: x}]
+  - name: --strip-program without -s and no operand
+    args: [install, --strip-program=nosuch]
+  - name: --strip-program without -s and one operand
+    args: [install, --strip-program=nosuch, f]
+  - name: a backup that replaces the source
+    args: ["install", "-b", "a~", "a"]
+    files:
+      - {path: a, data: "a"}
+      - {path: a~, data: "old"}
+  - name: a new name that ends in a dot
+    args: ["install", "a", "d/."]
+    files:
+      - {path: a, data: "a"}
+  - name: a link to the source
+    args: ["install", "a", "s"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: a}
+  - name: a link and its target
+    args: ["install", "-b", "s", "a"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: a}

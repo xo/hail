@@ -1,6 +1,6 @@
-# The answers of cat (GNU coreutils) 9.12 to the cases in testdata/applets/cat.yaml,
+# The answers of cat (GNU coreutils) 9.13 to the cases in testdata/applets/cat.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: cat (GNU coreutils) 9.12
+reference: cat (GNU coreutils) 9.13
 cases:
 - name: the standard input
   stdout: |
@@ -153,3 +153,11 @@ cases:
     u
   stderr: ""
   status: 0
+- name: a file that ends in a slash
+  stdout: ""
+  stderr: "cat: a/: Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"

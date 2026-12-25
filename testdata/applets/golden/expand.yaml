@@ -1,6 +1,6 @@
-# The answers of expand (GNU coreutils) 9.12 to the cases in testdata/applets/expand.yaml,
+# The answers of expand (GNU coreutils) 9.13 to the cases in testdata/applets/expand.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: expand (GNU coreutils) 9.12
+reference: expand (GNU coreutils) 9.13
 cases:
 - name: the default stops
   stdout: |

@@ -187,3 +187,13 @@ cases:
     args: [rm, -ri, d]
     stdin: "y\ny\nn\ny\ny\n"
     files: *deep
+  - name: a file that ends in a slash
+    args: ["rm", "-f", "a/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a link to a directory that ends in a slash
+    args: ["rm", "-r", "l/"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/x, data: "x"}
+      - {path: l, link: d}

@@ -71,12 +71,12 @@ func (u *unzipper) test(sel []int) {
 			return
 		}
 		f := u.files[i]
-		if !u.readable(f, f.Name) {
+		if !u.readable(f, caret(f.Name)) {
 			bad = true
 			continue
 		}
 		if u.o.quiet == 0 {
-			fmt.Fprintf(u.out, "    testing: %-22s   ", f.Name)
+			fmt.Fprintf(u.out, "    testing: %s   ", padded(caret(f.Name)))
 		}
 		sum, err := copyData(io.Discard, f)
 		switch {
@@ -116,18 +116,18 @@ func (u *unzipper) pipe(sel []int) {
 		}
 		f := u.files[i]
 		names := u.o.mode == 'c' && u.o.quiet == 0
-		if strings.HasSuffix(f.Name, "/") && !names || !u.readable(f, f.Name) {
+		if strings.HasSuffix(f.Name, "/") && !names || !u.readable(f, caret(f.Name)) {
 			continue
 		}
 		if names {
-			fmt.Fprintf(u.out, "%11s: %-22s  \n", verb(f), f.Name)
+			fmt.Fprintf(u.out, "%11s: %s  \n", verb(f), padded(caret(f.Name)))
 		}
 		sum, err := copyData(u.out, f)
 		if names {
 			_ = u.out.WriteByte('\n')
 		}
 		if err == nil && sum != f.CRC32 {
-			u.warn("%-22s  bad CRC %08x  (should be %08x)\n", f.Name, sum, f.CRC32)
+			u.warn("%s  bad CRC %08x  (should be %08x)\n", padded(caret(f.Name)), sum, f.CRC32)
 			u.raise(statusError)
 		}
 		if err != nil {
@@ -137,19 +137,86 @@ func (u *unzipper) pipe(sel []int) {
 	}
 }
 
+// caret returns the name s with each control character as ^ and a letter, as
+// Info-ZIP shows a name.
+func caret(s string) string {
+	if strings.IndexFunc(s, func(r rune) bool { return r < ' ' }) < 0 {
+		return s
+	}
+	var b strings.Builder
+	for i := range len(s) {
+		if s[i] < ' ' {
+			b.WriteByte('^')
+			b.WriteByte(s[i] + '@')
+			continue
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
+}
+
+// padded returns s with spaces up to 22 bytes. Info-ZIP counts bytes, and
+// fmt counts characters.
+func padded(s string) string {
+	return s + strings.Repeat(" ", max(0, 22-len(s)))
+}
+
+// clean returns the name s without the bytes that Info-ZIP does not extract
+// unless -^ is given: each control character, and the byte 255.
+func (u *unzipper) clean(s string) string {
+	if u.o.control {
+		return s
+	}
+	b := make([]byte, 0, len(s))
+	for i := range len(s) {
+		if c := s[i]; c >= ' ' && c != 0x7f && c != 0xff {
+			b = append(b, c)
+		}
+	}
+	return string(b)
+}
+
+// unversioned returns the name s without a version of VMS at its end, such
+// as ";1".
+func unversioned(s string) string {
+	i := strings.LastIndexByte(s, ';')
+	if i < 0 || strings.Trim(s[i+1:], "0123456789") != "" {
+		return s
+	}
+	return s[:i]
+}
+
 // safeName returns the name of the member name as unzip extracts it,
-// without a leading "/" and without its ".." parts, as Info-ZIP does, and
-// without its folders for -j. It writes a warning for each part it
-// removes.
+// without a leading "/" and without its folders "..", as Info-ZIP does, and
+// without its folders for -j. It removes the control characters first,
+// because they can hide a "..". It writes a warning for each part it
+// removes. It returns "" for a member that has no name left.
 func (u *unzipper) safeName(name string) string {
 	if strings.HasPrefix(name, "/") {
-		u.warn("warning:  stripped absolute path spec from %s\n", name)
+		u.warn("warning:  stripped absolute path spec from %s\n", caret(name))
 		u.raise(statusWarn)
 	}
+	comps := strings.Split(u.clean(name), "/")
+	dirs, last := comps[:len(comps)-1], comps[len(comps)-1]
+	// A name that ends in "/" is a folder, and last is "".
 	dir := strings.HasSuffix(name, "/")
+	if !u.o.versions {
+		last = unversioned(last)
+	}
+	switch {
+	case !dir && last == "":
+		return ""
+	case last == ".", last == "..":
+		// A file cannot have these names, and Info-ZIP gives it "_" for
+		// each dot.
+		last = strings.Repeat("_", len(last))
+	}
+	if u.o.junk {
+		return last
+	}
 	var parts []string
 	dots := false
-	for _, p := range strings.Split(name, "/") {
+	for _, p := range dirs {
 		switch p {
 		case "", ".":
 		case "..":
@@ -158,21 +225,14 @@ func (u *unzipper) safeName(name string) string {
 			parts = append(parts, p)
 		}
 	}
-	if dots {
-		fmt.Fprintf(u.out, "warning:  skipped \"../\" path component(s) in %s\n", name)
+	if dots && u.o.quiet == 0 {
+		fmt.Fprintf(u.out, "warning:  skipped \"../\" path component(s) in %s\n", caret(name))
 		u.raise(statusWarn)
 	}
-	if u.o.junk {
-		if dir || len(parts) == 0 {
-			return ""
-		}
-		parts = parts[len(parts)-1:]
+	if dir && len(parts) == 0 {
+		return ""
 	}
-	s := strings.Join(parts, "/")
-	if dir && s != "" {
-		s += "/"
-	}
-	return s
+	return strings.Join(append(parts, last), "/")
 }
 
 // verb returns the word for the work that the member f takes.
@@ -197,13 +257,17 @@ func (u *unzipper) extract(sel []int) {
 		f := u.files[i]
 		name := u.safeName(f.Name)
 		if name == "" {
+			if !strings.HasSuffix(f.Name, "/") {
+				u.warn("mapname:  conversion of %s failed\n", caret(f.Name))
+				u.raise(statusError)
+			}
 			continue
 		}
-		shown := name
+		target := name
 		if u.o.dir != "" {
-			shown = strings.TrimSuffix(u.o.dir, "/") + "/" + name
+			target = strings.TrimSuffix(u.o.dir, "/") + "/" + name
 		}
-		if err := u.member(f, name, shown, &links, &dirs); err != nil {
+		if err := u.member(f, target, caret(target), &links, &dirs); err != nil {
 			break
 		}
 	}
@@ -212,7 +276,7 @@ func (u *unzipper) extract(sel []int) {
 	}
 	for _, l := range links {
 		if u.o.quiet == 0 {
-			fmt.Fprintf(u.out, "  %-22s -> %s\n", l.shown, l.target)
+			fmt.Fprintf(u.out, "  %s -> %s\n", padded(l.shown), caret(l.target))
 		}
 		u.makeLink(l)
 	}
@@ -249,19 +313,18 @@ func isLink(f *zip.File) bool {
 	return isUnix(&f.FileHeader) && f.ExternalAttrs>>16&0o170000 == 0o120000
 }
 
-// member extracts the member f to the path name, which the messages show
+// member extracts the member f to the path target, which the messages show
 // as shown. It returns errStop when unzip must stop.
-func (u *unzipper) member(f *zip.File, name, shown string, links *[]deferredLink, dirs *[]dirTime) error {
-	target := shown
+func (u *unzipper) member(f *zip.File, target, shown string, links *[]deferredLink, dirs *[]dirTime) error {
 	if u.o.freshen {
 		// -f makes no folder for a file that does not exist.
 		if _, err := u.inv.Lstat(target); err != nil {
 			return nil
 		}
 	}
-	if strings.HasSuffix(name, "/") {
+	if strings.HasSuffix(target, "/") {
 		target = strings.TrimSuffix(target, "/")
-		if !u.parents(shown, target) {
+		if !u.parents(caret(f.Name), target) {
 			return nil
 		}
 		fi, err := u.inv.Stat(target)
@@ -273,7 +336,7 @@ func (u *unzipper) member(f *zip.File, name, shown string, links *[]deferredLink
 				err = rerr
 			}
 			if err != nil {
-				u.warn("checkdir error:  cannot create %s\n                 %s\n                 unable to process %s.\n", target, applet.ErrorText(err), shown)
+				u.warn("checkdir error:  cannot create %s\n                 %s\n                 unable to process %s.\n", caret(target), applet.ErrorText(err), caret(f.Name))
 				u.raise(statusError)
 				return nil
 			}
@@ -284,7 +347,7 @@ func (u *unzipper) member(f *zip.File, name, shown string, links *[]deferredLink
 			// and its time. It can also be a link that leads elsewhere.
 			*dirs = append(*dirs, dirTime{target, u.mode(f, true), modTime(&f.FileHeader, u.loc)})
 		} else if !fi.IsDir() {
-			u.warn("checkdir error:  %s exists but is not directory\n                 unable to process %s.\n", target, shown)
+			u.warn("checkdir error:  %s exists but is not directory\n                 unable to process %s.\n", caret(target), caret(f.Name))
 			u.raise(statusError)
 			return nil
 		}
@@ -293,7 +356,7 @@ func (u *unzipper) member(f *zip.File, name, shown string, links *[]deferredLink
 	if !u.readable(f, shown) {
 		return nil
 	}
-	if !u.parents(shown, target) {
+	if !u.parents(caret(f.Name), target) {
 		return nil
 	}
 	target, shown, err := u.place(f, target, shown)
@@ -310,19 +373,19 @@ func (u *unzipper) member(f *zip.File, name, shown string, links *[]deferredLink
 		if fi.IsDir() {
 			u.warn("error:  cannot delete old %s\n        Is a directory\n", shown)
 			u.raise(statusDisk)
-			return errStop
+			return nil
 		}
 		if err := vfs.Remove(fsys, rel); err != nil {
 			u.warn("error:  cannot delete old %s\n        %s\n", shown, applet.ErrorText(err))
 			u.raise(statusDisk)
-			return errStop
+			return nil
 		}
 	}
 	if isLink(f) {
 		return u.link(f, fsys, rel, target, shown, links)
 	}
 	if u.o.quiet == 0 {
-		fmt.Fprintf(u.out, "%11s: %-22s  ", verb(f), shown)
+		fmt.Fprintf(u.out, "%11s: %s  ", verb(f), padded(shown))
 	}
 	mode := u.mode(f, false)
 	w, err := vfs.OpenFile(fsys, rel, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
@@ -381,7 +444,7 @@ func (u *unzipper) link(f *zip.File, fsys fs.FS, rel, target, shown string, link
 	}
 	dest := string(b)
 	if u.o.quiet == 0 {
-		fmt.Fprintf(u.out, "    linking: %-22s  -> %s \n", shown, dest)
+		fmt.Fprintf(u.out, "    linking: %s  -> %s \n", padded(shown), caret(dest))
 	}
 	w, err := vfs.OpenFile(fsys, rel, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 	if err != nil {
@@ -435,7 +498,7 @@ func (u *unzipper) place(f *zip.File, target, shown string) (string, string, err
 		if u.o.dir != "" && !strings.HasPrefix(name, "/") {
 			name = strings.TrimSuffix(u.o.dir, "/") + "/" + name
 		}
-		target, shown = name, name
+		target, shown = name, caret(name)
 		if !u.parents(shown, target) {
 			return "", "", nil
 		}
@@ -543,7 +606,7 @@ func (u *unzipper) parents(shown, target string) bool {
 		fi, err := u.inv.Stat(d)
 		if err == nil {
 			if !fi.IsDir() {
-				u.warn("checkdir error:  %s exists but is not directory\n                 unable to process %s.\n", d, shown)
+				u.warn("checkdir error:  %s exists but is not directory\n                 unable to process %s.\n", caret(d), shown)
 				u.raise(statusError)
 				return false
 			}
@@ -566,7 +629,7 @@ func (u *unzipper) makeOne(d, shown string) bool {
 		err = vfs.Mkdir(fsys, rel, 0o777&^u.inv.Umask)
 	}
 	if err != nil && !errors.Is(err, fs.ErrExist) {
-		u.warn("checkdir error:  cannot create %s\n                 %s\n                 unable to process %s.\n", d, applet.ErrorText(err), shown)
+		u.warn("checkdir error:  cannot create %s\n                 %s\n                 unable to process %s.\n", caret(d), applet.ErrorText(err), shown)
 		u.raise(statusError)
 		return false
 	}

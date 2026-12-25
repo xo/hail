@@ -1,6 +1,6 @@
-# The answers of base32 (GNU coreutils) 9.12 to the cases in testdata/applets/base32.yaml,
+# The answers of base32 (GNU coreutils) 9.13 to the cases in testdata/applets/base32.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: base32 (GNU coreutils) 9.12
+reference: base32 (GNU coreutils) 9.13
 cases:
 - name: encode the standard input
   stdout: |

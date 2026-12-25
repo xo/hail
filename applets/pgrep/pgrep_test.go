@@ -127,6 +127,8 @@ func TestMatch(t *testing.T) {
 		{Pkill, []string{"sleep"}, "", 0, []sent{{200, 15}, {201, 15}}},
 		{Pkill, []string{"-9", "-e", "bash"}, "bash killed (pid 100)\n", 0, []sent{{100, 9}}},
 		{Pkill, []string{"-HUP", "-c", "-P", "100"}, "2\n", 0, []sent{{200, 1}, {201, 1}}},
+		{Pkill, []string{"-c", "-P", "100", "-HUP"}, "2\n", 0, []sent{{200, 1}, {201, 1}}},
+		{Pkill, []string{"-e", "-9", "bash"}, "bash killed (pid 100)\n", 0, []sent{{100, 9}}},
 		{Pkill, []string{"--signal", "USR1", "init"}, "pkill: killing pid 1 failed: Operation not permitted\n", 3, nil},
 	}
 	for _, test := range tests {

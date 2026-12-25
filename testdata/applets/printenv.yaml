@@ -36,3 +36,19 @@ cases:
   - name: a flag after a name is a name
     args: [printenv, A, "-0"]
     env: [A=1]
+  - name: the quoting style shell
+    args: ["printenv", "--quoting-style=shell", "A", "B"]
+    env: ["A=x y", "B=1\n2"]
+  - name: the quoting style c
+    args: ["printenv", "--quoting-style=c", "A", "B"]
+    env: ["A=x y", "B=1\n2"]
+  - name: the quoting style literal
+    args: ["printenv", "--quoting-style=literal", "A", "B"]
+    env: ["A=x y", "B=1\n2"]
+  - name: the quoting style nosuch
+    args: ["printenv", "--quoting-style=nosuch"]
+    env: ["A=x y", "B=1\n2"]
+  - name: a variable on a terminal
+    args: ["printenv", "A"]
+    env: ["A=x\ny"]
+    terminal: {stdout: true, cols: 80}

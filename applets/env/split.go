@@ -25,7 +25,7 @@ func splitArgs(inv *applet.Invocation, args []string) ([]string, applet.Result, 
 			}
 			if !isPrefix(name, "split-string", 1) {
 				out = append(out, a)
-				if !hasValue && (isPrefix(name, "unset", 1) || isPrefix(name, "chdir", 1)) && i+1 < len(args) {
+				if !hasValue && (isPrefix(name, "unset", 1) || isPrefix(name, "chdir", 1) || isPrefix(name, "argv0", 1) || isPrefix(name, "env0-from", 1)) && i+1 < len(args) {
 					i++
 					out = append(out, args[i])
 				}
@@ -45,14 +45,14 @@ func splitArgs(inv *applet.Invocation, args []string) ([]string, applet.Result, 
 			}
 			out = append(out, words...)
 		default:
-			// A cluster of short flags. -u and -C take the rest or the
+			// A cluster of short flags. -u, -C and -a take the rest or the
 			// next word, and so does -S.
 			for j := 1; j < len(a); j++ {
 				c := a[j]
 				if c == 'v' {
 					debug = true
 				}
-				if c != 'S' && c != 'u' && c != 'C' {
+				if c != 'S' && c != 'u' && c != 'C' && c != 'a' {
 					continue
 				}
 				value, next := a[j+1:], false
@@ -81,7 +81,7 @@ func splitArgs(inv *applet.Invocation, args []string) ([]string, applet.Result, 
 			}
 			if a != "" {
 				out = append(out, a)
-				if c := a[len(a)-1]; (c == 'u' || c == 'C') && strings.IndexAny(a[1:len(a)-1], "uCS") < 0 && i+1 < len(args) {
+				if c := a[len(a)-1]; (c == 'u' || c == 'C' || c == 'a') && strings.IndexAny(a[1:len(a)-1], "uCaS") < 0 && i+1 < len(args) {
 					i++
 					out = append(out, args[i])
 				}
@@ -155,7 +155,7 @@ scan:
 			continue
 		case c == '$':
 			if !strings.HasPrefix(s[i:], "${") {
-				return fail("only ${VARNAME} expansion is supported, error at: %s", s[i:])
+				return fail("only ${VARNAME} expansion is supported, error at: %s", inv.Quote(s[i:]))
 			}
 			end := strings.IndexByte(s[i:], '}')
 			name := ""
@@ -163,7 +163,7 @@ scan:
 				name = s[i+2 : i+end]
 			}
 			if end < 0 || !validName(name) {
-				return fail("only ${VARNAME} expansion is supported, error at: %s", s[i:])
+				return fail("only ${VARNAME} expansion is supported, error at: %s", inv.Quote(s[i:]))
 			}
 			cur.WriteString(inv.Env.Get(name))
 			inWord = true

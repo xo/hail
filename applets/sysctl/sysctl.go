@@ -10,12 +10,14 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"path"
 	"slices"
 	"strings"
+	"syscall"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/regex"
@@ -110,7 +112,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	case o.all && s.params != nil:
 		status = s.showNames(ctx, "", false)
 	case o.all:
-		s.walk(ctx, "")
+		status = s.walk(ctx, "")
 	case len(args) == 0:
 		inv.Errorf("no variables specified")
 		io.WriteString(inv.Stderr, "Try `"+inv.ShortName()+" --help' for more information.\n")
@@ -194,15 +196,16 @@ func (s *sysctl) read(key string, quietMissing bool) int {
 		return 1
 	}
 	if fi.IsDir() {
-		s.walk(context.Background(), strings.TrimPrefix(p, root))
+		return s.walk(context.Background(), strings.TrimPrefix(p, root))
+	}
+	if fi.Mode().Perm()&0o400 == 0 {
 		return 0
 	}
-	return s.show(p, true)
+	return s.show(p)
 }
 
-// show writes the parameter at the path p. With loud, it writes the
-// errors.
-func (s *sysctl) show(p string, loud bool) int {
+// show writes the parameter at the path p, and returns the status.
+func (s *sysctl) show(p string) int {
 	inv := s.inv
 	key := toKey(p)
 	if s.re != nil && !s.re.Match(key) {
@@ -213,21 +216,22 @@ func (s *sysctl) show(p string, loud bool) int {
 		return 0
 	}
 	f, err := inv.Open(p)
-	if err != nil {
-		if loud {
-			inv.Errorf("permission denied on key '%s'", key)
-			return 1
-		}
+	if errors.Is(err, syscall.EIO) {
 		return 0
+	}
+	if err != nil {
+		inv.Errorf("permission denied on key '%s'", key)
+		return 1
 	}
 	defer f.Close()
 	data, err := io.ReadAll(io.LimitReader(f, 1<<20))
-	if err != nil {
-		if loud {
-			inv.Errorf("reading key \"%s\": %s", key, applet.ErrorText(err))
-			return 1
-		}
+	// The kernel gives EIO for a stable_secret that nobody has set.
+	if errors.Is(err, syscall.EIO) {
 		return 0
+	}
+	if err != nil {
+		inv.Errorf("reading key \"%s\": %s", key, applet.ErrorText(err))
+		return 1
 	}
 	s.write(key, data)
 	return 0
@@ -258,33 +262,36 @@ func deprecated() []string {
 	return []string{"base_reachable_time", "retrans_time"}
 }
 
-// walk writes every parameter under the folder rel of /proc/sys, in order.
-func (s *sysctl) walk(ctx context.Context, rel string) {
+// walk writes every parameter under the folder rel of /proc/sys, in order,
+// and returns the status.
+func (s *sysctl) walk(ctx context.Context, rel string) int {
 	fsys, name, err := s.inv.Resolve(path.Join(root, rel))
 	if err != nil {
-		return
+		return 0
 	}
 	entries, err := fs.ReadDir(fsys, name)
 	if err != nil {
-		return
+		return 0
 	}
+	status := 0
 	for _, e := range entries {
 		if ctx.Err() != nil {
-			return
+			return 1
 		}
 		p := path.Join(root, rel, e.Name())
 		if e.IsDir() {
-			s.walk(ctx, path.Join(rel, e.Name()))
+			status |= s.walk(ctx, path.Join(rel, e.Name()))
 			continue
 		}
 		if !s.o.deprecated && slices.Contains(deprecated(), e.Name()) {
 			continue
 		}
-		if fi, err := e.Info(); err == nil && fi.Mode().Perm()&0o444 == 0 {
+		if fi, err := e.Info(); err == nil && fi.Mode().Perm()&0o400 == 0 {
 			continue
 		}
-		s.show(p, false)
+		status |= s.show(p)
 	}
+	return status
 }
 
 // set sets the parameter of the assignment a, KEY=VALUE, and writes it.

@@ -1,6 +1,6 @@
-# The answers of cp (GNU coreutils) 9.12 to the cases in testdata/applets/cp.yaml,
+# The answers of cp (GNU coreutils) 9.13 to the cases in testdata/applets/cp.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: cp (GNU coreutils) 9.12
+reference: cp (GNU coreutils) 9.13
 cases:
 - name: a copy
   stdout: "'a' -> 'b'\n"
@@ -603,7 +603,7 @@ cases:
 - name: interactive no
   stdout: ""
   stderr: "cp: overwrite 'b'? "
-  status: 1
+  status: 0
   files:
   - path: a
     data: a
@@ -659,10 +659,7 @@ cases:
     data: a
     mode: "644"
 - name: parents
-  stdout: |
-    d -> x/d
-    d/e -> x/d/e
-    'd/e/f' -> 'x/d/e/f'
+  stdout: "'d' -> 'x/d'\n'd/e' -> 'x/d/e'\n'd/e/f' -> 'x/d/e/f'\n"
   stderr: ""
   status: 0
   files:
@@ -852,4 +849,720 @@ cases:
   - path: b~
     data: |
       new
+    mode: "644"
+- name: questions with no as an answer to one of them
+  stdout: ""
+  stderr: "cp: overwrite 'd/a'? cp: overwrite 'd/b'? "
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/b
+    data: b
+    mode: "644"
+- name: the debug line of a file that stays
+  stdout: |
+    skipped 'b'
+  stderr: "cp: overwrite 'b'? "
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a new target that ends in a slash
+  stdout: ""
+  stderr: "cp: cannot create regular file 'x/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a target that is a file and ends in a slash
+  stdout: ""
+  stderr: "cp: cannot stat 'b/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a target that is a dangling link and ends in a slash
+  stdout: ""
+  stderr: "cp: cannot create regular file 's/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    link: "no"
+- name: two sources with one name
+  stdout: "'a' -> 'd/a'\n"
+  stderr: "cp: will not overwrite just-created 'd/a' with 'e/a'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: x
+    mode: "644"
+- name: two sources with one name and a simple backup
+  stdout: "'a' -> 'd/a'\n"
+  stderr: "cp: will not overwrite just-created 'd/a' with 'e/a'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: x
+    mode: "644"
+- name: two sources with one name and numbered backups
+  stdout: "'a' -> 'd/a'\n'e/a' -> 'd/a' (backup: 'd/a.~1~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: x
+    mode: "644"
+  - path: d/a.~1~
+    data: a
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/a
+    data: x
+    mode: "644"
+- name: a source twice
+  stdout: "'a' -> 'd/a'\n"
+  stderr: "cp: warning: source file './a' specified more than once\n"
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+- name: a directory twice
+  stdout: "'e' -> 'd/e'\n'e/x' -> 'd/e/x'\n"
+  stderr: "cp: warning: source directory 'e/' specified more than once\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "755"
+  - path: d/e/x
+    data: x
+    mode: "644"
+  - path: e
+    dir: true
+    mode: "755"
+  - path: e/x
+    data: x
+    mode: "644"
+- name: a dangling link as the target
+  stdout: ""
+  stderr: "cp: not writing through dangling symlink 's'\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    link: "no"
+- name: a dangling link as the target with POSIXLY_CORRECT
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: "no"
+    data: a
+    mode: "644"
+  - path: s
+    link: "no"
+- name: a link to a new name that ends in a slash
+  stdout: ""
+  stderr: "cp: cannot create symbolic link 'x/': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    link: a
+- name: symbolic links to a new name that ends in a slash
+  stdout: ""
+  stderr: "cp: cannot create symbolic link 'x/' to 'a': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: hard links to a new name that ends in a slash
+  stdout: ""
+  stderr: "cp: cannot create hard link 'x/' to 'a': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: the sticky bit of a directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "1755"
+  - path: x
+    dir: true
+    mode: "1755"
+- name: the special bits of a directory with -p
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "3755"
+  - path: x
+    dir: true
+    mode: "3755"
+- name: the special bits of parents
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "3755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/d
+    dir: true
+    mode: "1755"
+  - path: x/d/a
+    data: a
+    mode: "644"
+- name: the special bits of parents with -p
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "3755"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/d
+    dir: true
+    mode: "3755"
+  - path: x/d/a
+    data: a
+    mode: "644"
+- name: parents with no-preserve=mode
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "700"
+  - path: d/a
+    data: a
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/d
+    dir: true
+    mode: "755"
+  - path: x/d/a
+    data: a
+    mode: "644"
+- name: parents with a space in the name
+  stdout: "'d e' -> 'x/d e'\n'd e/a' -> 'x/d e/a'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d e
+    dir: true
+    mode: "755"
+  - path: d e/a
+    data: a
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/d e
+    dir: true
+    mode: "755"
+  - path: x/d e/a
+    data: a
+    mode: "644"
+- name: a backup that replaces the source
+  stdout: ""
+  stderr: "cp: backing up 'a' might destroy source;  'a~' not copied\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: a~
+    data: old
+    mode: "644"
+- name: a numbered backup of a file whose old backup is the source
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: old
+    mode: "644"
+  - path: a.~1~
+    data: a
+    mode: "644"
+  - path: a~
+    data: old
+    mode: "644"
+- name: a backup of a file from itself
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: a~
+    data: a
+    mode: "644"
+- name: a backup in place of a link to the source
+  stdout: "'a' -> 's' (backup: 's~')\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    data: a
+    mode: "644"
+  - path: s~
+    link: a
+- name: a copy to a link that names the source, with -d
+  stdout: ""
+  stderr: "cp: 'a' and 's' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    link: a
+- name: remove-destination of a link that names the source
+  stdout: |
+    removed 's'
+    'a' -> 's'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    data: a
+    mode: "644"
+- name: a symbolic link in place of its own target
+  stdout: ""
+  stderr: "cp: 'a' and './a' are the same file\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a hard link in place of its own target
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a backup and a hard link of one file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: attributes-only keeps the data of the target
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: attributes-only does not replace a file with a link
+  stdout: ""
+  stderr: "cp: cannot create symbolic link 'b': File exists\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+  - path: s
+    link: a
+- name: no-clobber still copies into a directory that exists
+  stdout: "'d/b' -> 'x/d/b'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: new
+    mode: "644"
+  - path: d/b
+    data: b
+    mode: "644"
+  - path: x
+    dir: true
+    mode: "755"
+  - path: x/d
+    dir: true
+    mode: "755"
+  - path: x/d/a
+    data: old
+    mode: "644"
+  - path: x/d/b
+    data: b
+    mode: "644"
+- name: preserve after no-preserve
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "600"
+  - path: b
+    data: a
+    mode: "600"
+- name: no-preserve after preserve
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "600"
+  - path: b
+    data: a
+    mode: "644"
+- name: hard links and symbolic links together
+  stdout: ""
+  stderr: "cp: cannot make both hard and symbolic links\nTry 'cp --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a suffix alone makes backups and excludes no-clobber
+  stdout: ""
+  stderr: "cp: --backup is mutually exclusive with -n or --update=none-fail\nTry 'cp --help' for more information.\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a file to a name in a missing directory that ends in a dot
+  stdout: ""
+  stderr: "cp: cannot create regular file 'd/.': No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a directory to a name that ends in a dot
+  stdout: ""
+  stderr: "cp: cannot create directory 'd/.': No such file or directory\n"
+  status: 1
+  files:
+  - path: e
+    dir: true
+    mode: "755"
+- name: parents of a file that is not a directory
+  stdout: ""
+  stderr: "cp: failed to get attributes of 'f': Not a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: f
+    mode: "644"
+- name: parents that exist get the mode with -p
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    data: b
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    dir: true
+    mode: "700"
+  - path: d/a/b
+    data: b
+    mode: "644"
+- name: a directory with a backup of a file
+  stdout: "'d' -> 'f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    dir: true
+    mode: "755"
+  - path: f~
+    data: f
+    mode: "644"
+- name: the content of a directory with a backup of a file
+  stdout: ""
+  stderr: "cp: cannot overwrite non-directory 'f' with directory 'd/.'\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: f
+    mode: "644"
+- name: the content of a directory into a link to a directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: f
+    mode: "644"
+  - path: l
+    link: d
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/f
+    data: f
+    mode: "644"
+- name: a hard link to the target of an operand with -H
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    link: a
+  - path: x
+    data: a
+    mode: "644"
+- name: through a link that this run made
+  stdout: ""
+  stderr: "cp: will not copy 'b/1' through just-created symlink 'c/1'\n"
+  status: 1
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/1
+    link: ../t
+  - path: b
+    dir: true
+    mode: "755"
+  - path: b/1
+    data: b
+    mode: "644"
+  - path: c
+    dir: true
+    mode: "755"
+  - path: c/1
+    link: ../t
+- name: a loop of links at the target
+  stdout: ""
+  stderr: "cp: cannot stat 's': Too many levels of symbolic links\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    link: s
+- name: a loop of links at the target with force
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: s
+    data: a
+    mode: "644"
+- name: a question for a file that nobody can write
+  stdout: ""
+  stderr: "cp: unwritable 'b' (mode 0400, r--------); try anyway? "
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "400"
+- name: a question for a file that nobody can write with force
+  stdout: ""
+  stderr: "cp: replace 'b', overriding mode 0400 (r--------)? "
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: a
+    mode: "644"
+- name: debug of a file that stays
+  stdout: |
+    skipped 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: b
+    data: b
+    mode: "644"
+- name: a slash that strip-trailing-slashes removes
+  stdout: "'a' -> 'd/a'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: a
+    mode: "644"
+- name: parents that exist get the mode with -p when cp makes another
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/c
+    dir: true
+    mode: "755"
+  - path: a/c/b
+    data: b
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    dir: true
+    mode: "755"
+  - path: d/a/c
+    dir: true
+    mode: "755"
+  - path: d/a/c/b
+    data: b
     mode: "644"

@@ -230,6 +230,8 @@ func TestColors(t *testing.T) {
 		{nil, 20, "a\x01b\x7fc\x1bd\te\n", "abcd    e"},
 		{nil, 20, "\x1b[31mred\x1b[0m x\n", "[31mred[0m x"},
 		{[]string{"-c"}, 20, "\x1b[31mred\x1b[0m x\n", "\x1b[31mred\x1b[0m x"},
+		// The form of ITU T.416, with colons, which 4.0.8 reads too.
+		{[]string{"-c"}, 20, "\x1b[38:5:245mgrey\x1b[0m x\n", "\x1b[38:5:245mgrey\x1b[0m x"},
 		{[]string{"-c"}, 6, "\x1b[1;31mabcdef\x1b[m gh\n", "\x1b[1;31mabcdef\x1b[m\r\n gh"},
 		{[]string{"-c", "-w"}, 6, "\x1b[1;31mabcdef\x1b[m gh\n", "\x1b[1;31mabcdef\x1b[m"},
 		{[]string{"-c"}, 20, "\x1b]0;title\x07ab\n", "]0;titleab"},

@@ -1,6 +1,6 @@
-# The answers of pr (GNU coreutils) 9.12 to the cases in testdata/applets/pr.yaml,
+# The answers of pr (GNU coreutils) 9.13 to the cases in testdata/applets/pr.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: pr (GNU coreutils) 9.12
+reference: pr (GNU coreutils) 9.13
 cases:
 - name: pr -l 15 -h HDR -D D
   stdout: |+
@@ -2016,7 +2016,7 @@ cases:
     mode: "644"
 - name: pr -t -n:0 t
   stdout: ""
-  stderr: "pr: '-n' extra characters or invalid number in the argument: '0'\nTry 'pr --help' for more information.\n"
+  stderr: "pr: '-n' extra characters or invalid number in the argument: ':0'\nTry 'pr --help' for more information.\n"
   status: 1
   files:
   - path: t
@@ -2988,6 +2988,7 @@ cases:
 - name: a merge of one file cuts only with -w
   stdout: |
     ab
+    
     abcde
     d
   stderr: ""
@@ -3002,9 +3003,11 @@ cases:
     mode: "644"
 - name: a line that starts with a tab past the width is not written
   stdout: |
-    1x   
-    2xab
-    3x
+    1x
+    2x   
+    3x
+    4xab
+    5x
   stderr: ""
   status: 0
   files:
@@ -3052,8 +3055,9 @@ cases:
       3
     mode: "644"
 - name: a row of -a that writes nothing
-  stdout: |
+  stdout: |+
     a	b
+
   stderr: ""
   status: 0
   files:
@@ -3173,7 +3177,7 @@ cases:
       	
     mode: "644"
 - name: a row of -a that vanishes takes no place but keeps its empty line
-  stdout: "   a\tb\n\n\n   c\n"
+  stdout: "   a\tb\n\n   \t\n\n   c\n"
   stderr: ""
   status: 0
   files:
@@ -3186,8 +3190,7 @@ cases:
       c
     mode: "644"
 - name: a first cell of -a that vanishes joins the margin
-  stdout: ""
-  stdout64: CSAgYgkgYwoJICAJIGMK
+  stdout: "   \t  b\t c\n   \t  \t c\n"
   stderr: ""
   status: 0
   files:
@@ -3225,7 +3228,7 @@ cases:
     data: " \n\n"
     mode: "644"
 - name: a separator that starts with a space after a long cell
-  stdout: "  1|   3|    | \t 6\n  2|   4|   5| \t 7     b\n"
+  stdout: "  1|   3|   5| \t 7\n  2|   4|   6| \t 8     b\n"
   stderr: ""
   status: 0
   files:
@@ -3351,7 +3354,7 @@ cases:
     mode: "644"
 - name: a merge with a line that vanishes after text
   stdout: |
-    q	  r
+    q    	  r
   stderr: "pr: '::': No such file or directory\n"
   status: 1
   files:
@@ -3679,8 +3682,7 @@ cases:
   - path: c
     mode: "644"
 - name: the margin joins the white space after a first line of a merge that does not fit
-  stdout: ""
-  stdout64: CSAgCSAK
+  stdout: "   \t  \t \n"
   stderr: ""
   status: 0
   files:
@@ -3840,7 +3842,7 @@ cases:
   status: 1
 - name: a bad number of -e in UTF-8
   stdout: ""
-  stderr: "pr: '-e' extra characters or invalid number in the argument: ‘x’\nTry 'pr --help' for more information.\n"
+  stderr: "pr: '-e' extra characters or invalid number in the argument: ‘:x’\nTry 'pr --help' for more information.\n"
   status: 1
 - name: -w after -W
   stdout: |
@@ -3881,4 +3883,30 @@ cases:
   - path: f
     data: |
       00000000000000000000000000000000000000000000000000001
+    mode: "644"
+- name: -s with a text of more than one character
+  stdout: |
+    abcdefghij | x | abc | ,
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      abcdefghij
+      x
+      abc
+      ,
+    mode: "644"
+- name: -s with a text of more than one character and -w
+  stdout: |
+    abcdefxyx     xyabc   xy,
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      abcdefghij
+      x
+      abc
+      ,
     mode: "644"

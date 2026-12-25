@@ -1,5 +1,5 @@
 // Package install is the applet install, which follows install of GNU
-// coreutils 9.12 (D47, D51). It copies files and sets their mode and their
+// coreutils 9.13 (D47, D51). It copies files and sets their mode and their
 // owner, and makes directories.
 package install
 
@@ -18,6 +18,7 @@ import (
 	"github.com/xo/hail/applets/chown"
 	"github.com/xo/hail/applets/internal/backup"
 	"github.com/xo/hail/applets/internal/mode"
+	"github.com/xo/hail/applets/realpath"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
@@ -31,9 +32,12 @@ const defaultMode = 0o755
 
 // installer holds the options of one run of install.
 type installer struct {
-	inv      *applet.Invocation
-	compare  bool
-	parents  bool
+	inv     *applet.Invocation
+	compare bool
+	parents bool
+	// created holds the files that this run made, by their paths. A second
+	// SOURCE never replaces one.
+	created  backup.Created
 	preserve bool
 	verbose  bool
 	mode     uint32
@@ -47,7 +51,7 @@ type installer struct {
 
 // run runs install.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
-	in := &installer{inv: inv, uid: -1, gid: -1, stripper: "strip"}
+	in := &installer{inv: inv, uid: -1, gid: -1, stripper: "strip", created: backup.Created{}}
 	var bo backup.Options
 	var targets []string
 	var noTarget, dirs, ignored bool
@@ -113,6 +117,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		inv.Errorf("cannot combine --target-directory (-t) and --no-target-directory (-T)")
 		return applet.Exit(1)
 	}
+	if stripperSet && !in.strip {
+		inv.Errorf("WARNING: ignoring --strip-program option as -s option was not specified")
+	}
+
 	var dir string
 	switch {
 	case dirs:
@@ -243,6 +251,10 @@ func (in *installer) makeParents(p string, self bool) bool {
 		quote = inv.QuoteAlways
 	}
 	var prefixes []string
+	if !self {
+		// The directories above "a/b/" are those above "a/b".
+		p = strings.TrimRight(p, "/")
+	}
 	for i := 1; i < len(p); i++ {
 		if p[i] == '/' && p[i-1] != '/' {
 			prefixes = append(prefixes, p[:i])
@@ -275,6 +287,10 @@ func (in *installer) makeParents(p string, self bool) bool {
 		if err != nil {
 			inv.Errorf("cannot create directory %s: %s", quote(d), applet.ErrorText(applet.Unwrap(err)))
 			return false
+		}
+		// The umask does not apply to these directories.
+		if fi, err := fs.Stat(fsys, name); err == nil && fi.Mode().Perm() != defaultMode {
+			_ = vfs.Chmod(fsys, name, fi.Mode()&fs.ModeSetgid|defaultMode)
 		}
 		in.creating(d)
 	}
@@ -326,8 +342,15 @@ func same(a, b fs.FileInfo) bool {
 	return vfs.SameFile(a, b)
 }
 
+// leads reports whether src, or the target of a link src, is the entry of
+// the directory that dest names.
+func (in *installer) leads(src, dest string) bool {
+	t, err := realpath.Canonicalize(in.inv, src, realpath.Options{Missing: realpath.Any})
+	return err == nil && realpath.SameEntry(in.inv, t, dest)
+}
+
 // install copies the file src to dest. It reports whether it passed.
-func (in *installer) install(src, dest string) bool {
+func (in *installer) install(src, dest string) (ok bool) {
 	inv := in.inv
 	q := inv.QuoteAlways
 	if in.parents && !in.makeParents(dest, false) {
@@ -352,31 +375,39 @@ func (in *installer) install(src, dest string) bool {
 		inv.Errorf("cannot create regular file %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
 		return false
 	}
-	destInfo, derr := fs.Lstat(dfs, dname)
+	destInfo, derr := inv.Lstat(dest)
 	exists := derr == nil
-	if strings.HasSuffix(dest, "/") && (!exists || !destInfo.IsDir()) {
-		what := "cannot create regular file"
-		if exists {
-			what = "cannot stat"
+	switch {
+	case errors.Is(derr, syscall.ENOTDIR), exists && strings.HasSuffix(dest, "/") && !destInfo.IsDir():
+		inv.Errorf("cannot stat %s: %s", q(dest), applet.ErrorText(syscall.ENOTDIR))
+		return false
+	case !exists && (strings.HasSuffix(dest, "/") || path.Base(dest) == "."):
+		err := error(syscall.ENOTDIR)
+		if path.Base(dest) == "." {
+			err = syscall.ENOENT
 		}
-		inv.Errorf("%s %s: %s", what, q(dest), applet.ErrorText(syscall.ENOTDIR))
+		if _, serr := inv.Stat(path.Dir(strings.TrimRight(dest, "/"))); serr != nil {
+			err = applet.Unwrap(serr)
+		}
+		inv.Errorf("cannot create regular file %s: %s", q(dest), applet.ErrorText(err))
 		return false
 	}
 	if exists {
-		if same(srcInfo, destInfo) {
-			inv.Errorf("%s and %s are the same file", q(src), q(dest))
-			return false
-		}
-		if destInfo.IsDir() && in.backup != backup.None {
-			inv.Errorf("cannot create regular file %s: %s", q(dest), applet.ErrorText(syscall.EISDIR))
-			return false
-		}
 		if destInfo.IsDir() {
 			inv.Errorf("cannot overwrite directory %s with non-directory %s", q(dest), q(src))
 			return false
 		}
 		if in.compare && in.unchanged(src, srcInfo, dfs, dname, destInfo) {
 			return true
+		}
+		// install removes dest first, so another name of src keeps the data.
+		if same(srcInfo, destInfo) && in.leads(src, dest) {
+			inv.Errorf("%s and %s are the same file", q(src), q(dest))
+			return false
+		}
+		if in.created.Refuses(dest, in.backup) {
+			inv.Errorf("will not overwrite just-created %s with %s", q(dest), q(src))
+			return false
 		}
 	}
 	if in.strip {
@@ -398,6 +429,11 @@ func (in *installer) install(src, dest string) bool {
 				return false
 			}
 			backupName = dest + strings.TrimPrefix(b, dname)
+			defer func() {
+				if !ok && vfs.Rename(dfs, b, dname) == nil && in.verbose {
+					fmt.Fprintf(inv.Stdout, "%s -> %s (unbackup)\n", q(backupName), q(dest))
+				}
+			}()
 		} else {
 			if err := vfs.Remove(dfs, dname); err != nil {
 				inv.Errorf("cannot remove %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
@@ -425,11 +461,17 @@ func (in *installer) install(src, dest string) bool {
 		return false
 	}
 	if in.uid != -1 || in.gid != -1 {
+		// Until the file has its owner, only the user of install can use it.
+		if err := vfs.Chmod(dfs, dname, mode.ToFileMode(in.mode&0o700)); err != nil {
+			inv.Errorf("cannot change permissions of %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
+			return false
+		}
 		if err := vfs.Chown(dfs, dname, in.uid, in.gid); err != nil {
 			inv.Errorf("cannot change ownership of %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
 			return false
 		}
 	}
+	in.created.Add(dest)
 	if err := vfs.Chmod(dfs, dname, mode.ToFileMode(in.mode)); err != nil {
 		inv.Errorf("cannot change permissions of %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
 		return false

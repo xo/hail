@@ -112,6 +112,23 @@ func Parse(s string) (*Mode, error) {
 		for i < len(s) && (s[i] == '+' || s[i] == '-' || s[i] == '=') {
 			c := change{op: s[i], who: who}
 			i++
+			if i < len(s) && s[i] >= '0' && s[i] <= '7' {
+				// An operator with a number, as in =755, names every bit.
+				if who != 0 {
+					return nil, ErrInvalid
+				}
+				j := i
+				for i < len(s) && s[i] != ',' {
+					i++
+				}
+				v, err := octal(s[j:i])
+				if err != nil {
+					return nil, err
+				}
+				c.who, c.value, c.mentioned = All, v, All
+				m.changes = append(m.changes, c)
+				break
+			}
 			if i < len(s) && (s[i] == 'u' || s[i] == 'g' || s[i] == 'o') {
 				c.kind = map[byte]kind{'u': copyUser, 'g': copyGroup, 'o': copyOther}[s[i]]
 				i++
@@ -153,17 +170,26 @@ func Parse(s string) (*Mode, error) {
 	}
 }
 
-// parseOctal reads the mode s in octal.
-func parseOctal(s string) (*Mode, error) {
+// octal reads the number s in octal.
+func octal(s string) (uint32, error) {
 	var v uint32
 	for i := 0; i < len(s); i++ {
 		if s[i] < '0' || s[i] > '7' {
-			return nil, ErrInvalid
+			return 0, ErrInvalid
 		}
 		v = v<<3 | uint32(s[i]-'0')
 		if v > All {
-			return nil, ErrInvalid
+			return 0, ErrInvalid
 		}
+	}
+	return v, nil
+}
+
+// parseOctal reads the mode s in octal.
+func parseOctal(s string) (*Mode, error) {
+	v, err := octal(s)
+	if err != nil {
+		return nil, err
 	}
 	c := change{op: '=', who: All, value: v, mentioned: All}
 	if len(s) < 5 {

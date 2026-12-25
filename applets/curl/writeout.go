@@ -282,7 +282,7 @@ func (r *result) variable(name string) (value, bool) {
 		if r.effective == nil {
 			return str(r.url), true
 		}
-		return str(r.effective.String()), true
+		return str(r.effective.public()), true
 	case "urlnum":
 		return num(int64(r.urlnum)), true
 	case "curl_version":

@@ -130,6 +130,9 @@ type config struct {
 	included int
 	// path is the file of -F, or "".
 	path string
+	// literalUser is true when the command line gives the user as it is, so
+	// that %h in it is no token.
+	literalUser bool
 
 	one map[string]string
 	all map[string][]string
@@ -201,6 +204,13 @@ func (c *config) time(key string) time.Duration {
 func (c *config) set(key, v string) {
 	if _, ok := c.one[key]; !ok {
 		c.one[key] = v
+	}
+}
+
+// setUser sets the name of the user as the command line gives it.
+func (c *config) setUser(name string) {
+	if _, ok := c.one["user"]; !ok {
+		c.one["user"], c.literalUser = name, true
 	}
 }
 
@@ -392,7 +402,7 @@ func (c *config) match(ctx context.Context, l *sshconf.Line) (bool, error) {
 	if !ok {
 		return false, badLine("%s line %d: Bad Match condition", l.File, l.Num)
 	}
-	host := c.expand(c.get("hostname", c.host), map[byte]string{'h': c.host})
+	host := c.hostname()
 	result := true
 	for _, cr := range crit {
 		name, neg := strings.CutPrefix(cr[0], "!")
@@ -407,7 +417,7 @@ func (c *config) match(ctx context.Context, l *sshconf.Line) (bool, error) {
 			c.wantsFinal = c.wantsFinal || name == "final"
 			hit = c.final
 		case "host":
-			hit = sshconf.MatchList(strings.ToLower(host), strings.ToLower(cr[1])) == sshconf.Matched
+			hit = sshconf.MatchList(host, strings.ToLower(cr[1])) == sshconf.Matched
 		case "originalhost":
 			hit = sshconf.MatchList(strings.ToLower(c.host), strings.ToLower(cr[1])) == sshconf.Matched
 		case "user":
@@ -590,6 +600,24 @@ func (c *config) tokens(host string) map[byte]string {
 	}
 }
 
+// hostname returns the name of the server to connect to, in lower case. A %h
+// in HostName is the name of the command line.
+func (c *config) hostname() string {
+	name, ok := c.one["hostname"]
+	if !ok {
+		return strings.ToLower(c.host)
+	}
+	return strings.ToLower(c.expand(name, map[byte]string{'h': c.host}))
+}
+
+// userTokens returns the tokens of the keyword User. It has no %r, which is
+// the user.
+func (c *config) userTokens() map[byte]string {
+	t := c.tokens(c.hostname())
+	delete(t, 'r')
+	return t
+}
+
 // expand replaces the tokens of s. A token that tokens lacks stays.
 func (c *config) expand(s string, tokens map[byte]string) string {
 	if !strings.Contains(s, "%") {
@@ -618,7 +646,16 @@ func (c *config) expand(s string, tokens map[byte]string) string {
 // file returns the path that the value v of a keyword names: with its
 // tokens, its ${NAME} of the environment and its "~" replaced.
 func (c *config) file(v, host string) (string, error) {
-	v = c.expand(v, c.tokens(host))
+	v, err := c.environ(c.expand(v, c.tokens(host)))
+	if err != nil {
+		return "", err
+	}
+	return c.tilde(v)
+}
+
+// environ replaces each ${NAME} in v with the variable NAME of the
+// environment.
+func (c *config) environ(v string) (string, error) {
 	for {
 		i := strings.Index(v, "${")
 		if i < 0 {
@@ -634,5 +671,5 @@ func (c *config) file(v, host string) (string, error) {
 		}
 		v = v[:i] + val + v[i+j+1:]
 	}
-	return c.tilde(v)
+	return v, nil
 }

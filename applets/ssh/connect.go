@@ -186,7 +186,7 @@ func (c *client) dial(ctx context.Context, depth int) (net.Conn, error) {
 		return c.dialCommand(ctx, cmd)
 	}
 	if jump := c.conf.get("proxyjump", ""); jump != "" && !strings.EqualFold(jump, "none") {
-		return c.dialJump(ctx, jump, depth)
+		return c.dialJump(ctx, c.conf.expand(jump, c.conf.tokens(c.host)), depth)
 	}
 	network, family := "ip", "tcp"
 	switch strings.ToLower(c.conf.get("addressfamily", "any")) {
@@ -232,19 +232,34 @@ func (c *client) dial(ctx context.Context, depth int) (net.Conn, error) {
 	return nil, err
 }
 
+// errBadJump is the error of a value of ProxyJump that has no host.
+var errBadJump = errors.New("Invalid ProxyJump") //nolint:staticcheck // the text of OpenSSH
+
 // parseJump reads the hosts of -J, "[user@]host[:port]" with commas between
-// them. The first is the one to connect to first.
+// them. The first is the one to connect to first. A value of the command
+// line cannot have a user that a shell reads in another way.
 func parseJump(s string) ([][2]string, error) {
 	var hops [][2]string
 	for h := range strings.SplitSeq(s, ",") {
-		uri := strings.TrimSuffix(strings.TrimPrefix(h, "ssh://"), "/")
-		dest, port, ok := splitPort(uri)
+		var dest, port string
+		var ok bool
+		if strings.HasPrefix(h, "ssh://") {
+			dest, port, ok = splitDestination(h)
+		} else if dest, port, ok = splitPort(h); strings.Contains(dest, "/") {
+			ok = false
+		}
+		if !ok {
+			return nil, errBadJump
+		}
 		user, host := "", dest
 		if i := strings.LastIndexByte(dest, '@'); i >= 0 {
 			user, host = dest[:i], dest[i+1:]
 		}
-		if !ok || !validHost(host) || !validUser(user) {
+		if !validHost(host) {
 			return nil, fmt.Errorf("parse_jump: invalid hostname %q", host)
+		}
+		if !validUser(user) {
+			return nil, fmt.Errorf("parse_jump: invalid username %q", user)
 		}
 		hops = append(hops, [2]string{dest, port})
 	}
@@ -273,7 +288,7 @@ func (c *client) dialJump(ctx context.Context, jump string, depth int) (net.Conn
 		return nil, err
 	}
 	if user != "" {
-		conf.set("user", user)
+		conf.setUser(user)
 	}
 	if last[1] != "" {
 		conf.set("port", last[1])

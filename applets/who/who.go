@@ -1,7 +1,7 @@
 // Package who is the applets who, users and pinky, which follow GNU
 // coreutils (D47, D51). They read the utmp file through the file system of
 // the invocation, with the package utmp. The default file is
-// /var/run/utmp, as glibc reads it. GNU coreutils 9.12, built without
+// /var/run/utmp, as glibc reads it. GNU coreutils 9.13, built without
 // systemd as Arch Linux builds it, reads only that file, and not the
 // sessions of systemd-logind. A system without the file gives no users.
 package who

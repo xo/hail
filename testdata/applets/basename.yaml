@@ -68,3 +68,24 @@ cases:
     args: [basename, a/b, -a, c]
   - name: the name of the program in a message
     args: [/usr/bin/basename]
+  - name: names with a space and a newline on a terminal
+    args: ["basename", "-a", "a b", "c\nd", "plain"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}
+  - name: names with a space and a newline on a terminal with QUOTING_STYLE
+    args: ["basename", "-a", "a b", "c\nd", "plain"]
+    env: ["QUOTING_STYLE=c"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}
+  - name: names with a space and a newline
+    args: ["basename", "-a", "a b", "c\nd", "plain"]
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}

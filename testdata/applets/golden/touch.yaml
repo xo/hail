@@ -1,6 +1,6 @@
-# The answers of touch (GNU coreutils) 9.12 to the cases in testdata/applets/touch.yaml,
+# The answers of touch (GNU coreutils) 9.13 to the cases in testdata/applets/touch.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: touch (GNU coreutils) 9.12
+reference: touch (GNU coreutils) 9.13
 cases:
 - name: a new file
   stdout: ""
@@ -86,7 +86,7 @@ cases:
     mode: "755"
 - name: a file under a file
   stdout: ""
-  stderr: "touch: cannot touch 'f/x': Not a directory\n"
+  stderr: "touch: setting times of 'f/x': Not a directory\n"
   status: 1
   files:
   - path: f
@@ -347,3 +347,11 @@ cases:
   stdout: ""
   stderr: "touch: invalid date format ‘bogus’\n"
   status: 1
+- name: a file that ends in a slash
+  stdout: ""
+  stderr: "touch: setting times of 'a/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"

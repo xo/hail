@@ -185,17 +185,17 @@ func TestShow(t *testing.T) {
 			"    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n"},
 		{[]string{"-j", "link", "show", "lo"}, `[{"ifindex":1,"ifname":"lo","flags":["LOOPBACK","UP","LOWER_UP"],"mtu":65536,"qdisc":"noqueue","operstate":"UNKNOWN","linkmode":"DEFAULT","group":"default","txqlen":1000,"link_type":"loopback","address":"00:00:00:00:00:00","broadcast":"00:00:00:00:00:00"}]` + "\n"},
 		{[]string{"-j", "-br", "link", "show", "veth0"}, `[{"link_index":2,"ifname":"veth0","operstate":"UP","address":"02:00:00:00:00:01","flags":["BROADCAST","MULTICAST","UP","LOWER_UP"]}]` + "\n"},
-		{[]string{"-j", "-p", "addr", "show", "lo"}, "[ {\n" +
-			"        \"ifindex\": 1,\n        \"ifname\": \"lo\",\n        \"flags\": [ \"LOOPBACK\",\"UP\",\"LOWER_UP\" ],\n" +
+		{[]string{"-j", "-p", "addr", "show", "lo"}, "[\n    {\n" +
+			"        \"ifindex\": 1,\n        \"ifname\": \"lo\",\n        \"flags\": [\n            \"LOOPBACK\",\n            \"UP\",\n            \"LOWER_UP\"\n        ],\n" +
 			"        \"mtu\": 65536,\n        \"qdisc\": \"noqueue\",\n        \"operstate\": \"UNKNOWN\",\n        \"group\": \"default\",\n" +
 			"        \"txqlen\": 1000,\n        \"link_type\": \"loopback\",\n        \"address\": \"00:00:00:00:00:00\",\n" +
-			"        \"broadcast\": \"00:00:00:00:00:00\",\n        \"addr_info\": [ {\n" +
+			"        \"broadcast\": \"00:00:00:00:00:00\",\n        \"addr_info\": [\n            {\n" +
 			"                \"family\": \"inet\",\n                \"local\": \"127.0.0.1\",\n                \"prefixlen\": 8,\n" +
 			"                \"scope\": \"host\",\n                \"label\": \"lo\",\n                \"valid_life_time\": 4294967295,\n" +
-			"                \"preferred_life_time\": 4294967295\n            },{\n" +
+			"                \"preferred_life_time\": 4294967295\n            },\n            {\n" +
 			"                \"family\": \"inet6\",\n                \"local\": \"::1\",\n                \"prefixlen\": 128,\n" +
 			"                \"scope\": \"host\",\n                \"noprefixroute\": true,\n                \"valid_life_time\": 4294967295,\n" +
-			"                \"preferred_life_time\": 4294967295\n            } ]\n    } ]\n"},
+			"                \"preferred_life_time\": 4294967295\n            }\n        ]\n    }\n]\n"},
 		{[]string{"-s", "link", "show", "lo"}, "1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000\n" +
 			"    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n" +
 			"    RX:  bytes packets errors dropped  missed   mcast           \n" +
@@ -339,7 +339,7 @@ func TestUsage(t *testing.T) {
 		}
 	}
 	out, _, status := runIP(t, newFake(), Ip, "-V")
-	if status != 0 || !strings.Contains(out, "iproute2 7.3.0") {
+	if status != 0 || !strings.Contains(out, "iproute2 7.4.0") {
 		t.Errorf("ip -V: status %d %q", status, out)
 	}
 	_, errText, status := runIP(t, newFake(), Ip, "maddress")

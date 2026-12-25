@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"io/fs"
+	"path"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/xo/hail/applet"
@@ -81,6 +83,72 @@ func TestParameters(t *testing.T) {
 		}
 		if out.String() != test.out || st != test.status || string(data) != test.ostype {
 			t.Errorf("%v: got %q, %d, %q; want %q, %d, %q", test.args, out.String(), st, data, test.out, test.status, test.ostype)
+		}
+	}
+}
+
+// secretFS is a file system that refuses two files, as the kernel does.
+type secretFS struct {
+	*vfs.Mem
+}
+
+// Resolve returns the file system itself, for the path p.
+func (f secretFS) Resolve(p string) (fs.FS, string, error) {
+	_, name, err := f.Mem.Resolve(p)
+	return f, name, err
+}
+
+// OpenFile opens the file name with the flags flag.
+func (f secretFS) OpenFile(name string, flag int, perm fs.FileMode) (vfs.File, error) {
+	if err := refuse(name); err != nil {
+		return nil, err
+	}
+	return f.Mem.OpenFile(name, flag, perm)
+}
+
+// refuse returns the error that a read of the file name gives.
+func refuse(name string) error {
+	switch path.Base(name) {
+	case "stable_secret":
+		return &fs.PathError{Op: "read", Path: name, Err: syscall.EIO}
+	case "cad_pid":
+		return &fs.PathError{Op: "open", Path: name, Err: syscall.EACCES}
+	}
+	return nil
+}
+
+// TestRefused checks the parameters that cannot be read. sysctl of
+// procps-ng 4.0.8 names one that needs more rights, also with -a, and says
+// nothing about a stable_secret that nobody has set.
+func TestRefused(t *testing.T) {
+	const denied = "sysctl: permission denied on key 'kernel.cad_pid'\n"
+	for _, tt := range []struct {
+		args   []string
+		out    string
+		status int
+	}{
+		{[]string{"-a", "-r", "cad_pid|ostype|secret|flush"}, denied + "kernel.ostype = Linux\n", 1},
+		{[]string{"kernel"}, denied + "kernel.ostype = Linux\nkernel.printk = 4\t4\t1\t7\nkernel.random.poolsize = 256\n", 1},
+		{[]string{"-e", "kernel.cad_pid"}, denied, 1},
+		{[]string{"kernel.stable_secret"}, "", 0},
+		{[]string{"kernel.flush"}, "", 0},
+		{[]string{"-a", "-N", "-r", "cad_pid"}, "kernel.cad_pid\n", 0},
+	} {
+		mem := procSys(t)
+		for name, mode := range map[string]fs.FileMode{"cad_pid": 0o600, "stable_secret": 0o600, "flush": 0o200} {
+			f, err := vfs.OpenFile(mem, "proc/sys/kernel/"+name, vfs.O_WRONLY|vfs.O_CREATE, mode)
+			if err != nil {
+				t.Fatal(err)
+			}
+			f.Close()
+		}
+		var out bytes.Buffer
+		inv := &applet.Invocation{
+			Args: append([]string{"sysctl"}, tt.args...), Stdin: strings.NewReader(""), Stdout: &out, Stderr: &out,
+			FS: secretFS{mem}, Dir: "/",
+		}
+		if st := Sysctl.Run(context.Background(), inv).Status; out.String() != tt.out || st != tt.status {
+			t.Errorf("%v: got %q, %d; want %q, %d", tt.args, out.String(), st, tt.out, tt.status)
 		}
 	}
 }

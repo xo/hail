@@ -107,7 +107,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	w := bufio.NewWriterSize(inv.Stdout, 32*1024)
 	var err error
-	if f == nil && !o.width && digits(first.text) && digits(step.text) && digits(last.text) && step.value.Cmp(big.NewFloat(fastStep)) <= 0 {
+	if f == nil && !o.width && wholeNumbers(&first, &step, &last) {
 		err = whole(ctx, w, first.text, step.text, last.text, o.sep)
 	} else {
 		if f == nil {
@@ -163,6 +163,32 @@ func splitArgs(args []string) []string {
 	out := append([]string{}, args[:i]...)
 	out = append(out, "--")
 	return append(out, args[i:]...)
+}
+
+// wholeNumbers reports whether the operands are whole numbers from 0 up, with
+// a small step above 0, so that seq can count in integers. When an operand
+// has a point or an exponent, such as 1e3, it writes the text of all of them
+// from their values, which have the precision of a long double.
+func wholeNumbers(first, step, last *operand) bool {
+	if step.value.Sign() <= 0 || step.value.Cmp(big.NewFloat(fastStep)) > 0 {
+		return false
+	}
+	plain := true
+	for _, op := range []*operand{first, step, last} {
+		if digits(op.text) {
+			continue
+		}
+		plain = false
+		if !op.known || op.prec != 0 || op.value.Signbit() || !op.value.IsInt() {
+			return false
+		}
+	}
+	if !plain {
+		for _, op := range []*operand{first, step, last} {
+			op.text = ldouble.Format(ldouble.Spec{HasPrec: true}, 'f', op.value)
+		}
+	}
+	return true
 }
 
 // digits reports whether s is a whole number of decimal digits.
@@ -383,7 +409,14 @@ func loop(ctx context.Context, w *bufio.Writer, f *format, first, step, last *bi
 	if past(first) {
 		return nil
 	}
+	if first.IsInf() && step.IsInf() && first.Signbit() != step.Signbit() {
+		// The sum of the two is no number.
+		_, err := io.WriteString(w, f.text(first)+"\n")
+		return err
+	}
 	x := first
+	// A step that is too small to change FIRST gives one number.
+	stuck := ldouble.Add(first, step).Cmp(first) == 0
 	prev := f.text(x)
 	for i := uint64(1); ; i++ {
 		if err := ctx.Err(); err != nil {
@@ -394,6 +427,9 @@ func loop(ctx context.Context, w *bufio.Writer, f *format, first, step, last *bi
 		}
 		n := ldouble.New().SetUint64(i)
 		next := ldouble.Add(first, ldouble.Mul(n, step))
+		if stuck && first.Cmp(last) == 0 {
+			break
+		}
 		if past(next) {
 			if t := f.text(next); t != prev && f.is(t, last) {
 				if _, err := io.WriteString(w, sep+t); err != nil {

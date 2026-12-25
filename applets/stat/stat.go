@@ -59,15 +59,7 @@ type stater struct {
 // warns when its value is not valid, even empty.
 func (s *stater) quote(p string) string {
 	if s.quoter == nil {
-		inv := s.inv
-		s.quoter = &quotestyle.Quoter{Style: quotestyle.ShellEscape, UTF8: inv.UTF8()}
-		if v, ok := inv.Env.Lookup("QUOTING_STYLE"); ok {
-			if i := argmatch.Match(v, quotestyle.Words, nil); i >= 0 {
-				s.quoter.Style = quotestyle.Style(i)
-			} else {
-				inv.Errorf("ignoring invalid value of environment variable QUOTING_STYLE: %s", inv.Quote(v))
-			}
-		}
+		s.quoter = quotestyle.FromEnv(s.inv)
 	}
 	t, _ := s.quoter.Quote(p)
 	return t
@@ -758,25 +750,34 @@ func seconds(b *strings.Builder, flags string, t time.Time) {
 	fl, width, _ := parseFlags(flags)
 	sec, nsec := t.Unix(), t.Nanosecond()
 	neg := sec < 0
-	_, ps, dot := strings.Cut(flags, ".")
-	if dot && neg && nsec > 0 {
-		// A time before the Epoch counts its fraction back from it.
-		sec, nsec = sec+1, 1e9-nsec
-	}
-	s := strconv.FormatInt(abs64(sec), 10)
-	if dot {
+	frac := ""
+	if _, ps, dot := strings.Cut(flags, "."); dot {
 		prec := 9
 		if ps != "" {
 			prec, _ = strconv.Atoi(ps)
 		}
-		if prec > 0 {
-			frac := fmt.Sprintf("%09d", nsec)
-			for len(frac) < prec {
-				frac += "0"
+		digits := min(prec, 9)
+		div := 1
+		for range 9 - digits {
+			div *= 10
+		}
+		n := nsec / div
+		if neg && nsec > 0 {
+			// The nanoseconds count up from the second before, and the
+			// digits count down from the second after, without the rest.
+			n = 1e9/div - n
+			if nsec%div != 0 {
+				n--
 			}
-			s += "." + frac[:prec]
+			if n > 0 {
+				sec++
+			}
+		}
+		if prec > 0 {
+			frac = fmt.Sprintf(".%0*d", digits, n) + strings.Repeat("0", prec-digits)
 		}
 	}
+	s := strconv.FormatInt(abs64(sec), 10) + frac
 	snum(b, fl+widthText(width), s, neg)
 }
 

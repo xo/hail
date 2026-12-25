@@ -39,9 +39,12 @@ type options struct {
 	bs                bool
 	skip, seek, count uint64
 	countSet          bool
-	conv, iflag       map[string]bool
-	oflag             map[string]bool
-	status            string
+	// skipB, seekB and countB are true for a number of bytes, which has a
+	// suffix that ends with B, and not of blocks.
+	skipB, seekB, countB bool
+	conv, iflag          map[string]bool
+	oflag                map[string]bool
+	status               string
 }
 
 // stats counts the records.
@@ -78,10 +81,13 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 }
 
 // number reads a number of dd: a count with a suffix, or a product such
-// as 2x512.
+// as 2x512. The suffix B alone stands for 1.
 func number(s string) (uint64, bool) {
 	n := uint64(1)
 	for _, part := range strings.Split(s, "x") {
+		if t := strings.TrimSuffix(part, "B"); t != "" && t[len(t)-1] >= '0' && t[len(t)-1] <= '9' {
+			part = t
+		}
 		v, err := num.Parse(part, "bcEGkKMPQRTwYZ0")
 		if err != nil {
 			return 0, false
@@ -93,18 +99,6 @@ func number(s string) (uint64, bool) {
 		n = lo
 	}
 	return n, true
-}
-
-// warnZero warns about a number such as 0x10. It looks like a hexadecimal
-// number, and dd reads it as 0 times 10.
-func warnZero(inv *applet.Invocation, s string) {
-	rest, ok := strings.CutPrefix(s, "0x")
-	if !ok {
-		return
-	}
-	if _, ok := number(rest); ok {
-		inv.Errorf("warning: %s is a zero multiplier; use %s if that is intended", inv.Quote("0x"), inv.Quote("00x"))
-	}
 }
 
 // mul64 returns the product of a and b in two words.
@@ -125,9 +119,15 @@ func (o *options) operand(inv *applet.Invocation, a string) (applet.Result, bool
 	if !ok {
 		return inv.Usage(1, "unrecognized operand %s", inv.QuoteAlways(a)), false
 	}
-	size := func(dst *int64) (applet.Result, bool) {
-		warnZero(inv, value)
+	number := func() (uint64, bool) {
 		n, ok := number(value)
+		if (strings.HasPrefix(value, "0x") || strings.Contains(value, "x0x")) && !strings.HasSuffix(value, "x") {
+			inv.Errorf("warning: %s is a zero multiplier; use %s if that is intended", inv.Quote("0x"), inv.Quote("00x"))
+		}
+		return n, ok
+	}
+	size := func(dst *int64) (applet.Result, bool) {
+		n, ok := number()
 		if !ok || n == 0 || n > 1<<62 {
 			inv.Errorf("invalid number: %s", inv.QuoteAlways(value))
 			return applet.Exit(1), false
@@ -135,14 +135,13 @@ func (o *options) operand(inv *applet.Invocation, a string) (applet.Result, bool
 		*dst = int64(n)
 		return applet.Result{}, true
 	}
-	count := func(dst *uint64) (applet.Result, bool) {
-		warnZero(inv, value)
-		n, ok := number(value)
+	count := func(dst *uint64, inBytes *bool) (applet.Result, bool) {
+		n, ok := number()
 		if !ok {
 			inv.Errorf("invalid number: %s", inv.QuoteAlways(value))
 			return applet.Exit(1), false
 		}
-		*dst = n
+		*dst, *inBytes = n, strings.Contains(value, "B")
 		return applet.Result{}, true
 	}
 	words := func(dst map[string]bool, allowed, refused, what string) (applet.Result, bool) {
@@ -172,12 +171,12 @@ func (o *options) operand(inv *applet.Invocation, a string) (applet.Result, bool
 	case "cbs":
 		return size(&o.cbs)
 	case "skip", "iseek":
-		return count(&o.skip)
+		return count(&o.skip, &o.skipB)
 	case "seek", "oseek":
-		return count(&o.seek)
+		return count(&o.seek, &o.seekB)
 	case "count":
 		o.countSet = true
-		return count(&o.count)
+		return count(&o.count, &o.countB)
 	case "conv":
 		return words(o.conv, convWords, "", "conversion")
 	case "iflag":
@@ -329,7 +328,7 @@ func (d *copier) openOut() (vfs.File, applet.Result, bool) {
 		flag |= vfs.O_EXCL
 	}
 	seek := int64(o.seek)
-	if !o.oflag["seek_bytes"] {
+	if !o.oflag["seek_bytes"] && !o.seekB {
 		seek *= o.obs
 	}
 	if !o.conv["notrunc"] && seek == 0 && !o.oflag["append"] {
@@ -361,7 +360,7 @@ func (d *copier) openOut() (vfs.File, applet.Result, bool) {
 // the input ends first.
 func (d *copier) skip(in io.Reader) error {
 	n := int64(d.o.skip)
-	if !d.o.iflag["skip_bytes"] {
+	if !d.o.iflag["skip_bytes"] && !d.o.skipB {
 		n *= d.o.ibs
 	}
 	if n == 0 {
@@ -400,7 +399,7 @@ func (d *copier) copy(ctx context.Context, in io.Reader) error {
 	o := d.o
 	buf := make([]byte, o.ibs)
 	limit := o.count
-	countBytes := o.iflag["count_bytes"]
+	countBytes := o.iflag["count_bytes"] || o.countB
 	var read uint64
 	for !o.countSet || read < limit {
 		if err := ctx.Err(); err != nil {

@@ -453,3 +453,14 @@ cases:
     env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1, LINES=6, COLUMNS=30]
     terminal: {stdout: true, stderr: true, rows: 10, cols: 40, keys: ["q"]}
     files: [*tid, *tih, *ti, *l40]
+  # a name cannot send a sequence to the terminal
+  - name: names with control characters in the prompt
+    args: [less, "a\e[31mb\ac", "b\e]0;t\ad"]
+    env: [TERM=hail, TERMINFO=/w/ti, LESSSECURE=1]
+    terminal: {stdout: true, stderr: true, rows: 6, cols: 60, keys: ["=", ":", "n", "q"]}
+    files:
+      - *tid
+      - *tih
+      - *ti
+      - {path: "a\e[31mb\ac", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}
+      - {path: "b\e]0;t\ad", data: "1\n2\n3\n4\n5\n6\n7\n8\n9\n"}

@@ -191,3 +191,45 @@ removed directory 't'
 		t.Errorf("--no-copy: %q, %d", stderr, status)
 	}
 }
+
+// TestAcrossLinkedDir moves a file out of a directory whose name is a link to
+// another file system.
+func TestAcrossLinkedDir(t *testing.T) {
+	saved := rename
+	rename = func(fs.FS, string, string) error { return syscall.EXDEV }
+	defer func() { rename = saved }()
+	e := newEnv(t, []applettest.File{{Path: "d", Dir: true}, {Path: "d/f", Data: "f"}, {Path: "l", Link: "d"}})
+	if stdout, stderr, status := e.run(t, "l/f", "g"); stdout != "" || stderr != "" || status != 0 {
+		t.Errorf("mv = %q, %q, %d", stdout, stderr, status)
+	}
+	if got, want := e.tree(t), "d/ g=f l"; !strings.HasPrefix(got, want) {
+		t.Errorf("tree = %q, want %q", got, want)
+	}
+}
+
+// TestAcrossOperands moves two names of one file to another file system. The
+// copies stay two names of one file, and a file that goes away has a backup
+// with -b.
+func TestAcrossOperands(t *testing.T) {
+	saved := rename
+	rename = func(fs.FS, string, string) error { return syscall.EXDEV }
+	defer func() { rename = saved }()
+	e := newEnv(t, []applettest.File{{Path: "f", Data: "f"}, {Path: "d", Dir: true}, {Path: "d/f", Data: "old"}})
+	if err := e.mem.Link("w/f", "w/g"); err != nil {
+		t.Fatal(err)
+	}
+	stdout, stderr, status := e.run(t, "-bv", "f", "g", "d")
+	if want := "copied 'f' -> 'd/f' (backup: 'd/f~')\nremoved 'f'\nremoved 'g'\n"; stdout != want || stderr != "" || status != 0 {
+		t.Errorf("mv = %q, %q, %d, want %q", stdout, stderr, status, want)
+	}
+	if got, want := e.tree(t), "d/ d/f=f d/f~=old d/g=f"; got != want {
+		t.Errorf("tree = %q, want %q", got, want)
+	}
+	f, err := e.mem.Lstat("w/d/f")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g, err := e.mem.Lstat("w/d/g"); err != nil || !vfs.SameFile(f, g) {
+		t.Errorf("d/f and d/g are two files, %v", err)
+	}
+}

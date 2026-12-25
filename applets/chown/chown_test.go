@@ -214,7 +214,7 @@ func TestChange(t *testing.T) {
 			name:   "group alone",
 			cmd:    Chown,
 			args:   []string{"chown", "-v", ":wheel", "f"},
-			stdout: "changed ownership of 'f' from root:root to :wheel\n",
+			stdout: "changed group of 'f' from root to wheel\n",
 			want:   map[string]string{"f": "0:998"},
 		},
 		{

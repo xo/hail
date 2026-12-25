@@ -88,9 +88,12 @@ func (p *prog) parse(args []string) error {
 		case a == "-":
 			// The first dash is the standard input, and then one is the
 			// standard output.
-			if !p.hasInput {
+			p.names = append(p.names, stdinName)
+			switch {
+			case p.o.multiple:
+			case !p.hasInput:
 				p.input, p.hasInput = stdinName, true
-			} else {
+			default:
 				p.output, p.hasOutput = stdoutName, true
 			}
 		case a == "--":
@@ -112,7 +115,6 @@ func (p *prog) parse(args []string) error {
 func (p *prog) operand(a string) error {
 	switch {
 	case p.o.multiple:
-		p.files = append(p.files, a)
 	case !p.hasInput:
 		p.input, p.hasInput = a, true
 	case !p.hasOutput:
@@ -120,12 +122,15 @@ func (p *prog) operand(a string) error {
 		if a == "null" {
 			p.output = nullName
 		}
+	case p.o.many:
 	case p.o.force:
 		p.log(showErrors, "Warning : %s won't be used ! Do you want multiple input files (-m) ? \n", a)
+		return nil
 	default:
 		p.log(showErrors, "Error : %s won't be used ! Do you want multiple input files (-m) ? \n", a)
 		return &stop{1}
 	}
+	p.names = append(p.names, a)
 	return nil
 }
 
@@ -138,7 +143,7 @@ func (p *prog) long(a string, args []string, i *int) error {
 	case "--decompress", "--uncompress":
 		p.o.mode = modeDecompress
 	case "--test":
-		p.o.mode = modeTest
+		p.o.mode, p.o.many = modeTest, true
 	case "--list":
 		p.o.mode, p.o.multiple = modeList, true
 	case "--multiple":
@@ -149,8 +154,10 @@ func (p *prog) long(a string, args []string, i *int) error {
 		p.o.stdout = true
 	case "--frame-crc":
 		p.o.noFrameSum = false
-	case "--no-frame-crc", "--no-crc":
+	case "--no-frame-crc":
 		p.o.noFrameSum = true
+	case "--no-crc":
+		p.o.noFrameSum, p.o.noBlockSum = true, true
 	case "--content-size":
 		p.o.contentSize = true
 	case "--no-content-size":
@@ -271,7 +278,7 @@ func (p *prog) short(s string, args []string, i *int) error {
 		case 'd':
 			p.o.mode = modeDecompress
 		case 't':
-			p.o.mode = modeTest
+			p.o.mode, p.o.many = modeTest, true
 		case 'c':
 			p.o.stdout = true
 		case 'f':
@@ -362,23 +369,30 @@ func (p *prog) blocks(s string) (string, error) {
 // blockSize takes the size n of -B: an ID from 4 to 7, or a number of bytes
 // from 32 on.
 func (p *prog) blockSize(n uint64) error {
-	size := 0
+	p.blockSet = true
 	switch {
 	case n < 4 || n > 7 && n < 32:
 		return p.badUsage()
 	case n <= 7:
 		p.o.blockID, p.o.blockBytes = int(n), 0
-		size = 1 << (8 + 2*n)
 	default:
-		size = int(min(n, 4<<20))
+		size := int(min(n, 4<<20))
 		p.o.blockID, p.o.blockBytes = blockID(size), size
+	}
+	return nil
+}
+
+// showBlockSize writes the size of the blocks.
+func (p *prog) showBlockSize() {
+	size := p.o.blockBytes
+	if size == 0 {
+		size = 1 << (8 + 2*p.o.blockID)
 	}
 	if size < 1024 {
 		p.log(showNormal, "using blocks of size %d bytes \n", size)
 	} else {
 		p.log(showNormal, "using blocks of size %d KB \n", size>>10)
 	}
-	return nil
 }
 
 // expand returns names with each directory replaced by the files in it, at
@@ -386,14 +400,21 @@ func (p *prog) blockSize(n uint64) error {
 func (p *prog) expand(names []string) []string {
 	var out []string
 	var parents []fs.FileInfo
-	var add func(name string)
-	add = func(name string) {
+	var add func(name string, entry bool)
+	add = func(name string, entry bool) {
+		if entry {
+			// Only an operand can be a link.
+			if info, err := p.inv.Lstat(name); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+				p.log(showErrors, "Warning : %s is a symbolic link, ignoring\n", name)
+				return
+			}
+		}
 		info, err := p.inv.Stat(name)
 		if err != nil || !info.IsDir() {
 			out = append(out, name)
 			return
 		}
-		// A link can lead back to a directory above it.
+		// A mount can lead back to a directory above it.
 		if slices.ContainsFunc(parents, func(d fs.FileInfo) bool { return vfs.SameFile(d, info) }) || p.ctx.Err() != nil {
 			return
 		}
@@ -408,12 +429,12 @@ func (p *prog) expand(names []string) []string {
 		}
 		parents = append(parents, info)
 		for _, e := range entries {
-			add(join(name, e.Name()))
+			add(join(name, e.Name()), true)
 		}
 		parents = parents[:len(parents)-1]
 	}
 	for _, name := range names {
-		add(name)
+		add(name, false)
 	}
 	return out
 }

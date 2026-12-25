@@ -143,12 +143,36 @@ func readResponse(br *bufio.Reader, head bool) (*response, error) {
 	}
 }
 
+// maxHead is the most bytes that the head of a response has, as in wget.
+const maxHead = 65536
+
+// errLongHead is the error of a head that is longer than maxHead. It has
+// the text of the error that wget gives.
+var errLongHead = errors.New("Cannot allocate memory")
+
+// readLine reads a line of at most *left bytes from br, and takes them from
+// *left.
+func readLine(br *bufio.Reader, left *int) (string, error) {
+	var line []byte
+	for {
+		part, err := br.ReadSlice('\n')
+		if *left -= len(part); *left < 0 {
+			return "", errLongHead
+		}
+		line = append(line, part...)
+		if !errors.Is(err, bufio.ErrBufferFull) {
+			return string(line), err
+		}
+	}
+}
+
 // readHead reads the status line and the fields of a response.
 func readHead(br *bufio.Reader) (*response, error) {
+	left := maxHead
 	r := &response{}
 	first := true
 	for {
-		line, err := br.ReadString('\n')
+		line, err := readLine(br, &left)
 		if err != nil {
 			if first && line == "" && errors.Is(err, io.EOF) {
 				return nil, errNoData
@@ -198,8 +222,9 @@ func (c *chunked) Read(p []byte) (int, error) {
 	if c.done {
 		return 0, io.EOF
 	}
+	left := maxHead
 	if c.left == 0 {
-		line, err := c.r.ReadString('\n')
+		line, err := readLine(c.r, &left)
 		if err != nil {
 			return 0, io.ErrUnexpectedEOF
 		}
@@ -211,7 +236,7 @@ func (c *chunked) Read(p []byte) (int, error) {
 		if n == 0 {
 			// the trailer ends with an empty line
 			for {
-				line, err := c.r.ReadString('\n')
+				line, err := readLine(c.r, &left)
 				if err != nil || strings.TrimRight(line, "\r\n") == "" {
 					break
 				}
@@ -228,7 +253,7 @@ func (c *chunked) Read(p []byte) (int, error) {
 	c.left -= int64(n)
 	if c.left == 0 && err == nil {
 		// the CRLF after the data of a chunk
-		if _, err := c.r.ReadString('\n'); err != nil {
+		if _, err := readLine(c.r, &left); err != nil {
 			return n, io.ErrUnexpectedEOF
 		}
 	}
@@ -236,6 +261,30 @@ func (c *chunked) Read(p []byte) (int, error) {
 		err = io.ErrUnexpectedEOF
 	}
 	return n, err
+}
+
+// contentStart returns the first byte of the part that the header
+// Content-Range v names, or 0 when v is not such a header.
+func contentStart(v string) int64 {
+	v, ok := strings.CutPrefix(v, "bytes")
+	if !ok {
+		return 0
+	}
+	first, rest, ok := strings.Cut(strings.TrimLeft(strings.TrimPrefix(v, ":"), " \t"), "-")
+	last, size, ok2 := strings.Cut(rest, "/")
+	if !ok || !ok2 {
+		return 0
+	}
+	a, err := strconv.ParseInt(first, 10, 64)
+	b, err2 := strconv.ParseInt(last, 10, 64)
+	n, err3 := strconv.ParseInt(size, 10, 64)
+	if size == "*" {
+		n, err3 = b, nil
+	}
+	if err != nil || err2 != nil || err3 != nil || a < 0 || b < a || n < 0 {
+		return 0
+	}
+	return a
 }
 
 // parseDisposition reads the value of the header Content-Disposition into

@@ -1,6 +1,6 @@
-# The answers of pmap from procps-ng 4.0.7 to the cases in testdata/applets/pmap.yaml,
+# The answers of pmap from procps-ng 4.0.8 to the cases in testdata/applets/pmap.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: pmap from procps-ng 4.0.7
+reference: pmap from procps-ng 4.0.8
 cases:
 - name: a process that does not exist
   stdout: ""

@@ -620,7 +620,7 @@ W20, W21 and the shared repository, whose name is open question 2 in
 The side of hail was done on 2026-11-29, in the new package `console`, in
 `main`, `repl` and `interp`. The page waits for the repository of D21. Go
 and TinyGo both build for `js`, and node runs both builds through
-`testdata/wasm/host.cjs`, which plays the page. A page sets
+`app/testdata/wasm/host.cjs`, which plays the page. A page sets
 `globalThis.hailReady`, and calls `start` with the command line, the
 environment, the directory, files, the size and the functions `output` and
 `exit`. The session takes `input`, `resize`, `interrupt` and `close`. The
@@ -1803,8 +1803,8 @@ The bash tests stay at 84 of 86. The changes:
   On 2026-12-25, with that fixed, hail passes 1,765 of the 1,773 tests of
   release 2.19.0. The 8 that are left are in feh, help, kcov and pylint,
   and in the unit tests of `command_offset` and `quote_compgen`.
-- When the matches have no common prefix, Tab in `c1 1` deletes the `1`.
-  readline keeps it. The change belongs in rline.
+- When the matches have no common prefix, Tab in `c1 1` keeps the `1`, as
+  readline does. rline v0.19.4 brought this on 2026-12-25.
 - A word that starts with `#`, such as `ls #<Tab>`, completes as a
   comment: hail keeps the `#` and puts the name after it.
 - Ctrl-C in `read -e` gives up the whole command line in bash, and runs
@@ -4618,7 +4618,7 @@ Checks that a run must also hold:
 ## W213. The applets rar and unrar: Done
 
 `rar` and `unrar` follow RAR 7.30 of RARLAB, on `compress/rar` of
-`github.com/xo/magic` v0.12.0. "rar and unrar" in [APPLETS.md](APPLETS.md)
+`github.com/xo/magic` v0.13.0. "rar and unrar" in [APPLETS.md](APPLETS.md)
 says what they do and what differs.
 
 - `rar.yaml` holds 158 cases and `unrar.yaml` holds 212.
@@ -4796,12 +4796,9 @@ find the `*os.File` in it, to give the file to a child.
 
 ## W230. What rar lacks
 
-- Volumes of about 10 to 40 kB with `-rr` can fail with "the volumes are too
-  small for the headers". `bodyBudget` in `compress/rar/volume50.go` of magic
-  gives 0 when its first guess does not fit. Fix it in magic.
-- `CopyHeader` of magic does not write a version number to a member that had
-  none. `rar -ver` works around it.
-- Packing is slower and gives larger files than RARLAB.
+- Packing is slower and gives larger files than RARLAB. magic v0.13.0 can
+  pack on several goroutines, with `WriterOptions.Goroutines`. hail does not
+  use it, and ignores `-mt`.
 - The switches `-log`, `-lim`, `-mc`, `-oi3`, `-oi4`, `-os` and `-sc`, and
   the command `i`.
 
@@ -4859,7 +4856,7 @@ Left for later:
 
 The maintainer asked on 2026-12-25 to update what hail follows.
 
-- magic moved from v0.10.4 to v0.12.0, which follows file at commit
+- magic moved from v0.10.4 to v0.13.0, which follows file at commit
   30349adc. The reference of the applet `file` moved to that commit too
   (D51). file now names values that tabs or semicolons separate, and the
   files of Affinity. No earlier case changed its answer, but for the path of
@@ -4868,7 +4865,7 @@ The maintainer asked on 2026-12-25 to update what hail follows.
   v0.14.0. Only the version in `repl/bundled.go` changed.
 - ox moved from v0.10.2 to v0.10.3. The help that ox writes for an applet
   now makes the column of the flags as narrow as the longest flag.
-- rline moved from v0.19.0 to v0.19.3. On a terminal of eight colors, a
+- rline moved from v0.19.0 to v0.19.4. On a terminal of eight colors, a
   bright color stays bright. An emoji with U+FE0F takes 2 columns.
 - go-runewidth moved to v0.0.34 and `golang.org/x/crypto` to v0.62.0. In the
   module `test`, chromedp moved to v0.24.9 and cdproto to v0.162.7.
@@ -4992,3 +4989,23 @@ Before the work starts, the maintainer decides if these limits are acceptable:
 - For another site, a program sees only a few headers of the answer.
 - There is no `-k`, `-x`, `--resolve`, `--cacert`, `--unix-socket`, and no
   time of a single step for `-w`. Each of them must fail with a message.
+
+## W243. The tests of coreutils 9.13 that hail still loses
+
+On 2026-12-25, 438 tests of the suite of coreutils 9.13 passed under hail,
+137 failed, 4 gave an error and 120 were skipped. With the programs that
+coreutils built, 615 passed and 84 were skipped. Many of the failed tests
+compare messages, use the name `ginstall`, or need `strace`. These are faults
+of hail that a user can meet:
+
+- `tail -f` and `tail -F`: most of the 21 tests of `tail` that fail.
+- `split -n r/N`, `sort -m` and `sort --batch-size` fail when they need more
+  files than the limit of open files. GNU opens them again in turn.
+- `sort --debug`, `date --debug` and `cp --debug` write fewer lines.
+- `dd` does not multiply a value such as `2x4B`, and `conv=ascii` and
+  `conv=sparse` differ.
+- `shred -` and `cat FILE >> FILE` do not work as with GNU.
+- `head` does not leave the offset of its input after the last line that it
+  writes.
+- In a folder that is gone, `ls`, `du`, `find` and `stat` say that `.` does
+  not exist. GNU lists it.

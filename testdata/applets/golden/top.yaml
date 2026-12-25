@@ -1,6 +1,6 @@
-# The answers of top from procps-ng 4.0.7 to the cases in testdata/applets/top.yaml,
+# The answers of top from procps-ng 4.0.8 to the cases in testdata/applets/top.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: top from procps-ng 4.0.7
+reference: top from procps-ng 4.0.8
 cases:
 - name: a bad count of frames
   stdout: ""

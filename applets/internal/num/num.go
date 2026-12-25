@@ -1,6 +1,6 @@
 // Package num reads the counts and sizes that the GNU programs take, such
 // as "10", "2K", "1MB" and "3MiB", as the GNU programs read them with
-// xstrtoumax of gnulib. The rules come from what GNU coreutils 9.12 does.
+// xstrtoumax of gnulib. The rules come from what GNU coreutils 9.13 does.
 // No code of GNU is in it.
 package num
 
@@ -45,6 +45,28 @@ func power(c byte) int {
 // a power of 1000, as does "D", and "iB" keeps it a power of 1024. Without
 // digits, the suffix alone counts 1 of it: "K" is 1024.
 func Parse(s, suffixes string) (uint64, error) {
+	return parse(s, suffixes, false)
+}
+
+// ParseC is as [Parse], but it reads the digits after 0x in base 16, and
+// those after 0 in base 8, as strtoumax does with the base 0.
+func ParseC(s, suffixes string) (uint64, error) {
+	return parse(s, suffixes, true)
+}
+
+// digit returns the value of the digit c, or 16.
+func digit(c byte) uint64 {
+	switch {
+	case '0' <= c && c <= '9':
+		return uint64(c - '0')
+	case 'a' <= c|0x20 && c|0x20 <= 'f':
+		return uint64(c|0x20-'a') + 10
+	}
+	return 16
+}
+
+// parse reads s for Parse, and for ParseC when prefix is true.
+func parse(s, suffixes string, prefix bool) (uint64, error) {
 	i := 0
 	for i < len(s) && isSpace(s[i]) {
 		i++
@@ -55,12 +77,20 @@ func Parse(s, suffixes string) (uint64, error) {
 	if i < len(s) && s[i] == '+' {
 		i++
 	}
+	base := uint64(10)
+	if prefix && i < len(s) && s[i] == '0' {
+		base = 8
+		if i+2 < len(s) && s[i+1]|0x20 == 'x' && digit(s[i+2]) < 16 {
+			base = 16
+			i += 2
+		}
+	}
 	start := i
 	var v uint64
 	over := false
-	for i < len(s) && '0' <= s[i] && s[i] <= '9' {
-		d := uint64(s[i] - '0')
-		hi, lo := bits.Mul64(v, 10)
+	for i < len(s) && digit(s[i]) < base {
+		d := digit(s[i])
+		hi, lo := bits.Mul64(v, base)
 		lo, carry := bits.Add64(lo, d, 0)
 		if hi != 0 || carry != 0 {
 			over = true

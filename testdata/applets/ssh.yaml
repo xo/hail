@@ -108,3 +108,18 @@ cases:
   - name: a proxy command that ends
     args: [ssh, -F, none, -T, -o, IdentityFile=none, -o, IdentityAgent=none, -o, UserKnownHostsFile=none, -o, GlobalKnownHostsFile=none, -o, ProxyCommand=false, h, "true"]
     skip: "it starts a program"
+  # CVE-2026-106583
+  - name: a user with a dollar sign
+    args: [ssh, -F, none, -l, "a$b", h]
+  - name: a user with a backslash
+    args: [ssh, -F, none, 'a\b@h']
+  - name: a user with an escaped character in an address
+    args: [ssh, -F, none, "ssh://a%24b@h"]
+  - name: a user with a zero byte in an address
+    args: [ssh, -F, none, "ssh://a%00b@h"]
+  - name: an address with a path
+    args: [ssh, -F, none, "ssh://h/x"]
+  - name: a jump host with a bad user
+    args: [ssh, -F, none, -J, "a$b@h", h]
+  - name: a jump host with a path
+    args: [ssh, -F, none, -J, "h/x", h]

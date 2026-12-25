@@ -245,3 +245,13 @@ cases:
     args: [dircolors, --c-shell=x]
   - name: a value for an abbreviation of two names names the first
     args: [dircolors, --c=x]
+  - name: names with special characters
+    args: ["dircolors", "-b", "f"]
+    env: ["TERM=xterm"]
+    files:
+      - {path: f, data: "TERM *\n.a\\ 31\n.b^ 32\n.c! 33\n.d: 34\n.e= 35\n.f\\\\ 36\n"}
+  - name: names with special characters for csh
+    args: ["dircolors", "-c", "f"]
+    env: ["TERM=xterm"]
+    files:
+      - {path: f, data: "TERM *\n.a\\ 31\n.b^ 32\n.c! 33\n.d: 34\n.e= 35\n.f\\\\ 36\n"}

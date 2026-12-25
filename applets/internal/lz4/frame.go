@@ -1,6 +1,6 @@
 // Package lz4 reads and writes the frame format and the legacy format of
 // LZ4, for the applets lz4 and zstd. It follows the documents
-// lz4_Frame_format.md and lz4_Block_format.md of LZ4 1.11.1.
+// lz4_Frame_format.md and lz4_Block_format.md of LZ4 1.12.0.
 //
 // It reads one frame at a time, and starts no goroutine. The memory of a
 // reader has a bound: it holds at most three blocks and 64 KiB of history,
@@ -64,6 +64,26 @@ var (
 	// ErrLegacyBlock is the fault of a damaged block.
 	ErrLegacyBlock = errors.New("the legacy frame has a damaged block")
 )
+
+// CutError says that the input ends inside a frame. It is also an
+// io.ErrUnexpectedEOF.
+type CutError struct {
+	// Need is the number of bytes that the library of lz4 asks for next:
+	// the rest of the part that is cut, and the size of the next block
+	// after a header or a block.
+	Need int
+	// Begun is false when the frame ends after its magic number.
+	Begun bool
+}
+
+func (e *CutError) Error() string {
+	return "the frame is cut"
+}
+
+// Is reports whether target is io.ErrUnexpectedEOF.
+func (e *CutError) Is(target error) bool {
+	return target == io.ErrUnexpectedEOF
+}
 
 // WriteError is an error of a write of the output, and not a fault of the
 // input.
@@ -150,7 +170,10 @@ func (h *Header) append(b []byte) []byte {
 // io.ErrUnexpectedEOF when r ends first.
 func ReadHeader(r io.Reader) (*Header, int, error) {
 	var b [15]byte
-	if err := full(r, b[:3]); err != nil {
+	if n, err := full(r, b[:3], 4); err != nil {
+		if cut, ok := err.(*CutError); ok {
+			cut.Begun = n > 0
+		}
 		return nil, 0, err
 	}
 	flags := b[0]
@@ -171,7 +194,7 @@ func ReadHeader(r io.Reader) (*Header, int, error) {
 	if h.HasDict {
 		n += 4
 	}
-	if err := full(r, b[3:n]); err != nil {
+	if _, err := full(r, b[3:n], 4); err != nil {
 		return nil, 0, err
 	}
 	h.BlockID = int(b[1] >> 4 & 7)
@@ -194,13 +217,15 @@ func ReadHeader(r io.Reader) (*Header, int, error) {
 	return h, n, nil
 }
 
-// full fills p from r. An end of r is always io.ErrUnexpectedEOF.
-func full(r io.Reader, p []byte) error {
-	_, err := io.ReadFull(r, p)
-	if errors.Is(err, io.EOF) {
-		return io.ErrUnexpectedEOF
+// full fills p from r, and returns the number of bytes that it read. An end
+// of r is always a *[CutError], and next is the number of bytes that a
+// reader wants after p.
+func full(r io.Reader, p []byte, next int) (int, error) {
+	n, err := io.ReadFull(r, p)
+	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+		return n, &CutError{Need: len(p) - n + next, Begun: true}
 	}
-	return err
+	return n, err
 }
 
 // storedFlag marks the size of a block that is not compressed.
@@ -210,6 +235,9 @@ const storedFlag = 1 << 31
 type Decoder struct {
 	// Dict is the dictionary, of which the last 64 KiB count.
 	Dict []byte
+	// SkipContent and SkipBlocks say to read the checksums of the data and
+	// of the blocks, and not to check them.
+	SkipContent, SkipBlocks bool
 
 	buf, in []byte
 }
@@ -240,7 +268,7 @@ func (d *Decoder) Frame(w io.Writer, r io.Reader) (int64, error) {
 	var total int64
 	for {
 		var word [4]byte
-		if err := full(r, word[:]); err != nil {
+		if _, err := full(r, word[:], 0); err != nil {
 			return total, err
 		}
 		head := binary.LittleEndian.Uint32(word[:])
@@ -256,27 +284,37 @@ func (d *Decoder) Frame(w io.Writer, r io.Reader) (int64, error) {
 			pos = copy(d.buf, d.buf[pos-window:pos])
 		}
 		end := pos + n
+		// The checksum of the block and the size of the next one follow.
+		next := 4
+		if h.BlockChecksum {
+			next += 4
+		}
 		if head&storedFlag != 0 {
-			if k, err := io.ReadFull(r, d.buf[pos:end]); err != nil {
-				if !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+			if k, err := full(r, d.buf[pos:end], next); err != nil {
+				if !errors.Is(err, io.ErrUnexpectedEOF) {
 					return total, err
 				}
 				// LZ4F gives the start of a block that is cut and not
 				// compressed.
-				if err := write(w, d.buf[pos:pos+k]); err != nil {
-					return total, err
+				if werr := write(w, d.buf[pos:pos+k]); werr != nil {
+					return total, werr
 				}
-				return total + int64(k), io.ErrUnexpectedEOF
+				return total + int64(k), err
 			}
-			if err := blockChecksum(h, r, d.buf[pos:end]); err != nil {
+			if err := d.blockChecksum(h, r, d.buf[pos:end]); err != nil {
+				if errors.Is(err, io.ErrUnexpectedEOF) {
+					if werr := write(w, d.buf[pos:end]); werr != nil {
+						return total, werr
+					}
+				}
 				return total, err
 			}
 		} else {
 			d.in = grow(d.in, n)
-			if err := full(r, d.in); err != nil {
+			if _, err := full(r, d.in, next); err != nil {
 				return total, err
 			}
-			if err := blockChecksum(h, r, d.in); err != nil {
+			if err := d.blockChecksum(h, r, d.in); err != nil {
 				return total, err
 			}
 			var ok bool
@@ -299,10 +337,10 @@ func (d *Decoder) Frame(w io.Writer, r io.Reader) (int64, error) {
 	}
 	if h.ContentChecksum {
 		var word [4]byte
-		if err := full(r, word[:]); err != nil {
+		if _, err := full(r, word[:], 0); err != nil {
 			return total, err
 		}
-		if binary.LittleEndian.Uint32(word[:]) != sum.sum() {
+		if !d.SkipContent && binary.LittleEndian.Uint32(word[:]) != sum.sum() {
 			return total, ErrContentChecksum
 		}
 	}
@@ -316,15 +354,15 @@ func last(b []byte) []byte {
 
 // blockChecksum reads the checksum of the block b, if h asks for one, and
 // checks it.
-func blockChecksum(h *Header, r io.Reader, b []byte) error {
+func (d *Decoder) blockChecksum(h *Header, r io.Reader, b []byte) error {
 	if !h.BlockChecksum {
 		return nil
 	}
 	var word [4]byte
-	if err := full(r, word[:]); err != nil {
+	if _, err := full(r, word[:], 4); err != nil {
 		return err
 	}
-	if binary.LittleEndian.Uint32(word[:]) != checksum(b) {
+	if !d.SkipBlocks && binary.LittleEndian.Uint32(word[:]) != checksum(b) {
 		return ErrBlockChecksum
 	}
 	return nil
@@ -355,7 +393,7 @@ func (d *Decoder) Legacy(w io.Writer, r io.Reader) (total int64, next uint32, er
 			return total, head, nil
 		}
 		d.in = grow(d.in, int(head))
-		if err := full(r, d.in); err != nil {
+		if _, err := full(r, d.in, 0); err != nil {
 			if errors.Is(err, io.ErrUnexpectedEOF) {
 				err = ErrLegacyData
 			}

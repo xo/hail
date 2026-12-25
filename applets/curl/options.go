@@ -182,7 +182,10 @@ var options = []option{
 	boolOpt("fail", 'f', "fail with the status 22 and write no body when the server answers with an error", func(c *config) *bool { return &c.fail }),
 	boolOpt("fail-with-body", 0, "fail with the status 22 when the server answers with an error, after the body", func(c *config) *bool { return &c.failWithBody }),
 	boolOpt("location", 'L', "follow redirects", func(c *config) *bool { return &c.location }),
-	boolOpt("location-trusted", 0, "follow redirects, and send the user and the password to another host too", func(c *config) *bool { return &c.locationTrusted }),
+	{long: "location-trusted", kind: kindBool, help: "follow redirects, and send the user and the password to another host too", set: func(p *parser, _ string, on bool) error {
+		p.c.location, p.c.locationTrusted = on, on
+		return nil
+	}},
 	argOpt("max-redirs", 0, "NUM", "follow at most NUM redirects, or -1 for no limit", func(p *parser, v string) error {
 		n, err := parseInt(v, true)
 		if err != nil {
@@ -272,8 +275,8 @@ var options = []option{
 		p.c.user = &v
 		return nil
 	}),
-	boolOpt("netrc", 'n', "read the user and the password from ~/.netrc", func(c *config) *bool { return &c.netrc }),
-	boolOpt("netrc-optional", 0, "read ~/.netrc when it exists", func(c *config) *bool { return &c.netrcOptional }),
+	boolOpt("netrc", 'n', "read the user and the password from the file of $NETRC, or from ~/.netrc", func(c *config) *bool { return &c.netrc }),
+	boolOpt("netrc-optional", 0, "as --netrc, when the file exists", func(c *config) *bool { return &c.netrcOptional }),
 	argOpt("netrc-file", 0, "FILE", "read the user and the password from FILE", func(p *parser, v string) error {
 		p.c.netrcFile = v
 		return nil

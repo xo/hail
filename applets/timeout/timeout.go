@@ -36,6 +36,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	var (
 		sigText, killText             string
 		preserve, foreground, verbose bool
+		quiet                         bool
 	)
 	operands, res, ok := inv.Parse(applet.Spec{
 		Usage:         "run a program, and end it when the time runs out",
@@ -43,11 +44,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		Status:        statusFail,
 		StopAtOperand: true,
 		Flags: ox.Flags().
-			Bool("foreground", "leave the program in the process group of timeout, so that it can read the terminal", ox.Bind(&foreground)).
+			Bool("foreground", "leave the program in the process group of timeout, so that it can read the terminal", ox.Short("f"), ox.Bind(&foreground)).
 			String("kill-after", "send KILL when the program still runs DURATION after the signal", ox.Short("k"), ox.Spec("DURATION"), ox.Bind(&killText)).
-			Bool("preserve-status", "end with the status of the program, even when the time ran out", ox.Bind(&preserve)).
+			Bool("preserve-status", "end with the status of the program, even when the time ran out", ox.Short("p"), ox.Bind(&preserve)).
 			String("signal", "the signal to send when the time runs out, TERM by default", ox.Short("s"), ox.Spec("SIGNAL"), ox.Bind(&sigText)).
-			Bool("verbose", "tell on the standard error each signal that timeout sends", ox.Short("v"), ox.Bind(&verbose)),
+			Hook("quiet", "write no messages of timeout itself about the run", func(*ox.Context) { quiet, verbose = true, false }, ox.Short("q")).
+			Hook("verbose", "tell on the standard error each signal that timeout sends", func(*ox.Context) { quiet, verbose = false, true }, ox.Short("v")),
 	})
 	if !ok {
 		return res
@@ -76,9 +78,16 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return inv.Usage(statusFail, "invalid time interval %s", inv.Quote(operands[0]))
 	}
 	argv := operands[1:]
+	// say writes a message about the run. -q hides these messages, and not
+	// those about the command line.
+	say := func(format string, args ...any) {
+		if !quiet {
+			inv.Errorf(format, args...)
+		}
+	}
 	ar, ok := inv.Runner.(applet.AttrRunner)
 	if !ok {
-		inv.Errorf("failed to run command %s: this build cannot run a program", inv.Quote(argv[0]))
+		say("failed to run command %s: this build cannot run a program", inv.Quote(argv[0]))
 		return applet.Exit(statusCannot)
 	}
 	sigs := make(chan syscall.Signal, 2)
@@ -105,7 +114,7 @@ wait:
 			timerC = nil
 			timedOut = true
 			if verbose {
-				inv.Errorf("sending signal %s to command %s", signame.Name(sig), inv.Quote(argv[0]))
+				say("sending signal %s to command %s", signame.Name(sig), inv.Quote(argv[0]))
 			}
 			if sig != 0 {
 				sigs <- sig
@@ -119,17 +128,17 @@ wait:
 			killC = nil
 			killed = true
 			if verbose {
-				inv.Errorf("sending signal KILL to command %s", inv.Quote(argv[0]))
+				say("sending signal KILL to command %s", inv.Quote(argv[0]))
 			}
 			sigs <- syscall.SIGKILL
 		}
 	}
 	if perr := task.Wait(); perr != nil {
-		inv.Errorf("%v", perr)
+		say("%v", perr)
 		return applet.Exit(statusFail)
 	}
 	if err != nil {
-		inv.Errorf("failed to run command %s: %s", inv.Quote(argv[0]), applet.ErrorText(err))
+		say("failed to run command %s: %s", inv.Quote(argv[0]), applet.ErrorText(err))
 		if errors.Is(err, fs.ErrNotExist) {
 			return applet.Exit(statusNotFound)
 		}

@@ -1,6 +1,6 @@
-# The answers of who (GNU coreutils) 9.12 to the cases in testdata/applets/who.yaml,
+# The answers of who (GNU coreutils) 9.13 to the cases in testdata/applets/who.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: who (GNU coreutils) 9.12
+reference: who (GNU coreutils) 9.13
 cases:
 - name: the users of a file
   stdout: |

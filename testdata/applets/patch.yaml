@@ -546,3 +546,72 @@ cases:
   - name: help
     args: [patch, --help]
     skip: "the help of hail has its own words (D53)"
+  # GNU patch bounds what a patch can name (CVE-2026-56288 and
+  # CVE-2026-56289), and the applet must not loop or fill the memory.
+  - name: a line number far past the end of the file
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -999999999999 +1 @@\n-1\n+3\n"
+    files: &three
+      - {path: f, data: "1\n2\n3\n"}
+  - name: the largest line number, and a hunk that does not match
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -9223372036854775806 +1 @@\n-9\n+3\n"
+    files: *three
+  - name: a second hunk after an offset of a trillion lines
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -3 +1 @@\n-3\n+4\n@@ -999999999999 +3 @@\n-4\n+5\n"
+    files: *three
+  - name: a count that is too large
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,9223372036854775807 +1 @@\n-1\n+3\n"
+    files: *three
+  - name: a count of lines that the patch does not hold
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,99999 +1,99999 @@\n 1\n-2\n+4\n"
+    files: *three
+  - name: three lines of context that a mailer dropped
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1,5 +1,5 @@\n 1\n-2\n+4\n"
+    files:
+      - {path: f, data: "1\n2\n\n\n\n"}
+  - name: a hunk with no change
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -1 +1 @@\n 1\n"
+    files: *three
+  - name: a hunk with no lines
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -5,0 +7,0 @@\n"
+    files: *three
+  - name: two marks of a missing newline in a row
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -3 +3 @@\n-3\n\\ No newline at end of file\n\\ No newline at end of file\n+4\n"
+    files: *three
+  - name: the number of a line after a mark of a missing newline
+    args: [patch]
+    stdin: "--- f\n+++ f\n@@ -3 +3 @@\n-3\n\\ No newline at end of file\n+4\n@@ -9 +9 @@\n?\n"
+    files: *three
+  # A patch must not write through a link that leads out of the working
+  # directory.
+  - name: a new file under a link that leads out
+    args: [patch, -p0, -d, d]
+    stdin: "--- /dev/null\n+++ l/new\n@@ -0,0 +1 @@\n+1\n"
+    files: &out
+      - {path: o, dir: true}
+      - {path: o/f, data: "1\n"}
+      - {path: d, dir: true}
+      - {path: d/in, dir: true}
+      - {path: d/in/f, data: "1\n"}
+      - {path: d/l, link: ../o}
+      - {path: d/k, link: in}
+  - name: a file under a link that leads out
+    args: [patch, -p0, -d, d]
+    stdin: "--- l/f\n+++ l/f\n@@ -1 +1 @@\n-1\n+2\n"
+    files: *out
+  - name: a file under a link that stays inside
+    args: [patch, -p0, -d, d]
+    stdin: "--- k/f\n+++ k/f\n@@ -1 +1 @@\n-1\n+2\n"
+    files: *out
+  - name: an operand under a link that leads out
+    args: [patch, -d, d, l/f]
+    stdin: "--- f\n+++ f\n@@ -1 +1 @@\n-1\n+2\n"
+    files: *out

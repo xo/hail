@@ -100,7 +100,9 @@ func (s *summer) checkFile(ctx context.Context, name string) error {
 			continue
 		}
 		t.valid++
-		s.shown = l.d.concrete().a.display
+		if !o.algoSet {
+			s.shown = l.d.concrete().a.display
+		}
 		if err := s.verify(ctx, l, &t); err != nil {
 			return err
 		}

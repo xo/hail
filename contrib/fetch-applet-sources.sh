@@ -8,7 +8,7 @@
 # The test of applets/manifest.yaml then reads the names of the commands
 # from their sources (W80):
 #
-#   HAIL_COREUTILS_SRC=DIR/coreutils-9.12 HAIL_BUSYBOX_SRC=DIR/busybox-1.38.0 \
+#   HAIL_COREUTILS_SRC=DIR/coreutils-9.13 HAIL_BUSYBOX_SRC=DIR/busybox-1.38.0 \
 #     HAIL_TOYBOX_SRC=DIR/toybox-0.8.15 go test ./applets
 #
 # The test suites of the releases test the applets later (W87). The
@@ -21,8 +21,8 @@ set -eu
 
 dir=${1:-/var/tmp/hail-suites}
 
-coreutils=9.12
-coreutils_sum=a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210
+coreutils=9.13
+coreutils_sum=10eecd69e248a3c78c8103acbedb28eaa40e8d411f0f2bc779ba1c016daa78f9
 busybox=1.38.0
 busybox_sum=34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2
 toybox=0.8.15

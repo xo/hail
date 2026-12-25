@@ -1,6 +1,6 @@
-# The answers of date (GNU coreutils) 9.12 to the cases in testdata/applets/date.yaml,
+# The answers of date (GNU coreutils) 9.13 to the cases in testdata/applets/date.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: date (GNU coreutils) 9.12
+reference: date (GNU coreutils) 9.13
 cases:
 - name: a time stamp
   stdout: |
@@ -168,7 +168,7 @@ cases:
 - name: a width that is too large
   stdout: ""
   stdout64: Cg==
-  stderr: "date: fprintftime error\n"
+  stderr: "date: fprintftime error: Numerical result out of range\n"
   status: 1
 - name: an empty format
   stdout: ""
@@ -233,7 +233,7 @@ cases:
   status: 1
 - name: a reference file
   stdout: |
-    1796596208
+    1798170900
   stderr: ""
   status: 0
   files:

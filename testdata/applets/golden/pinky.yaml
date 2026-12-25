@@ -1,6 +1,6 @@
-# The answers of pinky (GNU coreutils) 9.12 to the cases in testdata/applets/pinky.yaml,
+# The answers of pinky (GNU coreutils) 9.13 to the cases in testdata/applets/pinky.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: pinky (GNU coreutils) 9.12
+reference: pinky (GNU coreutils) 9.13
 cases:
 - name: a user who is not logged in
   stdout: |

@@ -486,3 +486,125 @@ cases:
     files:
       - {path: a, data: "a\n"}
       - {path: f, data: "f\n"}
+  - name: questions with no as an answer to one of them
+    args: ["mv", "-i", "a", "b", "d"]
+    stdin: "n\ny\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+      - {path: d/b, data: "y"}
+  - name: the debug line of a file that stays
+    args: ["mv", "-i", "--debug", "a", "b"]
+    stdin: "n\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a new target that ends in a slash
+    args: ["mv", "a", "x/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a target that is a file and ends in a slash
+    args: ["mv", "a", "b/"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a target that is a dangling link and ends in a slash
+    args: ["mv", "a", "s/"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: no}
+  - name: two sources with one name
+    args: ["mv", "-v", "a", "e/a", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/a, data: "x"}
+  - name: two sources with one name and a simple backup
+    args: ["mv", "-bv", "a", "e/a", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/a, data: "x"}
+  - name: two sources with one name and numbered backups
+    args: ["mv", "--backup=numbered", "-v", "a", "e/a", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/a, data: "x"}
+  - name: a directory over one that is not empty
+    args: ["mv", "d", "t"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/x, data: "x"}
+      - {path: t, dir: true}
+      - {path: t/d, dir: true}
+      - {path: t/d/y, data: "y"}
+  - name: a directory over an empty one
+    args: ["mv", "-v", "d", "t"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/x, data: "x"}
+      - {path: t, dir: true}
+      - {path: t/d, dir: true}
+  - name: a backup that replaces the source
+    args: ["mv", "-b", "a~", "a"]
+    files:
+      - {path: a, data: "a"}
+      - {path: a~, data: "old"}
+  - name: the directory itself with a dot
+    args: ["mv", "d/.", "e"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "a"}
+  - name: an exchange with a dot
+    args: ["mv", "-T", "--exchange", "a", "d/."]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: a directory with a backup of a file
+    args: ["mv", "-bv", "-T", "d", "f"]
+    files:
+      - {path: d, dir: true}
+      - {path: f, data: "f"}
+  - name: a file with a backup of a directory
+    args: ["mv", "-bv", "-T", "f", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: f, data: "f"}
+  - name: a suffix alone makes backups and excludes no-clobber
+    args: ["mv", "-S", ".x", "-n", "a", "b"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a backup that is not possible with -n and -T
+    args: ["mv", "-n", "-T", "-b", "a", "b"]
+    files:
+      - {path: a, data: "a"}
+  - name: strip-trailing-slashes of a file
+    args: ["mv", "-v", "--strip-trailing-slashes", "a/", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: strip-trailing-slashes and a new name with a slash
+    args: ["mv", "--strip-trailing-slashes", "a", "x/"]
+    files:
+      - {path: a, data: "a"}
+  - name: debug of a file that stays
+    args: ["mv", "--debug", "-n", "a", "b"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a loop of links with a slash
+    args: ["mv", "d", "s/"]
+    files:
+      - {path: d, dir: true}
+      - {path: s, link: s}
+  - name: a directory twice into itself
+    args: ["mv", "./b", "b", "b"]
+    files:
+      - {path: b, dir: true}

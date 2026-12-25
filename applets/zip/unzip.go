@@ -50,10 +50,14 @@ type unzipOptions struct {
 	overwrite bool
 	never     bool
 	junk      bool
-	dir       string
-	archive   string
-	include   []string
-	exclude   []string
+	// control keeps the control characters of a name, and versions keeps
+	// a version of VMS at its end, such as ";1".
+	control  bool
+	versions bool
+	dir      string
+	archive  string
+	include  []string
+	exclude  []string
 }
 
 // unzipper holds the state of one run of unzip.
@@ -96,6 +100,8 @@ func unzipSpec() applet.Spec {
 			Bool("overwrite", "replace a file that exists, without a question", ox.Short("o"), ox.ShortOnly()).
 			Bool("never", "never replace a file that exists", ox.Short("n"), ox.ShortOnly()).
 			Bool("junk", "extract each member into the folder, without its own folders", ox.Short("j"), ox.ShortOnly()).
+			Bool("control", "keep the control characters in the names of the files", ox.Short("^"), ox.ShortOnly()).
+			Bool("versions", "keep a version of VMS at the end of a name, such as ;1", ox.Short("V"), ox.ShortOnly()).
 			Bool("quiet", "write fewer messages, -qq for fewer still", ox.Short("q"), ox.ShortOnly()),
 	}
 }
@@ -219,6 +225,10 @@ func (o *unzipOptions) flags(inv *applet.Invocation, a string, rest []string) (i
 			o.never = true
 		case 'j':
 			o.junk = true
+		case '^':
+			o.control = true
+		case 'V':
+			o.versions = true
 		case 'd':
 			if j+1 < len(a) {
 				o.dir = a[j+1:]

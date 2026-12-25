@@ -181,7 +181,7 @@ func (l *lister) run(ctx context.Context, operands []string) applet.Result {
 // operand that ls cannot reach, and returns false.
 func (l *lister) operand(p string) (*entry, bool) {
 	inv, o := l.inv, l.o
-	follow := o.deref == derefAlways || o.deref == derefArgs || strings.HasSuffix(p, "/")
+	follow := o.deref == derefAlways || o.deref == derefArgs || applet.NamesDir(p)
 	var info fs.FileInfo
 	var err error
 	if follow {

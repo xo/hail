@@ -36,6 +36,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return nil
 	})
 	sep := ox.Default(func(_ *ox.Context, s string) error {
+		// An empty separator is a zero byte.
+		if s == "" {
+			s = "\x00"
+		}
 		o.sep = s
 		return nil
 	})

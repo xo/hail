@@ -1,6 +1,7 @@
 package vfs
 
 import (
+	"errors"
 	"io"
 	"io/fs"
 	"maps"
@@ -1084,6 +1085,37 @@ func (d *memDir) Chmod(name string, mode fs.FileMode) error {
 	if err != nil {
 		return &fs.PathError{Op: "chmod", Path: name, Err: err}
 	}
+	c.ctime = time.Now()
+	return nil
+}
+
+// Rename gives the entry oldname the name newname.
+func (d *memDir) Rename(oldname, newname string) error {
+	d.m.mu.Lock()
+	defer d.m.mu.Unlock()
+	c, err := d.child("rename", oldname)
+	if err != nil {
+		return err
+	}
+	old, err := d.child("rename", newname)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	if old == c {
+		return nil
+	}
+	if old != nil {
+		if err = d.m.unlink(d.n, newname, c.isDir()); err != nil {
+			return &fs.PathError{Op: "rename", Path: oldname, Err: err}
+		}
+	}
+	if !d.m.can(d.n, permWrite) {
+		return &fs.PathError{Op: "rename", Path: oldname, Err: syscall.EACCES}
+	}
+	delete(d.n.children, oldname)
+	delete(d.n.order, oldname)
+	d.m.add(d.n, newname, c)
+	d.n.touch()
 	c.ctime = time.Now()
 	return nil
 }

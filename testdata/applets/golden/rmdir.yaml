@@ -1,6 +1,6 @@
-# The answers of rmdir (GNU coreutils) 9.12 to the cases in testdata/applets/rmdir.yaml,
+# The answers of rmdir (GNU coreutils) 9.13 to the cases in testdata/applets/rmdir.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: rmdir (GNU coreutils) 9.12
+reference: rmdir (GNU coreutils) 9.13
 cases:
 - name: an empty directory
   stdout: ""

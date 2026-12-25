@@ -328,6 +328,22 @@ var meta = []struct {
 		if err := top.Remove("d", true); !errors.Is(err, syscall.ENOTEMPTY) && !errors.Is(err, syscall.EEXIST) {
 			t.Errorf("remove of a full directory: error = %v", err)
 		}
+		writeFile(t, e.fsys, e.name("d", "h"), "z", O_CREATE)
+		if err := d.Rename("g", "h"); err != nil {
+			t.Error(err)
+		}
+		if info, err := d.Lstat("h"); err != nil || info.Mode().Perm() != 0o600 {
+			t.Errorf("lstat after the rename: %v, %v", info, err)
+		}
+		if err := d.Rename("g", "i"); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("rename of a missing file: error = %v", err)
+		}
+		if err := d.Rename("h", "../g"); !errors.Is(err, fs.ErrInvalid) {
+			t.Errorf("rename out of the directory: error = %v", err)
+		}
+		if err := d.Rename("h", "g"); err != nil {
+			t.Error(err)
+		}
 		if err := d.Remove("g", false); err != nil {
 			t.Error(err)
 		}

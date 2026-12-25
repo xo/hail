@@ -122,6 +122,9 @@ type wget struct {
 	// keep is the connection that the last response left open, which the
 	// next request to the same host uses, as wget does.
 	keep *kept
+	// basic holds the hosts that asked for Basic, which get the user and the
+	// password with every later request.
+	basic map[string]bool
 }
 
 // kept is a connection that waits for the next request.

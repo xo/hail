@@ -14,10 +14,12 @@ import (
 	"math/rand/v2"
 	"path"
 	"strings"
+	"syscall"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/argmatch"
 	"github.com/xo/hail/applets/internal/num"
+	"github.com/xo/hail/applets/internal/walk"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
@@ -104,7 +106,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	s.passes = n
 	if sizeSet {
-		v, err := num.Parse(sizeText, "bcEGkKMPTwYZ0")
+		v, err := num.ParseC(sizeText, "bcEGkKMPTwYZ0")
 		if err != nil || v > 1<<63-1 || strings.HasPrefix(sizeText, "-") {
 			inv.Errorf("invalid file size: %s", inv.Quote(sizeText))
 			return applet.Exit(1)
@@ -182,16 +184,30 @@ func (s *shredder) shred(ctx context.Context, p string) bool {
 		s.fail(p, "failed to open for writing", errors.ErrUnsupported)
 		return false
 	}
+	d, base, err := s.parent(p)
+	if err != nil {
+		s.fail(p, "failed to open for writing", applet.Unwrap(err))
+		return false
+	}
+	defer d.Close()
+	if info, err := inv.Stat(p); err == nil && info.Mode()&fs.ModeNamedPipe != 0 {
+		// An open of a pipe that no program reads waits without end.
+		s.inv.Errorf("%s: invalid file type", inv.QuoteFile(p))
+		return false
+	}
 	f, err := inv.OpenFile(p, vfs.O_WRONLY, 0)
 	if err != nil && s.force && errors.Is(err, fs.ErrPermission) {
-		if fsys, name, rerr := inv.Resolve(p); rerr == nil {
-			if cerr := vfs.Chmod(fsys, name, 0o200); cerr == nil {
-				f, err = inv.OpenFile(p, vfs.O_WRONLY, 0)
-			}
+		if s.unlock(d, p, base) {
+			f, err = inv.OpenFile(p, vfs.O_WRONLY, 0)
 		}
 	}
 	if err != nil {
 		s.fail(p, "failed to open for writing", applet.Unwrap(err))
+		return false
+	}
+	if !entryIs(d, base, f) {
+		_ = f.Close()
+		s.fail(p, "failed to open for writing", syscall.ENOENT)
 		return false
 	}
 	ok := s.passesOn(ctx, p, f)
@@ -200,9 +216,89 @@ func (s *shredder) shred(ctx context.Context, p string) bool {
 		ok = false
 	}
 	if ok && s.remove != removeNone {
-		ok = s.wipe(p)
+		ok = s.wipe(d, p, base)
 	}
 	return ok
+}
+
+// parent opens the directory of the file p, and returns it with the name of
+// the file in it. The renames and the removal go through this directory, so
+// that a link that replaces a part of p while shred writes leads to no other
+// file (D56).
+func (s *shredder) parent(p string) (dir, string, error) {
+	fsys, name, err := walk.ParentName(s.inv, p)
+	if err != nil {
+		return nil, "", err
+	}
+	base := path.Base(p)
+	d, err := vfs.OpenDir(fsys, name)
+	if errors.Is(err, errors.ErrUnsupported) {
+		return pathDir{fsys, name}, base, nil
+	}
+	return d, base, err
+}
+
+// unlock makes the file p, the entry base of d, writable. It reports whether
+// it passed.
+func (s *shredder) unlock(d dir, p, base string) bool {
+	err := d.Chmod(base, 0o200)
+	if errors.Is(err, syscall.ELOOP) {
+		fsys, name, rerr := s.inv.Resolve(p)
+		return rerr == nil && vfs.Chmod(fsys, name, 0o200) == nil
+	}
+	return err == nil
+}
+
+// entryIs reports whether the open file f is the entry base of d. An entry
+// that is a symbolic link passes, because shred writes to its target.
+func entryIs(d dir, base string, f vfs.File) bool {
+	entry, err := d.Lstat(base)
+	if err != nil {
+		return false
+	}
+	info, err := f.Stat()
+	return err == nil && (entry.Mode()&fs.ModeSymlink != 0 || vfs.SameFile(entry, info))
+}
+
+// dir holds the operations of [vfs.Dir] that shred needs.
+type dir interface {
+	Lstat(name string) (fs.FileInfo, error)
+	Rename(oldname, newname string) error
+	Remove(name string, dir bool) error
+	Chmod(name string, mode fs.FileMode) error
+	Close() error
+}
+
+// pathDir is the directory name of fsys by its path, for a system that opens
+// no directories.
+type pathDir struct {
+	fsys fs.FS
+	name string
+}
+
+// Lstat returns the information of the entry name.
+func (d pathDir) Lstat(name string) (fs.FileInfo, error) {
+	return fs.Lstat(d.fsys, path.Join(d.name, name))
+}
+
+// Rename gives the entry oldname the name newname.
+func (d pathDir) Rename(oldname, newname string) error {
+	return vfs.Rename(d.fsys, path.Join(d.name, oldname), path.Join(d.name, newname))
+}
+
+// Remove removes the entry name.
+func (d pathDir) Remove(name string, _ bool) error {
+	return vfs.Remove(d.fsys, path.Join(d.name, name))
+}
+
+// Chmod sets the mode of the entry name.
+func (d pathDir) Chmod(name string, mode fs.FileMode) error {
+	return vfs.Chmod(d.fsys, path.Join(d.name, name), mode)
+}
+
+// Close does nothing.
+func (pathDir) Close() error {
+	return nil
 }
 
 // passesOn writes the passes on the open file f of p.
@@ -279,36 +375,31 @@ func (s *shredder) passesOn(ctx context.Context, p string, f vfs.File) bool {
 	return true
 }
 
-// wipe removes the file p as --remove says. With wipe and wipesync, it
+// wipe removes the file p, the entry base of d, as --remove says. With wipe and wipesync, it
 // first gives the file shorter and shorter names.
-func (s *shredder) wipe(p string) bool {
-	inv := s.inv
+func (s *shredder) wipe(d dir, p, base string) bool {
 	s.note(p, "removing")
-	fsys, name, err := inv.Resolve(p)
-	if err != nil {
-		s.fail(p, "failed to remove", err)
-		return false
-	}
-	cur, curPath := name, p
+	cur, curPath := base, p
 	if s.remove != removeUnlink {
-		dir, base := path.Split(name)
 		pdir, _ := path.Split(p)
 		for l := len(base); l > 0; l-- {
-			next, ok := freeName(fsys, dir, l)
+			next, ok := freeName(d, l)
 			if !ok {
 				continue
 			}
-			if err := vfs.Rename(fsys, cur, dir+next); err != nil {
+			if err := d.Rename(cur, next); err != nil {
 				continue
 			}
 			if s.remove == removeWipeSync {
-				_ = vfs.Sync(fsys)
+				if fsys, _, err := s.inv.Resolve(p); err == nil {
+					_ = vfs.Sync(fsys)
+				}
 			}
 			s.note(curPath, "renamed to %s", pdir+next)
-			cur, curPath = dir+next, pdir+next
+			cur, curPath = next, pdir+next
 		}
 	}
-	if err := vfs.Remove(fsys, cur); err != nil {
+	if err := d.Remove(cur, false); err != nil {
 		s.fail(p, "failed to remove", applet.Unwrap(err))
 		return false
 	}
@@ -317,8 +408,8 @@ func (s *shredder) wipe(p string) bool {
 }
 
 // freeName returns the first name of l characters of nameChars that no
-// file in dir has.
-func freeName(fsys fs.FS, dir string, l int) (string, bool) {
+// file in d has.
+func freeName(d dir, l int) (string, bool) {
 	idx := make([]int, l)
 	for range 1 << 16 {
 		b := make([]byte, l)
@@ -326,7 +417,7 @@ func freeName(fsys fs.FS, dir string, l int) (string, bool) {
 			b[i] = nameChars[v]
 		}
 		name := string(b)
-		if _, err := fs.Lstat(fsys, dir+name); errors.Is(err, fs.ErrNotExist) {
+		if _, err := d.Lstat(name); errors.Is(err, fs.ErrNotExist) {
 			return name, true
 		}
 		// The next name, as an odometer turns.

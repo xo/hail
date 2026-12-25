@@ -67,3 +67,15 @@ cases:
     args: [shred, -n, "0", -z, f]
     files:
       - {path: f, data: "hello", mode: "444"}
+  - name: a size in base 8
+    args: ["shred", "-vz", "-n0", "-s010", "a"]
+    files:
+      - {path: a, data: ""}
+  - name: a size in base 16
+    args: ["shred", "-vz", "-n0", "-s0x1k", "a"]
+    files:
+      - {path: a, data: ""}
+  - name: a size with a digit that base 8 does not have
+    args: ["shred", "-s08", "a"]
+    files:
+      - {path: a, data: ""}

@@ -1,6 +1,6 @@
-# The answers of pgrep from procps-ng 4.0.7 to the cases in testdata/applets/pgrep.yaml,
+# The answers of pgrep from procps-ng 4.0.8 to the cases in testdata/applets/pgrep.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: pgrep from procps-ng 4.0.7
+reference: pgrep from procps-ng 4.0.8
 cases:
 - name: no criteria
   stdout: ""

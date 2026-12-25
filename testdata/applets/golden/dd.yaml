@@ -1,6 +1,6 @@
-# The answers of dd (coreutils) 9.12 to the cases in testdata/applets/dd.yaml,
+# The answers of dd (coreutils) 9.13 to the cases in testdata/applets/dd.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: dd (coreutils) 9.12
+reference: dd (coreutils) 9.13
 cases:
 - name: copy a file
   stdout: ""
@@ -3997,7 +3997,7 @@ cases:
   stderr: |
     0+1 records in
     0+1 records out
-    292 bytes copied, 3.4408e-05 s, 8.5 MB/s
+    292 bytes copied, 5.1006e-05 s, 5.7 MB/s
   status: 0
   files:
   - path: in
@@ -4119,3 +4119,27 @@ cases:
   stdout: ""
   stderr: "dd: invalid status level: ‘quiet’\nTry 'dd --help' for more information.\n"
   status: 1
+- name: an output that ends in a slash
+  stdout: ""
+  stderr: "dd: failed to open 'x/': Is a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: counts of bytes with the suffix B
+  stdout: "34567"
+  stderr: ""
+  status: 0
+- name: a seek of bytes with the suffix B
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: abcXYfgh
+    mode: "644"
+- name: a count that starts with 0x
+  stdout: ""
+  stderr: "dd: warning: '0x' is a zero multiplier; use '00x' if that is intended\n"
+  status: 0

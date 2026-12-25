@@ -37,14 +37,15 @@ says how to repeat it. The tests of turtle ran in a container, and a recorder
 wrote the input and the answer of each run of a program. 14,967 runs gave 12,193
 different cases. The column Before is commit `dcbe7c9`, which lacked `bc`,
 `gzcat` and `shasum`. The column After has their 445 cases too.
+Its references are GNU coreutils 9.13, and those of the column Before 9.12.
 
 | | Before | After |
 | --- | --- | --- |
-| hail gives the answer that the test of turtle expects | 7,058 of 9,684 | 7,539 of 10,120 |
-| hail gives the answer of GNU | 8,882 of 9,748 | 9,642 of 10,163 |
-| turtle gives the answer of GNU | 7,028 of 9,748 | 7,367 of 10,163 |
-| hail agrees with both | 6,776 | 7,336 |
-| hail agrees with neither | 654 | 435 |
+| hail gives the answer that the test of turtle expects | 7,058 of 9,684 | 7,552 of 10,120 |
+| hail gives the answer of GNU | 8,882 of 9,748 | 9,643 of 10,159 |
+| turtle gives the answer of GNU | 7,028 of 9,748 | 7,379 of 10,159 |
+| hail agrees with both | 6,776 | 7,351 |
+| hail agrees with neither | 654 | 433 |
 
 Read the numbers with these limits:
 
@@ -76,7 +77,7 @@ symbolic link to `/`.
 
 ### What is left
 
-hail differs from the reference in 523 cases.
+hail differs from the reference in 520 cases.
 `internal/turtle/testdata/known.yaml` names each one. The table of the programs
 uses the word in the first column.
 
@@ -88,7 +89,7 @@ uses the word in the first column.
 | order | 40 | GNU lists a folder in the order of the file system, and hail in the order of the names |
 | usage | 28 | After a wrong option, the reference writes its whole help |
 | scope | 18 | `patch` reads unified diffs only, as "patch" in [APPLETS.md](APPLETS.md) says |
-| slips | 16 | The reference reads past an error, or prints a number that the input does not hold |
+| slips | 15 | The reference reads past an error, or prints a number that the input does not hold |
 | rights | 11 | The reference ran as a user without rights in the container |
 | archives | 7 | The texts for a damaged archive, and options of split archives |
 | matching | 6 | `grep -i` with the Kelvin sign, and `\b` beside bytes that are not text |
@@ -99,7 +100,6 @@ uses the word in the first column.
 | limits | 3 | `shuf` of GNU asks for more memory than there is |
 | names | 3 | A file system in memory has no limit for a name |
 | errno | 2 | The reference adds the text of an earlier error |
-| guard | 2 | A guard of the development host stood in the place of GNU `rm` |
 | shell | 1 | The run in memory has no shell |
 
 ### Each program
@@ -122,11 +122,11 @@ lacked before has a `-`. The host that recorded the answers had no `gzcat`.
 | `cmp` | 152 | 5 | 99, 136 of 147 | 105, 142 of 147 | 136 of 147 | help 4, slips 1 |
 | `comm` | 53 | 4 | 38, 38 of 49 | 47, 47 of 49 | 38 of 49 | help 2 |
 | `compress` | 25 | 2 | 2, 2 of 23 | 5, 5 of 23 | 2 of 23 | usage 16, help 2 |
-| `cp` | 179 | 9 | 78, 79 of 170 | 163, 165 of 168 | 79 of 168 | help 2, machine 1 |
+| `cp` | 179 | 9 | 78, 85 of 170 | 163, 165 of 168 | 85 of 168 | help 2, machine 1 |
 | `csplit` | 58 | 3 | 45, 45 of 55 | 52, 52 of 55 | 45 of 55 | help 2, words 1 |
 | `cut` | 126 | 4 | 95, 94 of 122 | 119, 120 of 122 | 94 of 122 | help 2 |
 | `date` | 111 | 2 | 98, 98 of 109 | 60, 60 of 62 | 57 of 62 | help 2 |
-| `dd` | 109 | 22 | 75, 75 of 87 | 16, 20 of 23 | 20 of 23 | help 3 |
+| `dd` | 109 | 22 | 75, 77 of 87 | 16, 20 of 23 | 20 of 23 | help 3 |
 | `diff` | 181 | 3 | 154, 150 of 178 | 148, 174 of 177 | 150 of 177 | help 3 |
 | `dirname` | 46 | 2 | 35, 35 of 44 | 42, 42 of 44 | 35 of 44 | help 2 |
 | `du` | 88 | 17 | 21, 22 of 71 | 65, 69 of 71 | 22 of 71 | help 2 |
@@ -154,13 +154,13 @@ lacked before has a `-`. The host that recorded the answers had no `gzcat`.
 | `md5sum` | 8 | 0 | 6, 6 of 8 | 6, 6 of 8 | 6 of 8 | help 2 |
 | `mkdir` | 53 | 1 | 43, 43 of 52 | 50, 50 of 52 | 43 of 52 | help 2 |
 | `mktemp` | 52 | 1 | 15, 15 of 51 | 19, 19 of 21 | 14 of 21 | help 2 |
-| `mv` | 110 | 11 | 51, 51 of 99 | 93, 97 of 99 | 51 of 99 | help 2 |
+| `mv` | 110 | 11 | 51, 57 of 99 | 93, 97 of 99 | 57 of 99 | help 2 |
 | `nice` | 43 | 2 | 0, 0 of 3 | 35, 35 of 41 | 0 of 41 | help 3, rights 3 |
 | `nl` | 78 | 4 | 54, 54 of 74 | 72, 72 of 74 | 54 of 74 | help 2 |
 | `nohup` | 26 | 3 | 0, 0 of 2 | 11, 17 of 20 | 0 of 20 | help 3 |
 | `nproc` | 28 | 2 | 5, 5 of 26 | 24, 24 of 26 | 5 of 26 | help 2 |
-| `numfmt` | 320 | 2 | 300, 305 of 318 | 300, 311 of 313 | 305 of 313 | help 2 |
-| `od` | 135 | 4 | 96, 100 of 131 | 114, 122 of 131 | 98 of 131 | slips 7, help 2 |
+| `numfmt` | 320 | 2 | 300, 306 of 318 | 300, 311 of 313 | 306 of 313 | help 2 |
+| `od` | 135 | 4 | 96, 100 of 131 | 114, 123 of 131 | 98 of 131 | slips 6, help 2 |
 | `paste` | 77 | 6 | 64, 64 of 71 | 69, 69 of 71 | 64 of 71 | help 2 |
 | `patch` | 66 | 2 | 6, 6 of 64 | 44, 44 of 64 | 4 of 64 | scope 18, help 2 |
 | `pr` | 170 | 4 | 154, 155 of 166 | 161, 164 of 166 | 155 of 166 | help 2 |
@@ -169,7 +169,7 @@ lacked before has a `-`. The host that recorded the answers had no `gzcat`.
 | `pwd` | 30 | 18 | 0, 0 of 12 | 9, 9 of 11 | 0 of 11 | help 2 |
 | `readlink` | 47 | 1 | 30, 32 of 46 | 42, 44 of 46 | 32 of 46 | help 2 |
 | `realpath` | 95 | 0 | 35, 36 of 95 | 86, 93 of 95 | 36 of 95 | help 2 |
-| `rm` | 72 | 1 | 59, 60 of 71 | 62, 67 of 71 | 60 of 71 | help 2, guard 2 |
+| `rm` | 72 | 1 | 59, 60 of 71 | 62, 69 of 71 | 60 of 71 | help 2 |
 | `rmdir` | 33 | 1 | 26, 26 of 32 | 30, 30 of 32 | 26 of 32 | help 2 |
 | `sed` | 449 | 7 | 335, 334 of 442 | 429, 432 of 442 | 334 of 442 | usage 7, help 2, shell 1 |
 | `seq` | 81 | 3 | 67, 68 of 78 | 71, 74 of 77 | 68 of 77 | help 3 |
@@ -179,9 +179,9 @@ lacked before has a `-`. The host that recorded the answers had no `gzcat`.
 | `sha384sum` | 8 | 0 | 6, 6 of 8 | 6, 6 of 8 | 6 of 8 | help 2 |
 | `sha512sum` | 8 | 0 | 6, 6 of 8 | 6, 6 of 8 | 6 of 8 | help 2 |
 | `shasum` | 41 | 0 | -, 34 of 41 | -, 37 of 41 | 34 of 41 | help 4 |
-| `shuf` | 102 | 5 | 41, 45 of 97 | 69, 69 of 76 | 45 of 76 | limits 3, help 2, random 2 |
+| `shuf` | 102 | 5 | 41, 43 of 97 | 69, 69 of 74 | 44 of 74 | limits 3, help 2, random 2 |
 | `sleep` | 35 | 5 | 20, 20 of 30 | 14, 14 of 16 | 6 of 16 | help 2 |
-| `sort` | 166 | 7 | 143, 145 of 159 | 147, 152 of 154 | 145 of 154 | help 2, random 2 |
+| `sort` | 166 | 7 | 143, 146 of 159 | 147, 150 of 152 | 144 of 152 | help 2, random 2 |
 | `split` | 202 | 4 | 171, 171 of 198 | 194, 195 of 198 | 172 of 198 | help 2, names 1 |
 | `stat` | 145 | 1 | 73, 102 of 144 | 89, 123 of 133 | 100 of 133 | machine 7, help 3 |
 | `strings` | 21 | 2 | 8, 8 of 19 | 16, 16 of 19 | 8 of 19 | help 2, usage 1 |
@@ -195,7 +195,7 @@ lacked before has a `-`. The host that recorded the answers had no `gzcat`.
 | `time` | 90 | 2 | 0, 0 of 3 | 43, 55 of 64 | 0 of 64 | machine 6, help 3 |
 | `timeout` | 46 | 31 | 0, 0 of 15 | 13, 13 of 15 | 0 of 15 | help 2 |
 | `touch` | 82 | 1 | 67, 67 of 81 | 79, 79 of 81 | 67 of 81 | help 2 |
-| `tr` | 77 | 3 | 61, 60 of 74 | 71, 72 of 74 | 60 of 74 | help 2 |
+| `tr` | 77 | 3 | 61, 61 of 74 | 71, 72 of 74 | 61 of 74 | help 2 |
 | `true` | 6 | 0 | 4, 4 of 6 | 4, 4 of 6 | 4 of 6 | help 2 |
 | `truncate` | 80 | 16 | 48, 48 of 64 | 61, 62 of 64 | 48 of 64 | help 2 |
 | `tsort` | 60 | 10 | 41, 41 of 50 | 48, 48 of 50 | 41 of 50 | help 2 |
@@ -215,7 +215,7 @@ lacked before has a `-`. The host that recorded the answers had no `gzcat`.
 | `yes` | 18 | 16 | 0, 0 of 2 | 0, 0 of 2 | 0 of 2 | help 2 |
 | `zcat` | 13 | 0 | 8, 8 of 13 | 7, 7 of 13 | 8 of 13 | help 5, words 1 |
 | `zip` | 69 | 6 | 5, 6 of 63 | 10, 12 of 63 | 6 of 63 | bytes 44, help 5, archives 2 |
-| All | 12193 | 1743 | 7058, 7539 of 10120 | 8882, 9642 of 10163 | 7367 of 10163 | 523 |
+| All | 12193 | 1743 | 7058, 7552 of 10120 | 8882, 9643 of 10159 | 7379 of 10159 | 520 |
 
 ## The cases of hail under turtle
 

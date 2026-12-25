@@ -1,6 +1,6 @@
-# The answers of unexpand (GNU coreutils) 9.12 to the cases in testdata/applets/unexpand.yaml,
+# The answers of unexpand (GNU coreutils) 9.13 to the cases in testdata/applets/unexpand.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: unexpand (GNU coreutils) 9.12
+reference: unexpand (GNU coreutils) 9.13
 cases:
 - name: leading blanks
   stdout: |

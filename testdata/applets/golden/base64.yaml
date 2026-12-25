@@ -1,6 +1,6 @@
-# The answers of base64 (GNU coreutils) 9.12 to the cases in testdata/applets/base64.yaml,
+# The answers of base64 (GNU coreutils) 9.13 to the cases in testdata/applets/base64.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: base64 (GNU coreutils) 9.12
+reference: base64 (GNU coreutils) 9.13
 cases:
 - name: encode the standard input
   stdout: |

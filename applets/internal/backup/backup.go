@@ -1,6 +1,6 @@
 // Package backup makes the backups of ln, cp, mv and install, as the GNU
 // programs make them with --backup and --suffix. The rules come from what
-// GNU coreutils 9.12 does. No code of GNU is in it.
+// GNU coreutils 9.13 does. No code of GNU is in it.
 package backup
 
 import (
@@ -9,6 +9,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"syscall"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/argmatch"
@@ -51,6 +52,11 @@ type Options struct {
 	// given.
 	Suffix    string
 	SuffixSet bool
+}
+
+// On reports whether an option asks for a backup. --suffix does it alone.
+func (o Options) On() bool {
+	return o.Backup || o.SuffixSet
 }
 
 // Parse returns the mode and the suffix of the options o, as the GNU
@@ -165,8 +171,14 @@ func Destroys(fsys fs.FS, name string, m Mode, suffix, src string, info fs.FileI
 	if m == None || m == Numbered || path.Base(src) != path.Base(name)+suffix {
 		return false
 	}
-	old, err := fs.Stat(fsys, name+suffix)
-	return err == nil && vfs.SameFile(old, info)
+	// The GNU programs look only at the file that a link names, and lose a
+	// source that is itself a link.
+	for _, stat := range []func(fs.FS, string) (fs.FileInfo, error){fs.Stat, fs.Lstat} {
+		if old, err := stat(fsys, name+suffix); err == nil && vfs.SameFile(old, info) {
+			return true
+		}
+	}
+	return false
 }
 
 // number returns N of a name base.~N~.
@@ -191,8 +203,32 @@ func Make(fsys fs.FS, name string, m Mode, suffix string) (string, error) {
 	if err != nil || b == "" {
 		return "", err
 	}
+	if m == Numbered || b != name+suffix {
+		// In a folder that Make cannot read, the number can be in use. A
+		// numbered backup never replaces another one.
+		if _, err := fs.Lstat(fsys, b); err == nil {
+			return "", syscall.EEXIST
+		}
+	}
 	if err := vfs.Rename(fsys, name, b); err != nil {
 		return "", err
 	}
 	return b, nil
+}
+
+// Created holds the files that one run of a program made for its operands.
+// A later operand with the same name never replaces one of them, because
+// that loses the data of the first operand.
+type Created map[string]bool
+
+// Add records the file at the path dest.
+func (c Created) Add(dest string) {
+	c[path.Clean(dest)] = true
+}
+
+// Refuses reports whether a program in the mode m keeps the file at the path
+// dest, because it made that file for an earlier operand. A numbered backup
+// keeps the data, so it allows the change.
+func (c Created) Refuses(dest string, m Mode) bool {
+	return m != Numbered && c[path.Clean(dest)]
 }

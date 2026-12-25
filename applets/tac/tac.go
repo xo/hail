@@ -59,7 +59,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if o.regex {
 		// GNU tac reads the expression in the syntax of Emacs, where ^
 		// and $ also match at a newline.
-		re, err := regex.Compile(o.sep, regex.EmacsSyntax|regex.NewlineAnchor)
+		re, err := regex.Compile(o.sep, regex.EmacsSyntax|regex.NewlineAnchor|locale(inv))
 		if err != nil {
 			inv.Errorf("%v", err)
 			return applet.Exit(1)
@@ -138,6 +138,20 @@ func read(inv *applet.Invocation, name string) ([]byte, error) {
 	return io.ReadAll(f)
 }
 
+// exactSize reports whether r holds size bytes. A file of /proc or /sys can
+// hold more or fewer bytes than the size that it gives.
+func exactSize(r io.ReaderAt, size int64) bool {
+	var b [1]byte
+	if n, err := r.ReadAt(b[:], size); n != 0 || err != nil && !errors.Is(err, io.EOF) {
+		return false
+	}
+	if size == 0 {
+		return true
+	}
+	n, _ := r.ReadAt(b[:], size-1)
+	return n == 1
+}
+
 // readError is an error of a read in reverseAt, which tac reports and
 // then goes on with the next file.
 type readError struct {
@@ -163,7 +177,7 @@ func reverseFile(ctx context.Context, inv *applet.Invocation, w io.Writer, name 
 		return false, nil
 	}
 	fi, err := f.Stat()
-	if err != nil || !fi.Mode().IsRegular() {
+	if err != nil || !fi.Mode().IsRegular() || !exactSize(ra, fi.Size()) {
 		return false, nil
 	}
 	return true, reverseAt(ctx, w, ra, fi.Size(), sep, before)
@@ -280,4 +294,12 @@ func reverse(ctx context.Context, w io.Writer, data []byte, find finder, before 
 	}
 	_, err := w.Write(data[:end])
 	return err
+}
+
+// locale returns the flag of the regular expressions for the locale of inv.
+func locale(inv *applet.Invocation) regex.Flags {
+	if inv.UTF8() {
+		return regex.UTF8
+	}
+	return 0
 }

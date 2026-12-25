@@ -1,6 +1,6 @@
-# The answers of chown (GNU coreutils) 9.12 to the cases in testdata/applets/chown.yaml,
+# The answers of chown (GNU coreutils) 9.13 to the cases in testdata/applets/chown.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: chown (GNU coreutils) 9.12
+reference: chown (GNU coreutils) 9.13
 cases:
 - name: an empty spec
   stdout: ""
@@ -246,4 +246,37 @@ cases:
   - path: f
     data: |
       f
+    mode: "644"
+- name: an empty owner and a dangling link with -v
+  stdout: |
+    failed to change ownership of 'l'
+  stderr: "chown: cannot dereference 'l': No such file or directory\n"
+  status: 1
+  files:
+  - path: l
+    link: "no"
+- name: an empty owner and a missing file with -v
+  stdout: |
+    failed to change ownership of 'no'
+  stderr: "chown: cannot access 'no': No such file or directory\n"
+  status: 1
+- name: an empty owner and a dangling link in a tree
+  stdout: |
+    failed to change ownership of 'd/l'
+    ownership of 'd' retained
+  stderr: "chown: cannot dereference 'd/l': No such file or directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/l
+    link: "no"
+- name: a file that ends in a slash
+  stdout: ""
+  stderr: "chown: cannot access 'a/': Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
     mode: "644"

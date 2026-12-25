@@ -124,6 +124,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	out := bufio.NewWriter(inv.Stdout)
 	c := &cutter{inv: inv, o: &o, out: out, in: newLines(r), next: 1, from: 1}
+	if f, ok := r.(fs.File); ok {
+		c.input, _ = f.Stat()
+	}
 	err := c.run(ctx, pats)
 	status := 0
 	if err != nil {
@@ -165,7 +168,7 @@ func parsePatterns(inv *applet.Invocation, args []string) ([]*pattern, bool) {
 			} else {
 				v, err := num.Parse(inner, "")
 				if err != nil {
-					inv.Errorf("%s}: integer required between '{' and '}'", inv.Quote(a[:len(a)-1]))
+					inv.Errorf("%s: integer required between '{' and '}'", inv.Quote(a))
 					return nil, false
 				}
 				last.repeat = v
@@ -174,7 +177,7 @@ func parsePatterns(inv *applet.Invocation, args []string) ([]*pattern, bool) {
 		case strings.HasPrefix(a, "/") || strings.HasPrefix(a, "%"):
 			end := strings.LastIndexByte(a[1:], a[0])
 			if end < 0 {
-				inv.Errorf("%s: closing delimiter '%c' missing", inv.QuoteFile(a), a[0])
+				inv.Errorf("%s: closing delimiter '%c' missing", inv.Quote(a), a[0])
 				return nil, false
 			}
 			end++
@@ -187,7 +190,11 @@ func parsePatterns(inv *applet.Invocation, args []string) ([]*pattern, bool) {
 				}
 				p.offset = v
 			}
-			re, err := regex.Compile(a[1:end], 0)
+			var flags regex.Flags
+			if inv.UTF8() {
+				flags = regex.UTF8
+			}
+			re, err := regex.Compile(a[1:end], flags)
 			if err != nil {
 				inv.Errorf("%s: invalid regular expression: %v", inv.Quote(a), err)
 				return nil, false
@@ -310,6 +317,8 @@ type cutter struct {
 	o   *options
 	out *bufio.Writer
 	in  *lines
+	// input describes the file of in, or is nil when in is not a file.
+	input fs.FileInfo
 	// next is the first line that is not yet written or skipped, and
 	// from is the line where the next search starts.
 	next, from int64
@@ -580,6 +589,13 @@ func (c *cutter) startChunk() {
 // create makes the file of the piece.
 func (c *cutter) create() error {
 	name, err := c.o.format.name(c.o.prefix, c.count)
+	if err == nil && c.input != nil {
+		if fi, serr := c.inv.Stat(name); serr == nil && vfs.SameFile(fi, c.input) {
+			c.inv.Errorf("%s would overwrite input; aborting", c.inv.Quote(name))
+			c.active = false
+			return errFatal
+		}
+	}
 	if err == nil {
 		c.count++
 		c.name = name

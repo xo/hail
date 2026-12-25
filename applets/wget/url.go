@@ -212,17 +212,118 @@ func parseURL(s string) (t *target, prepended bool, err error) {
 	return t, prepended, nil
 }
 
-// escapePath escapes the bytes of p that a request must not hold as they
-// are, such as a space, and keeps every escape that p holds.
+// hexDigits holds the digits of an escape in a URL.
+const hexDigits = "0123456789ABCDEF"
+
+// unhex returns the byte of the escape %XX at the start of s.
+func unhex(s string) (byte, bool) {
+	if len(s) < 3 || s[0] != '%' {
+		return 0, false
+	}
+	n, err := strconv.ParseUint(s[1:3], 16, 8)
+	return byte(n), err == nil
+}
+
+// escapePath escapes the bytes of the path and the query p that a request
+// must not hold as they are, such as a space, as wget does. It keeps the
+// escape of a byte that has a meaning in a URL, and gives every other byte
+// in one form, so that %2e and %1b are "." and %1B. It also removes the
+// parts . and .. of the path.
 func escapePath(p string) string {
-	const hex = "0123456789ABCDEF"
 	var b strings.Builder
 	for i := 0; i < len(p); i++ {
 		c := p[i]
-		if c <= ' ' || c >= 0x7f || c == '"' || c == '<' || c == '>' || c == '\\' || c == '^' || c == '`' || c == '{' || c == '|' || c == '}' {
+		if d, ok := unhex(p[i:]); ok {
+			if strings.IndexByte(";/?:@=&#+$,[]%", d) >= 0 {
+				b.WriteString(p[i : i+3])
+				i += 2
+				continue
+			}
+			c = d
+			i += 2
+		}
+		if c <= ' ' || c >= 0x7f || strings.IndexByte("\"<>\\^`{|}%", c) >= 0 {
 			b.WriteByte('%')
-			b.WriteByte(hex[c>>4])
-			b.WriteByte(hex[c&15])
+			b.WriteByte(hexDigits[c>>4])
+			b.WriteByte(hexDigits[c&15])
+			continue
+		}
+		b.WriteByte(c)
+	}
+	path, query, ok := strings.Cut(b.String(), "?")
+	path = simplify(path)
+	if ok {
+		path += "?" + query
+	}
+	return path
+}
+
+// simplify removes the parts . and .. of the path p.
+func simplify(p string) string {
+	in := strings.Split(p, "/")
+	out := in[:0]
+	for i, part := range in {
+		last := i == len(in)-1
+		switch part {
+		case ".":
+			if last {
+				out = append(out, "")
+			}
+		case "..":
+			if len(out) > 1 {
+				out = out[:len(out)-1]
+			}
+			if last {
+				out = append(out, "")
+			}
+		default:
+			out = append(out, part)
+		}
+	}
+	return strings.Join(out, "/")
+}
+
+// unescape decodes each %XX of s, and keeps a % that starts no such code.
+func unescape(s string) string {
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		if c, ok := unhex(s[i:]); ok {
+			b.WriteByte(c)
+			i += 2
+			continue
+		}
+		b.WriteByte(s[i])
+	}
+	return b.String()
+}
+
+// safeName returns name as a name of a file that holds no "/" and no
+// control character, as --restrict-file-names=unix gives it.
+func safeName(name string) string {
+	var b strings.Builder
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		if c < ' ' || c == 0x7f || c == '/' {
+			b.WriteByte('%')
+			b.WriteByte(hexDigits[c>>4])
+			b.WriteByte(hexDigits[c&15])
+			continue
+		}
+		b.WriteByte(c)
+	}
+	return b.String()
+}
+
+// escapeSpaces escapes the bytes of the reference s that the package url
+// refuses, and keeps every other byte.
+func escapeSpaces(s string) string {
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if _, ok := unhex(s[i:]); c <= ' ' || c >= 0x7f || c == '%' && !ok {
+			b.WriteByte('%')
+			b.WriteByte(hexDigits[c>>4])
+			b.WriteByte(hexDigits[c&15])
 			continue
 		}
 		b.WriteByte(c)
@@ -232,11 +333,11 @@ func escapePath(p string) string {
 
 // resolve returns the URL of the Location loc of a redirect from t.
 func (t *target) resolve(loc string) (*target, error) {
-	base, err := url.Parse(t.String())
+	base, err := url.Parse(t.text(false))
 	if err != nil {
 		return nil, err
 	}
-	ref, err := url.Parse(strings.TrimSpace(escapePath(loc)))
+	ref, err := url.Parse(escapeSpaces(strings.TrimSpace(loc)))
 	if err != nil {
 		return nil, err
 	}
@@ -249,21 +350,14 @@ func (t *target) resolve(loc string) (*target, error) {
 // def when the path ends with "/".
 func (t *target) fileName(def string) string {
 	p, q, hasQuery := strings.Cut(t.path, "?")
-	name := p[strings.LastIndexByte(p, '/')+1:]
-	if u, err := url.PathUnescape(name); err == nil {
-		name = u
-	}
+	name := unescape(p[strings.LastIndexByte(p, '/')+1:])
 	if name == "" {
 		name = def
 	}
 	if hasQuery {
-		if u, err := url.QueryUnescape(q); err == nil {
-			q = u
-		}
-		name += "?" + q
+		name += "?" + unescape(q)
 	}
-	// The name holds no "/", as --restrict-file-names=unix gives it.
-	return strings.ReplaceAll(name, "/", "%2F")
+	return safeName(name)
 }
 
 // dispositionName returns the name of the file in the header
@@ -278,5 +372,5 @@ func dispositionName(v string) string {
 	if name == "." || name == "/" || name == ".." {
 		return ""
 	}
-	return name
+	return safeName(name)
 }

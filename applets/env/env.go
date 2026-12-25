@@ -21,6 +21,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/signame"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/ox"
 )
 
@@ -39,7 +40,12 @@ type options struct {
 	ignore, null, debug, list bool
 	unset                     []string
 	chdir                     string
+	env0                      string
+	env0Set                   bool
+	arg0                      string
+	arg0Set                   bool
 	ignoreSig, dfltSig        []syscall.Signal
+	names                     *quotestyle.Quoter
 }
 
 // run runs env.
@@ -72,11 +78,14 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("null", "end each line of output with NUL, not a newline", ox.Short("0"), ox.Bind(&o.null)).
 			Array("unset", "remove the variable from the environment", ox.Short("u"), ox.Spec("NAME"), ox.Bind(&o.unset)).
 			String("chdir", "change the working directory to DIR", ox.Short("C"), ox.Spec("DIR"), ox.Bind(&o.chdir)).
+			String("env0-from", "take the environment from FILE, where each variable ends with NUL", ox.Spec("FILE"), ox.BindSet(&o.env0, &o.env0Set)).
+			String("argv0", "give the program the name ARG as its argument 0", ox.Short("a"), ox.Spec("ARG"), ox.BindSet(&o.arg0, &o.arg0Set)).
 			String("split-string", "split S into separate arguments", ox.Short("S"), ox.Spec("S")).
 			Hook("block-signal", "block delivery of the signals to the program (taken, and not done)", func(*ox.Context, string) {}, ox.OptionalValue("SIG")).
 			Hook("default-signal", "give the signals their default action in the program", sigHook(&o.dfltSig), ox.OptionalValue("SIG")).
 			Hook("ignore-signal", "ignore the signals in the program", sigHook(&o.ignoreSig), ox.OptionalValue("SIG")).
 			Bool("list-signal-handling", "list the signals that are not handled by default", ox.Bind(&o.list)).
+			Var("quoting-style", "quote the names and the values in the style WORD, also when the output is not a terminal", ox.HookT, ox.Default(quotestyle.Flag(inv, &o.names)), ox.Spec("WORD")).
 			Bool("debug", "print what env does", ox.Short("v"), ox.Bind(&o.debug)),
 	})
 	if !ok {
@@ -92,6 +101,20 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	if o.ignore && o.debug {
 		_, _ = io.WriteString(inv.Stderr, "clearing environment\n")
+	}
+	if o.env0Set {
+		vars, err := readEnv0(inv, o.env0)
+		if err != nil {
+			inv.Errorf("%v", err)
+			return applet.Exit(statusFail)
+		}
+		if o.ignore {
+			env = vars
+		} else {
+			for _, kv := range vars {
+				env = set(env, kv)
+			}
+		}
 	}
 	for _, name := range o.unset {
 		if name == "" || strings.Contains(name, "=") {
@@ -109,15 +132,19 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		if o.debug {
 			_, _ = io.WriteString(inv.Stderr, "setting:   "+inv.Quote(kv)+"\n")
 		}
-		name, _, _ := strings.Cut(kv, "=")
-		env = set(env, name, kv)
+		env = set(env, kv)
 	}
 	if len(operands) == 0 {
 		switch {
+		case o.arg0Set:
+			return inv.Usage(statusFail, "must specify command with --argv0 (-a)")
 		case o.chdir != "":
 			return inv.Usage(statusFail, "must specify command with --chdir (-C)")
 		}
-		return printEnv(inv, env, o.null)
+		if o.names == nil {
+			o.names = quotestyle.Output(inv, o.null)
+		}
+		return printEnv(inv, env, o.names, o.null)
 	}
 	if o.null {
 		return inv.Usage(statusFail, "cannot specify --null (-0) with command")
@@ -142,12 +169,18 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return res
 	}
 	if o.debug {
+		if o.arg0Set {
+			_, _ = io.WriteString(inv.Stderr, "argv0:     "+inv.Quote(o.arg0)+"\n")
+		}
 		_, _ = io.WriteString(inv.Stderr, "executing: "+inv.Quote(operands[0])+"\n")
 		for i, a := range operands {
+			if i == 0 && o.arg0Set {
+				a = o.arg0
+			}
 			_, _ = io.WriteString(inv.Stderr, "   arg["+strconv.Itoa(i)+"]= "+inv.Quote(a)+"\n")
 		}
 	}
-	res = execAs(ctx, inv, &child, operands, applet.ProcAttr{Ignore: o.ignoreSig, Default: o.dfltSig})
+	res = execAs(ctx, inv, &child, operands, applet.ProcAttr{Ignore: o.ignoreSig, Default: o.dfltSig, Arg0: o.arg0})
 	if res.Status == statusNotFound && res.Signal == 0 && strings.ContainsAny(operands[0], " \t") {
 		inv.Errorf("use -[v]S to pass options in shebang lines")
 	}
@@ -173,7 +206,7 @@ func execAs(ctx context.Context, say, inv *applet.Invocation, argv []string, att
 	var err error
 	if ar, ok := inv.Runner.(applet.AttrRunner); ok {
 		res, err = ar.RunAttr(ctx, inv, argv, attr)
-	} else if len(attr.Ignore) > 0 || len(attr.Default) > 0 || attr.NewGroup || attr.Setsid || attr.Signals != nil {
+	} else if len(attr.Ignore) > 0 || len(attr.Default) > 0 || attr.NewGroup || attr.Setsid || attr.Signals != nil || attr.Arg0 != "" {
 		say.Errorf("cannot give the attributes of the process to %s", say.Quote(argv[0]))
 		return applet.Exit(statusFail)
 	} else {
@@ -189,14 +222,39 @@ func execAs(ctx context.Context, say, inv *applet.Invocation, argv []string, att
 	return applet.Exit(statusCannot)
 }
 
-// set returns env with the variable name set by kv, which is NAME=VALUE. A
-// variable that env holds keeps its place, as with putenv.
-func set(env applet.Environ, name, kv string) applet.Environ {
-	for i, e := range env {
-		if k, _, _ := strings.Cut(e, "="); k == name {
-			out := append(applet.Environ(nil), env[:i]...)
-			out = append(out, kv)
-			return append(out, unset(env[i+1:], name)...)
+// readEnv0 reads the variables of the file name, or of the standard input
+// for "-". Each variable ends with NUL.
+func readEnv0(inv *applet.Invocation, name string) (applet.Environ, error) {
+	r := io.Reader(inv.Stdin)
+	if name != "-" {
+		f, err := inv.Open(name)
+		if err != nil {
+			return nil, fmt.Errorf("cannot read %s: %s", inv.QuoteAlways(name), applet.ErrorText(err))
+		}
+		defer f.Close()
+		r = f
+	}
+	data, err := io.ReadAll(r)
+	switch {
+	case err != nil:
+		return nil, fmt.Errorf("cannot read %s: %s", inv.QuoteAlways(name), applet.ErrorText(err))
+	case len(data) == 0:
+		return nil, nil
+	case data[len(data)-1] != 0:
+		return nil, fmt.Errorf("%s: file must end with a NUL byte", inv.QuoteFile(name))
+	}
+	return strings.Split(string(data[:len(data)-1]), "\x00"), nil
+}
+
+// set returns env with kv in the place of the first variable of its name, or
+// at the end, as putenv of glibc does. Text without "=" goes to the end.
+func set(env applet.Environ, kv string) applet.Environ {
+	if name, _, ok := strings.Cut(kv, "="); ok {
+		for i, old := range env {
+			if strings.HasPrefix(old, name+"=") {
+				env[i] = kv
+				return env
+			}
 		}
 	}
 	return append(env, kv)
@@ -213,15 +271,16 @@ func unset(env applet.Environ, name string) applet.Environ {
 	return out
 }
 
-// printEnv writes the environment env, one variable on each line.
-func printEnv(inv *applet.Invocation, env applet.Environ, null bool) applet.Result {
+// printEnv writes the environment env, one variable on each line, in the
+// quoting style of q.
+func printEnv(inv *applet.Invocation, env applet.Environ, q *quotestyle.Quoter, null bool) applet.Result {
 	out := bufio.NewWriter(inv.Stdout)
 	end := byte('\n')
 	if null {
 		end = 0
 	}
 	for _, kv := range env {
-		out.WriteString(kv)
+		out.WriteString(q.Variable(kv))
 		out.WriteByte(end)
 	}
 	if err := out.Flush(); err != nil {

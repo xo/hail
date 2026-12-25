@@ -112,6 +112,7 @@ func (t *tailer) file(ctx context.Context, name string) (*watch, error) {
 	} else {
 		vf, err := inv.Open(name)
 		if err != nil {
+			_ = t.out.Flush()
 			inv.Errorf("cannot open %s for reading: %s", inv.QuoteAlways(name), applet.ErrorText(err))
 			if t.o.follow != followNone {
 				return t.missing(name, err), err

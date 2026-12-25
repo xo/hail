@@ -275,7 +275,7 @@ classes:
       "gzip": ["bd60065aebdb"]
       "od": [
         "11552a5493e7", "13589f41b12c", "6afd072683c8", "80235d8a6081",
-        "9939abc672a8", "e159baa70d03", "fb549d1f849c"
+        "9939abc672a8", "fb549d1f849c"
       ]
       "xargs": ["931ccc465bc6"]
   - name: 'grep -i with the Kelvin sign, and \b beside bytes that are not text'
@@ -349,10 +349,3 @@ classes:
       The run in memory has no shell.
     cases:
       "sed": ["e1931bf81069"]
-  - name: the guard of the host
-    reason: >-
-      A guard of the host that recorded the answers stood in the place of
-      GNU rm, and refused these cases.
-    varies: true
-    cases:
-      "rm": ["3882b9ca4a40", "c84b8ef750d1"]

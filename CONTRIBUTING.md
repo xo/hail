@@ -673,7 +673,7 @@ contrib/fetch-applet-sources.sh
 Then run the test with the folders of the sources:
 
 ```bash
-HAIL_COREUTILS_SRC=/var/tmp/hail-suites/coreutils-9.12 HAIL_BUSYBOX_SRC=/var/tmp/hail-suites/busybox-1.38.0 HAIL_TOYBOX_SRC=/var/tmp/hail-suites/toybox-0.8.15 go test ./applets
+HAIL_COREUTILS_SRC=/var/tmp/hail-suites/coreutils-9.13 HAIL_BUSYBOX_SRC=/var/tmp/hail-suites/busybox-1.38.0 HAIL_TOYBOX_SRC=/var/tmp/hail-suites/toybox-0.8.15 go test ./applets
 ```
 
 The test reads the names from the sources as text, and runs no script of
@@ -1656,15 +1656,15 @@ interactive shell that reads plain lines.
 
 ### Running the browser build
 
-`testdata/wasm/host.cjs` plays the host page under node, without a browser.
+`app/testdata/wasm/host.cjs` plays the host page under node, without a browser.
 It starts a shell through the API in `main_js.go`, types each argument into
 it, and prints the screen and the exit status. Give it the support file of
 the compiler that built hail:
 
 ```bash
-contrib/contain.sh node testdata/wasm/host.cjs \
+contrib/contain.sh node app/testdata/wasm/host.cjs \
 	"$(go env GOROOT)/lib/wasm/wasm_exec.js" hail.wasm 'echo hi\r' 'exit\r'
-contrib/contain.sh node testdata/wasm/host.cjs \
+contrib/contain.sh node app/testdata/wasm/host.cjs \
 	"$(tinygo env TINYGOROOT)/targets/wasm_exec.js" hail.wasm 'echo hi\r' 'exit\r'
 ```
 

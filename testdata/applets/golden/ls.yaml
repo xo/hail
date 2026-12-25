@@ -1,6 +1,6 @@
-# The answers of ls (GNU coreutils) 9.12 to the cases in testdata/applets/ls.yaml,
+# The answers of ls (GNU coreutils) 9.13 to the cases in testdata/applets/ls.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: ls (GNU coreutils) 9.12
+reference: ls (GNU coreutils) 9.13
 cases:
 - name: the working directory
   stdout: |
@@ -4535,7 +4535,7 @@ cases:
 - name: escapes in LS_COLORS
   stdout: |
     [0m[31m.[0m
-    [?mx.gz[0m
+    [mx.gz[0m
   stderr: ""
   status: 0
   files:
@@ -6716,3 +6716,38 @@ cases:
     mode: "644"
   - path: l
     link: d
+- name: a caret and a question mark in LS_COLORS
+  stdout: |
+    [0m[mmx.gz[0m
+  stderr: ""
+  status: 0
+  files:
+  - path: x.gz
+    mode: "644"
+- name: a file that ends in a slash
+  stdout: ""
+  stderr: "ls: cannot access 'a/': Not a directory\n"
+  status: 2
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a dot after a link to a directory
+  stdout: |
+    l/./
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d
+- name: a dot after a file
+  stdout: ""
+  stderr: "ls: cannot access 'a/.': Not a directory\n"
+  status: 2
+  files:
+  - path: a
+    data: a
+    mode: "644"

@@ -140,17 +140,15 @@ func (p *pr) row(cells []cell) error {
 			ct.limit = p.o.indent + p.lineWidth
 			ct.firstFits = true
 		}
-		p.content(w, c.text, ct)
+		if !p.tooWide(c.text, p.lineWidth) {
+			p.content(w, c.text, ct)
+		}
 		w.end()
 		return nil
 	}
-	// The margin is written even on an empty row. Before a first cell
-	// of -a or of a merge that writes nothing, it joins the white space
-	// after that cell.
+	// The margin is written even on an empty row.
 	w.space(p.o.indent)
-	if !p.o.across && !p.o.merge || !cells[0].vanish {
-		w.flush()
-	}
+	w.flush()
 	prevEnd := 0
 	// A merge starts another line of the first file after a last line
 	// with no newline. held then holds what the row writes, until a
@@ -200,23 +198,6 @@ func (p *pr) row(cells []cell) error {
 				start += p.numWidth
 			}
 			end += p.numWidth
-		}
-		if i > 0 && p.o.across && c.vanish {
-			// A cell of -a whose first character does not fit in its
-			// column writes nothing, not even the text between the
-			// columns.
-			prevEnd = end
-			continue
-		}
-		if i > 0 && p.o.merge && c.vanish {
-			// In a merge, such a cell splits the white space held
-			// back where it starts, when the line holds no text yet.
-			if w.done <= p.o.indent {
-				w.spaceTo(start)
-				w.mark = start
-			}
-			prevEnd = end
-			continue
 		}
 		if i > 0 {
 			if dropAll {
@@ -289,7 +270,7 @@ func (p *pr) row(cells []cell) error {
 			dropAll = false
 		}
 		cellStart := w.pos
-		if p.o.number && (!p.o.merge || i == 0) && !c.vanish {
+		if p.o.number && (!p.o.merge || i == 0) {
 			// The number of a cell that is not padded counts from
 			// where the cell starts.
 			if !p.align {
@@ -329,11 +310,11 @@ func (p *pr) row(cells []cell) error {
 			// without the number: the reference writes the number
 			// with it.
 			ct.origin, ct.limit, ct.firstFull = cellStart, end, true
-			ct.firstFits = !p.o.merge && !c.vanish
+			ct.firstFits = !p.o.merge
 			// The text of a cell that the cell before pushed on keeps
 			// its full width.
 			textAt := start
-			if p.o.number && !c.vanish {
+			if p.o.number {
 				textAt += p.numWidth
 			}
 			ct.limit += max(0, w.pos-textAt)
@@ -342,7 +323,7 @@ func (p *pr) row(cells []cell) error {
 		}
 		textStart := w.pos
 		skew := 0
-		if !c.empty && !c.vanish {
+		if !c.empty && !p.tooWide(c.text, p.colWidth) {
 			skew = p.content(w, c.text, ct)
 		}
 		if !p.align && !p.o.merge && !p.o.across && w.pos == w.done {
@@ -395,7 +376,7 @@ func (p *pr) row(cells []cell) error {
 				before = false
 			}
 		}
-		seen = seen || !c.empty || c.vanish
+		seen = seen || !c.empty
 		if !c.empty {
 			tailEOF = c.eof
 		}
@@ -411,24 +392,11 @@ func (p *pr) row(cells []cell) error {
 	return nil
 }
 
-// allVanish reports whether no cell of the row cells writes a character.
-func allVanish(cells []cell) bool {
-	for _, c := range cells {
-		if !c.vanish {
-			return false
-		}
-	}
-	return true
-}
-
-// vanishCell reports whether the first character of the line text of a
-// padded column does not fit in the column, colWidth wide. Such a line
-// writes nothing and takes no number, but it keeps its place in columns.
-func (p *pr) vanishCell(text []byte, colWidth int) bool {
-	if !p.tabular || !p.align || len(text) == 0 {
-		return false
-	}
-	return p.firstWidth(text[0]) > colWidth
+// tooWide reports whether the first character of the line text does not fit
+// in a column that is width wide. Such a line writes no text, but it keeps
+// its number and its place.
+func (p *pr) tooWide(text []byte, width int) bool {
+	return p.align && len(text) > 0 && p.firstWidth(text[0]) > width
 }
 
 // firstWidth returns the width of the byte c at the start of a line.
@@ -444,13 +412,6 @@ func (p *pr) firstWidth(c byte) int {
 		return 0
 	}
 	return len(p.show(c))
-}
-
-// vanishes reports whether the first character of the line text, in a
-// single column cut by -W, is wider than the line. Such a line is not
-// written at all, and takes no number and no place on the page.
-func (p *pr) vanishes(text []byte) bool {
-	return !p.tabular && p.align && len(text) > 0 && p.firstWidth(text[0]) > p.lineWidth
 }
 
 // number writes the line number n of a cell that starts at the column
@@ -710,7 +671,7 @@ func (p *pr) mergeFiles(names []string) error {
 		var rows [][]cell
 		for len(rows) < p.rows {
 			row := make([]cell, k)
-			any, vanished := false, false
+			any := false
 			for i, r := range readers {
 				row[i] = cell{empty: true, gone: r.done}
 				if stopped[i] {
@@ -720,14 +681,8 @@ func (p *pr) mergeFiles(names []string) error {
 					continue
 				}
 				l, ok := r.next()
-				for ok && !l.ff && p.vanishes(l.text) {
-					l, ok = r.next()
-				}
 				if !ok {
 					continue
-				}
-				if l.ff && p.vanishes(l.text) {
-					l.text = nil
 				}
 				if l.ff {
 					// A form feed ends the page of the file. The text
@@ -738,21 +693,8 @@ func (p *pr) mergeFiles(names []string) error {
 					}
 				}
 				started[i] = true
-				if p.vanishCell(l.text, p.colWidth) {
-					// A line whose first character does not fit in
-					// the column, without the number, writes nothing
-					// and makes no row. The last line of a file,
-					// with no newline, is then as the end of the
-					// file.
-					row[i] = cell{empty: true, vanish: !l.eof}
-					vanished = true
-					continue
-				}
 				any = true
 				row[i] = cell{text: l.text, noEOL: l.noEOL, eof: l.eof}
-			}
-			if !any && vanished {
-				continue
 			}
 			if !any {
 				break
@@ -786,9 +728,6 @@ func (p *pr) mergeFiles(names []string) error {
 			p.lineNo = p.o.firstLine
 		}
 		for _, row := range rows {
-			if row[0].vanish {
-				continue
-			}
 			row[0].number = p.lineNo
 			p.lineNo++
 			if row[0].eof && !row[0].empty {

@@ -517,7 +517,7 @@ func (p *printer) charValue(a string) (int64, bool) {
 		}
 	}
 	if n < len(rest) {
-		p.inv.Errorf("warning: %s: character(s) following character constant have been ignored", rest[n:])
+		p.inv.Errorf("warning: %s: character(s) following character constant have been ignored", p.inv.Quote(rest[n:]))
 	}
 	return v, true
 }

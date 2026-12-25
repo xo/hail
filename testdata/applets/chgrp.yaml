@@ -36,3 +36,18 @@ cases:
     args: [chgrp, --from=x, "", f]
     files:
       - {path: f, data: "x"}
+  - name: an empty owner and a dangling link with -v
+    args: ["chgrp", "-v", "", "l"]
+    files:
+      - {path: l, link: no}
+  - name: an empty owner and a missing file with -v
+    args: ["chgrp", "-v", "", "no"]
+  - name: an empty owner and a dangling link in a tree
+    args: ["chgrp", "-R", "-L", "-v", "", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/l, link: no}
+  - name: a file that ends in a slash
+    args: ["chgrp", "", "a/"]
+    files:
+      - {path: a, data: "a"}

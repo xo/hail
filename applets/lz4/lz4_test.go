@@ -12,14 +12,14 @@ import (
 )
 
 // TestGolden runs the cases of lz4, unlz4 and lz4cat and compares the
-// answers with lz4 1.11.1.
+// answers with lz4 1.12.0.
 func TestGolden(t *testing.T) {
 	applettest.Golden(t, Lz4)
 	applettest.Golden(t, Unlz4)
 	applettest.Golden(t, Lz4cat)
 }
 
-// TestRoundTrip checks that lz4 1.11.1 decompresses what the applet
+// TestRoundTrip checks that lz4 1.12.0 decompresses what the applet
 // compresses, and the other way, for each kind of block and for levels of
 // each way to compress (D63).
 func TestRoundTrip(t *testing.T) {
@@ -105,10 +105,10 @@ func TestOwnWords(t *testing.T) {
 		stdout, stderr string
 		status         int
 	}{
-		{"lz4 --help", "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***\n", "", 0},
+		{"lz4 --help", "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***\n", "", 0},
 		{"lz4 -h", "--decompress", "", 0},
-		{"lz4 --version", "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***\n", "", 0},
-		{"unlz4 -V", "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***\n", "", 0},
+		{"lz4 --version", "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***\n", "", 0},
+		{"unlz4 -V", "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***\n", "", 0},
 		{"lz4 -y", "", "Incorrect parameters\n", 1},
 		{"lz4 -qq --bes", "", "Incorrect parameters\n", 1},
 		{"lz4 -d a", "", "Cannot determine an output filename \nIncorrect parameters\n", 1},

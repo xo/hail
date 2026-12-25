@@ -1,6 +1,6 @@
-# The answers of sha256sum (GNU coreutils) 9.12 to the cases in testdata/applets/sha256sum.yaml,
+# The answers of sha256sum (GNU coreutils) 9.13 to the cases in testdata/applets/sha256sum.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: sha256sum (GNU coreutils) 9.12
+reference: sha256sum (GNU coreutils) 9.13
 cases:
 - name: the standard input
   stdout: |
@@ -64,3 +64,35 @@ cases:
   stdout: ""
   stderr: "sha256sum: invalid option -- 'l'\nTry 'sha256sum --help' for more information.\n"
   status: 1
+- name: names with a space and a newline on a terminal
+  stdout: "SHA256 ('a b') = 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\nSHA256 ('c'$'\\n''d') = a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa\nSHA256 (plain) = 594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: x
+    mode: "644"
+  - path: |-
+      c
+      d
+    data: "y"
+    mode: "644"
+  - path: plain
+    data: z
+    mode: "644"
+- name: names with a space and a newline on a terminal with QUOTING_STYLE
+  stdout: "SHA256 (\"a b\") = 2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\nSHA256 (\"c\\nd\") = a1fce4363854ff888cff4b8e7875d600c2682390412a8cf79b37d0b11148b0fa\nSHA256 (\"plain\") = 594e519ae499312b29433b7dd8a97ff068defcba9755b6d5d00e84c524d67b06\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: x
+    mode: "644"
+  - path: |-
+      c
+      d
+    data: "y"
+    mode: "644"
+  - path: plain
+    data: z
+    mode: "644"

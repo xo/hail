@@ -1,4 +1,4 @@
-// Package mv is the applet mv, which follows mv of GNU coreutils 9.12 (D47,
+// Package mv is the applet mv, which follows mv of GNU coreutils 9.13 (D47,
 // D51). It renames files, and moves them into a directory. A move to
 // another file system copies the tree and then removes it.
 package mv
@@ -56,9 +56,17 @@ type mover struct {
 	exchange bool
 	noCopy   bool
 	strip    bool
+	noTarget bool
 	verbose  bool
+	debug    bool
 	backup   backup.Mode
 	suffix   string
+	created  backup.Created
+	// links holds the copy of each file that has more than one name, so that
+	// a move to another file system keeps the names on one file.
+	links map[[2]uint64]string
+	// sources holds each directory that an operand named.
+	sources map[[2]uint64]bool
 }
 
 // rename renames a file. A test replaces it to make a move to another file
@@ -67,10 +75,9 @@ var rename = vfs.Rename
 
 // run runs mv.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
-	m := &mover{inv: inv}
+	m := &mover{inv: inv, created: backup.Created{}, links: map[[2]uint64]string{}, sources: map[[2]uint64]bool{}}
 	var bo backup.Options
 	var targets []string
-	var noTarget, debug bool
 	setUpdate := func(_ *ox.Context, v string) error {
 		if v == "" && !argmatch.HasValue(inv.Args[1:], "update") {
 			m.update = updateOlder
@@ -90,7 +97,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Hook("b", "make a backup of each file that a move replaces", func(*ox.Context) { bo.Backup = true }, ox.Short("b"), ox.ShortOnly()).
 			Var("backup", "make a backup as CONTROL says: none, simple, existing or numbered", ox.HookT,
 				ox.Default(func(_ *ox.Context, s string) { bo.Backup, bo.Control, bo.ControlSet = true, s, s != "" }), ox.OptionalValue("CONTROL")).
-			Bool("debug", "accepted, and has no effect", ox.Bind(&debug)).
+			Bool("debug", "report each file that mv does not replace", ox.Bind(&m.debug)).
 			Bool("exchange", "swap each SOURCE and DEST", ox.Bind(&m.exchange)).
 			Hook("force", "replace a file that exists without a question", func(*ox.Context) { m.ask = askForce }, ox.Short("f")).
 			Hook("interactive", "ask before a move replaces a file", func(*ox.Context) { m.ask = askAlways }, ox.Short("i")).
@@ -99,7 +106,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("strip-trailing-slashes", "drop each slash at the end of each SOURCE", ox.Bind(&m.strip)).
 			String("suffix", "end the name of a backup with SUFFIX", ox.Short("S"), ox.Spec("SUFFIX"), ox.BindSet(&bo.Suffix, &bo.SuffixSet)).
 			Array("target-directory", "move each SOURCE into DIRECTORY", ox.Short("t"), ox.Spec("DIRECTORY"), ox.Bind(&targets)).
-			Bool("no-target-directory", "treat DEST as a file, never as a directory", ox.Short("T"), ox.Bind(&noTarget)).
+			Bool("no-target-directory", "treat DEST as a file, never as a directory", ox.Short("T"), ox.Bind(&m.noTarget)).
 			Var("update", "replace only as UPDATE says: all, none, none-fail, or older (the default)", ox.HookT,
 				ox.Default(setUpdate), ox.OptionalValue("UPDATE")).
 			Hook("u", "replace a file only when it is older, as --update=older", func(*ox.Context) { m.update = updateOlder }, ox.Short("u"), ox.ShortOnly()).
@@ -109,7 +116,6 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if !ok {
 		return res
 	}
-	_ = debug
 	if len(targets) > 1 {
 		inv.Errorf("multiple target directories specified")
 		return applet.Exit(1)
@@ -119,10 +125,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return inv.Usage(1, "missing file operand")
 	case len(targets) == 0 && len(ops) == 1:
 		return inv.Usage(1, "missing destination file operand after %s", inv.QuoteAlways(ops[0]))
-	case noTarget && len(targets) == 0 && len(ops) > 2:
+	case m.noTarget && len(targets) == 0 && len(ops) > 2:
 		return inv.Usage(1, "extra operand %s", inv.QuoteAlways(ops[2]))
 	}
-	if len(targets) == 1 && noTarget {
+	if len(targets) == 1 && m.noTarget {
 		inv.Errorf("cannot combine --target-directory (-t) and --no-target-directory (-T)")
 		return applet.Exit(1)
 	}
@@ -139,7 +145,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			inv.Errorf("target directory %s: %s", inv.QuoteAlways(dir), applet.ErrorText(syscall.ENOTDIR))
 			return applet.Exit(1)
 		}
-	case noTarget:
+	case m.noTarget:
 	default:
 		last := ops[len(ops)-1]
 		info, err := inv.Stat(last)
@@ -156,17 +162,14 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	m.in = bufio.NewReader(inv.Stdin)
 	m.terminal = inv.IsTerminal(0)
-	conflict := bo.Backup && (m.exchange || m.ask == askSkip || m.update == updateNone || m.update == updateNoneFail)
+	conflict := bo.On() && (m.exchange || m.ask == askSkip || m.update == updateNone || m.update == updateNoneFail)
 	var backupErr *backup.Error
 	m.backup, m.suffix, backupErr = backup.Parse(inv, bo)
 	if conflict || backupErr != nil {
 		// GNU mv makes a single move that needs no backup, and then
 		// refuses the options.
-		if dir == "" && !m.exchange {
-			m.backup, m.verbose = backup.None, false
-			if _, err := inv.Lstat(ops[1]); err != nil {
-				m.move(ctx, ops[0], ops[1])
-			}
+		if dir == "" && !m.noTarget && !m.exchange {
+			m.simple(ops[0], ops[1])
 		}
 		if conflict {
 			return inv.Usage(1, "cannot combine --backup with --exchange, -n, or --update=none-fail")
@@ -185,11 +188,33 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		if ctx.Err() != nil {
 			break
 		}
+		if m.strip {
+			src = stripSlashes(src)
+		}
 		if !m.move(ctx, src, join(dir, path.Base(strings.TrimRight(src, "/")))) {
 			status = 1
 		}
 	}
 	return applet.Exit(status)
+}
+
+// simple renames src to dest when dest does not exist. It reports no error.
+func (m *mover) simple(src, dest string) {
+	info, err := m.lstat(src)
+	if err != nil {
+		return
+	}
+	sfs, sname, err := m.inv.Resolve(src)
+	if err != nil {
+		return
+	}
+	dfs, dname, err := m.inv.Resolve(dest)
+	if err != nil {
+		return
+	}
+	if _, err := fs.Lstat(dfs, dname); errors.Is(err, fs.ErrNotExist) {
+		_ = m.renameOne(sfs, sname, src, dfs, dname, dest, info)
+	}
 }
 
 // join returns the path of the file name in the directory dir.
@@ -219,6 +244,15 @@ func (m *mover) yes(q string) bool {
 	return line[0] == 'y' || line[0] == 'Y'
 }
 
+// skipped reports a file that mv does not replace, for --debug.
+// It returns true, because such a file is not an error.
+func (m *mover) skipped(dest string) bool {
+	if m.debug {
+		fmt.Fprintf(m.inv.Stdout, "skipped %s\n", m.inv.QuoteAlways(dest))
+	}
+	return true
+}
+
 // lstat returns the information of the source p. A slash at the end makes
 // it follow a link, and fail on a file that is not a directory, as
 // lstat(2) does.
@@ -246,142 +280,160 @@ func sameFile(a, b fs.FileInfo) bool {
 	return vfs.SameFile(a, b)
 }
 
-// sameEntry reports whether the paths a and b name one entry of a
-// directory.
-func (m *mover) sameEntry(a, b string) bool {
-	opts := realpath.Options{Missing: realpath.Any}
-	da, err := realpath.Canonicalize(m.inv, path.Dir(strings.TrimRight(a, "/")), opts)
-	if err != nil {
-		return false
-	}
-	db, err := realpath.Canonicalize(m.inv, path.Dir(strings.TrimRight(b, "/")), opts)
-	if err != nil {
-		return false
-	}
-	return da == db && path.Base(strings.TrimRight(a, "/")) == path.Base(strings.TrimRight(b, "/"))
-}
-
 // move moves the file src to dest. It reports whether it passed.
-func (m *mover) move(ctx context.Context, src, dest string) bool {
+func (m *mover) move(ctx context.Context, src, dest string) (ok bool) {
 	inv := m.inv
 	q := inv.QuoteAlways
-	shown := src
+	// The slashes of src and dest stay for the rename, and no message shows
+	// them with --strip-trailing-slashes. With -T, the rename has none.
+	from, to := src, dest
 	if m.strip {
-		shown, dest = stripSlashes(src), stripSlashes(dest)
+		src, dest = stripSlashes(src), stripSlashes(dest)
+		if m.noTarget {
+			from, to = src, dest
+		}
 	}
 	if dest == "" {
 		// GNU mv reads an empty DEST as the working directory, once it
 		// has found the source.
 		if info, err := m.lstat(src); err == nil && !info.IsDir() {
-			inv.Errorf("cannot overwrite directory %s with non-directory %s", q(dest), q(shown))
+			inv.Errorf("cannot overwrite directory %s with non-directory %s", q(dest), q(src))
 			return false
 		}
 	}
 	srcInfo, err := m.lstat(src)
 	if err != nil {
-		inv.Errorf("cannot stat %s: %s", q(shown), applet.ErrorText(applet.Unwrap(err)))
+		inv.Errorf("cannot stat %s: %s", q(src), applet.ErrorText(applet.Unwrap(err)))
 		return false
 	}
 	sfs, sname, err := inv.Resolve(src)
 	if err != nil {
-		inv.Errorf("cannot stat %s: %s", q(shown), applet.ErrorText(applet.Unwrap(err)))
+		inv.Errorf("cannot stat %s: %s", q(src), applet.ErrorText(applet.Unwrap(err)))
 		return false
 	}
 	dfs, dname, err := inv.Resolve(dest)
 	if err != nil {
-		m.fail(shown, dest, err)
+		m.fail(src, dest, err)
 		return false
 	}
 	var backupName string
 	destInfo, derr := fs.Lstat(dfs, dname)
-	if errors.Is(applet.Unwrap(derr), syscall.ENOTDIR) {
+	if !m.exchange && errors.Is(applet.Unwrap(derr), syscall.ENOTDIR) {
 		inv.Errorf("cannot stat %s: %s", q(dest), applet.ErrorText(syscall.ENOTDIR))
 		return false
 	}
-	if strings.HasSuffix(dest, "/") {
-		if _, err := m.lstat(dest); errors.Is(applet.Unwrap(err), syscall.ENOTDIR) {
-			inv.Errorf("cannot stat %s: %s", q(dest), applet.ErrorText(syscall.ENOTDIR))
+	if path.Base(dest) == "." {
+		destInfo, derr = inv.Stat(dest)
+	}
+	skip := derr == nil && (m.ask == askSkip || m.update == updateNone)
+	if strings.HasSuffix(to, "/") && !skip && (derr != nil || m.update != updateNoneFail) {
+		_, err := m.lstat(to)
+		switch {
+		case err != nil && m.exchange:
+			derr = err
+		case err != nil && !errors.Is(err, fs.ErrNotExist):
+			inv.Errorf("cannot stat %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
 			return false
 		}
 	}
+	if key, ok := id(srcInfo); ok && srcInfo.IsDir() {
+		if m.sources[key] {
+			inv.Errorf("warning: source directory %s specified more than once", q(src))
+			return true
+		}
+		m.sources[key] = true
+	}
 	if derr == nil {
 		switch {
-		case m.ask == askSkip:
-			return true
-		case m.update == updateNone:
-			return true
+		case skip:
+			return m.skipped(dest)
 		case m.update == updateNoneFail:
 			inv.Errorf("not replacing %s", q(dest))
 			return false
+		case m.same(src, dest, srcInfo, destInfo):
+			inv.Errorf("%s and %s are the same file", q(src), q(dest))
+			return false
 		case m.update == updateOlder && !srcInfo.IsDir() && !destInfo.ModTime().Before(srcInfo.ModTime()):
-			return true
+			return m.skipped(dest)
 		}
-		if m.same(src, dest, srcInfo, destInfo) {
-			inv.Errorf("%s and %s are the same file", q(shown), q(dest))
+		if !m.exchange && !destInfo.IsDir() && m.created.Refuses(dest, m.backup) {
+			inv.Errorf("will not overwrite just-created %s with %s", q(dest), q(src))
 			return false
 		}
 		switch {
 		case m.ask == askAlways:
 			if !m.yes(fmt.Sprintf("%s: overwrite %s? ", inv.Name(), q(dest))) {
-				return false
+				return m.skipped(dest)
 			}
 		case m.ask == askUnset && m.terminal && destInfo.Mode()&fs.ModeSymlink == 0 && vfs.Access(dfs, dname, vfs.AccessWrite) != nil:
 			bits := mode.FromFileMode(destInfo.Mode())
 			if !m.yes(fmt.Sprintf("%s: replace %s, overriding mode %04o (%s)? ", inv.Name(), q(dest), bits, mode.String(bits))) {
-				return false
+				return m.skipped(dest)
 			}
 		}
-		if !m.exchange {
+		if !m.exchange && (m.backup == backup.None || dots(src)) {
 			switch {
 			case srcInfo.IsDir() && !destInfo.IsDir():
-				inv.Errorf("cannot overwrite non-directory %s with directory %s", q(dest), q(shown))
+				inv.Errorf("cannot overwrite non-directory %s with directory %s", q(dest), q(src))
 				return false
 			case !srcInfo.IsDir() && destInfo.IsDir():
-				inv.Errorf("cannot overwrite directory %s with non-directory %s", q(dest), q(shown))
+				inv.Errorf("cannot overwrite directory %s with non-directory %s", q(dest), q(src))
 				return false
 			}
 		}
-		if backup.Destroys(dfs, dname, m.backup, m.suffix, src, srcInfo) {
-			inv.Errorf("backing up %s might destroy source;  %s not moved", q(dest), q(shown))
-			return false
-		}
-		if m.backup != backup.None {
+		if m.backup != backup.None && !dots(src) {
+			if backup.Destroys(dfs, dname, m.backup, m.suffix, src, srcInfo) {
+				inv.Errorf("backing up %s might destroy source;  %s not moved", q(dest), q(src))
+				return false
+			}
 			b, err := backup.Make(dfs, dname, m.backup, m.suffix)
 			if err != nil {
 				inv.Errorf("cannot backup %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
 				return false
 			}
 			backupName = dest + strings.TrimPrefix(b, dname)
+			defer func() {
+				if !ok && vfs.Rename(dfs, b, dname) == nil && m.verbose {
+					fmt.Fprintf(inv.Stdout, "%s -> %s (unbackup)\n", q(backupName), q(dest))
+				}
+			}()
 		}
-	} else if m.exchange && sfs == dfs && sname == dname {
-		inv.Errorf("%s and %s are the same file", q(shown), q(dest))
+	} else if m.exchange {
+		if sfs == dfs && sname == dname {
+			inv.Errorf("%s and %s are the same file", q(src), q(dest))
+		} else {
+			inv.Errorf("cannot exchange %s and %s: %s", q(src), q(dest), applet.ErrorText(applet.Unwrap(derr)))
+		}
 		return false
 	}
 	if m.exchange {
-		if err := m.swap(sfs, sname, dfs, dname); err != nil {
-			text := applet.ErrorText(applet.Unwrap(err))
-			if errors.Is(applet.Unwrap(err), syscall.ENOENT) {
-				// GNU mv 9.12 reports a missing DEST so.
-				text = "Unknown error -1"
-			}
-			inv.Errorf("cannot exchange %s and %s: %s", q(shown), q(dest), text)
+		err := error(syscall.EBUSY)
+		if !dots(src) && !dots(dest) {
+			err = m.swap(sfs, sname, dfs, dname)
+		}
+		if err != nil {
+			inv.Errorf("cannot exchange %s and %s: %s", q(src), q(dest), applet.ErrorText(applet.Unwrap(err)))
 			return false
 		}
 		if m.verbose {
-			fmt.Fprintf(inv.Stdout, "exchanged %s <-> %s\n", q(shown), q(dest))
+			fmt.Fprintf(inv.Stdout, "exchanged %s <-> %s\n", q(src), q(dest))
 		}
 		return true
 	}
-	err = m.renameOne(sfs, sname, src, dfs, dname, dest, srcInfo, derr == nil)
+	m.created.Add(dest)
+	if derr == nil {
+		from = src
+	}
+	err = m.renameOne(sfs, sname, from, dfs, dname, to, srcInfo)
 	if errors.Is(err, syscall.EXDEV) && !m.noCopy {
-		return m.across(ctx, sfs, sname, shown, dfs, dname, dest, derr == nil)
+		return m.across(ctx, sfs, sname, src, dfs, dname, dest, derr == nil && backupName == "", backupName)
 	}
 	if err != nil {
-		m.fail(shown, dest, err)
+		m.fail(src, dest, err)
 		return false
 	}
 	if m.verbose {
-		fmt.Fprintf(inv.Stdout, "renamed %s -> %s", q(shown), q(dest))
+		fmt.Fprintf(inv.Stdout, "renamed %s -> %s", q(src), q(dest))
 		if backupName != "" {
 			fmt.Fprintf(inv.Stdout, " (backup: %s)", q(backupName))
 		}
@@ -394,7 +446,7 @@ func (m *mover) move(ctx context.Context, src, dest string) bool {
 // lose it. A backup keeps a hard link, and a file that a link names.
 func (m *mover) same(src, dest string, srcInfo, destInfo fs.FileInfo) bool {
 	if sameFile(srcInfo, destInfo) {
-		return m.backup == backup.None || m.exchange || m.sameEntry(src, dest)
+		return m.backup == backup.None || m.exchange || realpath.SameEntry(m.inv, src, dest)
 	}
 	if srcInfo.Mode()&fs.ModeSymlink == 0 || destInfo.Mode()&fs.ModeSymlink != 0 || m.backup != backup.None {
 		return false
@@ -411,24 +463,61 @@ func (m *mover) swap(sfs fs.FS, sname string, dfs fs.FS, dname string) error {
 	return vfs.Exchange(sfs, sname, dname)
 }
 
-// renameOne renames the file sname of sfs, the path src, to dname of dfs,
-// the path dest. exists is true when dest exists.
-func (m *mover) renameOne(sfs fs.FS, sname, src string, dfs fs.FS, dname, dest string, srcInfo fs.FileInfo, exists bool) error {
-	switch {
-	case strings.HasSuffix(src, "/") && srcInfo.IsDir():
-		// rename(2) refuses a link to a directory that a slash follows.
-		if l, err := fs.Lstat(sfs, sname); err == nil && l.Mode()&fs.ModeSymlink != 0 {
-			return syscall.ENOTDIR
-		}
-	case strings.HasSuffix(dest, "/") && !exists && !srcInfo.IsDir():
-		return syscall.ENOTDIR
+// dots reports whether the last part of p is "." or "..".
+func dots(p string) bool {
+	b := path.Base(strings.TrimRight(p, "/"))
+	return b == "." || b == ".."
+}
+
+// crosses reports whether the folder of dname is on another file system than
+// the file that info describes.
+func crosses(info fs.FileInfo, dfs fs.FS, dname string) bool {
+	dir, err := fs.Stat(dfs, path.Dir(dname))
+	if err != nil {
+		return false
 	}
-	if base := path.Base(strings.TrimRight(src, "/")); (base == "." || base == "..") && srcInfo.IsDir() {
-		// rename(2) refuses a path that ends in "." or "..".
+	st, ok := vfs.StatOf(info)
+	dt, dok := vfs.StatOf(dir)
+	return ok && dok && st.Dev != dt.Dev
+}
+
+// refuses returns the error that rename(2) gives for the last part of the
+// path src or of the path dest, or nil.
+func (m *mover) refuses(sfs fs.FS, sname, src string, dfs fs.FS, dname, dest string, srcInfo fs.FileInfo) error {
+	if dots(src) || dots(dest) {
+		if _, err := fs.Lstat(dfs, dname); dots(dest) && err != nil {
+			return applet.Unwrap(err)
+		}
 		return syscall.EBUSY
 	}
+	if strings.HasSuffix(src, "/") {
+		if l, err := fs.Lstat(sfs, sname); err == nil && !l.IsDir() {
+			return syscall.ENOTDIR
+		}
+	}
+	if strings.HasSuffix(dest, "/") && !srcInfo.IsDir() {
+		if t, err := fs.Stat(dfs, dname); err != nil || !t.IsDir() {
+			return syscall.ENOTDIR
+		}
+	}
+	return nil
+}
+
+// renameOne renames the file sname of sfs, the path src, to dname of dfs,
+// the path dest.
+func (m *mover) renameOne(sfs fs.FS, sname, src string, dfs fs.FS, dname, dest string, srcInfo fs.FileInfo) error {
 	if sfs != dfs {
 		return syscall.EXDEV
+	}
+	// rename(2) refuses some names that end in a slash or a dot, and a path
+	// of fsys cannot hold them. It looks at the file systems first.
+	if strings.HasSuffix(src, "/") || strings.HasSuffix(dest, "/") || dots(src) || dots(dest) {
+		if crosses(srcInfo, dfs, dname) {
+			return syscall.EXDEV
+		}
+		if err := m.refuses(sfs, sname, src, dfs, dname, dest, srcInfo); err != nil {
+			return err
+		}
 	}
 	if srcInfo.IsDir() && (dname == sname || strings.HasPrefix(dname, sname+"/")) {
 		// rename(2) of Linux refuses a move of a directory into itself

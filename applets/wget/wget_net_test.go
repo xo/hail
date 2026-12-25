@@ -13,10 +13,12 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -49,6 +51,32 @@ func server(t *testing.T) *httptest.Server {
 	})
 	mux.HandleFunc("/loop", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/loop", http.StatusFound)
+	})
+	// the response is the value of the query r, as it is
+	mux.HandleFunc("/raw/", func(w http.ResponseWriter, r *http.Request) {
+		c, buf, err := w.(http.Hijacker).Hijack()
+		if err != nil {
+			return
+		}
+		defer c.Close()
+		_, _ = buf.WriteString(strings.ReplaceAll(r.URL.Query().Get("r"), "\n", "\r\n"))
+		_ = buf.Flush()
+	})
+	mux.HandleFunc("/go", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Location", r.URL.Query().Get("u"))
+		w.WriteHeader(http.StatusFound)
+	})
+	// a server that asks for a user, and then shows the request
+	mux.HandleFunc("/ask", func(w http.ResponseWriter, r *http.Request) {
+		if u, p, ok := r.BasicAuth(); ok {
+			_, _ = fmt.Fprintf(w, "host %s user %s password %s\n", strings.Split(r.Host, ":")[0], u, p)
+			return
+		}
+		w.Header().Set("WWW-Authenticate", `Basic realm="x"`)
+		http.Error(w, "no", http.StatusUnauthorized)
+	})
+	mux.HandleFunc("/longhead", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Long", strings.Repeat("x", 100000))
 	})
 	mux.HandleFunc("/404", http.NotFound)
 	mux.HandleFunc("/500", func(w http.ResponseWriter, _ *http.Request) {
@@ -272,6 +300,15 @@ func tree(t *testing.T, dir string) string {
 	return b.String()
 }
 
+// raw returns the URL whose response is text.
+func raw(text string) string { return "@U/raw/?r=" + url.QueryEscape(text) }
+
+// rawName returns the name of the file of the response text, as the path f
+// names it.
+func rawName(text string) string {
+	return "f?r=" + strings.NewReplacer("/", "%2F", "\n", "%0A", " ", "+").Replace(text)
+}
+
 // TestReference runs GNU Wget and the applet against the same server, and
 // compares the statuses, the files, the lines of -nv and those of -S.
 func TestReference(t *testing.T) {
@@ -323,6 +360,43 @@ func TestReference(t *testing.T) {
 		{args: []string{"-nv", "-4", "http://[::1]:1/"}},
 		{args: []string{"-nv", "foo:bar"}},
 		{args: []string{"-nv", "a.b:c"}},
+		// the user and the headers after a redirect to another host
+		{args: []string{"-nv", "-O", "-", "--user=u", "--password=p", "@U/go?u=" + url.QueryEscape("@L/ask")}},
+		{args: []string{"-nv", "-O", "-", "--auth-no-challenge", "--user=u", "--password=p", "@U/go?u=" + url.QueryEscape("@L/ask")}},
+		{args: []string{"-nv", "-O", "-", "--auth-no-challenge", "--user=u", "--password=p", "@U/go?u=" + url.QueryEscape("@L/echo")}},
+		{args: []string{"-nv", "-O", "-", "http://u:p@@H/go?u=" + url.QueryEscape("@L/ask")}},
+		{args: []string{"-nv", "-O", "-", "http://u:p@@H/go?u=" + url.QueryEscape("@U/ask")}},
+		{args: []string{"-nv", "-O", "-", "http://u:p@@H/go?u=/ask"}},
+		{args: []string{"-nv", "-O", "-", "--auth-no-challenge", "http://u:p@@H/go?u=" + url.QueryEscape("@L/ask")}},
+		{args: []string{"-nv", "-O", "-", "--auth-no-challenge", "http://u:p@@H/go?u=" + url.QueryEscape("@L/echo")}},
+		{args: []string{"-nv", "-O", "-", "@U/go?u=" + url.QueryEscape("http://a:b@localhost:PORT/ask")}},
+		{args: []string{"-nv", "-O", "-", "--user=u", "--password=p", "@U/go?u=" + url.QueryEscape("http://a:b@localhost:PORT/ask")}},
+		{args: []string{"-nv", "-O", "-", "--user=u", "--password=p", "http://a:b@@H/ask"}},
+		{args: []string{"-nv", "-O", "-", "--header=Authorization: x", "--header=Cookie: k=v", "--header=X-A: 1", "@U/go?u=" + url.QueryEscape("@L/echo")}},
+		{args: []string{"-nv", "-O", "-", "--header=Host: h.test", "@U/go?u=" + url.QueryEscape("@L/echo")}},
+		{args: []string{"-nv", "--user=u", "--password=p", "@U/ask", "@U/echo", "@L/echo"}},
+		// the text of a server on the terminal, and the names that it gives
+		{args: []string{"-nv", "-S", "-O", "-", raw("HTTP/1.1 200 O\x1b[31mK\nX-A: \x1b]0;t\x07\x9b\xff\nContent-Length: 1\n\nx")}},
+		{args: []string{"-nv", raw("HTTP/1.1 404 N\x1b[31mo\nContent-Length: 0\n\n")}},
+		{args: []string{"-nv", raw("HTTP/1.1 302 F\nConnection: close\nLocation: /hello?\x1b[31m\nContent-Length: 0\n\n")}},
+		{args: []string{"-nv", raw("HTTP/1.1 302 F\nConnection: close\nLocation: file:///etc/passwd\nContent-Length: 0\n\n")}},
+		{args: []string{"-nv", "--content-disposition", raw("HTTP/1.1 200 OK\nContent-Disposition: attachment; filename=\"../../e\x1bs\"\nContent-Length: 1\n\nx")}},
+		{args: []string{"-nv", "--content-disposition", raw("HTTP/1.1 200 OK\nContent-Disposition: attachment; filename=\".wgetrc\"\nContent-Length: 1\n\nx")}},
+		{args: []string{"-nv", "--content-disposition", raw("HTTP/1.1 200 OK\nContent-Disposition: attachment; filename=\"/abs/f\"\nContent-Length: 1\n\nx")}},
+		{args: []string{"-nv", "@U/raw/a%1b%5b31m%2e%2e%2fb%7f%80%9f%c3%a9%3f%25%?r=" + url.QueryEscape("HTTP/1.1 200 OK\nContent-Length: 1\n\nx")}},
+		{args: []string{"-nv", "@U/dir/a/../%2e%2E/./dir/b;c/d e|\\^`{}<>/..?x/../y"}},
+		{args: []string{"-nv", "@U/dir/a/.."}},
+		{args: []string{"-nv", "@U/dir/a/%2e%2E"}},
+		{args: []string{"-nv", "-P", "p", "@U/dir/x/..?q=%2e%2e%2f"}},
+		{args: []string{"-nv", "-t1", "-O", "-", "@U/longhead"}},
+		{args: []string{"-nv", "-O", "-", "http://localhost:1/"}},
+		// a range that is not the one of -c
+		{args: []string{"-nv", "-c", "-O-", "@U/hello"}},
+		{args: []string{"-nv", "-t1", "-c", "@U/raw/f?r=" + url.QueryEscape("HTTP/1.1 206 P\nContent-Range: bytes 0-3/8\nContent-Length: 4\n\nabcd")}, setup: map[string]string{rawName("HTTP/1.1 206 P\nContent-Range: bytes 0-3/8\nContent-Length: 4\n\nabcd"): "0123"}},
+		{args: []string{"-nv", "-t1", "-c", "@U/raw/f?r=" + url.QueryEscape("HTTP/1.1 206 P\nContent-Range: bytes 4-7/8\nContent-Length: 4\n\nabcd")}, setup: map[string]string{rawName("HTTP/1.1 206 P\nContent-Range: bytes 4-7/8\nContent-Length: 4\n\nabcd"): "0123"}},
+		{args: []string{"-nv", "-t1", "-c", "@U/raw/f?r=" + url.QueryEscape("HTTP/1.1 206 P\nContent-Length: 4\n\nabcd")}, setup: map[string]string{rawName("HTTP/1.1 206 P\nContent-Length: 4\n\nabcd"): "0123"}},
+		{args: []string{"-nv", "-t1", "-O", "-", raw("HTTP/1.1 206 P\nContent-Range: bytes 4-7/8\nContent-Length: 4\n\nabcd")}},
+		{args: []string{"-nv", "-t1", "-O", "-", raw("HTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\n-1\nabcd\n0\n\n")}},
 		{args: []string{"-q", "-o", "log", "@U/404"}},
 		{args: []string{"-nv", "-a", "log", "@U/hello"}, setup: map[string]string{"log": "old\n"}},
 		{args: []string{"--body-data=x", "@U/echo"}},
@@ -330,6 +404,8 @@ func TestReference(t *testing.T) {
 		{args: []string{"--bogus"}},
 		{args: []string{}},
 	}
+	local := fmt.Sprintf("http://localhost:%d", port)
+	fill := strings.NewReplacer("@U", s.URL, "@L", local, "@H", s.Listener.Addr().String(), url.QueryEscape("@U"), url.QueryEscape(s.URL), url.QueryEscape("@L"), url.QueryEscape(local), "PORT", fmt.Sprint(port))
 	clean := func(s, u string) string {
 		s = stamp.ReplaceAllString(s, "TIME")
 		s = strings.ReplaceAll(s, u, "@U")
@@ -353,16 +429,23 @@ func TestReference(t *testing.T) {
 				t.Fatal(err)
 			}
 			for name, data := range tt.setup {
-				if err := os.WriteFile(filepath.Join(dir, name), []byte(strings.ReplaceAll(data, "@U", s.URL)), 0o644); err != nil {
+				if err := os.WriteFile(filepath.Join(dir, name), []byte(fill.Replace(data)), 0o644); err != nil {
 					t.Fatal(err)
 				}
 			}
 			args := []string{"wget"}
 			for _, a := range tt.args {
-				args = append(args, strings.ReplaceAll(a, "@U", s.URL))
+				args = append(args, fill.Replace(a))
 			}
 			st, stdout, stderr := realRun(t, cmd, dir, args...)
 			stderr = strings.ReplaceAll(stderr, "/usr/bin/wget:", "wget:")
+			if slices.ContainsFunc(tt.args, func(a string) bool {
+				return strings.Contains(a, "localhost") || strings.Contains(a, "@L") || strings.Contains(a, url.QueryEscape("@L"))
+			}) {
+				// GNU Wget goes on with the connection to 127.0.0.1 for
+				// localhost, and the applet connects again
+				stderr = strings.ReplaceAll(stderr, "failed: Connection refused.\n", "")
+			}
 			got[i] = fmt.Sprintf("status %d\nstdout:\n%s\nstderr:\n%s\nfiles:\n%s", st, clean(stdout, s.URL), clean(stderr, s.URL), clean(tree(t, dir), s.URL))
 		}
 		if got[0] != got[1] {

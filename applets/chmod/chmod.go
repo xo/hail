@@ -43,11 +43,14 @@ type changer struct {
 	report   verbosity
 	silent   bool
 	noDeref  bool
+	// logical is true with -R -L, which follows each link.
+	logical bool
+	// physical is true with -R -P, which follows no link.
+	physical bool
 	umask    uint32
-	// noWho is true for a mode after a dash, such as -w, with a clause that
-	// names no users, so that the umask can keep a bit that the mode asks
-	// to change. chmod says nothing of the umask for a mode such as +w.
-	noWho bool
+	// surprise is true for a mode after a dash, such as -w. The umask can
+	// keep a bit that such a mode asks to change, and chmod then says so.
+	surprise bool
 }
 
 // dashModes takes the arguments that are modes after a dash, such as -w,
@@ -66,7 +69,7 @@ func dashModes(args []string) ([]string, string) {
 			rest = append(rest, a)
 			continue
 		}
-		if len(a) > 1 && a[0] == '-' && strings.IndexByte("rwxXst", a[1]) >= 0 {
+		if len(a) > 1 && a[0] == '-' && strings.IndexByte("rwxXstugoa,+=01234567", a[1]) >= 0 {
 			// A mode with a bad character after the dash is a mode too, so
 			// that the message names it.
 			modes = append(modes, a)
@@ -138,7 +141,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			return inv.Usage(1, "invalid mode: %s", inv.Quote(modeText))
 		}
 		c.mode = m
-		c.noWho = dashMode != "" && noWho(modeText)
+		c.surprise = dashMode != ""
 	}
 	c.out = bufio.NewWriter(inv.Stdout)
 	defer c.out.Flush()
@@ -163,19 +166,6 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	return applet.Exit(status)
 }
 
-// noWho reports whether a clause of the symbolic mode s names no users.
-func noWho(s string) bool {
-	if s != "" && s[0] >= '0' && s[0] <= '7' {
-		return false
-	}
-	for _, clause := range strings.Split(s, ",") {
-		if clause != "" && strings.IndexByte("ugoa", clause[0]) < 0 {
-			return true
-		}
-	}
-	return false
-}
-
 // isRoot reports whether the path p names the root.
 func isRoot(inv *applet.Invocation, p string) bool {
 	return inv.IsRoot(p)
@@ -188,6 +178,8 @@ func (c *changer) file(ctx context.Context, p string, recursive bool, follow wal
 		follow = walk.Logical
 	}
 	ok := true
+	c.logical = recursive && follow == walk.Logical
+	c.physical = recursive && follow == walk.Physical
 	err := walk.Walk(ctx, c.inv, p, walk.Options{Follow: follow}, func(e *walk.Entry) error {
 		if e.Post {
 			if e.Err != nil && (follow != walk.Logical || !errors.Is(e.Err, walk.ErrLoop)) {
@@ -234,9 +226,12 @@ func (c *changer) entry(e *walk.Entry) bool {
 	}
 	info := e.Info
 	if info.Mode()&fs.ModeSymlink != 0 {
-		if e.Parent == nil && !c.noDeref && dangling(e) {
+		if (e.Parent == nil && !c.physical || c.logical) && !c.noDeref && c.dangling(e) {
 			if !c.silent {
 				c.inv.Errorf("cannot operate on dangling symlink %s", c.inv.QuoteAlways(e.Path))
+			}
+			if c.report == verbose {
+				c.line("%s could not be accessed\n", c.inv.QuoteAlways(e.Path))
 			}
 			return false
 		}
@@ -247,6 +242,9 @@ func (c *changer) entry(e *walk.Entry) bool {
 	}
 	if c.noDeref && e.Parent == nil {
 		if lst, err := fs.Lstat(e.FS, e.FSName); err == nil && lst.Mode()&fs.ModeSymlink != 0 {
+			if c.report == verbose {
+				c.line("neither symbolic link %s nor referent has been changed\n", c.inv.QuoteAlways(e.Path))
+			}
 			return true
 		}
 	}
@@ -286,8 +284,8 @@ func (c *changer) entry(e *walk.Entry) bool {
 	case nm == old && c.report == verbose:
 		c.line("mode of %s retained as %s\n", c.inv.QuoteAlways(e.Path), show(old))
 	}
-	if c.noWho && !c.useRef {
-		if want := c.mode.Apply(old, info.IsDir(), 0); want != nm {
+	if c.surprise && !c.useRef {
+		if want := c.mode.Apply(old, info.IsDir(), 0); nm&^want != 0 {
 			if !c.silent {
 				c.inv.Errorf("%s: new permissions are %s, not %s", c.inv.QuoteFile(e.Path), mode.String(nm), mode.String(want))
 			}
@@ -297,10 +295,9 @@ func (c *changer) entry(e *walk.Entry) bool {
 	return true
 }
 
-// dangling reports whether the root of e is a symbolic link that names no
-// file.
-func dangling(e *walk.Entry) bool {
-	_, err := fs.Stat(e.FS, e.FSName)
+// dangling reports whether the symbolic link of e names no file.
+func (c *changer) dangling(e *walk.Entry) bool {
+	_, err := c.inv.Stat(e.Path)
 	return err != nil
 }
 

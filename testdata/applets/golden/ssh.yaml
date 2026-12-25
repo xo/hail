@@ -216,3 +216,31 @@ cases:
   stdout: ""
   stderr: "Connection closed by UNKNOWN port 65535\r\n"
   status: 255
+- name: a user with a dollar sign
+  stdout: ""
+  stderr: "remote username contains invalid characters\r\n"
+  status: 255
+- name: a user with a backslash
+  stdout: ""
+  stderr: "remote username contains invalid characters\r\n"
+  status: 255
+- name: a user with an escaped character in an address
+  stdout: ""
+  stderr: "remote username contains invalid characters\r\n"
+  status: 255
+- name: a user with a zero byte in an address
+  stdout: ""
+  stderr: "usage: ssh [-46AaCfGgKkMNnqsTtVvXxYyZ] [-B bind_interface] [-b bind_address]\n           [-c cipher_spec] [-D [bind_address:]port] [-E log_file]\n           [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file]\n           [-J destination] [-L address] [-l login_name] [-m mac_spec]\n           [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address]\n           [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]]\n           destination [command [argument ...]]\n       ssh [-Q query_option]\n"
+  status: 255
+- name: an address with a path
+  stdout: ""
+  stderr: "usage: ssh [-46AaCfGgKkMNnqsTtVvXxYyZ] [-B bind_interface] [-b bind_address]\n           [-c cipher_spec] [-D [bind_address:]port] [-E log_file]\n           [-e escape_char] [-F configfile] [-I pkcs11] [-i identity_file]\n           [-J destination] [-L address] [-l login_name] [-m mac_spec]\n           [-O ctl_cmd] [-o option] [-P tag] [-p port] [-R address]\n           [-S ctl_path] [-W host:port] [-w local_tun[:remote_tun]]\n           destination [command [argument ...]]\n       ssh [-Q query_option]\n"
+  status: 255
+- name: a jump host with a bad user
+  stdout: ""
+  stderr: "parse_jump: invalid username \"a$b\"\r\nInvalid -J argument\r\n"
+  status: 255
+- name: a jump host with a path
+  stdout: ""
+  stderr: "Invalid -J argument\r\n"
+  status: 255

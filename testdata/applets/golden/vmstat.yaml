@@ -1,6 +1,6 @@
-# The answers of vmstat from procps-ng 4.0.7 to the cases in testdata/applets/vmstat.yaml,
+# The answers of vmstat from procps-ng 4.0.8 to the cases in testdata/applets/vmstat.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: vmstat from procps-ng 4.0.7
+reference: vmstat from procps-ng 4.0.8
 cases:
 - name: a bad unit
   stdout: ""

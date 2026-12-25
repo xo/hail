@@ -1,6 +1,6 @@
-# The answers of join (GNU coreutils) 9.12 to the cases in testdata/applets/join.yaml,
+# The answers of join (GNU coreutils) 9.13 to the cases in testdata/applets/join.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: join (GNU coreutils) 9.12
+reference: join (GNU coreutils) 9.13
 cases:
 - name: two files
   stdout: |
@@ -4230,7 +4230,7 @@ cases:
   status: 1
 - name: both files are the standard input
   stdout: ""
-  stderr: "join: both files cannot be standard input\n"
+  stderr: "join: both files cannot be standard input: Invalid or incomplete multibyte or wide character\n"
   status: 1
 - name: a missing file
   stdout: ""

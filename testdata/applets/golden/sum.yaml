@@ -1,6 +1,6 @@
-# The answers of sum (GNU coreutils) 9.12 to the cases in testdata/applets/sum.yaml,
+# The answers of sum (GNU coreutils) 9.13 to the cases in testdata/applets/sum.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: sum (GNU coreutils) 9.12
+reference: sum (GNU coreutils) 9.13
 cases:
 - name: the standard input
   stdout: |

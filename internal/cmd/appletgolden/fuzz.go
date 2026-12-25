@@ -35,6 +35,8 @@ type fuzzOptions struct {
 // fuzzer holds what the random runs of one applet need, beyond the flags
 // that its help lists. A new applet takes an entry in fuzzers.
 type fuzzer struct {
+	// always holds the arguments that each run starts with.
+	always []string
 	// values holds the values to try for a flag, by the name of its value
 	// in the help, such as LIST or [-]NUM. A name that is not here takes
 	// the values of numbers.
@@ -181,6 +183,26 @@ var fuzzers = map[string]fuzzer{
 			"PAT":       {"f1", "*1", "d", "[!f]*", "?"},
 		},
 		files: true, maxOperands: 2, exact: true,
+	},
+	"pr": {
+		// The header holds the time, so no run writes it.
+		always: []string{"-t"},
+		flags: []flagSpec{
+			{short: "2"}, {short: "3"}, {short: "4"}, {short: "a"}, {short: "d"}, {short: "m"}, {short: "r"},
+			{short: "c"}, {short: "v"}, {short: "J"},
+			{short: "e", value: "TAB"}, {short: "i", value: "TAB"}, {short: "n", value: "TAB"},
+			{short: "l", value: "LINES"}, {short: "o", value: "MARGIN"}, {short: "N", value: "MARGIN"},
+			{short: "S", value: "SEP"}, {short: "s", value: "SEP"},
+			{short: "w", value: "WIDTH"}, {short: "W", value: "WIDTH"},
+		},
+		values: map[string][]string{
+			"TAB":    {"", "1", "2", "3", "4", "8", ":", ":2", "x", "0", ":0", " 1"},
+			"LINES":  {"1", "2", "3", "5", "10", "11", "20", "0"},
+			"MARGIN": {"0", "1", "2", "3", "8", "-1", "x"},
+			"SEP":    {"", " ", ":", "::", " | ", "\t", "x"},
+			"WIDTH":  {"1", "2", "3", "5", "7", "8", "9", "10", "15", "20", "40", "0"},
+		},
+		words: []string{"a", "b", "abc", "abcdefghij", " ", "  ", "\t", "\t\t", "\f", "\x01", "\xff", "é", "\r"},
 	},
 	"head": {
 		values: map[string][]string{"[-]NUM": append(slices.Clone(numbers), "-0", "-1", "-5", "-1k", "+1")},
@@ -511,7 +533,7 @@ func (fz fuzzer) randomCase(r *rand.Rand, name string, flags []flagSpec) applett
 		}
 		args = slices.Insert(args, at, op)
 	}
-	c.Args = append(c.Args, args...)
+	c.Args = append(append(c.Args, fz.always...), args...)
 	words := fz.words
 	if words == nil {
 		words = textWords

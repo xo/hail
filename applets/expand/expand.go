@@ -1,7 +1,7 @@
 // Package expand holds the applets expand and unexpand, which follow
 // expand and unexpand of GNU coreutils (D47, D51). expand turns tabs into
 // spaces, and unexpand turns blanks into tabs. In a locale of UTF-8 they
-// count the columns of each character, as GNU 9.12 does.
+// count the columns of each character, as GNU 9.13 does.
 package expand
 
 import (

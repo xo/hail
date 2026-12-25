@@ -133,7 +133,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		v, err := num.Parse(s, "")
 		switch {
 		case strings.HasPrefix(strings.TrimLeft(s, " \t\n\v\f\r"), "-"):
-			return fail("invalid maximum number of unchanged stats between opens: %s: Value too large for defined data type", inv.Quote(s))
+			return fail("invalid maximum number of unchanged stats between opens: %s: Numerical result out of range", inv.Quote(s))
 		case errors.Is(err, num.ErrOverflow):
 			v = math.MaxUint64
 		case err != nil:

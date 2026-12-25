@@ -4,9 +4,11 @@ import (
 	"bufio"
 	"context"
 	"io/fs"
+	"strings"
 	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/ox"
 )
 
@@ -99,6 +101,7 @@ func runRealpath(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	out := bufio.NewWriter(inv.Stdout)
 	status := 0
+	q := quotestyle.Output(inv, zero)
 	for _, p := range files {
 		if ctx.Err() != nil {
 			break
@@ -111,7 +114,7 @@ func runRealpath(ctx context.Context, inv *applet.Invocation) applet.Result {
 		if relTo != "" && (relBase == "" || Under(c, relBase)) {
 			c = Relative(c, relTo)
 		}
-		_, _ = out.WriteString(c)
+		_, _ = out.WriteString(q.Name(c))
 		_ = out.WriteByte(end)
 	}
 	if err := out.Flush(); err != nil {
@@ -157,6 +160,7 @@ func runReadlink(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	out := bufio.NewWriter(inv.Stdout)
 	status := 0
+	q := quotestyle.Output(inv, zero)
 	for _, p := range files {
 		if ctx.Err() != nil {
 			break
@@ -175,7 +179,7 @@ func runReadlink(ctx context.Context, inv *applet.Invocation) applet.Result {
 			status = 1
 			continue
 		}
-		_, _ = out.WriteString(v)
+		_, _ = out.WriteString(q.Name(v))
 		switch {
 		case noNewline:
 		case zero:
@@ -195,6 +199,10 @@ func link(inv *applet.Invocation, p string) (string, error) {
 	fsys, name, err := inv.Resolve(p)
 	if err != nil {
 		return "", err
+	}
+	if strings.HasSuffix(p, "/") {
+		// The slash names the file that a link names, which is no link.
+		return "", &fs.PathError{Op: "readlink", Path: p, Err: syscall.EINVAL}
 	}
 	return fs.ReadLink(fsys, name)
 }

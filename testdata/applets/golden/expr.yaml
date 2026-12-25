@@ -1,6 +1,6 @@
-# The answers of expr (GNU coreutils) 9.12 to the cases in testdata/applets/expr.yaml,
+# The answers of expr (GNU coreutils) 9.13 to the cases in testdata/applets/expr.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: expr (GNU coreutils) 9.12
+reference: expr (GNU coreutils) 9.13
 cases:
 - name: no operand
   stdout: ""

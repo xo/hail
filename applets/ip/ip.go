@@ -1,4 +1,4 @@
-// Package ip is the applet ip, which follows ip of iproute2 7.3.0 (D47,
+// Package ip is the applet ip, which follows ip of iproute2 7.4.0 (D47,
 // D51), with the objects link, address, route, neighbor and rule. The
 // names ipaddr, iplink, ipneigh, iproute and iprule of BusyBox run ip with
 // one object. It reads and changes the network through the part
@@ -46,7 +46,7 @@ type options struct {
 type colorChoice int
 
 // The choices of -color. Without the option, ip colors only on a terminal,
-// and not when NO_COLOR is set, as ip of iproute2 7.3.0 does on Arch
+// and not when NO_COLOR is set, as ip of iproute2 7.4.0 does on Arch
 // Linux. -color=auto colors on a terminal even when NO_COLOR is set.
 const (
 	colorDefault colorChoice = iota

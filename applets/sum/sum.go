@@ -20,6 +20,7 @@ import (
 	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/ox"
 )
 
@@ -237,7 +238,7 @@ func runFiles(ctx context.Context, inv *applet.Invocation, o *options, files []s
 		files = []string{"-"}
 	}
 	out := bufio.NewWriterSize(inv.Stdout, 64*1024)
-	s := &summer{inv: inv, o: o, out: out, stdin: inv.Stdin}
+	s := &summer{inv: inv, o: o, out: out, stdin: inv.Stdin, names: quotestyle.Output(inv, o.zero || o.perl)}
 	ok := true
 	for _, name := range files {
 		if ctx.Err() != nil {
@@ -279,7 +280,8 @@ func setLength(inv *applet.Invocation, o *options) (applet.Result, bool) {
 	s := strings.TrimLeft(o.length, " \t\n\v\f\r")
 	s = strings.TrimPrefix(s, "+")
 	if strings.HasPrefix(s, "-") {
-		inv.Errorf("invalid length: %s: %s", q, applet.ErrorText(syscall.EOVERFLOW))
+		inv.Errorf("invalid length: %s", q)
+		inv.Errorf("length is not a multiple of 8")
 		return applet.Exit(1), false
 	}
 	if s == "" || strings.Trim(s, "0123456789") != "" {
@@ -340,6 +342,8 @@ type summer struct {
 	inv *applet.Invocation
 	o   *options
 	out *bufio.Writer
+	// names quotes the names of the files in the output.
+	names *quotestyle.Quoter
 	// shown names the algorithm of the last line that was a checksum,
 	// which GNU names in the message of a line that is not.
 	shown string
@@ -458,15 +462,15 @@ func (s *summer) printFile(ctx context.Context, name string, named bool) error {
 	case o.d.a.legacy:
 		b = legacyLine(o.d.a, sum, size)
 		if named {
-			b = append(append(b, ' '), name...)
+			b = append(append(b, ' '), s.names.Name(name)...)
 		}
 	default:
 		text := hex.EncodeToString(sum)
 		if o.b64 {
 			text = base64.StdEncoding.EncodeToString(sum)
 		}
-		shown := name
-		if e := o.escape(name); !o.zero && e != name {
+		shown := s.names.Name(name)
+		if e := o.escape(name); s.names.Style == quotestyle.Literal && !o.zero && e != name {
 			b = append(b, '\\')
 			shown = e
 		}

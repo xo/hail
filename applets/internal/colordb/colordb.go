@@ -1,6 +1,6 @@
 // Package colordb holds the database of colors of dircolors, which ls also
 // reads to decide whether a terminal takes colors (D47). database.go holds
-// the text, from GNU coreutils 9.12, under the notice at its top.
+// the text, from GNU coreutils 9.13, under the notice at its top.
 package colordb
 
 import (

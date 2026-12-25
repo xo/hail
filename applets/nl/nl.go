@@ -86,7 +86,11 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			st := style{kind: s[0]}
 			if st.kind == 'p' {
 				st.pattern = s[1:]
-				re, err := regex.Compile(st.pattern, 0)
+				var flags regex.Flags
+				if inv.UTF8() {
+					flags = regex.UTF8
+				}
+				re, err := regex.Compile(st.pattern, flags)
 				if err != nil {
 					return fail("%v", err)
 				}
@@ -278,6 +282,8 @@ func (n *numberer) line(text []byte) error {
 	o := n.o
 	d := o.delim
 	switch {
+	case d == "":
+		// No line starts a section.
 	case string(text) == d+d+d:
 		return n.start(header)
 	case string(text) == d+d:

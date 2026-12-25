@@ -119,3 +119,18 @@ cases:
     args: [chown, "--from=nosuch:", "0", f]
     files:
       - {path: f, data: "f\n"}
+  - name: an empty owner and a dangling link with -v
+    args: ["chown", "-v", "", "l"]
+    files:
+      - {path: l, link: no}
+  - name: an empty owner and a missing file with -v
+    args: ["chown", "-v", "", "no"]
+  - name: an empty owner and a dangling link in a tree
+    args: ["chown", "-R", "-L", "-v", "", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/l, link: no}
+  - name: a file that ends in a slash
+    args: ["chown", "", "a/"]
+    files:
+      - {path: a, data: "a"}

@@ -1,6 +1,6 @@
-# The answers of pwdx from procps-ng 4.0.7 to the cases in testdata/applets/pwdx.yaml,
+# The answers of pwdx from procps-ng 4.0.8 to the cases in testdata/applets/pwdx.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: pwdx from procps-ng 4.0.7
+reference: pwdx from procps-ng 4.0.8
 cases:
 - name: a word
   stdout: ""

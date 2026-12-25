@@ -12,11 +12,6 @@ func linkText(target string) string {
 	return target
 }
 
-// rename moves the file oldp to newp.
-func rename(oldp, newp string) error {
-	return os.Rename(oldp, newp)
-}
-
 // remove removes the file p.
 func remove(p string) error {
 	return os.Remove(p)

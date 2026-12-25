@@ -1,6 +1,6 @@
-# The answers of true (GNU coreutils) 9.12 to the cases in testdata/applets/true.yaml,
+# The answers of true (GNU coreutils) 9.13 to the cases in testdata/applets/true.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: true (GNU coreutils) 9.12
+reference: true (GNU coreutils) 9.13
 cases:
 - name: no argument
   stdout: ""

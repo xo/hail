@@ -1,6 +1,6 @@
-# The answers of *** lz4 v1.11.1 64-bit multithread, by Yann Collet *** to the cases in testdata/applets/lz4cat.yaml,
+# The answers of *** lz4 v1.12.0 64-bit multithread, by Yann Collet *** to the cases in testdata/applets/lz4cat.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***"
+reference: "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***"
 cases:
 - name: one file
   stdout: |
@@ -74,9 +74,9 @@ cases:
   - path: e
     mode: "644"
 - name: a short file
-  stdout: ""
-  stderr: "Error 40 : Unrecognized header : Magic Number unreadable \n"
-  status: 40
+  stdout: abc
+  stderr: ""
+  status: 0
   files:
   - path: c
     data: abc
@@ -114,8 +114,8 @@ cases:
 - name: a cut frame
   stdout: |
     hello
-  stderr: "Error 26 : LZ4F frame decoding could not complete: invalid frame \n"
-  status: 26
+  stderr: "Error 68 : Unfinished stream (nextToLoad=3) \n"
+  status: 68
   files:
   - path: c
     data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+Q==

@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"io/fs"
+	"strings"
 	"syscall"
 
 	"github.com/xo/hail/applet"
@@ -86,7 +87,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 // it passed.
 func (m *maker) make(d string) bool {
 	if m.parents {
-		for i := 0; i < len(d); i++ {
+		for i := range len(strings.TrimRight(d, "/")) {
 			if d[i] != '/' || i == 0 || d[i-1] == '/' {
 				continue
 			}

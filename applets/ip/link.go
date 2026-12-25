@@ -435,7 +435,7 @@ func (c *cmd) printAddr(o *out, l *applet.Link, a *applet.Addr) {
 	}
 	if a.HasProto {
 		names := []string{"unspec", "kernel_lo", "kernel_ra", "kernel_ll"}
-		p := strconv.Itoa(int(a.Proto))
+		p := fmt.Sprintf("0x%x", a.Proto)
 		if int(a.Proto) < len(names) {
 			p = names[a.Proto]
 		}

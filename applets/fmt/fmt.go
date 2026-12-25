@@ -73,15 +73,19 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		inv.Errorf("invalid option -- %c; -WIDTH is recognized only when it is the first\noption; use -w N instead", c)
 		return inv.Usage(1, "")
 	}
-	width := func(set *int, flag *bool) func(*ox.Context, string) error {
+	width := func(what string, set *int, flag *bool) func(*ox.Context, string) error {
 		return func(_ *ox.Context, s string) error {
 			v, err := num.Parse(s, "")
+			tooLarge := "Numerical result out of range"
+			if what == "goal" {
+				tooLarge = "Value too large for defined data type"
+			}
 			switch {
 			case errors.Is(err, num.ErrOverflow) || err == nil && v > maxWidth:
-				inv.Errorf("invalid width: %s: Numerical result out of range", inv.Quote(s))
+				inv.Errorf("invalid %s: %s: %s", what, inv.Quote(s), tooLarge)
 				return &applet.Stop{Status: 1}
 			case err != nil:
-				inv.Errorf("invalid width: %s", inv.Quote(s))
+				inv.Errorf("invalid %s: %s", what, inv.Quote(s))
 				return &applet.Stop{Status: 1}
 			}
 			*set, *flag = int(v), true
@@ -102,9 +106,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("tagged-paragraph", "indent the first line other than the second", ox.Short("t"), ox.Bind(&o.tagged)).
 			Bool("uniform-spacing", "one space between words, and two after a sentence", ox.Short("u"), ox.Bind(&o.uniform)).
 			Var("width", "make lines of at most WIDTH columns, 75 by default", ox.HookT,
-				ox.Default(width(&o.width, &o.widthSet)), ox.Short("w"), ox.Spec("WIDTH")).
+				ox.Default(width("width", &o.width, &o.widthSet)), ox.Short("w"), ox.Spec("WIDTH")).
 			Var("goal", "aim at lines of WIDTH columns, 93% of the width by default", ox.HookT,
-				ox.Default(width(&o.goal, &o.goalSet)), ox.Short("g"), ox.Spec("WIDTH")),
+				ox.Default(width("goal", &o.goal, &o.goalSet)), ox.Short("g"), ox.Spec("WIDTH")),
 	})
 	if !ok {
 		return res
@@ -113,7 +117,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		o.goal = o.width * 187 / 200
 	}
 	if o.goal > o.width {
-		inv.Errorf("invalid width: %s: Value too large for defined data type", inv.Quote(itoa(o.goal)))
+		inv.Errorf("invalid goal: %s: Value too large for defined data type", inv.Quote(itoa(o.goal)))
 		return applet.Exit(1)
 	}
 	if o.goalSet && !o.widthSet {

@@ -332,3 +332,290 @@ cases:
     files:
       - {path: "b~", data: "new\n"}
       - {path: b, data: "old\n"}
+  - name: questions with no as an answer to one of them
+    args: ["cp", "-i", "a", "b", "d"]
+    stdin: "n\ny\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: d, dir: true}
+      - {path: d/a, data: "x"}
+      - {path: d/b, data: "y"}
+  - name: the debug line of a file that stays
+    args: ["cp", "-i", "--debug", "a", "b"]
+    stdin: "n\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a new target that ends in a slash
+    args: ["cp", "a", "x/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a target that is a file and ends in a slash
+    args: ["cp", "a", "b/"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a target that is a dangling link and ends in a slash
+    args: ["cp", "a", "s/"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: no}
+  - name: two sources with one name
+    args: ["cp", "-v", "a", "e/a", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/a, data: "x"}
+  - name: two sources with one name and a simple backup
+    args: ["cp", "-bv", "a", "e/a", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/a, data: "x"}
+  - name: two sources with one name and numbered backups
+    args: ["cp", "--backup=numbered", "-v", "a", "e/a", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+      - {path: e, dir: true}
+      - {path: e/a, data: "x"}
+  - name: a source twice
+    args: ["cp", "-v", "a", "./a", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: a directory twice
+    args: ["cp", "-rv", "e", "e/", "d"]
+    files:
+      - {path: e, dir: true}
+      - {path: e/x, data: "x"}
+      - {path: d, dir: true}
+  - name: a dangling link as the target
+    args: ["cp", "a", "s"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: no}
+  - name: a dangling link as the target with POSIXLY_CORRECT
+    args: ["cp", "a", "s"]
+    env: ["POSIXLY_CORRECT=1"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: no}
+  - name: a link to a new name that ends in a slash
+    args: ["cp", "-P", "s", "x/"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: a}
+  - name: symbolic links to a new name that ends in a slash
+    args: ["cp", "-s", "a", "x/"]
+    files:
+      - {path: a, data: "a"}
+  - name: hard links to a new name that ends in a slash
+    args: ["cp", "-l", "a", "x/"]
+    files:
+      - {path: a, data: "a"}
+  - name: the sticky bit of a directory
+    args: ["cp", "-r", "d", "x"]
+    files:
+      - {path: d, dir: true, mode: "1755"}
+  - name: the special bits of a directory with -p
+    args: ["cp", "-rp", "d", "x"]
+    files:
+      - {path: d, dir: true, mode: "3755"}
+  - name: the special bits of parents
+    args: ["cp", "--parents", "d/a", "x"]
+    files:
+      - {path: d, dir: true, mode: "3755"}
+      - {path: d/a, data: "a"}
+      - {path: x, dir: true}
+  - name: the special bits of parents with -p
+    args: ["cp", "-p", "--parents", "d/a", "x"]
+    files:
+      - {path: d, dir: true, mode: "3755"}
+      - {path: d/a, data: "a"}
+      - {path: x, dir: true}
+  - name: parents with no-preserve=mode
+    args: ["cp", "--no-preserve=mode", "--parents", "d/a", "x"]
+    files:
+      - {path: d, dir: true, mode: "700"}
+      - {path: d/a, data: "a"}
+      - {path: x, dir: true}
+  - name: parents with a space in the name
+    args: ["cp", "-v", "--parents", "d e/a", "x"]
+    files:
+      - {path: "d e", dir: true}
+      - {path: "d e/a", data: "a"}
+      - {path: x, dir: true}
+  - name: a backup that replaces the source
+    args: ["cp", "-b", "a~", "a"]
+    files:
+      - {path: a, data: "a"}
+      - {path: a~, data: "old"}
+  - name: a numbered backup of a file whose old backup is the source
+    args: ["cp", "--backup=numbered", "a~", "a"]
+    files:
+      - {path: a, data: "a"}
+      - {path: a~, data: "old"}
+  - name: a backup of a file from itself
+    args: ["cp", "-bf", "a", "a"]
+    files:
+      - {path: a, data: "a"}
+  - name: a backup in place of a link to the source
+    args: ["cp", "-bv", "a", "s"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: a}
+  - name: a copy to a link that names the source, with -d
+    args: ["cp", "-d", "a", "s"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: a}
+  - name: remove-destination of a link that names the source
+    args: ["cp", "-v", "--remove-destination", "a", "s"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: a}
+  - name: a symbolic link in place of its own target
+    args: ["cp", "-sf", "a", "./a"]
+    files:
+      - {path: a, data: "a"}
+  - name: a hard link in place of its own target
+    args: ["cp", "-lf", "a", "./a"]
+    files:
+      - {path: a, data: "a"}
+  - name: a backup and a hard link of one file
+    args: ["cp", "-bl", "a", "./a"]
+    files:
+      - {path: a, data: "a"}
+  - name: attributes-only keeps the data of the target
+    args: ["cp", "--attributes-only", "a", "b"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: attributes-only does not replace a file with a link
+    args: ["cp", "-a", "--attributes-only", "s", "b"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+      - {path: s, link: a}
+  - name: no-clobber still copies into a directory that exists
+    args: ["cp", "-rnv", "d", "x"]
+    files:
+      - {path: d, dir: true}
+      - {path: d/a, data: "new"}
+      - {path: d/b, data: "b"}
+      - {path: x, dir: true}
+      - {path: x/d, dir: true}
+      - {path: x/d/a, data: "old"}
+  - name: preserve after no-preserve
+    args: ["cp", "--no-preserve=mode", "--preserve=all", "a", "b"]
+    umask: "022"
+    files:
+      - {path: a, data: "a", mode: "600"}
+  - name: no-preserve after preserve
+    args: ["cp", "--preserve=all", "--no-preserve=mode", "a", "b"]
+    umask: "022"
+    files:
+      - {path: a, data: "a", mode: "600"}
+  - name: hard links and symbolic links together
+    args: ["cp", "-l", "-s", "a", "b"]
+    files:
+      - {path: a, data: "a"}
+  - name: a suffix alone makes backups and excludes no-clobber
+    args: ["cp", "-S", ".x", "-n", "a", "b"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a file to a name in a missing directory that ends in a dot
+    args: ["cp", "a", "d/."]
+    files:
+      - {path: a, data: "a"}
+  - name: a directory to a name that ends in a dot
+    args: ["cp", "-r", "e", "d/."]
+    files:
+      - {path: e, dir: true}
+  - name: parents of a file that is not a directory
+    args: ["cp", "--parents", "f/g", "d"]
+    files:
+      - {path: d, dir: true}
+      - {path: f, data: "f"}
+  - name: parents that exist get the mode with -p
+    args: ["cp", "-p", "--parents", "a/b", "d"]
+    files:
+      - {path: a, dir: true, mode: "755"}
+      - {path: a/b, data: "b"}
+      - {path: d, dir: true}
+      - {path: d/a, dir: true, mode: "700"}
+  - name: a directory with a backup of a file
+    args: ["cp", "-rbv", "-T", "d", "f"]
+    files:
+      - {path: d, dir: true}
+      - {path: f, data: "f"}
+  - name: the content of a directory with a backup of a file
+    args: ["cp", "-rb", "-T", "d/.", "f"]
+    files:
+      - {path: d, dir: true}
+      - {path: f, data: "f"}
+  - name: the content of a directory into a link to a directory
+    args: ["cp", "-r", "s/.", "l"]
+    files:
+      - {path: s, dir: true}
+      - {path: s/f, data: "f"}
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: a hard link to the target of an operand with -H
+    args: ["cp", "-lH", "s", "x"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: a}
+  - name: through a link that this run made
+    args: ["cp", "-dR", "a/1", "b/1", "c"]
+    files:
+      - {path: a, dir: true}
+      - {path: a/1, link: ../t}
+      - {path: b, dir: true}
+      - {path: b/1, data: "b"}
+      - {path: c, dir: true}
+  - name: a loop of links at the target
+    args: ["cp", "a", "s"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: s}
+  - name: a loop of links at the target with force
+    args: ["cp", "-f", "a", "s"]
+    files:
+      - {path: a, data: "a"}
+      - {path: s, link: s}
+  - name: a question for a file that nobody can write
+    args: ["cp", "-i", "a", "b"]
+    stdin: "n\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b", mode: "400"}
+  - name: a question for a file that nobody can write with force
+    args: ["cp", "-if", "a", "b"]
+    stdin: "y\n"
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b", mode: "400"}
+  - name: debug of a file that stays
+    args: ["cp", "--debug", "-n", "a", "b"]
+    files:
+      - {path: a, data: "a"}
+      - {path: b, data: "b"}
+  - name: a slash that strip-trailing-slashes removes
+    args: ["cp", "--strip-trailing-slashes", "-v", "a/", "d"]
+    files:
+      - {path: a, data: "a"}
+      - {path: d, dir: true}
+  - name: parents that exist get the mode with -p when cp makes another
+    args: ["cp", "-p", "--parents", "a/c/b", "d"]
+    files:
+      - {path: a, dir: true, mode: "755"}
+      - {path: a/c, dir: true}
+      - {path: a/c/b, data: "b"}
+      - {path: d, dir: true}
+      - {path: d/a, dir: true, mode: "700"}

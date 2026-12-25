@@ -3,6 +3,7 @@ package patch
 import (
 	"bytes"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 	"time"
@@ -17,6 +18,10 @@ type input struct {
 	// stripCR is true after the applet starts to remove the CR before each
 	// LF of the patch.
 	stripCR bool
+	// uncounted is the number of lines "\ No newline at end of file" that
+	// follow a line of a hunk. GNU patch does not count them in the numbers
+	// of its messages.
+	uncounted int
 	// short is true after a line without a newline at the end of the patch
 	// was read into a hunk.
 	short bool
@@ -91,6 +96,17 @@ func (h *hunk) side(kind byte) [][]byte {
 		}
 	}
 	return out
+}
+
+// changes returns the number of lines that go or come.
+func (h *hunk) changes() int {
+	n := 0
+	for _, l := range h.lines {
+		if l.kind != ' ' {
+			n++
+		}
+	}
+	return n
 }
 
 // context returns the number of lines of context before the first change
@@ -178,7 +194,7 @@ func (in *input) nextHeader(stripMessage func()) (*header, string) {
 				stripMessage()
 				in.strip(i)
 			}
-			h := &header{mode: mode, hunkLine: i + 3}
+			h := &header{mode: mode, hunkLine: i + 3 - in.uncounted}
 			h.oldName, h.oldRest = parseName(in.lines[i][4:])
 			h.newName, h.newRest = parseName(in.lines[i+1][4:])
 			h.oldNull = isNull(h.oldName, h.oldRest)
@@ -196,6 +212,9 @@ func (in *input) nextHeader(stripMessage func()) (*header, string) {
 			mode = 0
 		case bytes.HasPrefix(l, []byte("new file mode ")):
 			if n, err := strconv.ParseUint(strings.TrimSpace(string(l[14:])), 8, 32); err == nil {
+				if n&0o170000 != 0o100000 {
+					return nil, unsupported("an extended header of git: " + strings.TrimRight(string(l), "\r\n"))
+				}
 				mode = uint32(n)
 			}
 		case gitHeader(l):
@@ -345,7 +364,7 @@ func (in *input) parseHunk() *hunk {
 	h := &hunk{}
 	hl := in.lines[in.pos]
 	in.pos++
-	lineNo := in.pos
+	lineNo := in.pos - in.uncounted
 	malformed := func(n int, l []byte) {
 		h.fatal = fmt.Sprintf("malformed patch at line %d: %s", n, l)
 	}
@@ -395,6 +414,15 @@ func (in *input) parseHunk() *hunk {
 		return h
 	}
 	h.rest = s[3:]
+	if h.oldCount > math.MaxInt-2-h.newCount {
+		malformed(lineNo, hl)
+		return h
+	}
+	if h.oldCount == 0 && h.newCount == 0 {
+		// GNU patch names the header that it makes for the new file.
+		malformed(lineNo, fmt.Appendf(nil, "--- %d,%d ----\n", uint(h.newStart)+1, h.newStart))
+		return h
+	}
 	oldN, newN := 0, 0
 	last := lineNo
 	for oldN < h.oldCount || newN < h.newCount {
@@ -402,13 +430,15 @@ func (in *input) parseHunk() *hunk {
 		if in.pos < len(in.lines) {
 			l = in.lines[in.pos]
 			in.pos++
-			last = in.pos
+			last = in.pos - in.uncounted
 			if l[len(l)-1] != '\n' && !in.short {
 				in.short = true
 				h.notes = append(h.notes, "patch unexpectedly ends in middle of line\n")
 			}
-		} else if len(h.lines) == 0 {
-			malformed(last, []byte(" \n"))
+		} else if h.newCount-newN > 3 {
+			// The counts can be of any size, so the applet must not
+			// add a line for each one.
+			h.fatal = "unexpected end of file in patch"
 			return h
 		} else {
 			// A mailer can drop the empty lines at the end of a
@@ -427,18 +457,20 @@ func (in *input) parseHunk() *hunk {
 			oldN++
 		case kind == '+' && newN < h.newCount:
 			newN++
-		case kind == '\\' && len(h.lines) > 0:
-			h.noNewline()
-			continue
 		default:
 			malformed(last, l)
 			return h
 		}
 		h.lines = append(h.lines, line{kind: kind, text: text})
-	}
-	for in.pos < len(in.lines) && in.lines[in.pos][0] == '\\' && len(h.lines) > 0 {
-		h.noNewline()
-		in.pos++
+		if in.pos < len(in.lines) && in.lines[in.pos][0] == '\\' {
+			h.noNewline()
+			in.pos++
+			in.uncounted++
+		}
+		if oldN == h.oldCount && newN == h.newCount && h.changes() == 0 {
+			malformed(last, l)
+			return h
+		}
 	}
 	return h
 }

@@ -89,10 +89,10 @@ func tabArg(inv *applet.Invocation, flag, s string, def byte, defWidth int) (byt
 		}
 		switch {
 		case msg == tooLarge:
-			inv.Errorf("%s extra characters or invalid number in the argument: %s%s", inv.QuoteAlways(flag), inv.Quote(rest), tooLarge)
+			inv.Errorf("%s extra characters or invalid number in the argument: %s%s", inv.QuoteAlways(flag), inv.Quote(s), tooLarge)
 			return 0, 0, &applet.Stop{Status: 1, Usage: true}
 		case msg != "" || v <= 0:
-			inv.Errorf("%s extra characters or invalid number in the argument: %s", inv.QuoteAlways(flag), inv.Quote(rest))
+			inv.Errorf("%s extra characters or invalid number in the argument: %s", inv.QuoteAlways(flag), inv.Quote(s))
 			return 0, 0, &applet.Stop{Status: 1, Usage: true}
 		}
 		width = v
@@ -172,10 +172,7 @@ func flags(inv *applet.Invocation, o *options) *ox.FlagSet {
 	}
 	separator := func(s string) {
 		o.sepChar = true
-		o.sepCharValue = ""
-		if s != "" {
-			o.sepCharValue = s[:1]
-		}
+		o.sepCharValue = s
 	}
 	sepString := func(s string) {
 		o.sepString, o.sepStringSet = s, true

@@ -9,6 +9,8 @@ import (
 
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
+
+	"github.com/xo/hail/applet"
 )
 
 // fixedKey returns the public key of a fixed seed.
@@ -83,7 +85,8 @@ func TestDestination(t *testing.T) {
 		ok             bool
 	}{
 		{"h", "h", "", true}, {"u@h", "u@h", "", true}, {"ssh://u@h:1/", "u@h", "1", true}, {"ssh://[::1]:2", "::1", "2", true},
-		{"ssh://h:x", "", "", false}, {"ssh://", "", "", false}, {"::1", "::1", "", true},
+		{"ssh://a%3bb;x=y@h", "a;b@h", "", true}, {"ssh://a%00b@h", "", "", false}, {"ssh://a%zz@h", "", "", false}, {"ssh://h/x", "", "", false},
+		{"ssh://h*", "", "", false}, {"ssh://a@b@h", "", "", false}, {"ssh://@h", "", "", false}, {"ssh://h:x", "", "", false}, {"ssh://", "", "", false}, {"::1", "::1", "", true},
 	} {
 		if dest, port, ok := splitDestination(c.in); dest != c.dest || port != c.port || ok != c.ok {
 			t.Errorf("splitDestination(%q) = %q, %q, %t", c.in, dest, port, ok)
@@ -92,6 +95,56 @@ func TestDestination(t *testing.T) {
 	for _, h := range []string{"-oProxyCommand=x", "a b", "a;b", "$(x)", "a\nb", "`x`"} {
 		if validHost(h) {
 			t.Errorf("validHost(%q)", h)
+		}
+	}
+	for _, u := range []string{"-x", "a;b", "a$b", `a\b`, "a -b", "a\nb", "`x`", "a|b", "a\x7f"} {
+		if validUser(u) {
+			t.Errorf("validUser(%q)", u)
+		}
+	}
+	for _, j := range []string{"a$b@h", "ssh://a%24b@h", "h$", "h/x", "x,", ",x", "a@h:b"} {
+		if hops, err := parseJump(j); err == nil {
+			t.Errorf("parseJump(%q) = %q", j, hops)
+		}
+	}
+}
+
+// TestUser checks the name of the user of the command line and of a file of
+// the configuration, which has tokens.
+func TestUser(t *testing.T) {
+	for _, c := range []struct {
+		line, file, want, err string
+	}{
+		{line: "a%h", want: "a%h"},
+		{file: "a%h-%n", want: "ah.x-h"},
+		{file: `a$b\c;`, want: `a$b\c;`},
+		{file: "a${V}", want: "aval"},
+		{file: "a${EVIL}", err: "invalid characters"},
+		{file: "a${NONE}", err: "no value"},
+		{line: "me2", file: "other", want: "me2"},
+		{want: "me"},
+	} {
+		inv := &applet.Invocation{Env: applet.Environ{"HOME=/h", "USER=me", "V=val", "EVIL=;x"}, Host: applet.Host{Users: noIDs{}}}
+		conf, err := newConfig(inv, "h")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if c.line != "" {
+			conf.setUser(c.line)
+		}
+		conf.set("hostname", "%h.x")
+		if c.file != "" {
+			conf.set("user", c.file)
+		}
+		cl, err := newClient(inv, conf)
+		if err != nil || c.err != "" {
+			if err == nil || c.err == "" || !strings.Contains(err.Error(), c.err) {
+				t.Errorf("%+v: %v", c, err)
+			}
+			continue
+		}
+		if cl.user != c.want || conf.get("user", "me") != c.want {
+			t.Errorf("%+v gave %q", c, cl.user)
 		}
 	}
 }

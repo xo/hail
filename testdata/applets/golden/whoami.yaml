@@ -1,6 +1,6 @@
-# The answers of whoami (GNU coreutils) 9.12 to the cases in testdata/applets/whoami.yaml,
+# The answers of whoami (GNU coreutils) 9.13 to the cases in testdata/applets/whoami.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: whoami (GNU coreutils) 9.12
+reference: whoami (GNU coreutils) 9.13
 cases:
 - name: an extra operand
   stdout: ""

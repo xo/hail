@@ -10,7 +10,7 @@ import (
 // This file writes the attributes of the tunnels for ip -d: gre, gretap,
 // erspan, ip6gre, ip6gretap, ip6erspan, ipip, sit and ip6tnl. The numbers
 // of the attributes come from the header linux/if_tunnel.h of the kernel.
-// The layout of the text and of the JSON follows ip of iproute2 7.3.0, as
+// The layout of the text and of the JSON follows ip of iproute2 7.4.0, as
 // it writes links that the tests made in a namespace of their own.
 
 // The attributes IFLA_GRE_* of gre, gretap, erspan and their IPv6 kinds.

@@ -1,6 +1,6 @@
-# The answers of groups (GNU coreutils) 9.12 to the cases in testdata/applets/groups.yaml,
+# The answers of groups (GNU coreutils) 9.13 to the cases in testdata/applets/groups.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: groups (GNU coreutils) 9.12
+reference: groups (GNU coreutils) 9.13
 cases:
 - name: a user that does not exist
   stdout: ""

@@ -685,3 +685,17 @@ cases:
   - name: quotes in UTF-8
     args: [test, 1, -eq, x]
     env: [LC_ALL=C.UTF-8]
+  - name: three arguments open -a close
+    args: ["test", "(", "-a", ")"]
+  - name: three arguments open -o close
+    args: ["test", "(", "-o", ")"]
+  - name: three arguments -f -a -d
+    args: ["test", "-f", "-a", "-d"]
+  - name: three arguments not -a not
+    args: ["test", "!", "-a", "!"]
+  - name: three arguments empty -o x
+    args: ["test", "", "-o", "x"]
+  - name: three arguments x -a empty
+    args: ["test", "x", "-a", ""]
+  - name: three arguments not -o empty
+    args: ["test", "!", "-o", ""]

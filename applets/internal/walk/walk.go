@@ -84,10 +84,18 @@ func Walk(ctx context.Context, inv *applet.Invocation, p string, o Options, visi
 	}
 	info, err := fs.Lstat(fsys, name)
 	followed := false
-	if err == nil && info.Mode()&fs.ModeSymlink != 0 && o.Follow != Physical {
+	// A slash or "/." after a link names the directory that the link names, and only
+	// a directory can have one.
+	slash := applet.NamesDir(p)
+	if err == nil && info.Mode()&fs.ModeSymlink != 0 && (o.Follow != Physical || slash) {
 		if target, serr := fs.Stat(fsys, name); serr == nil {
 			info, followed = target, true
+		} else if slash {
+			err = serr
 		}
+	}
+	if err == nil && slash && !info.IsDir() {
+		err = &fs.PathError{Op: "lstat", Path: p, Err: syscall.ENOTDIR}
 	}
 	root := &Entry{Path: p, Info: info, FS: fsys, FSName: name, Err: err}
 	if err != nil {
@@ -251,7 +259,7 @@ func Target(inv *applet.Invocation, p string) (fs.FS, string, error) {
 			return nil, "", err
 		}
 		if !path.IsAbs(t) {
-			t = path.Join(path.Dir(strings.TrimRight(p, "/")), t)
+			t = path.Join(path.Dir(lastLink(p)), t)
 		}
 		p = t
 	}
@@ -282,6 +290,39 @@ func RefuseRoot(inv *applet.Invocation, p string) {
 		inv.Errorf("it is dangerous to operate recursively on %s (same as %s)", inv.QuoteAlways(p), inv.QuoteAlways("/"))
 	}
 	inv.Errorf("use --no-preserve-root to override this failsafe")
+}
+
+// Parent opens the directory that holds the path p, whose name in it is
+// path.Base of p. The path to the directory can end in a link.
+func Parent(inv *applet.Invocation, p string) (vfs.Dir, error) {
+	fsys, name, err := ParentName(inv, p)
+	if err != nil {
+		return nil, err
+	}
+	return vfs.OpenDir(fsys, name)
+}
+
+// ParentName returns the file system and the name of the directory that holds
+// the path p.
+func ParentName(inv *applet.Invocation, p string) (fs.FS, string, error) {
+	// path.Dir removes "l/.." from a path, which is wrong for a link l.
+	dir, _ := path.Split(strings.TrimRight(p, "/"))
+	if dir == "" {
+		dir = "."
+	}
+	return Target(inv, dir)
+}
+
+// lastLink returns the path p without the slashes and the elements "." at its
+// end, which name the directory that a link before them names.
+func lastLink(p string) string {
+	for {
+		t := strings.TrimRight(p, "/")
+		if !strings.HasSuffix(t, "/.") {
+			return t
+		}
+		p = t[:len(t)-1]
+	}
 }
 
 // join returns the path of the entry name under the directory p, as the

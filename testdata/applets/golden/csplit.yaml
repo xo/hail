@@ -1,6 +1,6 @@
-# The answers of csplit (GNU coreutils) 9.12 to the cases in testdata/applets/csplit.yaml,
+# The answers of csplit (GNU coreutils) 9.13 to the cases in testdata/applets/csplit.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: csplit (GNU coreutils) 9.12
+reference: csplit (GNU coreutils) 9.13
 cases:
 - name: a line number
   stdout: |
@@ -1780,7 +1780,7 @@ cases:
     mode: "644"
 - name: a missing delimiter
   stdout: ""
-  stderr: "csplit: /3: closing delimiter '/' missing\n"
+  stderr: "csplit: '/3': closing delimiter '/' missing\n"
   status: 1
   files:
   - path: f
@@ -1860,7 +1860,7 @@ cases:
     mode: "644"
 - name: a bad repeat count
   stdout: ""
-  stderr: "csplit: '{x'}: integer required between '{' and '}'\n"
+  stderr: "csplit: '{x}': integer required between '{' and '}'\n"
   status: 1
   files:
   - path: f
@@ -1880,7 +1880,7 @@ cases:
     mode: "644"
 - name: an empty repeat count
   stdout: ""
-  stderr: "csplit: '{'}: integer required between '{' and '}'\n"
+  stderr: "csplit: '{}': integer required between '{' and '}'\n"
   status: 1
   files:
   - path: f
@@ -1960,7 +1960,7 @@ cases:
     mode: "644"
 - name: a huge repeat count
   stdout: ""
-  stderr: "csplit: '{99999999999999999999'}: integer required between '{' and '}'\n"
+  stderr: "csplit: '{99999999999999999999}': integer required between '{' and '}'\n"
   status: 1
   files:
   - path: f
@@ -3454,3 +3454,35 @@ cases:
     data: |
       a
     mode: "644"
+- name: a piece that would replace the input
+  stdout: |
+    2
+  stderr: "csplit: 'xx01' would overwrite input; aborting\n"
+  status: 1
+  files:
+  - path: xx01
+    data: |
+      1
+      2
+      3
+    mode: "644"
+- name: a pattern in UTF-8
+  stdout: |
+    3
+    5
+  stderr: ""
+  status: 0
+  files:
+  - path: xx00
+    data: |
+      ab
+    mode: "644"
+  - path: xx01
+    data: |
+      é
+      x
+    mode: "644"
+- name: a pattern without its end in UTF-8
+  stdout: ""
+  stderr: "csplit: ‘/abc’: closing delimiter '/' missing\n"
+  status: 1

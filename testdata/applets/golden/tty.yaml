@@ -1,6 +1,6 @@
-# The answers of tty (GNU coreutils) 9.12 to the cases in testdata/applets/tty.yaml,
+# The answers of tty (GNU coreutils) 9.13 to the cases in testdata/applets/tty.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: tty (GNU coreutils) 9.12
+reference: tty (GNU coreutils) 9.13
 cases:
 - name: not a terminal
   stdout: |

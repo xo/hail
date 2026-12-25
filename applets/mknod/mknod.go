@@ -91,6 +91,13 @@ func create(inv *applet.Invocation, p string, m fs.FileMode, dev uint64, exact b
 	if err != nil {
 		return err
 	}
+	if strings.HasSuffix(p, "/") {
+		// Linux makes no file with a name that ends in a slash.
+		if _, err := fs.Lstat(fsys, name); err == nil {
+			return syscall.EEXIST
+		}
+		return syscall.ENOENT
+	}
 	if m&fs.ModeNamedPipe != 0 {
 		err = vfs.Mkfifo(fsys, name, m.Perm())
 	} else {

@@ -5,7 +5,6 @@ package touch
 import (
 	"context"
 	"errors"
-	"io/fs"
 	"strconv"
 	"strings"
 	"syscall"
@@ -235,33 +234,21 @@ func (t *toucher) touch(p string) bool {
 		// no descriptor for it, so touch leaves it as it is.
 		return true
 	}
+	// To open a pipe can end the input of a program that reads it, so touch
+	// opens only a file that does not exist, to create it.
+	err := t.set(p)
 	var openErr error
-	if !t.noCreate && !t.noDeref {
-		switch {
-		case strings.HasSuffix(p, "/"):
+	if !t.noCreate && !t.noDeref && errors.Is(applet.Unwrap(err), syscall.ENOENT) {
+		if strings.HasSuffix(p, "/") {
 			// Linux refuses to create a file whose name ends in a slash,
 			// with EISDIR.
-			if _, err := inv.Stat(p); err != nil {
-				openErr = syscall.EISDIR
-			}
-		default:
-			f, err := inv.OpenFile(p, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_NONBLOCK, 0o666)
-			if err == nil {
-				f.Close()
-			} else {
-				openErr = applet.Unwrap(err)
-			}
+			openErr = syscall.EISDIR
+		} else if f, cerr := inv.OpenFile(p, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_NONBLOCK, 0o666); cerr != nil {
+			openErr = applet.Unwrap(cerr)
+		} else {
+			f.Close()
+			err = t.set(p)
 		}
-	}
-	fsys, name, err := inv.Resolve(p)
-	if err == nil && strings.HasSuffix(p, "/") {
-		var info fs.FileInfo
-		if info, err = inv.Stat(p); err == nil && !info.IsDir() {
-			err = syscall.ENOTDIR
-		}
-	}
-	if err == nil {
-		err = vfs.Chtimes(fsys, name, t.atime, t.mtime, !t.noDeref)
 	}
 	if err == nil {
 		return true
@@ -276,4 +263,22 @@ func (t *toucher) touch(p string) bool {
 		inv.Errorf("setting times of %s: %s", inv.QuoteAlways(p), applet.ErrorText(err))
 	}
 	return false
+}
+
+// set sets the times of the file p.
+func (t *toucher) set(p string) error {
+	fsys, name, err := t.inv.Resolve(p)
+	if err != nil {
+		return err
+	}
+	if strings.HasSuffix(p, "/") {
+		info, err := t.inv.Stat(p)
+		if err != nil {
+			return err
+		}
+		if !info.IsDir() {
+			return syscall.ENOTDIR
+		}
+	}
+	return vfs.Chtimes(fsys, name, t.atime, t.mtime, !t.noDeref)
 }

@@ -180,6 +180,19 @@ func (d *osDir) Remove(name string, dir bool) error {
 	return nil
 }
 
+// Rename gives the entry oldname the name newname.
+func (d *osDir) Rename(oldname, newname string) error {
+	for _, name := range []string{oldname, newname} {
+		if err := element("rename", name); err != nil {
+			return err
+		}
+	}
+	if err := d.root.Rename(oldname, newname); err != nil {
+		return dirErr("rename", oldname, err)
+	}
+	return nil
+}
+
 // Chmod sets the mode of the entry name. It fails on a symbolic link.
 // Windows keeps only the bit that allows the owner to write, as the
 // attribute read-only.

@@ -46,7 +46,7 @@
 # differ, this file holds the current state.
 
 releases:
-  coreutils: "9.12"
+  coreutils: "9.13"
   busybox: "1.38.0"
 
 references:
@@ -87,7 +87,7 @@ references:
     arch: bzip2
   coreutils:
     program: GNU coreutils
-    release: "9.12"
+    release: "9.13"
     license: GPL-3.0-or-later
     arch: coreutils
   cpio:
@@ -169,7 +169,7 @@ references:
     arch: inetutils
   iproute2:
     program: iproute2
-    release: "7.3.0"
+    release: "7.4.0"
     license: GPL-2.0-or-later
     arch: iproute2
   iputils:
@@ -204,7 +204,7 @@ references:
     arch: lsscsi
   lz4:
     program: LZ4
-    release: "1.11.1"
+    release: "1.12.0"
     license: GPL-2.0-or-later
     arch: lz4
   lzip:
@@ -264,7 +264,7 @@ references:
     arch: perl
   procps-ng:
     program: procps-ng
-    release: "4.0.7"
+    release: "4.0.8"
     license: GPL LGPL
     arch: procps-ng
   psmisc:
@@ -294,7 +294,7 @@ references:
     arch: sed
   shadow:
     program: shadow
-    release: 4.20.4.arch1
+    release: 4.20.5
     license: 0BSD BSD-3-Clause
     arch: shadow
   sharutils:
@@ -349,7 +349,7 @@ references:
     arch: wget
   which:
     program: GNU which
-    release: "2.25"
+    release: "2.26"
     license: GPL-3.0-or-later
     arch: which
   whois:
@@ -383,7 +383,7 @@ references:
 
 suites:
   busybox: "The testsuite of BusyBox 1.38.0, under testsuite/ of its release."
-  coreutils: "The tests of GNU coreutils 9.12, under tests/ of its release."
+  coreutils: "The tests of GNU coreutils 9.13, under tests/ of its release."
   cpio: "The tests of GNU cpio 2.15, from its release."
   diffutils: "The tests of GNU diffutils 3.12, from its release."
   dos2unix: "The tests of dos2unix 7.5.7, from its release."
@@ -392,9 +392,9 @@ suites:
   gzip: "The tests of GNU gzip 1.15, from its release."
   icdiff: "The cases of test.sh of icdiff 2.0.10, from its release."
   inetutils: "The tests of GNU inetutils 2.8, from its release."
-  iproute2: "The tests of iproute2 7.3.0, from its release."
+  iproute2: "The tests of iproute2 7.4.0, from its release."
   patch: "The tests of GNU patch 2.8.1, from its release."
-  procps-ng: "The tests of procps-ng 4.0.7, from its release."
+  procps-ng: "The tests of procps-ng 4.0.8, from its release."
   psmisc: "The tests of psmisc 23.7, from its release."
   sharutils: "The tests of GNU sharutils 4.15.2, from its release."
   tar: "The tests of GNU tar 1.35, from its release."

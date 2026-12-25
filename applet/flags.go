@@ -277,7 +277,7 @@ func (inv *Invocation) word(flag string) string {
 
 // WriteVersion writes the version of the applet (D53). Under its own
 // name, the first line is the line of the reference, such as "cat (GNU
-// coreutils) 9.12", because some scripts look for "GNU" there, and the
+// coreutils) 9.13", because some scripts look for "GNU" there, and the
 // next line names hail. Run in another way, it names hail first, and then
 // the reference.
 func (inv *Invocation) WriteVersion() {

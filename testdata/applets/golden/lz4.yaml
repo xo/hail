@@ -1,6 +1,6 @@
-# The answers of *** lz4 v1.11.1 64-bit multithread, by Yann Collet *** to the cases in testdata/applets/lz4.yaml,
+# The answers of *** lz4 v1.12.0 64-bit multithread, by Yann Collet *** to the cases in testdata/applets/lz4.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***"
+reference: "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***"
 cases:
 - name: compress a file
   stdout: ""
@@ -310,8 +310,8 @@ cases:
     mode: "644"
 - name: a link to a file
   stdout: ""
-  stderr: "Compressed filename will be : l.lz4 \n\rRead : 0 MiB   ==> 416.67%   \r                                                                               \rCompressed 6 bytes into 25 bytes ==> 416.67%\n"
-  status: 0
+  stderr: "Compressed filename will be : l.lz4 \nlz4: l is a symbolic link -- ignored (-f to follow it) \n"
+  status: 1
   files:
   - path: a
     data: |
@@ -319,9 +319,6 @@ cases:
     mode: "644"
   - path: l
     link: a
-  - path: l.lz4
-    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
-    mode: "644"
 - name: a link as the output with -f
   stdout: ""
   stderr: "\rRead : 0 MiB   ==> 416.67%   \r                                                                               \rCompressed 6 bytes into 25 bytes ==> 416.67%\n"
@@ -332,10 +329,12 @@ cases:
       hello
     mode: "644"
   - path: b
-    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    data: |
+      world world world world world world world
     mode: "644"
   - path: l
-    link: b
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
 - name: a dangling link as the output
   stdout: ""
   stderr: "l: File exists\n"
@@ -357,8 +356,6 @@ cases:
       hello
     mode: "644"
   - path: l
-    link: nowhere
-  - path: nowhere
     data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
     mode: "644"
 - name: the mode of the input
@@ -585,7 +582,7 @@ cases:
     mode: "644"
 - name: --fast=0
   stdout: ""
-  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
+  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting, follow input links \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
   status: 1
   files:
   - path: b
@@ -603,7 +600,7 @@ cases:
     mode: "644"
 - name: an unknown flag
   stdout: ""
-  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
+  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting, follow input links \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
   status: 1
   files:
   - path: a
@@ -612,7 +609,7 @@ cases:
     mode: "644"
 - name: an unknown long flag
   stdout: ""
-  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
+  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting, follow input links \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
   status: 1
   files:
   - path: a
@@ -689,7 +686,7 @@ cases:
       world world world world world world world
     mode: "644"
   - path: c
-    data64: BCJNGGRApxAAAABvd29ybGQgBgACUGxkIHdvCgAAgHJsZCB3b3JsZAoAAAAAtb8vpg==
+    data64: BCJNGERAXhAAAABvd29ybGQgBgACUGxkIHdvCgAAgHJsZCB3b3JsZAoAAAAAtb8vpg==
     mode: "644"
 - name: the blocks of -B40
   stdout: ""
@@ -701,7 +698,7 @@ cases:
       world world world world world world world
     mode: "644"
   - path: c
-    data64: BCJNGGRApxAAAABvd29ybGQgBgAKUCB3b3JsAgAAgGQKAAAAALW/L6Y=
+    data64: BCJNGERAXhAAAABvd29ybGQgBgAKUCB3b3JsAgAAgGQKAAAAALW/L6Y=
     mode: "644"
 - name: the blocks of -B300000
   stdout: ""
@@ -828,7 +825,7 @@ cases:
     mode: "644"
 - name: a block size that is too small
   stdout: ""
-  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
+  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting, follow input links \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
   status: 1
   files:
   - path: b
@@ -846,7 +843,7 @@ cases:
     mode: "644"
 - name: a letter of -B
   stdout: ""
-  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
+  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting, follow input links \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
   status: 1
   files:
   - path: b
@@ -855,8 +852,7 @@ cases:
     mode: "644"
 - name: a flag after -B
   stdout: ""
-  stderr: |
-    using blocks of size 64 KB 
+  stderr: ""
   status: 0
   files:
   - path: b
@@ -880,8 +876,7 @@ cases:
     mode: "644"
 - name: -q after -B
   stdout: ""
-  stderr: |
-    using blocks of size 64 KB 
+  stderr: ""
   status: 0
   files:
   - path: b
@@ -956,7 +951,7 @@ cases:
   status: 0
 - name: --content-size with -l
   stdout: ""
-  stderr: "\rRead : 0 MiB   ==> inf%   \r                                                                               \rCompressed 42 bytes into 24 bytes ==> 57.14%\n"
+  stderr: "\rRead : 0 MiB   ==> 57.14%   \r                                                                               \rCompressed 42 bytes into 24 bytes ==> 57.14%\n"
   status: 0
   files:
   - path: b
@@ -1005,7 +1000,7 @@ cases:
     mode: "644"
 - name: -T with a bad number
   stdout: ""
-  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
+  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting, follow input links \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
   status: 1
   files:
   - path: b
@@ -1090,7 +1085,7 @@ cases:
     mode: "644"
 - name: the legacy format
   stdout: ""
-  stderr: "\rRead : 0 MiB   ==> inf%   \r                                                                               \rCompressed 42 bytes into 24 bytes ==> 57.14%\n"
+  stderr: "\rRead : 0 MiB   ==> 57.14%   \r                                                                               \rCompressed 42 bytes into 24 bytes ==> 57.14%\n"
   status: 0
   files:
   - path: b
@@ -1176,7 +1171,7 @@ cases:
     mode: "644"
 - name: no dictionary
   stdout: ""
-  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
+  stderr: "Incorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting, follow input links \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
   status: 1
 - name: a dictionary with -d
   stdout: |
@@ -1193,8 +1188,8 @@ cases:
     mode: "644"
 - name: a frame that needs a dictionary
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_decompressionFailed \n"
-  status: 34
+  stderr: "Error 66 : Decompression error : ERROR_decompressionFailed \n"
+  status: 66
   files:
   - path: c
     data64: BCJNGGRApwoAAAAPKgASUG9ybGQKAAAAALW/L6Y=
@@ -1369,7 +1364,7 @@ cases:
 - name: several files with two missing
   stdout: ""
   stderr: "nofile: No such file or directory \nnofile2: No such file or directory \n"
-  status: 2
+  status: 1
   files:
   - path: a
     data: |
@@ -1396,7 +1391,7 @@ cases:
 - name: several files that exist
   stdout: ""
   stderr: "a.lz4 already exists; not overwritten  \nb.lz4 already exists; not overwritten  \n"
-  status: 2
+  status: 1
   files:
   - path: a
     data: |
@@ -1457,17 +1452,18 @@ cases:
   - path: a.lz4
     data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
     mode: "644"
+  - path: stdin.lz4
+    data64: BCJNGGRApwAAAAAFXcwC
+    mode: "644"
 - name: a dash and a file
   stdout: ""
+  stdout64: BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6YEIk0YZECnBgAAgGhlbGxvCgAAAAD5W2uU
   stderr: ""
   status: 0
   files:
   - path: a
     data: |
       hello
-    mode: "644"
-  - path: a.lz4
-    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
     mode: "644"
 - name: -m and a dash
   stdout: ""
@@ -1481,16 +1477,22 @@ cases:
   status: 0
 - name: -m after two files
   stdout: ""
-  stderr: "b already exists; not overwritten  \n"
-  status: 1
+  stderr: ""
+  status: 0
   files:
   - path: a
     data: |
       hello
     mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
   - path: b
     data: |
       world world world world world world world
+    mode: "644"
+  - path: b.lz4
+    data64: BCJNGGRApxAAAABvd29ybGQgBgAMUG9ybGQKAAAAALW/L6Y=
     mode: "644"
 - name: -m between the files
   stdout: ""
@@ -1500,6 +1502,9 @@ cases:
   - path: a
     data: |
       hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
     mode: "644"
   - path: b
     data: |
@@ -1583,7 +1588,7 @@ cases:
     mode: "644"
 - name: -r with a link and hidden files
   stdout: ""
-  stderr: ""
+  stderr: "Warning : d/l is a symbolic link, ignoring\n"
   status: 0
   files:
   - path: a
@@ -1605,9 +1610,6 @@ cases:
     mode: "644"
   - path: d/l
     link: ../a
-  - path: d/l.lz4
-    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
-    mode: "644"
 - name: -r with a slash
   stdout: ""
   stderr: ""
@@ -1625,8 +1627,8 @@ cases:
     mode: "644"
 - name: -r with an empty directory
   stdout: ""
-  stderr: "lz4: d is a directory -- ignored \n"
-  status: 1
+  stderr: ""
+  status: 0
   files:
   - path: d
     dir: true
@@ -1767,7 +1769,7 @@ cases:
     mode: "644"
 - name: decompress a file with no suffix
   stdout: ""
-  stderr: "Cannot determine an output filename \nIncorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
+  stderr: "Cannot determine an output filename \nIncorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting, follow input links \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
   status: 1
   files:
   - path: c
@@ -1775,7 +1777,7 @@ cases:
     mode: "644"
 - name: decompress a name that is only the suffix
   stdout: ""
-  stderr: "Cannot determine an output filename \nIncorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
+  stderr: "Cannot determine an output filename \nIncorrect parameters\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting, follow input links \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n"
   status: 1
   files:
   - path: .lz4
@@ -1785,9 +1787,6 @@ cases:
   stdout: ""
   stderr: "nofile: No such file or directory \n"
   status: 1
-  files:
-  - path: o
-    mode: "644"
 - name: decompress a directory
   stdout: ""
   stderr: "lz4: d is a directory -- ignored \n"
@@ -1796,8 +1795,6 @@ cases:
   - path: d
     dir: true
     mode: "755"
-  - path: o
-    mode: "644"
 - name: decompress into a file that exists
   stdout: ""
   stderr: "Decoding file a \na already exists; do you want to overwrite (y/N) ?     not overwritten  \n"
@@ -1864,7 +1861,7 @@ cases:
 - name: decompress several files that exist
   stdout: ""
   stderr: "a already exists; not overwritten  \nb already exists; not overwritten  \n"
-  status: 2
+  status: 1
   files:
   - path: a
     data: |
@@ -1883,7 +1880,7 @@ cases:
 - name: decompress several files with another suffix
   stdout: ""
   stderr: "File extension doesn't match expected LZ4_EXTENSION (.lz4); will not process file: a\nFile extension doesn't match expected LZ4_EXTENSION (.lz4); will not process file: c\n"
-  status: 2
+  status: 1
   files:
   - path: a
     data: |
@@ -1948,7 +1945,7 @@ cases:
     mode: "644"
 - name: -t and -z
   stdout: ""
-  stderr: "Compressed filename will be : a.lz4 \n\rRead : 0 MiB   ==> 416.67%   \r                                                                               \rCompressed 6 bytes into 25 bytes ==> 416.67%\n"
+  stderr: ""
   status: 0
   files:
   - path: a
@@ -1989,7 +1986,7 @@ cases:
   status: 0
 - name: -t with several files
   stdout: ""
-  stderr: "nofile: No such file or directory \n"
+  stderr: "nofile: No such file or directory \n\rDecompressed : 0 MiB  \r                                                                               \ra.lz4                          : decoded 6 bytes \n\r                                                                               \rb.lz4                          : decoded 42 bytes \n"
   status: 1
   files:
   - path: a.lz4
@@ -2057,9 +2054,9 @@ cases:
   - path: o
     mode: "600"
 - name: a short file with -dcf
-  stdout: ""
-  stderr: "Error 40 : Unrecognized header : Magic Number unreadable \n"
-  status: 40
+  stdout: abc
+  stderr: ""
+  status: 0
   files:
   - path: c
     data: abc
@@ -2079,8 +2076,8 @@ cases:
     mode: "644"
 - name: a frame and a cut frame
   stdout: ""
-  stderr: "\rDecompressed : 0 MiB  Error 26 : LZ4F frame decoding could not complete: invalid frame \n"
-  status: 26
+  stderr: "\rDecompressed : 0 MiB  Error 68 : Unfinished stream (nextToLoad=2) \n"
+  status: 68
   files:
   - path: c
     data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlAQiTRhkQKcQAA==
@@ -2091,24 +2088,24 @@ cases:
     mode: "600"
 - name: a frame and two bytes
   stdout: ""
-  stderr: "\rDecompressed : 0 MiB  Error 26 : LZ4F frame decoding could not complete: invalid frame \n"
-  status: 26
+  stderr: "\rDecompressed : 0 MiB  Error 40 : Unrecognized header : Magic Number unreadable \n"
+  status: 40
   files:
   - path: c
     data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlHp6
     mode: "644"
 - name: a frame and other data
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_frameType_unknown \n"
-  status: 34
+  stderr: ""
+  status: 1
   files:
   - path: c
     data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlHp6enp6enp6eno=
     mode: "644"
 - name: a frame and a legacy frame
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_frameType_unknown \n"
-  status: 34
+  stderr: ""
+  status: 0
   files:
   - path: c
     data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlAIhTBgHAAAAYGhlbGxvCg==
@@ -2140,8 +2137,8 @@ cases:
     mode: "644"
 - name: a frame and a cut skippable frame
   stdout: ""
-  stderr: "Error 26 : LZ4F frame decoding could not complete: invalid frame \n"
-  status: 26
+  stderr: "Error 43 : Stream error : cannot skip skippable area \n"
+  status: 43
   files:
   - path: c
     data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlFAqTRgDAAAAYQ==
@@ -2190,8 +2187,8 @@ cases:
     mode: "600"
 - name: a cut header
   stdout: ""
-  stderr: "\rDecompressed : 0 MiB  Error 26 : LZ4F frame decoding could not complete: invalid frame \n"
-  status: 26
+  stderr: "Error 68 : Unfinished stream (nextToLoad=6) \n"
+  status: 68
   files:
   - path: c
     data: "Md
@@ -2200,8 +2197,8 @@ cases:
     mode: "600"
 - name: a cut block
   stdout: ""
-  stderr: "\rDecompressed : 0 MiB  Error 26 : LZ4F frame decoding could not complete: invalid frame \n"
-  status: 26
+  stderr: "\rDecompressed : 0 MiB  Error 68 : Unfinished stream (nextToLoad=8) \n"
+  status: 68
   files:
   - path: c
     data64: BCJNGGRApwYAAIBoZQ==
@@ -2211,8 +2208,8 @@ cases:
     mode: "600"
 - name: a cut end
   stdout: ""
-  stderr: "\rDecompressed : 0 MiB  Error 26 : LZ4F frame decoding could not complete: invalid frame \n"
-  status: 26
+  stderr: "\rDecompressed : 0 MiB  Error 68 : Unfinished stream (nextToLoad=2) \n"
+  status: 68
   files:
   - path: c
     data64: BCJNGGRApwYAAIBoZWxsbwoAAA==
@@ -2223,8 +2220,8 @@ cases:
     mode: "600"
 - name: a cut checksum
   stdout: ""
-  stderr: "\rDecompressed : 0 MiB  Error 26 : LZ4F frame decoding could not complete: invalid frame \n"
-  status: 26
+  stderr: "\rDecompressed : 0 MiB  Error 68 : Unfinished stream (nextToLoad=1) \n"
+  status: 68
   files:
   - path: c
     data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+Vtr
@@ -2235,18 +2232,20 @@ cases:
     mode: "600"
 - name: a bad checksum of the data
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_contentChecksum_invalid \n"
-  status: 34
+  stderr: "\rDecompressed : 0 MiB  Error 66 : Decompression error : ERROR_contentChecksum_invalid \n"
+  status: 66
   files:
   - path: c
     data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrAA==
     mode: "644"
   - path: o
+    data: |
+      hello
     mode: "600"
 - name: a bad checksum of the header
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_headerChecksum_invalid \n"
-  status: 34
+  stderr: "Error 66 : Decompression error : ERROR_headerChecksum_invalid \n"
+  status: 66
   files:
   - path: c
     data64: BCJNGGRAAAYAAIBoZWxsbwoAAAAA+VtrlA==
@@ -2255,8 +2254,8 @@ cases:
     mode: "600"
 - name: a bad version
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_headerVersion_wrong \n"
-  status: 34
+  stderr: "Error 66 : Decompression error : ERROR_headerVersion_wrong \n"
+  status: 66
   files:
   - path: c
     data64: BCJNGKRApwYAAIBoZWxsbwoAAAAA+VtrlA==
@@ -2265,8 +2264,8 @@ cases:
     mode: "600"
 - name: a reserved flag
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_reservedFlag_set \n"
-  status: 34
+  stderr: "Error 66 : Decompression error : ERROR_reservedFlag_set \n"
+  status: 66
   files:
   - path: c
     data64: BCJNGGZApwYAAIBoZWxsbwoAAAAA+VtrlA==
@@ -2275,8 +2274,8 @@ cases:
     mode: "600"
 - name: a bad block size
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_maxBlockSize_invalid \n"
-  status: 34
+  stderr: "Error 66 : Decompression error : ERROR_maxBlockSize_invalid \n"
+  status: 66
   files:
   - path: c
     data64: BCJNGGQwpwYAAIBoZWxsbwoAAAAA+VtrlA==
@@ -2285,8 +2284,8 @@ cases:
     mode: "600"
 - name: a reserved bit of the block size
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_reservedFlag_set \n"
-  status: 34
+  stderr: "Error 66 : Decompression error : ERROR_reservedFlag_set \n"
+  status: 66
   files:
   - path: c
     data64: BCJNGGTApwYAAIBoZWxsbwoAAAAA+VtrlA==
@@ -2295,8 +2294,8 @@ cases:
     mode: "600"
 - name: a block that is too large
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_maxBlockSize_invalid \n"
-  status: 34
+  stderr: "Error 66 : Decompression error : ERROR_maxBlockSize_invalid \n"
+  status: 66
   files:
   - path: c
     data64: BCJNGGRAp////39oZWxsbwoAAAAA+VtrlA==
@@ -2305,8 +2304,8 @@ cases:
     mode: "600"
 - name: a bad checksum of a block
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_blockChecksum_invalid \n"
-  status: 34
+  stderr: "Error 66 : Decompression error : ERROR_blockChecksum_invalid \n"
+  status: 66
   files:
   - path: c
     data64: BCJNGHRAvQYAAIBoZWxsbwoAAAAAAAAAAPlba5Q=
@@ -2315,8 +2314,8 @@ cases:
     mode: "600"
 - name: a bad block
   stdout: ""
-  stderr: "Error 34 : Decompression error : ERROR_decompressionFailed \n"
-  status: 34
+  stderr: "Error 66 : Decompression error : ERROR_decompressionFailed \n"
+  status: 66
   files:
   - path: c
     data64: BCJNGGRApxAAAAD//////////wAMUG9ybGQKAAAAALW/L6Y=
@@ -2553,7 +2552,7 @@ cases:
     mode: "644"
 - name: --list with -v
   stdout: "c(1/2)\n     Frame           Type Block Checksum           Compressed         Uncompressed     Ratio\n         1 SkippableFrame     -        -                   11                    -         -\n         2       LZ4Frame   B4I    XXH32                   25                    -         - \n         3    LegacyFrame     -        -                   15                    -         -\n         4       LZ4Frame   B4I    XXH32                   25                    -         - \n         5       LZ4Frame   B4I        -                   31                    -         - \n\na.lz4(2/2)\n     Frame           Type Block Checksum           Compressed         Uncompressed     Ratio\n         1       LZ4Frame   B4I    XXH32                   25                    -         - \n\n"
-  stderr: "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***\n"
+  stderr: "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***\n"
   status: 0
   files:
   - path: a.lz4
@@ -2579,7 +2578,7 @@ cases:
     mode: "644"
 - name: --list with -v and a file of another format
   stdout: "a.lz4(1/3)\n     Frame           Type Block Checksum           Compressed         Uncompressed     Ratio\n         1       LZ4Frame   B4I    XXH32                   25                    -         - \n\na(2/3)\n     Frame           Type Block Checksum           Compressed         Uncompressed     Ratio\n"
-  stderr: "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***\nStream followed by undecodable data at position 4 \nlz4: a: File format not recognized \n"
+  stderr: "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***\nStream followed by undecodable data at position 4 \nlz4: a: File format not recognized \n"
   status: 1
   files:
   - path: a
@@ -2656,7 +2655,7 @@ cases:
     mode: "644"
 - name: --list with -v and a folder
   stdout: "x(1/1)\n     Frame           Type Block Checksum           Compressed         Uncompressed     Ratio\n         1       LZ4Frame   B4I    XXH32                   25                    -         - \n\n"
-  stderr: "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***\n"
+  stderr: "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***\n"
   status: 0
   files:
   - path: d
@@ -2715,7 +2714,7 @@ cases:
     mode: "644"
 - name: -v
   stdout: ""
-  stderr: "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***\nUsing up to 13 threads for compression \n\rRead : 0 MiB   ==> 416.67%   \r                                                                               \rCompressed 6 bytes into 25 bytes ==> 416.67%\nDone in 0.00 s ==> 0.02 MiB/s  (cpu load : 71%)\n"
+  stderr: "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***\nUsing up to 11 threads for compression \n\rRead : 0 MiB   ==> 416.67%   \r                                                                               \rCompressed 6 bytes into 25 bytes ==> 416.67%\nDone in 0.00 s ==> 0.02 MiB/s  (cpu load : 99%)\n"
   status: 0
   files:
   - path: a
@@ -2726,19 +2725,776 @@ cases:
     data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
     mode: "644"
 - name: --version
-  stdout: "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***\n"
+  stdout: "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***\n"
   stderr: ""
   status: 0
 - name: --help
-  stdout: "*** lz4 v1.11.1 64-bit multithread, by Yann Collet ***\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n\nAdvanced arguments :\n -V     : display Version number and exit \n -v     : verbose mode \n -q     : suppress warnings; specify twice to suppress errors too\n -c     : force write to standard output, even if it is the console\n -t     : test compressed file integrity\n -m     : multiple input files (implies automatic output filenames)\n -r     : operate recursively on directories (sets also -m) \n -l     : compress using Legacy format (Linux kernel compression)\n -z     : force compression \n -D FILE: use FILE as dictionary (compression & decompression)\n -B#    : cut file into blocks of size # bytes [32+] \n                     or predefined block size [4-7] (default: 7) \n                     (custom sizes : single-threaded compression) \n -BI    : Block Independence (default) \n -BD    : Block dependency (improves compression ratio) \n -BX    : enable block checksum (default:disabled) \n--no-frame-crc : disable stream checksum (default:enabled) \n--content-size : compressed frame includes original size (default:not present)\n--list FILE : lists information about .lz4 files (useful for files compressed with --content-size flag)\n--[no-]sparse  : sparse mode (default:enabled on file, disabled on stdout)\n--memory=#     : memory budget of multi-threaded compression (default: 4096 MB) ; suffixes K, M, G \n--single-thread: compress frames with the main thread alone, not cut into jobs (output can differ from -T1 with -BD)\n--[no-]mmap    : memory-map files to compress (default:enabled when supported)\n                 note : compression fails if the file is truncated or rewritten meanwhile \n--favor-decSpeed: compressed files decompress faster, but are less compressed \n--fast[=#]: switch to ultra fast compression level (default: 1)\n--best  : same as -12\nBenchmark arguments : \n -b#    : benchmark file(s), using # compression level (default : 1) \n -e#    : test all compression levels from -bX to # (default : 1)\n -i#    : minimum evaluation time in seconds (default : 3s) \n"
+  stdout: "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***\nUsage : \n      lz4 [arg] [input] [output] \n\ninput   : a filename \n          with no FILE, or when FILE is - or stdin, read standard input\nArguments : \n -1     : fast compression (default) \n -12    : slowest compression level \n -T#    : use # worker threads for compression (default:0==auto) \n -d     : decompression (default for .lz4 extension)\n -f     : overwrite output without prompting, follow input links \n -k     : preserve source files(s)  (default) \n--rm    : remove source file(s) after successful de/compression \n -h/-H  : display help/long help and exit \n\nAdvanced arguments :\n -V     : display Version number and exit \n -v     : verbose mode \n -q     : suppress warnings; specify twice to suppress errors too\n -c     : force write to standard output, even if it is the console\n -t     : test compressed file integrity\n -m     : multiple input files (implies automatic output filenames)\n -r     : operate recursively on directories (sets also -m) \n -l     : compress using Legacy format (Linux kernel compression)\n -z     : force compression \n -D FILE: use FILE as dictionary (compression & decompression)\n -B#    : cut file into blocks of size # bytes [32+] \n                     or predefined block size [4-7] (default: 5) \n                     (custom sizes : single-threaded compression) \n -BI    : Block Independence \n -BD    : Block dependency (default, improves compression ratio) \n -BX    : enable block checksum (default:disabled) \n--no-frame-crc : disable stream checksum (default:enabled) \n--content-size : compressed frame includes original size (default:not present)\n--list FILE : lists information about .lz4 files (useful for files compressed with --content-size flag)\n--[no-]sparse  : sparse mode (default:enabled on file, disabled on stdout)\n--memory=#     : memory budget of multi-threaded compression (default: 4096 MB) ; suffixes K, M, G \n--single-thread: compress frames with the main thread alone, not cut into jobs (output can differ from -T1 with -BD)\n--[no-]mmap    : memory-map files to compress (default:enabled when supported)\n                 note : compression fails if the file is truncated or rewritten meanwhile \n--favor-decSpeed: compressed files decompress faster, but are less compressed \n--fast[=#]: switch to ultra fast compression level (default: 1)\n--best  : same as -12\nBenchmark arguments : \n -b#    : benchmark file(s), using # compression level (default : 1) \n -e#    : test all compression levels from -bX to # (default : 1)\n -i#    : minimum evaluation time in seconds (default : 3s) \n"
   stderr: ""
   status: 0
 - name: -b
-  stdout: " /-a                 :         6 ->        21 (0.286),  38.7 MB/s\r =-a                 :         6 ->        21 (0.286),  38.7 MB/s,   98.4 MB/s\r \\-a                 :         6 ->        21 (0.286),  38.7 MB/s\r |-a                 :         6 ->        21 (0.286),  38.7 MB/s,   98.4 MB/s\r /-a                 :         6 ->        21 (0.286),  38.7 MB/s\r =-a                 :         6 ->        21 (0.286),  38.7 MB/s,   98.4 MB/s\r \\-a                 :         6 ->        21 (0.286),  39.5 MB/s\r |-a                 :         6 ->        21 (0.286),  39.5 MB/s,   98.4 MB/s\r 1#\n"
-  stderr: "\r                                                                               \r |-a                 :         6 ->\r =-a                 :         6 ->\r |-a                 :         6 ->\r =-a                 :         6 ->\r"
+  stdout: " /-a                 :         6 ->        21 (0.286),  30.3 MB/s\r =-a                 :         6 ->        21 (0.286),  30.3 MB/s,   80.0 MB/s\r \\-a                 :         6 ->        21 (0.286),  46.2 MB/s\r |-a                 :         6 ->        21 (0.286),  46.2 MB/s,   83.3 MB/s\r /-a                 :         6 ->        21 (0.286),  46.2 MB/s\r =-a                 :         6 ->        21 (0.286),  46.2 MB/s,   83.3 MB/s\r \\-a                 :         6 ->        21 (0.286),  46.2 MB/s\r |-a                 :         6 ->        21 (0.286),  46.2 MB/s,   83.3 MB/s\r 1#\n"
+  stderr: "using 256 KB linked blocks, 1 worker thread\n\r                                                                               \r |-a                 :         6 ->\r =-a                 :         6 ->\r |-a                 :         6 ->\r =-a                 :         6 ->\r"
   status: 0
   files:
   - path: a
     data: |
       hello
+    mode: "644"
+- name: a link to a file with -m
+  stdout: ""
+  stderr: "lz4: l is a symbolic link -- ignored (-f to follow it) \na.lz4 already exists; not overwritten  \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: a link to a file with -c
+  stdout: ""
+  stdout64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: a link to a file with -f
+  stdout: ""
+  stderr: "\rRead : 0 MiB   ==> 416.67%   \r                                                                               \rCompressed 6 bytes into 25 bytes ==> 416.67%\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+  - path: x
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+- name: a link to a file into /dev/null
+  stdout: ""
+  stderr: "\rRead : 0 MiB   ==> 416.67%   \r                                                                               \rCompressed 6 bytes into 25 bytes ==> 416.67%\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: decompress a link
+  stdout: ""
+  stderr: "lz4: l.lz4 is a symbolic link -- ignored (-f to follow it) \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: decompress a link to the standard output
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: test a link
+  stdout: ""
+  stderr: "\rDecompressed : 0 MiB  \r                                                                               \rl.lz4                          : decoded 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: a dangling link as the input
+  stdout: ""
+  stderr: "Compressed filename will be : no.lz4 \nlz4: no is a symbolic link -- ignored (-f to follow it) \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: a link in a folder with -r
+  stdout: ""
+  stderr: "Warning : d/l is a symbolic link, ignoring\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: a link in a folder with -r and -f
+  stdout: ""
+  stderr: "Warning : d/l is a symbolic link, ignoring\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: a link to a folder with -r
+  stdout: ""
+  stderr: "Warning : dl/l is a symbolic link, ignoring\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: an output that is a link keeps the target
+  stdout: ""
+  stderr: "\rRead : 0 MiB   ==> 416.67%   \r                                                                               \rCompressed 6 bytes into 25 bytes ==> 416.67%\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+- name: decompress into a link keeps the target
+  stdout: ""
+  stderr: "\rDecompressed : 0 MiB  \r                                                                               \ra.lz4                          : decoded 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    data: |
+      hello
+    mode: "644"
+- name: a link to the input as the output with -f
+  stdout: ""
+  stderr: "l: input and output are the same file; not overwritten \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: decompress a missing file over a file with -f
+  stdout: ""
+  stderr: "nofile.lz4: No such file or directory \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: decompress a missing file over a file
+  stdout: ""
+  stderr: "nofile.lz4: No such file or directory \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: the standard input over a file
+  stdout: ""
+  stderr: "h1 already exists; not overwritten  \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: -t with two files
+  stdout: ""
+  stderr: "\rDecompressed : 0 MiB  \r                                                                               \ra.lz4                          : decoded 6 bytes \nError 44 : Unrecognized header : file cannot be decoded \n"
+  status: 44
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: -t with three files
+  stdout: ""
+  stderr: "\rDecompressed : 0 MiB  \r                                                                               \ra.lz4                          : decoded 6 bytes \nnofile: No such file or directory \n\r                                                                               \ra.lz4                          : decoded 6 bytes \n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: -t with a file and a dash
+  stdout: ""
+  stderr: "\rDecompressed : 0 MiB  \r                                                                               \ra.lz4                          : decoded 6 bytes \n\r                                                                               \rstdin                          : decoded 6 bytes \n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+  - path: d/l
+    link: ../a
+  - path: dl
+    link: d
+  - path: h1
+    data: |
+      old
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lz4
+    link: a.lz4
+  - path: "no"
+    link: nofile
+  - path: o
+    link: h1
+- name: -t and then -d
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lz4
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA==
+    mode: "644"
+- name: a damaged checksum with --no-frame-crc
+  stdout: ""
+  stderr: "\rDecompressed : 0 MiB  \r                                                                               \rc                              : decoded 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAAAAAAAA==
+    mode: "644"
+- name: a damaged checksum with --no-crc
+  stdout: ""
+  stderr: "\rDecompressed : 0 MiB  \r                                                                               \rc                              : decoded 6 bytes \n"
+  status: 0
+  files:
+  - path: c
+    data64: BCJNGGRApwYAAIBoZWxsbwoAAAAAAAAAAA==
+    mode: "644"
+- name: --no-crc with -BX
+  stdout: ""
+  stderr: "\rRead : 0 MiB   ==> 350.00%   \r                                                                               \rCompressed 6 bytes into 21 bytes ==> 350.00%\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: c
+    data64: BCJNGGBAggYAAIBoZWxsbwoAAAAA
     mode: "644"

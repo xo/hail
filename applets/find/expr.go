@@ -849,6 +849,11 @@ func (p *parser) permTest(a string) (node, error) {
 		kind, m = m[0], m[1:]
 	}
 	want, ok := parseMode(m)
+	if len(a) > 1 && a[0] == '+' && a[1] >= '0' && a[1] <= '7' {
+		// GNU find dropped its old form +MODE of /MODE, and refuses a
+		// number after "+" that chmod takes.
+		ok = false
+	}
 	if !ok {
 		return nil, errorf("invalid file mode %s", p.f.inv.Quote(a))
 	}

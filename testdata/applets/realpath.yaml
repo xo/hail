@@ -439,3 +439,26 @@ cases:
   - name: a file for --relative-to
     args: [realpath, --relative-to=a, a]
     files: *real
+  - name: no links and a missing folder
+    args: ["realpath", "-s", "--relative-to=.", "no/x/y"]
+  - name: no links and a missing folder before two dots
+    args: ["realpath", "-s", "--relative-to=.", "no/../y"]
+  - name: no links and a file before two dots
+    args: ["realpath", "-s", "--relative-to=.", "a/../y"]
+    files:
+      - {path: a, data: "a"}
+  - name: names with a space and a newline on a terminal
+    args: ["realpath", "--relative-to=.", "a b", "c\nd", "plain"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}
+  - name: names with a space and a newline on a terminal with QUOTING_STYLE
+    args: ["realpath", "--relative-to=.", "a b", "c\nd", "plain"]
+    env: ["QUOTING_STYLE=c"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}

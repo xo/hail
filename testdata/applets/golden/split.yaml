@@ -1,6 +1,6 @@
-# The answers of split (GNU coreutils) 9.12 to the cases in testdata/applets/split.yaml,
+# The answers of split (GNU coreutils) 9.13 to the cases in testdata/applets/split.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: split (GNU coreutils) 9.12
+reference: split (GNU coreutils) 9.13
 cases:
 - name: the default of 1000 lines
   stdout: ""
@@ -1849,4 +1849,583 @@ cases:
 - name: a suffix length below zero
   stdout: ""
   stderr: "split: invalid suffix length: '-1': Value too large for defined data type\n"
+  status: 1
+- name: a start value and more files than two digits hold
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: in
+    data: |
+      1
+      2
+    mode: "644"
+  - path: x0f0
+    data: |
+      1
+    mode: "644"
+  - path: x0f1
+    data: |
+      2
+    mode: "644"
+  - path: x0f2
+    mode: "644"
+  - path: x0f3
+    mode: "644"
+  - path: x0f4
+    mode: "644"
+  - path: x0f5
+    mode: "644"
+  - path: x0f6
+    mode: "644"
+  - path: x0f7
+    mode: "644"
+  - path: x0f8
+    mode: "644"
+  - path: x0f9
+    mode: "644"
+  - path: x0fa
+    mode: "644"
+  - path: x0fb
+    mode: "644"
+  - path: x0fc
+    mode: "644"
+  - path: x0fd
+    mode: "644"
+  - path: x0fe
+    mode: "644"
+  - path: x0ff
+    mode: "644"
+  - path: x100
+    mode: "644"
+  - path: x101
+    mode: "644"
+  - path: x102
+    mode: "644"
+  - path: x103
+    mode: "644"
+  - path: x104
+    mode: "644"
+  - path: x105
+    mode: "644"
+  - path: x106
+    mode: "644"
+  - path: x107
+    mode: "644"
+  - path: x108
+    mode: "644"
+  - path: x109
+    mode: "644"
+  - path: x10a
+    mode: "644"
+  - path: x10b
+    mode: "644"
+  - path: x10c
+    mode: "644"
+  - path: x10d
+    mode: "644"
+  - path: x10e
+    mode: "644"
+  - path: x10f
+    mode: "644"
+  - path: x110
+    mode: "644"
+  - path: x111
+    mode: "644"
+  - path: x112
+    mode: "644"
+  - path: x113
+    mode: "644"
+  - path: x114
+    mode: "644"
+  - path: x115
+    mode: "644"
+  - path: x116
+    mode: "644"
+  - path: x117
+    mode: "644"
+  - path: x118
+    mode: "644"
+  - path: x119
+    mode: "644"
+  - path: x11a
+    mode: "644"
+  - path: x11b
+    mode: "644"
+  - path: x11c
+    mode: "644"
+  - path: x11d
+    mode: "644"
+  - path: x11e
+    mode: "644"
+  - path: x11f
+    mode: "644"
+  - path: x120
+    mode: "644"
+  - path: x121
+    mode: "644"
+  - path: x122
+    mode: "644"
+  - path: x123
+    mode: "644"
+  - path: x124
+    mode: "644"
+  - path: x125
+    mode: "644"
+  - path: x126
+    mode: "644"
+  - path: x127
+    mode: "644"
+  - path: x128
+    mode: "644"
+  - path: x129
+    mode: "644"
+  - path: x12a
+    mode: "644"
+  - path: x12b
+    mode: "644"
+  - path: x12c
+    mode: "644"
+  - path: x12d
+    mode: "644"
+  - path: x12e
+    mode: "644"
+  - path: x12f
+    mode: "644"
+  - path: x130
+    mode: "644"
+  - path: x131
+    mode: "644"
+  - path: x132
+    mode: "644"
+  - path: x133
+    mode: "644"
+  - path: x134
+    mode: "644"
+  - path: x135
+    mode: "644"
+  - path: x136
+    mode: "644"
+  - path: x137
+    mode: "644"
+  - path: x138
+    mode: "644"
+  - path: x139
+    mode: "644"
+  - path: x13a
+    mode: "644"
+  - path: x13b
+    mode: "644"
+  - path: x13c
+    mode: "644"
+  - path: x13d
+    mode: "644"
+  - path: x13e
+    mode: "644"
+  - path: x13f
+    mode: "644"
+  - path: x140
+    mode: "644"
+  - path: x141
+    mode: "644"
+  - path: x142
+    mode: "644"
+  - path: x143
+    mode: "644"
+  - path: x144
+    mode: "644"
+  - path: x145
+    mode: "644"
+  - path: x146
+    mode: "644"
+  - path: x147
+    mode: "644"
+  - path: x148
+    mode: "644"
+  - path: x149
+    mode: "644"
+  - path: x14a
+    mode: "644"
+  - path: x14b
+    mode: "644"
+  - path: x14c
+    mode: "644"
+  - path: x14d
+    mode: "644"
+  - path: x14e
+    mode: "644"
+  - path: x14f
+    mode: "644"
+  - path: x150
+    mode: "644"
+  - path: x151
+    mode: "644"
+  - path: x152
+    mode: "644"
+  - path: x153
+    mode: "644"
+  - path: x154
+    mode: "644"
+  - path: x155
+    mode: "644"
+  - path: x156
+    mode: "644"
+  - path: x157
+    mode: "644"
+  - path: x158
+    mode: "644"
+  - path: x159
+    mode: "644"
+  - path: x15a
+    mode: "644"
+  - path: x15b
+    mode: "644"
+  - path: x15c
+    mode: "644"
+  - path: x15d
+    mode: "644"
+  - path: x15e
+    mode: "644"
+  - path: x15f
+    mode: "644"
+  - path: x160
+    mode: "644"
+  - path: x161
+    mode: "644"
+  - path: x162
+    mode: "644"
+  - path: x163
+    mode: "644"
+  - path: x164
+    mode: "644"
+  - path: x165
+    mode: "644"
+  - path: x166
+    mode: "644"
+  - path: x167
+    mode: "644"
+  - path: x168
+    mode: "644"
+  - path: x169
+    mode: "644"
+  - path: x16a
+    mode: "644"
+  - path: x16b
+    mode: "644"
+  - path: x16c
+    mode: "644"
+  - path: x16d
+    mode: "644"
+  - path: x16e
+    mode: "644"
+  - path: x16f
+    mode: "644"
+  - path: x170
+    mode: "644"
+  - path: x171
+    mode: "644"
+  - path: x172
+    mode: "644"
+  - path: x173
+    mode: "644"
+  - path: x174
+    mode: "644"
+  - path: x175
+    mode: "644"
+  - path: x176
+    mode: "644"
+  - path: x177
+    mode: "644"
+  - path: x178
+    mode: "644"
+  - path: x179
+    mode: "644"
+  - path: x17a
+    mode: "644"
+  - path: x17b
+    mode: "644"
+  - path: x17c
+    mode: "644"
+  - path: x17d
+    mode: "644"
+  - path: x17e
+    mode: "644"
+  - path: x17f
+    mode: "644"
+  - path: x180
+    mode: "644"
+  - path: x181
+    mode: "644"
+  - path: x182
+    mode: "644"
+  - path: x183
+    mode: "644"
+  - path: x184
+    mode: "644"
+  - path: x185
+    mode: "644"
+  - path: x186
+    mode: "644"
+  - path: x187
+    mode: "644"
+  - path: x188
+    mode: "644"
+  - path: x189
+    mode: "644"
+  - path: x18a
+    mode: "644"
+  - path: x18b
+    mode: "644"
+  - path: x18c
+    mode: "644"
+  - path: x18d
+    mode: "644"
+  - path: x18e
+    mode: "644"
+  - path: x18f
+    mode: "644"
+  - path: x190
+    mode: "644"
+  - path: x191
+    mode: "644"
+  - path: x192
+    mode: "644"
+  - path: x193
+    mode: "644"
+  - path: x194
+    mode: "644"
+  - path: x195
+    mode: "644"
+  - path: x196
+    mode: "644"
+  - path: x197
+    mode: "644"
+  - path: x198
+    mode: "644"
+  - path: x199
+    mode: "644"
+  - path: x19a
+    mode: "644"
+  - path: x19b
+    mode: "644"
+  - path: x19c
+    mode: "644"
+  - path: x19d
+    mode: "644"
+  - path: x19e
+    mode: "644"
+  - path: x19f
+    mode: "644"
+  - path: x1a0
+    mode: "644"
+  - path: x1a1
+    mode: "644"
+  - path: x1a2
+    mode: "644"
+  - path: x1a3
+    mode: "644"
+  - path: x1a4
+    mode: "644"
+  - path: x1a5
+    mode: "644"
+  - path: x1a6
+    mode: "644"
+  - path: x1a7
+    mode: "644"
+  - path: x1a8
+    mode: "644"
+  - path: x1a9
+    mode: "644"
+  - path: x1aa
+    mode: "644"
+  - path: x1ab
+    mode: "644"
+  - path: x1ac
+    mode: "644"
+  - path: x1ad
+    mode: "644"
+  - path: x1ae
+    mode: "644"
+  - path: x1af
+    mode: "644"
+  - path: x1b0
+    mode: "644"
+  - path: x1b1
+    mode: "644"
+  - path: x1b2
+    mode: "644"
+  - path: x1b3
+    mode: "644"
+  - path: x1b4
+    mode: "644"
+  - path: x1b5
+    mode: "644"
+  - path: x1b6
+    mode: "644"
+  - path: x1b7
+    mode: "644"
+  - path: x1b8
+    mode: "644"
+  - path: x1b9
+    mode: "644"
+  - path: x1ba
+    mode: "644"
+  - path: x1bb
+    mode: "644"
+  - path: x1bc
+    mode: "644"
+  - path: x1bd
+    mode: "644"
+  - path: x1be
+    mode: "644"
+  - path: x1bf
+    mode: "644"
+  - path: x1c0
+    mode: "644"
+  - path: x1c1
+    mode: "644"
+  - path: x1c2
+    mode: "644"
+  - path: x1c3
+    mode: "644"
+  - path: x1c4
+    mode: "644"
+  - path: x1c5
+    mode: "644"
+  - path: x1c6
+    mode: "644"
+  - path: x1c7
+    mode: "644"
+  - path: x1c8
+    mode: "644"
+  - path: x1c9
+    mode: "644"
+  - path: x1ca
+    mode: "644"
+  - path: x1cb
+    mode: "644"
+  - path: x1cc
+    mode: "644"
+  - path: x1cd
+    mode: "644"
+  - path: x1ce
+    mode: "644"
+  - path: x1cf
+    mode: "644"
+  - path: x1d0
+    mode: "644"
+  - path: x1d1
+    mode: "644"
+  - path: x1d2
+    mode: "644"
+  - path: x1d3
+    mode: "644"
+  - path: x1d4
+    mode: "644"
+  - path: x1d5
+    mode: "644"
+  - path: x1d6
+    mode: "644"
+  - path: x1d7
+    mode: "644"
+  - path: x1d8
+    mode: "644"
+  - path: x1d9
+    mode: "644"
+  - path: x1da
+    mode: "644"
+  - path: x1db
+    mode: "644"
+  - path: x1dc
+    mode: "644"
+  - path: x1dd
+    mode: "644"
+  - path: x1de
+    mode: "644"
+  - path: x1df
+    mode: "644"
+  - path: x1e0
+    mode: "644"
+- name: a start value and a suffix length that is too short
+  stdout: ""
+  stderr: "split: the suffix length needs to be at least 2\n"
+  status: 1
+  files:
+  - path: in
+    data: |
+      1
+      2
+    mode: "644"
+- name: a start value of digits after one of hexadecimal digits
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: in
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: x09
+    data: |
+      1
+    mode: "644"
+  - path: x10
+    data: |
+      2
+    mode: "644"
+  - path: x11
+    data: |
+      3
+    mode: "644"
+- name: digits after a hexadecimal start value
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: in
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: x00
+    data: |
+      1
+    mode: "644"
+  - path: x01
+    data: |
+      2
+    mode: "644"
+  - path: x02
+    data: |
+      3
+    mode: "644"
+- name: the last option resets the start value
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: in
+    data: |
+      1
+      2
+      3
+    mode: "644"
+  - path: x00
+    data: |
+      1
+    mode: "644"
+  - path: x01
+    data: |
+      2
+    mode: "644"
+  - path: x02
+    data: |
+      3
+    mode: "644"
+- name: more files in turn than the memory holds
+  stdout: ""
+  stderr: "split: memory exhausted\n"
   status: 1

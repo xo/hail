@@ -171,3 +171,28 @@ func TestZone(t *testing.T) {
 		}
 	}
 }
+
+// TestSecondsBeforeEpoch checks the fraction of times before 1970 against
+// what GNU stat 9.13 gave on 2026-12-25.
+func TestSecondsBeforeEpoch(t *testing.T) {
+	tests := []struct {
+		flags     string
+		sec, nsec int64
+		want      string
+	}{
+		{".", -2, 876543211, "-1.123456789"},
+		{".1", -2, 876543211, "-1.1"},
+		{".3", -2, 876543211, "-1.123"},
+		{".0", -2, 876543211, "-2"},
+		{"", -2, 876543211, "-2"},
+		{".1", -1, 500000000, "-0.5"},
+		{".1", -1, 0, "-1.0"},
+	}
+	for _, test := range tests {
+		var b strings.Builder
+		seconds(&b, test.flags, time.Unix(test.sec, test.nsec))
+		if got := b.String(); got != test.want {
+			t.Errorf("seconds(%q, %d, %d) = %q, want %q", test.flags, test.sec, test.nsec, got, test.want)
+		}
+	}
+}

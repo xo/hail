@@ -18,6 +18,7 @@ import (
 	"github.com/xo/hail/applets/internal/blocks"
 	dt "github.com/xo/hail/applets/internal/date"
 	"github.com/xo/hail/applets/internal/num"
+	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/applets/internal/walk"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
@@ -38,6 +39,7 @@ const (
 type counter struct {
 	inv       *applet.Invocation
 	out       *bufio.Writer
+	names     *quotestyle.Quoter
 	all       bool
 	apparent  bool
 	inodes    bool
@@ -115,7 +117,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		Flags: ox.Flags().
 			Hook("null", "end each line with a NUL, not a newline", func(*ox.Context) { c.end = 0 }, ox.Short("0")).
 			Bool("all", "show each file, not only the directories", ox.Short("a"), ox.Bind(&c.all)).
-			Bool("apparent-size", "count the sizes of the files, not the disk that they use", ox.Bind(&c.apparent)).
+			Bool("apparent-size", "count the sizes of the files, not the disk that they use", ox.Short("A"), ox.Bind(&c.apparent)).
 			Var("block-size", "show sizes in blocks of SIZE", ox.HookT, ox.Short("B"), ox.Spec("SIZE"), ox.Default(func(_ *ox.Context, s string) {
 				sizeText = s
 				c.size, sizeErr = blocks.Parse(s)
@@ -160,6 +162,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			inv.Errorf("invalid %s argument %s", name, inv.Quote(sizeText))
 		}
 		return applet.Exit(1)
+	}
+	if c.inodes && c.apparent {
+		inv.Errorf("warning: options --apparent-size and -b are ineffective with --inodes")
 	}
 	if depthSet {
 		n, err := strconv.ParseUint(depthText, 10, 31)
@@ -231,6 +236,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		rootFollow = walk.CommandLine
 	}
 	c.out = bufio.NewWriter(inv.Stdout)
+	c.names = quotestyle.Output(inv, c.end == 0)
 	var grand sum
 	for _, p := range ops {
 		if ctx.Err() != nil {
@@ -446,9 +452,10 @@ func (c *counter) shown(s sum) bool {
 	return true
 }
 
-// line writes the line of s for the file p.
-func (c *counter) line(s sum, p string) {
-	if c.inodes {
+// line writes the line of s with the text name, the quoted name of a file or
+// "total".
+func (c *counter) line(s sum, name string) {
+	if c.inodes && !c.size.Human {
 		c.out.WriteString(strconv.FormatUint(s.n, 10))
 	} else {
 		c.out.WriteString(c.size.Format(s.n))
@@ -462,7 +469,7 @@ func (c *counter) line(s sum, p string) {
 		c.out.WriteString(t)
 		c.out.WriteByte('\t')
 	}
-	c.out.WriteString(p)
+	c.out.WriteString(name)
 	c.out.WriteByte(c.end)
 }
 
@@ -520,7 +527,7 @@ func (c *counter) tree(ctx context.Context, p string, follow walk.Follow) sum {
 		c.stack = c.stack[:len(c.stack)-1]
 		if c.maxDepth < 0 || e.Depth <= c.maxDepth {
 			if c.shown(s) {
-				c.line(s, e.Path)
+				c.line(s, c.names.Name(e.Path))
 			}
 		}
 		if len(c.stack) > 0 {
@@ -546,6 +553,6 @@ func (c *counter) file(e *walk.Entry, s sum) {
 		c.stack[len(c.stack)-1].add(s)
 	}
 	if (c.all || e.Depth == 0) && (c.maxDepth < 0 || e.Depth <= c.maxDepth) && c.shown(s) {
-		c.line(s, e.Path)
+		c.line(s, c.names.Name(e.Path))
 	}
 }

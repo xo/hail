@@ -7,7 +7,7 @@ import (
 
 // This file writes the attributes of vxlan and geneve for ip -d. The
 // numbers of the attributes come from the header linux/if_link.h of the
-// kernel. The layout follows ip of iproute2 7.3.0.
+// kernel. The layout follows ip of iproute2 7.4.0.
 
 // The attributes IFLA_VXLAN_* of a vxlan.
 const (

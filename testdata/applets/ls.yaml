@@ -1358,3 +1358,21 @@ cases:
   - name: a link to nothing with -L in the order of the extension
     args: [ls, "-1", -L, -X]
     files: *broken
+  - name: a caret and a question mark in LS_COLORS
+    args: ["ls", "--color=always"]
+    env: ["LS_COLORS=*.gz=^?m"]
+    files:
+      - {path: x.gz, data: ""}
+  - name: a file that ends in a slash
+    args: ["ls", "-d", "a/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a dot after a link to a directory
+    args: ["ls", "-dF", "l/."]
+    files:
+      - {path: d, dir: true}
+      - {path: l, link: d}
+  - name: a dot after a file
+    args: ["ls", "-dF", "a/."]
+    files:
+      - {path: a, data: "a"}

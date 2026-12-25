@@ -1,6 +1,6 @@
-# The answers of stty (GNU coreutils) 9.12 to the cases in testdata/applets/stty.yaml,
+# The answers of stty (GNU coreutils) 9.13 to the cases in testdata/applets/stty.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: stty (GNU coreutils) 9.12
+reference: stty (GNU coreutils) 9.13
 cases:
 - name: no terminal
   stdout: ""
@@ -243,7 +243,7 @@ cases:
   status: 1
 - name: a speed past the limit
   stdout: ""
-  stderr: "stty: invalid argument '4294967295'\nTry 'stty --help' for more information.\n"
+  stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
   status: 1
 - name: a speed below 0
   stdout: ""
@@ -268,4 +268,16 @@ cases:
 - name: a good saved form without a terminal
   stdout: ""
   stderr: "stty: 'standard input': Inappropriate ioctl for device\n"
+  status: 1
+- name: an empty speed
+  stdout: ""
+  stderr: "stty: invalid ospeed ''\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a speed that is not a number
+  stdout: ""
+  stderr: "stty: invalid ispeed '12x'\nTry 'stty --help' for more information.\n"
+  status: 1
+- name: a speed past 32 bits
+  stdout: ""
+  stderr: "stty: invalid ospeed '4294967296'\nTry 'stty --help' for more information.\n"
   status: 1

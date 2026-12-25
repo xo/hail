@@ -390,20 +390,13 @@ func (p *pr) file(name string) error {
 				ff = true
 				break
 			}
-			if (l.eof || l.ff) && p.vanishCell(l.text, p.colWidth) {
+			if (l.eof || l.ff) && p.tabular && p.tooWide(l.text, p.colWidth) {
 				// A line that ends with no newline, whose first
 				// character does not fit in its column, is as the end
 				// of the file, or as the form feed that ends it in
 				// down columns.
 				ff = l.ff && !p.o.across
 				break
-			}
-			if p.vanishes(l.text) {
-				if l.ff {
-					ff = true
-					break
-				}
-				continue
 			}
 			lines = append(lines, l)
 			if l.ff {
@@ -476,9 +469,6 @@ type cell struct {
 	gone bool
 	// noEOL marks a line that ended with no newline.
 	noEOL bool
-	// vanish marks a line whose first character does not fit in its
-	// column. It writes nothing and takes no number.
-	vanish bool
 	// eof marks the last line of a file with no newline. next is the
 	// number of the line that a merge starts after it in the first
 	// file.
@@ -492,10 +482,6 @@ func (p *pr) arrange(lines []line, k int) [][]cell {
 	cells := make([]cell, len(lines))
 	for i, l := range lines {
 		cells[i] = cell{text: l.text, number: p.lineNo, noEOL: l.noEOL}
-		if p.vanishCell(l.text, p.colWidth) {
-			cells[i].vanish = true
-			continue
-		}
 		p.lineNo++
 	}
 	if k == 1 {
@@ -582,15 +568,10 @@ func (pg *pager) write(page int, rows [][]cell, ff bool) error {
 		if err := p.ctx.Err(); err != nil {
 			return err
 		}
-		// A row of -a that writes no character writes no line and
-		// takes no place on the page, but -d still writes its empty
-		// line.
-		if !p.o.across || !p.align || !allVanish(row) {
-			if err := p.row(row); err != nil {
-				return err
-			}
-			n++
+		if err := p.row(row); err != nil {
+			return err
 		}
+		n++
 		// Without a header, the last row of a page has no blank line
 		// after it when its last line ended with no newline, or when
 		// the columns are short.

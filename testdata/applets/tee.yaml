@@ -85,3 +85,7 @@ cases:
   - name: a file that does not open with --output-error=warn
     args: [tee, --output-error=warn, no/f, g]
     stdin: "x\n"
+  - name: a file that ends in a slash
+    args: ["tee", "a/"]
+    files:
+      - {path: a, data: "a"}

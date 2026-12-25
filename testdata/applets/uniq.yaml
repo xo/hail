@@ -193,3 +193,11 @@ cases:
   - name: -s counts bytes in the C locale
     args: [uniq, -s, "2"]
     stdin: "éax\nébx\n"
+  - name: a minus zero as a number
+    args: [uniq, -c, -f, "-0", -s, " -00"]
+    stdin: "a\na\nb\n"
+  - name: a number below zero
+    args: [uniq, -f, "-1"]
+  - name: a bad number of fields in UTF-8
+    args: [uniq, -f, x]
+    env: [LC_ALL=C.UTF-8]

@@ -186,6 +186,16 @@ func (p *patcher) file(in *input, h *header) string {
 		}
 		return ignore("")
 	}
+	if p.orig == "" && !p.inside(name) {
+		p.say("Invalid file name %s -- skipping patch\n", p.inv.QuoteFile(name))
+		for _, k := range hunks {
+			if f := p.notes(k); f != "" {
+				return f
+			}
+		}
+		p.status = 1
+		return ""
+	}
 	t := &target{name: name}
 	if fi, err := p.inv.Lstat(name); err == nil {
 		t.fi = fi
@@ -484,12 +494,18 @@ func (p *patcher) find(lines [][]byte, k *hunk, pat [][]byte, guess, frozen, fuz
 		return 0
 	}
 	maxWhere := n - (len(pat) - sf) + 1
-	for off := 0; ; off++ {
+	if maxWhere < 1 {
+		return 0
+	}
+	// A patch can name any line, so the search starts at the first place
+	// inside the file.
+	for off := max(0, guess-maxWhere, 1-guess); ; off++ {
 		up, down := guess+off, guess-off
-		if up > maxWhere && !allowed(down) {
+		inUp := off <= maxWhere-guess
+		if !inUp && !allowed(down) {
 			return 0
 		}
-		if up >= 1 && up <= maxWhere && p.match(lines, pat, up, pf, sf) {
+		if inUp && p.match(lines, pat, up, pf, sf) {
 			return up
 		}
 		if off > 0 && allowed(down) && down <= maxWhere && p.match(lines, pat, down, pf, sf) {
@@ -652,7 +668,26 @@ func (p *patcher) exists(name string) bool {
 		}
 	}
 	_, err := p.inv.Lstat(name)
-	return err == nil
+	return err == nil && p.inside(name)
+}
+
+// inside reports whether the directory of the file name is in the working
+// directory after every symbolic link in it. GNU patch follows no link of a
+// patch that leads out.
+func (p *patcher) inside(name string) bool {
+	root, err := p.inv.PhysicalPath(".", true)
+	if err != nil {
+		return false
+	}
+	dir := path.Dir(name)
+	for dir != "." && dir != "/" {
+		if _, err := p.inv.Lstat(dir); err == nil {
+			break
+		}
+		dir = path.Dir(dir)
+	}
+	real, err := p.inv.PhysicalPath(dir, true)
+	return err == nil && (real == root || strings.HasPrefix(real, strings.TrimSuffix(root, "/")+"/"))
 }
 
 // choose returns the name of the file to patch from the names of the

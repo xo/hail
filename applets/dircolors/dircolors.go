@@ -126,9 +126,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			_, _ = out.WriteString("\x1b[" + e.value + "m" + e.key + "\t" + e.value + "\x1b[0m\n")
 		}
 	case o.shell == shellC:
-		_, _ = out.WriteString("setenv LS_COLORS '" + join(entries) + "'\n")
+		_, _ = out.WriteString("setenv LS_COLORS '" + join(entries, true) + "'\n")
 	default:
-		_, _ = out.WriteString("LS_COLORS='" + join(entries) + "';\nexport LS_COLORS\n")
+		_, _ = out.WriteString("LS_COLORS='" + join(entries, false) + "';\nexport LS_COLORS\n")
 	}
 	if err := out.Flush(); err != nil {
 		return inv.WriteError(err)
@@ -253,7 +253,7 @@ func (p *parser) parse(ctx context.Context, text string) ([]entry, bool) {
 		case keywords[upper] != "":
 			entries = append(entries, entry{keywords[upper], value})
 		case st == stateYes:
-			p.inv.Errorf("%s:%d: unrecognized keyword %s", p.inv.QuoteFile(p.name), n, keyword)
+			p.inv.Errorf("%s:%d: unrecognized keyword %s", p.inv.QuoteFile(p.name), n, p.inv.QuoteAlways(keyword))
 			ok = false
 		}
 	}
@@ -297,19 +297,37 @@ func split(line string) (keyword, value string, empty bool) {
 
 // join returns the entries as the value of LS_COLORS, in single quotes of
 // the shell. A colon and an equals sign in a key or a value take a
-// backslash.
-func join(entries []entry) string {
+// backslash. So do a backslash at the end, and a ^ that does not start a
+// control character, because ls refuses them or reads the next entry as a
+// part of this one. For the C shell, csh is true, and a ! leaves the quotes
+// and takes a backslash, because that shell looks for its history inside
+// quotes too.
+func join(entries []entry, csh bool) string {
 	var b strings.Builder
+	quoted := func(c byte) {
+		switch {
+		case c == '\'':
+			b.WriteString(`'\''`)
+		case c == '!' && csh:
+			b.WriteString(`'\!'`)
+		default:
+			b.WriteByte(c)
+		}
+	}
 	esc := func(s string) {
 		for i := 0; i < len(s); i++ {
-			switch s[i] {
-			case ':', '=':
+			c, last := s[i], i+1 == len(s)
+			switch {
+			case c == '\\' && !last, c == '^' && !last && (s[i+1] == '?' || s[i+1] >= '@' && s[i+1] <= '~'):
+				// An escape of two characters stays as it is.
+				b.WriteByte(c)
+				i++
+				quoted(s[i])
+			case c == '\\', c == '^', c == ':', c == '=':
 				b.WriteByte('\\')
-				b.WriteByte(s[i])
-			case '\'':
-				b.WriteString(`'\''`)
+				b.WriteByte(c)
 			default:
-				b.WriteByte(s[i])
+				quoted(c)
 			}
 		}
 	}

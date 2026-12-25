@@ -42,7 +42,7 @@ var keys = [numIndicators]string{"lc", "rc", "ec", "rs", "no", "fi", "di", "ln",
 	"ca", "mh", "cl"}
 
 // defaults are the sequences of the indicators when LS_COLORS does not set
-// them, as GNU ls 9.12 writes them.
+// them, as GNU ls 9.13 writes them.
 var defaults = [numIndicators]string{"\x1b[", "m", "", "0", "", "", "01;34", "01;36",
 	"33", "01;35", "01;33", "01;33", "", "", "01;32", "01;35", "37;41", "30;43",
 	"37;44", "34;42", "30;42", "", "", "\x1b[K"}
@@ -146,7 +146,7 @@ func newColors(v string) (*colors, []error) {
 // readSeq reads one sequence of LS_COLORS from the start of v, up to a ':'
 // or the end, or up to a '=' when key is true. It reads the escapes \a,
 // \b, \e, \f, \n, \r, \t, \v, \?, \_, octal digits after \ and hex digits
-// after \x, and ^X for a control character. GNU ls 9.12 reads any number of
+// after \x, and ^X for a control character. GNU ls 9.13 reads any number of
 // digits and keeps the low byte of their value. It returns the rest of v
 // after the ':', or from the '='.
 func readSeq(v string, key bool) (string, string, bool) {
@@ -197,8 +197,8 @@ func readSeq(v string, key bool) (string, string, bool) {
 			c = v[i]
 			switch {
 			case c == '?':
-				// GNU ls 9.12 writes DEL for ^?, and then the ? as well.
 				b.WriteByte(0x7f)
+				i++
 			case c >= '@' && c <= '~':
 				b.WriteByte(c & 0x1f)
 				i++

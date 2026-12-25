@@ -1,5 +1,5 @@
 // Package ls is the applets ls, dir and vdir, which follow the programs of
-// the same names of GNU coreutils 9.12 (D47, D51). dir is ls -C -b, and
+// the same names of GNU coreutils 9.13 (D47, D51). dir is ls -C -b, and
 // vdir is ls -l -b.
 //
 // The rules come from what GNU ls does in the C locale. No code of GNU is

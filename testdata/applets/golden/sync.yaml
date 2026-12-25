@@ -1,6 +1,6 @@
-# The answers of sync (GNU coreutils) 9.12 to the cases in testdata/applets/sync.yaml,
+# The answers of sync (GNU coreutils) 9.13 to the cases in testdata/applets/sync.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: sync (GNU coreutils) 9.12
+reference: sync (GNU coreutils) 9.13
 cases:
 - name: the whole system
   stdout: ""

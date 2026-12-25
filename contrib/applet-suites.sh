@@ -53,7 +53,7 @@ mkdir -p "$work/results"
 work=$(realpath "$work")
 results=$work/results
 
-coreutils=coreutils-9.12
+coreutils=coreutils-9.13
 busybox=busybox-1.38.0
 toybox=toybox-0.8.15
 icdiff=icdiff-release-2.0.10

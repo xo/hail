@@ -1,5 +1,5 @@
 // Package lz4 holds the applets lz4, unlz4 and lz4cat, which follow the
-// program lz4 of LZ4 1.11.1 (D47, D51). The package
+// program lz4 of LZ4 1.12.0 (D47, D51). The package
 // applets/internal/lz4 reads and writes the formats. The compressed bytes
 // differ from those of lz4, which D63 allows: lz4 reads them, and the
 // applets read what lz4 writes. The applets work in one thread. They leave
@@ -70,11 +70,14 @@ const (
 
 // options holds the flags.
 type options struct {
-	mode      mode
-	stdout    bool
-	force     bool
-	remove    bool
-	multiple  bool
+	mode     mode
+	stdout   bool
+	force    bool
+	remove   bool
+	multiple bool
+	// many says that -t was given, which takes every operand as an input,
+	// as -m does, also when -z or -d comes after it.
+	many      bool
 	recursive bool
 	legacy    bool
 	pause     bool
@@ -89,6 +92,7 @@ type options struct {
 	linked      bool
 	blockSum    bool
 	noFrameSum  bool
+	noBlockSum  bool
 	contentSize bool
 }
 
@@ -107,11 +111,13 @@ type prog struct {
 	inv  *applet.Invocation
 	o    options
 	show int
-	// input and output are the first operands, before -m. files holds the
-	// operands after -m.
+	// input and output are the first two operands, before -m. names holds
+	// each operand as the name of an input, for -m and -t.
 	input, output       string
 	hasInput, hasOutput bool
-	files               []string
+	names               []string
+	// blockSet is true after a size in -B.
+	blockSet bool
 	// dict holds the dictionary.
 	dict []byte
 	// shown is true after the first line of progress. lz4 shows the
@@ -142,8 +148,9 @@ func spec() applet.Spec {
 			Bool("verbose", "write more messages", ox.Short("v")).
 			Bool("legacy", "compress in the legacy format", ox.Short("l")).
 			String("dictionary", "use the FILE as the dictionary", ox.Short("D"), ox.Spec("FILE")).
-			String("block", "use blocks of the size N: 4 to 7 for 64 KB to 4 MB, or a number of bytes; D links the blocks, and X adds a checksum to each", ox.Short("B"), ox.Spec("N")).
-			Bool("no-frame-crc", "leave out the checksum of the data").
+			String("block", "use blocks of the size N: 4 to 7 for 64 KB to 4 MB, or a number of bytes; I and D make the blocks independent or linked, and X adds a checksum to each", ox.Short("B"), ox.Spec("N")).
+			Bool("no-frame-crc", "leave out the checksum of the data, or do not check it").
+			Bool("no-crc", "leave out every checksum, or check none").
 			Bool("content-size", "write the size of the data in the header").
 			Bool("best", "compress as much as possible, as -12 does; -1 to -12 give the level").
 			String("fast", "compress faster by the factor N", ox.Spec("N")).
@@ -188,7 +195,7 @@ func banner() string {
 
 // run runs the applets, with the flags o that the name gives.
 func run(ctx context.Context, inv *applet.Invocation, o options) applet.Result {
-	o.blockID = 7
+	o.blockID, o.linked = 5, true
 	o.level = 1
 	p := &prog{ctx: ctx, inv: inv, o: o, show: showNormal}
 	err := p.main()
@@ -213,10 +220,16 @@ func (p *prog) main() error {
 	}
 	start := p.inv.Now()
 	p.log(showVerbose, "%s\n", banner())
-	files := p.files
-	if p.o.recursive {
-		if all := p.expand(files); len(all) > 0 {
-			files = all
+	if p.blockSet {
+		p.showBlockSize()
+	}
+	var files []string
+	if p.o.multiple || p.o.many {
+		files = p.names
+	}
+	if p.o.recursive && len(files) > 0 {
+		if files = p.expand(files); len(files) == 0 {
+			return nil
 		}
 	}
 	switch {
@@ -248,6 +261,9 @@ func (p *prog) main() error {
 		p.output, p.hasOutput, p.o.remove = nullName, true, false
 	case p.o.stdout:
 		p.output, p.hasOutput = stdoutName, true
+	case p.hasOutput && p.output == stdoutName:
+	case many && !p.hasOutput && p.input == stdinName:
+		p.output, p.hasOutput = stdoutName, true
 	case many:
 		p.hasOutput = false
 	case p.hasOutput:
@@ -267,7 +283,7 @@ func (p *prog) main() error {
 			p.show = showErrors
 		}
 	}
-	if p.o.multiple && p.show == showNormal {
+	if len(files) > 0 && p.o.mode != modeTest && p.show == showNormal {
 		p.show = showErrors
 	}
 	failed, err := p.work(files)
@@ -282,7 +298,7 @@ func (p *prog) main() error {
 		_, _ = p.inv.Stdin.Read(make([]byte, 1))
 	}
 	if failed > 0 {
-		return &stop{failed & 0xff}
+		return &stop{1}
 	}
 	return nil
 }
@@ -304,6 +320,7 @@ func (p *prog) work(files []string) (int, error) {
 			return 0, err
 		}
 	}
+	p.dec.SkipContent, p.dec.SkipBlocks = p.o.noFrameSum, p.o.noBlockSum
 	one := p.decompress
 	if p.o.mode == modeCompress {
 		one = p.compress
@@ -399,6 +416,19 @@ func (p *prog) loadDict() error {
 	return nil
 }
 
+// openSource opens the file in, whose data goes to the file out. It refuses
+// a symbolic link without -f, unless out is not a file of its own: the
+// standard output or /dev/null.
+func (p *prog) openSource(in, out string) (f io.ReadCloser, info fs.FileInfo, ok bool) {
+	if !p.o.force && in != stdinName && out != stdoutName && out != nullName {
+		if info, err := p.inv.Lstat(in); err == nil && info.Mode()&fs.ModeSymlink != 0 {
+			p.log(showErrors, "lz4: %s is a symbolic link -- ignored (-f to follow it) \n", in)
+			return nil, nil, false
+		}
+	}
+	return p.openInput(in)
+}
+
 // openInput opens the file name to read. The information is nil for the
 // standard input. ok is false after a message.
 func (p *prog) openInput(name string) (f io.ReadCloser, info fs.FileInfo, ok bool) {
@@ -427,23 +457,32 @@ type nopCloser struct {
 
 func (nopCloser) Close() error { return nil }
 
-// openOutput opens the file name to write. It asks before it overwrites a
-// file, unless the flags say what to do. ok is false after a message.
-func (p *prog) openOutput(name string, info fs.FileInfo) (f io.WriteCloser, ok bool) {
+// openOutput opens the file name to write, for the data of the file in. It
+// asks before it overwrites a file, unless the flags say what to do. It
+// makes a new file in the place of a regular file or a symbolic link, so
+// that the target of a link and the other names of the file keep their
+// data. ok is false after a message.
+func (p *prog) openOutput(in, name string, info fs.FileInfo) (f io.WriteCloser, ok bool) {
 	switch name {
 	case stdoutName:
 		return nopCloser{p.inv.Stdout}, true
 	case nullName:
 		return nopCloser{io.Discard}, true
 	}
-	flag := vfs.O_WRONLY | vfs.O_CREATE | vfs.O_TRUNC
 	if !p.o.force {
-		if _, err := p.inv.Stat(name); err != nil {
-			// A file that comes between the check and the open stays.
-			flag |= vfs.O_EXCL
-		} else if !p.overwrite(name) {
+		if _, err := p.inv.Stat(name); err == nil && !p.overwrite(in, name) {
 			return nil, false
 		}
+	}
+	replace, err := p.unlink(name)
+	if err != nil {
+		p.log(showErrors, "%s: %s\n", name, applet.ErrorText(err))
+		return nil, false
+	}
+	flag := vfs.O_WRONLY | vfs.O_CREATE | vfs.O_TRUNC
+	if replace {
+		// A file that comes between the check and the open stays.
+		flag |= vfs.O_EXCL
 	}
 	// Nobody else reads the output before it has the mode of the input.
 	perm := fs.FileMode(0o600)
@@ -458,10 +497,34 @@ func (p *prog) openOutput(name string, info fs.FileInfo) (f io.WriteCloser, ok b
 	return out, true
 }
 
-// overwrite asks whether to overwrite the file name. With fewer messages,
-// it answers no.
-func (p *prog) overwrite(name string) bool {
-	if p.show <= showErrors {
+// unlink removes the regular file or the symbolic link name. A dangling
+// link stays without -f. replace is false when name is another file, such as
+// a device or a directory, which lz4 opens as it is.
+func (p *prog) unlink(name string) (replace bool, err error) {
+	info, err := p.inv.Lstat(name)
+	if err != nil {
+		return true, nil
+	}
+	if !info.Mode().IsRegular() && info.Mode()&fs.ModeSymlink == 0 {
+		return false, nil
+	}
+	if !p.o.force {
+		if _, err := p.inv.Stat(name); err != nil {
+			return true, nil
+		}
+	}
+	fsys, rel, err := p.inv.Resolve(name)
+	if err != nil {
+		return false, err
+	}
+	return true, vfs.Remove(fsys, rel)
+}
+
+// overwrite asks whether to overwrite the file name with the data of the
+// file in. With fewer messages, or when in is the standard input, which
+// holds no answer, it answers no.
+func (p *prog) overwrite(in, name string) bool {
+	if p.show <= showErrors || in == stdinName {
 		p.log(showErrors, "%s already exists; not overwritten  \n", name)
 		return false
 	}
@@ -494,7 +557,7 @@ func (p *prog) same(in, out string) bool {
 	if err != nil || !vfs.SameFile(a, b) {
 		return false
 	}
-	p.log(showErrors, "%s: input and output are the same file; not overwritten \n", in)
+	p.log(showErrors, "%s: input and output are the same file; not overwritten \n", out)
 	return true
 }
 
@@ -544,6 +607,8 @@ type input struct {
 	ctx context.Context
 	r   io.Reader
 	n   int64
+	// regular is true for a regular file.
+	regular bool
 }
 
 func (r *input) Read(b []byte) (int, error) {

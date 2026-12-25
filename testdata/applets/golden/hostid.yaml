@@ -1,6 +1,6 @@
-# The answers of hostid (GNU coreutils) 9.12 to the cases in testdata/applets/hostid.yaml,
+# The answers of hostid (GNU coreutils) 9.13 to the cases in testdata/applets/hostid.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: hostid (GNU coreutils) 9.12
+reference: hostid (GNU coreutils) 9.13
 cases:
 - name: an extra operand
   stdout: ""

@@ -1,4 +1,4 @@
-// Package cp is the applet cp, which follows cp of GNU coreutils 9.12 (D47,
+// Package cp is the applet cp, which follows cp of GNU coreutils 9.13 (D47,
 // D51). It copies files and trees of files.
 package cp
 
@@ -11,12 +11,14 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"slices"
 	"strings"
 	"syscall"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/argmatch"
 	"github.com/xo/hail/applets/internal/backup"
+	"github.com/xo/hail/applets/internal/mode"
 	"github.com/xo/hail/applets/realpath"
 	"github.com/xo/hail/internal/ptrsort"
 	"github.com/xo/hail/vfs"
@@ -78,6 +80,9 @@ type copier struct {
 	attrsOnly  bool
 	oneFS      bool
 	parents    bool
+	debug      bool
+	created    backup.Created
+	sources    map[source]bool
 	strip      bool
 	verbose    bool
 	keepLinks  bool
@@ -95,15 +100,18 @@ type copier struct {
 
 // run runs cp.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
-	c := &copier{inv: inv, links: map[[2]uint64]string{}, made: map[[2]uint64]bool{}}
+	c := &copier{inv: inv, created: backup.Created{}, sources: map[source]bool{}, links: map[[2]uint64]string{}, made: map[[2]uint64]bool{}}
 	var bo backup.Options
 	var targets []string
-	var noTarget, debug, ctxFlag, copyContents bool
-	var keepSet, noKeep preserved
-	setKeep := func(p *preserved, flag string, on bool) func(*ox.Context, string) error {
+	var noTarget, ctxFlag, copyContents bool
+	// A later option changes what an earlier one keeps.
+	keep := &c.keep
+	keepMode := func(on bool) { keep.mode, c.noMode = on, !on }
+	setKeep := func(flag string, on bool) func(*ox.Context, string) error {
 		return func(_ *ox.Context, v string) error {
 			if v == "" && flag == "--preserve" && !argmatch.HasValue(inv.Args[1:], "preserve") {
-				p.mode, p.owner, p.times = on, on, on
+				keepMode(true)
+				keep.owner, keep.times = true, true
 				return nil
 			}
 			for _, w := range strings.Split(v, ",") {
@@ -113,15 +121,16 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				}
 				switch preserveWords[i] {
 				case "mode":
-					p.mode = on
+					keepMode(on)
 				case "timestamps":
-					p.times = on
+					keep.times = on
 				case "ownership":
-					p.owner = on
+					keep.owner = on
 				case "links":
-					p.links = on
+					keep.links = on
 				case "all":
-					p.mode, p.times, p.owner, p.links = on, on, on, on
+					keepMode(on)
+					keep.times, keep.owner, keep.links = on, on, on
 				}
 			}
 			return nil
@@ -149,8 +158,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	all := func(*ox.Context) {
 		c.recursive, c.follow = true, followNever
-		keepSet.mode, keepSet.times, keepSet.owner, keepSet.links = true, true, true, true
-		noKeep = preserved{}
+		keepMode(true)
+		keep.times, keep.owner, keep.links = true, true, true
 	}
 	ops, res, ok := inv.Parse(applet.Spec{
 		Usage:    "copy SOURCE to DEST, or each SOURCE into DIRECTORY",
@@ -163,9 +172,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				ox.Default(func(_ *ox.Context, s string) { bo.Backup, bo.Control, bo.ControlSet = true, s, s != "" }), ox.OptionalValue("CONTROL")).
 			Bool("copy-contents", "accepted, and has no effect", ox.Bind(&copyContents)).
 			Hook("d", "copy links as links, and keep hard links, as --no-dereference --preserve=links", func(*ox.Context) {
-				c.follow, keepSet.links = followNever, true
+				c.follow, keep.links = followNever, true
 			}, ox.Short("d"), ox.ShortOnly()).
-			Bool("debug", "accepted, and has no effect", ox.Bind(&debug)).
+			Bool("debug", "report each file that cp does not replace", ox.Bind(&c.debug)).
 			Hook("force", "remove a target that cannot be opened, and try again", func(*ox.Context) { c.force = true }, ox.Short("f")).
 			Hook("interactive", "ask before a copy replaces a file", func(*ox.Context) { c.ask = askAlways }, ox.Short("i")).
 			Hook("H", "follow the links on the command line", func(*ox.Context) { c.follow = followCommandLine }, ox.Short("H"), ox.ShortOnly()).
@@ -174,11 +183,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Hook("no-clobber", "never replace a file that exists", func(*ox.Context) { c.ask = askSkip }, ox.Short("n")).
 			Hook("no-dereference", "copy links as links", func(*ox.Context) { c.follow = followNever }, ox.Short("P")).
 			Hook("p", "keep the mode, the owner and the times, as --preserve", func(*ox.Context) {
-				keepSet.mode, keepSet.owner, keepSet.times = true, true, true
+				keepMode(true)
+				keep.owner, keep.times = true, true
 			}, ox.Short("p"), ox.ShortOnly()).
 			Var("preserve", "keep the attributes ATTR: mode, ownership, timestamps, links, context, xattr or all", ox.HookT,
-				ox.Default(setKeep(&keepSet, "--preserve", true)), ox.OptionalValue("ATTR")).
-			Var("no-preserve", "do not keep the attributes ATTR", ox.HookT, ox.Default(setKeep(&noKeep, "--no-preserve", true)), ox.Spec("ATTR")).
+				ox.Default(setKeep("--preserve", true)), ox.OptionalValue("ATTR")).
+			Var("no-preserve", "do not keep the attributes ATTR", ox.HookT, ox.Default(setKeep("--no-preserve", false)), ox.Spec("ATTR")).
 			Bool("parents", "copy each SOURCE under DIRECTORY with its whole path", ox.Bind(&c.parents)).
 			Hook("recursive", "copy directories and what they hold", func(*ox.Context) { c.recursive = true }, ox.Short("R"), ox.Aliases("r")).
 			Var("reflink", "accepted: WHEN is auto, always or never", ox.HookT, ox.Default(word("--reflink", reflinkWords, &reflink)), ox.OptionalValue("WHEN")).
@@ -200,14 +210,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if !ok {
 		return res
 	}
-	_, _, _, _, _ = debug, ctxFlag, copyContents, sparse, reflink
-	c.keep = preserved{
-		mode:  keepSet.mode && !noKeep.mode,
-		times: keepSet.times && !noKeep.times,
-		owner: keepSet.owner && !noKeep.owner,
-		links: keepSet.links && !noKeep.links,
-	}
-	c.noMode = noKeep.mode
+	_, _, _, _ = ctxFlag, copyContents, sparse, reflink
 	if c.follow == followUnset {
 		c.follow = followAlways
 		if c.recursive && !c.hardLink {
@@ -218,7 +221,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		inv.Errorf("multiple target directories specified")
 		return applet.Exit(1)
 	}
-	if bo.Backup && (c.ask == askSkip || c.update == updateNoneFail) {
+	if c.hardLink && c.symLink {
+		return inv.Usage(1, "cannot make both hard and symbolic links")
+	}
+	if bo.On() && (c.ask == askSkip || c.update == updateNone || c.update == updateNoneFail) {
 		return inv.Usage(1, "--backup is mutually exclusive with -n or --update=none-fail")
 	}
 	var backupErr *backup.Error
@@ -273,6 +279,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	c.in = bufio.NewReader(inv.Stdin)
 	status := 0
 	if dir == "" {
+		// GNU cp keeps the slashes of the only SOURCE with
+		// --strip-trailing-slashes.
 		if !c.root(ctx, ops[0], ops[1]) {
 			status = 1
 		}
@@ -287,16 +295,20 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			s = stripSlashes(src)
 		}
 		var dest string
+		var made []parent
 		if c.parents {
 			var ok bool
-			if dest, ok = c.makeParents(s, dir); !ok {
+			if dest, made, ok = c.makeParents(s, dir); !ok {
 				status = 1
 				continue
 			}
 		} else {
 			dest = join(dir, path.Base(strings.TrimRight(s, "/")))
 		}
-		if !c.root(ctx, src, dest) {
+		if !c.root(ctx, s, dest) {
+			status = 1
+		}
+		if !c.finishParents(made) {
 			status = 1
 		}
 	}
@@ -322,11 +334,12 @@ func join(dir, name string) string {
 
 // makeParents makes the directories of the path src under dir for
 // --parents, with the modes of the directories of src, and returns the
-// path of the copy of src.
-func (c *copier) makeParents(src, dir string) (string, bool) {
+// path of the copy of src and the directories that it made.
+func (c *copier) makeParents(src, dir string) (string, []parent, bool) {
 	inv := c.inv
 	elems := strings.Split(strings.Trim(src, "/"), "/")
 	from, to := "", dir
+	var made []parent
 	if strings.HasPrefix(src, "/") {
 		from = "/"
 	}
@@ -340,31 +353,106 @@ func (c *copier) makeParents(src, dir string) (string, bool) {
 			from += "/" + e
 		}
 		to = join(to, e)
-		info, err := inv.Stat(to)
-		if err == nil && info.IsDir() {
-			continue
-		}
 		sinfo, err := inv.Stat(from)
+		if err == nil && !sinfo.IsDir() {
+			err = syscall.ENOTDIR
+		}
 		if err != nil {
 			inv.Errorf("failed to get attributes of %s: %s", inv.QuoteAlways(from), applet.ErrorText(applet.Unwrap(err)))
-			return "", false
+			return "", nil, false
 		}
+		if info, err := inv.Stat(to); err == nil && info.IsDir() {
+			if c.keep.mode || c.keep.owner || c.keep.times {
+				made = append(made, parent{info: sinfo, path: to, old: true})
+			}
+			continue
+		}
+		// mkdir(2) keeps the sticky bit, and no other special bit.
+		perm := sinfo.Mode() & (fs.ModePerm | fs.ModeSticky) &^ inv.Umask
 		fsys, name, err := inv.Resolve(to)
 		if err == nil {
-			err = vfs.Mkdir(fsys, name, sinfo.Mode().Perm()&^inv.Umask|0o700)
+			err = vfs.Mkdir(fsys, name, perm.Perm()|0o700)
 		}
 		if err == nil {
-			err = vfs.Chmod(fsys, name, sinfo.Mode().Perm()&^inv.Umask)
+			err = vfs.Chmod(fsys, name, perm|0o700)
 		}
 		if err != nil {
 			inv.Errorf("cannot make directory %s: %s", inv.QuoteAlways(to), applet.ErrorText(applet.Unwrap(err)))
-			return "", false
+			return "", nil, false
 		}
 		if c.verbose {
-			fmt.Fprintf(inv.Stdout, "%s -> %s\n", from, to)
+			fmt.Fprintf(inv.Stdout, "%s -> %s\n", inv.QuoteAlways(from), inv.QuoteAlways(to))
+		}
+		made = append(made, parent{info: sinfo, path: to})
+	}
+	// The directories that exist change only when cp made one under them.
+	if !slices.ContainsFunc(made, func(p parent) bool { return !p.old }) {
+		made = nil
+	}
+	return join(to, elems[len(elems)-1]), made, true
+}
+
+// source is an operand of cp: the key of its file, and its last name.
+type source struct {
+	key  [2]uint64
+	name string
+}
+
+// parent is a directory of --parents: the information of the one that it is
+// a copy of, and its path. old is true for one that cp did not make.
+type parent struct {
+	info fs.FileInfo
+	path string
+	old  bool
+}
+
+// finishParents gives the directories of made their modes, and with -p the
+// owner and the times of those they are copies of, after cp wrote the file
+// in them.
+func (c *copier) finishParents(made []parent) bool {
+	inv := c.inv
+	ok := true
+	for _, d := range slices.Backward(made) {
+		fsys, name, err := inv.Resolve(d.path)
+		if err != nil {
+			continue
+		}
+		c.attrs(d.info, fsys, name, d.path, false)
+		perm := d.info.Mode() & (fs.ModePerm | fs.ModeSticky) &^ inv.Umask
+		if c.noMode {
+			perm = 0o777 &^ inv.Umask
+		}
+		switch {
+		case c.keep.mode:
+			perm = c.special(d.info, fsys, name)
+		case d.old:
+			continue
+		}
+		if err := vfs.Chmod(fsys, name, perm); err != nil {
+			inv.Errorf("preserving permissions for %s: %s", inv.QuoteAlways(d.path), applet.ErrorText(applet.Unwrap(err)))
+			ok = false
 		}
 	}
-	return join(to, elems[len(elems)-1]), true
+	return ok
+}
+
+// special returns the mode of the file that info describes for its copy
+// name of fsys. The copy gets setuid, setgid and the sticky bit only when
+// it also has the owner and the group.
+func (c *copier) special(info fs.FileInfo, fsys fs.FS, name string) fs.FileMode {
+	m := info.Mode() & (fs.ModePerm | fs.ModeSetuid | fs.ModeSetgid | fs.ModeSticky)
+	if !c.keep.owner {
+		return m
+	}
+	st, ok := vfs.StatOf(info)
+	got, err := fs.Lstat(fsys, name)
+	if !ok || err != nil {
+		return m
+	}
+	if to, ok := vfs.StatOf(got); ok && (to.UID != st.UID || to.GID != st.GID) {
+		m &= fs.ModePerm
+	}
+	return m
 }
 
 // yes writes the question q on the standard error and reads an answer.
@@ -375,6 +463,30 @@ func (c *copier) yes(q string) bool {
 		return false
 	}
 	return line[0] == 'y' || line[0] == 'Y'
+}
+
+// question returns the question of -i before the copy replaces dest.
+func (c *copier) question(dfs fs.FS, dname, dest string) string {
+	name, q := c.inv.Name(), c.inv.QuoteAlways(dest)
+	if vfs.Access(dfs, dname, vfs.AccessWrite) != nil {
+		if info, err := fs.Stat(dfs, dname); err == nil {
+			bits := mode.FromFileMode(info.Mode())
+			if c.force || c.removeDest {
+				return fmt.Sprintf("%s: replace %s, overriding mode %04o (%s)? ", name, q, bits, mode.String(bits))
+			}
+			return fmt.Sprintf("%s: unwritable %s (mode %04o, %s); try anyway? ", name, q, bits, mode.String(bits))
+		}
+	}
+	return fmt.Sprintf("%s: overwrite %s? ", name, q)
+}
+
+// skipped reports a file that cp does not replace, for --debug. It returns
+// true, because such a file is not an error.
+func (c *copier) skipped(dest string) bool {
+	if c.debug {
+		fmt.Fprintf(c.inv.Stdout, "skipped %s\n", c.inv.QuoteAlways(dest))
+	}
+	return true
 }
 
 // id returns the device and the inode of the file that info describes.
@@ -390,16 +502,27 @@ func sameFile(a, b fs.FileInfo) bool {
 	return vfs.SameFile(a, b)
 }
 
-// root copies the operand src to dest. It reports whether it passed.
-// --strip-trailing-slashes changes the name of the copy, and not the name
-// that cp reports.
+// root copies the operand src to dest. It reports whether it passed. With
+// --force and --backup, the copy of a file to itself makes only the backup.
 func (c *copier) root(ctx context.Context, src, dest string) bool {
+	if src == dest && c.force && c.backup != backup.None {
+		if info, err := c.stat(src, true); err == nil && info.Mode().IsRegular() {
+			if fsys, name, err := c.inv.Resolve(dest); err == nil {
+				if b, err := backup.Name(fsys, name, c.backup, c.suffix); err == nil {
+					one := *c
+					one.backup = backup.None
+					return one.copy(ctx, src, src, dest+strings.TrimPrefix(b, name), true, nil, false)
+				}
+			}
+		}
+	}
 	return c.copy(ctx, src, src, dest, true, nil, false)
 }
 
 // newPerm returns the permissions of a new copy of the file that info
 // describes: those of the file less the umask, or with --no-preserve=mode
-// those of a new file, 666 or 777, less the umask.
+// those of a new file, 666 or 777, less the umask. A directory keeps the
+// sticky bit, as mkdir(2) of Linux keeps it.
 func (c *copier) newPerm(info fs.FileInfo) fs.FileMode {
 	perm := info.Mode().Perm()
 	if c.noMode {
@@ -407,6 +530,9 @@ func (c *copier) newPerm(info fs.FileInfo) fs.FileMode {
 		if info.IsDir() {
 			perm = 0o777
 		}
+	}
+	if info.IsDir() {
+		perm |= info.Mode() & fs.ModeSticky
 	}
 	return perm &^ c.inv.Umask
 }
@@ -424,7 +550,7 @@ func (c *copier) stat(src string, top bool) (fs.FileInfo, error) {
 // operand. known is the information of src from lstat in its folder, or
 // nil. fresh is true when cp made the folder of dest, so that dest does
 // not exist. It reports whether it passed.
-func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, known fs.FileInfo, fresh bool) bool {
+func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, known fs.FileInfo, fresh bool) (ok bool) {
 	inv := c.inv
 	q := inv.QuoteAlways
 	if ctx.Err() != nil {
@@ -442,6 +568,18 @@ func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, kn
 		inv.Errorf("-r not specified; omitting directory %s", q(shown))
 		return false
 	}
+	if key, ok := id(info); ok && top && (info.IsDir() || c.backup == backup.None) {
+		s := source{key: key, name: path.Base(src)}
+		if c.sources[s] {
+			what := "file"
+			if info.IsDir() {
+				what = "directory"
+			}
+			inv.Errorf("warning: source %s %s specified more than once", what, q(shown))
+			return true
+		}
+		c.sources[s] = true
+	}
 	dfs, dname, err := inv.Resolve(dest)
 	if err != nil {
 		inv.Errorf("cannot create regular file %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
@@ -452,8 +590,35 @@ func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, kn
 	var destInfo fs.FileInfo
 	derr := fs.ErrNotExist
 	if !fresh {
-		destInfo, derr = fs.Lstat(dfs, dname)
+		stat := inv.Lstat
+		if path.Base(dest) == "." {
+			stat = inv.Stat
+		}
+		if destInfo, derr = stat(dest); errors.Is(derr, syscall.ENOTDIR) {
+			inv.Errorf("cannot stat %s: %s", q(dest), applet.ErrorText(syscall.ENOTDIR))
+			return false
+		}
 	}
+	// A slash after the name of a file that does not exist asks for a
+	// directory, which only the copy of a directory makes.
+	noDir := derr != nil && (strings.HasSuffix(dest, "/") || path.Base(dest) == ".") && !info.IsDir()
+	if derr == nil && destInfo.Mode()&fs.ModeSymlink != 0 && c.through(info) {
+		if top && c.created[path.Clean(dest)] {
+			inv.Errorf("will not copy %s through just-created symlink %s", q(shown), q(dest))
+			return false
+		}
+		switch _, err := fs.Stat(dfs, dname); {
+		case errors.Is(err, fs.ErrNotExist):
+			if _, ok := inv.Env.Lookup("POSIXLY_CORRECT"); !ok {
+				inv.Errorf("not writing through dangling symlink %s", q(dest))
+				return false
+			}
+		case err != nil && !c.force:
+			inv.Errorf("cannot stat %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
+			return false
+		}
+	}
+	entry := destInfo
 	if derr == nil && destInfo.Mode()&fs.ModeSymlink != 0 && (c.keepLinks || !info.IsDir()) {
 		// A link to a directory in the target stays with
 		// --keep-directory-symlink, and cp writes through a link to a file.
@@ -463,38 +628,51 @@ func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, kn
 	}
 	exists := derr == nil
 	var backupName string
+	key, linked := c.linkKey(info, top)
+	prev, seen := c.links[key]
+	seen = seen && linked
 	if exists {
-		switch {
-		case c.ask == askSkip:
-			return true
-		case c.update == updateNone:
-			return true
-		case c.update == updateNoneFail:
-			inv.Errorf("not replacing %s", q(dest))
-			return false
-		case c.update == updateOlder && !info.IsDir() && !destInfo.ModTime().Before(info.ModTime()):
-			return true
-		}
-		if sameFile(info, destInfo) && !c.hardLink && !c.symLink || sameTarget(inv, src, dest, info, destInfo) {
-			if !info.IsDir() || !c.recursive {
-				inv.Errorf("%s and %s are the same file", q(shown), q(dest))
+		if !info.IsDir() {
+			switch {
+			case c.ask == askSkip, c.update == updateNone:
+				return c.skipped(dest)
+			case c.update == updateNoneFail:
+				inv.Errorf("not replacing %s", q(dest))
 				return false
 			}
+		}
+		same, done := c.same(src, dest, info, entry)
+		switch {
+		case same:
+			inv.Errorf("%s and %s are the same file", q(shown), q(dest))
+			return false
+		case done:
+			return true
+		case c.update == updateOlder && !info.IsDir() && !destInfo.ModTime().Before(info.ModTime()) && !seen:
+			if linked {
+				// A later link to the same file becomes a link to dest.
+				c.links[key] = dest
+			}
+			return c.skipped(dest)
+		}
+		if top && !info.IsDir() && !destInfo.IsDir() && c.created.Refuses(dest, c.backup) {
+			inv.Errorf("will not overwrite just-created %s with %s", q(dest), q(shown))
+			return false
 		}
 		if !info.IsDir() && c.ask == askAlways {
-			if !c.yes(fmt.Sprintf("%s: overwrite %s? ", inv.Name(), q(dest))) {
-				return false
+			if !c.yes(c.question(dfs, dname, dest)) {
+				return c.skipped(dest)
 			}
 		}
 		switch {
-		case info.IsDir() && !destInfo.IsDir():
+		case info.IsDir() && !destInfo.IsDir() && (c.backup == backup.None || path.Base(src) == "."):
 			inv.Errorf("cannot overwrite non-directory %s with directory %s", q(dest), q(shown))
 			return false
 		case !info.IsDir() && destInfo.IsDir():
 			inv.Errorf("cannot overwrite directory %s with non-directory %s", q(dest), q(shown))
 			return false
 		}
-		if !info.IsDir() {
+		if !info.IsDir() || !destInfo.IsDir() {
 			switch {
 			case backup.Destroys(dfs, dname, c.backup, c.suffix, src, info):
 				inv.Errorf("backing up %s might destroy source;  %s not copied", q(dest), q(shown))
@@ -507,7 +685,14 @@ func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, kn
 				}
 				backupName = dest + strings.TrimPrefix(b, dname)
 				exists = false
-			case c.removeDest || !c.hardLink && !c.symLink && info.Mode()&fs.ModeSymlink != 0:
+				if !info.IsDir() {
+					defer func() {
+						if !ok && vfs.Rename(dfs, b, dname) == nil && c.verbose {
+							fmt.Fprintf(inv.Stdout, "%s -> %s (unbackup)\n", q(backupName), q(dest))
+						}
+					}()
+				}
+			case c.removeDest || !c.hardLink && !c.symLink && !c.attrsOnly && info.Mode()&fs.ModeSymlink != 0 || c.shared(entry):
 				if err := vfs.Remove(dfs, dname); err != nil {
 					inv.Errorf("cannot remove %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
 					return false
@@ -520,29 +705,51 @@ func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, kn
 	if info.IsDir() {
 		return c.dir(ctx, src, shown, info, dfs, dname, dest, exists, top)
 	}
-	if strings.HasSuffix(dest, "/") && !exists {
-		// A name with a slash at its end is a folder, and open(2) makes
-		// no folder.
-		err := syscall.ENOTDIR
-		if parent, perr := fs.Stat(dfs, path.Dir(dname)); perr != nil || !parent.IsDir() {
-			err = syscall.ENOENT
+	c.report(shown, dest, backupName)
+	if top {
+		c.created.Add(dest)
+	}
+	switch {
+	case noDir && c.symLink:
+		inv.Errorf("cannot create symbolic link %s to %s: %s", q(dest), q(shown), applet.ErrorText(syscall.ENOENT))
+		return false
+	case noDir && c.hardLink:
+		inv.Errorf("cannot create hard link %s to %s: %s", q(dest), q(shown), applet.ErrorText(syscall.ENOENT))
+		return false
+	case noDir && info.Mode()&fs.ModeSymlink != 0:
+		inv.Errorf("cannot create symbolic link %s: %s", q(dest), applet.ErrorText(syscall.ENOENT))
+		return false
+	case noDir:
+		err := error(syscall.ENOTDIR)
+		if _, serr := inv.Stat(path.Dir(strings.TrimRight(dest, "/"))); serr != nil {
+			err = applet.Unwrap(serr)
 		}
 		inv.Errorf("cannot create regular file %s: %s", q(dest), applet.ErrorText(err))
 		return false
-	}
-	if derr == nil && exists && destInfo.Mode()&fs.ModeSymlink != 0 && !c.hardLink && !c.symLink && info.Mode()&fs.ModeSymlink == 0 {
-		if _, err := fs.Stat(dfs, dname); errors.Is(applet.Unwrap(err), syscall.ENOENT) {
-			inv.Errorf("not writing through dangling symlink %s", q(dest))
-			return false
-		}
-	}
-	c.report(shown, dest, backupName)
-	switch {
 	case c.symLink:
 		return c.symlink(src, shown, dfs, dname, dest)
 	case c.hardLink:
-		return c.link(src, shown, dfs, dname, dest)
-	case info.Mode()&fs.ModeSymlink != 0:
+		return c.link(src, shown, dfs, dname, dest, top)
+	}
+	if seen {
+		if pfs, pname, err := inv.Resolve(prev); err == nil && pfs == dfs {
+			if pi, err := fs.Lstat(pfs, pname); err == nil && exists && sameFile(pi, destInfo) {
+				return true
+			}
+			if exists {
+				_ = vfs.Remove(dfs, dname)
+			}
+			if err := vfs.Link(dfs, pname, dname); err != nil {
+				inv.Errorf("cannot create hard link %s to %s: %s", q(dest), q(prev), applet.ErrorText(applet.Unwrap(err)))
+				return false
+			}
+			return true
+		}
+	}
+	if linked {
+		c.links[key] = dest
+	}
+	if info.Mode()&fs.ModeSymlink != 0 {
 		sfs, sname, err := inv.Resolve(src)
 		var text string
 		if err == nil {
@@ -557,23 +764,6 @@ func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, kn
 		}
 		c.attrs(info, dfs, dname, dest, true)
 		return true
-	}
-	if st, ok := vfs.StatOf(info); ok && c.keep.links && st.Nlink > 1 {
-		key := [2]uint64{st.Dev, st.Ino}
-		if prev, seen := c.links[key]; seen {
-			pfs, pname, err := inv.Resolve(prev)
-			if err == nil && pfs == dfs {
-				if exists {
-					_ = vfs.Remove(dfs, dname)
-				}
-				if err := vfs.Link(dfs, pname, dname); err != nil {
-					inv.Errorf("cannot create hard link %s to %s: %s", q(dest), q(prev), applet.ErrorText(applet.Unwrap(err)))
-					return false
-				}
-				return true
-			}
-		}
-		c.links[key] = dest
 	}
 	if !info.Mode().IsRegular() && c.recursive {
 		var rdev uint64
@@ -601,14 +791,81 @@ func (c *copier) copy(ctx context.Context, src, shown, dest string, top bool, kn
 	return true
 }
 
-// sameTarget reports whether src is a link and dest the file it names, so
-// that a copy that follows no link would lose dest.
-func sameTarget(inv *applet.Invocation, src, dest string, info, destInfo fs.FileInfo) bool {
-	if info.Mode()&fs.ModeSymlink == 0 || destInfo.Mode()&fs.ModeSymlink != 0 {
+// leads reports whether src is a link that the copy follows and dest is the
+// name of its target.
+func (c *copier) leads(src, dest string) bool {
+	if c.follow == followNever {
 		return false
 	}
-	t, err := inv.Stat(src)
-	return err == nil && sameFile(t, destInfo)
+	t, err := realpath.Canonicalize(c.inv, src, realpath.Options{Missing: realpath.Any})
+	return err == nil && realpath.SameEntry(c.inv, t, dest)
+}
+
+// linkKey returns the device and the inode of the file that info describes.
+// ok is true when another name of the file can come, and --preserve=links
+// keeps the two names on one file.
+func (c *copier) linkKey(info fs.FileInfo, top bool) (key [2]uint64, ok bool) {
+	st, ok := vfs.StatOf(info)
+	if !ok || !c.keep.links || info.IsDir() || c.hardLink || c.symLink {
+		return key, false
+	}
+	many := st.Nlink > 1 || c.follow == followAlways || c.follow == followCommandLine && top
+	return [2]uint64{st.Dev, st.Ino}, many
+}
+
+// shared reports whether a regular file that a copy replaces has another
+// name. With --preserve=links, that name keeps its data.
+func (c *copier) shared(info fs.FileInfo) bool {
+	st, ok := vfs.StatOf(info)
+	return ok && c.keep.links && !c.attrsOnly && info.Mode().IsRegular() && st.Nlink > 1 && !c.hardLink && !c.symLink
+}
+
+// through reports whether the copy of the file that info describes writes
+// into the file that a link at the destination names. Every other copy
+// replaces the link.
+func (c *copier) through(info fs.FileInfo) bool {
+	return info.Mode().IsRegular() && !c.symLink && !c.hardLink && !c.removeDest && c.backup == backup.None
+}
+
+// same reports whether the copy of src to dest would lose the data, because
+// the two name one file. done is true when the copy has nothing to do. info
+// describes src as the copy reads it, and destInfo describes dest, also when
+// it is a link.
+func (c *copier) same(src, dest string, info, destInfo fs.FileInfo) (same, done bool) {
+	inv := c.inv
+	if info.IsDir() {
+		return sameFile(info, destInfo), false
+	}
+	srcLink := info.Mode()&fs.ModeSymlink != 0
+	destLink := destInfo.Mode()&fs.ModeSymlink != 0
+	// one is true when the two are hard links or one name.
+	one := sameFile(info, destInfo)
+	// names is true when the link src names dest.
+	names := false
+	if srcLink && !destLink {
+		t, err := inv.Stat(src)
+		names = err == nil && sameFile(t, destInfo)
+	}
+	// replace is true when dest goes away before the copy.
+	replace := c.removeDest || c.backup != backup.None
+	switch {
+	case c.hardLink:
+		return false, one || names
+	case c.symLink:
+		return one && !destLink || names, false
+	case names:
+		return c.backup == backup.None, false
+	case one && (realpath.SameEntry(inv, src, dest) || c.leads(src, dest)):
+		return true, false
+	case one && srcLink:
+		return false, !replace
+	case one:
+		return !replace, false
+	case destLink && !srcLink && !replace:
+		t, err := inv.Stat(dest)
+		return err == nil && sameFile(info, t), false
+	}
+	return false, false
 }
 
 // report writes the line of -v for the copy of src to dest.
@@ -651,12 +908,12 @@ func (c *copier) symlink(src, shown string, dfs fs.FS, dname, dest string) bool 
 	return true
 }
 
-// link makes dest a hard link to src for -l.
-func (c *copier) link(src, shown string, dfs fs.FS, dname, dest string) bool {
+// link makes dest a hard link to src for -l. top is true for an operand.
+func (c *copier) link(src, shown string, dfs fs.FS, dname, dest string, top bool) bool {
 	inv := c.inv
 	q := inv.QuoteAlways
 	sfs, sname, err := inv.Resolve(src)
-	if err == nil && c.follow == followAlways {
+	if err == nil && (c.follow == followAlways || c.follow == followCommandLine && top) {
 		if t, terr := realpath.Canonicalize(inv, src, realpath.Options{Missing: realpath.Existing}); terr == nil {
 			sfs, sname, err = inv.Resolve(t)
 		}
@@ -697,7 +954,13 @@ func (c *copier) data(ctx context.Context, src, shown string, info fs.FileInfo, 
 	}
 	var w vfs.File
 	if exists {
-		w, err = vfs.OpenFile(dfs, dname, vfs.O_WRONLY|vfs.O_TRUNC, 0)
+		// O_CREATE makes the file that a dangling link names, which only
+		// POSIXLY_CORRECT allows.
+		flag := vfs.O_WRONLY | vfs.O_CREATE
+		if !c.attrsOnly {
+			flag |= vfs.O_TRUNC
+		}
+		w, err = vfs.OpenFile(dfs, dname, flag, perm)
 		if err != nil && c.force {
 			if rerr := vfs.Remove(dfs, dname); rerr == nil {
 				c.removed(dest)
@@ -754,7 +1017,11 @@ func (c *copier) dir(ctx context.Context, src, shown string, info fs.FileInfo, d
 	self := top && c.into(src, dest)
 	if !exists {
 		perm := c.newPerm(info)
-		if err := vfs.Mkdir(dfs, dname, perm|0o700); err != nil {
+		err := error(syscall.ENOENT)
+		if path.Base(dest) != "." {
+			err = vfs.Mkdir(dfs, dname, perm.Perm()|0o700)
+		}
+		if err != nil {
 			inv.Errorf("cannot create directory %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
 			return false
 		}
@@ -790,17 +1057,17 @@ func (c *copier) dir(ctx context.Context, src, shown string, info fs.FileInfo, d
 			ok = false
 		}
 	}
+	c.attrs(info, dfs, dname, dest, false)
 	if !exists || c.keep.mode {
-		perm := info.Mode() & (fs.ModePerm | fs.ModeSetuid | fs.ModeSetgid | fs.ModeSticky)
-		if !c.keep.mode {
-			perm = c.newPerm(info)
+		perm := c.newPerm(info)
+		if c.keep.mode {
+			perm = c.special(info, dfs, dname)
 		}
 		if err := vfs.Chmod(dfs, dname, perm); err != nil {
 			inv.Errorf("setting permissions for %s: %s", q(dest), applet.ErrorText(applet.Unwrap(err)))
 			ok = false
 		}
 	}
-	c.attrs(info, dfs, dname, dest, false)
 	if self {
 		inv.Errorf("cannot copy a directory, %s, into itself, %s", q(shown), q(dest))
 		return false
@@ -907,8 +1174,7 @@ func (c *copier) attrs(info fs.FileInfo, dfs fs.FS, dname, dest string, link boo
 		}
 	}
 	if c.keep.mode && !link && !info.IsDir() {
-		perm := info.Mode() & (fs.ModePerm | fs.ModeSetuid | fs.ModeSetgid | fs.ModeSticky)
-		if err := vfs.Chmod(dfs, dname, perm); err != nil {
+		if err := vfs.Chmod(dfs, dname, c.special(info, dfs, dname)); err != nil {
 			inv.Errorf("preserving permissions for %s: %s", inv.QuoteAlways(dest), applet.ErrorText(applet.Unwrap(err)))
 		}
 	}

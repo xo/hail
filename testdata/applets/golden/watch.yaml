@@ -1,6 +1,6 @@
-# The answers of watch from procps-ng 4.0.7 to the cases in testdata/applets/watch.yaml,
+# The answers of watch from procps-ng 4.0.8 to the cases in testdata/applets/watch.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: watch from procps-ng 4.0.7
+reference: watch from procps-ng 4.0.8
 cases:
 - name: an interval that is not a number
   stdout: ""

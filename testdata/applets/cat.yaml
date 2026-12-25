@@ -67,3 +67,7 @@ cases:
   - name: -u is ignored
     args: [cat, -u]
     stdin: "u\n"
+  - name: a file that ends in a slash
+    args: ["cat", "a/"]
+    files:
+      - {path: a, data: "a"}

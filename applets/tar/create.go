@@ -59,7 +59,7 @@ func (t *tarrer) openOutput(head []byte) (*archiveWriter, applet.Result, bool) {
 	} else {
 		f, err := t.inv.OpenFile(o.file, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_TRUNC, 0o666)
 		if err != nil {
-			return nil, t.fatal("%s: Cannot open: %s", o.file, applet.ErrorText(err)), false
+			return nil, t.fatal("%s: Cannot open: %s", t.esc(o.file), applet.ErrorText(err)), false
 		}
 		bw := bufio.NewWriter(f)
 		w, closers = bw, []io.Closer{f, flusher{bw}}
@@ -80,7 +80,7 @@ func (t *tarrer) openOutput(head []byte) (*archiveWriter, applet.Result, bool) {
 	}
 	a := &archiveWriter{w: w, record: int64(o.blocking) * blockSize, closers: closers}
 	if err := a.write(head); err != nil {
-		return nil, t.fatal("%s: Cannot write: %s", o.file, applet.ErrorText(err)), false
+		return nil, t.fatal("%s: Cannot write: %s", t.esc(o.file), applet.ErrorText(err)), false
 	}
 	a.n = int64(len(head))
 	return a, applet.Result{}, true
@@ -114,11 +114,11 @@ func (t *tarrer) store(a *archiveWriter, newer func(name string, mtime int64) bo
 		}
 		if err := t.storePath(a, name, true, links, newer); err != nil {
 			_ = a.finish()
-			return t.fatal("%s: Cannot write: %s", t.o.file, applet.ErrorText(err))
+			return t.fatal("%s: Cannot write: %s", t.esc(t.o.file), applet.ErrorText(err))
 		}
 	}
 	if err := a.finish(); err != nil {
-		return t.fatal("%s: Cannot write: %s", t.o.file, applet.ErrorText(err))
+		return t.fatal("%s: Cannot write: %s", t.esc(t.o.file), applet.ErrorText(err))
 	}
 	return t.end()
 }
@@ -147,11 +147,11 @@ func (t *tarrer) storePath(a *archiveWriter, name string, top bool, links map[[2
 		fi, err = t.inv.Lstat(p)
 	}
 	if err != nil {
-		t.warn("%s: Cannot stat: %s", name, applet.ErrorText(err))
+		t.warn("%s: Cannot stat: %s", t.esc(name), applet.ErrorText(err))
 		return nil
 	}
 	if t.o.file != "-" && t.inv.Abs(p) == t.inv.Abs(t.o.file) {
-		t.inv.Errorf("%s: file is the archive; not dumped", name)
+		t.inv.Errorf("%s: file is the archive; not dumped", t.esc(name))
 		return nil
 	}
 	m := &member{name: t.memberName(name, "member names"), mode: int64(fi.Mode().Perm())}
@@ -188,7 +188,7 @@ func (t *tarrer) storePath(a *archiveWriter, name string, top bool, links map[[2
 			m.link, err = fs.ReadLink(fsys, rel)
 		}
 		if err != nil {
-			t.warn("%s: Cannot readlink: %s", name, applet.ErrorText(err))
+			t.warn("%s: Cannot readlink: %s", t.esc(name), applet.ErrorText(err))
 			return nil
 		}
 	case mode&fs.ModeNamedPipe != 0:
@@ -213,7 +213,7 @@ func (t *tarrer) storePath(a *archiveWriter, name string, top bool, links map[[2
 		}
 		m.size = fi.Size()
 	default:
-		t.inv.Errorf("%s: socket ignored", name)
+		t.inv.Errorf("%s: socket ignored", t.esc(name))
 		return nil
 	}
 	if m.typ == typeLink {
@@ -225,7 +225,7 @@ func (t *tarrer) storePath(a *archiveWriter, name string, top bool, links map[[2
 	if m.typ == typeReg {
 		f, err := t.inv.Open(p)
 		if err != nil {
-			t.warn("%s: Cannot open: %s", name, applet.ErrorText(err))
+			t.warn("%s: Cannot open: %s", t.esc(name), applet.ErrorText(err))
 			return nil
 		}
 		defer f.Close()
@@ -233,7 +233,7 @@ func (t *tarrer) storePath(a *archiveWriter, name string, top bool, links map[[2
 	}
 	hdr, err := encode(m, t.o.format)
 	if err != nil {
-		t.warn("%s: %s", displayName(name, fi), err.Error())
+		t.warn("%s: %s", t.esc(displayName(name, fi)), err.Error())
 		return nil
 	}
 	t.verbose(m, displayName(name, fi), fi.ModTime())
@@ -265,12 +265,12 @@ func (t *tarrer) walk(a *archiveWriter, name string, fi fs.FileInfo, links map[[
 	}
 	fsys, rel, err := t.inv.Resolve(t.osPath(name))
 	if err != nil {
-		t.warn("%s: Cannot open: %s", name, applet.ErrorText(err))
+		t.warn("%s: Cannot open: %s", t.esc(name), applet.ErrorText(err))
 		return nil
 	}
 	entries, err := fs.ReadDir(fsys, rel)
 	if err != nil {
-		t.warn("%s: Cannot open: %s", name, applet.ErrorText(err))
+		t.warn("%s: Cannot open: %s", t.esc(name), applet.ErrorText(err))
 		return nil
 	}
 	for _, e := range entries {
@@ -303,7 +303,7 @@ func (t *tarrer) copyData(a *archiveWriter, f io.Reader, size int64, name string
 		}
 		if err != nil {
 			if left > 0 {
-				t.warn("%s: File shrank by %d bytes; padding with zeros", name, left)
+				t.warn("%s: File shrank by %d bytes; padding with zeros", t.esc(name), left)
 				if werr := a.write(make([]byte, left)); werr != nil {
 					return werr
 				}
@@ -540,7 +540,7 @@ func (t *tarrer) readFile(name, what string) ([]byte, bool) {
 	if name != "-" {
 		f, err := t.inv.Open(name)
 		if err != nil {
-			t.inv.Errorf("%s: %s%s", name, what, applet.ErrorText(err))
+			t.inv.Errorf("%s: %s%s", t.esc(name), what, applet.ErrorText(err))
 			t.inv.Errorf("Error is not recoverable: exiting now")
 			return nil, false
 		}
@@ -549,7 +549,7 @@ func (t *tarrer) readFile(name, what string) ([]byte, bool) {
 	}
 	b, err := io.ReadAll(r)
 	if err != nil {
-		t.inv.Errorf("%s: Cannot read: %s", name, applet.ErrorText(err))
+		t.inv.Errorf("%s: Cannot read: %s", t.esc(name), applet.ErrorText(err))
 		t.inv.Errorf("Error is not recoverable: exiting now")
 		return nil, false
 	}

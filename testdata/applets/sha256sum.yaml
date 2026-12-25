@@ -28,3 +28,18 @@ cases:
       - {path: sums, data: "garbage\nMD5 (a) = 900150983cd24fb0d6963f7d28e17f72\nSHA256 (a) = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\nba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  a\nba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  b\n2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881 *b\n"}
   - name: an unknown flag
     args: [sha256sum, -l, "8"]
+  - name: names with a space and a newline on a terminal
+    args: ["sha256sum", "--tag", "a b", "c\nd", "plain"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}
+  - name: names with a space and a newline on a terminal with QUOTING_STYLE
+    args: ["sha256sum", "--tag", "a b", "c\nd", "plain"]
+    env: ["QUOTING_STYLE=c"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}

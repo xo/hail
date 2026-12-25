@@ -63,11 +63,10 @@ func ParseOwner(users applet.Users, spec string) (o Owner, warn bool, err error)
 	}
 	if user != "" {
 		u, err := lookupUser(users, user)
-		if err != nil {
-			if spec := strings.TrimSuffix(spec, ":"); colon && group == "" && spec == user {
-				// GNU chown looks for the login group first.
-				return o, false, ErrInvalidSpec
-			}
+		switch {
+		case err != nil && colon && group == "" && !warn:
+			return o, false, ErrInvalidSpec
+		case err != nil:
 			return o, false, ErrInvalidUser
 		}
 		o.UID, o.User = u.UID, user
@@ -432,12 +431,26 @@ func (c *changer) groupName(gid int) string {
 	return idText(gid)
 }
 
-// old returns the current owner of a file for a message: the group for
-// chgrp, the owner and the group when the change names a group, and the
+// groupOnly reports whether the change names a group and no owner, so that
+// the messages name only the group.
+func (c *changer) groupOnly() bool {
+	return c.to.UID == -1 && c.to.GID != -1
+}
+
+// what returns the name of what the change changes, for a message.
+func (c *changer) what() string {
+	if c.groupOnly() {
+		return "group"
+	}
+	return "ownership"
+}
+
+// old returns the current owner of a file for a message: the group when
+// the change names only a group, the owner and the group when the change names a group, and the
 // owner otherwise.
 func (c *changer) old(st *vfs.FileStat) string {
 	switch {
-	case c.chgrp:
+	case c.groupOnly():
 		return c.groupName(st.GID)
 	case c.to.GID != -1:
 		return c.userName(st.UID) + ":" + c.groupName(st.GID)
@@ -447,7 +460,7 @@ func (c *changer) old(st *vfs.FileStat) string {
 
 // target returns the new owner for a message, as the spec gave it.
 func (c *changer) target() string {
-	if c.chgrp {
+	if c.groupOnly() {
 		return c.to.Group
 	}
 	s := c.to.User
@@ -457,10 +470,24 @@ func (c *changer) target() string {
 	return s
 }
 
+// failed writes the line of -v for the file p, whose owner chown could not
+// read.
+func (c *changer) failed(p string) {
+	if c.report != verbose {
+		return
+	}
+	if t := c.target(); t != "" {
+		c.line("failed to change "+c.what()+" of %s to %s\n", p, t)
+		return
+	}
+	c.line("failed to change ownership of %s\n", p)
+}
+
 // entry changes the owner of the file of e. It reports whether it passed.
 func (c *changer) entry(e *walk.Entry) bool {
 	if e.Err != nil {
 		c.fail("cannot access %s", e.Path, e.Err)
+		c.failed(e.Path)
 		return false
 	}
 	info := e.Info
@@ -474,6 +501,7 @@ func (c *changer) entry(e *walk.Entry) bool {
 			t, err := c.inv.Stat(e.Path)
 			if err != nil {
 				c.fail("cannot dereference %s", e.Path, err)
+				c.failed(e.Path)
 				return false
 			}
 			info = t
@@ -481,9 +509,7 @@ func (c *changer) entry(e *walk.Entry) bool {
 	} else if e.Parent == nil && link && !c.noDeref {
 		_, err := c.inv.Stat(e.Path)
 		c.fail("cannot dereference %s", e.Path, err)
-		if c.report == verbose {
-			c.line("failed to change ownership of %s to %s\n", e.Path, c.target())
-		}
+		c.failed(e.Path)
 		return false
 	}
 	st, ok := vfs.StatOf(info)
@@ -523,10 +549,7 @@ func (c *changer) entry(e *walk.Entry) bool {
 			err = vfs.Chown(e.FS, e.FSName, uid, gid)
 		}
 	}
-	what := "ownership"
-	if c.chgrp {
-		what = "group"
-	}
+	what := c.what()
 	switch {
 	case err != nil:
 		doing := "ownership"

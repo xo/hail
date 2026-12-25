@@ -1,6 +1,6 @@
-# The answers of pidof from procps-ng 4.0.7 to the cases in testdata/applets/pidof.yaml,
+# The answers of pidof from procps-ng 4.0.8 to the cases in testdata/applets/pidof.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: pidof from procps-ng 4.0.7
+reference: pidof from procps-ng 4.0.8
 cases:
 - name: no program
   stdout: ""

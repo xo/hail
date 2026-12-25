@@ -643,3 +643,77 @@ cases:
     data: |
       text
     mode: "644"
+- name: list the stored names, quoted and without their folders
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 30                   0  -Inf% 'x'$'\\033''[31m'\n                 24                   0  -Inf% 'a b'\n                 23                   0  -Inf% ''$'\\303\\251'\n                 25                   0  -Inf% \"it's\"\n                 24                   0  -Inf% g\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICAAAAAAAAy4uL3gbWzMxbQADAAAAAAAAAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sICAAAAAAAA2EgYgADAAAAAAAAAAAA
+    mode: "644"
+  - path: c.gz
+    data64: H4sICAAAAAAAA8OpAAMAAAAAAAAAAAA=
+    mode: "644"
+  - path: d.gz
+    data64: H4sICAAAAAAAA2l0J3MAAwAAAAAAAAAAAA==
+    mode: "644"
+  - path: e f.gz
+    data64: H4sICAAAAAAAA2QvZwADAAAAAAAAAAAA
+    mode: "644"
+- name: a name with a space with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 22                   0  -Inf% 'e f'\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: e f.gz
+    data64: H4sICAAAAAAAA3gAAwAAAAAAAAAAAA==
+    mode: "644"
+- name: restore a name that is not ASCII
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: é
+    mode: "644"
+  - path: 日本
+    mode: "644"
+- name: restore a name with a folder
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sICAAAAAAAAy4uLy4uL3gAAwAAAAAAAAAAAA==
+    mode: "644"
+  - path: x
+    mode: "644"
+- name: restore a name that ends with a slash
+  stdout: ""
+  stderr: "\ngzip: d/: Is a directory\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sICAAAAAAAA2QvAAMAAAAAAAAAAAA=
+    mode: "644"
+- name: restore a name of slashes only
+  stdout: ""
+  stderr: "\ngzip: '': No such file or directory\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sICAAAAAAAAy8AAwAAAAAAAAAAAA==
+    mode: "644"
+- name: a folder has the name of the output, with -f
+  stdout: ""
+  stderr: "gzip: d: Is a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d.gz
+    data64: H4sICAAAAAAAA2QAAwAAAAAAAAAAAA==
+    mode: "644"

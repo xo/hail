@@ -1,6 +1,6 @@
-# The answers of GNU which v2.25, Copyright (C) 1999 - 2026 Carlo Wood. to the cases in testdata/applets/which.yaml,
+# The answers of GNU which v2.26, Copyright (C) 1999 - 2026 Carlo Wood. to the cases in testdata/applets/which.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: "GNU which v2.25, Copyright (C) 1999 - 2026 Carlo Wood."
+reference: "GNU which v2.26, Copyright (C) 1999 - 2026 Carlo Wood."
 cases:
 - name: a relative path
   stdout: |

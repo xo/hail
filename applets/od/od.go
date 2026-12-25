@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"math"
 	"strings"
 	"syscall"
 
@@ -410,7 +411,12 @@ func (d *dumper) operands(o *options, ops []string) ([]string, applet.Result, bo
 
 // dump writes the dump of in.
 func (d *dumper) dump(ctx context.Context, in *input) error {
-	br := bufio.NewReaderSize(in, 64*1024)
+	var src io.Reader = in
+	if d.limit1 && d.limit <= math.MaxInt64-d.skip {
+		// The bytes after the limit stay for the next program.
+		src = io.LimitReader(in, int64(d.skip+d.limit))
+	}
+	br := bufio.NewReaderSize(src, 64*1024)
 	if d.skip > 0 {
 		n, err := io.CopyN(io.Discard, br, int64(min(d.skip, 1<<62)))
 		if err != nil && err != io.EOF {
@@ -520,15 +526,8 @@ func (d *dumper) dumpStrings(ctx context.Context, br *bufio.Reader, limited bool
 		switch {
 		case c == 0:
 			if len(cur) >= d.minStr {
-				if d.radix != 'n' {
-					if _, err := d.out.WriteString(d.addressText(start)); err != nil {
-						return &writeError{err}
-					}
-				}
-				d.out.WriteByte(' ')
-				d.out.Write(cur)
-				if err := d.out.WriteByte('\n'); err != nil {
-					return &writeError{err}
+				if err := d.stringLine(start, cur); err != nil {
+					return err
 				}
 			}
 			cur = cur[:0]
@@ -543,6 +542,23 @@ func (d *dumper) dumpStrings(ctx context.Context, br *bufio.Reader, limited bool
 			start = off + 1
 		}
 		off++
+	}
+	// The limit of -N ends a string too, and the end of the input does not.
+	if d.limit1 && off-d.skip == d.limit && len(cur) > 0 && len(cur) >= d.minStr {
+		return d.stringLine(start, cur)
+	}
+	return nil
+}
+
+// stringLine writes the string s, which starts at the offset off.
+func (d *dumper) stringLine(off uint64, s []byte) error {
+	if d.radix != 'n' {
+		_, _ = d.out.WriteString(d.addressText(off))
+		_ = d.out.WriteByte(' ')
+	}
+	_, _ = d.out.Write(s)
+	if err := d.out.WriteByte('\n'); err != nil {
+		return &writeError{err}
 	}
 	return nil
 }

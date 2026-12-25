@@ -43,7 +43,7 @@ const (
 )
 
 // The escapes of the colors, for a dark background and for a light one, as
-// ip of iproute2 7.3.0 writes them.
+// ip of iproute2 7.4.0 writes them.
 var (
 	darkColors  = [colorCount]string{"\x1b[1;36m", "\x1b[1;33m", "\x1b[1;35m", "\x1b[1;94m", "\x1b[1;32m", "\x1b[1;31m"}
 	lightColors = [colorCount]string{"\x1b[36m", "\x1b[33m", "\x1b[35m", "\x1b[34m", "\x1b[32m", "\x1b[31m"}
@@ -260,47 +260,43 @@ func (o *out) finish() {
 	_, _ = o.w.WriteString(b.String())
 }
 
-// write writes the value v at the depth depth.
+// newline starts a line of the pretty form at the depth depth.
+func (o *out) newline(b *strings.Builder, depth int) {
+	if o.pretty {
+		b.WriteByte('\n')
+		b.WriteString(strings.Repeat("    ", depth))
+	}
+}
+
+// write writes the value v at the depth depth. The pretty form has each
+// value of an array and each key of an object on a line of its own, as
+// iproute2 7.4.0 writes them.
 func (o *out) write(b *strings.Builder, v any, depth int) {
 	switch v := v.(type) {
 	case *node:
+		first, last := byte('{'), byte('}')
 		if v.array {
-			b.WriteByte('[')
-			for i, e := range v.vals {
-				if i > 0 {
-					b.WriteByte(',')
-				} else if o.pretty {
-					b.WriteByte(' ')
-				}
-				o.write(b, e, depth+1)
-			}
-			if o.pretty {
-				b.WriteByte(' ')
-			}
-			b.WriteByte(']')
-			return
+			first, last = '[', ']'
 		}
-		b.WriteByte('{')
+		b.WriteByte(first)
 		for i, e := range v.vals {
 			if i > 0 {
 				b.WriteByte(',')
 			}
-			if o.pretty {
-				b.WriteByte('\n')
-				b.WriteString(strings.Repeat("    ", depth+1))
-			}
-			b.WriteString(quote(v.keys[i]))
-			b.WriteByte(':')
-			if o.pretty {
-				b.WriteByte(' ')
+			o.newline(b, depth+1)
+			if !v.array {
+				b.WriteString(quote(v.keys[i]))
+				b.WriteByte(':')
+				if o.pretty {
+					b.WriteByte(' ')
+				}
 			}
 			o.write(b, e, depth+1)
 		}
-		if o.pretty {
-			b.WriteByte('\n')
-			b.WriteString(strings.Repeat("    ", depth))
+		if len(v.vals) > 0 {
+			o.newline(b, depth)
 		}
-		b.WriteByte('}')
+		b.WriteByte(last)
 	case string:
 		b.WriteString(quote(v))
 	case uint64:

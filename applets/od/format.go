@@ -466,7 +466,7 @@ func parseSize(s string) (uint64, error) {
 		return 0, errInvalid
 	}
 	n, err := strconv.ParseUint(t[:i], base, 64)
-	overflow := err != nil
+	overflow := err != nil || n > math.MaxInt64
 	suffix := t[i:]
 	if suffix != "" {
 		mult, ok := unit(suffix)

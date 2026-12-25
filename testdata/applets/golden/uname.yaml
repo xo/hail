@@ -1,6 +1,6 @@
-# The answers of uname (GNU coreutils) 9.12 to the cases in testdata/applets/uname.yaml,
+# The answers of uname (GNU coreutils) 9.13 to the cases in testdata/applets/uname.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: uname (GNU coreutils) 9.12
+reference: uname (GNU coreutils) 9.13
 cases:
 - name: an extra operand
   stdout: ""

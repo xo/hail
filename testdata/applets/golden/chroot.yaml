@@ -1,6 +1,6 @@
-# The answers of chroot (GNU coreutils) 9.12 to the cases in testdata/applets/chroot.yaml,
+# The answers of chroot (GNU coreutils) 9.13 to the cases in testdata/applets/chroot.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: chroot (GNU coreutils) 9.12
+reference: chroot (GNU coreutils) 9.13
 cases:
 - name: no operand
   stdout: ""

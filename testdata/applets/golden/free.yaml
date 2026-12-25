@@ -1,6 +1,6 @@
-# The answers of free from procps-ng 4.0.7 to the cases in testdata/applets/free.yaml,
+# The answers of free from procps-ng 4.0.8 to the cases in testdata/applets/free.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: free from procps-ng 4.0.7
+reference: free from procps-ng 4.0.8
 cases:
 - name: bad seconds
   stdout: ""

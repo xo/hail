@@ -191,7 +191,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if d.err != nil {
 		if errors.Is(d.err, dt.ErrFormat) {
 			d.out.Flush()
-			inv.Errorf("%s", dt.ErrFormat)
+			inv.Errorf("%s: %s", dt.ErrFormat, applet.ErrorText(syscall.ERANGE))
 			return applet.Exit(1)
 		}
 		return inv.WriteError(d.err)

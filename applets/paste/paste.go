@@ -1,7 +1,7 @@
 // Package paste is the applet paste, which follows paste of GNU coreutils
 // (D47, D51). It joins the lines of files side by side, or the lines of
 // each file into one line with -s. In a locale of UTF-8 a delimiter can be
-// a character of more than one byte, as in GNU paste 9.12.
+// a character of more than one byte, as in GNU paste 9.13.
 package paste
 
 import (

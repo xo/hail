@@ -165,3 +165,37 @@ cases:
     args: ["gzip", "-tv", "a b.gz"]
     files:
       - {"path": "a b.gz", "data": "text\n"}
+  - name: "list the stored names, quoted and without their folders"
+    args: ["gzip", "-lN", "a.gz", "b.gz", "c.gz", "d.gz", "e f.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICAAAAAAAAy4uL3gbWzMxbQADAAAAAAAAAAAA"}
+      - {"path": "b.gz", "data64": "H4sICAAAAAAAA2EgYgADAAAAAAAAAAAA"}
+      - {"path": "c.gz", "data64": "H4sICAAAAAAAA8OpAAMAAAAAAAAAAAA="}
+      - {"path": "d.gz", "data64": "H4sICAAAAAAAA2l0J3MAAwAAAAAAAAAAAA=="}
+      - {"path": "e f.gz", "data64": "H4sICAAAAAAAA2QvZwADAAAAAAAAAAAA"}
+  - name: "a name with a space with -l"
+    args: ["gzip", "-l", "e f.gz"]
+    files:
+      - {"path": "e f.gz", "data64": "H4sICAAAAAAAA3gAAwAAAAAAAAAAAA=="}
+  - name: "restore a name that is not ASCII"
+    args: ["gzip", "-dN", "a.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICAAAAAAAA8OpAAMAAAAAAAAAAAA="}
+      - {"path": "b.gz", "data64": "H4sICAAAAAAAA+aXpeacrAADAAAAAAAAAAAA"}
+  - name: "restore a name with a folder"
+    args: ["gzip", "-dkN", "a.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICAAAAAAAAy4uLy4uL3gAAwAAAAAAAAAAAA=="}
+  - name: "restore a name that ends with a slash"
+    args: ["gzip", "-dkfN", "a.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICAAAAAAAA2QvAAMAAAAAAAAAAAA="}
+  - name: "restore a name of slashes only"
+    args: ["gzip", "-dkN", "a.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sICAAAAAAAAy8AAwAAAAAAAAAAAA=="}
+  - name: "a folder has the name of the output, with -f"
+    args: ["gzip", "-dkf", "d.gz"]
+    files:
+      - {"path": "d.gz", "data64": "H4sICAAAAAAAA2QAAwAAAAAAAAAAAA=="}
+      - {"path": "d", "dir": true}

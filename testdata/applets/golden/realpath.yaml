@@ -1,6 +1,6 @@
-# The answers of realpath (GNU coreutils) 9.12 to the cases in testdata/applets/realpath.yaml,
+# The answers of realpath (GNU coreutils) 9.13 to the cases in testdata/applets/realpath.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: realpath (GNU coreutils) 9.12
+reference: realpath (GNU coreutils) 9.13
 cases:
 - name: files
   stdout: |
@@ -1103,3 +1103,52 @@ cases:
     link: d
   - path: ln
     link: nope
+- name: no links and a missing folder
+  stdout: |
+    no/x/y
+  stderr: ""
+  status: 0
+- name: no links and a missing folder before two dots
+  stdout: ""
+  stderr: "realpath: no/../y: No such file or directory\n"
+  status: 1
+- name: no links and a file before two dots
+  stdout: ""
+  stderr: "realpath: a/../y: Not a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: names with a space and a newline on a terminal
+  stdout: "'a b'\n'c'$'\\n''d'\nplain\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: x
+    mode: "644"
+  - path: |-
+      c
+      d
+    data: "y"
+    mode: "644"
+  - path: plain
+    data: z
+    mode: "644"
+- name: names with a space and a newline on a terminal with QUOTING_STYLE
+  stdout: "\"a b\"\n\"c\\nd\"\n\"plain\"\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a b
+    data: x
+    mode: "644"
+  - path: |-
+      c
+      d
+    data: "y"
+    mode: "644"
+  - path: plain
+    data: z
+    mode: "644"

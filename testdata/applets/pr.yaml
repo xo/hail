@@ -855,3 +855,9 @@ cases:
   - name: -w after -W in a merge
     args: [pr, -t, -m, -W, "10", -w, "40", f, f]
     files: *long
+  - name: -s with a text of more than one character
+    args: [pr, -t, "-4", "-s | ", f]
+    files: [{path: f, data: "abcdefghij\nx\nabc\n,\n"}]
+  - name: -s with a text of more than one character and -w
+    args: [pr, -t, "-4", -w, "30", "-sxy", f]
+    files: [{path: f, data: "abcdefghij\nx\nabc\n,\n"}]

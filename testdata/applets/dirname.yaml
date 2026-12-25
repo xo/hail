@@ -50,3 +50,18 @@ cases:
     env: [POSIXLY_CORRECT=1]
   - name: the name of the program in a message
     args: [/usr/bin/dirname]
+  - name: names with a space and a newline on a terminal
+    args: ["dirname", "a b/x", "c\nd/x", "plain/x"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}
+  - name: names with a space and a newline on a terminal with QUOTING_STYLE
+    args: ["dirname", "a b/x", "c\nd/x", "plain/x"]
+    env: ["QUOTING_STYLE=c"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", data: "x"}
+      - {path: "c\nd", data: "y"}
+      - {path: plain, data: "z"}

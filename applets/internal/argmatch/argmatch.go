@@ -1,7 +1,7 @@
 // Package argmatch matches the value of a flag against a list of words, as
 // the GNU programs match it with argmatch of gnulib: an exact word, or an
 // abbreviation of one word, as in tee --output-error=warn-n. The rules come
-// from what GNU coreutils 9.12 does. No code of GNU is in it.
+// from what GNU coreutils 9.13 does. No code of GNU is in it.
 package argmatch
 
 import (

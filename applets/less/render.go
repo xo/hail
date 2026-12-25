@@ -149,6 +149,24 @@ func (m *lineMode) show(off int, r rune, b []byte) piece {
 	return piece{off: off, text: string(b), width: w}
 }
 
+// printable returns the text s, such as the name of a file in the prompt, with
+// each control character as a line shows it, so that a name cannot send a
+// sequence to the terminal.
+func (m *lineMode) printable(s string) string {
+	var b strings.Builder
+	for i := 0; i < len(s); {
+		r, n := m.char([]byte(s[i:]))
+		if n == 0 {
+			fmt.Fprintf(&b, "<%02X>", s[i])
+			i++
+			continue
+		}
+		b.WriteString(m.show(0, r, []byte(s[i:i+n])).text)
+		i += n
+	}
+	return b.String()
+}
+
 // sgrLen returns the length of the sequence of the colors at the start of
 // b, ESC [ digits and semicolons m, or 0.
 func sgrLen(b []byte) int {

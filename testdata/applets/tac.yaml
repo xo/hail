@@ -113,3 +113,11 @@ cases:
     files: *f
   - name: operands after --
     args: [tac, --, -b]
+  - name: a file that ends in a slash
+    args: ["tac", "a/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a regular expression in UTF-8
+    args: ["tac", "-r", "-s", "[éx]"]
+    stdin: "1\u00e92x3"
+    env: ["LC_ALL=C.UTF-8"]

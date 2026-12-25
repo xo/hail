@@ -76,11 +76,18 @@ func run(ctx context.Context, inv *applet.Invocation, kill bool) applet.Result {
 	o := options{delim: "\n", sig: int(syscall.SIGTERM), lists: make(map[byte][]string)}
 	name := inv.ShortName()
 	args := inv.Args
-	// pkill takes a signal as its first argument: -9 or -KILL.
-	if kill && len(args) > 1 && len(args[1]) > 1 && args[1][0] == '-' {
-		if n, ok := sigtab.Parse(args[1][1:]); ok {
-			o.sig = n
-			args = append([]string{args[0]}, args[2:]...)
+	// pkill takes the first argument that names a signal, such as -9 or
+	// -KILL, before it reads the flags.
+	if kill {
+		for i, a := range args[1:] {
+			if len(a) < 2 || a[0] != '-' {
+				continue
+			}
+			if n, ok := sigtab.Parse(a[1:]); ok {
+				o.sig = n
+				args = slices.Delete(slices.Clone(args), i+1, i+2)
+				break
+			}
 		}
 	}
 	list := func(key byte) ox.Option {

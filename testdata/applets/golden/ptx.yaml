@@ -1,6 +1,6 @@
-# The answers of ptx (GNU coreutils) 9.12 to the cases in testdata/applets/ptx.yaml,
+# The answers of ptx (GNU coreutils) 9.13 to the cases in testdata/applets/ptx.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: ptx (GNU coreutils) 9.12
+reference: ptx (GNU coreutils) 9.13
 cases:
 - name: the standard input
   stdout: "                                       A second line here, with commas.\n   lazy dog.                           The quick brown fox jumps over the\n                           The quick   brown fox jumps over the lazy dog.\n            A second line here, with   commas.\n       brown fox jumps over the lazy   dog.                       The quick\n                     The quick brown   fox jumps over the lazy dog.\n                       A second line   here, with commas.\n                 The quick brown fox   jumps over the lazy dog.\n      quick brown fox jumps over the   lazy dog.                        The\n                            A second   line here, with commas.\n           The quick brown fox jumps   over the lazy dog.\n   lazy dog.                     The   quick brown fox jumps over the\n                                   A   second line here, with commas.\n      The quick brown fox jumps over   the lazy dog.\n                 A second line here,   with commas.\n"
@@ -558,9 +558,12 @@ cases:
       r22 gamma delta
     mode: "644"
 - name: -r with an empty line
-  stdout: ""
-  stderr: "ptx: error: regular expression has a match of length zero: '\\n'\n"
-  status: 1
+  stdout: |
+    r1                                    alpha beta
+    r1                            alpha   beta
+    r2                                    x
+  stderr: ""
+  status: 0
   files:
   - path: f
     data: |
@@ -686,9 +689,9 @@ cases:
       Six
     mode: "644"
 - name: a sentence that starts with its end
-  stdout: ""
-  stderr: "ptx: error: regular expression has a match of length zero: '[.?!][]\"\\')}]*\\\\($\\\\|\\t\\\\|  \\\\)[ \\t\\n]*'\n"
-  status: 1
+  stdout: "                                       b\n                                       word.\n"
+  stderr: ""
+  status: 0
   files:
   - path: f
     data: |

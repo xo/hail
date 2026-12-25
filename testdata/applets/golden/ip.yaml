@@ -1,10 +1,10 @@
-# The answers of ip utility, iproute2-7.3.0, libbpf 1.8.0 to the cases in testdata/applets/ip.yaml,
+# The answers of ip utility, iproute2-7.4.0, libbpf 1.8.0 to the cases in testdata/applets/ip.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: ip utility, iproute2-7.3.0, libbpf 1.8.0
+reference: ip utility, iproute2-7.4.0, libbpf 1.8.0
 cases:
 - name: the version
   stdout: |
-    ip utility, iproute2-7.3.0, libbpf 1.8.0
+    ip utility, iproute2-7.4.0, libbpf 1.8.0
   stderr: ""
   status: 0
 - name: an object that is not known

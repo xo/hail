@@ -1,6 +1,6 @@
-# The answers of logname (GNU coreutils) 9.12 to the cases in testdata/applets/logname.yaml,
+# The answers of logname (GNU coreutils) 9.13 to the cases in testdata/applets/logname.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: logname (GNU coreutils) 9.12
+reference: logname (GNU coreutils) 9.13
 cases:
 - name: an extra operand
   stdout: ""

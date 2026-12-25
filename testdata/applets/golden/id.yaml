@@ -1,6 +1,6 @@
-# The answers of id (GNU coreutils) 9.12 to the cases in testdata/applets/id.yaml,
+# The answers of id (GNU coreutils) 9.13 to the cases in testdata/applets/id.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: id (GNU coreutils) 9.12
+reference: id (GNU coreutils) 9.13
 cases:
 - name: more than one choice
   stdout: ""

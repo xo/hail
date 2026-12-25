@@ -1,6 +1,6 @@
-# The answers of sysctl from procps-ng 4.0.7 to the cases in testdata/applets/sysctl.yaml,
+# The answers of sysctl from procps-ng 4.0.8 to the cases in testdata/applets/sysctl.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: sysctl from procps-ng 4.0.7
+reference: sysctl from procps-ng 4.0.8
 cases:
 - name: a parameter that does not exist
   stdout: ""

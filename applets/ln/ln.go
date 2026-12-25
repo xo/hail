@@ -27,6 +27,7 @@ var Ln = &applet.Command{Name: "ln", Run: run}
 
 // linker holds the options of one run of ln.
 type linker struct {
+	created     backup.Created
 	inv         *applet.Invocation
 	in          *bufio.Reader
 	symbolic    bool
@@ -43,7 +44,7 @@ type linker struct {
 
 // run runs ln.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
-	l := &linker{inv: inv}
+	l := &linker{inv: inv, created: backup.Created{}}
 	var bo backup.Options
 	var targets []string
 	var noTarget bool
@@ -81,7 +82,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return applet.Exit(1)
 	}
 	if len(targets) == 1 && noTarget {
-		inv.Errorf("cannot combine --target-directory and --no-target-directory")
+		inv.Errorf("cannot combine --target-directory (-t) and --no-target-directory (-T)")
 		return applet.Exit(1)
 	}
 	if len(ops) == 0 {
@@ -112,7 +113,11 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		if l.isDir(last) {
 			dir, ops = last, ops[:len(ops)-1]
 		} else if len(ops) > 2 {
-			if _, err := inv.Stat(last); err != nil {
+			stat := inv.Stat
+			if l.noDeref {
+				stat = inv.Lstat
+			}
+			if _, err := stat(last); err != nil {
 				inv.Errorf("target %s: %s", inv.QuoteAlways(last), applet.ErrorText(err))
 			} else {
 				inv.Errorf("target %s: %s", inv.QuoteAlways(last), applet.ErrorText(syscall.ENOTDIR))
@@ -188,21 +193,6 @@ func same(a, b fs.FileInfo) bool {
 	return vfs.SameFile(a, b)
 }
 
-// sameEntry reports whether the paths a and b name one entry of a
-// directory.
-func (l *linker) sameEntry(a, b string) bool {
-	opts := realpath.Options{Missing: realpath.Any}
-	da, err := realpath.Canonicalize(l.inv, path.Dir(strings.TrimRight(a, "/")), opts)
-	if err != nil {
-		return false
-	}
-	db, err := realpath.Canonicalize(l.inv, path.Dir(strings.TrimRight(b, "/")), opts)
-	if err != nil {
-		return false
-	}
-	return da == db && path.Base(a) == path.Base(b)
-}
-
 // link makes the link dest to src. It reports whether it passed.
 func (l *linker) link(src, dest string) bool {
 	inv := l.inv
@@ -239,10 +229,21 @@ func (l *linker) link(src, dest string) bool {
 			return false
 		}
 		if l.force || l.backup != backup.None {
-			if s, err := inv.Stat(src); err == nil && same(s, destInfo) && (l.symbolic || l.sameEntry(src, dest)) {
+			stat := inv.Stat
+			if !l.symbolic && !l.logical {
+				stat = inv.Lstat
+			}
+			// A symbolic link in place of its own target, whose data is in
+			// the backup, is what the user asks for.
+			s, err := stat(src)
+			if err == nil && same(s, destInfo) && (l.symbolic && l.backup == backup.None || !l.symbolic && realpath.SameEntry(inv, src, dest)) {
 				inv.Errorf("%s and %s are the same file", inv.QuoteAlways(src), inv.QuoteAlways(dest))
 				return false
 			}
+		}
+		if !l.symbolic && (l.force || l.interactive || l.backup != backup.None) && l.created.Refuses(dest, l.backup) {
+			inv.Errorf("will not overwrite just-created %s with %s", inv.QuoteAlways(dest), inv.QuoteAlways(src))
+			return false
 		}
 		if l.interactive && !l.yes(fmt.Sprintf("%s: replace %s? ", inv.Name(), inv.QuoteAlways(dest))) {
 			return false
@@ -254,6 +255,14 @@ func (l *linker) link(src, dest string) bool {
 				return false
 			}
 			backupName = dest + strings.TrimPrefix(b, dname)
+			if _, err := fs.Lstat(dfs, dname); err == nil {
+				// The old backup was the same file, and then rename(2) leaves
+				// both names.
+				if err := vfs.Remove(dfs, dname); err != nil {
+					inv.Errorf("cannot remove %s: %s", inv.QuoteAlways(dest), applet.ErrorText(err))
+					return false
+				}
+			}
 		} else if l.force || l.interactive {
 			if err := vfs.Remove(dfs, dname); err != nil {
 				inv.Errorf("cannot remove %s: %s", inv.QuoteAlways(dest), applet.ErrorText(err))
@@ -262,7 +271,7 @@ func (l *linker) link(src, dest string) bool {
 		}
 	}
 	switch {
-	case l.symbolic && (text == "" || strings.HasSuffix(dest, "/")):
+	case l.symbolic && (text == "" || strings.HasSuffix(dest, "/") || path.Base(dest) == "."):
 		// Linux refuses an empty text, and a new name that ends in a
 		// slash.
 		err = syscall.ENOENT
@@ -271,6 +280,12 @@ func (l *linker) link(src, dest string) bool {
 		}
 	case l.symbolic:
 		err = vfs.Symlink(dfs, text, dname)
+	case strings.HasSuffix(dest, "/") || path.Base(dest) == ".":
+		// Linux makes no such name.
+		err = syscall.ENOENT
+		if _, lerr := inv.Stat(dest); !errors.Is(lerr, fs.ErrNotExist) {
+			err = syscall.EEXIST
+		}
 	case l.logical:
 		var tfs fs.FS
 		var tname string
@@ -288,6 +303,7 @@ func (l *linker) link(src, dest string) bool {
 		l.fail(src, text, dest, err)
 		return false
 	}
+	l.created.Add(dest)
 	if l.verbose {
 		arrow := "=>"
 		if l.symbolic {

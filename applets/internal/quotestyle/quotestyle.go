@@ -1,7 +1,7 @@
 // Package quotestyle quotes a file name in the quoting styles of GNU
 // coreutils, as ls writes a name and stat writes %N: the words of
 // --quoting-style and QUOTING_STYLE. The rules come from what GNU
-// coreutils 9.12 does. No code of GNU is in it.
+// coreutils 9.13 does. No code of GNU is in it.
 package quotestyle
 
 import (

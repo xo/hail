@@ -1,5 +1,5 @@
 # The cases of the applet lz4 (D51). internal/cmd/appletgolden records the
-# answers of lz4 1.11.1 to them in golden/lz4.yaml. The compressed bytes of
+# answers of lz4 1.12.0 to them in golden/lz4.yaml. The compressed bytes of
 # the applet can differ from those of lz4 (D63), but they are the same for
 # the short inputs here. The data that the cases decompress comes from lz4.
 cases:
@@ -1080,5 +1080,93 @@ cases:
   - name: "-b"
     args: ["lz4", "-b", "a"]
     skip: "the applet has no benchmark"
+    files:
+      - {"path": "a", "data": "hello\n"}
+  - name: "a link to a file with -m"
+    args: ["lz4", "-m", "l", "a"]
+    files: &links
+      - {"path": "a", "data": "hello\n"}
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+      - {"path": "l", "link": "a"}
+      - {"path": "l.lz4", "link": "a.lz4"}
+      - {"path": "h1", "data": "old\n"}
+      - {"path": "o", "link": "h1"}
+      - {"path": "d", "dir": true}
+      - {"path": "d/a", "data": "hello\n"}
+      - {"path": "d/l", "link": "../a"}
+      - {"path": "dl", "link": "d"}
+      - {"path": "no", "link": "nofile"}
+  - name: "a link to a file with -c"
+    args: ["lz4", "-c", "l"]
+    files: *links
+  - name: "a link to a file with -f"
+    args: ["lz4", "-f", "l", "x"]
+    files: *links
+  - name: "a link to a file into /dev/null"
+    args: ["lz4", "l", "/dev/null"]
+    files: *links
+  - name: "decompress a link"
+    args: ["lz4", "-d", "l.lz4", "x"]
+    files: *links
+  - name: "decompress a link to the standard output"
+    args: ["lz4", "-dc", "l.lz4"]
+    files: *links
+  - name: "test a link"
+    args: ["lz4", "-t", "l.lz4"]
+    files: *links
+  - name: "a dangling link as the input"
+    args: ["lz4", "no"]
+    files: *links
+  - name: "a link in a folder with -r"
+    args: ["lz4", "-r", "d"]
+    files: *links
+  - name: "a link in a folder with -r and -f"
+    args: ["lz4", "-rf", "d"]
+    files: *links
+  - name: "a link to a folder with -r"
+    args: ["lz4", "-r", "dl"]
+    files: *links
+  - name: "an output that is a link keeps the target"
+    args: ["lz4", "-f", "a", "o"]
+    files: *links
+  - name: "decompress into a link keeps the target"
+    args: ["lz4", "-df", "a.lz4", "o"]
+    files: *links
+  - name: "a link to the input as the output with -f"
+    args: ["lz4", "-f", "a", "l"]
+    files: *links
+  - name: "decompress a missing file over a file with -f"
+    args: ["lz4", "-df", "nofile.lz4", "h1"]
+    files: *links
+  - name: "decompress a missing file over a file"
+    args: ["lz4", "-d", "nofile.lz4", "h1"]
+    files: *links
+  - name: "the standard input over a file"
+    args: ["lz4", "-", "h1"]
+    stdin: "y\nmore\n"
+    files: *links
+  - name: "-t with two files"
+    args: ["lz4", "-t", "a.lz4", "a"]
+    files: *links
+  - name: "-t with three files"
+    args: ["lz4", "-t", "a.lz4", "nofile", "a.lz4"]
+    files: *links
+  - name: "-t with a file and a dash"
+    args: ["lz4", "-t", "a.lz4", "-"]
+    stdin64: "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="
+    files: *links
+  - name: "-t and then -d"
+    args: ["lz4", "-td", "a.lz4"]
+    files:
+      - {"path": "a.lz4", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAA+VtrlA=="}
+  - name: "a damaged checksum with --no-frame-crc"
+    args: ["lz4", "-t", "--no-frame-crc", "c"]
+    files: &damaged
+      - {"path": "c", "data64": "BCJNGGRApwYAAIBoZWxsbwoAAAAAAAAAAA=="}
+  - name: "a damaged checksum with --no-crc"
+    args: ["lz4", "-t", "--no-crc", "c"]
+    files: *damaged
+  - name: "--no-crc with -BX"
+    args: ["lz4", "-BX", "--no-crc", "a", "c"]
     files:
       - {"path": "a", "data": "hello\n"}

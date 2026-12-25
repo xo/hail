@@ -150,7 +150,17 @@ type tap struct {
 	on  bool
 }
 
+// maxHeaders is the most bytes that the headers of a response have, as in
+// curl.
+const maxHeaders = 300 << 10
+
+// errLongHeaders is the error of headers that are longer than maxHeaders.
+var errLongHeaders = fmt.Errorf("Too large response headers: more than %d", maxHeaders)
+
 func (t *tap) Read(p []byte) (int, error) {
+	if t.on && len(t.buf) > maxHeaders {
+		return 0, errLongHeaders
+	}
 	n, err := t.r.Read(p)
 	if t.on && n > 0 {
 		t.buf = append(t.buf, p[:n]...)
@@ -188,6 +198,9 @@ type request struct {
 	accept      string
 	user, pass  string
 	hasAuth     bool
+	// trusted is true while the secrets of the command line can go to the
+	// server.
+	trusted bool
 }
 
 // buildRequest returns the request of the config for the URL t, and the
@@ -243,20 +256,8 @@ func (s *state) buildRequest(t *target, upload string) (*request, *target, *fail
 	if c.method != "" {
 		req.method, req.custom = c.method, true
 	}
-	switch {
-	case c.user != nil:
-		req.user, req.pass, _ = strings.Cut(*c.user, ":")
-		req.hasAuth = true
-	case t.hasUser:
-		req.user, req.pass, req.hasAuth = t.user, t.password, true
-	case c.netrc || c.netrcOptional || c.netrcFile != "":
-		name := c.netrcFile
-		if name == "" {
-			name = strings.TrimSuffix(s.inv.Env.Get("HOME"), "/") + "/.netrc"
-		}
-		if b, err := s.readFile(name); err == nil {
-			req.user, req.pass, req.hasAuth = netrcLogin(string(b), t.host)
-		}
+	if f := s.setAuth(req, t, true); f != nil {
+		return nil, nil, f
 	}
 	return req, &u, nil
 }
@@ -355,8 +356,12 @@ func (s *state) perform(ctx context.Context, r *result, t *target, out *sink, up
 		}
 	}
 	referer := c.referer
-	headers := s.customHeaders()
+	first, custom := cur, s.customHeaders()
 	for {
+		// the secrets of the command line, and a header Host, are for the
+		// first server only
+		req.trusted = c.locationTrusted || first.sameOrigin(cur)
+		headers := keepHeaders(custom, req.trusted, first.sameOrigin(cur))
 		r.effective = cur
 		if referer != "" {
 			ref := referer
@@ -378,9 +383,14 @@ func (s *state) perform(ctx context.Context, r *result, t *target, out *sink, up
 		}
 		r.tStarttransfer = since()
 		if s.jar != nil {
+			secure := secureContext(cur, cookieHost(cur, headers), r.proxyUsed)
+			u := *cur
+			u.host = cookieHost(cur, headers)
+			n := 0
 			for _, v := range resp.Header.Values("Set-Cookie") {
-				if ck := parseSetCookie(v, cur, s.inv.Now()); ck != nil {
-					s.jar.add(ck, s.inv.Now())
+				if ck := parseSetCookie(v, &u, s.inv.Now(), secure); ck != nil && n < maxSetCookies {
+					s.jar.add(ck, s.inv.Now(), secure)
+					n++
 				}
 			}
 		}
@@ -391,7 +401,7 @@ func (s *state) perform(ctx context.Context, r *result, t *target, out *sink, up
 		if redirect {
 			var ue *urlError
 			if next, ue = cur.resolve(loc, c.pathAsIs); ue == nil {
-				s := next.String()
+				s := next.public()
 				r.redirectURL = &s
 			}
 		}
@@ -416,12 +426,13 @@ func (s *state) perform(ctx context.Context, r *result, t *target, out *sink, up
 				req.body, req.hasBody, req.file, req.contentType = nil, false, "", ""
 				r.method = req.method
 			}
-			if !cur.sameOrigin(next) && !c.locationTrusted {
-				req.hasAuth = false
-				headers = dropAuth(headers)
+			if f := s.setAuth(req, next, c.locationTrusted || first.sameOrigin(next)); f != nil {
+				return f, false, 0
 			}
 			if c.autoRef {
-				referer = cur.String()
+				u := *cur
+				u.hasFrag = false
+				referer = u.public()
 			}
 			r.numRedirects++
 			r.redirectURL = nil
@@ -441,17 +452,96 @@ func (s *state) perform(ctx context.Context, r *result, t *target, out *sink, up
 	}
 }
 
-// dropAuth removes the headers Authorization and Cookie of -H, which curl
-// does not send to another host after a redirect.
-func dropAuth(hs []customHeader) []customHeader {
+// setAuth sets the credentials that the request sends to the server of the
+// URL t: those of -u when the server is trusted, those of the URL, or those
+// of the file .netrc.
+func (s *state) setAuth(req *request, t *target, trusted bool) *failure {
+	c := s.c
+	req.user, req.pass, req.hasAuth = "", "", false
+	if trusted && c.user != nil {
+		req.user, req.pass, _ = strings.Cut(*c.user, ":")
+		req.hasAuth = true
+		return nil
+	}
+	if t.hasUser {
+		req.user, req.pass, req.hasAuth = t.user, t.password, true
+	}
+	switch {
+	case !c.netrc && !c.netrcOptional && c.netrcFile == "",
+		c.netrcOptional && req.user != "" && req.pass != "":
+		return nil
+	}
+	name := c.netrcFile
+	if name == "" {
+		name = s.inv.Env.Get("NETRC")
+	}
+	if name == "" {
+		name = strings.TrimSuffix(s.inv.Env.Get("HOME"), "/") + "/.netrc"
+	}
+	b, err := s.readFile(name)
+	if err != nil {
+		if c.netrcOptional {
+			return nil
+		}
+		return fail(26, ".netrc error: no such file")
+	}
+	user, pass, ok, err := netrcLogin(string(b), t.host, req.user)
+	switch {
+	case err != nil && c.netrcOptional, err == nil && !ok:
+		return nil
+	case err != nil:
+		return fail(26, ".netrc error: %s", err)
+	}
+	req.user, req.pass, req.hasAuth = user, pass, user != "" || pass != ""
+	return nil
+}
+
+// keepHeaders returns the headers hs of -H that curl sends to a server
+// after a redirect: Authorization and Cookie when the server is trusted, and
+// Host when it is the first server.
+func keepHeaders(hs []customHeader, trusted, first bool) []customHeader {
 	var out []customHeader
 	for _, h := range hs {
-		if strings.EqualFold(h.name, "Authorization") || strings.EqualFold(h.name, "Cookie") {
-			continue
+		switch strings.ToLower(h.name) {
+		case "authorization", "cookie":
+			if !trusted {
+				continue
+			}
+		case "host":
+			if !first {
+				continue
+			}
 		}
 		out = append(out, h)
 	}
 	return out
+}
+
+// cookieHost returns the host whose cookies go with a request for the URL
+// t: the host of a header Host in custom, or the host of t.
+func cookieHost(t *target, custom []customHeader) string {
+	for _, h := range custom {
+		if !strings.EqualFold(h.name, "Host") || h.remove {
+			continue
+		}
+		v := strings.ToLower(strings.TrimSpace(h.line[len(h.name)+1:]))
+		if rest, ok := strings.CutPrefix(v, "["); ok {
+			v, _, _ = strings.Cut(rest, "]")
+		} else {
+			v, _, _ = strings.Cut(v, ":")
+		}
+		if v != "" {
+			return v
+		}
+	}
+	return t.host
+}
+
+// secureContext reports whether a request for the URL t with the cookies of
+// host goes over a connection that nobody else can read: TLS, or this
+// machine.
+func secureContext(t *target, host string, proxied bool) bool {
+	return t.scheme == "https" || !proxied && (host == "localhost" || host == "127.0.0.1" || host == "::1")
 }
 
 // drain reads a little of a body that no one writes, and closes it.
@@ -769,12 +859,17 @@ func (s *state) send(ctx context.Context, r *result, cn *conn, t *target, req *r
 	}
 	if !has("Cookie") {
 		var parts []string
+		full := false
 		if s.jar != nil {
-			if v := s.jar.header(t, s.inv.Now()); v != "" {
+			var v string
+			host := cookieHost(t, custom)
+			if v, full = s.jar.header(t, host, s.inv.Now(), secureContext(t, host, r.proxyUsed)); v != "" {
 				parts = append(parts, v)
 			}
 		}
-		parts = append(parts, s.cookieText...)
+		if req.trusted && !full {
+			parts = append(parts, s.cookieText...)
+		}
 		if len(parts) > 0 {
 			fmt.Fprintf(&b, "Cookie: %s\r\n", strings.Join(parts, "; "))
 		}
@@ -980,6 +1075,9 @@ func (s *state) info(format string, args ...any) {
 // recvError returns the failure of an error err of the connection: a time
 // out, or the status code.
 func (s *state) recvError(ctx context.Context, err error, code int, got int64) *failure {
+	if errors.Is(err, errLongHeaders) {
+		return fail(56, "%s", err)
+	}
 	if ctx.Err() != nil {
 		ms := s.c.maxTime.Milliseconds()
 		return fail(28, "Operation timed out after %d milliseconds with %d bytes received", ms, got)

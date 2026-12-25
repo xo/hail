@@ -508,3 +508,41 @@ cases:
   - name: -n and -z with two links
     args: [readlink, -n, -z, l, m]
     files: *two
+  - name: a file that ends in a slash
+    args: ["readlink", "a/"]
+    files:
+      - {path: a, data: "a"}
+  - name: a dangling link that ends in a slash
+    args: ["readlink", "l/"]
+    files:
+      - {path: l, link: no}
+  - name: names with a space and a newline on a terminal
+    args: ["readlink", "a b", "c\nd", "plain"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", link: "x y"}
+      - {path: "c\nd", link: "x\ny"}
+      - {path: plain, link: z}
+  - name: names with a space and a newline on a terminal with QUOTING_STYLE
+    args: ["readlink", "a b", "c\nd", "plain"]
+    env: ["QUOTING_STYLE=c"]
+    terminal: {stdout: true, cols: 80}
+    files:
+      - {path: "a b", link: "x y"}
+      - {path: "c\nd", link: "x\ny"}
+      - {path: plain, link: z}
+  - name: names with a space and a newline
+    args: ["readlink", "a b", "c\nd", "plain"]
+    files:
+      - {path: "a b", link: "x y"}
+      - {path: "c\nd", link: "x\ny"}
+      - {path: plain, link: z}
+  - name: a link to a name under itself
+    args: ["readlink", "-m", "a"]
+    files:
+      - {path: a, link: a/x}
+  - name: a loop of links with -m
+    args: ["readlink", "-m", "a/y"]
+    files:
+      - {path: a, link: b}
+      - {path: b, link: a}

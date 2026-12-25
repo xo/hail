@@ -1,6 +1,6 @@
-# The answers of sleep (GNU coreutils) 9.12 to the cases in testdata/applets/sleep.yaml,
+# The answers of sleep (GNU coreutils) 9.13 to the cases in testdata/applets/sleep.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: sleep (GNU coreutils) 9.12
+reference: sleep (GNU coreutils) 9.13
 cases:
 - name: zero
   stdout: ""

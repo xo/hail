@@ -15,7 +15,12 @@ import (
 // as realpath(3) gives it. Each element but the last must exist, and the
 // last too when mustExist is true.
 func (inv *Invocation) PhysicalPath(p string, mustExist bool) (string, error) {
-	elems := strings.Split(inv.Abs(p), "/")
+	abs := inv.Abs(p)
+	if !vfs.IsAbs(abs) {
+		// The working directory is gone.
+		return "", &fs.PathError{Op: "stat", Path: p, Err: syscall.ENOENT}
+	}
+	elems := strings.Split(abs, "/")
 	var out []string
 	links := 0
 	for len(elems) > 0 {

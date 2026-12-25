@@ -4,13 +4,13 @@ package applet
 // follows (D51), and the first line of the version of that program (D53).
 type Info struct {
 	// Program and Release name the reference, such as "GNU coreutils"
-	// and "9.12".
+	// and "9.13".
 	Program, Release string
 	// Commit is the commit after Release that the applet follows, such as
 	// "30349adc", or "" when it follows the release itself.
 	Commit string
 	// Line is the first line that the reference prints for --version,
-	// such as "cat (GNU coreutils) 9.12", or "" when appletgen does not
+	// such as "cat (GNU coreutils) 9.13", or "" when appletgen does not
 	// know it.
 	Line string
 	// Job says when an interactive shell with job control runs the applet

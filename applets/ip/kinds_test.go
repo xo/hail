@@ -129,3 +129,36 @@ func TestNetNSNames(t *testing.T) {
 		}
 	}
 }
+
+// TestAddrProto checks the protocol of an address. ip of iproute2 7.4.0
+// writes one that has no name in hexadecimal.
+func TestAddrProto(t *testing.T) {
+	f := &fakeNet{}
+	f.objs.Links = []applet.Link{{Index: 1, Name: "d0", Flags: 0x82, MTU: 1500, Qdisc: "noop", HasGroup: true, Type: 1}}
+	addr := func(last byte, proto uint8) applet.Addr {
+		return applet.Addr{Index: 1, Family: afInet, Local: netip.AddrFrom4([4]byte{10, 1, 2, last}), Prefix: 24,
+			Flags: 0x80, Valid: 0xffffffff, Preferred: 0xffffffff, Proto: proto, HasProto: true}
+	}
+	f.objs.Addrs = []applet.Addr{addr(3, 5), addr(4, 250), addr(5, 1)}
+	for _, tt := range []struct {
+		flag string
+		want []string
+	}{
+		{"-4", []string{"inet 10.1.2.3/24 scope global proto 0x5 ", "inet 10.1.2.4/24 scope global proto 0xfa ", "proto kernel_lo "}},
+		{"-j", []string{`"protocol":"0x5"`, `"protocol":"0xfa"`, `"protocol":"kernel_lo"`}},
+	} {
+		var stdout, stderr bytes.Buffer
+		inv := &applet.Invocation{
+			Args: []string{"ip", tt.flag, "addr"}, Stdout: &stdout, Stderr: &stderr,
+			Env: applet.Environ([]string{"LC_ALL=C"}), Applet: "ip", Dir: "/", FS: vfs.NewMem(), Host: applet.Host{NetConfig: f},
+		}
+		if res := Ip.Run(context.Background(), inv); res.Status != 0 {
+			t.Errorf("ip %s addr: status %d, %s", tt.flag, res.Status, stderr.String())
+		}
+		for _, want := range tt.want {
+			if !strings.Contains(stdout.String(), want) {
+				t.Errorf("ip %s addr: got\n%s\nwant it to hold %q", tt.flag, stdout.String(), want)
+			}
+		}
+	}
+}

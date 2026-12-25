@@ -1,6 +1,6 @@
-# The answers of rm (GNU coreutils) 9.12 to the cases in testdata/applets/rm.yaml,
+# The answers of rm (GNU coreutils) 9.13 to the cases in testdata/applets/rm.yaml,
 # recorded by internal/cmd/appletgolden. Do not edit.
-reference: rm (GNU coreutils) 9.12
+reference: rm (GNU coreutils) 9.13
 cases:
 - name: a file
   stdout: ""
@@ -313,3 +313,21 @@ cases:
     mode: "755"
   - path: d/u/f
     mode: "644"
+- name: a file that ends in a slash
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: a
+    mode: "644"
+- name: a link to a directory that ends in a slash
+  stdout: ""
+  stderr: "rm: cannot remove 'l/': Not a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: l
+    link: d

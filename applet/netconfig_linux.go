@@ -183,12 +183,15 @@ func (s *netlinkSocket) request(typ uint16, flags uint16, body []byte) ([]netlin
 	var out []netlinkMessage
 	buf := make([]byte, 1<<16)
 	for {
-		n, _, err := unix.Recvfrom(s.fd, buf, 0)
+		n, from, err := unix.Recvfrom(s.fd, buf, 0)
 		if err == unix.EINTR {
 			continue
 		}
 		if err != nil {
 			return nil, fmt.Errorf("netlink: %w", err)
+		}
+		if !fromKernel(from) {
+			continue
 		}
 		b := buf[:n]
 		for len(b) >= unix.NLMSG_HDRLEN {
@@ -222,6 +225,14 @@ func (s *netlinkSocket) request(typ uint16, flags uint16, body []byte) ([]netlin
 			}
 		}
 	}
+}
+
+// fromKernel reports whether the kernel sent the message whose sender is
+// from. Another process can send one to the socket too, and its port is not
+// 0.
+func fromKernel(from unix.Sockaddr) bool {
+	sa, ok := from.(*unix.SockaddrNetlink)
+	return ok && sa.Pid == 0
 }
 
 // align4 rounds n up to a multiple of 4.

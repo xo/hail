@@ -5,9 +5,11 @@ package truncate
 import (
 	"context"
 	"errors"
+	"io"
 	"io/fs"
 	"math"
 	"strings"
+	"syscall"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/num"
@@ -86,7 +88,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			inv.Errorf("cannot stat %s: %s", inv.QuoteAlways(ref), applet.ErrorText(err))
 			return applet.Exit(1)
 		}
-		refSize = info.Size()
+		if refSize, err = sizeOf(inv, ref, info); err != nil {
+			inv.Errorf("cannot get the size of %s: %s", inv.QuoteAlways(ref), applet.ErrorText(applet.Unwrap(err)))
+			return applet.Exit(1)
+		}
 		if !sizeSet {
 			sz = size{n: refSize}
 		}
@@ -109,7 +114,7 @@ var errModifiers = errors.New("multiple relative modifiers specified")
 // parse reads the size s of -s.
 func parse(s string) (size, error) {
 	var sz size
-	t := s
+	t := strings.TrimLeft(s, " \t\n\v\f\r")
 	if t != "" && strings.IndexByte("<>/%", t[0]) >= 0 {
 		sz.op, t = t[0], t[1:]
 	}
@@ -119,7 +124,7 @@ func parse(s string) (size, error) {
 			return sz, errModifiers
 		}
 		sz.op, t = t[0], t[1:]
-		if t != "" && (t[0] == '+' || t[0] == '-') {
+		if t != "" && strings.IndexByte("+- \t\n\v\f\r", t[0]) >= 0 {
 			return sz, num.ErrInvalid
 		}
 	}
@@ -132,6 +137,28 @@ func parse(s string) (size, error) {
 	}
 	sz.n = int64(v)
 	return sz, nil
+}
+
+// sizeOf returns the size of the file at the path p, which info describes.
+// The size of a device or a pipe is the offset of its end.
+func sizeOf(inv *applet.Invocation, p string, info fs.FileInfo) (int64, error) {
+	if info.Mode().IsRegular() || info.IsDir() {
+		return info.Size(), nil
+	}
+	if info.Mode()&(fs.ModeNamedPipe|fs.ModeSocket) != 0 {
+		// To open a pipe can stop a program that writes to it.
+		return 0, syscall.ESPIPE
+	}
+	f, err := inv.OpenFile(p, vfs.O_RDONLY|vfs.O_NONBLOCK, 0)
+	if err != nil {
+		return 0, err
+	}
+	defer f.Close()
+	s, ok := f.(io.Seeker)
+	if !ok {
+		return 0, syscall.ESPIPE
+	}
+	return s.Seek(0, io.SeekEnd)
 }
 
 // truncate sets the size of the file p. It reports whether it passed.
