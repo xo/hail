@@ -19,7 +19,6 @@ import (
 	"errors"
 	"io/fs"
 	"os"
-	"os/user"
 	"strconv"
 	"strings"
 	"time"
@@ -408,13 +407,6 @@ func (s *Shell) promptUser() string {
 	ids, _ := s.ids()
 	uid := strconv.Itoa(ids.UID)
 	name, _ := s.passwdField("", uid, 0)
-	if name == "" {
-		// macOS keeps most users outside /etc/passwd. os/user asks the C
-		// library of macOS for them, as getpwuid of bash does, with no cgo.
-		if u, err := user.LookupId(uid); err == nil {
-			name = u.Username
-		}
-	}
 	if name == "" {
 		name, _ = s.getVar("USER")
 	}

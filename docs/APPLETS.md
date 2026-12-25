@@ -213,7 +213,7 @@ reach many programs:
 | `expr` | 2 | `:` matches a BRE, so it waits for W93. GNU computes with integers of any size. |
 | `truncate`, `mknod`, `shred`, `touch`, `chmod`, `chown`, `chgrp` | 2 | Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes. |
 | `rm`, `ln` | 2 | `rm -r` must not follow a link that changes under it. It walks with operations relative to an open directory, as GNU does with `fts`. |
-| `id`, `groups` | 2 | Pure Go reads `/etc/passwd` and `/etc/group`. NSS modules, such as LDAP, are not read, and an embedded image rarely has them. |
+| `id`, `groups` | 2 | Pure Go reads `/etc/passwd` and `/etc/group`. NSS modules, such as LDAP, are not read, and an embedded image rarely has them. "Users outside Linux" tells what macOS and Windows give. |
 | `stat`, `du`, `mktemp`, `shuf` | 2 | `stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source. |
 | `df` | 3 | The mount table, bind mounts, `--output`, and the rounding of `-h`. |
 | `ls`, `dir`, `vdir`, `dircolors` | 3 | Columns, quoting styles, colors, times, and `LS_COLORS`. The database of `dircolors` is under the GNU all-permissive license, and hail keeps its notice in `applets/internal/colordb`. |
@@ -1693,8 +1693,8 @@ sessions of systemd-logind, the files in `/run/systemd/sessions`.
   `/run/systemd/sessions` has a session, they read the sessions and not
   utmp. `uptime` counts the sessions whose class starts with `user`. When
   there is no session, they read the user processes of the utmp file.
-- `pinky` and `w` find a user in `/etc/passwd` only. NSS modules, such as
-  that of systemd for the user `nobody`, are not read.
+- On Linux, `pinky` and `w` find a user in `/etc/passwd` only. NSS modules,
+  such as that of systemd for the user `nobody`, are not read.
 
 macOS and the BSD systems keep their records in other files with other
 layouts, and NetBSD and OpenBSD have a `/var/run/utmp` of another layout.
@@ -1991,6 +1991,29 @@ with every applet has `cygpath` only on Windows, because scripts look for
 it to find out if they run in Git Bash. The key `windows: true` of the
 manifest says so. The tag `applet_cygpath` adds it on any system.
 
+### Users outside Linux
+
+`id`, `whoami`, `groups`, `logname`, `ls -l`, `ps`, `ssh` and the others ask
+the part `Users` of the host. On Linux and on the BSD systems it reads
+`/etc/passwd` and `/etc/group`.
+
+On macOS, those files hold only the accounts of the system. Open Directory
+holds the others. `Users` reads the files first, and then calls `getpwnam_r`,
+`getpwuid_r`, `getgrnam_r`, `getgrgid_r` and `getgrouplist` of libSystem,
+without cgo. The shell finds `~user` there too.
+
+Windows has no numbers for its users. It has a SID, such as `S-1-5-32-544`.
+`Users` gives each SID the number that Git Bash gives it, so that `id` of both
+agree. For example, `Administrators` is 544, and the first user of a machine is
+197608 or 197609. `$UID`, `$EUID` and `$GROUPS` of the shell hold the same
+numbers. These limits hold:
+
+- hail knows the groups of the user of the process only. `id OTHER` shows one
+  group.
+- Each domain gets the numbers that Git Bash gives to the primary domain.
+- A service with a SID of its own, such as `TrustedInstaller`, has no number.
+- A file shows no owner, as before.
+
 ### The process commands outside Linux
 
 `ps`, `pgrep`, `pkill`, `pidof`, `killall`, `kill`, `pstree`, `pwdx`,
@@ -2014,8 +2037,8 @@ sockets or the open files. Each system has more limits:
 | FreeBSD | 64-bit builds only. |
 | NetBSD | `fuser` sees the working folder, the program and the maps of a process, and no other open files. `pmap -x` shows no resident pages. |
 | OpenBSD | `fuser` sees only the working folder of a process. `killall` cannot find a process by the path of its program, and says so. `pidof` compares such a path with the first argument only. `pmap` needs root, and shows a map of a file as `[ anon ]` and no resident pages. Only root sees the working folder and the environment of another user. |
-| macOS | The times, sizes and files of a process show only to its user and to root. There is one line for all processors. A user of Open Directory shows as a number. |
-| Windows | There are no user IDs, so the user is `?` and `pgrep -u` finds nothing. The load is 0. Most signals end the process, and STOP and CONT fail. `fuser -m` does not find every open file. |
+| macOS | The times, sizes and files of a process show only to its user and to root. There is one line for all processors. |
+| Windows | The user of a process shows only when Windows lets hail read it, and is `?` otherwise. Without elevation, that is the processes of the user. The load is 0. Most signals end the process, and STOP and CONT fail. `fuser -m` does not find every open file. |
 
 On Windows, a nice value becomes a priority class: -20 is real time, -19 to
 -11 high, -10 to -1 above normal, 0 normal, 1 to 14 below normal, and 15 to

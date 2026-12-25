@@ -5,6 +5,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -326,6 +327,11 @@ func (s *Shell) ids() (ids applet.IDs, ok bool) {
 			return ids, true
 		}
 	}
+	if runtime.GOOS == "windows" {
+		// Windows has no numbers of its own. These are those of Git Bash.
+		ids, err := applet.SystemHost().Users.IDs()
+		return ids, err == nil
+	}
 	ids = applet.IDs{UID: os.Getuid(), EUID: os.Geteuid(), GID: os.Getgid(), EGID: os.Getegid()}
 	return ids, ids.UID >= 0
 }
@@ -333,7 +339,7 @@ func (s *Shell) ids() (ids applet.IDs, ok bool) {
 // groupIDs returns the IDs of the groups of the shell, as $GROUPS gives
 // them: the group first, and then each other group.
 func (s *Shell) groupIDs() []string {
-	if s.fam.users == nil {
+	if s.fam.users == nil && runtime.GOOS != "windows" {
 		return groupIDs()
 	}
 	ids, ok := s.ids()

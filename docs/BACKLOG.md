@@ -4761,20 +4761,17 @@ and `command -v cat` still say that there is none (D48, D76). So a script that
 asks `command -v python3` first does not use the applet. A maintainer decides
 what the two print. PLAN.md asks.
 
-## W227. The users of macOS
+## W227. The users of macOS: Done
 
-macOS keeps most users in Open Directory and not in `/etc/passwd`, and
-`applet.FileUsers` reads the files only. On macOS 15.8.3, on 2026-12-25,
-`whoami` and `logname` found no name for a normal user, `ls -l` and `id`
-wrote numbers for users and for some groups, and `ssh` ended with "No user
-exists for uid 501". Ten tests of `applets/ssh` fail for this reason. The
-prompt of the shell has the name, because it asks `os/user` (`promptUser` in
-`interp`).
+macOS keeps most users in Open Directory and not in `/etc/passwd`. On
+2026-12-25, `whoami` and `logname` found no name for a normal user, `ls -l` and
+`id` wrote numbers for users and for some groups, and `ssh` ended with "No user
+exists for uid 501". Ten tests of `applets/ssh` failed for this reason.
 
-The fix is a part Users for macOS that reads the files first and then asks
-`getpwuid_r`, `getpwnam_r`, `getgrgid_r` and `getgrnam_r` of the C library,
-as `procs_darwin.go` calls other functions of it with no cgo. `os/user` is
-not enough, because it has no shell of a user and no members of a group.
+`applet/users_darwin.go` now asks the C library after the files, with no cgo.
+On macOS 15.8.3, on 2026-12-26, `id`, `groups` and `whoami` gave what the
+programs of the system give, `~user` gave the home directory, and the tests of
+`applets/ssh`, `applets/id`, `applets/ls` and `applets/chroot` passed.
 
 ## W228. TinyGo for WASI with every applet
 
@@ -5076,3 +5073,10 @@ it asks the system for the time of now. `touch` of hail gives the system a
 time, which only the owner of a file can set. So it fails with `Operation not
 permitted` for a file that the user can write and does not own. `ChtimesFS`
 of `vfs` needs a way to say now, as `UTIME_NOW` does. Found on 2026-12-26.
+
+## W248. The users of Windows: Done
+
+On Windows, `id`, `whoami`, `groups` and `logname` failed, because Windows has
+no user IDs. `applet/users_windows.go` now reads the token of the process, and
+gives the numbers of Git Bash. "Users outside Linux" of
+[APPLETS.md](APPLETS.md) holds the rules and the limits.

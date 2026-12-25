@@ -8,11 +8,14 @@ import (
 	"bufio"
 	"bytes"
 	"io/fs"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/xo/hail/applet"
 	"github.com/xo/hail/expand"
+	"github.com/xo/hail/vfs"
 )
 
 // The shell gives expansion and arithmetic its variables.
@@ -77,8 +80,9 @@ func (s *Shell) Names(prefix string) []string {
 //
 // The shell reads /etc/passwd through its namespace (D23), and not through
 // the C library, so a user that only a directory service such as LDAP
-// knows has no home directory here. A system with no /etc/passwd, such as
-// Windows or a browser, knows only $HOME.
+// knows has no home directory here. On macOS it also asks for the users of
+// Open Directory. A system with no /etc/passwd, such as Windows or a browser,
+// knows only $HOME.
 func (s *Shell) Home(name string) (string, bool) {
 	if name == "" {
 		if v, ok := s.vars.get("HOME"); ok {
@@ -104,9 +108,32 @@ func (s *Shell) passwdHome(name, uid string) (string, bool) {
 	return s.passwdField(name, uid, 5)
 }
 
-// passwdField returns the field n of the entry of /etc/passwd with the
-// user name, or with the user ID uid when name is "".
+// passwdField returns the field n of the entry of the user name, or of the
+// user ID uid when name is "". The entry comes from /etc/passwd, and on macOS
+// also from Open Directory, which holds most users there (W227).
 func (s *Shell) passwdField(name, uid string, n int) (string, bool) {
+	if v, ok := s.passwdFile(name, uid, n); ok || runtime.GOOS != "darwin" {
+		return v, ok
+	}
+	if s.fam.users != nil || s.ns != vfs.Namespace(vfs.OS()) {
+		// The shell has users of its own, and not those of the system.
+		return "", false
+	}
+	id, err := strconv.Atoi(uid)
+	if err != nil && name == "" {
+		return "", false
+	}
+	u, err := applet.SystemHost().Users.LookupUser(name, id, name == "")
+	if err != nil {
+		return "", false
+	}
+	v := [...]string{0: u.Name, 2: strconv.Itoa(u.UID), 3: strconv.Itoa(u.GID), 4: u.Gecos, 5: u.Home, 6: u.Shell}[n]
+	return v, v != ""
+}
+
+// passwdFile returns the field n of the entry of /etc/passwd with the user
+// name, or with the user ID uid when name is "".
+func (s *Shell) passwdFile(name, uid string, n int) (string, bool) {
 	fsys, file, err := s.ns.Resolve("/etc/passwd")
 	if err != nil {
 		return "", false

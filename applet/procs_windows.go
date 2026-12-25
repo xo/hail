@@ -142,6 +142,8 @@ func (w windowsSource) list() ([]procInfo, error) {
 			c.uids, c.gids, c.comm = p.uids, p.gids, p.comm
 			*p = c
 		}
+		uid := processUID(p.pid)
+		p.uids = [3]int{uid, uid, uid}
 		if slices.Contains(console, uint32(p.pid)) {
 			p.tty = windowsConsole
 		}

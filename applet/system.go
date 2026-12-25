@@ -17,7 +17,7 @@ func SystemHost() Host {
 	return Host{
 		Clock:  systemClock{},
 		System: systemInfo{fs: vfs.OS()},
-		Users:  &FileUsers{FS: vfs.OS()},
+		Users:  systemUsers(),
 		Procs:  systemProcs(),
 		// The acts on the system.
 		Locks:    systemLocks{},
