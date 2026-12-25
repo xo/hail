@@ -9,6 +9,7 @@ import (
 	"math/big"
 	"math/rand/v2"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -99,6 +100,53 @@ func TestStop(t *testing.T) {
 			}
 			if d := time.Since(start); d > 5*time.Second {
 				t.Errorf("bc went on for %v after the stop", d)
+			}
+		})
+	}
+}
+
+// stopAfter is a context that ends after the given number of questions for its
+// error.
+type stopAfter struct {
+	context.Context
+	left atomic.Int64
+}
+
+// Err returns nil until the questions are used up.
+func (c *stopAfter) Err() error {
+	if c.left.Add(-1) < 0 {
+		return context.Canceled
+	}
+	return nil
+}
+
+// TestStopAnywhere checks that bc ends without a panic when the stop comes
+// between any two steps of a long operation. After a stop, an operation gives
+// a result that is not complete, and such a result can be a divisor of 0.
+func TestStopAnywhere(t *testing.T) {
+	t.Parallel()
+	for _, prog := range []string{
+		"2^3000000\n",
+		"obase=7;3^1000000\n",
+		"obase=100;3^1000000\n",
+		"ibase=7;.123456\n",
+		"x=7^900000;x%123^7777\n",
+		"scale=400000;x=sqrt(2)\n",
+		"scale=9;2^3000000/3^700000\n",
+		"scale=300;x=a(.7)+e(1.5)+l(2)+s(1)+c(1)+j(1,1)\n",
+		"scale=300;x=l(.0001)+a(9)+e(-20)+s(40)+j(3,20)\n",
+	} {
+		t.Run(prog, func(t *testing.T) {
+			t.Parallel()
+			// The steps between two stops grow, so that the runs stay few.
+			for n := int64(1); n < 4000; n += 1 + n/12 {
+				ctx := &stopAfter{Context: t.Context()}
+				ctx.left.Store(n)
+				inv := &applet.Invocation{Applet: "bc", Args: []string{"bc", "-l"}, Stdin: strings.NewReader(prog), Stdout: io.Discard, Stderr: io.Discard}
+				Bc.Run(ctx, inv)
+				if ctx.left.Load() >= 0 {
+					break
+				}
 			}
 		})
 	}

@@ -184,10 +184,13 @@ func (a *arith) formatDecimal(dst []byte, n num) ([]byte, error) {
 // appendDigits appends the digits of v, which is not negative, in the base
 // base. count is the number of digits, with zeros at the start, or 0 for
 // no such zeros. In a base above 16, first is true when a space comes
-// before the first digit too.
+// before the first digit too. After a stop, it appends nothing more.
 func (a *arith) appendDigits(dst []byte, v *big.Int, base, count int, first bool) ([]byte, error) {
+	if a.stop() {
+		return dst, nil
+	}
 	have := int(float64(max(v.BitLen()-1, 0))/math.Log2(float64(base))) + 1
-	if base <= 16 && have <= partDigits || a.stop() {
+	if base <= 16 && have <= partDigits {
 		start := len(dst)
 		dst = v.Append(dst, base)
 		if base > 10 {

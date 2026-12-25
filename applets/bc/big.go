@@ -67,11 +67,14 @@ func (a *arith) quoBig(x, y *big.Int) *big.Int {
 	return q
 }
 
-// quoRemBig returns the quotient of x and y, which is not 0, and the
-// remainder, which has the sign of x.
+// quoRemBig returns the quotient of x and y, and the remainder, which has
+// the sign of x. y is 0 only when a stop cut the operation that made it, and
+// then both results are 0.
 func (a *arith) quoRemBig(x, y *big.Int) (*big.Int, *big.Int) {
 	n, m := x.BitLen(), y.BitLen()
 	switch {
+	case m == 0:
+		return new(big.Int), new(big.Int)
 	case n <= 2*splitBits || m <= 64 || n-m <= 64:
 		return new(big.Int).QuoRem(x, y, new(big.Int))
 	case a.stop():
