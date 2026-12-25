@@ -18,3 +18,8 @@
 # the texts of GNU bash for the builds with the tag gnubash, see D38
 /app/gnu_texts.go
 /interp/gnu_texts.go
+
+# the checkout of C tmux, and the C tmux that the tests build from it, see D99
+# and D104
+/guests/tmux/upstream/
+/guests/tmux/test/.oracle/

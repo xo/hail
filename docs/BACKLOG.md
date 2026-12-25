@@ -5397,3 +5397,93 @@ MB with their symbols.
 The standalone Python on Windows starts a program through the `hail` on `PATH`.
 Without one, it starts no program, and the error says so.
 `TestStandalonePythonWindows` covers both.
+
+## W269. Set up the repository: Done
+
+The documents, the decisions, the skills, CI, the build of C tmux, the tool
+for the ledger and the tool for the regression scripts.
+
+## W270. Run the throwaway programs of phase 1: Done
+
+[TMUX-PLAN.md](TMUX-PLAN.md) has the results. One question is left: a second user on
+Windows must not reach the socket. That needs a second account in the virtual
+machine, so ask the hail session first.
+
+## W271. Map the C code to the parts of the port
+
+The port has a structure of its own (D100), so a diff of upstream does not show
+where the Go code changes. A table in `guests/tmux/docs/upstream/` gives, for each C
+function, table and type, the part of the port that has its behavior, and a
+hash of the C code without its comments and spaces. A tool lists what changed
+between two commits of upstream, and the part of the port to look at. A test
+fails when the hash at `matched` differs from the table. Both reviews asked for
+such a check. It shows a change that nobody looked at. It does not show a wrong
+port.
+
+Write it with the first code of phase 2.
+
+## W272. Compare the port with the reference on the same input
+
+Send the same bytes, commands and sizes to C tmux and to the port, and compare
+`capture-pane -e`, the formats and the output of control mode. Split the bytes
+at random places. Make the input with a fuzzer.
+
+## W273. List everything that a user can name
+
+Compare `list-commands`, `list-keys`, `show-options` and the names of the
+formats between the reference and the port. A script does not cover each one.
+
+## W274. Run the regression scripts in CI
+
+A job on Linux builds the reference and runs the scripts that are `pass`. It
+starts when the first script is `pass`. Ubuntu 24.04 limits the namespaces that
+`guests/tmux/internal/cmd/regress` uses, so look at the line "private /tmp" of its output.
+
+## W275. Test on the BSDs and on Windows in virtual machines
+
+tmux shares the machines of hail (D105), which has the script
+`contrib/vm/hail-vm.sh`. Agree each use with the hail session first. Go builds the tests on Linux, and
+the machines need no Go.
+
+## W276. Publish releases
+
+A tag starts a workflow that builds the program for each system and publishes
+the release, as in hail. It waits until there is a program to release.
+
+## W277. Ship the manual
+
+`tmux.1` is the manual of tmux. Decide how a user reads it on Windows, which
+has no `man`, and how it names the differences of
+[TMUX.md](TMUX.md).
+
+## W278. Correct the faults of `xo/terminfo` that the tests found
+
+`Printf` of `xo/terminfo` v1.3.1 keeps the type of each value on its stack, and
+ncurses has only numbers and strings there. So these differ:
+
+- `%c` writes the byte 0 for a number: `%p1%c` with 65 gives a zero byte and
+  not `A`.
+- A character such as `%' '` counts as 0 in a sum.
+- A number counts as false in `%t`, `%A`, `%O` and `%!`, and a comparison
+  counts as 0 in a sum.
+- `%i` twice adds 2, and ncurses adds 1.
+
+The strings of 529 of 15,768 tests differ, all of old terminals such as `vt52`.
+The entries of `xterm`, `screen`, `tmux` and `linux` give the same as ncurses.
+The function `faulty` in `guests/tmux/internal/termcap/termcap_test.go` skips such strings.
+
+`Decode` reads an `acsc` that is empty as one that is absent, for 72 of 2,899
+terminals, such as `amiga`. tmux then draws lines with its own characters, and
+C tmux does not. The test `TestReadAgreesWithNcurses` counts these.
+
+Remove both exceptions of the tests with the correction.
+
+The maintainer said on 2026-12-26 that an agent corrects them in `xo/terminfo`.
+The port then needs a release of it.
+
+## W279. Read the database of terminals on each BSD
+
+FreeBSD 14.5 has no folder of terminfo in its base system. It has
+`/usr/share/misc/termcap` and `termcap.db`, which `xo/terminfo` does not read.
+Find where NetBSD and OpenBSD keep theirs, and decide how the port reads each
+one. The terminals that the program holds for Windows can serve there too.

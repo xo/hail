@@ -1,0 +1,26 @@
+path	rule	tmux	note
+osdep-aix.c	not-applicable		the port does not build for AIX
+osdep-cygwin.c	review	internal/	Cygwin is not a target, and a change can hold a lesson for Windows
+osdep-haiku.c	not-applicable		the port does not build for Haiku
+osdep-hpux.c	not-applicable		the port does not build for HP-UX
+osdep-sunos.c	not-applicable		the port does not build for Solaris
+*.c	port	internal/	the program
+*.h	port	internal/	the types and the constants of the program
+*.y	port	internal/	the grammar of the commands
+tmux.1	port		the manual, which the port ships and which lists what the port must do
+compat/imsg*	port	internal/	the protocol between the client and the server (D103)
+compat/*	review		the port replaces the C library. A change here can fix a fault that the port has too
+regress/*	port	test/regress	the tests. The port runs them from the checkout (D104)
+fuzz/*	review		a new target of the fuzzer names code that the port must fuzz too
+bench/*	review		a benchmark that the port can run
+configure.ac	review		a new option or a new test of a feature can change what tmux does
+Makefile.am	review		a new source file, or a new option of the build
+CHANGES	review		the notes of a release
+example_tmux.conf	review		the example configuration
+.github/*	not-applicable		the CI of tmux
+logo/*	not-applicable		the logo of tmux
+presentations/*	not-applicable		slides
+tools/*	not-applicable		programs for a developer of tmux
+*.md	not-applicable		documents for a developer of tmux
+README*	not-applicable		documents for a user of tmux
+*	review		any other path

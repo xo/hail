@@ -110,3 +110,20 @@ number means a decision of hail.
 | [D93](D093-nmap-is-a-small-scanner-that-takes-nothing-from-nmap.md) | nmap is a small scanner that takes nothing from Nmap | Decided |
 | [D94](D094-tmux-is-a-guest-on-the-port-in-pure-go.md) | tmux is a guest on the port in pure Go | Decided |
 | [D95](D095-each-command-builds-as-a-standalone-binary-from-cmd.md) | Each command builds as a standalone binary from cmd | Decided. Amends D50. Amends D52. Amends D54 |
+| [D97](D097-tmux-is-ported-to-pure-go-and-works-the-same-on-every-system.md) | tmux is ported to pure Go and works the same on every system | Decided |
+| [D98](D098-the-plan-comes-before-the-code-of-the-port.md) | The plan comes before the code of the port | Decided |
+| [D99](D099-the-port-starts-from-master-and-moves-to-3-9.md) | The port starts from master and moves to 3.9 | Decided |
+| [D100](D100-the-port-copies-the-behavior-of-tmux-not-its-code.md) | The port copies the behavior of tmux, not its code | Decided |
+| [D101](D101-the-ledger-has-a-line-for-each-upstream-commit.md) | The ledger has a line for each upstream commit | Decided |
+| [D102](D102-one-goroutine-owns-the-state-of-a-server.md) | One goroutine owns the state of a server | Decided |
+| [D103](D103-the-client-and-the-server-speak-the-protocol-of-tmux.md) | The client and the server speak the protocol of tmux | Decided |
+| [D104](D104-the-regression-scripts-of-tmux-are-the-gate-of-the-port.md) | The regression scripts of tmux are the gate of the port | Decided |
+| [D105](D105-ci-tests-linux-and-windows-and-the-other-systems-are-tested-by-hand.md) | CI tests Linux and Windows, and the other systems are tested by hand | Decided |
+| [D106](D106-tmux-gives-hail-an-entry-point-and-does-not-import-hail.md) | tmux gives hail an entry point and does not import hail | Decided. Amended by D113 |
+| [D107](D107-the-port-keeps-the-notices-of-tmux.md) | The port keeps the notices of tmux | Decided |
+| [D108](D108-c-tmux-on-linux-is-the-reference-on-every-system.md) | C tmux on Linux is the reference on every system | Decided |
+| [D109](D109-the-port-keeps-to-the-dependencies-of-tmux.md) | The port keeps to the dependencies of tmux | Decided |
+| [D110](D110-windows-runs-shell-commands-with-sh-and-opens-powershell.md) | Windows runs shell commands with sh and opens PowerShell | Decided |
+| [D111](D111-the-port-does-not-build-with-tinygo.md) | The port does not build with TinyGo | Decided |
+| [D112](D112-the-first-server-supports-systemd-and-utempter.md) | The first server supports systemd and utempter | Decided |
+| [D113](D113-tmux-imports-the-regular-expressions-of-hail.md) | tmux imports the regular expressions of hail | Decided. Amends D106 |
