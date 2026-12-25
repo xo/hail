@@ -3,6 +3,7 @@ package vfs
 import (
 	"io/fs"
 	"os"
+	"syscall"
 )
 
 // This file holds the parts of the os backend for the interfaces of
@@ -13,6 +14,9 @@ import (
 func (f *osFS) Chmod(name string, mode fs.FileMode) error {
 	p, err := f.path("chmod", name)
 	if err != nil {
+		return err
+	}
+	if err := f.refuse("chmod", name, syscall.EPERM); err != nil {
 		return err
 	}
 	return fixErr(os.Chmod(p, mode), name)
@@ -45,6 +49,9 @@ func (f *osFS) Link(oldname, newname string) error {
 func (f *osFS) Truncate(name string, size int64) error {
 	p, err := f.path("truncate", name)
 	if err != nil {
+		return err
+	}
+	if err := f.refuse("truncate", name, syscall.EINVAL); err != nil {
 		return err
 	}
 	return fixErr(os.Truncate(p, size), name)

@@ -56,6 +56,10 @@ func OS() *OSNamespace {
 // name of p in that file system. See [Namespace].
 func (n *OSNamespace) Resolve(p string) (fs.FS, string, error) {
 	if hostRules.windows {
+		if p == "/dev/null" {
+			// Windows names the null device in another way.
+			p = winNull
+		}
 		// A path of the shell, as in /c/x, names the path of Windows
 		// C:/x (D36, msys.go).
 		p = HostMSYS().Native(p)
@@ -67,7 +71,7 @@ func (n *OSNamespace) Resolve(p string) (fs.FS, string, error) {
 	if len(elems) == 0 && hostRules.windows && (strings.HasPrefix(vol, `\\.\`) || strings.HasPrefix(vol, "//./")) {
 		// A device of Windows, such as \\.\NUL, is a file system whose root
 		// is the device, with no separator after it.
-		return &osFS{root: vol}, ".", nil
+		return &osFS{root: vol, device: true}, ".", nil
 	}
 	fsys := n.volume(vol)
 	name, err := Clean(fsys, elems)
@@ -99,8 +103,26 @@ func (n *OSNamespace) volume(vol string) *osFS {
 // osFS is one file system of [OSNamespace].
 type osFS struct {
 	// root is the path of the root in the operating system. It ends with a
-	// separator.
+	// separator, except for a device.
 	root string
+	// device is true when the root is a device of Windows, such as
+	// \\.\NUL, and not a directory.
+	device bool
+}
+
+// winNull is the path of the null device of Windows, which hail opens for
+// /dev/null there.
+const winNull = `\\.\NUL`
+
+// refuse returns the error errno for the operation op on the name of a
+// device. It returns nil for any other file system. A device gives the errors
+// that a user without rights gets on Linux, because those of Windows say only
+// "Incorrect function".
+func (f *osFS) refuse(op, name string, errno syscall.Errno) error {
+	if !f.device {
+		return nil
+	}
+	return &fs.PathError{Op: op, Path: name, Err: errno}
 }
 
 // path returns the path in the operating system of the name of the file
@@ -168,6 +190,13 @@ func (f *osFS) OpenFile(name string, flag int, perm fs.FileMode) (File, error) {
 	p, err := f.path("open", name)
 	if err != nil {
 		return nil, err
+	}
+	if f.device {
+		if flag&(O_CREATE|O_EXCL) == O_CREATE|O_EXCL {
+			return nil, f.refuse("open", name, syscall.EEXIST)
+		}
+		// A device has no length, and Windows refuses to cut it.
+		flag &^= O_TRUNC
 	}
 	// On Windows, O_APPEND opens a file that can only be appended to, and
 	// the programs of Git for Windows and MSYS2 then fail to write it with
@@ -292,6 +321,9 @@ func (f *osFS) Remove(name string) error {
 	if err != nil {
 		return err
 	}
+	if err := f.refuse("remove", name, syscall.EACCES); err != nil {
+		return err
+	}
 	return fixErr(remove(p), name)
 }
 
@@ -304,6 +336,9 @@ func (f *osFS) Rename(oldname, newname string) error {
 	newp, err := f.path("rename", newname)
 	if err != nil {
 		return err
+	}
+	if f.device {
+		return &os.LinkError{Op: "rename", Old: oldname, New: newname, Err: syscall.EACCES}
 	}
 	return fixLinkErr(rename(oldp, newp), oldname, newname)
 }

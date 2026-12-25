@@ -5043,14 +5043,24 @@ These parts are the ones that a user can meet:
 `appletgolden -fuzz` does not know `patch`. The comparison on random runs of
 2026-12-25 used a script outside the repository.
 
-## W245. The applets open /dev/null on Windows
+## W245. The applets open /dev/null on Windows: Done
 
-On Windows, an applet does not open `/dev/null`, although the shell does for
+On Windows, an applet did not open `/dev/null`, although the shell did for
 `> /dev/null`. On 2026-12-25 `cat`, `cp`, `curl -o`, `dd`, `diff`, `sort -o`,
 `tee` and `wget -O` failed with `No such file or directory` in `hail-win11`.
-Scripts use these forms often.
 
-`Shell.resolve` names the device `NUL`, and `Invocation.Resolve` does not. The
-same rule belongs there. `cp`, `mv`, `rm` and `install` must then treat the
-device as a device, so that none of them replaces or removes it. A case of each
-of these applets runs in the VM.
+The os backend of `vfs` now names the device `NUL` for the shell and for the
+applets. The device takes an open that cuts it to no length, and no applet can
+replace it, remove it or change its mode. `TestAppletsNullDevice` in `interp`
+runs applets on it in a shell on every system.
+
+Only the name `/dev/null` works. The other devices of Linux, such as
+`/dev/zero`, do not exist on Windows.
+
+## W246. touch on a file of another user
+
+`touch /dev/null` of GNU works for every user who can write the file, because
+it asks the system for the time of now. `touch` of hail gives the system a
+time, which only the owner of a file can set. So it fails with `Operation not
+permitted` for a file that the user can write and does not own. `ChtimesFS`
+of `vfs` needs a way to say now, as `UTIME_NOW` does. Found on 2026-12-26.

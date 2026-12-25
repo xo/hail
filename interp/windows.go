@@ -23,10 +23,6 @@ import (
 // hostWindows is true when hail runs on Windows.
 var hostWindows = runtime.GOOS == "windows"
 
-// winNull is the path of the null device of Windows, which hail opens for
-// /dev/null there.
-const winNull = `\\.\NUL`
-
 // joinDir joins the directory dir of a list such as PATH and the name
 // file, with "/", unless dir ends with a separator. On Windows, the
 // directories of PATH are paths of the shell, as in /c/x, as in Git Bash

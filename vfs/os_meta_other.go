@@ -20,6 +20,11 @@ func (f *osFS) Chtimes(name string, atime, mtime time.Time, follow bool) error {
 	if err != nil {
 		return err
 	}
+	if f.device {
+		// Windows keeps no times for a device. touch(1) of Linux takes
+		// /dev/null, so this is no error.
+		return nil
+	}
 	if !follow {
 		return lchtimes(p, name, atime, mtime)
 	}

@@ -28,6 +28,10 @@ type msysNamespace struct {
 
 // Resolve returns the file system and the name of the path of the shell p.
 func (n msysNamespace) Resolve(p string) (fs.FS, string, error) {
+	if p == "/dev/null" {
+		// The namespace of the system names the null device.
+		return n.ns.Resolve(p)
+	}
 	return n.ns.Resolve(n.m.Native(p))
 }
 

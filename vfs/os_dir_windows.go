@@ -22,6 +22,10 @@ import (
 // OpenDir opens the named directory, and refuses a symbolic link in the last
 // element.
 func (f *osFS) OpenDir(name string) (Dir, error) {
+	if f.device {
+		// No directory holds the device, so a caller names it itself.
+		return nil, unsupported("opendir", name)
+	}
 	p, err := f.path("opendir", name)
 	if err != nil {
 		return nil, err

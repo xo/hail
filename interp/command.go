@@ -29,10 +29,6 @@ var errNotFound = errors.New("command not found")
 // resolve returns the file system and the name of path, which is absolute
 // or relative to the directory of the shell.
 func (s *Shell) resolve(path string) (fs.FS, string, error) {
-	if s.fam.win && path == "/dev/null" {
-		// Windows names the null device NUL (windows.go).
-		path = winNull
-	}
 	return s.ns.Resolve(vfs.Abs(s.dir, path))
 }
 
