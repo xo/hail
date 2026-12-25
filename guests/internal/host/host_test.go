@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"testing"
 	"time"
+	_ "time/tzdata" // Windows has no zones of its own for LoadLocation
 
 	"github.com/xo/hail/vfs"
 )
@@ -30,8 +31,7 @@ func TestZone(t *testing.T) {
 	} {
 		loc, err := time.LoadLocation(name)
 		if err != nil {
-			t.Logf("%s: %v", name, err)
-			continue
+			t.Fatal(err)
 		}
 		if got := Zone(now, loc); got != want {
 			t.Errorf("%s: got %q, want %q", name, got, want)

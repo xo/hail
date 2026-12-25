@@ -32,7 +32,9 @@ func Zone(now time.Time, loc *time.Location) string {
 }
 
 // transitions returns the first instant of each offset that starts after
-// from and before to.
+// from and before to. For a year that the data of the zone gives by a rule,
+// ZoneBounds also ends a range near the turn of the year, where the offset
+// stays the same. transitions leaves those out.
 func transitions(from, to time.Time) []time.Time {
 	var out []time.Time
 	for t := from; ; {
@@ -40,7 +42,10 @@ func transitions(from, to time.Time) []time.Time {
 		if end.IsZero() || !end.Before(to) {
 			return out
 		}
-		out = append(out, end)
+		_, before := t.Zone()
+		if _, after := end.Zone(); after != before || end.IsDST() != t.IsDST() {
+			out = append(out, end)
+		}
 		t = end
 	}
 }

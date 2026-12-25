@@ -28,14 +28,11 @@ import (
 	"os"
 	"path"
 	"runtime"
-	"slices"
 	"strings"
 	"syscall"
-	"time"
 
 	python "github.com/goccy/go-python"
 	"github.com/xo/hail/applet"
-	"github.com/xo/hail/guests/internal/host"
 	"github.com/xo/hail/vfs"
 )
 
@@ -121,24 +118,6 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	return applet.Exit(report(inv, name, runProgram(ctx, p, inv, c, src)))
 }
 
-// environ returns the environment of the interpreter. On Windows it finds no
-// file of the time zone of the system, so TZ gives it the zone.
-func environ(inv *applet.Invocation) []string {
-	if zone := hostZone(inv); zone != "" {
-		return append(slices.Clone(inv.Env), "TZ="+zone)
-	}
-	return inv.Env
-}
-
-// hostZone returns the value of TZ that hail gives to the interpreter, or ""
-// when the interpreter needs none.
-func hostZone(inv *applet.Invocation) string {
-	if _, ok := inv.Env.Lookup("TZ"); ok || runtime.GOOS != "windows" {
-		return ""
-	}
-	return host.Zone(inv.Now(), time.Local)
-}
-
 // readFile reads the program file name.
 func readFile(inv *applet.Invocation, name string) ([]byte, error) {
 	f, err := inv.Open(name)
@@ -159,7 +138,7 @@ func start(inv *applet.Invocation) (*python.Python, error) {
 	return python.New(python.Config{
 		FS:        fsys,
 		StdlibDir: stdlibDir,
-		Env:       environ(inv),
+		Env:       inv.Env,
 		Stdin:     inv.Stdin,
 		Stdout:    inv.Stdout,
 		Stderr:    inv.Stderr,
@@ -290,7 +269,7 @@ func runPrelude(ctx context.Context, p *python.Python, inv *applet.Invocation) e
 	}
 	for name, v := range map[string]python.Value{
 		"_hail_env":  changed,
-		"_hail_self": python.ValueOf(self), "_hail_zone": python.ValueOf(hostZone(inv)), "_hail_applets": applets,
+		"_hail_self": python.ValueOf(self), "_hail_applets": applets,
 	} {
 		if err := globals.SetItem(ctx, python.ValueOf(name), v); err != nil {
 			return err

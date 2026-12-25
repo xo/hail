@@ -41,7 +41,6 @@ func TestInterpretersWindows(t *testing.T) {
 		{"python script", `python3 d/../s.py a "b c"`, "['d/../s.py', 'a', 'b c'] 7\n"},
 		{"python chdir", `python3 -c 'import os, sys, subprocess as s; os.chdir(sys.argv[1]); print(os.listdir("."), s.check_output("ls", text=True))' "$PWD/d"`, "['x', 'y'] x\ny\n\n"},
 		{"python module", `echo 'V = 8' > m.py; echo 'import m; print(m.V)' > t.py; python3 "$PWD/t.py"`, "8\n"},
-		{"python time", `python3 -c 'import time; print(time.strftime("%Y-%m-%d %H"))'`, now + "\n"},
 		{"python status", `python3 -c 'raise SystemExit(3)'; echo $?`, "3\n"},
 		{"python applet", `python3 -c 'import subprocess as s; print(s.run(["cat", "in"], capture_output=True, text=True).stdout)'`, "one two\n"},
 		{"python windows program", `python3 -c 'import subprocess as s; print(s.run(["cmd.exe", "//c", "exit 5"]).returncode)'`, "5\n"},
@@ -54,12 +53,12 @@ func TestInterpretersWindows(t *testing.T) {
 import subprocess
 try: subprocess.run(["no-such-program"])
 except FileNotFoundError as e: print("none", e.filename)'`, "none no-such-program\n"},
-		{"python TZ", `python3 -c 'import subprocess as s; print(s.check_output("echo ${TZ-unset}", shell=True, text=True), end="")'`, "unset\n"},
 		{"perl directory", `[ "$(perl -MCwd -e 'print getcwd()')" = "$PWD" ]; echo $?`, "0\n"},
 		{"perl files", `perl -e 'open(my $f, ">", "p") or die $!; print $f "x"; close $f; open($f, ">>", "p"); print $f "y"; close $f; print -s "p", "\n"'; cat p`, "2\nxy"},
 		{"perl path", `perl -e 'opendir(my $d, $ARGV[0]) or die $!; print join(",", sort grep { !/^\./ } readdir $d), "\n"' "$PWD/d"`, "x,y\n"},
 		{"perl lines", `perl -pi -e 's/one/ONE/' in2; cat in2`, "ONE two"},
 		{"perl unlink", `perl -e 'print unlink("gone"), -e "gone" ? "there" : "", unlink("d"), -d "d" ? "d" : "", "\n"'`, "10d\n"},
+		{"perl summer", `TZ='<-05>5<-04>4,M3.2.0/2,M11.1.0/2' perl -e 'print join(",", (localtime(1782907200))[2], (localtime(1767268800))[2]), "\n"'`, "8,7\n"},
 		{"perl time", `perl -MPOSIX -e 'print strftime("%Y-%m-%d %H", localtime), "\n"'`, now + "\n"},
 		{"perl status", `perl -e 'exit 4'; echo $?`, "4\n"},
 		{"perl system", `perl -e 'print system("cmd.exe", "/c", "exit 0"), "\n"' 2> /dev/null`, "-1\n"},

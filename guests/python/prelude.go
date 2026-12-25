@@ -54,8 +54,6 @@ def _hail_spawn_windows(names, args, env, actions):
     if prog is None:
         raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT))
     args = [os.fsdecode(a) for a in args]
-    if _hail_zone and env.get("TZ") == _hail_zone:
-        del env["TZ"]
     # hail reads the folder of /tmp and other paths from the environment in
     # the form of Windows, so a variable that did not change gets it back.
     for name, (shell, native) in _hail_env.items():

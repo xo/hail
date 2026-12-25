@@ -2731,8 +2731,9 @@ refuses ends with status 255.
 On Windows, both interpreters name a path as the shell does, as in `/c/x`
 (D36). A path of Windows, such as `C:\x`, also opens, but the interpreters take
 it for a relative path, so `os.path.isabs` reports false. hail opens the files,
-because the modules do not know these paths. It also sets `TZ` when it is not
-set, because the interpreters do not find the time zone of Windows.
+because the modules do not know these paths. It also sets `TZ` for Perl when it
+is not set, because Perl does not find the time zone of Windows. Python shows
+the local time in UTC on every system, and does not read `TZ` (W250).
 
 Python starts a program through a copy of hail, so a script can start an applet,
 a program of Windows or a script of the shell. The arguments change as in the

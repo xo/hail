@@ -5080,7 +5080,7 @@ Until 2026-12-26, `python3` and `perl` did not start on Windows. The shell gives
 them its directory in the form of D36, such as `/c/x`, and their modules open
 that path on the current drive. The tests of both ran on Unix only.
 
-`guests/internal/host` now opens the files of both through `vfs`, and gives them
+`guests/internal/host` now opens the files of both through `vfs`, and gives Perl
 the time zone. `python3` starts programs through a copy of hail.
 `TestInterpretersWindows` runs both from the shell. These parts are left, and
 each one needs a change in `go-perl`:
@@ -5108,3 +5108,23 @@ stops itself two times. On 2026-12-26, on a host under load, `fg` did not return
 in 1 of 24 runs of a build of 2026-12-25, and in 1 of 3 full runs of the cases
 with a later build. The case passes on an idle host. The part of the shell that
 waits for a job must not miss the second stop.
+
+## W250. Python shows the local time in UTC
+
+On 2026-12-26, `python3` of hail gave UTC as the local time on Linux and on
+Windows, with `TZ` set and without it: `time.localtime`, `time.tzname` and
+`datetime.now` are in UTC. Perl reads `TZ`. The likely cause is the C library
+that go-python builds for WebAssembly, and that change belongs in `go-python`.
+
+`import zoneinfo` fails too: `sysconfig` imports
+`_sysconfigdata__wasi_wasm32-wasi`, and the standard library that hail embeds
+does not hold that module. So a script has no way to show another time zone by
+name. hail can add the module itself, or a small one in its place.
+
+## W251. date on Windows shows UTC
+
+On 2026-12-26, on Windows 11 with the time zone of New York, `date` of hail
+showed UTC. `Get-Date` of PowerShell showed the time of New York. An applet reads the
+zone from `TZ` or from `/etc/localtime`, and Windows has no such file. The
+builtin `printf '%(%H)T'` takes the zone from Go, which knows that of Windows.
+`Zone` of the package `applet` can do the same there.
