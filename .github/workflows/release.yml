@@ -92,12 +92,13 @@ jobs:
           if-no-files-found: error
 
   # the universal build for macOS joins the builds for amd64 and arm64 into
-  # one binary. lipo joins them, and only macOS has lipo. The runner runs the
-  # half for arm64, and the half for amd64 through Rosetta when it has it
+  # one binary. lipo joins them, and only macOS has lipo. The runner is on
+  # amd64, because GitHub is always short of runners on arm64 (D75). So it runs
+  # only the half for amd64
   build_for_macos_universal:
     name: Build for darwin/universal
     needs: build
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - name: Download artifacts
         uses: actions/download-artifact@v8
@@ -124,17 +125,8 @@ jobs:
           want="hail, version $VER"
           got=$("$DIR/$APP" --version | head -1)
           if [ "$got" != "$want" ]; then
-            echo "::error::$DIR/$APP on arm64 printed '$got', want '$want'"
+            echo "::error::$DIR/$APP on x86_64 printed '$got', want '$want'"
             exit 1
-          fi
-          if arch -x86_64 /usr/bin/true 2>/dev/null; then
-            got=$(arch -x86_64 "$DIR/$APP" --version | head -1)
-            if [ "$got" != "$want" ]; then
-              echo "::error::$DIR/$APP on x86_64 printed '$got', want '$want'"
-              exit 1
-            fi
-          else
-            echo "::notice::the runner has no Rosetta, so the half for amd64 did not run"
           fi
           echo "$DIR/$APP: $archs, $got"
       - name: Archive
