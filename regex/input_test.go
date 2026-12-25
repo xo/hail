@@ -70,8 +70,11 @@ func TestFindIn(t *testing.T) {
 
 // TestFindInTime checks that an anchored search at each place of a long
 // text, from the end back, takes time that grows with the length of the
-// text, and not with its square.
+// text, and not with its square. A search takes less than a second, and about
+// 1.2 seconds on a busy runner of CI. With the square it takes minutes, so the
+// limit is far from both.
 func TestFindInTime(t *testing.T) {
+	const limit = 15 * time.Second
 	texts := map[string]string{
 		"ascii":  strings.Repeat("a", 1<<20),
 		"latin1": strings.Repeat("\xe9", 1<<20),
@@ -89,9 +92,9 @@ func TestFindInTime(t *testing.T) {
 					if m := re.FindIn(in, p, len(s)); m != nil {
 						t.Fatalf("%q on %s: match %v", expr, name, m)
 					}
-				}
-				if d := time.Since(begin); d > time.Second {
-					t.Errorf("%q, flags %d, on %s: took %v", expr, flags, name, d)
+					if p%1024 == 0 && time.Since(begin) > limit {
+						t.Fatalf("%q, flags %d, on %s: took more than %v for %d of %d places", expr, flags, name, limit, len(s)-p, len(s))
+					}
 				}
 			}
 		}
