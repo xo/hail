@@ -126,7 +126,7 @@ holds the licenses of the code that hail links. The YAML test cases that come fr
 brush keep the MIT notice of brush. No file of GNU bash is in this
 repository. The applets `rar` and `unrar` use `compress/rar` of
 [xo/magic](https://github.com/xo/magic), which is under the
-[Apache License 2.0](https://github.com/xo/magic/blob/v0.13.0/compress/rar/LICENSE).
+[Apache License 2.0](https://github.com/xo/magic/blob/v0.13.1/compress/rar/LICENSE).
 
 [brush]: https://github.com/reubeno/brush
 [ox]: https://github.com/xo/ox

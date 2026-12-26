@@ -24,7 +24,7 @@ require (
 	github.com/xo/hail/pattern v0.1.0
 	github.com/xo/hail/regex v0.1.0
 	github.com/xo/inputrc v0.11.6
-	github.com/xo/magic v0.13.0
+	github.com/xo/magic v0.13.1
 	github.com/xo/magic/compress/xz v0.10.1
 	github.com/xo/magic/compress/zstd v0.6.0
 	github.com/xo/ox v0.10.4
