@@ -83,7 +83,9 @@ func (t *TTY) UpdateView(w Window, lines, side int) bool {
 // shows the cursor at c. want is the start where there is enough space.
 func follow(c, want, n, window uint32) uint32 {
 	switch {
-	case c < n:
+	case c < n || n > window:
+		// C tmux shows a place outside of the window when a cursor above it
+		// makes c very large, and does not draw all changes there.
 		return 0
 	case c > window-n:
 		return window - n

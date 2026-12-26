@@ -15,12 +15,12 @@ var xtermCaps = []string{
 	"cub1=\b", "cuf1=\x1b[C", "indn=\x1b[%p1%dS", "ri=\x1bM", "XT=1",
 }
 
-func (d *driver) openXterm() {
+func (d *driver) openXterm(more ...string) {
 	d.options = Options{EscapeTime: 10}
 	d.t = New(Config{Host: d, Options: &d.options, Chars: d.chars, Erase: 0x7f, Now: func() time.Time { return d.clock.now }, After: d.clock.after},
 		Features{UTF8: true})
 	d.t.Resize(&WindowSize{Cols: 80, Rows: 24})
-	if err := d.t.Open("xterm", xtermCaps, ""); err != nil {
+	if err := d.t.Open("xterm", append(more, xtermCaps...), ""); err != nil {
 		panic(err)
 	}
 	d.events.Reset()
@@ -173,5 +173,18 @@ func TestParseColour(t *testing.T) {
 		if ok != tt.ok || ok && (which != tt.which || c.String() != tt.want) {
 			t.Errorf("ParseColour(%q) = %d, %v, %v", tt.in, which, c, ok)
 		}
+	}
+}
+
+// A floating pane can start above its window, with its cursor there. The client
+// then shows the top of a window that is not higher than the terminal, and not a
+// place billions of rows below it.
+func TestViewAboveTheWindow(t *testing.T) {
+	t.Parallel()
+	d := newDriver(1)
+	d.openXterm()
+	d.t.UpdateView(Window{SX: 100, SY: 12, Cursor: &Point{X: 4, Y: -1}}, 1, 0)
+	if want := (View{X: 0, Y: 0, SX: 80, SY: 23, Bigger: true}); d.t.View != want {
+		t.Errorf("got %+v, want %+v", d.t.View, want)
 	}
 }
