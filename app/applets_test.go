@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"testing"
@@ -77,8 +78,13 @@ func TestInstallLinks(t *testing.T) {
 	if got := entries(); got != names {
 		t.Errorf("the links are %q, want %q", got, names)
 	}
-	if target, err := os.Readlink(dir + "/cat"); err != nil || target != self {
-		t.Errorf("cat is a link to %q, %v, want %q", target, err, self)
+	// On OpenBSD, runProgram starts hail through a link of its own.
+	want, err := filepath.EvalSymlinks(self)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if target, err := filepath.EvalSymlinks(dir + "/cat"); err != nil || target != want {
+		t.Errorf("cat leads to %q, %v, want %q", target, err, want)
 	}
 	run("--remove-links=" + dir)
 	if got := entries(); got != "" {

@@ -17,12 +17,14 @@ import (
 // the trap DEBUG runs a builtin in the job first. The program catches the
 // signal and ends later, and wait waits for it, as in bash 5.3, which
 // prints "wait 3" and "handled". The tests of bats send SIGINT so.
+// The program waits with builtins, because the sh of macOS can lose a SIGINT
+// that comes as a child of it ends.
 func TestGroupSignalToJobProgram(t *testing.T) {
 	script := `d=$(mktemp -d) || exit
 cd "$d" || exit
 set -m -T
 trap ': in the trap' DEBUG
-sh -c 'trap "sleep 0.3; echo handled; exit 3" INT; : > ready; while :; do sleep 0.05; done' > out 2>&1 &
+sh -c 'trap "sleep 0.3; echo handled; exit 3" INT; : > ready; while :; do :; done' > out 2>&1 &
 pid=$!
 n=0
 while [ ! -e ready ] && [ $n -lt 200 ]; do sleep 0.05; n=$((n + 1)); done

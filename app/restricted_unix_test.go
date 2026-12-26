@@ -43,6 +43,13 @@ func TestRestrictedAsBash(t *testing.T) {
 		{"-rbash", "-c", script},
 	} {
 		t.Run(strings.Join(argv[:len(argv)-1], " "), func(t *testing.T) {
+			if argv[0] == "-rbash" {
+				// The bash of FreeBSD, NetBSD and OpenBSD is built without
+				// NON_INTERACTIVE_LOGIN_SHELLS.
+				if out, _, _ := runProgram(t, 30*time.Second, bash, env, "-bash", "-c", ":"); out == "" {
+					t.Skip("this bash reads no ~/.bash_profile for a login shell with -c")
+				}
+			}
 			want, wantErr, wantSt := runProgram(t, 30*time.Second, bash, env, argv...)
 			got, gotErr, gotSt := runProgram(t, 30*time.Second, self, append(env, asHail+"=1", systemProfileVar+"=/nonexistent"), argv...)
 			if got != want || gotErr != wantErr || gotSt.Code != wantSt.Code {

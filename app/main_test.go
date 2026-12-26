@@ -7,6 +7,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -81,7 +85,7 @@ func runProgram(t *testing.T, limit time.Duration, path string, env []string, ar
 	if err != nil {
 		t.Fatal(err)
 	}
-	attr := &proc.Attr{Dir: t.TempDir(), Env: env, Files: []*os.File{inR, outW, errW}}
+	attr := &proc.Attr{Dir: t.TempDir(), Env: findable(t, path, env, argv[0]), Files: []*os.File{inR, outW, errW}}
 	p, err := proc.Start(path, argv, attr)
 	_ = inR.Close()
 	_ = outW.Close()
@@ -116,6 +120,31 @@ func runProgram(t *testing.T, limit time.Duration, path string, env []string, ar
 	}
 }
 
+// findable returns env with a PATH that leads the name arg0 to the program at
+// path on OpenBSD. That system does not tell a program its path, and hail finds
+// it by the name that started it, as when a shell finds hail on PATH.
+func findable(t *testing.T, path string, env []string, arg0 string) []string {
+	t.Helper()
+	name := strings.TrimPrefix(arg0, "-")
+	if runtime.GOOS != "openbsd" || strings.Contains(name, "/") {
+		return env
+	}
+	if self, err := os.Executable(); err != nil || self != path {
+		return env
+	}
+	dir := t.TempDir()
+	if err := os.Symlink(path, filepath.Join(dir, name)); err != nil {
+		t.Fatal(err)
+	}
+	list := os.Getenv("PATH")
+	for _, kv := range env {
+		if v, ok := strings.CutPrefix(kv, "PATH="); ok {
+			list = v
+		}
+	}
+	return append(slices.Clone(env), "PATH="+dir+":"+list)
+}
+
 // TestBashCopies runs a script that starts copies of hail through $BASH,
 // each one from the last, as deep as a counter allows. A build with the
 // race detector takes one second to end each copy.
@@ -131,7 +160,12 @@ func TestBashCopies(t *testing.T) {
 // through a copy of hail as a starter.
 func TestStarterInMain(t *testing.T) {
 	stdout, stderr, st := runHail(t, 60*time.Second, "-c", `umask 077; sh -c umask; "$BASH" -c 'umask; sh -c umask'`)
-	if st.Code != 0 || stdout != "0077\n0077\n0077\n" {
+	want := "0077\n0077\n0077\n"
+	if runtime.GOOS == "openbsd" {
+		// The sh of OpenBSD prints no leading zero.
+		want = "077\n0077\n077\n"
+	}
+	if st.Code != 0 || stdout != want {
 		t.Errorf("hail = %q, %q, %v", stdout, stderr, st)
 	}
 }

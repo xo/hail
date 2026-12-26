@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"syscall"
 	"testing"
 	"time"
@@ -28,6 +29,10 @@ func TestChildOfSubshellTrap(t *testing.T) {
 		t.Skipf("finding the test binary: %v", err)
 	}
 	bash := findBash53(t)
+	// A pipe of the BSDs answers TIOCGPGRP with the group 0. bash -i then takes
+	// its standard error for a terminal that another group holds, and stops its
+	// own group, which is that of the test.
+	bsd := runtime.GOOS == "freebsd" || runtime.GOOS == "netbsd" || runtime.GOOS == "openbsd"
 	// The number of SIGUSR1 differs between systems, as on Linux and on
 	// macOS.
 	term := fmt.Sprintf("status %d\n", 128+int(syscall.SIGTERM))
@@ -56,7 +61,7 @@ func TestChildOfSubshellTrap(t *testing.T) {
 				"XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), asHail + "=1",
 			}
 			for _, sh := range []string{bash, self} {
-				if sh == "" {
+				if sh == "" || sh == bash && test.opt == "-i" && bsd {
 					continue
 				}
 				stdout, stderr, st := runProgram(t, 30*time.Second, "/bin/sh", env, "sh", "-c", start, sh, script)

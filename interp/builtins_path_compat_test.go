@@ -18,9 +18,10 @@ compgen -W "'x\\ y' x" -- 'x\\ '
 			stdout: "a b\na c\na b\na b\nx\\ y\n",
 		},
 		{
+			// The grep of OpenBSD prints -- between the groups of -A.
 			name: "set prints values with no $'...' in POSIX mode",
 			script: `x=$'a\tb\nc' y="it's" z=$'\001' q="'" p=plain
-(set -o posix; set | grep -a -A1 '^[xyzqp]=')
+(set -o posix; set | grep -a -A1 '^[xyzqp]=' | grep -av '^--$')
 set | grep -a '^[zq]='
 `,
 			stdout: "p=plain\nq=\\'\nx='a\tb\nc'\ny='it'\\''s'\nz=\x01\nq=\\'\nz=$'\\001'\n",

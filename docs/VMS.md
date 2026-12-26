@@ -263,6 +263,21 @@ The systems differ from Linux in ways that the tests meet:
 - The `timeout` of OpenBSD fails with "setpgid: Operation not permitted" when
   it leads a session. SSH starts a shell that leads one, so `hail-vm.sh` runs
   `timeout` as a child of that shell.
+- A pipe of the BSDs answers the call `tcgetpgrp` with the group 0. When the
+  standard error of `bash -i` is a pipe, bash thinks that another group holds
+  the terminal, and stops its own group with SIGTTIN. A test that starts
+  `bash -i` in its own group then stops too, and never ends.
+- The bash of FreeBSD, NetBSD and OpenBSD is built without
+  `NON_INTERACTIVE_LOGIN_SHELLS`. A login shell with `-c` reads no
+  `~/.bash_profile` there. The bash of Linux systems and hail read it.
+- The sh of OpenBSD catches SIGINT and SIGTERM, and exits with 130 and 143. A
+  test that needs a child that a signal ends sends SIGKILL.
+- The sh of OpenBSD prints `umask` without the leading 0, as `077`. The letters
+  of `umask -S` are the same everywhere.
+- The `head` of OpenBSD has no option `-c`, and its `grep` prints `--` between
+  the groups of `-A`.
+- A program cannot learn its own path on OpenBSD. Go finds it from `argv[0]`
+  and PATH.
 
 ### The results of 2026-12-25
 

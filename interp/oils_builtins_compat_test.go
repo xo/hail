@@ -6,6 +6,7 @@ package interp
 // script file.
 
 import (
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -346,13 +347,18 @@ func TestExecStatusAsBash(t *testing.T) {
 // TinyGo on one CPU, hail did not report the signal: the subshell of the job
 // finished the job before the watcher of the program recorded the signal.
 func TestJobPromptAsBash(t *testing.T) {
+	ended := "Terminated                 sh -c 'sleep 1; kill $$'\n"
+	if runtime.GOOS == "openbsd" {
+		// The sh of OpenBSD catches SIGTERM, and exits with 143.
+		ended = ""
+	}
 	checkScripts(t, []scriptFileTest{
 		{
 			name: "\\j, \\u and fg",
 			script: "set -m\nPS1=\"\\j\"\necho \"${PS1@P}\"\nsleep 3 & kill %%; wait %1; echo w=$?\nsh -c 'sleep 1; kill $$' &\n" +
 				"echo \"${PS1@P}\" | cat\nfg; echo fg=$?\necho \"${PS1@P}\"\n" +
 				"p=\"\\u\"; [ \"${p@P}\" = \"$(id -un)\" ] && echo user\n",
-			want:    "0\nw=143\n1\nsh -c 'sleep 1; kill $$'\nTerminated                 sh -c 'sleep 1; kill $$'\nfg=143\n0\nuser\n",
+			want:    "0\nw=143\n1\nsh -c 'sleep 1; kill $$'\n" + ended + "fg=143\n0\nuser\n",
 			windows: "Windows has no job control",
 		},
 	})

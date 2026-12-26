@@ -21,7 +21,7 @@ func TestProcSubstFifo(t *testing.T) {
 		{name: "a builtin reads it", script: `while read -r l; do echo "[$l]"; done < <(echo x); source <(echo 'echo src')`, stdout: "[x]\nsrc\n"},
 		{name: "never opened to read", script: `: <(echo x); wait; echo $?`, stdout: "0\n"},
 		{name: "never opened to write", script: `: >(cat); wait; echo $?`, stdout: "0\n"},
-		{name: "a large output that the command does not read", script: `head -c 1 <(yes); echo; wait`, stdout: "y\n"},
+		{name: "a large output that the command does not read", script: `head -n 1 <(yes); wait`, stdout: "y\n"},
 		{name: "the pipes are gone", script: "cat <(echo a) >/dev/null; : >(cat); wait; ls \"$TMPDIR\"", stdout: ""},
 		{name: "$!", script: `cat <(echo a) >/dev/null; [ "$!" -gt 0 ] && echo set`, stdout: "set\n"},
 	}

@@ -218,11 +218,12 @@ func TestExitStatus(t *testing.T) {
 }
 
 func TestSignal(t *testing.T) {
-	st := run(t, sh, []string{"sh", "-c", "kill -TERM $$"}, nil)
-	if st.Exited() || st.Signal != syscall.SIGTERM || st.Code != -1 {
-		t.Errorf("status = %+v, want the signal SIGTERM", st)
+	// The sh of OpenBSD catches SIGTERM, and exits with 143.
+	st := run(t, sh, []string{"sh", "-c", "kill -KILL $$"}, nil)
+	if st.Exited() || st.Signal != syscall.SIGKILL || st.Code != -1 {
+		t.Errorf("status = %+v, want the signal SIGKILL", st)
 	}
-	if s, want := st.String(), "signal: terminated"; s != want {
+	if s, want := st.String(), "signal: killed"; s != want {
 		t.Errorf("String() = %q, want %q", s, want)
 	}
 }

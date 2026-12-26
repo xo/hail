@@ -4,6 +4,7 @@ package proc
 
 import (
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -94,6 +95,11 @@ func TestIgnore(t *testing.T) {
 func TestSetsid(t *testing.T) {
 	c := sleeper(t, &Attr{Setsid: true})
 	sid, err := unix.Getsid(c.p.Pid)
+	if runtime.GOOS == "openbsd" && err == unix.EPERM {
+		// OpenBSD refuses to name the session of a process that is in
+		// another session, which is what the test is after.
+		return
+	}
 	if err != nil {
 		t.Fatalf("reading the session of the child: %v", err)
 	}
