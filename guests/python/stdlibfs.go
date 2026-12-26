@@ -23,8 +23,9 @@ const stdlibDir = "/usr/lib/hail/python3.14"
 // with the standard library in memory at stdlibDir. The library cannot be
 // changed.
 type stdlibFS struct {
-	host pyfs.FS
-	lib  pyfs.FS
+	host  pyfs.FS
+	lib   pyfs.FS
+	zones *zones
 }
 
 // newStdlibFS returns the file system of the interpreter.
@@ -33,7 +34,11 @@ func newStdlibFS() (*stdlibFS, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &stdlibFS{host: hostFS(), lib: lib}, nil
+	z, err := newZones(lib)
+	if err != nil {
+		return nil, err
+	}
+	return &stdlibFS{host: hostFS(), lib: lib, zones: z}, nil
 }
 
 // hostFS returns the files of the host. go-python does not know the paths
@@ -82,6 +87,9 @@ func (s *stdlibFS) OpenFile(name string, flag int, perm os.FileMode) (pyfs.File,
 		if flag&(os.O_WRONLY|os.O_RDWR|os.O_CREATE|os.O_TRUNC|os.O_APPEND) != 0 {
 			return nil, readOnly("open", name)
 		}
+		if err := s.zones.prepare(n, true); err != nil {
+			return nil, err
+		}
 		return s.lib.OpenFile(n, flag, perm)
 	}
 	return s.host.OpenFile(name, flag, perm)
@@ -112,6 +120,9 @@ func (s *stdlibFS) Rename(oldName, newName string) error {
 
 func (s *stdlibFS) Stat(name string) (os.FileInfo, error) {
 	if n, ok := inLib(name); ok {
+		if err := s.zones.prepare(n, false); err != nil {
+			return nil, err
+		}
 		return s.lib.Stat(n)
 	}
 	return s.host.Stat(name)
@@ -119,6 +130,9 @@ func (s *stdlibFS) Stat(name string) (os.FileInfo, error) {
 
 func (s *stdlibFS) Lstat(name string) (os.FileInfo, error) {
 	if n, ok := inLib(name); ok {
+		if err := s.zones.prepare(n, false); err != nil {
+			return nil, err
+		}
 		return s.lib.Lstat(n)
 	}
 	return s.host.Lstat(name)

@@ -278,5 +278,5 @@ func (s *server) syslog(ctx context.Context, l sftp.Level, text string) {
 	const longest = 500
 	text = text[:min(len(text), longest)]
 	_, _ = fmt.Fprintf(s.conn, "<%d>%s %s[%d]: %s", s.facility<<3|severity,
-		s.inv.Now().Format(time.Stamp), s.inv.ShortName(), s.inv.PID(), text)
+		s.inv.Now().In(s.inv.Zone()).Format(time.Stamp), s.inv.ShortName(), s.inv.PID(), text)
 }

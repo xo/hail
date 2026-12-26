@@ -255,6 +255,8 @@ type Shell struct {
 	random      randState
 	started     time.Time
 	secondsBase int64
+	// zone is the time zone of $TZ, as it was last read.
+	zone zoneCache
 	// bashPid is $BASHPID. pids makes it up for a subshell, which has no
 	// process of its own (D6).
 	bashPid int

@@ -1023,5 +1023,5 @@ func (s *Shell) histTime(e histEntry) string {
 	if !ok || format == "" {
 		return ""
 	}
-	return strftime(format, e.time.In(s.location(e.time)))
+	return strftime(format, e.time.In(s.location()))
 }

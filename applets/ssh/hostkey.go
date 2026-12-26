@@ -302,7 +302,7 @@ func (h *hostKeys) trusted(cert *ssh.Certificate) bool {
 	}
 	// CheckHostKey takes the name of the server from an address.
 	err := checker.CheckHostKey(net.JoinHostPort(h.plain, strconv.Itoa(h.c.port)), nil, cert)
-	h.c.debugf("host certificate %q at %s: %v", cert.KeyId, now.Format("2006-01-02T15:04:05"), err)
+	h.c.debugf("host certificate %q at %s: %v", cert.KeyId, now.In(h.c.inv.Zone()).Format("2006-01-02T15:04:05"), err)
 	return err == nil
 }
 

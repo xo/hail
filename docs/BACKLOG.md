@@ -5074,25 +5074,24 @@ time, which only the owner of a file can set. So it fails with `Operation not
 permitted` for a file that the user can write and does not own. `ChtimesFS`
 of `vfs` needs a way to say now, as `UTIME_NOW` does. Found on 2026-12-26.
 
-## W247. Python and Perl on Windows
+## W247. Python and Perl on Windows: Done
 
 Until 2026-12-26, `python3` and `perl` did not start on Windows. The shell gives
 them its directory in the form of D36, such as `/c/x`, and their modules open
 that path on the current drive. The tests of both ran on Unix only.
 
-`guests/internal/host` now opens the files of both through `vfs`, and gives Perl
-the time zone. `python3` starts programs through a copy of hail.
-`TestInterpretersWindows` runs both from the shell. These parts are left, and
-each one needs a change in `go-perl`:
+`guests/internal/host` now opens the files of both through `vfs`. Both start
+programs through a copy of hail. Since 2026-12-27, Perl does this with
+replacements of its own operators, which hail installs before the program
+(D122). `TestPerlCommands` runs the same program on every system.
+`TestInterpretersWindows` runs both from the shell of Windows. "Python and Perl"
+of [APPLETS.md](APPLETS.md) holds the limits.
 
-- `system`, `exec`, `qx` and a pipe of Perl. The module starts a program with
-  the path that the script gives, and has no hook that changes it.
-- The process ID, the signals and the descriptors of the process in Perl. With
-  `HostProcess`, the module changes the directory of the process to the path of
-  the script, which Windows does not know.
-
-A hook in `Config` that turns a path of the interpreter into one of the host
-solves both. A maintainer decides whether hail proposes it to the project.
+A hook in `Config` of `go-perl` that turns a path of the interpreter into one of
+the host removes most of the limits. goccy/wasm2go#157, open since 2026-12-19,
+adds a related hook, `WASIConfig.StartProcess`, one layer lower. The runtime
+calls it on Linux and macOS only, and it does not turn paths into those of the
+host. hail proposes nothing more to go-perl until the project answers there.
 
 ## W248. The users of Windows: Done
 
@@ -5138,25 +5137,29 @@ rules, and `TestStopsAgain` runs `fg` for 1000 stops.
 A loop now ends only when `SIGTSTP` stops a job of the foreground in it, as in
 bash. Before, every signal that stops a program ended it.
 
-## W250. Python shows the local time in UTC
+## W250. Python shows the local time in UTC: Done
 
-On 2026-12-26, `python3` of hail gave UTC as the local time on Linux and on
-Windows, with `TZ` set and without it: `time.localtime`, `time.tzname` and
-`datetime.now` are in UTC. Perl reads `TZ`. The likely cause is the C library
-that go-python builds for WebAssembly, and that change belongs in `go-python`.
+On 2026-12-26, `python3` of hail gave UTC as the local time on every system,
+with `TZ` set and without it, because the C library of go-python for WebAssembly
+knows no time zones. hail now gives the modules `time` and `datetime` the zone
+that `Zone` of package `applet` finds (D121). `TestPythonZones` compares the
+answers with those of the host.
 
-`import zoneinfo` fails too: `sysconfig` imports
-`_sysconfigdata__wasi_wasm32-wasi`, and the standard library that hail embeds
-does not hold that module. So a script has no way to show another time zone by
-name. hail can add the module itself, or a small one in its place.
+`import zoneinfo` failed too, because the library of go-python does not hold the
+module `_sysconfigdata__wasi_wasm32-wasi`. hail adds it. `zoneinfo` reads the
+database of the system. On a system without one, such as Windows, it reads the
+database that Go builds into hail.
 
-## W251. date on Windows shows UTC
+## W251. date on Windows shows UTC: Done
 
 On 2026-12-26, on Windows 11 with the time zone of New York, `date` of hail
-showed UTC. `Get-Date` of PowerShell showed the time of New York. An applet reads the
-zone from `TZ` or from `/etc/localtime`, and Windows has no such file. The
-builtin `printf '%(%H)T'` takes the zone from Go, which knows that of Windows.
-`Zone` of the package `applet` can do the same there.
+showed UTC, because Windows has no `/etc/localtime`. `Zone` of package `applet`
+now takes the zone of Windows from Go. The builtin `printf`, the prompt and the
+history of the shell use the same function (D121). `TestSystemZone` compares
+`date` with the clock of the system in January and in July.
+
+On 2026-12-27, the test passed in the VM with Windows in the zone "Eastern
+Standard Time". The VM itself is in UTC.
 
 ## W252. Make regex a module of its own, with Search: Done
 

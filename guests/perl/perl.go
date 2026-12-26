@@ -27,6 +27,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
@@ -162,15 +164,14 @@ func start(inv *applet.Invocation) (*goperl.Perl, error) {
 // the folder lib. go-perl does not know the paths that the shell uses there,
 // so hail opens the files. The program is not the process, because go-perl
 // then changes the directory of the process to the path of the shell, which
-// Windows does not know. For the same reason the program cannot start
-// another program: system gives the error ENOSYS.
+// Windows does not know. commandsProgram says how it starts another program.
 func startWindows(inv *applet.Invocation, lib string) (*goperl.Perl, error) {
 	env := inv.Env
 	if _, ok := env.Lookup("TZ"); !ok {
-		env = append(slices.Clone(env), "TZ="+host.Zone(inv.Now(), time.Local))
+		env = append(slices.Clone(env), "TZ="+zoneOf(inv))
 	}
 	return goperl.New(goperl.Config{
-		FS:        shellFS{host.FS{NS: vfs.OS()}},
+		FS:        &shellFS{FS: host.FS{NS: vfs.OS()}, root: volume(host.Shell(inv)), zones: goperlfs.NewMemFS()},
 		StdlibDir: lib,
 		Env:       env,
 		Stdin:     inv.Stdin,
@@ -183,15 +184,66 @@ func startWindows(inv *applet.Invocation, lib string) (*goperl.Perl, error) {
 	})
 }
 
-// shellFS is [host.FS] in the form that go-perl takes.
+// zoneOf returns the time zone of the system as a value of TZ, for an
+// interpreter that finds no /etc/localtime.
+func zoneOf(inv *applet.Invocation) string {
+	return host.Zone(inv.Now(), inv.Zone())
+}
+
+// volume returns the root of the volume of the file name, as C:\ of
+// C:\bin\hail.exe.
+func volume(name string) string {
+	return filepath.VolumeName(name) + string(filepath.Separator)
+}
+
+// shellFS is [host.FS] in the form that go-perl takes. It also has the time
+// zones that are built into hail, for a TZ such as America/New_York, because
+// Windows has no files of them.
 type shellFS struct {
 	host.FS
+	root  string
+	zones *goperlfs.MemFS
+}
+
+// HostRoot returns the folder that go-perl takes the name of a program and its
+// directory from. commandsProgram names the file of hail below it.
+func (s *shellFS) HostRoot() string { return s.root }
+
+// zoneDir is the first folder where the C library of the interpreter looks for
+// a time zone.
+const zoneDir = "usr/share/zoneinfo/"
+
+// zone makes the file name in s.zones when it is a time zone, and reports
+// whether it did.
+func (s *shellFS) zone(name string) bool {
+	zone, ok := strings.CutPrefix(name, zoneDir)
+	if !ok || zone == "" {
+		return false
+	}
+	if _, err := s.zones.Stat(name); err == nil {
+		return true
+	}
+	loc, err := time.LoadLocation(zone)
+	return err == nil && s.zones.MkdirAll(path.Dir(name), 0o755) == nil &&
+		s.zones.WriteFile(name, host.ZoneFile(loc), 0o644) == nil
+}
+
+// Stat returns the information of the file name.
+func (s *shellFS) Stat(name string) (os.FileInfo, error) {
+	fi, err := s.FS.Stat(name)
+	if err != nil && s.zone(name) {
+		return s.zones.Stat(name)
+	}
+	return fi, err
 }
 
 // OpenFile opens the file name.
-func (s shellFS) OpenFile(name string, flag int, perm os.FileMode) (goperlfs.File, error) {
+func (s *shellFS) OpenFile(name string, flag int, perm os.FileMode) (goperlfs.File, error) {
 	f, err := s.FS.OpenFile(name, flag, perm)
 	if err != nil {
+		if flag&(os.O_WRONLY|os.O_RDWR|os.O_CREATE) == 0 && s.zone(name) {
+			return s.zones.OpenFile(name, flag, perm)
+		}
 		return nil, err
 	}
 	return f, nil
@@ -209,7 +261,22 @@ const setUpProgram = `sub {
 
 // setUp runs setUpProgram in the interpreter p for the invocation inv.
 func setUp(ctx context.Context, p *goperl.Perl, inv *applet.Invocation) error {
-	r, err := p.Eval(ctx, setUpProgram)
+	exe := goperl.Value(goperl.Undef())
+	if path := host.Executable(inv); path != "" {
+		exe = goperl.ValueOf(path)
+	}
+	if err := call(ctx, p, setUpProgram, goperl.ValueOf(inv.Dir), exe); err != nil {
+		return err
+	}
+	if runtime.GOOS == "windows" {
+		return setUpCommands(ctx, p, inv)
+	}
+	return nil
+}
+
+// call calls the routine with the source src in the interpreter p.
+func call(ctx context.Context, p *goperl.Perl, src string, args ...goperl.Value) error {
+	r, err := p.Eval(ctx, src)
 	if err != nil {
 		return err
 	}
@@ -228,11 +295,7 @@ func setUp(ctx context.Context, p *goperl.Perl, inv *applet.Invocation) error {
 	if err != nil {
 		return err
 	}
-	exe := goperl.Value(goperl.Undef())
-	if path := host.Executable(inv); path != "" {
-		exe = goperl.ValueOf(path)
-	}
-	_, err = routine.CallScalar(ctx, goperl.ValueOf(inv.Dir), exe)
+	_, err = routine.CallScalar(ctx, args...)
 	return err
 }
 

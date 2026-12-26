@@ -39,6 +39,7 @@ func SystemHost() Host {
 		// socket on macOS and the BSD systems.
 		NetConfig:   systemNetConfig{},
 		NameServers: systemNameServers(),
+		Zone:        systemZone(),
 		Resolver:    systemSockets{},
 		Sockets:     systemSockets{},
 		SocketTable: systemSocketTable(),

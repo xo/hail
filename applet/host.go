@@ -76,6 +76,9 @@ type Host struct {
 	// NameServers gives the servers of DNS of the system. It is nil where
 	// /etc/resolv.conf names them.
 	NameServers NameServers
+	// Zone gives the time zone of the system. It is nil where the file
+	// /etc/localtime holds it.
+	Zone SystemZone
 	// Fetch sends requests of HTTP through the browser, for curl and wget.
 	// It is nil outside the browser build (D80).
 	Fetch Fetcher

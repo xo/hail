@@ -167,6 +167,8 @@ func RunWith(cmd *applet.Command, c *Case, runner applet.Runner) (*Answer, error
 	// The mounts, the devices and the parameters of the host are not those
 	// of the file system in memory.
 	inv.Host.Mounts, inv.Host.Blocks, inv.Host.Params = nil, nil, nil
+	// The zone comes from TZ or the files of the case.
+	inv.Host.Zone = nil
 	if t := c.Terminal; t != nil {
 		// Each descriptor on the terminal writes to one buffer, and only
 		// those descriptors are the terminal. A read of the terminal gives

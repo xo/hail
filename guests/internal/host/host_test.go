@@ -20,13 +20,16 @@ import (
 func TestZone(t *testing.T) {
 	now := time.Date(2026, time.July, 1, 12, 0, 0, 0, time.UTC)
 	for name, want := range map[string]string{
-		"UTC":                 "<+00>-0",
-		"Asia/Jakarta":        "<+07>-7",
-		"Asia/Kolkata":        "<+0530>-5:30",
-		"America/St_Johns":    "<-0330>3:30<-0230>2:30,M3.2.0/2,M11.1.0/2",
-		"America/New_York":    "<-05>5<-04>4,M3.2.0/2,M11.1.0/2",
-		"Europe/Berlin":       "<+01>-1<+02>-2,M3.5.0/2,M10.5.0/3",
-		"Australia/Sydney":    "<+10>-10<+11>-11,M10.1.0/2,M4.1.0/3",
+		"UTC":                 "UTC0",
+		"Asia/Jakarta":        "WIB-7",
+		"Asia/Kolkata":        "IST-5:30",
+		"America/St_Johns":    "NST3:30NDT2:30,M3.2.0/2,M11.1.0/2",
+		"America/New_York":    "EST5EDT4,M3.2.0/2,M11.1.0/2",
+		"Europe/Berlin":       "CET-1CEST-2,M3.5.0/2,M10.5.0/3",
+		"Australia/Sydney":    "AEST-10AEDT-11,M10.1.0/2,M4.1.0/3",
+		"America/Sao_Paulo":   "<-03>3",
+		"America/Nuuk":        "<-02>2<-01>1,M3.5.0/-1,M10.5.0/0",
+		"Asia/Jerusalem":      "IST-2IDT-3,M3.4.4/26,M10.5.0/2",
 		"Australia/Lord_Howe": "<+1030>-10:30<+11>-11,M10.1.0/2,M4.1.0/2",
 	} {
 		loc, err := time.LoadLocation(name)
@@ -35,6 +38,39 @@ func TestZone(t *testing.T) {
 		}
 		if got := Zone(now, loc); got != want {
 			t.Errorf("%s: got %q, want %q", name, got, want)
+		}
+	}
+}
+
+// TestZoneFile reads the files of a few zones back, and compares them with the
+// zones at the changes of the clock and between them.
+func TestZoneFile(t *testing.T) {
+	for _, name := range []string{
+		"UTC", "Asia/Tokyo", "America/New_York", "America/Havana", "Europe/Dublin", "Africa/Casablanca",
+		"Australia/Lord_Howe", "Pacific/Apia", "America/Sao_Paulo", "Asia/Gaza", "America/Nuuk", "Asia/Jerusalem",
+	} {
+		want, err := time.LoadLocation(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := time.LoadLocationFromTZData(name, ZoneFile(want))
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		at := time.Date(1850, time.January, 1, 0, 0, 0, 0, time.UTC)
+		for n := 0; at.Year() < 2150 && n < 10_000; n++ {
+			for _, at := range []time.Time{at.Add(-time.Second), at} {
+				g, w := at.In(got), at.In(want)
+				if g.Format("2006-01-02 15:04:05 MST -07:00:00") != w.Format("2006-01-02 15:04:05 MST -07:00:00") || g.IsDST() != w.IsDST() {
+					t.Fatalf("%s: got %v, want %v", name, g, w)
+				}
+			}
+			_, end := at.In(want).ZoneBounds()
+			if end.IsZero() || end.Sub(at) > 100*24*time.Hour {
+				end = at.Add(100 * 24 * time.Hour)
+			}
+			at = end
 		}
 	}
 }

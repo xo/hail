@@ -14,7 +14,8 @@
 //
 // The front end follows the package cli of go-python, and adds what the
 // guest needs: the working directory of the process, -m, a program on the
-// standard input, -u, sys.executable, and the standard library in memory.
+// standard input, -u, sys.executable, the time zone (D121), and the standard
+// library in memory.
 // cli.Run starts every interpreter in the directory /, and unpacks the
 // standard library into a new directory under the temporary directory at
 // each start without removing it.
@@ -236,7 +237,7 @@ func runPrelude(ctx context.Context, p *python.Python, inv *applet.Invocation) e
 	var self string
 	var names []python.Value
 	if runtime.GOOS == "windows" {
-		self = shell(inv)
+		self = host.Shell(inv)
 		for _, name := range applet.KnownNames() {
 			names = append(names, python.ValueOf(name))
 		}
@@ -250,17 +251,12 @@ func runPrelude(ctx context.Context, p *python.Python, inv *applet.Invocation) e
 		return err
 	}
 	if self != "" {
-		for _, kv := range inv.Env {
-			name, value, _ := strings.Cut(kv, "=")
-			native := os.Getenv(name)
-			if native == "" || native == value {
-				continue
-			}
-			pair, err := p.NewList(ctx, python.ValueOf(value), python.ValueOf(native))
+		for _, v := range host.NativeEnv(inv) {
+			pair, err := p.NewList(ctx, python.ValueOf(v.Shell), python.ValueOf(v.Native))
 			if err != nil {
 				return err
 			}
-			if err := changed.SetItem(ctx, python.ValueOf(name), pair); err != nil {
+			if err := changed.SetItem(ctx, python.ValueOf(v.Name), pair); err != nil {
 				return err
 			}
 		}
@@ -269,31 +265,21 @@ func runPrelude(ctx context.Context, p *python.Python, inv *applet.Invocation) e
 		"_hail_env":     changed,
 		"_hail_windows": python.ValueOf(runtime.GOOS == "windows"),
 		"_hail_self":    python.ValueOf(self), "_hail_applets": applets,
+		"_hail_run": python.ValueOf(host.RunScript),
 	} {
 		if err := globals.SetItem(ctx, python.ValueOf(name), v); err != nil {
 			return err
 		}
 	}
-	code, err := builtins.CallMethod(ctx, "compile", python.ValueOf(prelude), python.ValueOf("<hail>"), python.ValueOf("exec"))
+	if err := addZone(ctx, p, inv, globals); err != nil {
+		return err
+	}
+	code, err := builtins.CallMethod(ctx, "compile", python.ValueOf(prelude+timePrelude), python.ValueOf("<hail>"), python.ValueOf("exec"))
 	if err != nil {
 		return err
 	}
 	_, err = builtins.CallMethod(ctx, "exec", code, globals)
 	return err
-}
-
-// shell returns the program file of hail as a path of Windows: the one that runs
-// the guest, or the one on PATH for a standalone binary (D95). It returns "" when
-// there is none.
-func shell(inv *applet.Invocation) string {
-	if hail := inv.Hail(); hail != "" {
-		return hail
-	}
-	path, err := inv.LookPath("hail")
-	if err != nil {
-		return ""
-	}
-	return vfs.HostMSYS().NativeBackslash(inv.Abs(path))
 }
 
 // flush flushes sys.stdout and sys.stderr, unless the program closed them.

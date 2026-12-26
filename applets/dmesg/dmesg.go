@@ -506,7 +506,7 @@ func bufferSize(inv *applet.Invocation, s string) error {
 // gives it, or the time now less the first field of /proc/uptime. It returns
 // the time now when it cannot read that file.
 func boot(inv *applet.Invocation) time.Time {
-	now := inv.Now()
+	now := inv.Now().In(inv.Zone())
 	if b, ok := inv.Host.Kernel.(applet.BootTimer); ok {
 		if t, err := b.BootTime(); err == nil {
 			return t.In(now.Location())

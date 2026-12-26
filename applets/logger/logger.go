@@ -385,7 +385,7 @@ func (l *logger) send(pri int, msg string) {
 // format returns the message msg with the header of the format of l.
 func (l *logger) format(pri int, msg string) string {
 	inv := l.inv
-	now := inv.Now()
+	now := inv.Now().In(inv.Zone())
 	pid := ""
 	if l.o.idSet {
 		pid = l.o.id

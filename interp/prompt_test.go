@@ -72,35 +72,33 @@ func TestPromptInteractive(t *testing.T) {
 	}
 }
 
-// TestPosixZone reads time zones in the form of POSIX.
-func TestPosixZone(t *testing.T) {
+// TestLocation reads the time zone of the shell from TZ. A variable that is
+// not exported does not count.
+func TestLocation(t *testing.T) {
 	winter := time.Date(2026, time.January, 15, 12, 0, 0, 0, time.UTC)
 	summer := time.Date(2026, time.July, 15, 12, 0, 0, 0, time.UTC)
-	tests := []struct {
-		tz   string
-		at   time.Time
-		want string
+	sh := New(Config{Name: "bash", Dir: "/", Stdout: &bytes.Buffer{}, Stderr: &bytes.Buffer{}})
+	system := winter.In(sh.location()).Format("MST -0700")
+	for _, tt := range []struct {
+		script string
+		at     time.Time
+		want   string
 	}{
-		{"<+0545>-5:45", winter, "+0545 +0545"},
-		{"EST5EDT", winter, "EST -0500"},
-		{"EST5EDT", summer, "EDT -0400"},
-		{"CET-1CEST,M3.5.0,M10.5.0/3", summer, "CEST +0200"},
-		{"AEST-10AEDT,M10.1.0,M4.1.0/3", winter, "AEDT +1100"},
-		{"JST-9", summer, "JST +0900"},
-	}
-	for _, tt := range tests {
-		loc, ok := posixZone(tt.tz, tt.at)
-		if !ok {
-			t.Errorf("posixZone(%q) failed", tt.tz)
-			continue
-		}
-		if got := tt.at.In(loc).Format("MST -0700"); got != tt.want {
-			t.Errorf("posixZone(%q) at %v = %q, want %q", tt.tz, tt.at, got, tt.want)
-		}
-	}
-	for _, bad := range []string{"", "A", "EST", "EST5EDT,M3", "<+05"} {
-		if _, ok := posixZone(bad, winter); ok {
-			t.Errorf("posixZone(%q) = ok, want a failure", bad)
+		{"TZ='<+0545>-5:45'", winter, system},
+		{"export TZ", winter, "+0545 +0545"},
+		{"TZ=EST5EDT", winter, "EST -0500"},
+		{"TZ=EST5EDT", summer, "EDT -0400"},
+		{"TZ=CET-1CEST,M3.5.0,M10.5.0/3", summer, "CEST +0200"},
+		{"TZ=AEST-10AEDT,M10.1.0,M4.1.0/3", winter, "AEDT +1100"},
+		{"TZ=Asia/Tokyo", summer, "JST +0900"},
+		{"TZ=:Asia/Tokyo", summer, "JST +0900"},
+		{"TZ=", summer, "UTC +0000"},
+		{"TZ=Foo/Bar", summer, "Foo +0000"},
+		{"unset TZ", winter, system},
+	} {
+		sh.RunString(tt.script)
+		if got := tt.at.In(sh.location()).Format("MST -0700"); got != tt.want {
+			t.Errorf("%s: the zone at %v is %q, want %q", tt.script, tt.at, got, tt.want)
 		}
 	}
 }

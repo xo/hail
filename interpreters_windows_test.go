@@ -56,6 +56,8 @@ func TestInterpretersWindows(t *testing.T) {
 import subprocess
 try: subprocess.run(["no-such-program"])
 except FileNotFoundError as e: print("none", e.filename)'`, "none no-such-program\n"},
+		{"python time", `python3 -c 'import datetime, time; print(time.strftime("%Y-%m-%d %H")); print(datetime.datetime.now().strftime("%Y-%m-%d %H"))'`, now + "\n" + now + "\n"},
+		{"date", `date '+%Y-%m-%d %H'; printf '%(%Y-%m-%d %H)T\n' -1`, now + "\n" + now + "\n"},
 		{"perl directory", `[ "$(perl -MCwd -e 'print getcwd()')" = "$PWD" ]; echo $?`, "0\n"},
 		{"perl files", `perl -e 'open(my $f, ">", "p") or die $!; print $f "x"; close $f; open($f, ">>", "p"); print $f "y"; close $f; print -s "p", "\n"'; cat p`, "2\nxy"},
 		{"perl path", `perl -e 'opendir(my $d, $ARGV[0]) or die $!; print join(",", sort grep { !/^\./ } readdir $d), "\n"' "$PWD/d"`, "x,y\n"},
@@ -64,7 +66,15 @@ except FileNotFoundError as e: print("none", e.filename)'`, "none no-such-progra
 		{"perl summer", `TZ='<-05>5<-04>4,M3.2.0/2,M11.1.0/2' perl -e 'print join(",", (localtime(1782907200))[2], (localtime(1767268800))[2]), "\n"'`, "8,7\n"},
 		{"perl time", `perl -MPOSIX -e 'print strftime("%Y-%m-%d %H", localtime), "\n"'`, now + "\n"},
 		{"perl status", `perl -e 'exit 4'; echo $?`, "4\n"},
-		{"perl system", `perl -e 'print system("cmd.exe", "/c", "exit 0"), "\n"' 2> /dev/null`, "-1\n"},
+		{"perl windows program", `perl -e 'print system("cmd.exe", "//c", "exit 5") >> 8, "\n"'`, "5\n"},
+		{"perl extension", `perl -e 'print system("cmd //c exit 6") >> 8, "\n"'`, "6\n"},
+		{"perl environment", `perl -e '$ENV{A} = "/c/x"; print qx(cmd //c "echo %A% & echo %TZ%")'`, "C:/x \n%TZ%\n"},
+		{"perl process", `perl -e 'print $$ != 42, kill(0, $$), system("kill", "-0", $$), system("kill", "-0", getppid()), "\n"'`, "1100\n"},
+		{"perl kill self", `perl -e 'kill "TERM", $$; sleep 5; print "no"'; echo $?`, "143\n"},
+		{"perl kill", `"$BASH" -c 'echo $$ > pid; sleep 30' & n=0
+while [ ! -s pid ] && [ $((n++)) -lt 100 ]; do sleep 0.1; done
+perl -e 'print kill(0, @ARGV), kill("KILL", @ARGV), kill(0, 999999), $!{ESRCH} ? "ESRCH" : $!, "\n"' $(cat pid)`, "110ESRCH\n"},
+		{"perl modules", `perl -MIPC::Cmd=run -MFile::Copy -e 'run(command => ["echo", "a b"], buffer => \my $b); print $b; copy("in", "c"); print -s "c", "\n"'`, "a b\n7\n"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()

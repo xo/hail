@@ -26,12 +26,6 @@ package python
 const prelude = `
 import os, sys
 
-_hail_run = (
-    'cd "$1" || exit 126; n=$2 p=$3; shift 3; '
-    'case $p in /bin/sh|/usr/bin/sh) p=$BASH n=hail;; '
-    'sh|bash|/bin/bash|/usr/bin/bash) p=$BASH;; esac; '
-    'exec -a "$n" "$p" "$@"')
-
 def _hail_find(names, env):
     """Returns the program to start through hail on Windows, or None."""
     names = [os.fsdecode(n) for n in names]
@@ -158,26 +152,46 @@ def _hail_system(command):
 if not hasattr(os, "system"):
     os.system = _hail_system
 
-class _HailSubprocessFinder:
+def _hail_subprocess(module):
+    if not hasattr(module, "_fork_exec"):
+        module._fork_exec = _hail_fork_exec
+
+def _hail_zone_of_datetime(module):
+    exec(compile(_hail_datetime_code, "<hail>", "exec"), globals())
+    _hail_datetime(module)
+
+_hail_patches = {"subprocess": _hail_subprocess, "_datetime": _hail_zone_of_datetime}
+
+class _HailLoader:
+    """Loads a module with its own loader, and then patches it."""
+    def __init__(self, spec):
+        self._spec, self._loader = spec, spec.loader
+
+    def __getattr__(self, name):
+        return getattr(self._loader, name)
+
+    def create_module(self, spec):
+        return self._loader.create_module(spec)
+
+    def exec_module(self, module):
+        self._spec.loader = module.__loader__ = self._loader
+        self._loader.exec_module(module)
+        _hail_patches[self._spec.name](module)
+
+class _HailFinder:
     @classmethod
     def find_spec(cls, name, path=None, target=None):
-        if name != "subprocess":
+        if name not in _hail_patches:
             return None
         for finder in sys.meta_path:
             if finder is cls or not hasattr(finder, "find_spec"):
                 continue
             spec = finder.find_spec(name, path, target)
             if spec is not None:
-                break
-        else:
-            return None
-        run = spec.loader.exec_module
-        def exec_module(module):
-            run(module)
-            if not hasattr(module, "_fork_exec"):
-                module._fork_exec = _hail_fork_exec
-        spec.loader.exec_module = exec_module
-        return spec
+                if spec.loader is not None:
+                    spec.loader = _HailLoader(spec)
+                return spec
+        return None
 
-sys.meta_path.insert(0, _HailSubprocessFinder)
+sys.meta_path.insert(0, _HailFinder)
 `

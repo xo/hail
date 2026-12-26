@@ -77,7 +77,7 @@ func (l *logger) logf(ctx context.Context, level int, format string, args ...any
 	}
 	defer conn.Close()
 	_, _ = fmt.Fprintf(conn, "<%d>%s sshd[%d]: %s", l.facility<<3|priorities[level],
-		l.inv.Now().Format("Jan _2 15:04:05"), l.inv.PID(), text)
+		l.inv.Now().In(l.inv.Zone()).Format("Jan _2 15:04:05"), l.inv.PID(), text)
 }
 
 // clean writes each control character of s as an escape, so that a client

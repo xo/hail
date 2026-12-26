@@ -29,9 +29,13 @@ func (inv *Invocation) Zone() *time.Location {
 // LoadZone returns the time zone that the value tz of TZ names, as glibc
 // reads it, such as for TZ="..." at the start of a date for date -d. set is
 // false when TZ is not set. It reads every zone file through the file
-// system of inv, and the folder of the zone files from TZDIR. See
-// [LoadZone].
+// system of inv, and the folder of the zone files from TZDIR. When TZ is not
+// set, a system without /etc/localtime gives its zone through the part Zone of
+// Host. See [LoadZone].
 func (inv *Invocation) LoadZone(tz string, set bool) *time.Location {
+	if !set && inv.Host.Zone != nil {
+		return inv.Host.Zone.SystemZone()
+	}
 	return LoadZone(tz, set, inv.readZone, inv.Env.Get("TZDIR"))
 }
 
@@ -59,7 +63,7 @@ func (inv *Invocation) readZone(p string) ([]byte, error) {
 // [ZoneDir].
 //
 // When TZ is not set, the zone is the file /etc/localtime, and UTC when
-// that file cannot be read. An empty TZ is UTC. A leading ':' is dropped. A
+// that file cannot be read. A leading ':' is dropped. An empty TZ is UTC. A
 // value that names a zone file is that zone. Any other value is read as a
 // POSIX TZ string, such as "EST5EDT,M3.2.0,M11.1.0" or "<+03>-3". A value
 // that is not valid gives UTC with the name that it starts with, as glibc
@@ -77,10 +81,10 @@ func LoadZone(tz string, set bool, read func(string) ([]byte, error), dir string
 		}
 		return time.UTC
 	}
-	if tz == "" {
+	name := strings.TrimPrefix(tz, ":")
+	if name == "" {
 		return time.FixedZone("UTC", 0)
 	}
-	name := strings.TrimPrefix(tz, ":")
 	if loc := loadZoneFile(name, read, dir); loc != nil {
 		return loc
 	}
@@ -148,10 +152,28 @@ func posixZone(tz string) *time.Location {
 	// A zone with summer time. time holds the rules of a POSIX TZ string
 	// only in the footer of a zone file, so build a file with one type and
 	// that footer.
-	if loc, err := time.LoadLocationFromTZData(tz, tzif(std, -off, tz)); err == nil {
-		return loc
+	loc, err := time.LoadLocationFromTZData(tz, tzif(std, -off, tz))
+	if err != nil {
+		return time.FixedZone(std, -off)
 	}
-	return time.FixedZone(std, -off)
+	// Go ignores a footer whose rules it cannot read. glibc then uses the
+	// rules of a zone without rules.
+	if names, _, ok := strings.Cut(tz, ","); ok && !changes(loc) {
+		if l, err := time.LoadLocationFromTZData(tz, tzif(std, -off, names)); err == nil {
+			return l
+		}
+	}
+	return loc
+}
+
+// changes reports whether the clock of loc changes within a year.
+func changes(loc *time.Location) bool {
+	for m := time.January; m <= time.December; m++ {
+		if time.Date(2001, m, 1, 0, 0, 0, 0, loc).IsDST() {
+			return true
+		}
+	}
+	return false
 }
 
 // tzName reads the name at the start of a POSIX TZ string: three letters

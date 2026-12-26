@@ -1020,38 +1020,11 @@ func (p *printer) timeArg(layout string) string {
 	if layout == "" {
 		layout = "%X"
 	}
-	text := strftime(layout, t.In(p.s.location(t)))
+	text := strftime(layout, t.In(p.s.location()))
 	if len(text) >= 128 {
 		// bash formats the time into a buffer of 128 bytes, and strftime
 		// of C gives nothing when the text and its NUL do not fit.
 		return ""
 	}
 	return text
-}
-
-// location returns the time zone that $TZ names, as a name of the zone
-// database or in the form of POSIX, or the local time zone, as it stands at
-// the time t: a zone of POSIX with a time of summer has the offset of t.
-// Only an exported TZ counts, as in bash, where the C library reads TZ from
-// the environment.
-func (s *Shell) location(t time.Time) *time.Location {
-	v := s.vars.lookup("TZ")
-	if v == nil || !v.exported || v.kind != expand.Scalar {
-		return time.Local
-	}
-	tz, ok := v.scalar()
-	if !ok {
-		return time.Local
-	}
-	switch tz {
-	case "", "UTC", "UTC0", "GMT", "GMT0", ":UTC":
-		return time.UTC
-	}
-	if loc, err := time.LoadLocation(strings.TrimPrefix(tz, ":")); err == nil {
-		return loc
-	}
-	if loc, ok := posixZone(tz, t); ok {
-		return loc
-	}
-	return time.Local
 }

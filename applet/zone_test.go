@@ -25,6 +25,7 @@ func TestZone(t *testing.T) {
 		}
 		f.Close()
 	}
+	winter := time.Date(2020, 1, 1, 12, 0, 0, 0, time.UTC)
 	summer := time.Date(2020, 7, 1, 12, 0, 0, 0, time.UTC)
 	tests := []struct {
 		env  Environ
@@ -34,6 +35,9 @@ func TestZone(t *testing.T) {
 		{Environ{"TZ="}, "UTC +0000"},
 		{Environ{"TZ=EST5EDT"}, "EDT -0400"},
 		{Environ{"TZ=<+03>-3"}, "+03 +0300"},
+		{Environ{"TZ=EST5EDT,M3"}, "EDT -0400"},
+		{Environ{"TZ=CET-1CEST,M3.5.0,M10.5.0/3"}, "CEST +0200"},
+		{Environ{"TZ=:"}, "UTC +0000"},
 		{Environ{"TZ=Foo/Bar"}, "Foo +0000"},
 		{Environ{"TZ=Asia/Tokyo"}, "JST +0900"},
 		{Environ{"TZ=Asia/Tokyo", "TZDIR=/z"}, "JST +0900"},
@@ -55,4 +59,27 @@ func TestZone(t *testing.T) {
 	if got := summer.In(inv.Zone()).Format("MST -0700"); got != "LOC +0100" {
 		t.Errorf("/etc/localtime: %s", got)
 	}
+	// The zone of the system counts only when TZ is not set.
+	inv = &Invocation{FS: vfs.NewMem(), Dir: "/", Host: Host{Zone: newYork{}}}
+	for _, test := range []struct {
+		env  Environ
+		want string
+	}{
+		{nil, "EST -0500, EDT -0400"},
+		{Environ{"TZ="}, "UTC +0000, UTC +0000"},
+		{Environ{"TZ=Asia/Tokyo"}, "JST +0900, JST +0900"},
+	} {
+		inv.Env = test.env
+		loc := inv.Zone()
+		if got := winter.In(loc).Format("MST -0700, ") + summer.In(loc).Format("MST -0700"); got != test.want {
+			t.Errorf("%q with a zone of the system: %s, want %s", test.env, got, test.want)
+		}
+	}
+}
+
+// newYork is a system in the zone of New York that has no /etc/localtime.
+type newYork struct{}
+
+func (newYork) SystemZone() *time.Location {
+	return posixZone("EST5EDT,M3.2.0,M11.1.0")
 }

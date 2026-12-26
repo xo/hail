@@ -10,6 +10,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/vfs"
 )
 
 // TestGolden runs the cases of logger and compares the answers with logger
@@ -95,7 +96,8 @@ func TestMessages(t *testing.T) {
 	for _, test := range tests {
 		var out bytes.Buffer
 		inv := &applet.Invocation{
-			Args:  append([]string{"logger", "--no-act", "-s"}, test.args...),
+			Args: append([]string{"logger", "--no-act", "-s"}, test.args...),
+			Env:  applet.Environ{"TZ=<+07>-7"}, FS: vfs.OS(),
 			Stdin: strings.NewReader(test.stdin), Stdout: &out, Stderr: &out,
 			Host: applet.Host{
 				Clock: fixedClock{}, Users: users{},
@@ -144,7 +146,8 @@ func TestSend(t *testing.T) {
 		var out bytes.Buffer
 		nw := &network{}
 		inv := &applet.Invocation{
-			Args:  append([]string{"logger"}, test.args...),
+			Args: append([]string{"logger"}, test.args...),
+			Env:  applet.Environ{"TZ=<+07>-7"}, FS: vfs.OS(),
 			Stdin: strings.NewReader(""), Stdout: &out, Stderr: &out,
 			Host: applet.Host{
 				Clock: fixedClock{}, Users: users{}, Net: nw,

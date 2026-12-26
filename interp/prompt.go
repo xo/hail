@@ -113,7 +113,7 @@ func (s *Shell) decodePrompt(text string, vars bool) string {
 	clock := func() time.Time {
 		if now.IsZero() {
 			now = time.Now()
-			now = now.In(s.location(now))
+			now = now.In(s.location())
 		}
 		return now
 	}
