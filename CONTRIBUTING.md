@@ -1910,7 +1910,8 @@ the page, such as 4.
 
 ## Making the recordings
 
-The README shows recordings of hail from the folder `docs/demos`. Each
+The folder `docs/demos` holds recordings of hail. The README shows `demo.gif`,
+and the site at `hail.xoxo.sh` has recordings of its own. Each
 recording has a tape file, such as `demo.tape`, which
 [vhs](https://github.com/charmbracelet/vhs) reads. vhs types the keys of
 the tape into a terminal in a headless Chrome, and writes a GIF.
