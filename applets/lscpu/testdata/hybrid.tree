@@ -1,0 +1,686 @@
+# A machine with 2 P cores of 2 threads and 4 E cores, as Intel sells them.
+sys/devices/system/cpu/possible: 0-7
+sys/devices/system/cpu/present: 0-7
+sys/devices/system/cpu/online: 0-7
+sys/devices/system/cpu/kernel_max: 8191
+sys/devices/system/cpu/cpu0/topology/core_id: 0
+sys/devices/system/cpu/cpu0/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu0/topology/die_id: 0
+sys/devices/system/cpu/cpu0/topology/core_cpus: 03
+sys/devices/system/cpu/cpu0/topology/core_cpus_list: 0-1
+sys/devices/system/cpu/cpu0/topology/thread_siblings: 03
+sys/devices/system/cpu/cpu0/topology/thread_siblings_list: 0-1
+sys/devices/system/cpu/cpu0/topology/core_siblings: ff
+sys/devices/system/cpu/cpu0/topology/core_siblings_list: 0-7
+sys/devices/system/cpu/cpu0/topology/package_cpus: ff
+sys/devices/system/cpu/cpu0/topology/package_cpus_list: 0-7
+sys/devices/system/cpu/cpu0/topology/die_cpus: ff
+sys/devices/system/cpu/cpu0/topology/die_cpus_list: 0-7
+sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_min_freq: 400000
+sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq: 4700000
+sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: 2100000
+sys/devices/system/cpu/cpu0/cache/index0/id: 0
+sys/devices/system/cpu/cpu0/cache/index0/level: 1
+sys/devices/system/cpu/cpu0/cache/index0/type: Data
+sys/devices/system/cpu/cpu0/cache/index0/size: 48K
+sys/devices/system/cpu/cpu0/cache/index0/ways_of_associativity: 12
+sys/devices/system/cpu/cpu0/cache/index0/number_of_sets: 64
+sys/devices/system/cpu/cpu0/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu0/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu0/cache/index0/shared_cpu_map: 03
+sys/devices/system/cpu/cpu0/cache/index0/shared_cpu_list: 0-1
+sys/devices/system/cpu/cpu0/cache/index1/id: 0
+sys/devices/system/cpu/cpu0/cache/index1/level: 1
+sys/devices/system/cpu/cpu0/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu0/cache/index1/size: 32K
+sys/devices/system/cpu/cpu0/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu0/cache/index1/number_of_sets: 64
+sys/devices/system/cpu/cpu0/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu0/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu0/cache/index1/shared_cpu_map: 03
+sys/devices/system/cpu/cpu0/cache/index1/shared_cpu_list: 0-1
+sys/devices/system/cpu/cpu0/cache/index2/id: 0
+sys/devices/system/cpu/cpu0/cache/index2/level: 2
+sys/devices/system/cpu/cpu0/cache/index2/type: Unified
+sys/devices/system/cpu/cpu0/cache/index2/size: 1280K
+sys/devices/system/cpu/cpu0/cache/index2/ways_of_associativity: 10
+sys/devices/system/cpu/cpu0/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu0/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu0/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu0/cache/index2/shared_cpu_map: 03
+sys/devices/system/cpu/cpu0/cache/index2/shared_cpu_list: 0-1
+sys/devices/system/cpu/cpu0/cache/index3/id: 0
+sys/devices/system/cpu/cpu0/cache/index3/level: 3
+sys/devices/system/cpu/cpu0/cache/index3/type: Unified
+sys/devices/system/cpu/cpu0/cache/index3/size: 18432K
+sys/devices/system/cpu/cpu0/cache/index3/ways_of_associativity: 12
+sys/devices/system/cpu/cpu0/cache/index3/number_of_sets: 24576
+sys/devices/system/cpu/cpu0/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu0/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu0/cache/index3/shared_cpu_map: ff
+sys/devices/system/cpu/cpu0/cache/index3/shared_cpu_list: 0-7
+sys/devices/system/cpu/cpu1/topology/core_id: 0
+sys/devices/system/cpu/cpu1/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu1/topology/die_id: 0
+sys/devices/system/cpu/cpu1/topology/core_cpus: 03
+sys/devices/system/cpu/cpu1/topology/core_cpus_list: 0-1
+sys/devices/system/cpu/cpu1/topology/thread_siblings: 03
+sys/devices/system/cpu/cpu1/topology/thread_siblings_list: 0-1
+sys/devices/system/cpu/cpu1/topology/core_siblings: ff
+sys/devices/system/cpu/cpu1/topology/core_siblings_list: 0-7
+sys/devices/system/cpu/cpu1/topology/package_cpus: ff
+sys/devices/system/cpu/cpu1/topology/package_cpus_list: 0-7
+sys/devices/system/cpu/cpu1/topology/die_cpus: ff
+sys/devices/system/cpu/cpu1/topology/die_cpus_list: 0-7
+sys/devices/system/cpu/cpu1/cpufreq/cpuinfo_min_freq: 400000
+sys/devices/system/cpu/cpu1/cpufreq/cpuinfo_max_freq: 4700000
+sys/devices/system/cpu/cpu1/cpufreq/scaling_cur_freq: 2200000
+sys/devices/system/cpu/cpu1/cache/index0/id: 0
+sys/devices/system/cpu/cpu1/cache/index0/level: 1
+sys/devices/system/cpu/cpu1/cache/index0/type: Data
+sys/devices/system/cpu/cpu1/cache/index0/size: 48K
+sys/devices/system/cpu/cpu1/cache/index0/ways_of_associativity: 12
+sys/devices/system/cpu/cpu1/cache/index0/number_of_sets: 64
+sys/devices/system/cpu/cpu1/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu1/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu1/cache/index0/shared_cpu_map: 03
+sys/devices/system/cpu/cpu1/cache/index0/shared_cpu_list: 0-1
+sys/devices/system/cpu/cpu1/cache/index1/id: 0
+sys/devices/system/cpu/cpu1/cache/index1/level: 1
+sys/devices/system/cpu/cpu1/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu1/cache/index1/size: 32K
+sys/devices/system/cpu/cpu1/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu1/cache/index1/number_of_sets: 64
+sys/devices/system/cpu/cpu1/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu1/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu1/cache/index1/shared_cpu_map: 03
+sys/devices/system/cpu/cpu1/cache/index1/shared_cpu_list: 0-1
+sys/devices/system/cpu/cpu1/cache/index2/id: 0
+sys/devices/system/cpu/cpu1/cache/index2/level: 2
+sys/devices/system/cpu/cpu1/cache/index2/type: Unified
+sys/devices/system/cpu/cpu1/cache/index2/size: 1280K
+sys/devices/system/cpu/cpu1/cache/index2/ways_of_associativity: 10
+sys/devices/system/cpu/cpu1/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu1/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu1/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu1/cache/index2/shared_cpu_map: 03
+sys/devices/system/cpu/cpu1/cache/index2/shared_cpu_list: 0-1
+sys/devices/system/cpu/cpu1/cache/index3/id: 0
+sys/devices/system/cpu/cpu1/cache/index3/level: 3
+sys/devices/system/cpu/cpu1/cache/index3/type: Unified
+sys/devices/system/cpu/cpu1/cache/index3/size: 18432K
+sys/devices/system/cpu/cpu1/cache/index3/ways_of_associativity: 12
+sys/devices/system/cpu/cpu1/cache/index3/number_of_sets: 24576
+sys/devices/system/cpu/cpu1/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu1/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu1/cache/index3/shared_cpu_map: ff
+sys/devices/system/cpu/cpu1/cache/index3/shared_cpu_list: 0-7
+sys/devices/system/cpu/cpu1/online: 1
+sys/devices/system/cpu/cpu2/topology/core_id: 4
+sys/devices/system/cpu/cpu2/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu2/topology/die_id: 0
+sys/devices/system/cpu/cpu2/topology/core_cpus: 0c
+sys/devices/system/cpu/cpu2/topology/core_cpus_list: 2-3
+sys/devices/system/cpu/cpu2/topology/thread_siblings: 0c
+sys/devices/system/cpu/cpu2/topology/thread_siblings_list: 2-3
+sys/devices/system/cpu/cpu2/topology/core_siblings: ff
+sys/devices/system/cpu/cpu2/topology/core_siblings_list: 0-7
+sys/devices/system/cpu/cpu2/topology/package_cpus: ff
+sys/devices/system/cpu/cpu2/topology/package_cpus_list: 0-7
+sys/devices/system/cpu/cpu2/topology/die_cpus: ff
+sys/devices/system/cpu/cpu2/topology/die_cpus_list: 0-7
+sys/devices/system/cpu/cpu2/cpufreq/cpuinfo_min_freq: 400000
+sys/devices/system/cpu/cpu2/cpufreq/cpuinfo_max_freq: 4700000
+sys/devices/system/cpu/cpu2/cpufreq/scaling_cur_freq: 2300000
+sys/devices/system/cpu/cpu2/cache/index0/id: 4
+sys/devices/system/cpu/cpu2/cache/index0/level: 1
+sys/devices/system/cpu/cpu2/cache/index0/type: Data
+sys/devices/system/cpu/cpu2/cache/index0/size: 48K
+sys/devices/system/cpu/cpu2/cache/index0/ways_of_associativity: 12
+sys/devices/system/cpu/cpu2/cache/index0/number_of_sets: 64
+sys/devices/system/cpu/cpu2/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu2/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu2/cache/index0/shared_cpu_map: 0c
+sys/devices/system/cpu/cpu2/cache/index0/shared_cpu_list: 2-3
+sys/devices/system/cpu/cpu2/cache/index1/id: 4
+sys/devices/system/cpu/cpu2/cache/index1/level: 1
+sys/devices/system/cpu/cpu2/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu2/cache/index1/size: 32K
+sys/devices/system/cpu/cpu2/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu2/cache/index1/number_of_sets: 64
+sys/devices/system/cpu/cpu2/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu2/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu2/cache/index1/shared_cpu_map: 0c
+sys/devices/system/cpu/cpu2/cache/index1/shared_cpu_list: 2-3
+sys/devices/system/cpu/cpu2/cache/index2/id: 1
+sys/devices/system/cpu/cpu2/cache/index2/level: 2
+sys/devices/system/cpu/cpu2/cache/index2/type: Unified
+sys/devices/system/cpu/cpu2/cache/index2/size: 1280K
+sys/devices/system/cpu/cpu2/cache/index2/ways_of_associativity: 10
+sys/devices/system/cpu/cpu2/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu2/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu2/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu2/cache/index2/shared_cpu_map: 0c
+sys/devices/system/cpu/cpu2/cache/index2/shared_cpu_list: 2-3
+sys/devices/system/cpu/cpu2/cache/index3/id: 0
+sys/devices/system/cpu/cpu2/cache/index3/level: 3
+sys/devices/system/cpu/cpu2/cache/index3/type: Unified
+sys/devices/system/cpu/cpu2/cache/index3/size: 18432K
+sys/devices/system/cpu/cpu2/cache/index3/ways_of_associativity: 12
+sys/devices/system/cpu/cpu2/cache/index3/number_of_sets: 24576
+sys/devices/system/cpu/cpu2/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu2/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu2/cache/index3/shared_cpu_map: ff
+sys/devices/system/cpu/cpu2/cache/index3/shared_cpu_list: 0-7
+sys/devices/system/cpu/cpu2/online: 1
+sys/devices/system/cpu/cpu3/topology/core_id: 4
+sys/devices/system/cpu/cpu3/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu3/topology/die_id: 0
+sys/devices/system/cpu/cpu3/topology/core_cpus: 0c
+sys/devices/system/cpu/cpu3/topology/core_cpus_list: 2-3
+sys/devices/system/cpu/cpu3/topology/thread_siblings: 0c
+sys/devices/system/cpu/cpu3/topology/thread_siblings_list: 2-3
+sys/devices/system/cpu/cpu3/topology/core_siblings: ff
+sys/devices/system/cpu/cpu3/topology/core_siblings_list: 0-7
+sys/devices/system/cpu/cpu3/topology/package_cpus: ff
+sys/devices/system/cpu/cpu3/topology/package_cpus_list: 0-7
+sys/devices/system/cpu/cpu3/topology/die_cpus: ff
+sys/devices/system/cpu/cpu3/topology/die_cpus_list: 0-7
+sys/devices/system/cpu/cpu3/cpufreq/cpuinfo_min_freq: 400000
+sys/devices/system/cpu/cpu3/cpufreq/cpuinfo_max_freq: 4700000
+sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq: 2400000
+sys/devices/system/cpu/cpu3/cache/index0/id: 4
+sys/devices/system/cpu/cpu3/cache/index0/level: 1
+sys/devices/system/cpu/cpu3/cache/index0/type: Data
+sys/devices/system/cpu/cpu3/cache/index0/size: 48K
+sys/devices/system/cpu/cpu3/cache/index0/ways_of_associativity: 12
+sys/devices/system/cpu/cpu3/cache/index0/number_of_sets: 64
+sys/devices/system/cpu/cpu3/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu3/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu3/cache/index0/shared_cpu_map: 0c
+sys/devices/system/cpu/cpu3/cache/index0/shared_cpu_list: 2-3
+sys/devices/system/cpu/cpu3/cache/index1/id: 4
+sys/devices/system/cpu/cpu3/cache/index1/level: 1
+sys/devices/system/cpu/cpu3/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu3/cache/index1/size: 32K
+sys/devices/system/cpu/cpu3/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu3/cache/index1/number_of_sets: 64
+sys/devices/system/cpu/cpu3/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu3/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu3/cache/index1/shared_cpu_map: 0c
+sys/devices/system/cpu/cpu3/cache/index1/shared_cpu_list: 2-3
+sys/devices/system/cpu/cpu3/cache/index2/id: 1
+sys/devices/system/cpu/cpu3/cache/index2/level: 2
+sys/devices/system/cpu/cpu3/cache/index2/type: Unified
+sys/devices/system/cpu/cpu3/cache/index2/size: 1280K
+sys/devices/system/cpu/cpu3/cache/index2/ways_of_associativity: 10
+sys/devices/system/cpu/cpu3/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu3/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu3/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu3/cache/index2/shared_cpu_map: 0c
+sys/devices/system/cpu/cpu3/cache/index2/shared_cpu_list: 2-3
+sys/devices/system/cpu/cpu3/cache/index3/id: 0
+sys/devices/system/cpu/cpu3/cache/index3/level: 3
+sys/devices/system/cpu/cpu3/cache/index3/type: Unified
+sys/devices/system/cpu/cpu3/cache/index3/size: 18432K
+sys/devices/system/cpu/cpu3/cache/index3/ways_of_associativity: 12
+sys/devices/system/cpu/cpu3/cache/index3/number_of_sets: 24576
+sys/devices/system/cpu/cpu3/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu3/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu3/cache/index3/shared_cpu_map: ff
+sys/devices/system/cpu/cpu3/cache/index3/shared_cpu_list: 0-7
+sys/devices/system/cpu/cpu3/online: 1
+sys/devices/system/cpu/cpu4/topology/core_id: 8
+sys/devices/system/cpu/cpu4/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu4/topology/die_id: 0
+sys/devices/system/cpu/cpu4/topology/core_cpus: 10
+sys/devices/system/cpu/cpu4/topology/core_cpus_list: 4
+sys/devices/system/cpu/cpu4/topology/thread_siblings: 10
+sys/devices/system/cpu/cpu4/topology/thread_siblings_list: 4
+sys/devices/system/cpu/cpu4/topology/core_siblings: ff
+sys/devices/system/cpu/cpu4/topology/core_siblings_list: 0-7
+sys/devices/system/cpu/cpu4/topology/package_cpus: ff
+sys/devices/system/cpu/cpu4/topology/package_cpus_list: 0-7
+sys/devices/system/cpu/cpu4/topology/die_cpus: ff
+sys/devices/system/cpu/cpu4/topology/die_cpus_list: 0-7
+sys/devices/system/cpu/cpu4/cpufreq/cpuinfo_min_freq: 400000
+sys/devices/system/cpu/cpu4/cpufreq/cpuinfo_max_freq: 3400000
+sys/devices/system/cpu/cpu4/cpufreq/scaling_cur_freq: 2500000
+sys/devices/system/cpu/cpu4/cache/index0/id: 8
+sys/devices/system/cpu/cpu4/cache/index0/level: 1
+sys/devices/system/cpu/cpu4/cache/index0/type: Data
+sys/devices/system/cpu/cpu4/cache/index0/size: 32K
+sys/devices/system/cpu/cpu4/cache/index0/ways_of_associativity: 8
+sys/devices/system/cpu/cpu4/cache/index0/number_of_sets: 64
+sys/devices/system/cpu/cpu4/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu4/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu4/cache/index0/shared_cpu_map: 10
+sys/devices/system/cpu/cpu4/cache/index0/shared_cpu_list: 4
+sys/devices/system/cpu/cpu4/cache/index1/id: 8
+sys/devices/system/cpu/cpu4/cache/index1/level: 1
+sys/devices/system/cpu/cpu4/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu4/cache/index1/size: 64K
+sys/devices/system/cpu/cpu4/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu4/cache/index1/number_of_sets: 128
+sys/devices/system/cpu/cpu4/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu4/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu4/cache/index1/shared_cpu_map: 10
+sys/devices/system/cpu/cpu4/cache/index1/shared_cpu_list: 4
+sys/devices/system/cpu/cpu4/cache/index2/id: 2
+sys/devices/system/cpu/cpu4/cache/index2/level: 2
+sys/devices/system/cpu/cpu4/cache/index2/type: Unified
+sys/devices/system/cpu/cpu4/cache/index2/size: 2048K
+sys/devices/system/cpu/cpu4/cache/index2/ways_of_associativity: 16
+sys/devices/system/cpu/cpu4/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu4/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu4/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu4/cache/index2/shared_cpu_map: f0
+sys/devices/system/cpu/cpu4/cache/index2/shared_cpu_list: 4-7
+sys/devices/system/cpu/cpu4/cache/index3/id: 0
+sys/devices/system/cpu/cpu4/cache/index3/level: 3
+sys/devices/system/cpu/cpu4/cache/index3/type: Unified
+sys/devices/system/cpu/cpu4/cache/index3/size: 18432K
+sys/devices/system/cpu/cpu4/cache/index3/ways_of_associativity: 12
+sys/devices/system/cpu/cpu4/cache/index3/number_of_sets: 24576
+sys/devices/system/cpu/cpu4/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu4/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu4/cache/index3/shared_cpu_map: ff
+sys/devices/system/cpu/cpu4/cache/index3/shared_cpu_list: 0-7
+sys/devices/system/cpu/cpu4/online: 1
+sys/devices/system/cpu/cpu5/topology/core_id: 9
+sys/devices/system/cpu/cpu5/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu5/topology/die_id: 0
+sys/devices/system/cpu/cpu5/topology/core_cpus: 20
+sys/devices/system/cpu/cpu5/topology/core_cpus_list: 5
+sys/devices/system/cpu/cpu5/topology/thread_siblings: 20
+sys/devices/system/cpu/cpu5/topology/thread_siblings_list: 5
+sys/devices/system/cpu/cpu5/topology/core_siblings: ff
+sys/devices/system/cpu/cpu5/topology/core_siblings_list: 0-7
+sys/devices/system/cpu/cpu5/topology/package_cpus: ff
+sys/devices/system/cpu/cpu5/topology/package_cpus_list: 0-7
+sys/devices/system/cpu/cpu5/topology/die_cpus: ff
+sys/devices/system/cpu/cpu5/topology/die_cpus_list: 0-7
+sys/devices/system/cpu/cpu5/cpufreq/cpuinfo_min_freq: 400000
+sys/devices/system/cpu/cpu5/cpufreq/cpuinfo_max_freq: 3400000
+sys/devices/system/cpu/cpu5/cpufreq/scaling_cur_freq: 2600000
+sys/devices/system/cpu/cpu5/cache/index0/id: 9
+sys/devices/system/cpu/cpu5/cache/index0/level: 1
+sys/devices/system/cpu/cpu5/cache/index0/type: Data
+sys/devices/system/cpu/cpu5/cache/index0/size: 32K
+sys/devices/system/cpu/cpu5/cache/index0/ways_of_associativity: 8
+sys/devices/system/cpu/cpu5/cache/index0/number_of_sets: 64
+sys/devices/system/cpu/cpu5/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu5/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu5/cache/index0/shared_cpu_map: 20
+sys/devices/system/cpu/cpu5/cache/index0/shared_cpu_list: 5
+sys/devices/system/cpu/cpu5/cache/index1/id: 9
+sys/devices/system/cpu/cpu5/cache/index1/level: 1
+sys/devices/system/cpu/cpu5/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu5/cache/index1/size: 64K
+sys/devices/system/cpu/cpu5/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu5/cache/index1/number_of_sets: 128
+sys/devices/system/cpu/cpu5/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu5/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu5/cache/index1/shared_cpu_map: 20
+sys/devices/system/cpu/cpu5/cache/index1/shared_cpu_list: 5
+sys/devices/system/cpu/cpu5/cache/index2/id: 2
+sys/devices/system/cpu/cpu5/cache/index2/level: 2
+sys/devices/system/cpu/cpu5/cache/index2/type: Unified
+sys/devices/system/cpu/cpu5/cache/index2/size: 2048K
+sys/devices/system/cpu/cpu5/cache/index2/ways_of_associativity: 16
+sys/devices/system/cpu/cpu5/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu5/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu5/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu5/cache/index2/shared_cpu_map: f0
+sys/devices/system/cpu/cpu5/cache/index2/shared_cpu_list: 4-7
+sys/devices/system/cpu/cpu5/cache/index3/id: 0
+sys/devices/system/cpu/cpu5/cache/index3/level: 3
+sys/devices/system/cpu/cpu5/cache/index3/type: Unified
+sys/devices/system/cpu/cpu5/cache/index3/size: 18432K
+sys/devices/system/cpu/cpu5/cache/index3/ways_of_associativity: 12
+sys/devices/system/cpu/cpu5/cache/index3/number_of_sets: 24576
+sys/devices/system/cpu/cpu5/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu5/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu5/cache/index3/shared_cpu_map: ff
+sys/devices/system/cpu/cpu5/cache/index3/shared_cpu_list: 0-7
+sys/devices/system/cpu/cpu5/online: 1
+sys/devices/system/cpu/cpu6/topology/core_id: 10
+sys/devices/system/cpu/cpu6/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu6/topology/die_id: 0
+sys/devices/system/cpu/cpu6/topology/core_cpus: 40
+sys/devices/system/cpu/cpu6/topology/core_cpus_list: 6
+sys/devices/system/cpu/cpu6/topology/thread_siblings: 40
+sys/devices/system/cpu/cpu6/topology/thread_siblings_list: 6
+sys/devices/system/cpu/cpu6/topology/core_siblings: ff
+sys/devices/system/cpu/cpu6/topology/core_siblings_list: 0-7
+sys/devices/system/cpu/cpu6/topology/package_cpus: ff
+sys/devices/system/cpu/cpu6/topology/package_cpus_list: 0-7
+sys/devices/system/cpu/cpu6/topology/die_cpus: ff
+sys/devices/system/cpu/cpu6/topology/die_cpus_list: 0-7
+sys/devices/system/cpu/cpu6/cpufreq/cpuinfo_min_freq: 400000
+sys/devices/system/cpu/cpu6/cpufreq/cpuinfo_max_freq: 3400000
+sys/devices/system/cpu/cpu6/cpufreq/scaling_cur_freq: 2700000
+sys/devices/system/cpu/cpu6/cache/index0/id: 10
+sys/devices/system/cpu/cpu6/cache/index0/level: 1
+sys/devices/system/cpu/cpu6/cache/index0/type: Data
+sys/devices/system/cpu/cpu6/cache/index0/size: 32K
+sys/devices/system/cpu/cpu6/cache/index0/ways_of_associativity: 8
+sys/devices/system/cpu/cpu6/cache/index0/number_of_sets: 64
+sys/devices/system/cpu/cpu6/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu6/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu6/cache/index0/shared_cpu_map: 40
+sys/devices/system/cpu/cpu6/cache/index0/shared_cpu_list: 6
+sys/devices/system/cpu/cpu6/cache/index1/id: 10
+sys/devices/system/cpu/cpu6/cache/index1/level: 1
+sys/devices/system/cpu/cpu6/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu6/cache/index1/size: 64K
+sys/devices/system/cpu/cpu6/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu6/cache/index1/number_of_sets: 128
+sys/devices/system/cpu/cpu6/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu6/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu6/cache/index1/shared_cpu_map: 40
+sys/devices/system/cpu/cpu6/cache/index1/shared_cpu_list: 6
+sys/devices/system/cpu/cpu6/cache/index2/id: 2
+sys/devices/system/cpu/cpu6/cache/index2/level: 2
+sys/devices/system/cpu/cpu6/cache/index2/type: Unified
+sys/devices/system/cpu/cpu6/cache/index2/size: 2048K
+sys/devices/system/cpu/cpu6/cache/index2/ways_of_associativity: 16
+sys/devices/system/cpu/cpu6/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu6/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu6/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu6/cache/index2/shared_cpu_map: f0
+sys/devices/system/cpu/cpu6/cache/index2/shared_cpu_list: 4-7
+sys/devices/system/cpu/cpu6/cache/index3/id: 0
+sys/devices/system/cpu/cpu6/cache/index3/level: 3
+sys/devices/system/cpu/cpu6/cache/index3/type: Unified
+sys/devices/system/cpu/cpu6/cache/index3/size: 18432K
+sys/devices/system/cpu/cpu6/cache/index3/ways_of_associativity: 12
+sys/devices/system/cpu/cpu6/cache/index3/number_of_sets: 24576
+sys/devices/system/cpu/cpu6/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu6/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu6/cache/index3/shared_cpu_map: ff
+sys/devices/system/cpu/cpu6/cache/index3/shared_cpu_list: 0-7
+sys/devices/system/cpu/cpu6/online: 1
+sys/devices/system/cpu/cpu7/topology/core_id: 11
+sys/devices/system/cpu/cpu7/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu7/topology/die_id: 0
+sys/devices/system/cpu/cpu7/topology/core_cpus: 80
+sys/devices/system/cpu/cpu7/topology/core_cpus_list: 7
+sys/devices/system/cpu/cpu7/topology/thread_siblings: 80
+sys/devices/system/cpu/cpu7/topology/thread_siblings_list: 7
+sys/devices/system/cpu/cpu7/topology/core_siblings: ff
+sys/devices/system/cpu/cpu7/topology/core_siblings_list: 0-7
+sys/devices/system/cpu/cpu7/topology/package_cpus: ff
+sys/devices/system/cpu/cpu7/topology/package_cpus_list: 0-7
+sys/devices/system/cpu/cpu7/topology/die_cpus: ff
+sys/devices/system/cpu/cpu7/topology/die_cpus_list: 0-7
+sys/devices/system/cpu/cpu7/cpufreq/cpuinfo_min_freq: 400000
+sys/devices/system/cpu/cpu7/cpufreq/cpuinfo_max_freq: 3400000
+sys/devices/system/cpu/cpu7/cpufreq/scaling_cur_freq: 2800000
+sys/devices/system/cpu/cpu7/cache/index0/id: 11
+sys/devices/system/cpu/cpu7/cache/index0/level: 1
+sys/devices/system/cpu/cpu7/cache/index0/type: Data
+sys/devices/system/cpu/cpu7/cache/index0/size: 32K
+sys/devices/system/cpu/cpu7/cache/index0/ways_of_associativity: 8
+sys/devices/system/cpu/cpu7/cache/index0/number_of_sets: 64
+sys/devices/system/cpu/cpu7/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu7/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu7/cache/index0/shared_cpu_map: 80
+sys/devices/system/cpu/cpu7/cache/index0/shared_cpu_list: 7
+sys/devices/system/cpu/cpu7/cache/index1/id: 11
+sys/devices/system/cpu/cpu7/cache/index1/level: 1
+sys/devices/system/cpu/cpu7/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu7/cache/index1/size: 64K
+sys/devices/system/cpu/cpu7/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu7/cache/index1/number_of_sets: 128
+sys/devices/system/cpu/cpu7/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu7/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu7/cache/index1/shared_cpu_map: 80
+sys/devices/system/cpu/cpu7/cache/index1/shared_cpu_list: 7
+sys/devices/system/cpu/cpu7/cache/index2/id: 2
+sys/devices/system/cpu/cpu7/cache/index2/level: 2
+sys/devices/system/cpu/cpu7/cache/index2/type: Unified
+sys/devices/system/cpu/cpu7/cache/index2/size: 2048K
+sys/devices/system/cpu/cpu7/cache/index2/ways_of_associativity: 16
+sys/devices/system/cpu/cpu7/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu7/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu7/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu7/cache/index2/shared_cpu_map: f0
+sys/devices/system/cpu/cpu7/cache/index2/shared_cpu_list: 4-7
+sys/devices/system/cpu/cpu7/cache/index3/id: 0
+sys/devices/system/cpu/cpu7/cache/index3/level: 3
+sys/devices/system/cpu/cpu7/cache/index3/type: Unified
+sys/devices/system/cpu/cpu7/cache/index3/size: 18432K
+sys/devices/system/cpu/cpu7/cache/index3/ways_of_associativity: 12
+sys/devices/system/cpu/cpu7/cache/index3/number_of_sets: 24576
+sys/devices/system/cpu/cpu7/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu7/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu7/cache/index3/shared_cpu_map: ff
+sys/devices/system/cpu/cpu7/cache/index3/shared_cpu_list: 0-7
+sys/devices/system/cpu/cpu7/online: 1
+sys/devices/system/cpu/vulnerabilities/spectre_v1: Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+sys/devices/system/cpu/vulnerabilities/spectre_v2: Mitigation; Enhanced / Automatic IBRS; IBPB conditional; RSB filling
+sys/devices/system/cpu/vulnerabilities/meltdown: Not affected
+sys/devices/system/cpu/vulnerabilities/l1tf: Not affected
+sys/devices/system/cpu/vulnerabilities/itlb_multihit: Not affected
+sys/devices/system/node/node0/cpulist: 0-7
+sys/devices/system/node/node0/cpumap: ff
+sys/devices/system/node/online: 0
+sys/devices/system/node/possible: 0
+-- proc/cpuinfo --
+processor	: 0
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 154
+model name	: 12th Gen Intel(R) Core(TM) i5-1240P
+stepping	: 3
+microcode	: 0x435
+cpu MHz		: 2100.000
+cache size	: 18432 KB
+physical id	: 0
+siblings	: 8
+core id		: 0
+cpu cores	: 6
+apicid		: 0
+initial apicid	: 0
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 32
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx rdtscp lm constant_tsc pni vmx smx est ssse3 fma cx16 sse4_1 sse4_2 popcnt aes xsave avx f16c rdrand lahf_lm abm avx2 bmi1 bmi2 erms hfi vnmi umip arch_capabilities
+bugs		: spectre_v1 spectre_v2 spec_store_bypass swapgs
+bogomips	: 4224.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 39 bits physical, 48 bits virtual
+power management:
+
+processor	: 1
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 154
+model name	: 12th Gen Intel(R) Core(TM) i5-1240P
+stepping	: 3
+microcode	: 0x435
+cpu MHz		: 2200.000
+cache size	: 18432 KB
+physical id	: 0
+siblings	: 8
+core id		: 0
+cpu cores	: 6
+apicid		: 2
+initial apicid	: 2
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 32
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx rdtscp lm constant_tsc pni vmx smx est ssse3 fma cx16 sse4_1 sse4_2 popcnt aes xsave avx f16c rdrand lahf_lm abm avx2 bmi1 bmi2 erms hfi vnmi umip arch_capabilities
+bugs		: spectre_v1 spectre_v2 spec_store_bypass swapgs
+bogomips	: 4224.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 39 bits physical, 48 bits virtual
+power management:
+
+processor	: 2
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 154
+model name	: 12th Gen Intel(R) Core(TM) i5-1240P
+stepping	: 3
+microcode	: 0x435
+cpu MHz		: 2300.000
+cache size	: 18432 KB
+physical id	: 0
+siblings	: 8
+core id		: 4
+cpu cores	: 6
+apicid		: 4
+initial apicid	: 4
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 32
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx rdtscp lm constant_tsc pni vmx smx est ssse3 fma cx16 sse4_1 sse4_2 popcnt aes xsave avx f16c rdrand lahf_lm abm avx2 bmi1 bmi2 erms hfi vnmi umip arch_capabilities
+bugs		: spectre_v1 spectre_v2 spec_store_bypass swapgs
+bogomips	: 4224.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 39 bits physical, 48 bits virtual
+power management:
+
+processor	: 3
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 154
+model name	: 12th Gen Intel(R) Core(TM) i5-1240P
+stepping	: 3
+microcode	: 0x435
+cpu MHz		: 2400.000
+cache size	: 18432 KB
+physical id	: 0
+siblings	: 8
+core id		: 4
+cpu cores	: 6
+apicid		: 6
+initial apicid	: 6
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 32
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx rdtscp lm constant_tsc pni vmx smx est ssse3 fma cx16 sse4_1 sse4_2 popcnt aes xsave avx f16c rdrand lahf_lm abm avx2 bmi1 bmi2 erms hfi vnmi umip arch_capabilities
+bugs		: spectre_v1 spectre_v2 spec_store_bypass swapgs
+bogomips	: 4224.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 39 bits physical, 48 bits virtual
+power management:
+
+processor	: 4
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 154
+model name	: 12th Gen Intel(R) Core(TM) i5-1240P
+stepping	: 3
+microcode	: 0x435
+cpu MHz		: 2500.000
+cache size	: 18432 KB
+physical id	: 0
+siblings	: 8
+core id		: 8
+cpu cores	: 6
+apicid		: 8
+initial apicid	: 8
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 32
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx rdtscp lm constant_tsc pni vmx smx est ssse3 fma cx16 sse4_1 sse4_2 popcnt aes xsave avx f16c rdrand lahf_lm abm avx2 bmi1 bmi2 erms hfi vnmi umip arch_capabilities
+bugs		: spectre_v1 spectre_v2 spec_store_bypass swapgs
+bogomips	: 4224.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 39 bits physical, 48 bits virtual
+power management:
+
+processor	: 5
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 154
+model name	: 12th Gen Intel(R) Core(TM) i5-1240P
+stepping	: 3
+microcode	: 0x435
+cpu MHz		: 2600.000
+cache size	: 18432 KB
+physical id	: 0
+siblings	: 8
+core id		: 9
+cpu cores	: 6
+apicid		: 10
+initial apicid	: 10
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 32
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx rdtscp lm constant_tsc pni vmx smx est ssse3 fma cx16 sse4_1 sse4_2 popcnt aes xsave avx f16c rdrand lahf_lm abm avx2 bmi1 bmi2 erms hfi vnmi umip arch_capabilities
+bugs		: spectre_v1 spectre_v2 spec_store_bypass swapgs
+bogomips	: 4224.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 39 bits physical, 48 bits virtual
+power management:
+
+processor	: 6
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 154
+model name	: 12th Gen Intel(R) Core(TM) i5-1240P
+stepping	: 3
+microcode	: 0x435
+cpu MHz		: 2700.000
+cache size	: 18432 KB
+physical id	: 0
+siblings	: 8
+core id		: 10
+cpu cores	: 6
+apicid		: 12
+initial apicid	: 12
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 32
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx rdtscp lm constant_tsc pni vmx smx est ssse3 fma cx16 sse4_1 sse4_2 popcnt aes xsave avx f16c rdrand lahf_lm abm avx2 bmi1 bmi2 erms hfi vnmi umip arch_capabilities
+bugs		: spectre_v1 spectre_v2 spec_store_bypass swapgs
+bogomips	: 4224.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 39 bits physical, 48 bits virtual
+power management:
+
+processor	: 7
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 154
+model name	: 12th Gen Intel(R) Core(TM) i5-1240P
+stepping	: 3
+microcode	: 0x435
+cpu MHz		: 2800.000
+cache size	: 18432 KB
+physical id	: 0
+siblings	: 8
+core id		: 11
+cpu cores	: 6
+apicid		: 14
+initial apicid	: 14
+fpu		: yes
+fpu_exception	: yes
+cpuid level	: 32
+wp		: yes
+flags		: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx rdtscp lm constant_tsc pni vmx smx est ssse3 fma cx16 sse4_1 sse4_2 popcnt aes xsave avx f16c rdrand lahf_lm abm avx2 bmi1 bmi2 erms hfi vnmi umip arch_capabilities
+bugs		: spectre_v1 spectre_v2 spec_store_bypass swapgs
+bogomips	: 4224.00
+clflush size	: 64
+cache_alignment	: 64
+address sizes	: 39 bits physical, 48 bits virtual
+power management:
+

@@ -872,6 +872,22 @@ program, those tests skip.
 - `bzcmp` and `bzless` are links to `bzdiff` and `bzmore` that a package of
   bzip2 can leave out. Make the two links in a folder that is on `PATH`.
 
+- `contrib/build-references.sh` builds `iostat` and `mpstat` of sysstat 12.8.0.
+  Their answers change with the host, so they are not in `testdata/applets`. A
+  script runs them on the files of `samples.tree`, through a library that it
+  builds from C:
+
+  ```bash
+  PATH=/var/tmp/hail-refs/pinned/bin:$PATH sh applets/internal/sysstat/testdata/record.sh
+  ```
+
+- `lscpu` has cases in `testdata/applets`, and cases for whole machines in
+  `applets/lscpu/testdata`. Record the second kind with `lscpu` 2.42.4:
+
+  ```bash
+  sh applets/lscpu/testdata/record.sh
+  ```
+
 `appletgolden` reads the release of the programs of OpenSSH from `ssh -V`.
 `funzip` and the scripts of bzip2 print no release, so the tool trusts the
 ones on `PATH`. Make sure that they are bzip2 1.0.8 and UnZip 6.00.

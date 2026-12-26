@@ -1,0 +1,95 @@
+# The cases of the applet lscpu (D51). internal/cmd/appletgolden records the
+# answers of lscpu of util-linux to them in golden/lscpu.yaml. The processors
+# of a host differ, so a case here reads a small tree of its own, or stops
+# before it reads one. lscpu_test.go reads the trees of whole machines, and
+# applets/lscpu/testdata/record.sh records the answers to them.
+cases:
+  - name: a system with no files
+    args: [lscpu, --sysroot, /hail-no-such-root]
+  - name: a system with no cpuinfo
+    files:
+      - {path: root, dir: true}
+      - {path: root/sys, dir: true}
+      - {path: root/sys/devices, dir: true}
+      - {path: root/sys/devices/system, dir: true}
+      - {path: root/sys/devices/system/cpu, dir: true}
+      - {path: root/sys/devices/system/cpu/possible, data: "0-1\n"}
+    args: [lscpu, --sysroot, root]
+  - name: a small system
+    files: &small
+      - {path: root, dir: true}
+      - {path: root/sys, dir: true}
+      - {path: root/sys/devices, dir: true}
+      - {path: root/sys/devices/system, dir: true}
+      - {path: root/sys/devices/system/cpu, dir: true}
+      - {path: root/proc, dir: true}
+      - {path: root/sys/devices/system/cpu/possible, data: "0-1\n"}
+      - {path: root/sys/devices/system/cpu/present, data: "0-1\n"}
+      - {path: root/sys/devices/system/cpu/online, data: "0\n"}
+      - {path: root/proc/cpuinfo, data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"}
+    args: [lscpu, -s, root, -e, -a]
+  - name: a small system as a list for programs
+    files: *small
+    args: [lscpu, -s, root, "-p=cpu,online,modelname,bogomips", -a]
+  - name: a small system as raw lines
+    files: *small
+    args: [lscpu, -s, root, "-e=cpu,online,modelname", -r]
+  - name: a small system as JSON
+    files: *small
+    args: [lscpu, -s, root, "-e=cpu,online,modelname", -J]
+  - name: caches that are not there
+    files: *small
+    args: [lscpu, -s, root, -C]
+  - name: caches that are not there as JSON
+    files: *small
+    args: [lscpu, -s, root, -C, -J]
+  - name: an unknown column
+    files: *small
+    args: [lscpu, -s, root, "-e=CPU,HAIL"]
+  - name: a column with a comma after it
+    files: *small
+    args: [lscpu, -s, root, "-e=cpu,"]
+  - name: an empty list of columns
+    files: *small
+    args: [lscpu, -s, root, "-p="]
+  - name: an unknown column of the caches
+    files: *small
+    args: [lscpu, -s, root, "-C=CPU"]
+  - name: the columns of the environment
+    files: *small
+    env: ["LSCPU_COLUMNS=online,cpu"]
+    args: [lscpu, -s, root, -e]
+  - name: all and online
+    args: [lscpu, -a, -b]
+  - name: offline and online
+    args: [lscpu, -c, -b, -e]
+  - name: extended and parse
+    args: [lscpu, -e, -p]
+  - name: parse and caches
+    args: [lscpu, -p, -C]
+  - name: all without a table
+    args: [lscpu, -a]
+  - name: an operand
+    args: [lscpu, cpu]
+  - name: a list that is a word of its own
+    args: [lscpu, -e, cpu]
+  - name: a wrong word for the notes
+    args: [lscpu, --annotate=maybe]
+  - name: a wrong word for the sections
+    args: [lscpu, --hierarchic=maybe]
+  - name: the name of a core of ARM
+    args: [lscpu, --arm-id=0x41, --arm-model=0xd05]
+  - name: a core of ARM that is not known
+    args: [lscpu, --arm-id=0x41, --arm-model=0x1]
+  - name: a core of ARM that is not a number
+    args: [lscpu, --arm-id=0x41, --arm-model=zz]
+  - name: a company that is not known
+    args: [lscpu, --arm-id=0x1]
+  - name: a company that is not a number
+    args: [lscpu, --arm-id=hail]
+  - name: a core without its company
+    args: [lscpu, --arm-model=0xd05]
+  - name: an unknown flag
+    args: [lscpu, -Z]
+  - name: a flag with no value
+    args: [lscpu, -s]

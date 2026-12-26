@@ -1,0 +1,294 @@
+# The files of a small server in four samples, two seconds apart. It has 4
+# processors in 2 NUMA nodes and 8 disks. Written for the tests of hail:
+# record.sh describes the form.
+all/sys/devices/system/cpu/cpu0/online: 1
+all/sys/devices/system/cpu/cpu0/node0/cpulist: 0-1
+all/sys/devices/system/cpu/cpu0/topology/thread_siblings_list: 0,1
+all/sys/devices/system/cpu/cpu0/topology/core_id: 0
+all/sys/devices/system/cpu/cpu0/topology/physical_package_id: 0
+all/sys/devices/system/node/node0/cpulist: 0-1
+all/sys/devices/system/cpu/cpu1/online: 1
+all/sys/devices/system/cpu/cpu1/node0/cpulist: 0-1
+all/sys/devices/system/cpu/cpu1/topology/thread_siblings_list: 0,1
+all/sys/devices/system/cpu/cpu1/topology/core_id: 0
+all/sys/devices/system/cpu/cpu1/topology/physical_package_id: 0
+all/sys/devices/system/cpu/cpu2/online: 1
+all/sys/devices/system/cpu/cpu2/node1/cpulist: 2-3
+all/sys/devices/system/cpu/cpu2/topology/thread_siblings_list: 2,3
+all/sys/devices/system/cpu/cpu2/topology/core_id: 1
+all/sys/devices/system/cpu/cpu2/topology/physical_package_id: 1
+all/sys/devices/system/node/node1/cpulist: 2-3
+all/sys/devices/system/cpu/cpu3/online: 1
+all/sys/devices/system/cpu/cpu3/node1/cpulist: 2-3
+all/sys/devices/system/cpu/cpu3/topology/thread_siblings_list: 2,3
+all/sys/devices/system/cpu/cpu3/topology/core_id: 1
+all/sys/devices/system/cpu/cpu3/topology/physical_package_id: 1
+all/sys/block/nvme0n1/size: 1000
+all/sys/block/sda/size: 1000
+all/sys/block/dm-0/size: 1000
+all/sys/block/loop0/size: 1000
+all/sys/block/zram0/size: 1000
+all/sys/block/dm-0/dm/name: vg-root
+all/dev/mapper/vg-root -> ../dm-0
+all/dev/disk/by-id/ata-HAIL_1 -> ../../sda
+all/dev/disk/by-id/ata-HAIL_1-part1 -> ../../sda1
+all/dev/disk/by-id/nvme-HAIL_2 -> ../../nvme0n1
+all/dev/disk/by-label/root -> ../../dm-0
+-- all/proc/devices --
+Character devices:
+  1 mem
+
+Block devices:
+  7 loop
+  8 sd
+252 zram
+254 device-mapper
+259 blkext
+-- 0/proc/uptime --
+38000.07 145000.11
+-- 0/proc/stat --
+cpu  406540 459 156020 13787300 7760 2850 4090 27 52 2
+cpu0 120340 210 45120 3401200 2310 900 1200 15 40 2
+cpu1 98000 130 39900 3456000 1900 700 1100 9 0 0
+cpu2 101200 99 41000 3440100 2050 650 990 0 12 0
+cpu3 87000 20 30000 3490000 1500 600 800 3 0 0
+intr 9000000 44 0 0
+ctxt 123456789
+btime 1798252000
+processes 4500
+procs_running 2
+procs_blocked 0
+softirq 5000 1 2 3
+-- 0/proc/diskstats --
+ 259       0 nvme0n1 523000 1200 41000000 98000 810000 54000 92000000 410000 0 230000 512000 1200 3 9000000 4000 900 1300
+ 259       1 nvme0n1p1 1200 10 90000 300 20 2 40 15 0 290 315 0 0 0 0 0 0
+ 259       2 nvme0n1p2 521000 1190 40900000 97000 809900 53990 91999960 409900 0 229000 508000 1200 3 9000000 4000 0 0
+   8       0 sda 90000 4000 7200000 610000 30000 9000 2400000 300000 1 450000 910000 0 0 0 0 40 600
+   8       1 sda1 89000 4000 7100000 600000 30000 9000 2400000 300000 1 440000 900000 0 0 0 0 0 0
+ 254       0 dm-0 521500 0 40800000 99000 860000 0 91900000 620000 0 240000 719000 1200 0 9000000 4100 0 0
+   7       0 loop0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ 252       0 zram0 2000 0 16000 10 5000 0 40000 60 0 70 70 0 0 0 0 0 0
+-- 0/proc/interrupts --
+           CPU0       CPU1       CPU2       CPU3       
+   0:         44          0          0          0 IR-IO-APIC    2-edge      timer
+   9:          0          7          0          0 IR-IO-APIC    9-fasteoi   acpi
+ 131:       9000        120          0      45000 IR-PCI-MSIX-0000:01:00.0    1-edge      nvme0q1
+ NMI:         10         11         12         13   Non-maskable interrupts
+ LOC:     900000     800000     700000     600000   Local timer interrupts
+ TLB:        300        200        100         50   TLB shootdowns
+ ERR:          0
+ MIS:          0
+-- 0/proc/softirqs --
+                    CPU0       CPU1       CPU2       CPU3       
+          HI:          1          2          3          4
+       TIMER:     400000     300000     200000     100000
+      NET_TX:         10         20         30         40
+      NET_RX:      50000      60000         70         80
+       BLOCK:        900        800        700        600
+    IRQ_POLL:          0          0          0          0
+     TASKLET:         55         44         33         22
+       SCHED:     500000     400000     300000     200000
+     HRTIMER:          0          0          0          0
+         RCU:     700000     600000     500000     400000
+-- 1/proc/uptime --
+38002.17 145001.11
+-- 1/proc/stat --
+cpu  406770 461 156058 13787790 7793 2853 4094 27 57 3
+cpu0 120380 212 45133 3401340 2313 901 1201 15 45 3
+cpu1 98180 130 39920 3456000 1900 700 1100 9 0 0
+cpu2 101200 99 41000 3440300 2050 650 990 0 12 0
+cpu3 87010 20 30005 3490150 1530 602 803 3 0 0
+intr 9001757 44 0 0
+ctxt 123460789
+btime 1798252000
+processes 4501
+procs_running 2
+procs_blocked 0
+softirq 5000 1 2 3
+-- 1/proc/diskstats --
+ 259       0 nvme0n1 523400 1203 41032000 98080 810900 54030 92071000 410410 0 230900 512490 1210 4 9002048 4005 903 1304
+ 259       1 nvme0n1p1 1200 10 90000 300 20 2 40 15 0 290 315 0 0 0 0 0 0
+ 259       2 nvme0n1p2 521400 1193 40932000 97080 810790 54020 92070960 410305 0 229890 508489 1210 4 9002048 4005 0 0
+   8       0 sda 90025 4001 7203100 610260 30012 9004 2400900 300130 1 451500 910391 0 0 0 0 41 615
+   8       1 sda1 89025 4001 7103100 600260 30012 9004 2400900 300130 1 441490 900390 0 0 0 0 0 0
+ 254       0 dm-0 521903 0 40832000 99082 860920 0 91971000 620500 0 240910 719587 1210 0 9002048 4106 0 0
+   7       0 loop0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ 252       0 zram0 2000 0 16000 10 5000 0 40000 60 0 70 70 0 0 0 0 0 0
+-- 1/proc/interrupts --
+           CPU0       CPU1       CPU2       CPU3       
+   0:         44          0          0          0 IR-IO-APIC    2-edge      timer
+   9:          0          7          0          0 IR-IO-APIC    9-fasteoi   acpi
+ 131:       9300        120          0      45040 IR-PCI-MSIX-0000:01:00.0    1-edge      nvme0q1
+ NMI:         10         11         12         13   Non-maskable interrupts
+ LOC:     900500     800480     700020     600410   Local timer interrupts
+ TLB:        303        200        100         51   TLB shootdowns
+ ERR:          0
+ MIS:          0
+-- 1/proc/softirqs --
+                    CPU0       CPU1       CPU2       CPU3       
+          HI:          1          2          3          4
+       TIMER:     400200     300190     200020     100180
+      NET_TX:         10         20         30         40
+      NET_RX:      50070      60000         70         83
+       BLOCK:        900        800        700        600
+    IRQ_POLL:          0          0          0          0
+     TASKLET:         55         44         33         22
+       SCHED:     500300     400280     300015     200200
+     HRTIMER:          0          0          0          0
+         RCU:     700100     600090     500010     400080
+-- 2/proc/uptime --
+38004.27 145002.11
+-- 2/proc/stat --
+cpu  406943 462 156110 13788335 7810 2858 4099 29 58 4
+cpu0 120440 212 45163 3401440 2318 903 1203 16 45 3
+cpu1 98200 130 39930 3456160 1908 701 1101 9 0 0
+cpu2 101203 100 41002 3440490 2051 651 991 1 13 1
+cpu3 87100 20 30015 3490245 1533 603 804 3 0 0
+intr 9002762 44 0 0
+ctxt 123464789
+btime 1798252000
+processes 4502
+procs_running 2
+procs_blocked 0
+softirq 5000 1 2 3
+-- 2/proc/diskstats --
+ 259       0 nvme0n1 523401 1203 41032008 98080 810902 54030 92071016 410411 0 230902 512491 1210 4 9002048 4005 903 1304
+ 259       1 nvme0n1p1 1200 10 90000 300 20 2 40 15 0 290 315 0 0 0 0 0 0
+ 259       2 nvme0n1p2 521401 1193 40932008 97080 810792 54020 92070976 410306 0 229892 508490 1210 4 9002048 4005 0 0
+   8       0 sda 90025 4001 7203100 610260 30012 9004 2400900 300130 1 451500 910391 0 0 0 0 41 615
+   8       1 sda1 89025 4001 7103100 600260 30012 9004 2400900 300130 1 441490 900390 0 0 0 0 0 0
+ 254       0 dm-0 521904 0 40832008 99082 860922 0 91971016 620501 0 240912 719588 1210 0 9002048 4106 0 0
+   7       0 loop0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ 252       0 zram0 2000 0 16000 10 5000 0 40000 60 0 70 70 0 0 0 0 0 0
+-- 2/proc/interrupts --
+           CPU0       CPU1       CPU2       CPU3       
+   0:         44          0          0          0 IR-IO-APIC    2-edge      timer
+   9:          0          7          0          0 IR-IO-APIC    9-fasteoi   acpi
+ 131:       9301        120          0      45042 IR-PCI-MSIX-0000:01:00.0    1-edge      nvme0q1
+ NMI:         11         12         13         14   Non-maskable interrupts
+ LOC:     900750     800730     700270     600660   Local timer interrupts
+ TLB:        303        200        100         51   TLB shootdowns
+ ERR:          0
+ MIS:          0
+-- 2/proc/softirqs --
+                    CPU0       CPU1       CPU2       CPU3       
+          HI:          1          2          3          4
+       TIMER:     400300     300290     200120     100280
+      NET_TX:         10         20         30         40
+      NET_RX:      50070      60000         70         83
+       BLOCK:        902        800        700        601
+    IRQ_POLL:          0          0          0          0
+     TASKLET:         55         44         33         22
+       SCHED:     500300     400280     300015     200200
+     HRTIMER:          0          0          0          0
+         RCU:     700150     600140     500060     400130
+-- 3/proc/uptime --
+38006.37 145003.11
+-- 3/proc/stat --
+cpu  407050 462 156164 13788971 7812 2859 4099 29 58 4
+cpu0 120441 212 45164 3401638 2318 903 1203 16 45 3
+cpu1 98202 130 39932 3456355 1909 701 1101 9 0 0
+cpu2 101303 100 41052 3440540 2051 651 991 1 13 1
+cpu3 87104 20 30016 3490438 1534 604 804 3 0 0
+intr 9004823 44 0 0
+ctxt 123468789
+btime 1798252000
+processes 4503
+procs_running 2
+procs_blocked 0
+softirq 5000 1 2 3
+-- 3/proc/diskstats --
+ 259       0 nvme0n1 535401 2103 43432008 101080 818902 54130 93971016 419411 3 232902 524495 1210 4 9002048 4005 912 1322
+ 259       1 nvme0n1p1 1200 10 90000 300 20 2 40 15 0 290 315 0 0 0 0 0 0
+ 259       2 nvme0n1p2 533401 2093 43332008 100080 818792 54120 93970976 419306 3 231892 520490 1210 4 9002048 4005 0 0
+   8       0 sda 90025 4001 7203100 610260 30012 9004 2400900 300130 1 451500 910391 0 0 0 0 41 615
+   8       1 sda1 89025 4001 7103100 600260 30012 9004 2400900 300130 1 441490 900390 0 0 0 0 0 0
+ 254       0 dm-0 534804 0 43232008 102182 869022 0 93871016 630401 3 242911 732588 1210 0 9002048 4106 0 0
+   7       0 loop0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ 252       0 zram0 2005 0 16040 10 5007 0 40056 61 0 71 71 0 0 0 0 0 0
+-- 3/proc/interrupts --
+           CPU0       CPU1       CPU2       CPU3       
+   0:         44          0          0          0 IR-IO-APIC    2-edge      timer
+   9:          0          8          0          0 IR-IO-APIC    9-fasteoi   acpi
+ 131:       9301        120          0      45042 IR-PCI-MSIX-0000:01:00.0    1-edge      nvme0q1
+ NMI:         11         12         13         14   Non-maskable interrupts
+ LOC:     900790     800770     701170     600700   Local timer interrupts
+ TLB:        303        200        100         51   TLB shootdowns
+ ERR:          1
+ MIS:          0
+-- 3/proc/softirqs --
+                    CPU0       CPU1       CPU2       CPU3       
+          HI:          1          2          4          4
+       TIMER:     400310     300300     200520     100290
+      NET_TX:         10         20         30         40
+      NET_RX:      50070      60000         70         83
+       BLOCK:        902        800        700        601
+    IRQ_POLL:          0          0          0          0
+     TASKLET:         55         44         33         22
+       SCHED:     500300     400280     300015     200200
+     HRTIMER:          0          0          0          0
+         RCU:     700150     600140     500060     400130
+-- 0/sys/block/nvme0n1/stat --
+  523000     1200 41000000    98000   810000    54000 92000000   410000        0   230000   512000     1200        3  9000000     4000      900     1300
+-- 0/sys/block/nvme0n1/nvme0n1p1/stat --
+    1200       10    90000      300       20        2       40       15        0      290      315        0        0        0        0        0        0
+-- 0/sys/block/nvme0n1/nvme0n1p2/stat --
+  521000     1190 40900000    97000   809900    53990 91999960   409900        0   229000   508000     1200        3  9000000     4000        0        0
+-- 0/sys/block/sda/stat --
+   90000     4000  7200000   610000    30000     9000  2400000   300000        1   450000   910000        0        0        0        0       40      600
+-- 0/sys/block/sda/sda1/stat --
+   89000     4000  7100000   600000    30000     9000  2400000   300000        1   440000   900000        0        0        0        0        0        0
+-- 0/sys/block/dm-0/stat --
+  521500        0 40800000    99000   860000        0 91900000   620000        0   240000   719000     1200        0  9000000     4100        0        0
+-- 0/sys/block/loop0/stat --
+       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+-- 0/sys/block/zram0/stat --
+    2000        0    16000       10     5000        0    40000       60        0       70       70        0        0        0        0        0        0
+-- 1/sys/block/nvme0n1/stat --
+  523400     1203 41032000    98080   810900    54030 92071000   410410        0   230900   512490     1210        4  9002048     4005      903     1304
+-- 1/sys/block/nvme0n1/nvme0n1p1/stat --
+    1200       10    90000      300       20        2       40       15        0      290      315        0        0        0        0        0        0
+-- 1/sys/block/nvme0n1/nvme0n1p2/stat --
+  521400     1193 40932000    97080   810790    54020 92070960   410305        0   229890   508489     1210        4  9002048     4005        0        0
+-- 1/sys/block/sda/stat --
+   90025     4001  7203100   610260    30012     9004  2400900   300130        1   451500   910391        0        0        0        0       41      615
+-- 1/sys/block/sda/sda1/stat --
+   89025     4001  7103100   600260    30012     9004  2400900   300130        1   441490   900390        0        0        0        0        0        0
+-- 1/sys/block/dm-0/stat --
+  521903        0 40832000    99082   860920        0 91971000   620500        0   240910   719587     1210        0  9002048     4106        0        0
+-- 1/sys/block/loop0/stat --
+       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+-- 1/sys/block/zram0/stat --
+    2000        0    16000       10     5000        0    40000       60        0       70       70        0        0        0        0        0        0
+-- 2/sys/block/nvme0n1/stat --
+  523401     1203 41032008    98080   810902    54030 92071016   410411        0   230902   512491     1210        4  9002048     4005      903     1304
+-- 2/sys/block/nvme0n1/nvme0n1p1/stat --
+    1200       10    90000      300       20        2       40       15        0      290      315        0        0        0        0        0        0
+-- 2/sys/block/nvme0n1/nvme0n1p2/stat --
+  521401     1193 40932008    97080   810792    54020 92070976   410306        0   229892   508490     1210        4  9002048     4005        0        0
+-- 2/sys/block/sda/stat --
+   90025     4001  7203100   610260    30012     9004  2400900   300130        1   451500   910391        0        0        0        0       41      615
+-- 2/sys/block/sda/sda1/stat --
+   89025     4001  7103100   600260    30012     9004  2400900   300130        1   441490   900390        0        0        0        0        0        0
+-- 2/sys/block/dm-0/stat --
+  521904        0 40832008    99082   860922        0 91971016   620501        0   240912   719588     1210        0  9002048     4106        0        0
+-- 2/sys/block/loop0/stat --
+       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+-- 2/sys/block/zram0/stat --
+    2000        0    16000       10     5000        0    40000       60        0       70       70        0        0        0        0        0        0
+-- 3/sys/block/nvme0n1/stat --
+  535401     2103 43432008   101080   818902    54130 93971016   419411        3   232902   524495     1210        4  9002048     4005      912     1322
+-- 3/sys/block/nvme0n1/nvme0n1p1/stat --
+    1200       10    90000      300       20        2       40       15        0      290      315        0        0        0        0        0        0
+-- 3/sys/block/nvme0n1/nvme0n1p2/stat --
+  533401     2093 43332008   100080   818792    54120 93970976   419306        3   231892   520490     1210        4  9002048     4005        0        0
+-- 3/sys/block/sda/stat --
+   90025     4001  7203100   610260    30012     9004  2400900   300130        1   451500   910391        0        0        0        0       41      615
+-- 3/sys/block/sda/sda1/stat --
+   89025     4001  7103100   600260    30012     9004  2400900   300130        1   441490   900390        0        0        0        0        0        0
+-- 3/sys/block/dm-0/stat --
+  534804        0 43232008   102182   869022        0 93871016   630401        3   242911   732588     1210        0  9002048     4106        0        0
+-- 3/sys/block/loop0/stat --
+       0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0        0
+-- 3/sys/block/zram0/stat --
+    2005        0    16040       10     5007        0    40056       61        0       71       71        0        0        0        0        0        0

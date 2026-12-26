@@ -1,0 +1,143 @@
+iostat
+iostat 2 2
+iostat 2
+iostat -c
+iostat -c 2 3
+iostat -d
+iostat -d -m
+iostat -d -G
+iostat -d -k sda
+iostat -km
+iostat -d -s
+iostat -d -z 2 3
+iostat -d -z ALL 2 3
+iostat -y 2 2
+iostat -y 2 1
+iostat -y -d
+iostat -x
+iostat -x 2
+iostat -x -m sda nvme0n1 2 2
+iostat -x -s 2 2
+iostat -xd sda
+iostat -d -t 2 2
+iostat -d -U sda
+iostat -h
+iostat -h 2 2
+iostat -h -x
+iostat --human -x sda 2 2
+iostat --pretty -d
+iostat --pretty --compact -x
+iostat -d --dec=0
+iostat -x --dec=1 2 2
+iostat --dec=3
+iostat -h -d -m
+iostat -p
+iostat -p 2 2
+iostat -p ALL
+iostat -d -p sda
+iostat -d -p sda,dm-0
+iostat -d -p sda1 nvme0n1
+iostat -d -p ALL sda nvme0n1
+iostat -d -p nvme0n1 sda1 2 2
+iostat -d sda1 nvme0n1p1 sda
+iostat -d ALL
+iostat -d /dev/sda
+iostat -d /dev/mapper/vg-root
+iostat -d /dev/disk/by-id/ata-HAIL_1
+iostat -d nosuch
+iostat -d sda sda
+iostat -N -d
+iostat -N -d vg-root
+iostat -N -p -d
+iostat -j ID -d
+iostat -j id -d ata-HAIL_1
+iostat -j ID -p -d
+iostat -j LABEL -x
+iostat -d -g one sda dm-0 2 2
+iostat -d -g one sda1 dm-0 -g two nvme0n1 sda1 -p sda
+iostat -d -g one sda -g two dm-0 zram0 -H
+iostat -d nvme0n1 -g one -p sda
+iostat -d -H
+iostat -d -g one -p
+iostat -o JSON
+iostat -o JSON 2 2
+iostat -o JSON 2
+iostat -o JSON -x -t 2 2
+iostat -o JSON -x -s sda
+iostat -o JSON -y -d sda 2 2
+iostat -o JSON -h -m --dec=0 -c
+iostat -o XML
+iostat 0
+iostat 0 3
+iostat 2 0
+iostat 2 1 1
+iostat -1
+iostat --foo
+iostat -q
+iostat -d - 2 1
+POSIXLY_CORRECT=1 iostat -d 2 2
+POSIXLY_CORRECT=1 iostat -x sda
+POSIXLY_CORRECT=1 iostat -h -d
+S_TIME_FORMAT=ISO iostat -t -d sda 2 2
+S_COLORS=always iostat -x 2 2
+S_COLORS=always iostat -h
+S_COLORS=always iostat -d -g one sda
+S_COLORS=always S_COLORS_SGR=I=33:N=36:W=1:X=7:Z=0 iostat -x sda 2 2
+S_COLORS=always S_COLORS_SGR=H=33:M=41:I=3m:Q=3:N=:Z=2; iostat 2 2
+S_COLORS=never iostat -d
+mpstat
+mpstat 2 2
+mpstat 2
+mpstat 2 9
+mpstat 0
+mpstat -u
+mpstat -P ALL
+mpstat -P ALL 2 2
+mpstat -P ALL 2
+mpstat -P 0 2 2
+mpstat -P all,2 2
+mpstat -P 1-2,0
+mpstat -P 2-
+mpstat -P 0 -P 3
+mpstat -P 4
+mpstat -P 1-0
+mpstat -P foo
+mpstat -P ALL,0
+mpstat -n
+mpstat -n 2 2
+mpstat -N ALL 2 2
+mpstat -N 1 2
+mpstat -N 2
+mpstat -u -n 2 2
+mpstat -T
+mpstat -T -P ALL 2 1
+mpstat -I SUM 2 2
+mpstat -I SUM -P ALL 2 2
+mpstat -I CPU 2 2
+mpstat -I SCPU 2
+mpstat -I ALL 2 2
+mpstat -I SUM,SCPU -P 0
+mpstat -I foo
+mpstat -A
+mpstat -A 2 1
+mpstat -A 2
+mpstat -A -T -P 1 2 2
+mpstat -H 2 1
+mpstat -U 2 2
+mpstat --dec=0 -P ALL 2 2
+mpstat --dec=1 2 2
+mpstat --dec=9
+mpstat -o JSON
+mpstat -o JSON 2 2
+mpstat -o JSON 2
+mpstat -o JSON -A 2 1
+mpstat -o JSON -T -P ALL -U
+mpstat -o YAML
+mpstat 2 0
+mpstat 2 x
+mpstat 2 2 2
+mpstat -d
+S_TIME_FORMAT=ISO mpstat 2 1
+S_COLORS=always mpstat -P ALL 2 2
+S_COLORS=always mpstat -A -T 2 1
+S_COLORS=always S_COLORS_SGR=H=33:M=41:Z=2; mpstat -P ALL 2 2

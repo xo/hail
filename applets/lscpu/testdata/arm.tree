@@ -1,0 +1,385 @@
+# A machine with 4 small and 2 large cores of ARM, as a phone or a board has them. It has no DMI.
+sys/devices/system/cpu/possible: 0-5
+sys/devices/system/cpu/present: 0-5
+sys/devices/system/cpu/online: 0-5
+sys/devices/system/cpu/cpu0/topology/core_id: 0
+sys/devices/system/cpu/cpu0/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu0/topology/die_id: 0
+sys/devices/system/cpu/cpu0/topology/core_cpus: 01
+sys/devices/system/cpu/cpu0/topology/core_cpus_list: 0
+sys/devices/system/cpu/cpu0/topology/thread_siblings: 01
+sys/devices/system/cpu/cpu0/topology/thread_siblings_list: 0
+sys/devices/system/cpu/cpu0/topology/core_siblings: 0f
+sys/devices/system/cpu/cpu0/topology/core_siblings_list: 0-3
+sys/devices/system/cpu/cpu0/topology/package_cpus: 0f
+sys/devices/system/cpu/cpu0/topology/package_cpus_list: 0-3
+sys/devices/system/cpu/cpu0/topology/die_cpus: 0f
+sys/devices/system/cpu/cpu0/topology/die_cpus_list: 0-3
+sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_min_freq: 408000
+sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq: 1800000
+sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq: 1008000
+sys/devices/system/cpu/cpu0/cache/index0/level: 1
+sys/devices/system/cpu/cpu0/cache/index0/type: Data
+sys/devices/system/cpu/cpu0/cache/index0/size: 32K
+sys/devices/system/cpu/cpu0/cache/index0/ways_of_associativity: 4
+sys/devices/system/cpu/cpu0/cache/index0/number_of_sets: 128
+sys/devices/system/cpu/cpu0/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu0/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu0/cache/index0/shared_cpu_map: 01
+sys/devices/system/cpu/cpu0/cache/index0/shared_cpu_list: 0
+sys/devices/system/cpu/cpu0/cache/index1/level: 1
+sys/devices/system/cpu/cpu0/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu0/cache/index1/size: 32K
+sys/devices/system/cpu/cpu0/cache/index1/ways_of_associativity: 4
+sys/devices/system/cpu/cpu0/cache/index1/number_of_sets: 128
+sys/devices/system/cpu/cpu0/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu0/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu0/cache/index1/shared_cpu_map: 01
+sys/devices/system/cpu/cpu0/cache/index1/shared_cpu_list: 0
+sys/devices/system/cpu/cpu0/cache/index2/level: 2
+sys/devices/system/cpu/cpu0/cache/index2/type: Unified
+sys/devices/system/cpu/cpu0/cache/index2/size: 128K
+sys/devices/system/cpu/cpu0/cache/index2/ways_of_associativity: 4
+sys/devices/system/cpu/cpu0/cache/index2/number_of_sets: 512
+sys/devices/system/cpu/cpu0/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu0/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu0/cache/index2/shared_cpu_map: 01
+sys/devices/system/cpu/cpu0/cache/index2/shared_cpu_list: 0
+sys/devices/system/cpu/cpu0/cache/index3/level: 3
+sys/devices/system/cpu/cpu0/cache/index3/type: Unified
+sys/devices/system/cpu/cpu0/cache/index3/size: 1024K
+sys/devices/system/cpu/cpu0/cache/index3/ways_of_associativity: 16
+sys/devices/system/cpu/cpu0/cache/index3/number_of_sets: 1024
+sys/devices/system/cpu/cpu0/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu0/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu0/cache/index3/shared_cpu_map: 3f
+sys/devices/system/cpu/cpu0/cache/index3/shared_cpu_list: 0-5
+sys/devices/system/cpu/cpu0/regs/identification/midr_el1: 0x00000000412fd050
+sys/devices/system/cpu/cpu1/topology/core_id: 1
+sys/devices/system/cpu/cpu1/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu1/topology/die_id: 0
+sys/devices/system/cpu/cpu1/topology/core_cpus: 02
+sys/devices/system/cpu/cpu1/topology/core_cpus_list: 1
+sys/devices/system/cpu/cpu1/topology/thread_siblings: 02
+sys/devices/system/cpu/cpu1/topology/thread_siblings_list: 1
+sys/devices/system/cpu/cpu1/topology/core_siblings: 0f
+sys/devices/system/cpu/cpu1/topology/core_siblings_list: 0-3
+sys/devices/system/cpu/cpu1/topology/package_cpus: 0f
+sys/devices/system/cpu/cpu1/topology/package_cpus_list: 0-3
+sys/devices/system/cpu/cpu1/topology/die_cpus: 0f
+sys/devices/system/cpu/cpu1/topology/die_cpus_list: 0-3
+sys/devices/system/cpu/cpu1/cpufreq/cpuinfo_min_freq: 408000
+sys/devices/system/cpu/cpu1/cpufreq/cpuinfo_max_freq: 1800000
+sys/devices/system/cpu/cpu1/cpufreq/scaling_cur_freq: 1008000
+sys/devices/system/cpu/cpu1/cache/index0/level: 1
+sys/devices/system/cpu/cpu1/cache/index0/type: Data
+sys/devices/system/cpu/cpu1/cache/index0/size: 32K
+sys/devices/system/cpu/cpu1/cache/index0/ways_of_associativity: 4
+sys/devices/system/cpu/cpu1/cache/index0/number_of_sets: 128
+sys/devices/system/cpu/cpu1/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu1/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu1/cache/index0/shared_cpu_map: 02
+sys/devices/system/cpu/cpu1/cache/index0/shared_cpu_list: 1
+sys/devices/system/cpu/cpu1/cache/index1/level: 1
+sys/devices/system/cpu/cpu1/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu1/cache/index1/size: 32K
+sys/devices/system/cpu/cpu1/cache/index1/ways_of_associativity: 4
+sys/devices/system/cpu/cpu1/cache/index1/number_of_sets: 128
+sys/devices/system/cpu/cpu1/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu1/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu1/cache/index1/shared_cpu_map: 02
+sys/devices/system/cpu/cpu1/cache/index1/shared_cpu_list: 1
+sys/devices/system/cpu/cpu1/cache/index2/level: 2
+sys/devices/system/cpu/cpu1/cache/index2/type: Unified
+sys/devices/system/cpu/cpu1/cache/index2/size: 128K
+sys/devices/system/cpu/cpu1/cache/index2/ways_of_associativity: 4
+sys/devices/system/cpu/cpu1/cache/index2/number_of_sets: 512
+sys/devices/system/cpu/cpu1/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu1/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu1/cache/index2/shared_cpu_map: 02
+sys/devices/system/cpu/cpu1/cache/index2/shared_cpu_list: 1
+sys/devices/system/cpu/cpu1/cache/index3/level: 3
+sys/devices/system/cpu/cpu1/cache/index3/type: Unified
+sys/devices/system/cpu/cpu1/cache/index3/size: 1024K
+sys/devices/system/cpu/cpu1/cache/index3/ways_of_associativity: 16
+sys/devices/system/cpu/cpu1/cache/index3/number_of_sets: 1024
+sys/devices/system/cpu/cpu1/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu1/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu1/cache/index3/shared_cpu_map: 3f
+sys/devices/system/cpu/cpu1/cache/index3/shared_cpu_list: 0-5
+sys/devices/system/cpu/cpu1/online: 1
+sys/devices/system/cpu/cpu1/regs/identification/midr_el1: 0x00000000412fd050
+sys/devices/system/cpu/cpu2/topology/core_id: 2
+sys/devices/system/cpu/cpu2/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu2/topology/die_id: 0
+sys/devices/system/cpu/cpu2/topology/core_cpus: 04
+sys/devices/system/cpu/cpu2/topology/core_cpus_list: 2
+sys/devices/system/cpu/cpu2/topology/thread_siblings: 04
+sys/devices/system/cpu/cpu2/topology/thread_siblings_list: 2
+sys/devices/system/cpu/cpu2/topology/core_siblings: 0f
+sys/devices/system/cpu/cpu2/topology/core_siblings_list: 0-3
+sys/devices/system/cpu/cpu2/topology/package_cpus: 0f
+sys/devices/system/cpu/cpu2/topology/package_cpus_list: 0-3
+sys/devices/system/cpu/cpu2/topology/die_cpus: 0f
+sys/devices/system/cpu/cpu2/topology/die_cpus_list: 0-3
+sys/devices/system/cpu/cpu2/cpufreq/cpuinfo_min_freq: 408000
+sys/devices/system/cpu/cpu2/cpufreq/cpuinfo_max_freq: 1800000
+sys/devices/system/cpu/cpu2/cpufreq/scaling_cur_freq: 1008000
+sys/devices/system/cpu/cpu2/cache/index0/level: 1
+sys/devices/system/cpu/cpu2/cache/index0/type: Data
+sys/devices/system/cpu/cpu2/cache/index0/size: 32K
+sys/devices/system/cpu/cpu2/cache/index0/ways_of_associativity: 4
+sys/devices/system/cpu/cpu2/cache/index0/number_of_sets: 128
+sys/devices/system/cpu/cpu2/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu2/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu2/cache/index0/shared_cpu_map: 04
+sys/devices/system/cpu/cpu2/cache/index0/shared_cpu_list: 2
+sys/devices/system/cpu/cpu2/cache/index1/level: 1
+sys/devices/system/cpu/cpu2/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu2/cache/index1/size: 32K
+sys/devices/system/cpu/cpu2/cache/index1/ways_of_associativity: 4
+sys/devices/system/cpu/cpu2/cache/index1/number_of_sets: 128
+sys/devices/system/cpu/cpu2/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu2/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu2/cache/index1/shared_cpu_map: 04
+sys/devices/system/cpu/cpu2/cache/index1/shared_cpu_list: 2
+sys/devices/system/cpu/cpu2/cache/index2/level: 2
+sys/devices/system/cpu/cpu2/cache/index2/type: Unified
+sys/devices/system/cpu/cpu2/cache/index2/size: 128K
+sys/devices/system/cpu/cpu2/cache/index2/ways_of_associativity: 4
+sys/devices/system/cpu/cpu2/cache/index2/number_of_sets: 512
+sys/devices/system/cpu/cpu2/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu2/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu2/cache/index2/shared_cpu_map: 04
+sys/devices/system/cpu/cpu2/cache/index2/shared_cpu_list: 2
+sys/devices/system/cpu/cpu2/cache/index3/level: 3
+sys/devices/system/cpu/cpu2/cache/index3/type: Unified
+sys/devices/system/cpu/cpu2/cache/index3/size: 1024K
+sys/devices/system/cpu/cpu2/cache/index3/ways_of_associativity: 16
+sys/devices/system/cpu/cpu2/cache/index3/number_of_sets: 1024
+sys/devices/system/cpu/cpu2/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu2/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu2/cache/index3/shared_cpu_map: 3f
+sys/devices/system/cpu/cpu2/cache/index3/shared_cpu_list: 0-5
+sys/devices/system/cpu/cpu2/online: 1
+sys/devices/system/cpu/cpu2/regs/identification/midr_el1: 0x00000000412fd050
+sys/devices/system/cpu/cpu3/topology/core_id: 3
+sys/devices/system/cpu/cpu3/topology/physical_package_id: 0
+sys/devices/system/cpu/cpu3/topology/die_id: 0
+sys/devices/system/cpu/cpu3/topology/core_cpus: 08
+sys/devices/system/cpu/cpu3/topology/core_cpus_list: 3
+sys/devices/system/cpu/cpu3/topology/thread_siblings: 08
+sys/devices/system/cpu/cpu3/topology/thread_siblings_list: 3
+sys/devices/system/cpu/cpu3/topology/core_siblings: 0f
+sys/devices/system/cpu/cpu3/topology/core_siblings_list: 0-3
+sys/devices/system/cpu/cpu3/topology/package_cpus: 0f
+sys/devices/system/cpu/cpu3/topology/package_cpus_list: 0-3
+sys/devices/system/cpu/cpu3/topology/die_cpus: 0f
+sys/devices/system/cpu/cpu3/topology/die_cpus_list: 0-3
+sys/devices/system/cpu/cpu3/cpufreq/cpuinfo_min_freq: 408000
+sys/devices/system/cpu/cpu3/cpufreq/cpuinfo_max_freq: 1800000
+sys/devices/system/cpu/cpu3/cpufreq/scaling_cur_freq: 1008000
+sys/devices/system/cpu/cpu3/cache/index0/level: 1
+sys/devices/system/cpu/cpu3/cache/index0/type: Data
+sys/devices/system/cpu/cpu3/cache/index0/size: 32K
+sys/devices/system/cpu/cpu3/cache/index0/ways_of_associativity: 4
+sys/devices/system/cpu/cpu3/cache/index0/number_of_sets: 128
+sys/devices/system/cpu/cpu3/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu3/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu3/cache/index0/shared_cpu_map: 08
+sys/devices/system/cpu/cpu3/cache/index0/shared_cpu_list: 3
+sys/devices/system/cpu/cpu3/cache/index1/level: 1
+sys/devices/system/cpu/cpu3/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu3/cache/index1/size: 32K
+sys/devices/system/cpu/cpu3/cache/index1/ways_of_associativity: 4
+sys/devices/system/cpu/cpu3/cache/index1/number_of_sets: 128
+sys/devices/system/cpu/cpu3/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu3/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu3/cache/index1/shared_cpu_map: 08
+sys/devices/system/cpu/cpu3/cache/index1/shared_cpu_list: 3
+sys/devices/system/cpu/cpu3/cache/index2/level: 2
+sys/devices/system/cpu/cpu3/cache/index2/type: Unified
+sys/devices/system/cpu/cpu3/cache/index2/size: 128K
+sys/devices/system/cpu/cpu3/cache/index2/ways_of_associativity: 4
+sys/devices/system/cpu/cpu3/cache/index2/number_of_sets: 512
+sys/devices/system/cpu/cpu3/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu3/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu3/cache/index2/shared_cpu_map: 08
+sys/devices/system/cpu/cpu3/cache/index2/shared_cpu_list: 3
+sys/devices/system/cpu/cpu3/cache/index3/level: 3
+sys/devices/system/cpu/cpu3/cache/index3/type: Unified
+sys/devices/system/cpu/cpu3/cache/index3/size: 1024K
+sys/devices/system/cpu/cpu3/cache/index3/ways_of_associativity: 16
+sys/devices/system/cpu/cpu3/cache/index3/number_of_sets: 1024
+sys/devices/system/cpu/cpu3/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu3/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu3/cache/index3/shared_cpu_map: 3f
+sys/devices/system/cpu/cpu3/cache/index3/shared_cpu_list: 0-5
+sys/devices/system/cpu/cpu3/online: 1
+sys/devices/system/cpu/cpu3/regs/identification/midr_el1: 0x00000000412fd050
+sys/devices/system/cpu/cpu4/topology/core_id: 0
+sys/devices/system/cpu/cpu4/topology/physical_package_id: 1
+sys/devices/system/cpu/cpu4/topology/die_id: 0
+sys/devices/system/cpu/cpu4/topology/core_cpus: 10
+sys/devices/system/cpu/cpu4/topology/core_cpus_list: 4
+sys/devices/system/cpu/cpu4/topology/thread_siblings: 10
+sys/devices/system/cpu/cpu4/topology/thread_siblings_list: 4
+sys/devices/system/cpu/cpu4/topology/core_siblings: 30
+sys/devices/system/cpu/cpu4/topology/core_siblings_list: 4-5
+sys/devices/system/cpu/cpu4/topology/package_cpus: 30
+sys/devices/system/cpu/cpu4/topology/package_cpus_list: 4-5
+sys/devices/system/cpu/cpu4/topology/die_cpus: 30
+sys/devices/system/cpu/cpu4/topology/die_cpus_list: 4-5
+sys/devices/system/cpu/cpu4/cpufreq/cpuinfo_min_freq: 408000
+sys/devices/system/cpu/cpu4/cpufreq/cpuinfo_max_freq: 2208000
+sys/devices/system/cpu/cpu4/cpufreq/scaling_cur_freq: 1008000
+sys/devices/system/cpu/cpu4/cache/index0/level: 1
+sys/devices/system/cpu/cpu4/cache/index0/type: Data
+sys/devices/system/cpu/cpu4/cache/index0/size: 64K
+sys/devices/system/cpu/cpu4/cache/index0/ways_of_associativity: 4
+sys/devices/system/cpu/cpu4/cache/index0/number_of_sets: 256
+sys/devices/system/cpu/cpu4/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu4/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu4/cache/index0/shared_cpu_map: 10
+sys/devices/system/cpu/cpu4/cache/index0/shared_cpu_list: 4
+sys/devices/system/cpu/cpu4/cache/index1/level: 1
+sys/devices/system/cpu/cpu4/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu4/cache/index1/size: 64K
+sys/devices/system/cpu/cpu4/cache/index1/ways_of_associativity: 4
+sys/devices/system/cpu/cpu4/cache/index1/number_of_sets: 256
+sys/devices/system/cpu/cpu4/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu4/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu4/cache/index1/shared_cpu_map: 10
+sys/devices/system/cpu/cpu4/cache/index1/shared_cpu_list: 4
+sys/devices/system/cpu/cpu4/cache/index2/level: 2
+sys/devices/system/cpu/cpu4/cache/index2/type: Unified
+sys/devices/system/cpu/cpu4/cache/index2/size: 512K
+sys/devices/system/cpu/cpu4/cache/index2/ways_of_associativity: 8
+sys/devices/system/cpu/cpu4/cache/index2/number_of_sets: 1024
+sys/devices/system/cpu/cpu4/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu4/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu4/cache/index2/shared_cpu_map: 10
+sys/devices/system/cpu/cpu4/cache/index2/shared_cpu_list: 4
+sys/devices/system/cpu/cpu4/cache/index3/level: 3
+sys/devices/system/cpu/cpu4/cache/index3/type: Unified
+sys/devices/system/cpu/cpu4/cache/index3/size: 1024K
+sys/devices/system/cpu/cpu4/cache/index3/ways_of_associativity: 16
+sys/devices/system/cpu/cpu4/cache/index3/number_of_sets: 1024
+sys/devices/system/cpu/cpu4/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu4/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu4/cache/index3/shared_cpu_map: 3f
+sys/devices/system/cpu/cpu4/cache/index3/shared_cpu_list: 0-5
+sys/devices/system/cpu/cpu4/online: 1
+sys/devices/system/cpu/cpu4/regs/identification/midr_el1: 0x00000000414fd0b0
+sys/devices/system/cpu/cpu5/topology/core_id: 1
+sys/devices/system/cpu/cpu5/topology/physical_package_id: 1
+sys/devices/system/cpu/cpu5/topology/die_id: 0
+sys/devices/system/cpu/cpu5/topology/core_cpus: 20
+sys/devices/system/cpu/cpu5/topology/core_cpus_list: 5
+sys/devices/system/cpu/cpu5/topology/thread_siblings: 20
+sys/devices/system/cpu/cpu5/topology/thread_siblings_list: 5
+sys/devices/system/cpu/cpu5/topology/core_siblings: 30
+sys/devices/system/cpu/cpu5/topology/core_siblings_list: 4-5
+sys/devices/system/cpu/cpu5/topology/package_cpus: 30
+sys/devices/system/cpu/cpu5/topology/package_cpus_list: 4-5
+sys/devices/system/cpu/cpu5/topology/die_cpus: 30
+sys/devices/system/cpu/cpu5/topology/die_cpus_list: 4-5
+sys/devices/system/cpu/cpu5/cpufreq/cpuinfo_min_freq: 408000
+sys/devices/system/cpu/cpu5/cpufreq/cpuinfo_max_freq: 2208000
+sys/devices/system/cpu/cpu5/cpufreq/scaling_cur_freq: 1008000
+sys/devices/system/cpu/cpu5/cache/index0/level: 1
+sys/devices/system/cpu/cpu5/cache/index0/type: Data
+sys/devices/system/cpu/cpu5/cache/index0/size: 64K
+sys/devices/system/cpu/cpu5/cache/index0/ways_of_associativity: 4
+sys/devices/system/cpu/cpu5/cache/index0/number_of_sets: 256
+sys/devices/system/cpu/cpu5/cache/index0/physical_line_partition: 1
+sys/devices/system/cpu/cpu5/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu5/cache/index0/shared_cpu_map: 20
+sys/devices/system/cpu/cpu5/cache/index0/shared_cpu_list: 5
+sys/devices/system/cpu/cpu5/cache/index1/level: 1
+sys/devices/system/cpu/cpu5/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu5/cache/index1/size: 64K
+sys/devices/system/cpu/cpu5/cache/index1/ways_of_associativity: 4
+sys/devices/system/cpu/cpu5/cache/index1/number_of_sets: 256
+sys/devices/system/cpu/cpu5/cache/index1/physical_line_partition: 1
+sys/devices/system/cpu/cpu5/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu5/cache/index1/shared_cpu_map: 20
+sys/devices/system/cpu/cpu5/cache/index1/shared_cpu_list: 5
+sys/devices/system/cpu/cpu5/cache/index2/level: 2
+sys/devices/system/cpu/cpu5/cache/index2/type: Unified
+sys/devices/system/cpu/cpu5/cache/index2/size: 512K
+sys/devices/system/cpu/cpu5/cache/index2/ways_of_associativity: 8
+sys/devices/system/cpu/cpu5/cache/index2/number_of_sets: 1024
+sys/devices/system/cpu/cpu5/cache/index2/physical_line_partition: 1
+sys/devices/system/cpu/cpu5/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu5/cache/index2/shared_cpu_map: 20
+sys/devices/system/cpu/cpu5/cache/index2/shared_cpu_list: 5
+sys/devices/system/cpu/cpu5/cache/index3/level: 3
+sys/devices/system/cpu/cpu5/cache/index3/type: Unified
+sys/devices/system/cpu/cpu5/cache/index3/size: 1024K
+sys/devices/system/cpu/cpu5/cache/index3/ways_of_associativity: 16
+sys/devices/system/cpu/cpu5/cache/index3/number_of_sets: 1024
+sys/devices/system/cpu/cpu5/cache/index3/physical_line_partition: 1
+sys/devices/system/cpu/cpu5/cache/index3/coherency_line_size: 64
+sys/devices/system/cpu/cpu5/cache/index3/shared_cpu_map: 3f
+sys/devices/system/cpu/cpu5/cache/index3/shared_cpu_list: 0-5
+sys/devices/system/cpu/cpu5/online: 1
+sys/devices/system/cpu/cpu5/regs/identification/midr_el1: 0x00000000414fd0b0
+sys/devices/system/cpu/vulnerabilities/spectre_v1: Mitigation; __user pointer sanitization
+sys/devices/system/cpu/vulnerabilities/spectre_v2: Mitigation; CSV2, BHB
+sys/devices/system/cpu/vulnerabilities/meltdown: Not affected
+-- proc/cpuinfo --
+processor	: 0
+BogoMIPS	: 48.00
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x2
+CPU part	: 0xd05
+CPU revision	: 0
+
+processor	: 1
+BogoMIPS	: 48.00
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x2
+CPU part	: 0xd05
+CPU revision	: 0
+
+processor	: 2
+BogoMIPS	: 48.00
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x2
+CPU part	: 0xd05
+CPU revision	: 0
+
+processor	: 3
+BogoMIPS	: 48.00
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x2
+CPU part	: 0xd05
+CPU revision	: 0
+
+processor	: 4
+BogoMIPS	: 48.00
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x4
+CPU part	: 0xd0b
+CPU revision	: 0
+
+processor	: 5
+BogoMIPS	: 48.00
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x4
+CPU part	: 0xd0b
+CPU revision	: 0
+

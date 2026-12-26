@@ -1,23 +1,10 @@
 package applet
 
 import (
-	"fmt"
 	"strconv"
 
 	"golang.org/x/sys/unix"
 )
-
-// Disks reads the table kern.devstat.all.
-func (systemCounters) Disks() ([]DiskCounter, error) {
-	if !wide {
-		return nil, fmt.Errorf("counters of the disks: %w", unsupported)
-	}
-	b, err := sysctlTable("kern.devstat.all")
-	if err != nil {
-		return nil, err
-	}
-	return decodeDevstat(b)
-}
 
 // Machine returns the name and the speed of the processors, the
 // temperatures that the driver coretemp or amdtemp gives, and the battery

@@ -1,0 +1,27 @@
+
+--hierarchic
+-x
+-y
+-B
+-J
+-J --hierarchic
+-e
+-e -a -y
+-e -J
+-e -c -J
+-e -r
+-e --output-all
+-e=CPU,CONFIGURED,POLARIZATION,ADDRESS,BOOK,DRAWER,SCALMHZ% -a -J
+-e+MODELNAME,MICROCODE -b
+-p
+-p -a
+-p -y
+-p=cpu,cache,online,polarization,configured
+-p+BOGOMIPS -J
+-p --output-all
+-C
+-C -B
+-C -J
+-C --output-all
+-C=NAME,ALL-SIZE -r
+-C+TYPE

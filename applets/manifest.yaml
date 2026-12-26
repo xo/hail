@@ -1475,9 +1475,11 @@ applets:
     reason: Each sets an attribute of a process for the program that it runs.
   - name: iostat
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: sysstat
-    reason: "The formats of sysstat, and the statistics of the kernel over time (W260, tier A)."
+    package: iostat
+    reason: "The use of the processors and the disks, from `/proc/stat` and `/proc/diskstats`, in the text and the JSON of sysstat, with intervals."
   - name: ip
     lists: [busybox]
     tier: "3"
@@ -1732,9 +1734,12 @@ applets:
     reason: "The block devices from `/sys`, the mounts and the properties of udev, in the tree, list, raw, pairs and JSON formats of util-linux, with many columns."
   - name: lscpu
     lists: [other]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: util-linux
-    reason: "The processors, from `/proc/cpuinfo` and `/sys` (W260, tier A)."
+    package: lscpu
+    suites: [util-linux]
+    reason: "The processors, from `/proc/cpuinfo` and `/sys`, in the summary, the tables and the JSON of util-linux."
   - name: lsmem
     lists: [other]
     tier: Later
@@ -1958,9 +1963,11 @@ applets:
     reason: "Small programs with one reference each: binutils, util-linux, vim, sharutils, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each."
   - name: mpstat
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: sysstat
-    reason: "The formats of sysstat, and the statistics of the kernel over time (W260, tier A)."
+    package: mpstat
+    reason: "The use of each processor and the interrupts, from `/proc/stat`, `/proc/interrupts` and `/proc/softirqs`, in the text and the JSON of sysstat, with intervals."
   - name: mt
     lists: [busybox]
     tier: Out

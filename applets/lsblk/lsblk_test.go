@@ -229,19 +229,3 @@ func TestUnsupported(t *testing.T) {
 		}
 	}
 }
-
-// TestHuman checks the sizes with a unit against what util-linux writes.
-func TestHuman(t *testing.T) {
-	for _, c := range []struct {
-		n    uint64
-		want string
-	}{
-		{0, "0B"}, {1023, "1023B"}, {1024, "1K"}, {1536, "1.5K"}, {1075, "1K"}, {1100, "1.1K"},
-		{2047, "2K"}, {256060514304, "238.5G"}, {1073741312, "1024M"}, {2199023255040, "2T"},
-		{1 << 60, "1E"}, {1<<64 - 1, "16E"}, {4000787030016, "3.6T"},
-	} {
-		if got := human(c.n); got != c.want {
-			t.Errorf("human(%d) = %q, want %q", c.n, got, c.want)
-		}
-	}
-}

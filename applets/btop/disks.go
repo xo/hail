@@ -49,6 +49,13 @@ var remotes = map[string]bool{
 // localFuse holds the kinds of FUSE that keep their files on a disk.
 var localFuse = map[string]bool{"fuseblk": true, "fuse.ntfs-3g": true, "fuse.exfat": true}
 
+// inKernel holds the kinds of file systems that only the kernel fills. NetBSD
+// names some of them in /etc/fstab.
+var inKernel = map[string]bool{
+	"proc": true, "procfs": true, "sysfs": true, "devpts": true, "devfs": true, "ptyfs": true, "kernfs": true,
+	"fdesc": true, "fdescfs": true, "linprocfs": true, "linsysfs": true,
+}
+
 // physical holds the kinds of file systems that a disk holds although
 // /proc/filesystems marks them, or that a system without that file has.
 var physical = map[string]bool{
@@ -154,7 +161,7 @@ func (c *collector) wanted() []applet.MountPoint {
 			continue
 		case len(names) > 0 && names[m.Target] == exclude:
 			continue
-		case tab != nil && !tab[m.Target]:
+		case tab != nil && (!tab[m.Target] || inKernel[kind]):
 			continue
 		case kinds != nil && !kinds[kind]:
 			continue
@@ -263,9 +270,9 @@ func (c *collector) readDisks() {
 		d.total, d.used, d.free = float64(st.Blocks)*size, float64(since(st.Blocks, st.Bfree))*size, float64(free)*size
 		n, ok := all[c.device(m.Source, all)]
 		if ok && d.counted && c.elapsed > 0 {
-			d.readRate = float64(since(n.Read, d.last.Read)) / c.elapsed
-			d.writeRate = float64(since(n.Written, d.last.Written)) / c.elapsed
-			d.busy.push(min(float64(since(n.Busy, d.last.Busy))/c.elapsed/1e7, 100))
+			d.readRate = float64(since(n.ReadBytes, d.last.ReadBytes)) / c.elapsed
+			d.writeRate = float64(since(n.WriteBytes, d.last.WriteBytes)) / c.elapsed
+			d.busy.push(min(max((n.BusyTime-d.last.BusyTime).Seconds(), 0)/c.elapsed*100, 100))
 			d.reads.push(d.readRate)
 			d.writes.push(d.writeRate)
 		}

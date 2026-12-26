@@ -15,25 +15,14 @@ import (
 // time. A system that lacks one of them fails with an error that wraps
 // errors.ErrUnsupported.
 type Counters interface {
-	// Disks returns the counters of the disks and of their partitions.
+	// Disks returns the counters of the disks, and of their partitions on
+	// Linux and the drives with a letter on Windows.
 	Disks() ([]DiskCounter, error)
 	// Nets returns the counters of the network interfaces.
 	Nets() ([]NetCounter, error)
 	// Machine returns the name, the speed and the temperatures of the
 	// processors, and the battery. What the system does not give is empty.
 	Machine() (Machine, error)
-}
-
-// DiskCounter holds the counters of a disk or of a partition since the
-// system started.
-type DiskCounter struct {
-	// Name is the name of the device without /dev/, such as sda1, or a
-	// drive of Windows, such as C:.
-	Name string
-	// Read and Written count bytes.
-	Read, Written uint64
-	// Busy is how long the device had work, in nanoseconds.
-	Busy uint64
 }
 
 // NetCounter holds the counters of a network interface since it started.

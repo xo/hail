@@ -159,8 +159,8 @@ moved `nslookup` from later to tier 3 (D89, W258, W259).
 The same day the maintainer added `btop`, `nmap`, `ss`, `lscpu`, `lsmem` and
 `lsns` to that list, and took 12 names out. W260 gives the order of the names
 that stay for later. The first tier of W260 came into hail that day too: `btop`
-(D91, W261), `nmap` (D93, W265), and `getfattr`, `setfattr`, `last` and `lastb` (W264).
-`applets/manifest_test.go`
+(D91, W261), `nmap` (D93, W265), `lscpu`, `iostat` and `mpstat` (W263), and
+`getfattr`, `setfattr`, `last` and `lastb` (W264). `applets/manifest_test.go`
 fails on a name of either release with no row, when the variables
 `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
 
@@ -306,7 +306,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `nsenter` | Later | `setns` fails in a process with more than one thread, and Go has no `setns` between the fork and `execve` (D57). W260, tier C. |
 | `add-shell`, `remove-shell` | Out | They edit `/etc/shells`, a file of the system. The maintainer took them out on 2026-12-26. |
 | `getfattr`, `setfattr` | 2 | Extended attributes through vfs, with the format of the attr package. OpenBSD and Windows have none that hail can reach. "getfattr and setfattr" below says what differs (W264). |
-| `iostat`, `mpstat` | Later | The formats of sysstat, and the statistics of the kernel over time (W260, tier A). |
+| `iostat`, `mpstat` | 3 | The text and the JSON of sysstat, with intervals. "iostat and mpstat" below says what is off (W263). |
 | `lsof` | Later | Many formats, and every kind of open file in `/proc` (W260, tier B). |
 | `lspci`, `lsscsi`, `lsusb` | Later | The names of devices come from databases of IDs that the image does not hold (W260, tier B). |
 | `lzopcat`, `unlzop` | Later | Each needs a format that Go does not have, as for `lzop` (W260, tier C). |
@@ -341,7 +341,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211, W231, W260 and W264 add:
+that W203 to W211, W231, W260, W263 and W264 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -360,6 +360,7 @@ that W203 to W211, W231, W260 and W264 add:
 | `shasum` | 1 | The program of the Perl module Digest::SHA, on the digests and the check of `sha256sum`. "shasum" below says what differs (W231). |
 | `lastb` | 2 | `last` on the logins that failed, in `/var/log/btmp` of Linux (W264). |
 | `btop` | 3 | It draws the state of the system on the whole terminal. The maintainer asked for it on 2026-12-26. "btop" below says what is in (W261, D91). |
+| `lscpu` | 3 | It reads `/proc/cpuinfo` and `/sys`, and has the formats of libsmartcols. "lscpu" below says what is off (W263). |
 | `lsmem`, `lsns` | Later | Tier B of W260. |
 
 ### patch
@@ -704,6 +705,83 @@ need SELinux and the namespaces of a process.
   under every parent.
 - Without `--sysroot`, a system with no `/sys/block` is an error with
   status 32. util-linux shows nothing there.
+
+### lscpu
+
+`lscpu` follows util-linux 2.42.4 (W263). It has the summary, `-e`, `-p`,
+`-C`, `-J`, `-r`, `-B`, `-x`, `-y`, `-a`, `-b`, `-c`, `-s`, `--hierarchic` and
+`--output-all`. It shares the tables and the JSON with `lsblk`, in
+`applets/internal/smartcols`. The tests hold small trees of `/proc` and `/sys`
+that hail wrote for six machines. util-linux read the same trees with
+`--sysroot`.
+
+These parts differ from the reference:
+
+- The names of the companies and the cores of ARM come from a small table in
+  `applets/lscpu/arm.go`. It holds what the public documents of Arm and LLVM
+  name, so a spelling can differ. A part that the table lacks shows no name.
+- The texts of `--help`, `--list-columns` and `--annotate` are those of hail
+  (D53).
+- With `-J -y`, a processor that has no core, socket or book gives a value that
+  is not valid JSON in the reference. The applet writes a string there.
+- The name of the hypervisor of a virtual machine comes from the instruction
+  CPUID. Only a build by Go for amd64 has it.
+- On a live system of arm64, there is no line `CPU op-mode(s)`. The lines about
+  clusters of ARM are not there.
+- A damaged file of `/proc` or `/sys` can give another answer. For example, the
+  reference can show `-1.0000` for a speed that it cannot read.
+
+Outside Linux, `lscpu` without `--sysroot` asks the part `CPUs` of the host. No
+system gives the line `Flags`.
+
+| System | What it shows |
+| --- | --- |
+| macOS | The model, the counts of cores and sockets, the caches and the speeds. `-e`, `-p` and `-C` show the counts, and not which processors share a core or a cache. |
+| FreeBSD, NetBSD, OpenBSD | The same, from sysctl and CPUID. A processor of Intel with two kinds of cores shows no counts of cores and no caches. |
+| Windows | The model, and the core, the socket, the node and the caches of each processor. |
+
+### iostat and mpstat
+
+Both follow sysstat 12.8.0 (W263), and share `applets/internal/sysstat`. The
+clock comes from the invocation. Ctrl-C ends the wait, and `mpstat` then writes
+its averages, as the reference does.
+
+These parts differ from the reference:
+
+- A usage error points to `--help`, where the reference prints its help. The
+  reference has no `--help`.
+- Dates and times have the form of the C locale. `S_TIME_FORMAT=ISO` works.
+- `iostat -g` writes the right totals and the right mean of `%util`. In later
+  reports, the reference counts the members of a group again.
+- `iostat` shows the disks in the order of the system. For `-g` without a
+  device, the reference uses the order of a folder.
+- `iostat -N` works at any place on the line. In the reference, it changes only
+  the names after it.
+- `iostat DEVICE` shows a device that appears after the start. A device that
+  goes away and comes back is compared with its last counters. A device that is
+  named twice shows once.
+- `iostat -o JSON -x` with a group that has no disk writes valid JSON.
+- `mpstat -I` without `/proc/interrupts` or `/proc/softirqs` gives an error with
+  status 2. The reference shows empty tables.
+- `mpstat -H` changes nothing. The applet always finds a processor that goes
+  away or comes back.
+
+Outside Linux, the times come from the part `Procs` of the host, as for
+`vmstat`. A state that the system does not count, such as `%iowait`, shows
+0.00. The counters of the disks come from the part `DiskIO`. A report leaves
+out each column whose counter the system does not give, and shows whole disks
+only.
+
+| System | `iostat` | `mpstat` |
+| --- | --- | --- |
+| macOS | `-c` only. The counters of the disks need IOKit, and `iostat` says so with status 1. | The line of all processors. `-P` gives an error. |
+| FreeBSD | All but the merged requests and the flushes | Yes, with `-I SUM` |
+| NetBSD | The counts, the sizes, the queue and `%util` | Yes, without `-I` |
+| OpenBSD | The counts, the sizes and `%util` | Yes, without `-I` |
+| Windows | All but the discards, the merged requests and the flushes. The names are those of `lsblk`, such as `sda`. | Yes, with `-I SUM` |
+
+`mpstat -T` and `-I CPU` need files of Linux, and give an error on the other
+systems.
 
 ### sdiff
 
@@ -2805,6 +2883,8 @@ type Host struct {
 	// Counters gives the counters of the disks and of the network
 	// interfaces, and the state of the machine, for btop.
 	Counters Counters
+	CPUs   CPUs   // the processors, for lscpu
+	DiskIO DiskIO // the counters of the disks, for iostat
 }
 ```
 

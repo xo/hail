@@ -15,10 +15,6 @@ import (
 // not wrap.
 var procGetSystemPowerStatus = windows.NewLazySystemDLL("kernel32.dll").NewProc("GetSystemPowerStatus")
 
-// ioctlPerformance is IOCTL_DISK_PERFORMANCE. It needs no right on the
-// device.
-const ioctlPerformance = 0x00070020
-
 // systemCounters is the part Counters of Windows.
 type systemCounters struct{}
 
@@ -33,6 +29,7 @@ func (systemCounters) Disks() ([]DiskCounter, error) {
 	if err != nil {
 		return nil, fmt.Errorf("GetLogicalDrives: %w", err)
 	}
+	boot := bootTicks()
 	var disks []DiskCounter
 	for i := range 26 {
 		drive := string(rune('A'+i)) + ":"
@@ -48,7 +45,7 @@ func (systemCounters) Disks() ([]DiskCounter, error) {
 		if err != nil {
 			continue
 		}
-		if d, ok := decodeDiskPerformance(drive, control(h, ioctlPerformance, nil, winPerformanceSize)); ok {
+		if d, ok := decodeWindowsDisk(drive, control(h, ioctlPerformance, nil, 128), boot); ok {
 			disks = append(disks, d)
 		}
 		_ = windows.CloseHandle(h)

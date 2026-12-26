@@ -1,0 +1,2316 @@
+$ iostat
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ iostat 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          28.75    0.25    5.62    4.12    0.00   61.25
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0            634.76      7619.05     16904.76       487.62      16000      35500       1024
+nvme0n1         623.81      7619.05     16904.76       487.62      16000      35500       1024
+sda              17.62       738.10       214.29         0.00       1550        450          0
+zram0             0.00         0.00         0.00         0.00          0          0          0
+
+
+$ iostat 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          28.75    0.25    5.62    4.12    0.00   61.25
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0            634.76      7619.05     16904.76       487.62      16000      35500       1024
+nvme0n1         623.81      7619.05     16904.76       487.62      16000      35500       1024
+sda              17.62       738.10       214.29         0.00       1550        450          0
+zram0             0.00         0.00         0.00         0.00          0          0          0
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          21.62    0.12    7.75    2.12    0.25   68.12
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0              1.43         1.90         3.81         0.00          4          8          0
+nvme0n1           1.43         1.90         3.81         0.00          4          8          0
+sda               0.00         0.00         0.00         0.00          0          0          0
+zram0             0.00         0.00         0.00         0.00          0          0          0
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          13.38    0.00    6.88    0.25    0.00   79.50
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0          10000.00    571428.57    452380.95         0.00    1200000     950000          0
+nvme0n1        9523.81    571428.57    452380.95         0.00    1200000     950000          0
+sda               0.00         0.00         0.00         0.00          0          0          0
+zram0             5.71         9.52        13.33         0.00         20         28          0
+
+
+$ iostat -c
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+
+
+$ iostat -c 2 3
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          28.75    0.25    5.62    4.12    0.00   61.25
+
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          21.62    0.12    7.75    2.12    0.25   68.12
+
+
+
+$ iostat -d
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ iostat -d -m
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    MB_read/s    MB_wrtn/s    MB_dscd/s    MB_read    MB_wrtn    MB_dscd
+dm-0             36.39         0.52         1.18         0.12      19921      44873       4394
+nvme0n1          35.11         0.53         1.18         0.12      20019      44921       4394
+sda               3.16         0.09         0.03         0.00       3515       1171          0
+zram0             0.18         0.00         0.00         0.00          7         19          0
+
+
+$ iostat -d -G
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    GB_read/s    GB_wrtn/s    GB_dscd/s    GB_read    GB_wrtn    GB_dscd
+dm-0             36.39         0.00         0.00         0.00         19         43          4
+nvme0n1          35.11         0.00         0.00         0.00         19         43          4
+sda               3.16         0.00         0.00         0.00          3          1          0
+zram0             0.18         0.00         0.00         0.00          0          0          0
+
+
+$ iostat -d -k sda
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+
+
+$ iostat -km
+a usage error
+status 1
+$ iostat -d -s
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s     kB_w+d/s    kB_read     kB_w+d
+dm-0             36.39       536.84      1327.63   20400000   50450000
+nvme0n1          35.11       539.47      1328.94   20500000   50500000
+sda               3.16        94.74        31.58    3600000    1200000
+zram0             0.18         0.21         0.53       8000      20000
+
+
+$ iostat -d -z 2 3
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0            634.76      7619.05     16904.76       487.62      16000      35500       1024
+nvme0n1         623.81      7619.05     16904.76       487.62      16000      35500       1024
+sda              17.62       738.10       214.29         0.00       1550        450          0
+
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0              1.43         1.90         3.81         0.00          4          8          0
+nvme0n1           1.43         1.90         3.81         0.00          4          8          0
+
+
+$ iostat -d -z ALL 2 3
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0            634.76      7619.05     16904.76       487.62      16000      35500       1024
+nvme0n1         623.81      7619.05     16904.76       487.62      16000      35500       1024
+sda              17.62       738.10       214.29         0.00       1550        450          0
+
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0              1.43         1.90         3.81         0.00          4          8          0
+nvme0n1           1.43         1.90         3.81         0.00          4          8          0
+
+
+$ iostat -y 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          28.75    0.25    5.62    4.12    0.00   61.25
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0            634.76      7619.05     16904.76       487.62      16000      35500       1024
+nvme0n1         623.81      7619.05     16904.76       487.62      16000      35500       1024
+sda              17.62       738.10       214.29         0.00       1550        450          0
+zram0             0.00         0.00         0.00         0.00          0          0          0
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          21.62    0.12    7.75    2.12    0.25   68.12
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0              1.43         1.90         3.81         0.00          4          8          0
+nvme0n1           1.43         1.90         3.81         0.00          4          8          0
+sda               0.00         0.00         0.00         0.00          0          0          0
+zram0             0.00         0.00         0.00         0.00          0          0          0
+
+
+$ iostat -y 2 1
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          28.75    0.25    5.62    4.12    0.00   61.25
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0            634.76      7619.05     16904.76       487.62      16000      35500       1024
+nvme0n1         623.81      7619.05     16904.76       487.62      16000      35500       1024
+sda              17.62       738.10       214.29         0.00       1550        450          0
+zram0             0.00         0.00         0.00         0.00          0          0          0
+
+
+$ iostat -y -d
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ iostat -x
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+dm-0            13.72    536.84     0.00   0.00    0.19    39.12   22.63   1209.21     0.00   0.00    0.72    53.43    0.03    118.42     0.00   0.00    3.42  3750.00    0.00    0.00    0.02   0.63
+nvme0n1         13.76    539.47     0.03   0.23    0.19    39.20   21.32   1210.52     1.42   6.25    0.51    56.79    0.03    118.42     0.00   0.25    3.33  3750.00    0.02    1.44    0.01   0.61
+sda              2.37     94.74     0.11   4.26    6.78    40.00    0.79     31.58     0.24  23.08   10.00    40.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00   15.00    0.02   1.18
+zram0            0.05      0.21     0.00   0.00    0.01     4.00    0.13      0.53     0.00   0.00    0.01     4.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+
+
+$ iostat -x 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+dm-0            13.72    536.84     0.00   0.00    0.19    39.12   22.63   1209.21     0.00   0.00    0.72    53.43    0.03    118.42     0.00   0.00    3.42  3750.00    0.00    0.00    0.02   0.63
+nvme0n1         13.76    539.47     0.03   0.23    0.19    39.20   21.32   1210.52     1.42   6.25    0.51    56.79    0.03    118.42     0.00   0.25    3.33  3750.00    0.02    1.44    0.01   0.61
+sda              2.37     94.74     0.11   4.26    6.78    40.00    0.79     31.58     0.24  23.08   10.00    40.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00   15.00    0.02   1.18
+zram0            0.05      0.21     0.00   0.00    0.01     4.00    0.13      0.53     0.00   0.00    0.01     4.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          28.75    0.25    5.62    4.12    0.00   61.25
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+dm-0           191.90   7619.05     0.00   0.00    0.20    39.70  438.10  16904.76     0.00   0.00    0.54    38.59    4.76    487.62     0.00   0.00    0.60   102.40    0.00    0.00    0.28  43.33
+nvme0n1        190.48   7619.05     1.43   0.74    0.20    40.00  428.57  16904.76    14.29   3.23    0.46    39.44    4.76    487.62     0.48   9.09    0.50   102.40    1.43    1.33    0.23  42.86
+sda             11.90    738.10     0.48   3.85   10.40    62.00    5.71    214.29     1.90  25.00   10.83    37.50    0.00      0.00     0.00   0.00    0.00     0.00    0.48   15.00    0.19  71.43
+zram0            0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          21.62    0.12    7.75    2.12    0.25   68.12
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+dm-0             0.48      1.90     0.00   0.00    0.00     4.00    0.95      3.81     0.00   0.00    0.50     4.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.10
+nvme0n1          0.48      1.90     0.00   0.00    0.00     4.00    0.95      3.81     0.00   0.00    0.50     4.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.10
+sda              0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+zram0            0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          13.38    0.00    6.88    0.25    0.00   79.50
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+dm-0          6142.86 571428.57     0.00   0.00    0.24    93.02 3857.14 452380.95     0.00   0.00    1.22   117.28    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    6.19  95.19
+nvme0n1       5714.29 571428.57   428.57   6.98    0.25   100.00 3809.52 452380.95    47.62   1.23    1.12   118.75    0.00      0.00     0.00   0.00    0.00     0.00    4.29    2.00    5.72  95.24
+sda              0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+zram0            2.38      9.52     0.00   0.00    0.00     4.00    3.33     13.33     0.00   0.00    0.14     4.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.05
+
+
+$ iostat -x -m sda nvme0n1 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme0n1         13.76      0.53     0.03   0.23    0.19    39.20   21.32      1.18     1.42   6.25    0.51    56.79    0.03      0.12     0.00   0.25    3.33  3750.00    0.02    1.44    0.01   0.61
+sda              2.37      0.09     0.11   4.26    6.78    40.00    0.79      0.03     0.24  23.08   10.00    40.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00   15.00    0.02   1.18
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          28.75    0.25    5.62    4.12    0.00   61.25
+
+Device            r/s     rMB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wMB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dMB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+nvme0n1        190.48      7.44     1.43   0.74    0.20    40.00  428.57     16.51    14.29   3.23    0.46    39.44    4.76      0.48     0.48   9.09    0.50   102.40    1.43    1.33    0.23  42.86
+sda             11.90      0.72     0.48   3.85   10.40    62.00    5.71      0.21     1.90  25.00   10.83    37.50    0.00      0.00     0.00   0.00    0.00     0.00    0.48   15.00    0.19  71.43
+
+
+$ iostat -x -s 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device             tps      kB/s    rqm/s   await  areq-sz  aqu-sz  %util
+dm-0             36.39   1864.47     0.00    0.52    51.24    0.02   0.63
+nvme0n1          35.11   1868.42     1.45    0.38    53.22    0.01   0.61
+sda               3.16    126.32     0.34    7.58    40.00    0.02   1.18
+zram0             0.18      0.74     0.00    0.01     4.00    0.00   0.00
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          28.75    0.25    5.62    4.12    0.00   61.25
+
+Device             tps      kB/s    rqm/s   await  areq-sz  aqu-sz  %util
+dm-0            634.76  25011.43     0.00    0.44    39.40    0.28  43.33
+nvme0n1         623.81  25011.43    16.19    0.38    40.09    0.23  42.86
+sda              17.62    952.38     2.38   10.54    54.05    0.19  71.43
+zram0             0.00      0.00     0.00    0.00     0.00    0.00   0.00
+
+
+$ iostat -xd sda
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+sda              2.37     94.74     0.11   4.26    6.78    40.00    0.79     31.58     0.24  23.08   10.00    40.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00   15.00    0.02   1.18
+
+
+$ iostat -d -t 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+12/26/26 13:00:00
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+12/26/26 13:00:02
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0            634.76      7619.05     16904.76       487.62      16000      35500       1024
+nvme0n1         623.81      7619.05     16904.76       487.62      16000      35500       1024
+sda              17.62       738.10       214.29         0.00       1550        450          0
+zram0             0.00         0.00         0.00         0.00          0          0          0
+
+
+$ iostat -d -U sda
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+1798290000
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+
+
+$ iostat -h
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.8%    0.0%    1.1%    0.1%    0.0%   96.0%
+
+      tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd Device
+    36.39       536.8k         1.2M       118.4k      19.5G      43.8G       4.3G dm-0
+    35.11       539.5k         1.2M       118.4k      19.6G      43.9G       4.3G nvme0n1
+     3.16        94.7k        31.6k         0.0k       3.4G       1.1G       0.0k sda
+     0.18         0.2k         0.5k         0.0k       7.8M      19.5M       0.0k zram0
+
+
+$ iostat -h 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.8%    0.0%    1.1%    0.1%    0.0%   96.0%
+
+      tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd Device
+    36.39       536.8k         1.2M       118.4k      19.5G      43.8G       4.3G dm-0
+    35.11       539.5k         1.2M       118.4k      19.6G      43.9G       4.3G nvme0n1
+     3.16        94.7k        31.6k         0.0k       3.4G       1.1G       0.0k sda
+     0.18         0.2k         0.5k         0.0k       7.8M      19.5M       0.0k zram0
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          28.7%    0.2%    5.6%    4.1%    0.0%   61.3%
+
+      tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd Device
+   634.76         7.4M        16.5M       487.6k      15.6M      34.7M       1.0M dm-0
+   623.81         7.4M        16.5M       487.6k      15.6M      34.7M       1.0M nvme0n1
+    17.62       738.1k       214.3k         0.0k       1.5M     450.0k       0.0k sda
+     0.00         0.0k         0.0k         0.0k       0.0k       0.0k       0.0k zram0
+
+
+$ iostat -h -x
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.8%    0.0%    1.1%    0.1%    0.0%   96.0%
+
+     r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz Device
+   13.72    536.8k     0.00   0.0%    0.19    39.1k dm-0
+   13.76    539.5k     0.03   0.2%    0.19    39.2k nvme0n1
+    2.37     94.7k     0.11   4.3%    6.78    40.0k sda
+    0.05      0.2k     0.00   0.0%    0.01     4.0k zram0
+
+     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz Device
+   22.63      1.2M     0.00   0.0%    0.72    53.4k dm-0
+   21.32      1.2M     1.42   6.2%    0.51    56.8k nvme0n1
+    0.79     31.6k     0.24  23.1%   10.00    40.0k sda
+    0.13      0.5k     0.00   0.0%    0.01     4.0k zram0
+
+     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz Device
+    0.03    118.4k     0.00   0.0%    3.42     3.7M dm-0
+    0.03    118.4k     0.00   0.2%    3.33     3.7M nvme0n1
+    0.00      0.0k     0.00   0.0%    0.00     0.0k sda
+    0.00      0.0k     0.00   0.0%    0.00     0.0k zram0
+
+     f/s f_await  aqu-sz  %util Device
+    0.00    0.00    0.02   0.6% dm-0
+    0.02    1.44    0.01   0.6% nvme0n1
+    0.00   15.00    0.02   1.2% sda
+    0.00    0.00    0.00   0.0% zram0
+
+
+$ iostat --human -x sda 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.8%    0.0%    1.1%    0.1%    0.0%   96.0%
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+sda              2.37     94.7k     0.11   4.3%    6.78    40.0k    0.79     31.6k     0.24  23.1%   10.00    40.0k    0.00      0.0k     0.00   0.0%    0.00     0.0k    0.00   15.00    0.02   1.2%
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          28.7%    0.2%    5.6%    4.1%    0.0%   61.3%
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+sda             11.90    738.1k     0.48   3.8%   10.40    62.0k    5.71    214.3k     1.90  25.0%   10.83    37.5k    0.00      0.0k     0.00   0.0%    0.00     0.0k    0.48   15.00    0.19  71.4%
+
+
+$ iostat --pretty -d
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+      tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd Device
+    36.39       536.84      1209.21       118.42   20400000   45950000    4500000 dm-0
+    35.11       539.47      1210.52       118.42   20500000   46000000    4500000 nvme0n1
+     3.16        94.74        31.58         0.00    3600000    1200000          0 sda
+     0.18         0.21         0.53         0.00       8000      20000          0 zram0
+
+
+$ iostat --pretty --compact -x
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+     r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util Device
+   13.72    536.84     0.00   0.00    0.19    39.12   22.63   1209.21     0.00   0.00    0.72    53.43    0.03    118.42     0.00   0.00    3.42  3750.00    0.00    0.00    0.02   0.63 dm-0
+   13.76    539.47     0.03   0.23    0.19    39.20   21.32   1210.52     1.42   6.25    0.51    56.79    0.03    118.42     0.00   0.25    3.33  3750.00    0.02    1.44    0.01   0.61 nvme0n1
+    2.37     94.74     0.11   4.26    6.78    40.00    0.79     31.58     0.24  23.08   10.00    40.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00   15.00    0.02   1.18 sda
+    0.05      0.21     0.00   0.00    0.01     4.00    0.13      0.53     0.00   0.00    0.01     4.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00 zram0
+
+
+$ iostat -d --dec=0
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0                36          537         1209          118   20400000   45950000    4500000
+nvme0n1             35          539         1211          118   20500000   46000000    4500000
+sda                  3           95           32            0    3600000    1200000          0
+zram0                0            0            1            0       8000      20000          0
+
+
+$ iostat -x --dec=1 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+            2.8     0.0     1.1     0.1     0.0    96.0
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+dm-0             13.7     536.8      0.0    0.0     0.2     39.1    22.6    1209.2      0.0    0.0     0.7     53.4     0.0     118.4      0.0    0.0     3.4   3750.0     0.0     0.0     0.0    0.6
+nvme0n1          13.8     539.5      0.0    0.2     0.2     39.2    21.3    1210.5      1.4    6.2     0.5     56.8     0.0     118.4      0.0    0.2     3.3   3750.0     0.0     1.4     0.0    0.6
+sda               2.4      94.7      0.1    4.3     6.8     40.0     0.8      31.6      0.2   23.1    10.0     40.0     0.0       0.0      0.0    0.0     0.0      0.0     0.0    15.0     0.0    1.2
+zram0             0.1       0.2      0.0    0.0     0.0      4.0     0.1       0.5      0.0    0.0     0.0      4.0     0.0       0.0      0.0    0.0     0.0      0.0     0.0     0.0     0.0    0.0
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           28.7     0.2     5.6     4.1     0.0    61.3
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+dm-0            191.9    7619.0      0.0    0.0     0.2     39.7   438.1   16904.8      0.0    0.0     0.5     38.6     4.8     487.6      0.0    0.0     0.6    102.4     0.0     0.0     0.3   43.3
+nvme0n1         190.5    7619.0      1.4    0.7     0.2     40.0   428.6   16904.8     14.3    3.2     0.5     39.4     4.8     487.6      0.5    9.1     0.5    102.4     1.4     1.3     0.2   42.9
+sda              11.9     738.1      0.5    3.8    10.4     62.0     5.7     214.3      1.9   25.0    10.8     37.5     0.0       0.0      0.0    0.0     0.0      0.0     0.5    15.0     0.2   71.4
+zram0             0.0       0.0      0.0    0.0     0.0      0.0     0.0       0.0      0.0    0.0     0.0      0.0     0.0       0.0      0.0    0.0     0.0      0.0     0.0     0.0     0.0    0.0
+
+
+$ iostat --dec=3
+a usage error
+status 1
+$ iostat -h -d -m
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+      tps    MB_read/s    MB_wrtn/s    MB_dscd/s    MB_read    MB_wrtn    MB_dscd Device
+    36.39       536.8k         1.2M       118.4k      19.5G      43.8G       4.3G dm-0
+    35.11       539.5k         1.2M       118.4k      19.6G      43.9G       4.3G nvme0n1
+     3.16        94.7k        31.6k         0.0k       3.4G       1.1G       0.0k sda
+     0.18         0.2k         0.5k         0.0k       7.8M      19.5M       0.0k zram0
+
+
+$ iostat -p
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+nvme0n1p1         0.03         1.18         0.00         0.00      45000         20          0
+nvme0n1p2        35.06       538.16      1210.52       118.42   20450000   45999980    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ iostat -p 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+nvme0n1p1         0.03         1.18         0.00         0.00      45000         20          0
+nvme0n1p2        35.06       538.16      1210.52       118.42   20450000   45999980    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+          28.75    0.25    5.62    4.12    0.00   61.25
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+nvme0n1         623.81      7619.05     16904.76       487.62      16000      35500       1024
+nvme0n1p1         0.00         0.00         0.00         0.00          0          0          0
+nvme0n1p2       619.05      7619.05     16904.76       487.62      16000      35500       1024
+sda              17.62       738.10       214.29         0.00       1550        450          0
+sda1             17.62       738.10       214.29         0.00       1550        450          0
+dm-0            634.76      7619.05     16904.76       487.62      16000      35500       1024
+zram0             0.00         0.00         0.00         0.00          0          0          0
+
+
+$ iostat -p ALL
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+nvme0n1p1         0.03         1.18         0.00         0.00      45000         20          0
+nvme0n1p2        35.06       538.16      1210.52       118.42   20450000   45999980    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+loop0             0.00         0.00         0.00         0.00          0          0          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ iostat -d -p sda
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+
+
+$ iostat -d -p sda,dm-0
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+
+
+$ iostat -d -p sda1 nvme0n1
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+
+
+$ iostat -d -p ALL sda nvme0n1
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+nvme0n1p1         0.03         1.18         0.00         0.00      45000         20          0
+nvme0n1p2        35.06       538.16      1210.52       118.42   20450000   45999980    4500000
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+loop0             0.00         0.00         0.00         0.00          0          0          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ iostat -d -p nvme0n1 sda1 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+nvme0n1p1         0.03         1.18         0.00         0.00      45000         20          0
+nvme0n1p2        35.06       538.16      1210.52       118.42   20450000   45999980    4500000
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+nvme0n1         623.81      7619.05     16904.76       487.62      16000      35500       1024
+nvme0n1p1         0.00         0.00         0.00         0.00          0          0          0
+nvme0n1p2       619.05      7619.05     16904.76       487.62      16000      35500       1024
+sda1             17.62       738.10       214.29         0.00       1550        450          0
+
+
+$ iostat -d sda1 nvme0n1p1 sda
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+nvme0n1p1         0.03         1.18         0.00         0.00      45000         20          0
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+
+
+$ iostat -d ALL
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+loop0             0.00         0.00         0.00         0.00          0          0          0
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ iostat -d /dev/sda
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+
+
+$ iostat -d /dev/mapper/vg-root
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+
+
+$ iostat -d /dev/disk/by-id/ata-HAIL_1
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+
+
+$ iostat -d nosuch
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+
+
+$ iostat -d sda sda
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+
+
+$ iostat -N -d
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+vg-root          36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ iostat -N -d vg-root
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+vg-root          36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+
+
+$ iostat -N -p -d
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+nvme0n1p1         0.03         1.18         0.00         0.00      45000         20          0
+nvme0n1p2        35.06       538.16      1210.52       118.42   20450000   45999980    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+vg-root          36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ iostat -j ID -d
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+      tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd Device
+    36.39       536.84      1209.21       118.42   20400000   45950000    4500000 dm-0
+    35.11       539.47      1210.52       118.42   20500000   46000000    4500000 nvme-HAIL_2
+     3.16        94.74        31.58         0.00    3600000    1200000          0 ata-HAIL_1
+     0.18         0.21         0.53         0.00       8000      20000          0 zram0
+
+
+$ iostat -j id -d ata-HAIL_1
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+      tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd Device
+     3.16        94.74        31.58         0.00    3600000    1200000          0 ata-HAIL_1
+
+
+$ iostat -j ID -p -d
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+      tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd Device
+    35.11       539.47      1210.52       118.42   20500000   46000000    4500000 nvme-HAIL_2
+     0.03         1.18         0.00         0.00      45000         20          0 nvme0n1p1
+    35.06       538.16      1210.52       118.42   20450000   45999980    4500000 nvme0n1p2
+     3.16        94.74        31.58         0.00    3600000    1200000          0 ata-HAIL_1
+     3.13        93.42        31.58         0.00    3550000    1200000          0 ata-HAIL_1-part1
+    36.39       536.84      1209.21       118.42   20400000   45950000    4500000 dm-0
+     0.18         0.21         0.53         0.00       8000      20000          0 zram0
+
+
+$ iostat -j LABEL -x
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+     r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz Device
+   13.72    536.84     0.00   0.00    0.19    39.12 root
+   13.76    539.47     0.03   0.23    0.19    39.20 nvme0n1
+    2.37     94.74     0.11   4.26    6.78    40.00 sda
+    0.05      0.21     0.00   0.00    0.01     4.00 zram0
+
+     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz Device
+   22.63   1209.21     0.00   0.00    0.72    53.43 root
+   21.32   1210.52     1.42   6.25    0.51    56.79 nvme0n1
+    0.79     31.58     0.24  23.08   10.00    40.00 sda
+    0.13      0.53     0.00   0.00    0.01     4.00 zram0
+
+     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz Device
+    0.03    118.42     0.00   0.00    3.42  3750.00 root
+    0.03    118.42     0.00   0.25    3.33  3750.00 nvme0n1
+    0.00      0.00     0.00   0.00    0.00     0.00 sda
+    0.00      0.00     0.00   0.00    0.00     0.00 zram0
+
+     f/s f_await  aqu-sz  %util Device
+    0.00    0.00    0.02   0.63 root
+    0.02    1.44    0.01   0.61 nvme0n1
+    0.00   15.00    0.02   1.18 sda
+    0.00    0.00    0.00   0.00 zram0
+
+
+$ iostat -d -g one sda dm-0 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+ one             39.54       631.58      1240.79       118.42   24000000   47150000    4500000
+
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda              17.62       738.10       214.29         0.00       1550        450          0
+dm-0            634.76      7619.05     16904.76       487.62      16000      35500       1024
+ one            652.38      8357.14     17119.05       487.62      17550      35950       1024
+
+
+$ iostat -d -g one sda1 dm-0 -g two nvme0n1 sda1 -p sda
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+ one             39.52       630.26      1240.79       118.42   23950000   47150000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+ two             38.27       634.21      1242.10       118.42   24100000   47200000    4500000
+
+
+$ iostat -d -g one sda -g two dm-0 zram0 -H
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+ one              3.16        94.74        31.58         0.00    3600000    1200000          0
+ two             36.57       537.05      1209.73       118.42   20408000   45970000    4500000
+
+
+$ iostat -d nvme0n1 -g one -p sda
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+ one              6.29       188.16        63.16         0.00    7150000    2400000          0
+
+
+$ iostat -d -H
+a usage error
+status 1
+$ iostat -d -g one -p
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+nvme0n1p1         0.03         1.18         0.00         0.00      45000         20          0
+nvme0n1p2        35.06       538.16      1210.52       118.42   20450000   45999980    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+sda1              3.13        93.42        31.58         0.00    3550000    1200000          0
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+ one            113.06      1804.02      3693.94       355.26   68553000  140370000   13500000
+
+
+$ iostat -o JSON
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+				{
+					"avg-cpu":  {"user": 2.83, "nice": 0.00, "system": 1.13, "iowait": 0.05, "steal": 0.00, "idle": 95.98},
+					"disk": [
+						{"disk_device": "dm-0", "tps": 36.39, "kB_read/s": 536.84, "kB_wrtn/s": 1209.21, "kB_dscd/s": 118.42, "kB_read": 20400000, "kB_wrtn": 45950000, "kB_dscd": 4500000},
+						{"disk_device": "nvme0n1", "tps": 35.11, "kB_read/s": 539.47, "kB_wrtn/s": 1210.52, "kB_dscd/s": 118.42, "kB_read": 20500000, "kB_wrtn": 46000000, "kB_dscd": 4500000},
+						{"disk_device": "sda", "tps": 3.16, "kB_read/s": 94.74, "kB_wrtn/s": 31.58, "kB_dscd/s": 0.00, "kB_read": 3600000, "kB_wrtn": 1200000, "kB_dscd": 0},
+						{"disk_device": "zram0", "tps": 0.18, "kB_read/s": 0.21, "kB_wrtn/s": 0.53, "kB_dscd/s": 0.00, "kB_read": 8000, "kB_wrtn": 20000, "kB_dscd": 0}
+					]
+				}
+			]
+		}
+	]
+}}
+$ iostat -o JSON 2 2
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+				{
+					"avg-cpu":  {"user": 2.83, "nice": 0.00, "system": 1.13, "iowait": 0.05, "steal": 0.00, "idle": 95.98},
+					"disk": [
+						{"disk_device": "dm-0", "tps": 36.39, "kB_read/s": 536.84, "kB_wrtn/s": 1209.21, "kB_dscd/s": 118.42, "kB_read": 20400000, "kB_wrtn": 45950000, "kB_dscd": 4500000},
+						{"disk_device": "nvme0n1", "tps": 35.11, "kB_read/s": 539.47, "kB_wrtn/s": 1210.52, "kB_dscd/s": 118.42, "kB_read": 20500000, "kB_wrtn": 46000000, "kB_dscd": 4500000},
+						{"disk_device": "sda", "tps": 3.16, "kB_read/s": 94.74, "kB_wrtn/s": 31.58, "kB_dscd/s": 0.00, "kB_read": 3600000, "kB_wrtn": 1200000, "kB_dscd": 0},
+						{"disk_device": "zram0", "tps": 0.18, "kB_read/s": 0.21, "kB_wrtn/s": 0.53, "kB_dscd/s": 0.00, "kB_read": 8000, "kB_wrtn": 20000, "kB_dscd": 0}
+					]
+				},
+				{
+					"avg-cpu":  {"user": 28.75, "nice": 0.25, "system": 5.62, "iowait": 4.12, "steal": 0.00, "idle": 61.25},
+					"disk": [
+						{"disk_device": "dm-0", "tps": 634.76, "kB_read/s": 7619.05, "kB_wrtn/s": 16904.76, "kB_dscd/s": 487.62, "kB_read": 16000, "kB_wrtn": 35500, "kB_dscd": 1024},
+						{"disk_device": "nvme0n1", "tps": 623.81, "kB_read/s": 7619.05, "kB_wrtn/s": 16904.76, "kB_dscd/s": 487.62, "kB_read": 16000, "kB_wrtn": 35500, "kB_dscd": 1024},
+						{"disk_device": "sda", "tps": 17.62, "kB_read/s": 738.10, "kB_wrtn/s": 214.29, "kB_dscd/s": 0.00, "kB_read": 1550, "kB_wrtn": 450, "kB_dscd": 0},
+						{"disk_device": "zram0", "tps": 0.00, "kB_read/s": 0.00, "kB_wrtn/s": 0.00, "kB_dscd/s": 0.00, "kB_read": 0, "kB_wrtn": 0, "kB_dscd": 0}
+					]
+				}
+			]
+		}
+	]
+}}
+$ iostat -o JSON 2
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+				{
+					"avg-cpu":  {"user": 2.83, "nice": 0.00, "system": 1.13, "iowait": 0.05, "steal": 0.00, "idle": 95.98},
+					"disk": [
+						{"disk_device": "dm-0", "tps": 36.39, "kB_read/s": 536.84, "kB_wrtn/s": 1209.21, "kB_dscd/s": 118.42, "kB_read": 20400000, "kB_wrtn": 45950000, "kB_dscd": 4500000},
+						{"disk_device": "nvme0n1", "tps": 35.11, "kB_read/s": 539.47, "kB_wrtn/s": 1210.52, "kB_dscd/s": 118.42, "kB_read": 20500000, "kB_wrtn": 46000000, "kB_dscd": 4500000},
+						{"disk_device": "sda", "tps": 3.16, "kB_read/s": 94.74, "kB_wrtn/s": 31.58, "kB_dscd/s": 0.00, "kB_read": 3600000, "kB_wrtn": 1200000, "kB_dscd": 0},
+						{"disk_device": "zram0", "tps": 0.18, "kB_read/s": 0.21, "kB_wrtn/s": 0.53, "kB_dscd/s": 0.00, "kB_read": 8000, "kB_wrtn": 20000, "kB_dscd": 0}
+					]
+				},
+				{
+					"avg-cpu":  {"user": 28.75, "nice": 0.25, "system": 5.62, "iowait": 4.12, "steal": 0.00, "idle": 61.25},
+					"disk": [
+						{"disk_device": "dm-0", "tps": 634.76, "kB_read/s": 7619.05, "kB_wrtn/s": 16904.76, "kB_dscd/s": 487.62, "kB_read": 16000, "kB_wrtn": 35500, "kB_dscd": 1024},
+						{"disk_device": "nvme0n1", "tps": 623.81, "kB_read/s": 7619.05, "kB_wrtn/s": 16904.76, "kB_dscd/s": 487.62, "kB_read": 16000, "kB_wrtn": 35500, "kB_dscd": 1024},
+						{"disk_device": "sda", "tps": 17.62, "kB_read/s": 738.10, "kB_wrtn/s": 214.29, "kB_dscd/s": 0.00, "kB_read": 1550, "kB_wrtn": 450, "kB_dscd": 0},
+						{"disk_device": "zram0", "tps": 0.00, "kB_read/s": 0.00, "kB_wrtn/s": 0.00, "kB_dscd/s": 0.00, "kB_read": 0, "kB_wrtn": 0, "kB_dscd": 0}
+					]
+				},
+				{
+					"avg-cpu":  {"user": 21.62, "nice": 0.12, "system": 7.75, "iowait": 2.12, "steal": 0.25, "idle": 68.12},
+					"disk": [
+						{"disk_device": "dm-0", "tps": 1.43, "kB_read/s": 1.90, "kB_wrtn/s": 3.81, "kB_dscd/s": 0.00, "kB_read": 4, "kB_wrtn": 8, "kB_dscd": 0},
+						{"disk_device": "nvme0n1", "tps": 1.43, "kB_read/s": 1.90, "kB_wrtn/s": 3.81, "kB_dscd/s": 0.00, "kB_read": 4, "kB_wrtn": 8, "kB_dscd": 0},
+						{"disk_device": "sda", "tps": 0.00, "kB_read/s": 0.00, "kB_wrtn/s": 0.00, "kB_dscd/s": 0.00, "kB_read": 0, "kB_wrtn": 0, "kB_dscd": 0},
+						{"disk_device": "zram0", "tps": 0.00, "kB_read/s": 0.00, "kB_wrtn/s": 0.00, "kB_dscd/s": 0.00, "kB_read": 0, "kB_wrtn": 0, "kB_dscd": 0}
+					]
+				},
+				{
+					"avg-cpu":  {"user": 13.38, "nice": 0.00, "system": 6.88, "iowait": 0.25, "steal": 0.00, "idle": 79.50},
+					"disk": [
+						{"disk_device": "dm-0", "tps": 10000.00, "kB_read/s": 571428.57, "kB_wrtn/s": 452380.95, "kB_dscd/s": 0.00, "kB_read": 1200000, "kB_wrtn": 950000, "kB_dscd": 0},
+						{"disk_device": "nvme0n1", "tps": 9523.81, "kB_read/s": 571428.57, "kB_wrtn/s": 452380.95, "kB_dscd/s": 0.00, "kB_read": 1200000, "kB_wrtn": 950000, "kB_dscd": 0},
+						{"disk_device": "sda", "tps": 0.00, "kB_read/s": 0.00, "kB_wrtn/s": 0.00, "kB_dscd/s": 0.00, "kB_read": 0, "kB_wrtn": 0, "kB_dscd": 0},
+						{"disk_device": "zram0", "tps": 5.71, "kB_read/s": 9.52, "kB_wrtn/s": 13.33, "kB_dscd/s": 0.00, "kB_read": 20, "kB_wrtn": 28, "kB_dscd": 0}
+					]
+				}
+			]
+		}
+	]
+}}
+$ iostat -o JSON -x -t 2 2
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+				{
+					"timestamp": "12/26/26 13:00:00",
+					"avg-cpu":  {"user": 2.83, "nice": 0.00, "system": 1.13, "iowait": 0.05, "steal": 0.00, "idle": 95.98},
+					"disk": [
+						{"disk_device": "dm-0", "r/s": 13.72, "w/s": 22.63, "d/s": 0.03, "f/s": 0.00, "rkB/s": 536.84, "wkB/s": 1209.21, "dkB/s": 118.42, "rrqm/s": 0.00, "wrqm/s": 0.00, "drqm/s": 0.00, "rrqm": 0.00, "wrqm": 0.00, "drqm": 0.00, "r_await": 0.19, "w_await": 0.72, "d_await": 3.42, "f_await": 0.00, "rareq-sz": 39.12, "wareq-sz": 53.43, "dareq-sz": 3750.00, "aqu-sz": 0.02, "util": 0.63},
+						{"disk_device": "nvme0n1", "r/s": 13.76, "w/s": 21.32, "d/s": 0.03, "f/s": 0.02, "rkB/s": 539.47, "wkB/s": 1210.52, "dkB/s": 118.42, "rrqm/s": 0.03, "wrqm/s": 1.42, "drqm/s": 0.00, "rrqm": 0.23, "wrqm": 6.25, "drqm": 0.25, "r_await": 0.19, "w_await": 0.51, "d_await": 3.33, "f_await": 1.44, "rareq-sz": 39.20, "wareq-sz": 56.79, "dareq-sz": 3750.00, "aqu-sz": 0.01, "util": 0.61},
+						{"disk_device": "sda", "r/s": 2.37, "w/s": 0.79, "d/s": 0.00, "f/s": 0.00, "rkB/s": 94.74, "wkB/s": 31.58, "dkB/s": 0.00, "rrqm/s": 0.11, "wrqm/s": 0.24, "drqm/s": 0.00, "rrqm": 4.26, "wrqm": 23.08, "drqm": 0.00, "r_await": 6.78, "w_await": 10.00, "d_await": 0.00, "f_await": 15.00, "rareq-sz": 40.00, "wareq-sz": 40.00, "dareq-sz": 0.00, "aqu-sz": 0.02, "util": 1.18},
+						{"disk_device": "zram0", "r/s": 0.05, "w/s": 0.13, "d/s": 0.00, "f/s": 0.00, "rkB/s": 0.21, "wkB/s": 0.53, "dkB/s": 0.00, "rrqm/s": 0.00, "wrqm/s": 0.00, "drqm/s": 0.00, "rrqm": 0.00, "wrqm": 0.00, "drqm": 0.00, "r_await": 0.01, "w_await": 0.01, "d_await": 0.00, "f_await": 0.00, "rareq-sz": 4.00, "wareq-sz": 4.00, "dareq-sz": 0.00, "aqu-sz": 0.00, "util": 0.00}
+					]
+				},
+				{
+					"timestamp": "12/26/26 13:00:02",
+					"avg-cpu":  {"user": 28.75, "nice": 0.25, "system": 5.62, "iowait": 4.12, "steal": 0.00, "idle": 61.25},
+					"disk": [
+						{"disk_device": "dm-0", "r/s": 191.90, "w/s": 438.10, "d/s": 4.76, "f/s": 0.00, "rkB/s": 7619.05, "wkB/s": 16904.76, "dkB/s": 487.62, "rrqm/s": 0.00, "wrqm/s": 0.00, "drqm/s": 0.00, "rrqm": 0.00, "wrqm": 0.00, "drqm": 0.00, "r_await": 0.20, "w_await": 0.54, "d_await": 0.60, "f_await": 0.00, "rareq-sz": 39.70, "wareq-sz": 38.59, "dareq-sz": 102.40, "aqu-sz": 0.28, "util": 43.33},
+						{"disk_device": "nvme0n1", "r/s": 190.48, "w/s": 428.57, "d/s": 4.76, "f/s": 1.43, "rkB/s": 7619.05, "wkB/s": 16904.76, "dkB/s": 487.62, "rrqm/s": 1.43, "wrqm/s": 14.29, "drqm/s": 0.48, "rrqm": 0.74, "wrqm": 3.23, "drqm": 9.09, "r_await": 0.20, "w_await": 0.46, "d_await": 0.50, "f_await": 1.33, "rareq-sz": 40.00, "wareq-sz": 39.44, "dareq-sz": 102.40, "aqu-sz": 0.23, "util": 42.86},
+						{"disk_device": "sda", "r/s": 11.90, "w/s": 5.71, "d/s": 0.00, "f/s": 0.48, "rkB/s": 738.10, "wkB/s": 214.29, "dkB/s": 0.00, "rrqm/s": 0.48, "wrqm/s": 1.90, "drqm/s": 0.00, "rrqm": 3.85, "wrqm": 25.00, "drqm": 0.00, "r_await": 10.40, "w_await": 10.83, "d_await": 0.00, "f_await": 15.00, "rareq-sz": 62.00, "wareq-sz": 37.50, "dareq-sz": 0.00, "aqu-sz": 0.19, "util": 71.43},
+						{"disk_device": "zram0", "r/s": 0.00, "w/s": 0.00, "d/s": 0.00, "f/s": 0.00, "rkB/s": 0.00, "wkB/s": 0.00, "dkB/s": 0.00, "rrqm/s": 0.00, "wrqm/s": 0.00, "drqm/s": 0.00, "rrqm": 0.00, "wrqm": 0.00, "drqm": 0.00, "r_await": 0.00, "w_await": 0.00, "d_await": 0.00, "f_await": 0.00, "rareq-sz": 0.00, "wareq-sz": 0.00, "dareq-sz": 0.00, "aqu-sz": 0.00, "util": 0.00}
+					]
+				}
+			]
+		}
+	]
+}}
+$ iostat -o JSON -x -s sda
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+				{
+					"avg-cpu":  {"user": 2.83, "nice": 0.00, "system": 1.13, "iowait": 0.05, "steal": 0.00, "idle": 95.98},
+					"disk": [
+						{"disk_device": "sda", "tps": 3.16, "kB/s": 126.32, "rqm/s": 0.34, "await": 7.58, "areq-sz": 40.00, "aqu-sz": 0.02, "util": 1.18}
+					]
+				}
+			]
+		}
+	]
+}}
+$ iostat -o JSON -y -d sda 2 2
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+
+				{
+					"disk": [
+						{"disk_device": "sda", "tps": 17.62, "kB_read/s": 738.10, "kB_wrtn/s": 214.29, "kB_dscd/s": 0.00, "kB_read": 1550, "kB_wrtn": 450, "kB_dscd": 0}
+					]
+				},
+				{
+					"disk": [
+						{"disk_device": "sda", "tps": 0.00, "kB_read/s": 0.00, "kB_wrtn/s": 0.00, "kB_dscd/s": 0.00, "kB_read": 0, "kB_wrtn": 0, "kB_dscd": 0}
+					]
+				}
+			]
+		}
+	]
+}}
+$ iostat -o JSON -h -m --dec=0 -c
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+				{
+					"avg-cpu":  {"user": 2.83, "nice": 0.00, "system": 1.13, "iowait": 0.05, "steal": 0.00, "idle": 95.98}
+				}
+			]
+		}
+	]
+}}
+$ iostat -o XML
+a usage error
+status 1
+$ iostat 0
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ iostat 0 3
+a usage error
+status 1
+$ iostat 2 0
+a usage error
+status 1
+$ iostat 2 1 1
+a usage error
+status 1
+$ iostat -1
+a usage error
+status 1
+$ iostat --foo
+a usage error
+status 1
+$ iostat -q
+a usage error
+status 1
+$ iostat -d - 2 1
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ POSIXLY_CORRECT=1 iostat -d 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps   Blk_read/s   Blk_wrtn/s   Blk_dscd/s   Blk_read   Blk_wrtn   Blk_dscd
+dm-0             36.39      1073.68      2418.42       236.84   40800000   91900000    9000000
+nvme0n1          35.11      1078.95      2421.05       236.84   41000000   92000000    9000000
+sda               3.16       189.47        63.16         0.00    7200000    2400000          0
+zram0             0.18         0.42         1.05         0.00      16000      40000          0
+
+
+Device             tps   Blk_read/s   Blk_wrtn/s   Blk_dscd/s   Blk_read   Blk_wrtn   Blk_dscd
+dm-0            634.76     15238.10     33809.52       975.24      32000      71000       2048
+nvme0n1         623.81     15238.10     33809.52       975.24      32000      71000       2048
+sda              17.62      1476.19       428.57         0.00       3100        900          0
+zram0             0.00         0.00         0.00         0.00          0          0          0
+
+
+$ POSIXLY_CORRECT=1 iostat -x sda
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.83    0.00    1.13    0.05    0.00   95.98
+
+Device            r/s    rsec/s   rrqm/s  %rrqm r_await rareq-sz     w/s    wsec/s   wrqm/s  %wrqm w_await wareq-sz     d/s    dsec/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+sda              2.37    189.47     0.11   4.26    6.78    40.00    0.79     63.16     0.24  23.08   10.00    40.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00   15.00    0.02   1.18
+
+
+$ POSIXLY_CORRECT=1 iostat -h -d
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+      tps   Blk_read/s   Blk_wrtn/s   Blk_dscd/s   Blk_read   Blk_wrtn   Blk_dscd Device
+    36.39       536.8k         1.2M       118.4k      19.5G      43.8G       4.3G dm-0
+    35.11       539.5k         1.2M       118.4k      19.6G      43.9G       4.3G nvme0n1
+     3.16        94.7k        31.6k         0.0k       3.4G       1.1G       0.0k sda
+     0.18         0.2k         0.5k         0.0k       7.8M      19.5M       0.0k zram0
+
+
+$ S_TIME_FORMAT=ISO iostat -t -d sda 2 2
+Linux 7.0.0 (canned) 	2026-12-26 	_x86_64_	(4 CPU)
+
+2026-12-26T13:00:00+0000
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+
+
+2026-12-26T13:00:02+0000
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+sda              17.62       738.10       214.29         0.00       1550        450          0
+
+
+$ S_COLORS=always iostat -x 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+       [34;1m    2.83[0m[34;22m    0.00[0m[34;1m    1.13[0m[34;1m    0.05[0m[34;22m    0.00[0m[34;1m   95.98[0m
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+[32;22mdm-0         [0m[34;1m   13.72[0m[34;1m    536.84[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;1m    0.19[0m[34;1m    39.12[0m[34;1m   22.63[0m[34;1m   1209.21[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;1m    0.72[0m[34;1m    53.43[0m[34;1m    0.03[0m[34;1m    118.42[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;1m    3.42[0m[34;1m  3750.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m    0.02[0m[34;1m   0.63[0m
+[32;22mnvme0n1      [0m[34;1m   13.76[0m[34;1m    539.47[0m[34;1m     0.03[0m[31;1m   0.23[0m[34;1m    0.19[0m[34;1m    39.20[0m[34;1m   21.32[0m[34;1m   1210.52[0m[34;1m     1.42[0m[31;1m   6.25[0m[34;1m    0.51[0m[34;1m    56.79[0m[34;1m    0.03[0m[34;1m    118.42[0m[34;22m     0.00[0m[31;1m   0.25[0m[34;1m    3.33[0m[34;1m  3750.00[0m[34;1m    0.02[0m[34;1m    1.44[0m[34;1m    0.01[0m[34;1m   0.61[0m
+[32;22msda          [0m[34;1m    2.37[0m[34;1m     94.74[0m[34;1m     0.11[0m[31;1m   4.26[0m[34;1m    6.78[0m[34;1m    40.00[0m[34;1m    0.79[0m[34;1m     31.58[0m[34;1m     0.24[0m[35;1m  23.08[0m[34;1m   10.00[0m[34;1m    40.00[0m[34;22m    0.00[0m[34;22m      0.00[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;22m    0.00[0m[34;22m     0.00[0m[34;22m    0.00[0m[34;1m   15.00[0m[34;1m    0.02[0m[34;1m   1.18[0m
+[32;22mzram0        [0m[34;1m    0.05[0m[34;1m      0.21[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;1m    0.01[0m[34;1m     4.00[0m[34;1m    0.13[0m[34;1m      0.53[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;1m    0.01[0m[34;1m     4.00[0m[34;22m    0.00[0m[34;22m      0.00[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;22m    0.00[0m[34;22m     0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m   0.00[0m
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+       [34;1m   28.75[0m[34;1m    0.25[0m[34;1m    5.62[0m[34;1m    4.12[0m[34;22m    0.00[0m[34;1m   61.25[0m
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+[32;22mdm-0         [0m[34;1m  191.90[0m[34;1m   7619.05[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;1m    0.20[0m[34;1m    39.70[0m[34;1m  438.10[0m[34;1m  16904.76[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;1m    0.54[0m[34;1m    38.59[0m[34;1m    4.76[0m[34;1m    487.62[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;1m    0.60[0m[34;1m   102.40[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m    0.28[0m[34;1m  43.33[0m
+[32;22mnvme0n1      [0m[34;1m  190.48[0m[34;1m   7619.05[0m[34;1m     1.43[0m[31;1m   0.74[0m[34;1m    0.20[0m[34;1m    40.00[0m[34;1m  428.57[0m[34;1m  16904.76[0m[34;1m    14.29[0m[31;1m   3.23[0m[34;1m    0.46[0m[34;1m    39.44[0m[34;1m    4.76[0m[34;1m    487.62[0m[34;1m     0.48[0m[31;1m   9.09[0m[34;1m    0.50[0m[34;1m   102.40[0m[34;1m    1.43[0m[34;1m    1.33[0m[34;1m    0.23[0m[34;1m  42.86[0m
+[32;22msda          [0m[34;1m   11.90[0m[34;1m    738.10[0m[34;1m     0.48[0m[31;1m   3.85[0m[34;1m   10.40[0m[34;1m    62.00[0m[34;1m    5.71[0m[34;1m    214.29[0m[34;1m     1.90[0m[35;1m  25.00[0m[34;1m   10.83[0m[34;1m    37.50[0m[34;22m    0.00[0m[34;22m      0.00[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;22m    0.00[0m[34;22m     0.00[0m[34;1m    0.48[0m[34;1m   15.00[0m[34;1m    0.19[0m[34;1m  71.43[0m
+[32;22mzram0        [0m[34;22m    0.00[0m[34;22m      0.00[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;22m    0.00[0m[34;22m     0.00[0m[34;22m    0.00[0m[34;22m      0.00[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;22m    0.00[0m[34;22m     0.00[0m[34;22m    0.00[0m[34;22m      0.00[0m[34;22m     0.00[0m[34;22m   0.00[0m[34;22m    0.00[0m[34;22m     0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m   0.00[0m
+
+
+$ S_COLORS=always iostat -h
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+       [34;1m    2.8[0m%[34;22m    0.0[0m%[34;1m    1.1[0m%[34;1m    0.1[0m%[34;22m    0.0[0m%[34;1m   96.0[0m%
+
+      tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd Device
+[34;1m    36.39[0m[34;1m       536.8[0mk[34;1m         1.2[0mM[34;1m       118.4[0mk[34;1m      19.5[0mG[34;1m      43.8[0mG[34;1m       4.3[0mG[32;22m dm-0[0m
+[34;1m    35.11[0m[34;1m       539.5[0mk[34;1m         1.2[0mM[34;1m       118.4[0mk[34;1m      19.6[0mG[34;1m      43.9[0mG[34;1m       4.3[0mG[32;22m nvme0n1[0m
+[34;1m     3.16[0m[34;1m        94.7[0mk[34;1m        31.6[0mk[34;22m         0.0[0mk[34;1m       3.4[0mG[34;1m       1.1[0mG[34;22m       0.0[0mk[32;22m sda[0m
+[34;1m     0.18[0m[34;1m         0.2[0mk[34;1m         0.5[0mk[34;22m         0.0[0mk[34;1m       7.8[0mM[34;1m      19.5[0mM[34;22m       0.0[0mk[32;22m zram0[0m
+
+
+$ S_COLORS=always iostat -d -g one sda
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+[32;22msda          [0m[34;1m     3.16[0m[34;1m        94.74[0m[34;1m        31.58[0m[34;22m         0.00[0m[34;1m    3600000[0m[34;1m    1200000[0m[34;22m          0[0m
+[32;22m one         [0m[34;1m     3.16[0m[34;1m        94.74[0m[34;1m        31.58[0m[34;22m         0.00[0m[34;1m    3600000[0m[34;1m    1200000[0m[34;22m          0[0m
+
+
+$ S_COLORS=always S_COLORS_SGR=I=33:N=36:W=1:X=7:Z=0 iostat -x sda 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+       [36m    2.83[0m[0m    0.00[0m[36m    1.13[0m[36m    0.05[0m[0m    0.00[0m[36m   95.98[0m
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+[33msda          [0m[36m    2.37[0m[36m     94.74[0m[36m     0.11[0m[7m   4.26[0m[36m    6.78[0m[36m    40.00[0m[36m    0.79[0m[36m     31.58[0m[36m     0.24[0m[1m  23.08[0m[36m   10.00[0m[36m    40.00[0m[0m    0.00[0m[0m      0.00[0m[0m     0.00[0m[0m   0.00[0m[0m    0.00[0m[0m     0.00[0m[0m    0.00[0m[36m   15.00[0m[36m    0.02[0m[36m   1.18[0m
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+       [36m   28.75[0m[36m    0.25[0m[36m    5.62[0m[36m    4.12[0m[0m    0.00[0m[36m   61.25[0m
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+[33msda          [0m[36m   11.90[0m[36m    738.10[0m[36m     0.48[0m[7m   3.85[0m[36m   10.40[0m[36m    62.00[0m[36m    5.71[0m[36m    214.29[0m[36m     1.90[0m[1m  25.00[0m[36m   10.83[0m[36m    37.50[0m[0m    0.00[0m[0m      0.00[0m[0m     0.00[0m[0m   0.00[0m[0m    0.00[0m[0m     0.00[0m[36m    0.48[0m[36m   15.00[0m[36m    0.19[0m[36m  71.43[0m
+
+
+$ S_COLORS=always S_COLORS_SGR=H=33:M=41:I=3m:Q=3:N=:Z=2; iostat 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+       [34;1m    2.83[0m[2;m    0.00[0m[34;1m    1.13[0m[34;1m    0.05[0m[2;m    0.00[0m[34;1m   95.98[0m
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+[32;22mdm-0         [0m[34;1m    36.39[0m[34;1m       536.84[0m[34;1m      1209.21[0m[34;1m       118.42[0m[34;1m   20400000[0m[34;1m   45950000[0m[34;1m    4500000[0m
+[32;22mnvme0n1      [0m[34;1m    35.11[0m[34;1m       539.47[0m[34;1m      1210.52[0m[34;1m       118.42[0m[34;1m   20500000[0m[34;1m   46000000[0m[34;1m    4500000[0m
+[32;22msda          [0m[34;1m     3.16[0m[34;1m        94.74[0m[34;1m        31.58[0m[2;m         0.00[0m[34;1m    3600000[0m[34;1m    1200000[0m[2;m          0[0m
+[32;22mzram0        [0m[34;1m     0.18[0m[34;1m         0.21[0m[34;1m         0.53[0m[2;m         0.00[0m[34;1m       8000[0m[34;1m      20000[0m[2;m          0[0m
+
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+       [34;1m   28.75[0m[34;1m    0.25[0m[34;1m    5.62[0m[34;1m    4.12[0m[2;m    0.00[0m[34;1m   61.25[0m
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+[32;22mdm-0         [0m[34;1m   634.76[0m[34;1m      7619.05[0m[34;1m     16904.76[0m[34;1m       487.62[0m[34;1m      16000[0m[34;1m      35500[0m[34;1m       1024[0m
+[32;22mnvme0n1      [0m[34;1m   623.81[0m[34;1m      7619.05[0m[34;1m     16904.76[0m[34;1m       487.62[0m[34;1m      16000[0m[34;1m      35500[0m[34;1m       1024[0m
+[32;22msda          [0m[34;1m    17.62[0m[34;1m       738.10[0m[34;1m       214.29[0m[2;m         0.00[0m[34;1m       1550[0m[34;1m        450[0m[2;m          0[0m
+[32;22mzram0        [0m[2;m     0.00[0m[2;m         0.00[0m[2;m         0.00[0m[2;m         0.00[0m[2;m          0[0m[2;m          0[0m[2;m          0[0m
+
+
+$ S_COLORS=never iostat -d
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+Device             tps    kB_read/s    kB_wrtn/s    kB_dscd/s    kB_read    kB_wrtn    kB_dscd
+dm-0             36.39       536.84      1209.21       118.42   20400000   45950000    4500000
+nvme0n1          35.11       539.47      1210.52       118.42   20500000   46000000    4500000
+sda               3.16        94.74        31.58         0.00    3600000    1200000          0
+zram0             0.18         0.21         0.53         0.00       8000      20000          0
+
+
+$ mpstat
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:00     all    2.83    0.00    1.09    0.05    0.02    0.03    0.00    0.00    0.00   95.98
+$ mpstat 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+Average:     all   24.81    0.06    5.62    3.12    0.50    0.56    0.12    0.38    0.12   64.69
+$ mpstat 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+13:00:06     all   13.38    0.00    6.75    0.25    0.12    0.00    0.00    0.00    0.00   79.50
+
+Average:     all   21.00    0.04    6.00    2.17    0.38    0.38    0.08    0.25    0.08   69.62
+$ mpstat 2 9
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+13:00:06     all   13.38    0.00    6.75    0.25    0.12    0.00    0.00    0.00    0.00   79.50
+
+Average:     all   21.00    0.04    6.00    2.17    0.38    0.38    0.08    0.25    0.08   69.62
+$ mpstat 0
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:00     all    2.83    0.00    1.09    0.05    0.02    0.03    0.00    0.00    0.00   95.98
+$ mpstat -u
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:00     all    2.83    0.00    1.09    0.05    0.02    0.03    0.00    0.00    0.00   95.98
+$ mpstat -P ALL
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:00     all    2.83    0.00    1.09    0.05    0.02    0.03    0.00    0.00    0.00   95.98
+13:00:00       0    3.37    0.01    1.26    0.06    0.03    0.03    0.00    0.00    0.00   95.24
+13:00:00       1    2.72    0.00    1.11    0.05    0.02    0.03    0.00    0.00    0.00   96.06
+13:00:00       2    2.82    0.00    1.14    0.06    0.02    0.03    0.00    0.00    0.00   95.93
+13:00:00       3    2.41    0.00    0.83    0.04    0.02    0.02    0.00    0.00    0.00   96.68
+$ mpstat -P ALL 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:02       0   17.50    0.50    6.50    1.50    0.50    0.50    0.00    2.50    0.50   70.00
+13:00:02       1   90.00    0.00   10.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00
+13:00:02       2    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+13:00:02       3    5.00    0.00    2.50   15.00    1.00    1.50    0.00    0.00    0.00   75.00
+
+13:00:02     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+13:00:04       0   30.00    0.00   15.00    2.50    1.00    1.00    0.50    0.00    0.00   50.00
+13:00:04       1   10.00    0.00    5.00    4.00    0.50    0.50    0.00    0.00    0.00   80.00
+13:00:04       2    1.00    0.00    1.00    0.50    0.50    0.50    0.50    0.50    0.50   95.00
+13:00:04       3   45.00    0.00    5.00    1.50    0.50    0.50    0.00    0.00    0.00   47.50
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all   24.81    0.06    5.62    3.12    0.50    0.56    0.12    0.38    0.12   64.69
+Average:       0   23.75    0.25   10.75    2.00    0.75    0.75    0.25    1.25    0.25   60.00
+Average:       1   50.00    0.00    7.50    2.00    0.25    0.25    0.00    0.00    0.00   40.00
+Average:       2    0.50    0.00    0.50    0.25    0.25    0.25    0.25    0.25    0.25   97.50
+Average:       3   25.00    0.00    3.75    8.25    0.75    1.00    0.00    0.00    0.00   61.25
+$ mpstat -P ALL 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:02       0   17.50    0.50    6.50    1.50    0.50    0.50    0.00    2.50    0.50   70.00
+13:00:02       1   90.00    0.00   10.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00
+13:00:02       2    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+13:00:02       3    5.00    0.00    2.50   15.00    1.00    1.50    0.00    0.00    0.00   75.00
+
+13:00:02     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+13:00:04       0   30.00    0.00   15.00    2.50    1.00    1.00    0.50    0.00    0.00   50.00
+13:00:04       1   10.00    0.00    5.00    4.00    0.50    0.50    0.00    0.00    0.00   80.00
+13:00:04       2    1.00    0.00    1.00    0.50    0.50    0.50    0.50    0.50    0.50   95.00
+13:00:04       3   45.00    0.00    5.00    1.50    0.50    0.50    0.00    0.00    0.00   47.50
+
+13:00:04     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:06     all   13.38    0.00    6.75    0.25    0.12    0.00    0.00    0.00    0.00   79.50
+13:00:06       0    0.50    0.00    0.50    0.00    0.00    0.00    0.00    0.00    0.00   99.00
+13:00:06       1    1.00    0.00    1.00    0.50    0.00    0.00    0.00    0.00    0.00   97.50
+13:00:06       2   50.00    0.00   25.00    0.00    0.00    0.00    0.00    0.00    0.00   25.00
+13:00:06       3    2.00    0.00    0.50    0.50    0.50    0.00    0.00    0.00    0.00   96.50
+
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all   21.00    0.04    6.00    2.17    0.38    0.38    0.08    0.25    0.08   69.62
+Average:       0   16.00    0.17    7.33    1.33    0.50    0.50    0.17    0.83    0.17   73.00
+Average:       1   33.67    0.00    5.33    1.50    0.17    0.17    0.00    0.00    0.00   59.17
+Average:       2   17.00    0.00    8.67    0.17    0.17    0.17    0.17    0.17    0.17   73.33
+Average:       3   17.33    0.00    2.67    5.67    0.67    0.67    0.00    0.00    0.00   73.00
+$ mpstat -P 0 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02       0   17.50    0.50    6.50    1.50    0.50    0.50    0.00    2.50    0.50   70.00
+
+13:00:02     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04       0   30.00    0.00   15.00    2.50    1.00    1.00    0.50    0.00    0.00   50.00
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:       0   23.75    0.25   10.75    2.00    0.75    0.75    0.25    1.25    0.25   60.00
+$ mpstat -P all,2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:02       2    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+
+13:00:02     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+13:00:04       2    1.00    0.00    1.00    0.50    0.50    0.50    0.50    0.50    0.50   95.00
+
+13:00:04     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:06     all   13.38    0.00    6.75    0.25    0.12    0.00    0.00    0.00    0.00   79.50
+13:00:06       2   50.00    0.00   25.00    0.00    0.00    0.00    0.00    0.00    0.00   25.00
+
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all   21.00    0.04    6.00    2.17    0.38    0.38    0.08    0.25    0.08   69.62
+Average:       2   17.00    0.00    8.67    0.17    0.17    0.17    0.17    0.17    0.17   73.33
+$ mpstat -P 1-2,0
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:00       0    3.37    0.01    1.26    0.06    0.03    0.03    0.00    0.00    0.00   95.24
+13:00:00       1    2.72    0.00    1.11    0.05    0.02    0.03    0.00    0.00    0.00   96.06
+13:00:00       2    2.82    0.00    1.14    0.06    0.02    0.03    0.00    0.00    0.00   95.93
+$ mpstat -P 2-
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:00       2    2.82    0.00    1.14    0.06    0.02    0.03    0.00    0.00    0.00   95.93
+13:00:00       3    2.41    0.00    0.83    0.04    0.02    0.02    0.00    0.00    0.00   96.68
+$ mpstat -P 0 -P 3
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:00       0    3.37    0.01    1.26    0.06    0.03    0.03    0.00    0.00    0.00   95.24
+13:00:00       3    2.41    0.00    0.83    0.04    0.02    0.02    0.00    0.00    0.00   96.68
+$ mpstat -P 4
+a usage error
+status 1
+$ mpstat -P 1-0
+a usage error
+status 1
+$ mpstat -P foo
+a usage error
+status 1
+$ mpstat -P ALL,0
+a usage error
+status 1
+$ mpstat -n
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:00     all    2.83    0.00    1.09    0.05    0.02    0.03    0.00    0.00    0.00   95.98
+$ mpstat -n 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+Average:     all   24.81    0.06    5.62    3.12    0.50    0.56    0.12    0.38    0.12   64.69
+$ mpstat -N ALL 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:02       0   53.75    0.25    8.25    0.75    0.25    0.25    0.00    1.25    0.25   35.00
+13:00:02       1    2.50    0.00    1.25    7.50    0.50    0.75    0.00    0.00    0.00   87.50
+
+13:00:02    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+13:00:04       0   20.00    0.00   10.00    3.25    0.75    0.75    0.25    0.00    0.00   65.00
+13:00:04       1   23.00    0.00    3.00    1.00    0.50    0.50    0.25    0.25    0.25   71.25
+
+Average:    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all   24.81    0.06    5.62    3.12    0.50    0.56    0.12    0.38    0.12   64.69
+Average:       0   36.88    0.12    9.12    2.00    0.50    0.50    0.12    0.62    0.12   50.00
+Average:       1   12.75    0.00    2.12    4.25    0.50    0.62    0.12    0.12    0.12   79.38
+$ mpstat -N 1 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02       1    2.50    0.00    1.25    7.50    0.50    0.75    0.00    0.00    0.00   87.50
+
+13:00:02    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04       1   23.00    0.00    3.00    1.00    0.50    0.50    0.25    0.25    0.25   71.25
+
+13:00:04    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:06       1   26.00    0.00   12.75    0.25    0.25    0.00    0.00    0.00    0.00   60.75
+
+
+Average:    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:       1   17.17    0.00    5.67    2.92    0.42    0.42    0.08    0.08    0.08   73.17
+$ mpstat -N 2
+a usage error
+status 1
+$ mpstat -u -n 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+
+13:00:00    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+
+13:00:02     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+
+13:00:02    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all   24.81    0.06    5.62    3.12    0.50    0.56    0.12    0.38    0.12   64.69
+
+Average:    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all   24.81    0.06    5.62    3.12    0.50    0.56    0.12    0.38    0.12   64.69
+$ mpstat -T
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU CORE SOCK NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:00     all                   2.83    0.00    1.09    0.05    0.02    0.03    0.00    0.00    0.00   95.98
+$ mpstat -T -P ALL 2 1
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU CORE SOCK NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all                  28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:02       0    0    0    0   17.50    0.50    6.50    1.50    0.50    0.50    0.00    2.50    0.50   70.00
+13:00:02       1    0    0    0   90.00    0.00   10.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00
+13:00:02       2    2    1    1    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+13:00:02       3    2    1    1    5.00    0.00    2.50   15.00    1.00    1.50    0.00    0.00    0.00   75.00
+
+Average:     CPU CORE SOCK NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all                  28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+Average:       0    0    0    0   17.50    0.50    6.50    1.50    0.50    0.50    0.00    2.50    0.50   70.00
+Average:       1    0    0    0   90.00    0.00   10.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00
+Average:       2    2    1    1    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+Average:       3    2    1    1    5.00    0.00    2.50   15.00    1.00    1.50    0.00    0.00    0.00   75.00
+$ mpstat -I SUM 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    intr/s
+13:00:02     all    836.67
+13:00:04     all    478.57
+Average:     all    657.62
+$ mpstat -I SUM -P ALL 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    intr/s
+13:00:02     all    836.67
+13:00:02       0    382.38
+13:00:02       1    228.57
+13:00:02       2      9.52
+13:00:02       3    214.76
+
+13:00:02     CPU    intr/s
+13:00:04     all    478.57
+13:00:04       0    120.00
+13:00:04       1    119.52
+13:00:04       2    119.52
+13:00:04       3    120.48
+
+Average:     CPU    intr/s
+Average:     all    657.62
+Average:       0    251.19
+Average:       1    174.05
+Average:       2     64.52
+Average:       3    167.62
+$ mpstat -I CPU 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+13:00:02       0       0.00       0.00     142.86       0.00     238.10       1.43       0.00       0.00
+13:00:02       1       0.00       0.00       0.00       0.00     228.57       0.00       0.00       0.00
+13:00:02       2       0.00       0.00       0.00       0.00       9.52       0.00       0.00       0.00
+13:00:02       3       0.00       0.00      19.05       0.00     195.24       0.48       0.00       0.00
+13:00:04       0       0.00       0.00       0.48       0.48     119.05       0.00       0.00       0.00
+13:00:04       1       0.00       0.00       0.00       0.48     119.05       0.00       0.00       0.00
+13:00:04       2       0.00       0.00       0.00       0.48     119.05       0.00       0.00       0.00
+13:00:04       3       0.00       0.00       0.95       0.48     119.05       0.00       0.00       0.00
+Average:       0       0.00       0.00      71.67       0.24     178.57       0.71       0.00       0.00
+Average:       1       0.00       0.00       0.00       0.24     173.81       0.00       0.00       0.00
+Average:       2       0.00       0.00       0.00       0.24      64.29       0.00       0.00       0.00
+Average:       3       0.00       0.00      10.00       0.24     157.14       0.24       0.00       0.00
+$ mpstat -I SCPU 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:02       0       0.00      95.24       0.00      33.33       0.00       0.00       0.00     142.86       0.00      47.62
+13:00:02       1       0.00      90.48       0.00       0.00       0.00       0.00       0.00     133.33       0.00      42.86
+13:00:02       2       0.00       9.52       0.00       0.00       0.00       0.00       0.00       7.14       0.00       4.76
+13:00:02       3       0.00      85.71       0.00       1.43       0.00       0.00       0.00      95.24       0.00      38.10
+13:00:04       0       0.00      47.62       0.00       0.00       0.95       0.00       0.00       0.00       0.00      23.81
+13:00:04       1       0.00      47.62       0.00       0.00       0.00       0.00       0.00       0.00       0.00      23.81
+13:00:04       2       0.00      47.62       0.00       0.00       0.00       0.00       0.00       0.00       0.00      23.81
+13:00:04       3       0.00      47.62       0.00       0.00       0.48       0.00       0.00       0.00       0.00      23.81
+13:00:06       0       0.00       4.76       0.00       0.00       0.00       0.00       0.00       0.00       0.00       0.00
+13:00:06       1       0.00       4.76       0.00       0.00       0.00       0.00       0.00       0.00       0.00       0.00
+13:00:06       2       0.48     190.48       0.00       0.00       0.00       0.00       0.00       0.00       0.00       0.00
+13:00:06       3       0.00       4.76       0.00       0.00       0.00       0.00       0.00       0.00       0.00       0.00
+
+Average:       0       0.00      49.21       0.00      11.11       0.32       0.00       0.00      47.62       0.00      23.81
+Average:       1       0.00      47.62       0.00       0.00       0.00       0.00       0.00      44.44       0.00      22.22
+Average:       2       0.16      82.54       0.00       0.00       0.00       0.00       0.00       2.38       0.00       9.52
+Average:       3       0.00      46.03       0.00       0.48       0.16       0.00       0.00      31.75       0.00      20.63
+$ mpstat -I ALL 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    intr/s
+13:00:02     all    836.67
+
+13:00:00     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+13:00:02       0       0.00       0.00     142.86       0.00     238.10       1.43       0.00       0.00
+13:00:02       1       0.00       0.00       0.00       0.00     228.57       0.00       0.00       0.00
+13:00:02       2       0.00       0.00       0.00       0.00       9.52       0.00       0.00       0.00
+13:00:02       3       0.00       0.00      19.05       0.00     195.24       0.48       0.00       0.00
+
+13:00:00     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:02       0       0.00      95.24       0.00      33.33       0.00       0.00       0.00     142.86       0.00      47.62
+13:00:02       1       0.00      90.48       0.00       0.00       0.00       0.00       0.00     133.33       0.00      42.86
+13:00:02       2       0.00       9.52       0.00       0.00       0.00       0.00       0.00       7.14       0.00       4.76
+13:00:02       3       0.00      85.71       0.00       1.43       0.00       0.00       0.00      95.24       0.00      38.10
+
+13:00:02     CPU    intr/s
+13:00:04     all    478.57
+
+13:00:02     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+13:00:04       0       0.00       0.00       0.48       0.48     119.05       0.00       0.00       0.00
+13:00:04       1       0.00       0.00       0.00       0.48     119.05       0.00       0.00       0.00
+13:00:04       2       0.00       0.00       0.00       0.48     119.05       0.00       0.00       0.00
+13:00:04       3       0.00       0.00       0.95       0.48     119.05       0.00       0.00       0.00
+
+13:00:02     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:04       0       0.00      47.62       0.00       0.00       0.95       0.00       0.00       0.00       0.00      23.81
+13:00:04       1       0.00      47.62       0.00       0.00       0.00       0.00       0.00       0.00       0.00      23.81
+13:00:04       2       0.00      47.62       0.00       0.00       0.00       0.00       0.00       0.00       0.00      23.81
+13:00:04       3       0.00      47.62       0.00       0.00       0.48       0.00       0.00       0.00       0.00      23.81
+
+Average:     CPU    intr/s
+Average:     all    657.62
+
+Average:     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+Average:       0       0.00       0.00      71.67       0.24     178.57       0.71       0.00       0.00
+Average:       1       0.00       0.00       0.00       0.24     173.81       0.00       0.00       0.00
+Average:       2       0.00       0.00       0.00       0.24      64.29       0.00       0.00       0.00
+Average:       3       0.00       0.00      10.00       0.24     157.14       0.24       0.00       0.00
+
+Average:     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+Average:       0       0.00      71.43       0.00      16.67       0.48       0.00       0.00      71.43       0.00      35.71
+Average:       1       0.00      69.05       0.00       0.00       0.00       0.00       0.00      66.67       0.00      33.33
+Average:       2       0.00      28.57       0.00       0.00       0.00       0.00       0.00       3.57       0.00      14.29
+Average:       3       0.00      66.67       0.00       0.71       0.24       0.00       0.00      47.62       0.00      30.95
+$ mpstat -I SUM,SCPU -P 0
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    intr/s
+13:00:00       0     43.45
+
+13:00:00     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:00       0       0.00      10.53       0.00       1.32       0.02       0.00       0.00      13.16       0.00      18.42
+$ mpstat -I foo
+a usage error
+status 1
+$ mpstat -A
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:00     all    2.83    0.00    1.09    0.05    0.02    0.03    0.00    0.00    0.00   95.98
+13:00:00       0    3.37    0.01    1.26    0.06    0.03    0.03    0.00    0.00    0.00   95.24
+13:00:00       1    2.72    0.00    1.11    0.05    0.02    0.03    0.00    0.00    0.00   96.06
+13:00:00       2    2.82    0.00    1.14    0.06    0.02    0.03    0.00    0.00    0.00   95.93
+13:00:00       3    2.41    0.00    0.83    0.04    0.02    0.02    0.00    0.00    0.00   96.68
+
+13:00:00    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:00     all    2.83    0.00    1.09    0.05    0.02    0.03    0.00    0.00    0.00   95.98
+13:00:00       0    3.05    0.00    1.19    0.06    0.02    0.03    0.00    0.00    0.00   95.65
+13:00:00       1    2.62    0.00    0.99    0.05    0.02    0.02    0.00    0.00    0.00   96.30
+
+13:00:00     CPU    intr/s
+13:00:00     all    236.84
+13:00:00       0     43.45
+13:00:00       1     35.81
+13:00:00       2     26.34
+13:00:00       3     18.44
+
+13:00:00     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+13:00:00       0       0.00       0.00       0.24       0.00      23.68       0.01       0.00       0.00
+13:00:00       1       0.00       0.00       0.00       0.00      21.05       0.01       0.00       0.00
+13:00:00       2       0.00       0.00       0.00       0.00      18.42       0.00       0.00       0.00
+13:00:00       3       0.00       0.00       1.18       0.00      15.79       0.00       0.00       0.00
+
+13:00:00     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:00       0       0.00      10.53       0.00       1.32       0.02       0.00       0.00      13.16       0.00      18.42
+13:00:00       1       0.00       7.89       0.00       1.58       0.02       0.00       0.00      10.53       0.00      15.79
+13:00:00       2       0.00       5.26       0.00       0.00       0.02       0.00       0.00       7.89       0.00      13.16
+13:00:00       3       0.00       2.63       0.00       0.00       0.02       0.00       0.00       5.26       0.00      10.53
+$ mpstat -A 2 1
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:02       0   17.50    0.50    6.50    1.50    0.50    0.50    0.00    2.50    0.50   70.00
+13:00:02       1   90.00    0.00   10.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00
+13:00:02       2    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+13:00:02       3    5.00    0.00    2.50   15.00    1.00    1.50    0.00    0.00    0.00   75.00
+
+13:00:00    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:02       0   53.75    0.25    8.25    0.75    0.25    0.25    0.00    1.25    0.25   35.00
+13:00:02       1    2.50    0.00    1.25    7.50    0.50    0.75    0.00    0.00    0.00   87.50
+
+13:00:00     CPU    intr/s
+13:00:02     all    836.67
+13:00:02       0    319.05
+13:00:02       1    266.67
+13:00:02       2     21.43
+13:00:02       3    220.48
+
+13:00:00     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+13:00:02       0       0.00       0.00     142.86       0.00     238.10       1.43       0.00       0.00
+13:00:02       1       0.00       0.00       0.00       0.00     228.57       0.00       0.00       0.00
+13:00:02       2       0.00       0.00       0.00       0.00       9.52       0.00       0.00       0.00
+13:00:02       3       0.00       0.00      19.05       0.00     195.24       0.48       0.00       0.00
+
+13:00:00     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:02       0       0.00      95.24       0.00      33.33       0.00       0.00       0.00     142.86       0.00      47.62
+13:00:02       1       0.00      90.48       0.00       0.00       0.00       0.00       0.00     133.33       0.00      42.86
+13:00:02       2       0.00       9.52       0.00       0.00       0.00       0.00       0.00       7.14       0.00       4.76
+13:00:02       3       0.00      85.71       0.00       1.43       0.00       0.00       0.00      95.24       0.00      38.10
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+Average:       0   17.50    0.50    6.50    1.50    0.50    0.50    0.00    2.50    0.50   70.00
+Average:       1   90.00    0.00   10.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00
+Average:       2    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+Average:       3    5.00    0.00    2.50   15.00    1.00    1.50    0.00    0.00    0.00   75.00
+
+Average:    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+Average:       0   53.75    0.25    8.25    0.75    0.25    0.25    0.00    1.25    0.25   35.00
+Average:       1    2.50    0.00    1.25    7.50    0.50    0.75    0.00    0.00    0.00   87.50
+
+Average:     CPU    intr/s
+Average:     all    836.67
+Average:       0    319.05
+Average:       1    266.67
+Average:       2     21.43
+Average:       3    220.48
+
+Average:     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+Average:       0       0.00       0.00     142.86       0.00     238.10       1.43       0.00       0.00
+Average:       1       0.00       0.00       0.00       0.00     228.57       0.00       0.00       0.00
+Average:       2       0.00       0.00       0.00       0.00       9.52       0.00       0.00       0.00
+Average:       3       0.00       0.00      19.05       0.00     195.24       0.48       0.00       0.00
+
+Average:     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+Average:       0       0.00      95.24       0.00      33.33       0.00       0.00       0.00     142.86       0.00      47.62
+Average:       1       0.00      90.48       0.00       0.00       0.00       0.00       0.00     133.33       0.00      42.86
+Average:       2       0.00       9.52       0.00       0.00       0.00       0.00       0.00       7.14       0.00       4.76
+Average:       3       0.00      85.71       0.00       1.43       0.00       0.00       0.00      95.24       0.00      38.10
+$ mpstat -A 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:02       0   17.50    0.50    6.50    1.50    0.50    0.50    0.00    2.50    0.50   70.00
+13:00:02       1   90.00    0.00   10.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00
+13:00:02       2    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00  100.00
+13:00:02       3    5.00    0.00    2.50   15.00    1.00    1.50    0.00    0.00    0.00   75.00
+
+13:00:00    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:02       0   53.75    0.25    8.25    0.75    0.25    0.25    0.00    1.25    0.25   35.00
+13:00:02       1    2.50    0.00    1.25    7.50    0.50    0.75    0.00    0.00    0.00   87.50
+
+13:00:00     CPU    intr/s
+13:00:02     all    836.67
+13:00:02       0    319.05
+13:00:02       1    266.67
+13:00:02       2     21.43
+13:00:02       3    220.48
+
+13:00:00     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+13:00:02       0       0.00       0.00     142.86       0.00     238.10       1.43       0.00       0.00
+13:00:02       1       0.00       0.00       0.00       0.00     228.57       0.00       0.00       0.00
+13:00:02       2       0.00       0.00       0.00       0.00       9.52       0.00       0.00       0.00
+13:00:02       3       0.00       0.00      19.05       0.00     195.24       0.48       0.00       0.00
+
+13:00:00     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:02       0       0.00      95.24       0.00      33.33       0.00       0.00       0.00     142.86       0.00      47.62
+13:00:02       1       0.00      90.48       0.00       0.00       0.00       0.00       0.00     133.33       0.00      42.86
+13:00:02       2       0.00       9.52       0.00       0.00       0.00       0.00       0.00       7.14       0.00       4.76
+13:00:02       3       0.00      85.71       0.00       1.43       0.00       0.00       0.00      95.24       0.00      38.10
+
+13:00:02     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+13:00:04       0   30.00    0.00   15.00    2.50    1.00    1.00    0.50    0.00    0.00   50.00
+13:00:04       1   10.00    0.00    5.00    4.00    0.50    0.50    0.00    0.00    0.00   80.00
+13:00:04       2    1.00    0.00    1.00    0.50    0.50    0.50    0.50    0.50    0.50   95.00
+13:00:04       3   45.00    0.00    5.00    1.50    0.50    0.50    0.00    0.00    0.00   47.50
+
+13:00:02    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+13:00:04       0   20.00    0.00   10.00    3.25    0.75    0.75    0.25    0.00    0.00   65.00
+13:00:04       1   23.00    0.00    3.00    1.00    0.50    0.50    0.25    0.25    0.25   71.25
+
+13:00:02     CPU    intr/s
+13:00:04     all    478.57
+13:00:04       0     72.38
+13:00:04       1     71.43
+13:00:04       2     71.43
+13:00:04       3     71.90
+
+13:00:02     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+13:00:04       0       0.00       0.00       0.48       0.48     119.05       0.00       0.00       0.00
+13:00:04       1       0.00       0.00       0.00       0.48     119.05       0.00       0.00       0.00
+13:00:04       2       0.00       0.00       0.00       0.48     119.05       0.00       0.00       0.00
+13:00:04       3       0.00       0.00       0.95       0.48     119.05       0.00       0.00       0.00
+
+13:00:02     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:04       0       0.00      47.62       0.00       0.00       0.95       0.00       0.00       0.00       0.00      23.81
+13:00:04       1       0.00      47.62       0.00       0.00       0.00       0.00       0.00       0.00       0.00      23.81
+13:00:04       2       0.00      47.62       0.00       0.00       0.00       0.00       0.00       0.00       0.00      23.81
+13:00:04       3       0.00      47.62       0.00       0.00       0.48       0.00       0.00       0.00       0.00      23.81
+
+13:00:04     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:06     all   13.38    0.00    6.75    0.25    0.12    0.00    0.00    0.00    0.00   79.50
+13:00:06       0    0.50    0.00    0.50    0.00    0.00    0.00    0.00    0.00    0.00   99.00
+13:00:06       1    1.00    0.00    1.00    0.50    0.00    0.00    0.00    0.00    0.00   97.50
+13:00:06       2   50.00    0.00   25.00    0.00    0.00    0.00    0.00    0.00    0.00   25.00
+13:00:06       3    2.00    0.00    0.50    0.50    0.50    0.00    0.00    0.00    0.00   96.50
+
+13:00:04    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:06     all   13.38    0.00    6.75    0.25    0.12    0.00    0.00    0.00    0.00   79.50
+13:00:06       0    0.75    0.00    0.75    0.25    0.00    0.00    0.00    0.00    0.00   98.25
+13:00:06       1   26.00    0.00   12.75    0.25    0.25    0.00    0.00    0.00    0.00   60.75
+
+13:00:04     CPU    intr/s
+13:00:06     all    981.43
+13:00:06       0      4.76
+13:00:06       1      4.76
+13:00:06       2    190.95
+13:00:06       3      4.76
+
+13:00:04     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+13:00:06       0       0.00       0.00       0.00       0.00      19.05       0.00       0.48       0.00
+13:00:06       1       0.00       0.48       0.00       0.00      19.05       0.00       0.00       0.00
+13:00:06       2       0.00       0.00       0.00       0.00     428.57       0.00       0.00       0.00
+13:00:06       3       0.00       0.00       0.00       0.00      19.05       0.00       0.00       0.00
+
+13:00:04     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:06       0       0.00       4.76       0.00       0.00       0.00       0.00       0.00       0.00       0.00       0.00
+13:00:06       1       0.00       4.76       0.00       0.00       0.00       0.00       0.00       0.00       0.00       0.00
+13:00:06       2       0.48     190.48       0.00       0.00       0.00       0.00       0.00       0.00       0.00       0.00
+13:00:06       3       0.00       4.76       0.00       0.00       0.00       0.00       0.00       0.00       0.00       0.00
+
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all   21.00    0.04    6.00    2.17    0.38    0.38    0.08    0.25    0.08   69.62
+Average:       0   16.00    0.17    7.33    1.33    0.50    0.50    0.17    0.83    0.17   73.00
+Average:       1   33.67    0.00    5.33    1.50    0.17    0.17    0.00    0.00    0.00   59.17
+Average:       2   17.00    0.00    8.67    0.17    0.17    0.17    0.17    0.17    0.17   73.33
+Average:       3   17.33    0.00    2.67    5.67    0.67    0.67    0.00    0.00    0.00   73.00
+
+Average:    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all   21.00    0.04    6.00    2.17    0.38    0.38    0.08    0.25    0.08   69.62
+Average:       0   24.83    0.08    6.33    1.42    0.33    0.33    0.08    0.42    0.08   66.08
+Average:       1   17.17    0.00    5.67    2.92    0.42    0.42    0.08    0.08    0.08   73.17
+
+Average:     CPU    intr/s
+Average:     all    765.56
+Average:       0    132.06
+Average:       1    114.29
+Average:       2     94.60
+Average:       3     99.05
+
+Average:     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+Average:       0       0.00       0.00      47.78       0.16     125.40       0.48       0.16       0.00
+Average:       1       0.00       0.16       0.00       0.16     122.22       0.00       0.00       0.00
+Average:       2       0.00       0.00       0.00       0.16     185.71       0.00       0.00       0.00
+Average:       3       0.00       0.00       6.67       0.16     111.11       0.16       0.00       0.00
+
+Average:     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+Average:       0       0.00      49.21       0.00      11.11       0.32       0.00       0.00      47.62       0.00      23.81
+Average:       1       0.00      47.62       0.00       0.00       0.00       0.00       0.00      44.44       0.00      22.22
+Average:       2       0.16      82.54       0.00       0.00       0.00       0.00       0.00       2.38       0.00       9.52
+Average:       3       0.00      46.03       0.00       0.48       0.16       0.00       0.00      31.75       0.00      20.63
+$ mpstat -A -T -P 1 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU CORE SOCK NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02       1    0    0    0   90.00    0.00   10.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00
+
+13:00:00    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+13:00:02       0   53.75    0.25    8.25    0.75    0.25    0.25    0.00    1.25    0.25   35.00
+13:00:02       1    2.50    0.00    1.25    7.50    0.50    0.75    0.00    0.00    0.00   87.50
+
+13:00:00     CPU    intr/s
+13:00:02       1    266.67
+
+13:00:00     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+13:00:02       1       0.00       0.00       0.00       0.00     228.57       0.00       0.00       0.00
+
+13:00:00     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:02       1       0.00      90.48       0.00       0.00       0.00       0.00       0.00     133.33       0.00      42.86
+
+13:00:02     CPU CORE SOCK NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04       1    0    0    0   10.00    0.00    5.00    4.00    0.50    0.50    0.00    0.00    0.00   80.00
+
+13:00:02    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04     all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+13:00:04       0   20.00    0.00   10.00    3.25    0.75    0.75    0.25    0.00    0.00   65.00
+13:00:04       1   23.00    0.00    3.00    1.00    0.50    0.50    0.25    0.25    0.25   71.25
+
+13:00:02     CPU    intr/s
+13:00:04       1     71.43
+
+13:00:02     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+13:00:04       1       0.00       0.00       0.00       0.48     119.05       0.00       0.00       0.00
+
+13:00:02     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:04       1       0.00      47.62       0.00       0.00       0.00       0.00       0.00       0.00       0.00      23.81
+
+Average:     CPU CORE SOCK NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:       1    0    0    0   50.00    0.00    7.50    2.00    0.25    0.25    0.00    0.00    0.00   40.00
+
+Average:    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all   24.81    0.06    5.62    3.12    0.50    0.56    0.12    0.38    0.12   64.69
+Average:       0   36.88    0.12    9.12    2.00    0.50    0.50    0.12    0.62    0.12   50.00
+Average:       1   12.75    0.00    2.12    4.25    0.50    0.62    0.12    0.12    0.12   79.38
+
+Average:     CPU    intr/s
+Average:       1    169.05
+
+Average:     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+Average:       1       0.00       0.00       0.00       0.24     173.81       0.00       0.00       0.00
+
+Average:     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+Average:       1       0.00      69.05       0.00       0.00       0.00       0.00       0.00      66.67       0.00      33.33
+$ mpstat -H 2 1
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+Average:     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+$ mpstat -U 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+1798290000   CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+1798290002   all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+1798290004   all   21.50    0.00    6.50    2.12    0.62    0.62    0.25    0.12    0.12   68.12
+Average:     all   24.81    0.06    5.62    3.12    0.50    0.56    0.12    0.38    0.12   64.69
+$ mpstat --dec=0 -P ALL 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all      28       0       5       4       0       0       0       1       0      61
+13:00:02       0      18       0       6       2       0       0       0       2       0      70
+13:00:02       1      90       0      10       0       0       0       0       0       0       0
+13:00:02       2       0       0       0       0       0       0       0       0       0     100
+13:00:02       3       5       0       2      15       1       2       0       0       0      75
+
+13:00:02     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04     all      22       0       6       2       1       1       0       0       0      68
+13:00:04       0      30       0      15       2       1       1       0       0       0      50
+13:00:04       1      10       0       5       4       0       0       0       0       0      80
+13:00:04       2       1       0       1       0       0       0       0       0       0      95
+13:00:04       3      45       0       5       2       0       0       0       0       0      48
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all      25       0       6       3       0       1       0       0       0      65
+Average:       0      24       0      11       2       1       1       0       1       0      60
+Average:       1      50       0       8       2       0       0       0       0       0      40
+Average:       2       0       0       0       0       0       0       0       0       0      98
+Average:       3      25       0       4       8       1       1       0       0       0      61
+$ mpstat --dec=1 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all    28.1     0.1     4.8     4.1     0.4     0.5     0.0     0.6     0.1    61.3
+13:00:04     all    21.5     0.0     6.5     2.1     0.6     0.6     0.2     0.1     0.1    68.1
+Average:     all    24.8     0.1     5.6     3.1     0.5     0.6     0.1     0.4     0.1    64.7
+$ mpstat --dec=9
+a usage error
+status 1
+$ mpstat -o JSON
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+				{
+					"timestamp": "13:00:00",
+					"cpu-load": [
+						{"cpu": "all", "usr": 2.83, "nice": 0.00, "sys": 1.09, "iowait": 0.05, "irq": 0.02, "soft": 0.03, "steal": 0.00, "guest": 0.00, "gnice": 0.00, "idle": 95.98}
+					]
+				}
+			]
+		}
+	]
+}}
+$ mpstat -o JSON 2 2
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+				{
+					"timestamp": "13:00:02",
+					"cpu-load": [
+						{"cpu": "all", "usr": 28.12, "nice": 0.12, "sys": 4.75, "iowait": 4.12, "irq": 0.38, "soft": 0.50, "steal": 0.00, "guest": 0.62, "gnice": 0.12, "idle": 61.25}
+					]
+				},
+				{
+					"timestamp": "13:00:04",
+					"cpu-load": [
+						{"cpu": "all", "usr": 21.50, "nice": 0.00, "sys": 6.50, "iowait": 2.12, "irq": 0.62, "soft": 0.62, "steal": 0.25, "guest": 0.12, "gnice": 0.12, "idle": 68.12}
+					]
+				}
+			]
+		}
+	]
+}}
+$ mpstat -o JSON 2
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+				{
+					"timestamp": "13:00:02",
+					"cpu-load": [
+						{"cpu": "all", "usr": 28.12, "nice": 0.12, "sys": 4.75, "iowait": 4.12, "irq": 0.38, "soft": 0.50, "steal": 0.00, "guest": 0.62, "gnice": 0.12, "idle": 61.25}
+					]
+				},
+				{
+					"timestamp": "13:00:04",
+					"cpu-load": [
+						{"cpu": "all", "usr": 21.50, "nice": 0.00, "sys": 6.50, "iowait": 2.12, "irq": 0.62, "soft": 0.62, "steal": 0.25, "guest": 0.12, "gnice": 0.12, "idle": 68.12}
+					]
+				},
+				{
+					"timestamp": "13:00:06",
+					"cpu-load": [
+						{"cpu": "all", "usr": 13.38, "nice": 0.00, "sys": 6.75, "iowait": 0.25, "irq": 0.12, "soft": 0.00, "steal": 0.00, "guest": 0.00, "gnice": 0.00, "idle": 79.50}
+					]
+				}
+
+			]
+		}
+	]
+}}
+$ mpstat -o JSON -A 2 1
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+				{
+					"timestamp": "13:00:02",
+					"cpu-load": [
+						{"cpu": "all", "usr": 28.12, "nice": 0.12, "sys": 4.75, "iowait": 4.12, "irq": 0.38, "soft": 0.50, "steal": 0.00, "guest": 0.62, "gnice": 0.12, "idle": 61.25},
+						{"cpu": "0", "usr": 17.50, "nice": 0.50, "sys": 6.50, "iowait": 1.50, "irq": 0.50, "soft": 0.50, "steal": 0.00, "guest": 2.50, "gnice": 0.50, "idle": 70.00},
+						{"cpu": "1", "usr": 90.00, "nice": 0.00, "sys": 10.00, "iowait": 0.00, "irq": 0.00, "soft": 0.00, "steal": 0.00, "guest": 0.00, "gnice": 0.00, "idle": 0.00},
+						{"cpu": "2", "usr": 0.00, "nice": 0.00, "sys": 0.00, "iowait": 0.00, "irq": 0.00, "soft": 0.00, "steal": 0.00, "guest": 0.00, "gnice": 0.00, "idle": 100.00},
+						{"cpu": "3", "usr": 5.00, "nice": 0.00, "sys": 2.50, "iowait": 15.00, "irq": 1.00, "soft": 1.50, "steal": 0.00, "guest": 0.00, "gnice": 0.00, "idle": 75.00}
+					],
+					"node-load": [
+						{"node": "all", "usr": 28.12, "nice": 0.12, "sys": 4.75, "iowait": 4.12, "irq": 0.38, "soft": 0.50, "steal": 0.00, "guest": 0.62, "gnice": 0.12, "idle": 61.25},
+						{"node": "0", "usr": 53.75, "nice": 0.25, "sys": 8.25, "iowait": 0.75, "irq": 0.25, "soft": 0.25, "steal": 0.00, "guest": 1.25, "gnice": 0.25, "idle": 35.00},
+						{"node": "1", "usr": 2.50, "nice": 0.00, "sys": 1.25, "iowait": 7.50, "irq": 0.50, "soft": 0.75, "steal": 0.00, "guest": 0.00, "gnice": 0.00, "idle": 87.50}
+					],
+					"sum-interrupts": [
+						{"cpu": "all", "intr": 836.67},
+						{"cpu": "0", "intr": 319.05},
+						{"cpu": "1", "intr": 266.67},
+						{"cpu": "2", "intr": 21.43},
+						{"cpu": "3", "intr": 220.48}
+					],
+					"individual-interrupts": [
+						{"cpu": "0", "intr": [
+							{"name": "0", "value": 0.00},
+							{"name": "9", "value": 0.00},
+							{"name": "131", "value": 142.86},
+							{"name": "NMI", "value": 0.00},
+							{"name": "LOC", "value": 238.10},
+							{"name": "TLB", "value": 1.43},
+							{"name": "ERR", "value": 0.00},
+							{"name": "MIS", "value": 0.00}
+						] },
+						{"cpu": "1", "intr": [
+							{"name": "0", "value": 0.00},
+							{"name": "9", "value": 0.00},
+							{"name": "131", "value": 0.00},
+							{"name": "NMI", "value": 0.00},
+							{"name": "LOC", "value": 228.57},
+							{"name": "TLB", "value": 0.00},
+							{"name": "ERR", "value": 0.00},
+							{"name": "MIS", "value": 0.00}
+						] },
+						{"cpu": "2", "intr": [
+							{"name": "0", "value": 0.00},
+							{"name": "9", "value": 0.00},
+							{"name": "131", "value": 0.00},
+							{"name": "NMI", "value": 0.00},
+							{"name": "LOC", "value": 9.52},
+							{"name": "TLB", "value": 0.00},
+							{"name": "ERR", "value": 0.00},
+							{"name": "MIS", "value": 0.00}
+						] },
+						{"cpu": "3", "intr": [
+							{"name": "0", "value": 0.00},
+							{"name": "9", "value": 0.00},
+							{"name": "131", "value": 19.05},
+							{"name": "NMI", "value": 0.00},
+							{"name": "LOC", "value": 195.24},
+							{"name": "TLB", "value": 0.48},
+							{"name": "ERR", "value": 0.00},
+							{"name": "MIS", "value": 0.00}
+						] }
+					],
+					"soft-interrupts": [
+						{"cpu": "0", "intr": [
+							{"name": "HI", "value": 0.00},
+							{"name": "TIMER", "value": 95.24},
+							{"name": "NET_TX", "value": 0.00},
+							{"name": "NET_RX", "value": 33.33},
+							{"name": "BLOCK", "value": 0.00},
+							{"name": "IRQ_POLL", "value": 0.00},
+							{"name": "TASKLET", "value": 0.00},
+							{"name": "SCHED", "value": 142.86},
+							{"name": "HRTIMER", "value": 0.00},
+							{"name": "RCU", "value": 47.62}
+						] },
+						{"cpu": "1", "intr": [
+							{"name": "HI", "value": 0.00},
+							{"name": "TIMER", "value": 90.48},
+							{"name": "NET_TX", "value": 0.00},
+							{"name": "NET_RX", "value": 0.00},
+							{"name": "BLOCK", "value": 0.00},
+							{"name": "IRQ_POLL", "value": 0.00},
+							{"name": "TASKLET", "value": 0.00},
+							{"name": "SCHED", "value": 133.33},
+							{"name": "HRTIMER", "value": 0.00},
+							{"name": "RCU", "value": 42.86}
+						] },
+						{"cpu": "2", "intr": [
+							{"name": "HI", "value": 0.00},
+							{"name": "TIMER", "value": 9.52},
+							{"name": "NET_TX", "value": 0.00},
+							{"name": "NET_RX", "value": 0.00},
+							{"name": "BLOCK", "value": 0.00},
+							{"name": "IRQ_POLL", "value": 0.00},
+							{"name": "TASKLET", "value": 0.00},
+							{"name": "SCHED", "value": 7.14},
+							{"name": "HRTIMER", "value": 0.00},
+							{"name": "RCU", "value": 4.76}
+						] },
+						{"cpu": "3", "intr": [
+							{"name": "HI", "value": 0.00},
+							{"name": "TIMER", "value": 85.71},
+							{"name": "NET_TX", "value": 0.00},
+							{"name": "NET_RX", "value": 1.43},
+							{"name": "BLOCK", "value": 0.00},
+							{"name": "IRQ_POLL", "value": 0.00},
+							{"name": "TASKLET", "value": 0.00},
+							{"name": "SCHED", "value": 95.24},
+							{"name": "HRTIMER", "value": 0.00},
+							{"name": "RCU", "value": 38.10}
+						] }
+					]
+				}
+			]
+		}
+	]
+}}
+$ mpstat -o JSON -T -P ALL -U
+{"sysstat": {
+	"hosts": [
+		{
+			"nodename": "canned",
+			"sysname": "Linux",
+			"release": "7.0.0",
+			"machine": "x86_64",
+			"number-of-cpus": 4,
+			"date": "12/26/26",
+			"statistics": [
+				{
+					"timestamp": "1798290000",
+					"cpu-load": [
+						{"cpu": "all", "core": "", "socket": "", "node": "", "usr": 2.83, "nice": 0.00, "sys": 1.09, "iowait": 0.05, "irq": 0.02, "soft": 0.03, "steal": 0.00, "guest": 0.00, "gnice": 0.00, "idle": 95.98},
+						{"cpu": "0", "core": "0", "socket": "0", "node": "0", "usr": 3.37, "nice": 0.01, "sys": 1.26, "iowait": 0.06, "irq": 0.03, "soft": 0.03, "steal": 0.00, "guest": 0.00, "gnice": 0.00, "idle": 95.24},
+						{"cpu": "1", "core": "0", "socket": "0", "node": "0", "usr": 2.72, "nice": 0.00, "sys": 1.11, "iowait": 0.05, "irq": 0.02, "soft": 0.03, "steal": 0.00, "guest": 0.00, "gnice": 0.00, "idle": 96.06},
+						{"cpu": "2", "core": "2", "socket": "1", "node": "1", "usr": 2.82, "nice": 0.00, "sys": 1.14, "iowait": 0.06, "irq": 0.02, "soft": 0.03, "steal": 0.00, "guest": 0.00, "gnice": 0.00, "idle": 95.93},
+						{"cpu": "3", "core": "2", "socket": "1", "node": "1", "usr": 2.41, "nice": 0.00, "sys": 0.83, "iowait": 0.04, "irq": 0.02, "soft": 0.02, "steal": 0.00, "guest": 0.00, "gnice": 0.00, "idle": 96.68}
+					]
+				}
+			]
+		}
+	]
+}}
+$ mpstat -o YAML
+a usage error
+status 1
+$ mpstat 2 0
+a usage error
+status 1
+$ mpstat 2 x
+a usage error
+status 1
+$ mpstat 2 2 2
+a usage error
+status 1
+$ mpstat -d
+a usage error
+status 1
+$ S_TIME_FORMAT=ISO mpstat 2 1
+Linux 7.0.0 (canned) 	2026-12-26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+Average:     all   28.12    0.12    4.75    4.12    0.38    0.50    0.00    0.62    0.12   61.25
+$ S_COLORS=always mpstat -P ALL 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02   [32;22m  all[0m[34;1m   28.12[0m[34;1m    0.12[0m[34;1m    4.75[0m[34;1m    4.12[0m[34;1m    0.38[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;1m    0.62[0m[34;1m    0.12[0m[34;1m   61.25[0m
+13:00:02   [32;22m    0[0m[34;1m   17.50[0m[34;1m    0.50[0m[34;1m    6.50[0m[34;1m    1.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;1m    2.50[0m[34;1m    0.50[0m[34;1m   70.00[0m
+13:00:02   [32;22m    1[0m[31;1m   90.00[0m[34;22m    0.00[0m[34;1m   10.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[31;1m    0.00[0m
+13:00:02   [32;22m    2[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m  100.00[0m
+13:00:02   [32;22m    3[0m[34;1m    5.00[0m[34;22m    0.00[0m[34;1m    2.50[0m[34;1m   15.00[0m[34;1m    1.00[0m[34;1m    1.50[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m   75.00[0m
+
+13:00:02     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04   [32;22m  all[0m[34;1m   21.50[0m[34;22m    0.00[0m[34;1m    6.50[0m[34;1m    2.12[0m[34;1m    0.62[0m[34;1m    0.62[0m[34;1m    0.25[0m[34;1m    0.12[0m[34;1m    0.12[0m[34;1m   68.12[0m
+13:00:04   [32;22m    0[0m[34;1m   30.00[0m[34;22m    0.00[0m[34;1m   15.00[0m[34;1m    2.50[0m[34;1m    1.00[0m[34;1m    1.00[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m   50.00[0m
+13:00:04   [32;22m    1[0m[34;1m   10.00[0m[34;22m    0.00[0m[34;1m    5.00[0m[34;1m    4.00[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m   80.00[0m
+13:00:04   [32;22m    2[0m[34;1m    1.00[0m[34;22m    0.00[0m[34;1m    1.00[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;1m   95.00[0m
+13:00:04   [32;22m    3[0m[34;1m   45.00[0m[34;22m    0.00[0m[34;1m    5.00[0m[34;1m    1.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m   47.50[0m
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:   [32;22m  all[0m[34;1m   24.81[0m[34;1m    0.06[0m[34;1m    5.62[0m[34;1m    3.12[0m[34;1m    0.50[0m[34;1m    0.56[0m[34;1m    0.12[0m[34;1m    0.38[0m[34;1m    0.12[0m[34;1m   64.69[0m
+Average:   [32;22m    0[0m[34;1m   23.75[0m[34;1m    0.25[0m[34;1m   10.75[0m[34;1m    2.00[0m[34;1m    0.75[0m[34;1m    0.75[0m[34;1m    0.25[0m[34;1m    1.25[0m[34;1m    0.25[0m[34;1m   60.00[0m
+Average:   [32;22m    1[0m[34;1m   50.00[0m[34;22m    0.00[0m[34;1m    7.50[0m[34;1m    2.00[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m   40.00[0m
+Average:   [32;22m    2[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;1m    0.50[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;1m   97.50[0m
+Average:   [32;22m    3[0m[34;1m   25.00[0m[34;22m    0.00[0m[34;1m    3.75[0m[34;1m    8.25[0m[34;1m    0.75[0m[34;1m    1.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m   61.25[0m
+$ S_COLORS=always mpstat -A -T 2 1
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU CORE SOCK NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02   [32;22m  all[0m               [34;1m   28.12[0m[34;1m    0.12[0m[34;1m    4.75[0m[34;1m    4.12[0m[34;1m    0.38[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;1m    0.62[0m[34;1m    0.12[0m[34;1m   61.25[0m
+13:00:02   [32;22m    0[0m[32;22m    0[0m[32;22m    0[0m[32;22m    0[0m[34;1m   17.50[0m[34;1m    0.50[0m[34;1m    6.50[0m[34;1m    1.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;1m    2.50[0m[34;1m    0.50[0m[34;1m   70.00[0m
+13:00:02   [32;22m    1[0m[32;22m    0[0m[32;22m    0[0m[32;22m    0[0m[31;1m   90.00[0m[34;22m    0.00[0m[34;1m   10.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[31;1m    0.00[0m
+13:00:02   [32;22m    2[0m[32;22m    2[0m[32;22m    1[0m[32;22m    1[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m  100.00[0m
+13:00:02   [32;22m    3[0m[32;22m    2[0m[32;22m    1[0m[32;22m    1[0m[34;1m    5.00[0m[34;22m    0.00[0m[34;1m    2.50[0m[34;1m   15.00[0m[34;1m    1.00[0m[34;1m    1.50[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m   75.00[0m
+
+13:00:00    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02   [32;22m  all[0m[34;1m   28.12[0m[34;1m    0.12[0m[34;1m    4.75[0m[34;1m    4.12[0m[34;1m    0.38[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;1m    0.62[0m[34;1m    0.12[0m[34;1m   61.25[0m
+13:00:02   [32;22m    0[0m[34;1m   53.75[0m[34;1m    0.25[0m[34;1m    8.25[0m[34;1m    0.75[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;22m    0.00[0m[34;1m    1.25[0m[34;1m    0.25[0m[34;1m   35.00[0m
+13:00:02   [32;22m    1[0m[34;1m    2.50[0m[34;22m    0.00[0m[34;1m    1.25[0m[34;1m    7.50[0m[34;1m    0.50[0m[34;1m    0.75[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m   87.50[0m
+
+13:00:00     CPU    intr/s
+13:00:02   [32;22m  all[0m[34;1m    836.67[0m
+13:00:02   [32;22m    0[0m[34;1m    319.05[0m
+13:00:02   [32;22m    1[0m[34;1m    266.67[0m
+13:00:02   [32;22m    2[0m[34;1m     21.43[0m
+13:00:02   [32;22m    3[0m[34;1m    220.48[0m
+
+13:00:00     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+13:00:02   [32;22m    0[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m     142.86[0m[34;22m       0.00[0m[34;1m     238.10[0m[34;1m       1.43[0m[34;22m       0.00[0m[34;22m       0.00[0m
+13:00:02   [32;22m    1[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m     228.57[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m
+13:00:02   [32;22m    2[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m       9.52[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m
+13:00:02   [32;22m    3[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m      19.05[0m[34;22m       0.00[0m[34;1m     195.24[0m[34;1m       0.48[0m[34;22m       0.00[0m[34;22m       0.00[0m
+
+13:00:00     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+13:00:02   [32;22m    0[0m[34;22m       0.00[0m[34;1m      95.24[0m[34;22m       0.00[0m[34;1m      33.33[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m     142.86[0m[34;22m       0.00[0m[34;1m      47.62[0m
+13:00:02   [32;22m    1[0m[34;22m       0.00[0m[34;1m      90.48[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m     133.33[0m[34;22m       0.00[0m[34;1m      42.86[0m
+13:00:02   [32;22m    2[0m[34;22m       0.00[0m[34;1m       9.52[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m       7.14[0m[34;22m       0.00[0m[34;1m       4.76[0m
+13:00:02   [32;22m    3[0m[34;22m       0.00[0m[34;1m      85.71[0m[34;22m       0.00[0m[34;1m       1.43[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m      95.24[0m[34;22m       0.00[0m[34;1m      38.10[0m
+
+Average:     CPU CORE SOCK NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:   [32;22m  all[0m               [34;1m   28.12[0m[34;1m    0.12[0m[34;1m    4.75[0m[34;1m    4.12[0m[34;1m    0.38[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;1m    0.62[0m[34;1m    0.12[0m[34;1m   61.25[0m
+Average:   [32;22m    0[0m[32;22m    0[0m[32;22m    0[0m[32;22m    0[0m[34;1m   17.50[0m[34;1m    0.50[0m[34;1m    6.50[0m[34;1m    1.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;1m    2.50[0m[34;1m    0.50[0m[34;1m   70.00[0m
+Average:   [32;22m    1[0m[32;22m    0[0m[32;22m    0[0m[32;22m    0[0m[31;1m   90.00[0m[34;22m    0.00[0m[34;1m   10.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[31;1m    0.00[0m
+Average:   [32;22m    2[0m[32;22m    2[0m[32;22m    1[0m[32;22m    1[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m  100.00[0m
+Average:   [32;22m    3[0m[32;22m    2[0m[32;22m    1[0m[32;22m    1[0m[34;1m    5.00[0m[34;22m    0.00[0m[34;1m    2.50[0m[34;1m   15.00[0m[34;1m    1.00[0m[34;1m    1.50[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m   75.00[0m
+
+Average:    NODE    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:   [32;22m  all[0m[34;1m   28.12[0m[34;1m    0.12[0m[34;1m    4.75[0m[34;1m    4.12[0m[34;1m    0.38[0m[34;1m    0.50[0m[34;22m    0.00[0m[34;1m    0.62[0m[34;1m    0.12[0m[34;1m   61.25[0m
+Average:   [32;22m    0[0m[34;1m   53.75[0m[34;1m    0.25[0m[34;1m    8.25[0m[34;1m    0.75[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;22m    0.00[0m[34;1m    1.25[0m[34;1m    0.25[0m[34;1m   35.00[0m
+Average:   [32;22m    1[0m[34;1m    2.50[0m[34;22m    0.00[0m[34;1m    1.25[0m[34;1m    7.50[0m[34;1m    0.50[0m[34;1m    0.75[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;22m    0.00[0m[34;1m   87.50[0m
+
+Average:     CPU    intr/s
+Average:   [32;22m  all[0m[34;1m    836.67[0m
+Average:   [32;22m    0[0m[34;1m    319.05[0m
+Average:   [32;22m    1[0m[34;1m    266.67[0m
+Average:   [32;22m    2[0m[34;1m     21.43[0m
+Average:   [32;22m    3[0m[34;1m    220.48[0m
+
+Average:     CPU        0/s        9/s      131/s      NMI/s      LOC/s      TLB/s      ERR/s      MIS/s
+Average:   [32;22m    0[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m     142.86[0m[34;22m       0.00[0m[34;1m     238.10[0m[34;1m       1.43[0m[34;22m       0.00[0m[34;22m       0.00[0m
+Average:   [32;22m    1[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m     228.57[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m
+Average:   [32;22m    2[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m       9.52[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m
+Average:   [32;22m    3[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m      19.05[0m[34;22m       0.00[0m[34;1m     195.24[0m[34;1m       0.48[0m[34;22m       0.00[0m[34;22m       0.00[0m
+
+Average:     CPU       HI/s    TIMER/s   NET_TX/s   NET_RX/s    BLOCK/s IRQ_POLL/s  TASKLET/s    SCHED/s  HRTIMER/s      RCU/s
+Average:   [32;22m    0[0m[34;22m       0.00[0m[34;1m      95.24[0m[34;22m       0.00[0m[34;1m      33.33[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m     142.86[0m[34;22m       0.00[0m[34;1m      47.62[0m
+Average:   [32;22m    1[0m[34;22m       0.00[0m[34;1m      90.48[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m     133.33[0m[34;22m       0.00[0m[34;1m      42.86[0m
+Average:   [32;22m    2[0m[34;22m       0.00[0m[34;1m       9.52[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m       7.14[0m[34;22m       0.00[0m[34;1m       4.76[0m
+Average:   [32;22m    3[0m[34;22m       0.00[0m[34;1m      85.71[0m[34;22m       0.00[0m[34;1m       1.43[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;22m       0.00[0m[34;1m      95.24[0m[34;22m       0.00[0m[34;1m      38.10[0m
+$ S_COLORS=always S_COLORS_SGR=H=33:M=41:Z=2; mpstat -P ALL 2 2
+Linux 7.0.0 (canned) 	12/26/26 	_x86_64_	(4 CPU)
+
+13:00:00     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:02   [32;22m  all[0m[34;1m   28.12[0m[34;1m    0.12[0m[34;1m    4.75[0m[34;1m    4.12[0m[34;1m    0.38[0m[34;1m    0.50[0m[2;m    0.00[0m[34;1m    0.62[0m[34;1m    0.12[0m[34;1m   61.25[0m
+13:00:02   [32;22m    0[0m[34;1m   17.50[0m[34;1m    0.50[0m[34;1m    6.50[0m[34;1m    1.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[2;m    0.00[0m[34;1m    2.50[0m[34;1m    0.50[0m[34;1m   70.00[0m
+13:00:02   [32;22m    1[0m[33m   90.00[0m[2;m    0.00[0m[34;1m   10.00[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[33m    0.00[0m
+13:00:02   [32;22m    2[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[34;1m  100.00[0m
+13:00:02   [32;22m    3[0m[34;1m    5.00[0m[2;m    0.00[0m[34;1m    2.50[0m[34;1m   15.00[0m[34;1m    1.00[0m[34;1m    1.50[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[34;1m   75.00[0m
+
+13:00:02     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+13:00:04   [32;22m  all[0m[34;1m   21.50[0m[2;m    0.00[0m[34;1m    6.50[0m[34;1m    2.12[0m[34;1m    0.62[0m[34;1m    0.62[0m[34;1m    0.25[0m[34;1m    0.12[0m[34;1m    0.12[0m[34;1m   68.12[0m
+13:00:04   [32;22m    0[0m[34;1m   30.00[0m[2;m    0.00[0m[34;1m   15.00[0m[34;1m    2.50[0m[34;1m    1.00[0m[34;1m    1.00[0m[34;1m    0.50[0m[2;m    0.00[0m[2;m    0.00[0m[34;1m   50.00[0m
+13:00:04   [32;22m    1[0m[34;1m   10.00[0m[2;m    0.00[0m[34;1m    5.00[0m[34;1m    4.00[0m[34;1m    0.50[0m[34;1m    0.50[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[34;1m   80.00[0m
+13:00:04   [32;22m    2[0m[34;1m    1.00[0m[2;m    0.00[0m[34;1m    1.00[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[34;1m   95.00[0m
+13:00:04   [32;22m    3[0m[34;1m   45.00[0m[2;m    0.00[0m[34;1m    5.00[0m[34;1m    1.50[0m[34;1m    0.50[0m[34;1m    0.50[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[34;1m   47.50[0m
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:   [32;22m  all[0m[34;1m   24.81[0m[34;1m    0.06[0m[34;1m    5.62[0m[34;1m    3.12[0m[34;1m    0.50[0m[34;1m    0.56[0m[34;1m    0.12[0m[34;1m    0.38[0m[34;1m    0.12[0m[34;1m   64.69[0m
+Average:   [32;22m    0[0m[34;1m   23.75[0m[34;1m    0.25[0m[34;1m   10.75[0m[34;1m    2.00[0m[34;1m    0.75[0m[34;1m    0.75[0m[34;1m    0.25[0m[34;1m    1.25[0m[34;1m    0.25[0m[34;1m   60.00[0m
+Average:   [32;22m    1[0m[34;1m   50.00[0m[2;m    0.00[0m[34;1m    7.50[0m[34;1m    2.00[0m[34;1m    0.25[0m[34;1m    0.25[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[34;1m   40.00[0m
+Average:   [32;22m    2[0m[34;1m    0.50[0m[2;m    0.00[0m[34;1m    0.50[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;1m    0.25[0m[34;1m   97.50[0m
+Average:   [32;22m    3[0m[34;1m   25.00[0m[2;m    0.00[0m[34;1m    3.75[0m[34;1m    8.25[0m[34;1m    0.75[0m[34;1m    1.00[0m[2;m    0.00[0m[2;m    0.00[0m[2;m    0.00[0m[34;1m   61.25[0m

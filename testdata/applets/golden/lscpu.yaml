@@ -1,0 +1,525 @@
+# The answers of lscpu from util-linux 2.42.4 to the cases in testdata/applets/lscpu.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: lscpu from util-linux 2.42.4
+cases:
+- name: a system with no files
+  stdout: ""
+  stderr: "lscpu: failed to determine number of CPUs: /sys/devices/system/cpu/possible: No such file or directory\n"
+  status: 1
+- name: a system with no cpuinfo
+  stdout: ""
+  stderr: "lscpu: cannot open /proc/cpuinfo: No such file or directory\n"
+  status: 1
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+- name: a small system
+  stdout: |
+    CPU ONLINE
+      0    yes
+      1     no
+  stderr: ""
+  status: 0
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
+- name: a small system as a list for programs
+  stdout: "# The following is the parsable format, which can be fed to other\n# programs. Each different item in every column has an unique ID\n# starting usually from zero.\n# CPU,Online,Modelname,BOGOMIPS\n0,Y,A \\x41 model,12.50\n1,N,A \\x41 model,12.50\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
+- name: a small system as raw lines
+  stdout: "CPU ONLINE MODELNAME\n0 yes A\\x20\\x5cx41\\x20model\n1 no A\\x20\\x5cx41\\x20model\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
+- name: a small system as JSON
+  stdout: "{\n   \"cpus\": [\n      {\n         \"cpu\": 0,\n         \"online\": true,\n         \"modelname\": \"A \\\\x41 model\"\n      },{\n         \"cpu\": 1,\n         \"online\": false,\n         \"modelname\": \"A \\\\x41 model\"\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
+- name: caches that are not there
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
+- name: caches that are not there as JSON
+  stdout: "{\n   \"caches\": [\n\n   ]\n}\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
+- name: an unknown column
+  stdout: ""
+  stderr: "lscpu: unknown column: HAIL\n"
+  status: 1
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
+- name: a column with a comma after it
+  stdout: ""
+  stderr: "lscpu: unknown column: cpu,\n"
+  status: 1
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
+- name: an empty list of columns
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
+- name: an unknown column of the caches
+  stdout: ""
+  stderr: "lscpu: unknown column: CPU\n"
+  status: 1
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
+- name: the columns of the environment
+  stdout: |
+    ONLINE CPU
+       yes   0
+        no   1
+  stderr: ""
+  status: 0
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
+- name: all and online
+  stdout: ""
+  stderr: "lscpu: options --all and --online cannot be combined\n"
+  status: 1
+- name: offline and online
+  stdout: ""
+  stderr: "lscpu: options --offline and --online cannot be combined\n"
+  status: 1
+- name: extended and parse
+  stdout: ""
+  stderr: "lscpu: options --extended and --parse cannot be combined\n"
+  status: 1
+- name: parse and caches
+  stdout: ""
+  stderr: "lscpu: options --parse and --caches cannot be combined\n"
+  status: 1
+- name: all without a table
+  stdout: ""
+  stderr: "lscpu: options --all, --online and --offline may only be used with options --extended or --parse.\n"
+  status: 1
+- name: an operand
+  stdout: ""
+  stderr: "lscpu: bad usage\nTry 'lscpu --help' for more information.\n"
+  status: 1
+- name: a list that is a word of its own
+  stdout: ""
+  stderr: "lscpu: bad usage\nTry 'lscpu --help' for more information.\n"
+  status: 1
+- name: a wrong word for the notes
+  stdout: ""
+  stderr: "lscpu: invalid argument of --annotate: maybe\n"
+  status: 1
+- name: a wrong word for the sections
+  stdout: ""
+  stderr: "lscpu: unsupported --flat argument\n"
+  status: 1
+- name: the name of a core of ARM
+  stdout: |
+    Cortex-A55
+  stderr: ""
+  status: 0
+- name: a core of ARM that is not known
+  stdout: ""
+  stderr: "lscpu: model not found\n"
+  status: 1
+- name: a core of ARM that is not a number
+  stdout: ""
+  stderr: "lscpu: failed to parse model id: 'zz'\n"
+  status: 1
+- name: a company that is not known
+  stdout: ""
+  stderr: "lscpu: implementer not found\n"
+  status: 1
+- name: a company that is not a number
+  stdout: ""
+  stderr: "lscpu: failed to parse implementer id: 'hail'\n"
+  status: 1
+- name: a core without its company
+  stdout: ""
+  stderr: "lscpu: --arm-model option needs to be used with --arm-id\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "lscpu: invalid option -- 'Z'\nTry 'lscpu --help' for more information.\n"
+  status: 1
+- name: a flag with no value
+  stdout: ""
+  stderr: "lscpu: option requires an argument -- 's'\nTry 'lscpu --help' for more information.\n"
+  status: 1

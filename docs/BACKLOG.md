@@ -5276,7 +5276,8 @@ The maintainer took these commands out on the same day: `ifconfig`, `route`,
 `btop` follows btop 1.4.8 (D91). "btop" in [APPLETS.md](APPLETS.md) says what is
 in, what is off, and what each system gives. The new part `Counters` of
 `applet.Host` gives the counters of the disks and of the network interfaces, and
-the state of the machine. `iostat` and `mpstat` need a part of the same numbers.
+the state of the machine. Its counters of the disks are those of `DiskIO`, which
+`iostat` shows (W263).
 
 These parts are open:
 
@@ -5286,6 +5287,27 @@ These parts are open:
 - The temperatures on NetBSD and OpenBSD, which `envsys` and `hw.sensors` hold.
 - The choice of a battery on a machine with two, with the option
   `selected_battery`.
+
+## W263. The applets lscpu, iostat and mpstat: Done
+
+The three applets are from tier A of W260. `lscpu` follows util-linux 2.42.4,
+and `iostat` and `mpstat` follow sysstat 12.8.0. "lscpu" and "iostat and mpstat"
+in [APPLETS.md](APPLETS.md) say what each does on each system, and what differs.
+
+- `applets/internal/smartcols` holds the tables and the JSON of `lsblk` and
+  `lscpu`.
+- `applets/internal/sysstat` holds what `iostat` and `mpstat` share, and the
+  answers of sysstat to the files of a system that hail wrote.
+- `applet.Host` has two new parts. `CPUs` describes the processors, and `DiskIO`
+  counts what the disks do.
+- `contrib/build-references.sh` builds `iostat` and `mpstat` of sysstat.
+
+Left for later:
+
+- The lines of `lscpu` about clusters of ARM. No answer of the reference on
+  such a machine was at hand.
+- The counters of the disks on macOS, which need IOKit.
+- The flags of the processors in `lscpu` outside Linux.
 
 ## W264. The applets getfattr, setfattr, last and lastb: Done
 

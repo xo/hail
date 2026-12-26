@@ -1,7 +1,6 @@
 package applet
 
 import (
-	"fmt"
 	"unsafe"
 )
 
@@ -38,12 +37,6 @@ func darwinCores() []cpuTimes {
 	self, _, _ := syscall_syscall6(libc_mach_task_self_trampoline_addr, 0, 0, 0, 0, 0, 0)
 	_, _, _ = syscall_syscall6(libc_vm_deallocate_trampoline_addr, uintptr(uint32(self)), uintptr(info), size, 0, 0, 0)
 	return decodeCoreLoads(b)
-}
-
-// Disks fails. macOS gives the counters of a disk only through the
-// framework IOKit, whose calls need the objects of Core Foundation.
-func (systemCounters) Disks() ([]DiskCounter, error) {
-	return nil, fmt.Errorf("counters of the disks: %w", unsupported)
 }
 
 // Machine returns the name and the speed of the processors. A processor of

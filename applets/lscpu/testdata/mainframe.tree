@@ -1,0 +1,150 @@
+# The files of a partition of a mainframe of IBM, with books and drawers, as the
+# documents of the kernel describe them. Written for the tests of hail.
+sys/devices/system/cpu/cpu0/address: 0
+sys/devices/system/cpu/cpu0/cache/index0/coherency_line_size: 256
+sys/devices/system/cpu/cpu0/cache/index0/level: 1
+sys/devices/system/cpu/cpu0/cache/index0/number_of_sets: 64
+sys/devices/system/cpu/cpu0/cache/index0/shared_cpu_map: 00000000,00000003
+sys/devices/system/cpu/cpu0/cache/index0/size: 128K
+sys/devices/system/cpu/cpu0/cache/index0/type: Data
+sys/devices/system/cpu/cpu0/cache/index0/ways_of_associativity: 8
+sys/devices/system/cpu/cpu0/cache/index1/coherency_line_size: 256
+sys/devices/system/cpu/cpu0/cache/index1/level: 1
+sys/devices/system/cpu/cpu0/cache/index1/number_of_sets: 64
+sys/devices/system/cpu/cpu0/cache/index1/shared_cpu_map: 00000000,00000003
+sys/devices/system/cpu/cpu0/cache/index1/size: 128K
+sys/devices/system/cpu/cpu0/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu0/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu0/cache/index2/coherency_line_size: 256
+sys/devices/system/cpu/cpu0/cache/index2/level: 2
+sys/devices/system/cpu/cpu0/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu0/cache/index2/shared_cpu_map: 00000000,00000003
+sys/devices/system/cpu/cpu0/cache/index2/size: 4096K
+sys/devices/system/cpu/cpu0/cache/index2/type: Unified
+sys/devices/system/cpu/cpu0/cache/index2/ways_of_associativity: 8
+sys/devices/system/cpu/cpu0/configure: 1
+sys/devices/system/cpu/cpu0/polarization: vertical:high
+sys/devices/system/cpu/cpu0/topology/book_id: 5
+sys/devices/system/cpu/cpu0/topology/book_siblings: 00000000,00000007
+sys/devices/system/cpu/cpu0/topology/core_id: 0
+sys/devices/system/cpu/cpu0/topology/core_siblings: 00000000,00000003
+sys/devices/system/cpu/cpu0/topology/drawer_id: 2
+sys/devices/system/cpu/cpu0/topology/drawer_siblings: 00000000,00000007
+sys/devices/system/cpu/cpu0/topology/physical_package_id: 1
+sys/devices/system/cpu/cpu0/topology/thread_siblings: 00000000,00000003
+sys/devices/system/cpu/cpu1/address: 1
+sys/devices/system/cpu/cpu1/cache/index0/coherency_line_size: 256
+sys/devices/system/cpu/cpu1/cache/index0/level: 1
+sys/devices/system/cpu/cpu1/cache/index0/number_of_sets: 64
+sys/devices/system/cpu/cpu1/cache/index0/shared_cpu_map: 00000000,00000003
+sys/devices/system/cpu/cpu1/cache/index0/size: 128K
+sys/devices/system/cpu/cpu1/cache/index0/type: Data
+sys/devices/system/cpu/cpu1/cache/index0/ways_of_associativity: 8
+sys/devices/system/cpu/cpu1/cache/index1/coherency_line_size: 256
+sys/devices/system/cpu/cpu1/cache/index1/level: 1
+sys/devices/system/cpu/cpu1/cache/index1/number_of_sets: 64
+sys/devices/system/cpu/cpu1/cache/index1/shared_cpu_map: 00000000,00000003
+sys/devices/system/cpu/cpu1/cache/index1/size: 128K
+sys/devices/system/cpu/cpu1/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu1/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu1/cache/index2/coherency_line_size: 256
+sys/devices/system/cpu/cpu1/cache/index2/level: 2
+sys/devices/system/cpu/cpu1/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu1/cache/index2/shared_cpu_map: 00000000,00000003
+sys/devices/system/cpu/cpu1/cache/index2/size: 4096K
+sys/devices/system/cpu/cpu1/cache/index2/type: Unified
+sys/devices/system/cpu/cpu1/cache/index2/ways_of_associativity: 8
+sys/devices/system/cpu/cpu1/configure: 1
+sys/devices/system/cpu/cpu1/polarization: vertical:medium
+sys/devices/system/cpu/cpu1/topology/book_id: 5
+sys/devices/system/cpu/cpu1/topology/book_siblings: 00000000,00000007
+sys/devices/system/cpu/cpu1/topology/core_id: 0
+sys/devices/system/cpu/cpu1/topology/core_siblings: 00000000,00000003
+sys/devices/system/cpu/cpu1/topology/drawer_id: 2
+sys/devices/system/cpu/cpu1/topology/drawer_siblings: 00000000,00000007
+sys/devices/system/cpu/cpu1/topology/physical_package_id: 1
+sys/devices/system/cpu/cpu1/topology/thread_siblings: 00000000,00000003
+sys/devices/system/cpu/cpu2/address: 2
+sys/devices/system/cpu/cpu2/cache/index0/coherency_line_size: 256
+sys/devices/system/cpu/cpu2/cache/index0/level: 1
+sys/devices/system/cpu/cpu2/cache/index0/number_of_sets: 64
+sys/devices/system/cpu/cpu2/cache/index0/shared_cpu_map: 00000000,00000004
+sys/devices/system/cpu/cpu2/cache/index0/size: 128K
+sys/devices/system/cpu/cpu2/cache/index0/type: Data
+sys/devices/system/cpu/cpu2/cache/index0/ways_of_associativity: 8
+sys/devices/system/cpu/cpu2/cache/index1/coherency_line_size: 256
+sys/devices/system/cpu/cpu2/cache/index1/level: 1
+sys/devices/system/cpu/cpu2/cache/index1/number_of_sets: 64
+sys/devices/system/cpu/cpu2/cache/index1/shared_cpu_map: 00000000,00000004
+sys/devices/system/cpu/cpu2/cache/index1/size: 128K
+sys/devices/system/cpu/cpu2/cache/index1/type: Instruction
+sys/devices/system/cpu/cpu2/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu2/cache/index2/coherency_line_size: 256
+sys/devices/system/cpu/cpu2/cache/index2/level: 2
+sys/devices/system/cpu/cpu2/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu2/cache/index2/shared_cpu_map: 00000000,00000004
+sys/devices/system/cpu/cpu2/cache/index2/size: 4096K
+sys/devices/system/cpu/cpu2/cache/index2/type: Unified
+sys/devices/system/cpu/cpu2/cache/index2/ways_of_associativity: 8
+sys/devices/system/cpu/cpu2/configure: 1
+sys/devices/system/cpu/cpu2/polarization: vertical:low
+sys/devices/system/cpu/cpu2/topology/book_id: 5
+sys/devices/system/cpu/cpu2/topology/book_siblings: 00000000,00000007
+sys/devices/system/cpu/cpu2/topology/core_id: 1
+sys/devices/system/cpu/cpu2/topology/core_siblings: 00000000,00000004
+sys/devices/system/cpu/cpu2/topology/drawer_id: 2
+sys/devices/system/cpu/cpu2/topology/drawer_siblings: 00000000,00000007
+sys/devices/system/cpu/cpu2/topology/physical_package_id: 2
+sys/devices/system/cpu/cpu2/topology/thread_siblings: 00000000,00000004
+sys/devices/system/cpu/cpu3/address: 3
+sys/devices/system/cpu/cpu3/configure: 1
+sys/devices/system/cpu/cpu3/polarization: vertical:low
+sys/devices/system/cpu/dispatching: 1
+sys/devices/system/cpu/kernel_max: 511
+sys/devices/system/cpu/online: 0-2
+sys/devices/system/cpu/possible: 0-5
+sys/devices/system/cpu/present: 0-3
+sys/devices/system/cpu/vulnerabilities/meltdown: Not affected
+sys/devices/system/cpu/vulnerabilities/spectre_v1: Mitigation: __user pointer sanitization
+sys/devices/system/node/node0/cpumap: 00000000,0000000f
+sys/kernel/cpu_byteorder: big
+-- proc/cpuinfo --
+vendor_id       : IBM/S390
+# processors    : 3
+bogomips per cpu: 3241.00
+max thread id   : 1
+features	: esan3 zarch stfle msa ldisp eimm dfp edat etf3eh highgprs te vx sie 
+cache0          : level=1 type=Data scope=Private size=128K line_size=256 associativity=8
+processor 0: version = FF,  identification = 0FE358,  machine = 8561
+processor 1: version = FF,  identification = 0FE358,  machine = 8561
+processor 2: version = FF,  identification = 0FE358,  machine = 8561
+
+cpu number      : 0
+physical id     : 1
+core id         : 0
+book id         : 5
+drawer id       : 2
+dedicated       : 0
+address         : 0
+cpu MHz dynamic : 5200
+cpu MHz static  : 5200
+
+cpu number      : 1
+physical id     : 1
+core id         : 0
+book id         : 5
+drawer id       : 2
+dedicated       : 0
+address         : 1
+cpu MHz dynamic : 5200
+cpu MHz static  : 5200
+
+cpu number      : 2
+physical id     : 2
+core id         : 1
+book id         : 5
+drawer id       : 2
+dedicated       : 0
+address         : 2
+cpu MHz dynamic : 5200
+cpu MHz static  : 5200

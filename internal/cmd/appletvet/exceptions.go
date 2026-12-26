@@ -249,6 +249,20 @@ var hail = &policy{
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",
+			files: []string{"cpus_bsd.go", "cpus_darwin.go", "cpus_windows.go", "diskio_windows.go"},
+			rules: []string{"system", "import"},
+			reason: "these files are the parts CPUs and DiskIO of Host (W263), which a test replaces: " +
+				"the description of the processors for lscpu, and the counters of the disks for iostat",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"cpus_windows.go"},
+			rules: []string{"unsafe"},
+			reason: "GetLogicalProcessorInformationEx takes a pointer, " +
+				"and golang.org/x/sys/windows has no wrapper for it",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
 			files: []string{"term_linux.go"},
 			rules: []string{"files"},
 			reason: "the terminal part reads the link of a descriptor in /proc/self/fd, as ttyname of glibc does. " +

@@ -1,0 +1,722 @@
+$ lscpu 
+Architecture:             x86_64
+Byte Order:               Little Endian
+CPU(s):                   6
+On-line CPU(s) list:      0-5
+Vendor ID:                ARM
+Model name:               Cortex-A55
+Model:                    0
+Thread(s) per core:       1
+Core(s) per socket:       4
+Socket(s):                1
+Stepping:                 r2p0
+CPU(s) scaling MHz:       56%
+CPU max MHz:              1800.0000
+CPU min MHz:              408.0000
+BogoMIPS:                 48.00
+Flags:                    fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+Model name:               Cortex-A76
+Model:                    0
+Thread(s) per core:       1
+Core(s) per socket:       2
+Socket(s):                1
+Stepping:                 r4p0
+CPU(s) scaling MHz:       46%
+CPU max MHz:              2208.0000
+CPU min MHz:              408.0000
+BogoMIPS:                 48.00
+Flags:                    fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+L1d cache:                256 KiB (6 instances)
+L1i cache:                256 KiB (6 instances)
+L2 cache:                 1.5 MiB (6 instances)
+L3 cache:                 1 MiB (1 instance)
+Vulnerability Meltdown:   Not affected
+Vulnerability Spectre v1: Mitigation; __user pointer sanitization
+Vulnerability Spectre v2: Mitigation; CSV2, BHB
+$ lscpu --hierarchic
+Architecture:           x86_64
+  Byte Order:           Little Endian
+CPU(s):                 6
+  On-line CPU(s) list:  0-5
+Vendor ID:              ARM
+  Model name:           Cortex-A55
+    Model:              0
+    Thread(s) per core: 1
+    Core(s) per socket: 4
+    Socket(s):          1
+    Stepping:           r2p0
+    CPU(s) scaling MHz: 56%
+    CPU max MHz:        1800.0000
+    CPU min MHz:        408.0000
+    BogoMIPS:           48.00
+    Flags:              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+  Model name:           Cortex-A76
+    Model:              0
+    Thread(s) per core: 1
+    Core(s) per socket: 2
+    Socket(s):          1
+    Stepping:           r4p0
+    CPU(s) scaling MHz: 46%
+    CPU max MHz:        2208.0000
+    CPU min MHz:        408.0000
+    BogoMIPS:           48.00
+    Flags:              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+Caches (sum of all):    
+  L1d:                  256 KiB (6 instances)
+  L1i:                  256 KiB (6 instances)
+  L2:                   1.5 MiB (6 instances)
+  L3:                   1 MiB (1 instance)
+Vulnerabilities:        
+  Meltdown:             Not affected
+  Spectre v1:           Mitigation; __user pointer sanitization
+  Spectre v2:           Mitigation; CSV2, BHB
+$ lscpu -x
+Architecture:             x86_64
+Byte Order:               Little Endian
+CPU(s):                   6
+On-line CPU(s) mask:      3f
+Vendor ID:                ARM
+Model name:               Cortex-A55
+Model:                    0
+Thread(s) per core:       1
+Core(s) per socket:       4
+Socket(s):                1
+Stepping:                 r2p0
+CPU(s) scaling MHz:       56%
+CPU max MHz:              1800.0000
+CPU min MHz:              408.0000
+BogoMIPS:                 48.00
+Flags:                    fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+Model name:               Cortex-A76
+Model:                    0
+Thread(s) per core:       1
+Core(s) per socket:       2
+Socket(s):                1
+Stepping:                 r4p0
+CPU(s) scaling MHz:       46%
+CPU max MHz:              2208.0000
+CPU min MHz:              408.0000
+BogoMIPS:                 48.00
+Flags:                    fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+L1d cache:                256 KiB (6 instances)
+L1i cache:                256 KiB (6 instances)
+L2 cache:                 1.5 MiB (6 instances)
+L3 cache:                 1 MiB (1 instance)
+Vulnerability Meltdown:   Not affected
+Vulnerability Spectre v1: Mitigation; __user pointer sanitization
+Vulnerability Spectre v2: Mitigation; CSV2, BHB
+$ lscpu -y
+Architecture:             x86_64
+Byte Order:               Little Endian
+CPU(s):                   6
+On-line CPU(s) list:      0-5
+Vendor ID:                ARM
+Model name:               Cortex-A55
+Model:                    0
+Thread(s) per core:       1
+Core(s) per socket:       4
+Socket(s):                1
+Stepping:                 r2p0
+CPU(s) scaling MHz:       56%
+CPU max MHz:              1800.0000
+CPU min MHz:              408.0000
+BogoMIPS:                 48.00
+Flags:                    fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+Model name:               Cortex-A76
+Model:                    0
+Thread(s) per core:       1
+Core(s) per socket:       2
+Socket(s):                1
+Stepping:                 r4p0
+CPU(s) scaling MHz:       46%
+CPU max MHz:              2208.0000
+CPU min MHz:              408.0000
+BogoMIPS:                 48.00
+Flags:                    fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+L1d cache:                256 KiB (6 instances)
+L1i cache:                256 KiB (6 instances)
+L2 cache:                 1.5 MiB (6 instances)
+L3 cache:                 1 MiB (1 instance)
+Vulnerability Meltdown:   Not affected
+Vulnerability Spectre v1: Mitigation; __user pointer sanitization
+Vulnerability Spectre v2: Mitigation; CSV2, BHB
+$ lscpu -B
+Architecture:             x86_64
+Byte Order:               Little Endian
+CPU(s):                   6
+On-line CPU(s) list:      0-5
+Vendor ID:                ARM
+Model name:               Cortex-A55
+Model:                    0
+Thread(s) per core:       1
+Core(s) per socket:       4
+Socket(s):                1
+Stepping:                 r2p0
+CPU(s) scaling MHz:       56%
+CPU max MHz:              1800.0000
+CPU min MHz:              408.0000
+BogoMIPS:                 48.00
+Flags:                    fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+Model name:               Cortex-A76
+Model:                    0
+Thread(s) per core:       1
+Core(s) per socket:       2
+Socket(s):                1
+Stepping:                 r4p0
+CPU(s) scaling MHz:       46%
+CPU max MHz:              2208.0000
+CPU min MHz:              408.0000
+BogoMIPS:                 48.00
+Flags:                    fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp
+L1d cache:                262144 (6 instances)
+L1i cache:                262144 (6 instances)
+L2 cache:                 1572864 (6 instances)
+L3 cache:                 1048576 (1 instance)
+Vulnerability Meltdown:   Not affected
+Vulnerability Spectre v1: Mitigation; __user pointer sanitization
+Vulnerability Spectre v2: Mitigation; CSV2, BHB
+$ lscpu -J
+{
+   "lscpu": [
+      {
+         "field": "Architecture:",
+         "data": "x86_64"
+      },{
+         "field": "Byte Order:",
+         "data": "Little Endian"
+      },{
+         "field": "CPU(s):",
+         "data": "6"
+      },{
+         "field": "On-line CPU(s) list:",
+         "data": "0-5"
+      },{
+         "field": "Vendor ID:",
+         "data": "ARM"
+      },{
+         "field": "Model name:",
+         "data": "Cortex-A55"
+      },{
+         "field": "Model:",
+         "data": "0"
+      },{
+         "field": "Thread(s) per core:",
+         "data": "1"
+      },{
+         "field": "Core(s) per socket:",
+         "data": "4"
+      },{
+         "field": "Socket(s):",
+         "data": "1"
+      },{
+         "field": "Stepping:",
+         "data": "r2p0"
+      },{
+         "field": "CPU(s) scaling MHz:",
+         "data": "56%"
+      },{
+         "field": "CPU max MHz:",
+         "data": "1800.0000"
+      },{
+         "field": "CPU min MHz:",
+         "data": "408.0000"
+      },{
+         "field": "BogoMIPS:",
+         "data": "48.00"
+      },{
+         "field": "Flags:",
+         "data": "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp"
+      },{
+         "field": "Model name:",
+         "data": "Cortex-A76"
+      },{
+         "field": "Model:",
+         "data": "0"
+      },{
+         "field": "Thread(s) per core:",
+         "data": "1"
+      },{
+         "field": "Core(s) per socket:",
+         "data": "2"
+      },{
+         "field": "Socket(s):",
+         "data": "1"
+      },{
+         "field": "Stepping:",
+         "data": "r4p0"
+      },{
+         "field": "CPU(s) scaling MHz:",
+         "data": "46%"
+      },{
+         "field": "CPU max MHz:",
+         "data": "2208.0000"
+      },{
+         "field": "CPU min MHz:",
+         "data": "408.0000"
+      },{
+         "field": "BogoMIPS:",
+         "data": "48.00"
+      },{
+         "field": "Flags:",
+         "data": "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp"
+      },{
+         "field": "L1d cache:",
+         "data": "256 KiB (6 instances)"
+      },{
+         "field": "L1i cache:",
+         "data": "256 KiB (6 instances)"
+      },{
+         "field": "L2 cache:",
+         "data": "1.5 MiB (6 instances)"
+      },{
+         "field": "L3 cache:",
+         "data": "1 MiB (1 instance)"
+      },{
+         "field": "Vulnerability Meltdown:",
+         "data": "Not affected"
+      },{
+         "field": "Vulnerability Spectre v1:",
+         "data": "Mitigation; __user pointer sanitization"
+      },{
+         "field": "Vulnerability Spectre v2:",
+         "data": "Mitigation; CSV2, BHB"
+      }
+   ]
+}
+$ lscpu -J --hierarchic
+{
+   "lscpu": [
+      {
+         "field": "Architecture:",
+         "data": "x86_64",
+         "children": [
+            {
+               "field": "Byte Order:",
+               "data": "Little Endian"
+            }
+         ]
+      },{
+         "field": "CPU(s):",
+         "data": "6",
+         "children": [
+            {
+               "field": "On-line CPU(s) list:",
+               "data": "0-5"
+            }
+         ]
+      },{
+         "field": "Vendor ID:",
+         "data": "ARM",
+         "children": [
+            {
+               "field": "Model name:",
+               "data": "Cortex-A55",
+               "children": [
+                  {
+                     "field": "Model:",
+                     "data": "0"
+                  },{
+                     "field": "Thread(s) per core:",
+                     "data": "1"
+                  },{
+                     "field": "Core(s) per socket:",
+                     "data": "4"
+                  },{
+                     "field": "Socket(s):",
+                     "data": "1"
+                  },{
+                     "field": "Stepping:",
+                     "data": "r2p0"
+                  },{
+                     "field": "CPU(s) scaling MHz:",
+                     "data": "56%"
+                  },{
+                     "field": "CPU max MHz:",
+                     "data": "1800.0000"
+                  },{
+                     "field": "CPU min MHz:",
+                     "data": "408.0000"
+                  },{
+                     "field": "BogoMIPS:",
+                     "data": "48.00"
+                  },{
+                     "field": "Flags:",
+                     "data": "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp"
+                  }
+               ]
+            },{
+               "field": "Model name:",
+               "data": "Cortex-A76",
+               "children": [
+                  {
+                     "field": "Model:",
+                     "data": "0"
+                  },{
+                     "field": "Thread(s) per core:",
+                     "data": "1"
+                  },{
+                     "field": "Core(s) per socket:",
+                     "data": "2"
+                  },{
+                     "field": "Socket(s):",
+                     "data": "1"
+                  },{
+                     "field": "Stepping:",
+                     "data": "r4p0"
+                  },{
+                     "field": "CPU(s) scaling MHz:",
+                     "data": "46%"
+                  },{
+                     "field": "CPU max MHz:",
+                     "data": "2208.0000"
+                  },{
+                     "field": "CPU min MHz:",
+                     "data": "408.0000"
+                  },{
+                     "field": "BogoMIPS:",
+                     "data": "48.00"
+                  },{
+                     "field": "Flags:",
+                     "data": "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp"
+                  }
+               ]
+            }
+         ]
+      },{
+         "field": "Caches (sum of all):",
+         "data": null,
+         "children": [
+            {
+               "field": "L1d:",
+               "data": "256 KiB (6 instances)"
+            },{
+               "field": "L1i:",
+               "data": "256 KiB (6 instances)"
+            },{
+               "field": "L2:",
+               "data": "1.5 MiB (6 instances)"
+            },{
+               "field": "L3:",
+               "data": "1 MiB (1 instance)"
+            }
+         ]
+      },{
+         "field": "Vulnerabilities:",
+         "data": null,
+         "children": [
+            {
+               "field": "Meltdown:",
+               "data": "Not affected"
+            },{
+               "field": "Spectre v1:",
+               "data": "Mitigation; __user pointer sanitization"
+            },{
+               "field": "Spectre v2:",
+               "data": "Mitigation; CSV2, BHB"
+            }
+         ]
+      }
+   ]
+}
+$ lscpu -e
+CPU SOCKET CORE L1d:L1i:L2:L3 ONLINE    MAXMHZ   MINMHZ       MHZ
+  0      0    0 0:0:0:0          yes 1800.0000 408.0000 1008.0000
+  1      0    1 1:1:1:0          yes 1800.0000 408.0000 1008.0000
+  2      0    2 2:2:2:0          yes 1800.0000 408.0000 1008.0000
+  3      0    3 3:3:3:0          yes 1800.0000 408.0000 1008.0000
+  4      0    0 4:4:4:0          yes 2208.0000 408.0000 1008.0000
+  5      0    1 5:5:5:0          yes 2208.0000 408.0000 1008.0000
+$ lscpu -e -a -y
+CPU SOCKET CORE L1d:L1i:L2:L3 ONLINE    MAXMHZ   MINMHZ       MHZ
+  0      0    0 0:0:0:0          yes 1800.0000 408.0000 1008.0000
+  1      0    1 1:1:1:0          yes 1800.0000 408.0000 1008.0000
+  2      0    2 2:2:2:0          yes 1800.0000 408.0000 1008.0000
+  3      0    3 3:3:3:0          yes 1800.0000 408.0000 1008.0000
+  4      1    0 4:4:4:0          yes 2208.0000 408.0000 1008.0000
+  5      1    1 5:5:5:0          yes 2208.0000 408.0000 1008.0000
+$ lscpu -e -J
+{
+   "cpus": [
+      {
+         "cpu": 0,
+         "socket": 0,
+         "core": 0,
+         "l1d:l1i:l2:l3": "0:0:0:0",
+         "online": true,
+         "maxmhz": 1800.0000,
+         "minmhz": 408.0000,
+         "mhz": 1008.0000
+      },{
+         "cpu": 1,
+         "socket": 0,
+         "core": 1,
+         "l1d:l1i:l2:l3": "1:1:1:0",
+         "online": true,
+         "maxmhz": 1800.0000,
+         "minmhz": 408.0000,
+         "mhz": 1008.0000
+      },{
+         "cpu": 2,
+         "socket": 0,
+         "core": 2,
+         "l1d:l1i:l2:l3": "2:2:2:0",
+         "online": true,
+         "maxmhz": 1800.0000,
+         "minmhz": 408.0000,
+         "mhz": 1008.0000
+      },{
+         "cpu": 3,
+         "socket": 0,
+         "core": 3,
+         "l1d:l1i:l2:l3": "3:3:3:0",
+         "online": true,
+         "maxmhz": 1800.0000,
+         "minmhz": 408.0000,
+         "mhz": 1008.0000
+      },{
+         "cpu": 4,
+         "socket": 0,
+         "core": 0,
+         "l1d:l1i:l2:l3": "4:4:4:0",
+         "online": true,
+         "maxmhz": 2208.0000,
+         "minmhz": 408.0000,
+         "mhz": 1008.0000
+      },{
+         "cpu": 5,
+         "socket": 0,
+         "core": 1,
+         "l1d:l1i:l2:l3": "5:5:5:0",
+         "online": true,
+         "maxmhz": 2208.0000,
+         "minmhz": 408.0000,
+         "mhz": 1008.0000
+      }
+   ]
+}
+$ lscpu -e -c -J
+{
+   "cpus": [
+
+   ]
+}
+$ lscpu -e -r
+CPU SOCKET CORE L1d:L1i:L2:L3 ONLINE MAXMHZ MINMHZ MHZ
+0 0 0 0:0:0:0 yes 1800.0000 408.0000 1008.0000
+1 0 1 1:1:1:0 yes 1800.0000 408.0000 1008.0000
+2 0 2 2:2:2:0 yes 1800.0000 408.0000 1008.0000
+3 0 3 3:3:3:0 yes 1800.0000 408.0000 1008.0000
+4 0 0 4:4:4:0 yes 2208.0000 408.0000 1008.0000
+5 0 1 5:5:5:0 yes 2208.0000 408.0000 1008.0000
+$ lscpu -e --output-all
+BOGOMIPS CPU CORE SOCKET CLUSTER NODE BOOK DRAWER L1d:L1i:L2:L3 POLARIZATION ADDRESS CONFIGURED ONLINE MICROCODE       MHZ SCALMHZ%    MAXMHZ   MINMHZ MODELNAME
+   48.00   0    0      0       -    -    -      - 0:0:0:0       -            -       -             yes -         1008.0000      56% 1800.0000 408.0000 Cortex-A55
+   48.00   1    1      0       -    -    -      - 1:1:1:0       -            -       -             yes -         1008.0000      56% 1800.0000 408.0000 Cortex-A55
+   48.00   2    2      0       -    -    -      - 2:2:2:0       -            -       -             yes -         1008.0000      56% 1800.0000 408.0000 Cortex-A55
+   48.00   3    3      0       -    -    -      - 3:3:3:0       -            -       -             yes -         1008.0000      56% 1800.0000 408.0000 Cortex-A55
+   48.00   4    0      0       -    -    -      - 4:4:4:0       -            -       -             yes -         1008.0000      46% 2208.0000 408.0000 Cortex-A76
+   48.00   5    1      0       -    -    -      - 5:5:5:0       -            -       -             yes -         1008.0000      46% 2208.0000 408.0000 Cortex-A76
+$ lscpu -e=CPU,CONFIGURED,POLARIZATION,ADDRESS,BOOK,DRAWER,SCALMHZ% -a -J
+{
+   "cpus": [
+      {
+         "cpu": 0,
+         "configured": "-",
+         "polarization": "-",
+         "address": "-",
+         "book": "-",
+         "drawer": "-",
+         "scalmhz%": "56%"
+      },{
+         "cpu": 1,
+         "configured": "-",
+         "polarization": "-",
+         "address": "-",
+         "book": "-",
+         "drawer": "-",
+         "scalmhz%": "56%"
+      },{
+         "cpu": 2,
+         "configured": "-",
+         "polarization": "-",
+         "address": "-",
+         "book": "-",
+         "drawer": "-",
+         "scalmhz%": "56%"
+      },{
+         "cpu": 3,
+         "configured": "-",
+         "polarization": "-",
+         "address": "-",
+         "book": "-",
+         "drawer": "-",
+         "scalmhz%": "56%"
+      },{
+         "cpu": 4,
+         "configured": "-",
+         "polarization": "-",
+         "address": "-",
+         "book": "-",
+         "drawer": "-",
+         "scalmhz%": "46%"
+      },{
+         "cpu": 5,
+         "configured": "-",
+         "polarization": "-",
+         "address": "-",
+         "book": "-",
+         "drawer": "-",
+         "scalmhz%": "46%"
+      }
+   ]
+}
+$ lscpu -e+MODELNAME,MICROCODE -b
+CPU SOCKET CORE L1d:L1i:L2:L3 ONLINE    MAXMHZ   MINMHZ       MHZ MODELNAME  MICROCODE
+  0      0    0 0:0:0:0          yes 1800.0000 408.0000 1008.0000 Cortex-A55 -
+  1      0    1 1:1:1:0          yes 1800.0000 408.0000 1008.0000 Cortex-A55 -
+  2      0    2 2:2:2:0          yes 1800.0000 408.0000 1008.0000 Cortex-A55 -
+  3      0    3 3:3:3:0          yes 1800.0000 408.0000 1008.0000 Cortex-A55 -
+  4      0    0 4:4:4:0          yes 2208.0000 408.0000 1008.0000 Cortex-A76 -
+  5      0    1 5:5:5:0          yes 2208.0000 408.0000 1008.0000 Cortex-A76 -
+$ lscpu -p
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# CPU,Core,Socket,Node,,L1d,L1i,L2,L3
+0,0,0,,,0,0,0,0
+1,1,0,,,1,1,1,0
+2,2,0,,,2,2,2,0
+3,3,0,,,3,3,3,0
+4,0,0,,,4,4,4,0
+5,1,0,,,5,5,5,0
+$ lscpu -p -a
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# CPU,Core,Socket,Node,,L1d,L1i,L2,L3
+0,0,0,,,0,0,0,0
+1,1,0,,,1,1,1,0
+2,2,0,,,2,2,2,0
+3,3,0,,,3,3,3,0
+4,0,0,,,4,4,4,0
+5,1,0,,,5,5,5,0
+$ lscpu -p -y
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# CPU,Core,Socket,Node,,L1d,L1i,L2,L3
+0,0,0,,,0,0,0,0
+1,1,0,,,1,1,1,0
+2,2,0,,,2,2,2,0
+3,3,0,,,3,3,3,0
+4,0,1,,,4,4,4,0
+5,1,1,,,5,5,5,0
+$ lscpu -p=cpu,cache,online,polarization,configured
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# CPU,L1d:L1i:L2:L3,Online,Polarization,Configured
+0,0:0:0:0,Y,U,
+1,1:1:1:0,Y,U,
+2,2:2:2:0,Y,U,
+3,3:3:3:0,Y,U,
+4,4:4:4:0,Y,U,
+5,5:5:5:0,Y,U,
+$ lscpu -p+BOGOMIPS -J
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# CPU,Core,Socket,Node,L1d:L1i:L2:L3,BOGOMIPS
+0,0,0,,0:0:0:0,48.00
+1,1,0,,1:1:1:0,48.00
+2,2,0,,2:2:2:0,48.00
+3,3,0,,3:3:3:0,48.00
+4,0,0,,4:4:4:0,48.00
+5,1,0,,5:5:5:0,48.00
+$ lscpu -p --output-all
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# BOGOMIPS,CPU,Core,Socket,Cluster,Node,Book,DRAWER,,L1d,L1i,L2,L3,Polarization,Address,Configured,Online,Microcode,Mhz,SCALMHZ%,Maxmhz,Minmhz,Modelname
+48.00,0,0,0,,,,,,0,0,0,0,U,,,Y,,1008.0000,56%,1800.0000,408.0000,Cortex-A55
+48.00,1,1,0,,,,,,1,1,1,0,U,,,Y,,1008.0000,56%,1800.0000,408.0000,Cortex-A55
+48.00,2,2,0,,,,,,2,2,2,0,U,,,Y,,1008.0000,56%,1800.0000,408.0000,Cortex-A55
+48.00,3,3,0,,,,,,3,3,3,0,U,,,Y,,1008.0000,56%,1800.0000,408.0000,Cortex-A55
+48.00,4,0,0,,,,,,4,4,4,0,U,,,Y,,1008.0000,46%,2208.0000,408.0000,Cortex-A76
+48.00,5,1,0,,,,,,5,5,5,0,U,,,Y,,1008.0000,46%,2208.0000,408.0000,Cortex-A76
+$ lscpu -C
+NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL SETS PHY-LINE COHERENCY-SIZE
+L1d       32K     256K    4 Data            1  128        1             64
+L1i       32K     256K    4 Instruction     1  128        1             64
+L2       128K     1.5M    4 Unified         2  512        1             64
+L3         1M       1M   16 Unified         3 1024        1             64
+$ lscpu -C -B
+NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL SETS PHY-LINE COHERENCY-SIZE
+L1d     32768   262144    4 Data            1  128        1             64
+L1i     32768   262144    4 Instruction     1  128        1             64
+L2     131072  1572864    4 Unified         2  512        1             64
+L3    1048576  1048576   16 Unified         3 1024        1             64
+$ lscpu -C -J
+{
+   "caches": [
+      {
+         "name": "L1d",
+         "one-size": "32K",
+         "all-size": "256K",
+         "ways": 4,
+         "type": "Data",
+         "level": 1,
+         "sets": 128,
+         "phy-line": 1,
+         "coherency-size": 64
+      },{
+         "name": "L1i",
+         "one-size": "32K",
+         "all-size": "256K",
+         "ways": 4,
+         "type": "Instruction",
+         "level": 1,
+         "sets": 128,
+         "phy-line": 1,
+         "coherency-size": 64
+      },{
+         "name": "L2",
+         "one-size": "128K",
+         "all-size": "1.5M",
+         "ways": 4,
+         "type": "Unified",
+         "level": 2,
+         "sets": 512,
+         "phy-line": 1,
+         "coherency-size": 64
+      },{
+         "name": "L3",
+         "one-size": "1M",
+         "all-size": "1M",
+         "ways": 16,
+         "type": "Unified",
+         "level": 3,
+         "sets": 1024,
+         "phy-line": 1,
+         "coherency-size": 64
+      }
+   ]
+}
+$ lscpu -C --output-all
+ALL-SIZE LEVEL NAME ONE-SIZE TYPE        WAYS ALLOC-POLICY WRITE-POLICY PHY-LINE SETS COHERENCY-SIZE
+    256K     1 L1d       32K Data           4                                  1  128             64
+    256K     1 L1i       32K Instruction    4                                  1  128             64
+    1.5M     2 L2       128K Unified        4                                  1  512             64
+      1M     3 L3         1M Unified       16                                  1 1024             64
+$ lscpu -C=NAME,ALL-SIZE -r
+NAME ALL-SIZE
+L1d 256K
+L1i 256K
+L2 1.5M
+L3 1M
+$ lscpu -C+TYPE
+NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL SETS PHY-LINE COHERENCY-SIZE TYPE
+L1d       32K     256K    4 Data            1  128        1             64 Data
+L1i       32K     256K    4 Instruction     1  128        1             64 Instruction
+L2       128K     1.5M    4 Unified         2  512        1             64 Unified
+L3         1M       1M   16 Unified         3 1024        1             64 Unified

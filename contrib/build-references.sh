@@ -53,6 +53,7 @@ ncompress 5.0 96ec931d06ab827fccad377839bfb91955274568392ddecf809e443443aead46 h
 patch 2.8.1 3240c7959c5347c8ed347e3c4201c0337bf4240d5cf09d68889e58eeaba30e17 $gnu/patch/patch-2.8.1.tar.xz
 sed 4.10 b8e72182b2ec96a3574e2998c47b7aaa64cc20ce000d8e9ac313cc07cecf28c7 $gnu/sed/sed-4.10.tar.xz
 sharutils 4.15.2 2b05cff7de5d7b646dc1669bc36c35fdac02ac6ae4b6c19cb3340d87ec553a9a $gnu/sharutils/sharutils-4.15.2.tar.xz
+sysstat 12.8.0 8aa2054c56c941ab30e1b14ad2e0076a7e6d6bf01f50e22d954885b8a7f9a679 https://github.com/sysstat/sysstat/archive/v12.8.0/sysstat-12.8.0.tar.gz
 tar 1.35 4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16 $gnu/tar/tar-1.35.tar.xz
 time 1.10 e8c29fb4ab599d8478e41e8618f50db8aede9c90af27d0d2ef28ae50d5de09c3 $gnu/time/time-1.10.tar.gz
 which 2.26 758dc7d6fb44b9a2812a2884cacc6d19227dd3258d165357381a752cfa94f4b2 $gnu/which/which-2.26.tar.gz
@@ -109,6 +110,14 @@ compile() {
 		;;
 	ncompress)
 		make PREFIX="$prefix" CFLAGS="-O2 -std=gnu89 -w" install_core
+		return
+		;;
+	sysstat)
+		# The other programs need folders of the system for their data.
+		./configure "$@" --disable-nls --disable-file-attr
+		make -j"$jobs" iostat mpstat
+		mkdir -p "$prefix/bin"
+		cp iostat mpstat "$prefix/bin/"
 		return
 		;;
 	esac

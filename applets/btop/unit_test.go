@@ -313,6 +313,13 @@ func TestDisks(t *testing.T) {
 			t.Errorf("%q shows %q, want %q", tt.set, got, tt.want)
 		}
 	}
+	// NetBSD names the file systems of the kernel in its table.
+	m := newMachine(t)
+	m.write("etc/fstab", "/dev/dk1 / ffs rw 1 1\nprocfs /proc procfs rw\n")
+	u := newUI(t, m, 100, 30)
+	if got := strings.Join(u.c.disks.order, "|"); got != "/" {
+		t.Errorf("a table with /proc shows %q", got)
+	}
 }
 
 // pids returns the numbers of the list.

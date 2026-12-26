@@ -1,0 +1,482 @@
+$ lscpu 
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Address sizes:       40 bits physical, 48 bits virtual
+Byte Order:          Little Endian
+CPU(s):              2
+On-line CPU(s) list: 0,1
+Vendor ID:           GenuineIntel
+Model name:          Common KVM processor
+CPU family:          15
+Model:               6
+Thread(s) per core:  1
+Core(s) per socket:  1
+Socket(s):           2
+Stepping:            1
+Microcode version:   0x1
+BogoMIPS:            4788.90
+Flags:               fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 syscall nx rdtscp lm constant_tsc rep_good nopl cpuid pni ssse3 cx16 sse4_1 sse4_2 x2apic popcnt aes xsave avx hypervisor lahf_lm
+L1d cache:           64 KiB (2 instances)
+L1i cache:           64 KiB (2 instances)
+L2 cache:            8 MiB (2 instances)
+L3 cache:            32 MiB (2 instances)
+NUMA node(s):        1
+NUMA node0 CPU(s):   0,1
+$ lscpu --hierarchic
+Architecture:           x86_64
+  CPU op-mode(s):       32-bit, 64-bit
+  Address sizes:        40 bits physical, 48 bits virtual
+  Byte Order:           Little Endian
+CPU(s):                 2
+  On-line CPU(s) list:  0,1
+Vendor ID:              GenuineIntel
+  Model name:           Common KVM processor
+    CPU family:         15
+    Model:              6
+    Thread(s) per core: 1
+    Core(s) per socket: 1
+    Socket(s):          2
+    Stepping:           1
+    Microcode version:  0x1
+    BogoMIPS:           4788.90
+    Flags:              fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 syscall nx rdtscp lm constant_tsc rep_good nopl cpuid pni ssse3 cx16 sse4_1 sse4_2 x2apic popcnt aes xsave avx hypervisor lahf_lm
+Caches (sum of all):    
+  L1d:                  64 KiB (2 instances)
+  L1i:                  64 KiB (2 instances)
+  L2:                   8 MiB (2 instances)
+  L3:                   32 MiB (2 instances)
+NUMA:                   
+  NUMA node(s):         1
+  NUMA node0 CPU(s):    0,1
+$ lscpu -x
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Address sizes:       40 bits physical, 48 bits virtual
+Byte Order:          Little Endian
+CPU(s):              2
+On-line CPU(s) mask: 3
+Vendor ID:           GenuineIntel
+Model name:          Common KVM processor
+CPU family:          15
+Model:               6
+Thread(s) per core:  1
+Core(s) per socket:  1
+Socket(s):           2
+Stepping:            1
+Microcode version:   0x1
+BogoMIPS:            4788.90
+Flags:               fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 syscall nx rdtscp lm constant_tsc rep_good nopl cpuid pni ssse3 cx16 sse4_1 sse4_2 x2apic popcnt aes xsave avx hypervisor lahf_lm
+L1d cache:           64 KiB (2 instances)
+L1i cache:           64 KiB (2 instances)
+L2 cache:            8 MiB (2 instances)
+L3 cache:            32 MiB (2 instances)
+NUMA node(s):        1
+NUMA node0 CPU(s):   3
+$ lscpu -y
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Address sizes:       40 bits physical, 48 bits virtual
+Byte Order:          Little Endian
+CPU(s):              2
+On-line CPU(s) list: 0,1
+Vendor ID:           GenuineIntel
+Model name:          Common KVM processor
+CPU family:          15
+Model:               6
+Thread(s) per core:  1
+Core(s) per socket:  1
+Socket(s):           2
+Stepping:            1
+Microcode version:   0x1
+BogoMIPS:            4788.90
+Flags:               fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 syscall nx rdtscp lm constant_tsc rep_good nopl cpuid pni ssse3 cx16 sse4_1 sse4_2 x2apic popcnt aes xsave avx hypervisor lahf_lm
+L1d cache:           64 KiB (2 instances)
+L1i cache:           64 KiB (2 instances)
+L2 cache:            8 MiB (2 instances)
+L3 cache:            32 MiB (2 instances)
+NUMA node(s):        1
+NUMA node0 CPU(s):   0,1
+$ lscpu -B
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Address sizes:       40 bits physical, 48 bits virtual
+Byte Order:          Little Endian
+CPU(s):              2
+On-line CPU(s) list: 0,1
+Vendor ID:           GenuineIntel
+Model name:          Common KVM processor
+CPU family:          15
+Model:               6
+Thread(s) per core:  1
+Core(s) per socket:  1
+Socket(s):           2
+Stepping:            1
+Microcode version:   0x1
+BogoMIPS:            4788.90
+Flags:               fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 syscall nx rdtscp lm constant_tsc rep_good nopl cpuid pni ssse3 cx16 sse4_1 sse4_2 x2apic popcnt aes xsave avx hypervisor lahf_lm
+L1d cache:           65536 (2 instances)
+L1i cache:           65536 (2 instances)
+L2 cache:            8388608 (2 instances)
+L3 cache:            33554432 (2 instances)
+NUMA node(s):        1
+NUMA node0 CPU(s):   0,1
+$ lscpu -J
+{
+   "lscpu": [
+      {
+         "field": "Architecture:",
+         "data": "x86_64"
+      },{
+         "field": "CPU op-mode(s):",
+         "data": "32-bit, 64-bit"
+      },{
+         "field": "Address sizes:",
+         "data": "40 bits physical, 48 bits virtual"
+      },{
+         "field": "Byte Order:",
+         "data": "Little Endian"
+      },{
+         "field": "CPU(s):",
+         "data": "2"
+      },{
+         "field": "On-line CPU(s) list:",
+         "data": "0,1"
+      },{
+         "field": "Vendor ID:",
+         "data": "GenuineIntel"
+      },{
+         "field": "Model name:",
+         "data": "Common KVM processor"
+      },{
+         "field": "CPU family:",
+         "data": "15"
+      },{
+         "field": "Model:",
+         "data": "6"
+      },{
+         "field": "Thread(s) per core:",
+         "data": "1"
+      },{
+         "field": "Core(s) per socket:",
+         "data": "1"
+      },{
+         "field": "Socket(s):",
+         "data": "2"
+      },{
+         "field": "Stepping:",
+         "data": "1"
+      },{
+         "field": "Microcode version:",
+         "data": "0x1"
+      },{
+         "field": "BogoMIPS:",
+         "data": "4788.90"
+      },{
+         "field": "Flags:",
+         "data": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 syscall nx rdtscp lm constant_tsc rep_good nopl cpuid pni ssse3 cx16 sse4_1 sse4_2 x2apic popcnt aes xsave avx hypervisor lahf_lm"
+      },{
+         "field": "L1d cache:",
+         "data": "64 KiB (2 instances)"
+      },{
+         "field": "L1i cache:",
+         "data": "64 KiB (2 instances)"
+      },{
+         "field": "L2 cache:",
+         "data": "8 MiB (2 instances)"
+      },{
+         "field": "L3 cache:",
+         "data": "32 MiB (2 instances)"
+      },{
+         "field": "NUMA node(s):",
+         "data": "1"
+      },{
+         "field": "NUMA node0 CPU(s):",
+         "data": "0,1"
+      }
+   ]
+}
+$ lscpu -J --hierarchic
+{
+   "lscpu": [
+      {
+         "field": "Architecture:",
+         "data": "x86_64",
+         "children": [
+            {
+               "field": "CPU op-mode(s):",
+               "data": "32-bit, 64-bit"
+            },{
+               "field": "Address sizes:",
+               "data": "40 bits physical, 48 bits virtual"
+            },{
+               "field": "Byte Order:",
+               "data": "Little Endian"
+            }
+         ]
+      },{
+         "field": "CPU(s):",
+         "data": "2",
+         "children": [
+            {
+               "field": "On-line CPU(s) list:",
+               "data": "0,1"
+            }
+         ]
+      },{
+         "field": "Vendor ID:",
+         "data": "GenuineIntel",
+         "children": [
+            {
+               "field": "Model name:",
+               "data": "Common KVM processor",
+               "children": [
+                  {
+                     "field": "CPU family:",
+                     "data": "15"
+                  },{
+                     "field": "Model:",
+                     "data": "6"
+                  },{
+                     "field": "Thread(s) per core:",
+                     "data": "1"
+                  },{
+                     "field": "Core(s) per socket:",
+                     "data": "1"
+                  },{
+                     "field": "Socket(s):",
+                     "data": "2"
+                  },{
+                     "field": "Stepping:",
+                     "data": "1"
+                  },{
+                     "field": "Microcode version:",
+                     "data": "0x1"
+                  },{
+                     "field": "BogoMIPS:",
+                     "data": "4788.90"
+                  },{
+                     "field": "Flags:",
+                     "data": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 syscall nx rdtscp lm constant_tsc rep_good nopl cpuid pni ssse3 cx16 sse4_1 sse4_2 x2apic popcnt aes xsave avx hypervisor lahf_lm"
+                  }
+               ]
+            }
+         ]
+      },{
+         "field": "Caches (sum of all):",
+         "data": null,
+         "children": [
+            {
+               "field": "L1d:",
+               "data": "64 KiB (2 instances)"
+            },{
+               "field": "L1i:",
+               "data": "64 KiB (2 instances)"
+            },{
+               "field": "L2:",
+               "data": "8 MiB (2 instances)"
+            },{
+               "field": "L3:",
+               "data": "32 MiB (2 instances)"
+            }
+         ]
+      },{
+         "field": "NUMA:",
+         "data": null,
+         "children": [
+            {
+               "field": "NUMA node(s):",
+               "data": "1"
+            },{
+               "field": "NUMA node0 CPU(s):",
+               "data": "0,1"
+            }
+         ]
+      }
+   ]
+}
+$ lscpu -e
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE
+  0    0      0    0 0:0:0:0          yes
+  1    0      1    1 1:1:1:1          yes
+$ lscpu -e -a -y
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE
+  0    0      0    0 0:0:0:0          yes
+  1    0      1    0 1:1:1:1          yes
+$ lscpu -e -J
+{
+   "cpus": [
+      {
+         "cpu": 0,
+         "node": 0,
+         "socket": 0,
+         "core": 0,
+         "l1d:l1i:l2:l3": "0:0:0:0",
+         "online": true
+      },{
+         "cpu": 1,
+         "node": 0,
+         "socket": 1,
+         "core": 1,
+         "l1d:l1i:l2:l3": "1:1:1:1",
+         "online": true
+      }
+   ]
+}
+$ lscpu -e -c -J
+{
+   "cpus": [
+
+   ]
+}
+$ lscpu -e -r
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE
+0 0 0 0 0:0:0:0 yes
+1 0 1 1 1:1:1:1 yes
+$ lscpu -e --output-all
+BOGOMIPS CPU CORE SOCKET CLUSTER NODE BOOK DRAWER L1d:L1i:L2:L3 POLARIZATION ADDRESS CONFIGURED ONLINE MICROCODE       MHZ SCALMHZ% MAXMHZ MINMHZ MODELNAME
+ 4788.90   0    0      0       -    0    -      - 0:0:0:0       -            -       -             yes 0x1       2394.4541        -      -      - Common KVM processor
+ 4788.90   1    1      1       -    0    -      - 1:1:1:1       -            -       -             yes 0x1       2394.4541        -      -      - Common KVM processor
+$ lscpu -e=CPU,CONFIGURED,POLARIZATION,ADDRESS,BOOK,DRAWER,SCALMHZ% -a -J
+{
+   "cpus": [
+      {
+         "cpu": 0,
+         "configured": "-",
+         "polarization": "-",
+         "address": "-",
+         "book": "-",
+         "drawer": "-",
+         "scalmhz%": "-"
+      },{
+         "cpu": 1,
+         "configured": "-",
+         "polarization": "-",
+         "address": "-",
+         "book": "-",
+         "drawer": "-",
+         "scalmhz%": "-"
+      }
+   ]
+}
+$ lscpu -e+MODELNAME,MICROCODE -b
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE MODELNAME            MICROCODE
+  0    0      0    0 0:0:0:0          yes Common KVM processor 0x1
+  1    0      1    1 1:1:1:1          yes Common KVM processor 0x1
+$ lscpu -p
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# CPU,Core,Socket,Node,,L1d,L1i,L2,L3
+0,0,0,0,,0,0,0,0
+1,1,1,0,,1,1,1,1
+$ lscpu -p -a
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# CPU,Core,Socket,Node,,L1d,L1i,L2,L3
+0,0,0,0,,0,0,0,0
+1,1,1,0,,1,1,1,1
+$ lscpu -p -y
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# CPU,Core,Socket,Node,,L1d,L1i,L2,L3
+0,0,0,0,,0,0,0,0
+1,0,1,0,,1,1,1,1
+$ lscpu -p=cpu,cache,online,polarization,configured
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# CPU,L1d:L1i:L2:L3,Online,Polarization,Configured
+0,0:0:0:0,Y,U,
+1,1:1:1:1,Y,U,
+$ lscpu -p+BOGOMIPS -J
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# CPU,Core,Socket,Node,L1d:L1i:L2:L3,BOGOMIPS
+0,0,0,0,0:0:0:0,4788.90
+1,1,1,0,1:1:1:1,4788.90
+$ lscpu -p --output-all
+# The following is the parsable format, which can be fed to other
+# programs. Each different item in every column has an unique ID
+# starting usually from zero.
+# BOGOMIPS,CPU,Core,Socket,Cluster,Node,Book,DRAWER,,L1d,L1i,L2,L3,Polarization,Address,Configured,Online,Microcode,Mhz,SCALMHZ%,Maxmhz,Minmhz,Modelname
+4788.90,0,0,0,,0,,,,0,0,0,0,U,,,Y,0x1,2394.4541,,,,Common KVM processor
+4788.90,1,1,1,,0,,,,1,1,1,1,U,,,Y,0x1,2394.4541,,,,Common KVM processor
+$ lscpu -C
+NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL  SETS PHY-LINE COHERENCY-SIZE
+L1d       32K      64K    8 Data            1    64        1             64
+L1i       32K      64K    8 Instruction     1    64        1             64
+L2         4M       8M   16 Unified         2  4096        1             64
+L3        16M      32M   16 Unified         3 16384        1             64
+$ lscpu -C -B
+NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL  SETS PHY-LINE COHERENCY-SIZE
+L1d     32768    65536    8 Data            1    64        1             64
+L1i     32768    65536    8 Instruction     1    64        1             64
+L2    4194304  8388608   16 Unified         2  4096        1             64
+L3   16777216 33554432   16 Unified         3 16384        1             64
+$ lscpu -C -J
+{
+   "caches": [
+      {
+         "name": "L1d",
+         "one-size": "32K",
+         "all-size": "64K",
+         "ways": 8,
+         "type": "Data",
+         "level": 1,
+         "sets": 64,
+         "phy-line": 1,
+         "coherency-size": 64
+      },{
+         "name": "L1i",
+         "one-size": "32K",
+         "all-size": "64K",
+         "ways": 8,
+         "type": "Instruction",
+         "level": 1,
+         "sets": 64,
+         "phy-line": 1,
+         "coherency-size": 64
+      },{
+         "name": "L2",
+         "one-size": "4M",
+         "all-size": "8M",
+         "ways": 16,
+         "type": "Unified",
+         "level": 2,
+         "sets": 4096,
+         "phy-line": 1,
+         "coherency-size": 64
+      },{
+         "name": "L3",
+         "one-size": "16M",
+         "all-size": "32M",
+         "ways": 16,
+         "type": "Unified",
+         "level": 3,
+         "sets": 16384,
+         "phy-line": 1,
+         "coherency-size": 64
+      }
+   ]
+}
+$ lscpu -C --output-all
+ALL-SIZE LEVEL NAME ONE-SIZE TYPE        WAYS ALLOC-POLICY WRITE-POLICY PHY-LINE  SETS COHERENCY-SIZE
+     64K     1 L1d       32K Data           8                                  1    64             64
+     64K     1 L1i       32K Instruction    8                                  1    64             64
+      8M     2 L2         4M Unified       16                                  1  4096             64
+     32M     3 L3        16M Unified       16                                  1 16384             64
+$ lscpu -C=NAME,ALL-SIZE -r
+NAME ALL-SIZE
+L1d 64K
+L1i 64K
+L2 8M
+L3 32M
+$ lscpu -C+TYPE
+NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL  SETS PHY-LINE COHERENCY-SIZE TYPE
+L1d       32K      64K    8 Data            1    64        1             64 Data
+L1i       32K      64K    8 Instruction     1    64        1             64 Instruction
+L2         4M       8M   16 Unified         2  4096        1             64 Unified
+L3        16M      32M   16 Unified         3 16384        1             64 Unified

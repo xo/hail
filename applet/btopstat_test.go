@@ -85,7 +85,10 @@ func TestFileCounters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	equal(t, "Disks", disks, []DiskCounter{{Name: "sda", Read: 200 * 512, Written: 400 * 512, Busy: 70e6}, {Name: "dm-0", Read: 8 * 512, Busy: 3e6}})
+	equal(t, "Disks", disks, []DiskCounter{
+		{Name: "sda", ReadBytes: 200 * 512, WriteBytes: 400 * 512, BusyTime: 70 * time.Millisecond, Has: DiskBusy},
+		{Name: "dm-0", ReadBytes: 8 * 512, BusyTime: 3 * time.Millisecond, Has: DiskBusy},
+	})
 	nets, err := c.Nets()
 	if err != nil {
 		t.Fatal(err)
@@ -137,55 +140,8 @@ func TestFileCountersZone(t *testing.T) {
 	}
 }
 
-// TestDecodeDiskCounters decodes the tables of the BSD systems, with the
-// offsets of their headers.
-func TestDecodeDiskCounters(t *testing.T) {
-	dev := func(name string, unit, kind uint32) sample {
-		s := make(sample, 288)
-		return s.text(44, name).u32(60, unit).u64(72, 1000).u64(80, 2000).u64(192, 3).u64(200, 1<<63).u32(260, kind)
-	}
-	b := append(make(sample, 8), dev("ada", 0, 0x20)...)
-	b = append(b, dev("pass", 1, 0x120)...)
-	b = append(b, dev("cd", 0, 0x35)...)
-	b = append(b, dev("sa", 0, 0x11)...)
-	got, err := decodeDevstat(b)
-	if err != nil {
-		t.Fatal(err)
-	}
-	equal(t, "decodeDevstat", got, []DiskCounter{{"ada0", 1000, 2000, 3.5e9}, {"cd0", 1000, 2000, 3.5e9}})
-
-	n := make(sample, 256)
-	n.text(0, "wd0").u32(64, 4).u32(68, 500000).u64(80, 10).u64(96, 20)
-	n[128:].text(0, "nfs0").u32(20, 2)
-	got, err = decodeIOStats(n)
-	if err != nil {
-		t.Fatal(err)
-	}
-	equal(t, "decodeIOStats", got, []DiskCounter{{"wd0", 10, 20, 4.5e9}})
-
-	got, err = decodeDiskstats(make(sample, 112).text(0, "sd0").u64(48, 30).u64(56, 40).u64(96, 5).u64(104, 250000))
-	if err != nil {
-		t.Fatal(err)
-	}
-	equal(t, "decodeDiskstats", got, []DiskCounter{{"sd0", 30, 40, 5.25e9}})
-
-	for name, f := range map[string]func([]byte) ([]DiskCounter, error){"decodeDevstat": decodeDevstat, "decodeIOStats": decodeIOStats, "decodeDiskstats": decodeDiskstats} {
-		if _, err := f(make([]byte, 77)); !errors.Is(err, errLayout) {
-			t.Errorf("%s of 77 bytes: %v", name, err)
-		}
-	}
-}
-
 // TestDecodeWindowsCounters decodes the structures of Windows.
 func TestDecodeWindowsCounters(t *testing.T) {
-	d, ok := decodeDiskPerformance("C:", make(sample, 88).u64(0, 11).u64(8, 22).u64(32, 700).u64(56, 1000))
-	equal(t, "decodeDiskPerformance", d, DiskCounter{"C:", 11, 22, 300 * 100})
-	if !ok {
-		t.Error("decodeDiskPerformance: not ok")
-	}
-	if _, ok := decodeDiskPerformance("C:", make([]byte, 40)); ok {
-		t.Error("decodeDiskPerformance of 40 bytes: ok")
-	}
 	status := func(online, flags, percent byte, seconds uint32) sample {
 		s := make(sample, 12)
 		s[0], s[1], s[2] = online, flags, percent
@@ -223,8 +179,8 @@ func TestHostCounters(t *testing.T) {
 			t.Errorf("Disks: a disk with the name %q", d.Name)
 		}
 		// A year of work is more than the test systems have.
-		if d.Busy > uint64(10*365*24*time.Hour) {
-			t.Errorf("Disks: %s was busy for %v", d.Name, time.Duration(d.Busy))
+		if d.BusyTime < 0 || d.BusyTime > 10*365*24*time.Hour {
+			t.Errorf("Disks: %s was busy for %v", d.Name, d.BusyTime)
 		}
 	}
 	nets, err := c.Nets()

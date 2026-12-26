@@ -9,7 +9,7 @@ import (
 )
 
 // systemCounters is the part Counters of macOS and of the BSD systems.
-// Disks and Machine are in the file of each system.
+// Machine is in the file of each system.
 type systemCounters struct{}
 
 // hostCounters returns the part Counters of the system.
@@ -44,3 +44,8 @@ func oneSpeed(mhz float64) []float64 {
 // wide says that the pointers of the system have 64 bits, as the offsets of
 // btopstat_decode.go need.
 const wide = bits.UintSize == 64
+
+// Disks returns the counters that iostat shows. macOS gives none.
+func (systemCounters) Disks() ([]DiskCounter, error) {
+	return hostDiskIO{}.DiskCounters()
+}

@@ -1,0 +1,144 @@
+# The files of a board with four cores of RISC-V, as the documents of the kernel
+# describe them. Written for the tests of hail.
+sys/devices/system/cpu/cpu0/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu0/cache/index0/level: 1
+sys/devices/system/cpu/cpu0/cache/index0/number_of_sets: 128
+sys/devices/system/cpu/cpu0/cache/index0/shared_cpu_map: 1
+sys/devices/system/cpu/cpu0/cache/index0/size: 32K
+sys/devices/system/cpu/cpu0/cache/index0/type: Instruction
+sys/devices/system/cpu/cpu0/cache/index0/ways_of_associativity: 4
+sys/devices/system/cpu/cpu0/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu0/cache/index1/level: 1
+sys/devices/system/cpu/cpu0/cache/index1/number_of_sets: 64
+sys/devices/system/cpu/cpu0/cache/index1/shared_cpu_map: 1
+sys/devices/system/cpu/cpu0/cache/index1/size: 32K
+sys/devices/system/cpu/cpu0/cache/index1/type: Data
+sys/devices/system/cpu/cpu0/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu0/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu0/cache/index2/level: 2
+sys/devices/system/cpu/cpu0/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu0/cache/index2/shared_cpu_map: f
+sys/devices/system/cpu/cpu0/cache/index2/size: 2048K
+sys/devices/system/cpu/cpu0/cache/index2/type: Unified
+sys/devices/system/cpu/cpu0/cache/index2/ways_of_associativity: 16
+sys/devices/system/cpu/cpu0/topology/core_id: 0
+sys/devices/system/cpu/cpu0/topology/core_siblings: f
+sys/devices/system/cpu/cpu0/topology/physical_package_id: -1
+sys/devices/system/cpu/cpu0/topology/thread_siblings: 1
+sys/devices/system/cpu/cpu1/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu1/cache/index0/level: 1
+sys/devices/system/cpu/cpu1/cache/index0/number_of_sets: 128
+sys/devices/system/cpu/cpu1/cache/index0/shared_cpu_map: 2
+sys/devices/system/cpu/cpu1/cache/index0/size: 32K
+sys/devices/system/cpu/cpu1/cache/index0/type: Instruction
+sys/devices/system/cpu/cpu1/cache/index0/ways_of_associativity: 4
+sys/devices/system/cpu/cpu1/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu1/cache/index1/level: 1
+sys/devices/system/cpu/cpu1/cache/index1/number_of_sets: 64
+sys/devices/system/cpu/cpu1/cache/index1/shared_cpu_map: 2
+sys/devices/system/cpu/cpu1/cache/index1/size: 32K
+sys/devices/system/cpu/cpu1/cache/index1/type: Data
+sys/devices/system/cpu/cpu1/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu1/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu1/cache/index2/level: 2
+sys/devices/system/cpu/cpu1/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu1/cache/index2/shared_cpu_map: f
+sys/devices/system/cpu/cpu1/cache/index2/size: 2048K
+sys/devices/system/cpu/cpu1/cache/index2/type: Unified
+sys/devices/system/cpu/cpu1/cache/index2/ways_of_associativity: 16
+sys/devices/system/cpu/cpu1/topology/core_id: 1
+sys/devices/system/cpu/cpu1/topology/core_siblings: f
+sys/devices/system/cpu/cpu1/topology/physical_package_id: -1
+sys/devices/system/cpu/cpu1/topology/thread_siblings: 2
+sys/devices/system/cpu/cpu2/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu2/cache/index0/level: 1
+sys/devices/system/cpu/cpu2/cache/index0/number_of_sets: 128
+sys/devices/system/cpu/cpu2/cache/index0/shared_cpu_map: 4
+sys/devices/system/cpu/cpu2/cache/index0/size: 32K
+sys/devices/system/cpu/cpu2/cache/index0/type: Instruction
+sys/devices/system/cpu/cpu2/cache/index0/ways_of_associativity: 4
+sys/devices/system/cpu/cpu2/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu2/cache/index1/level: 1
+sys/devices/system/cpu/cpu2/cache/index1/number_of_sets: 64
+sys/devices/system/cpu/cpu2/cache/index1/shared_cpu_map: 4
+sys/devices/system/cpu/cpu2/cache/index1/size: 32K
+sys/devices/system/cpu/cpu2/cache/index1/type: Data
+sys/devices/system/cpu/cpu2/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu2/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu2/cache/index2/level: 2
+sys/devices/system/cpu/cpu2/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu2/cache/index2/shared_cpu_map: f
+sys/devices/system/cpu/cpu2/cache/index2/size: 2048K
+sys/devices/system/cpu/cpu2/cache/index2/type: Unified
+sys/devices/system/cpu/cpu2/cache/index2/ways_of_associativity: 16
+sys/devices/system/cpu/cpu2/topology/core_id: 2
+sys/devices/system/cpu/cpu2/topology/core_siblings: f
+sys/devices/system/cpu/cpu2/topology/physical_package_id: -1
+sys/devices/system/cpu/cpu2/topology/thread_siblings: 4
+sys/devices/system/cpu/cpu3/cache/index0/coherency_line_size: 64
+sys/devices/system/cpu/cpu3/cache/index0/level: 1
+sys/devices/system/cpu/cpu3/cache/index0/number_of_sets: 128
+sys/devices/system/cpu/cpu3/cache/index0/shared_cpu_map: 8
+sys/devices/system/cpu/cpu3/cache/index0/size: 32K
+sys/devices/system/cpu/cpu3/cache/index0/type: Instruction
+sys/devices/system/cpu/cpu3/cache/index0/ways_of_associativity: 4
+sys/devices/system/cpu/cpu3/cache/index1/coherency_line_size: 64
+sys/devices/system/cpu/cpu3/cache/index1/level: 1
+sys/devices/system/cpu/cpu3/cache/index1/number_of_sets: 64
+sys/devices/system/cpu/cpu3/cache/index1/shared_cpu_map: 8
+sys/devices/system/cpu/cpu3/cache/index1/size: 32K
+sys/devices/system/cpu/cpu3/cache/index1/type: Data
+sys/devices/system/cpu/cpu3/cache/index1/ways_of_associativity: 8
+sys/devices/system/cpu/cpu3/cache/index2/coherency_line_size: 64
+sys/devices/system/cpu/cpu3/cache/index2/level: 2
+sys/devices/system/cpu/cpu3/cache/index2/number_of_sets: 2048
+sys/devices/system/cpu/cpu3/cache/index2/shared_cpu_map: f
+sys/devices/system/cpu/cpu3/cache/index2/size: 2048K
+sys/devices/system/cpu/cpu3/cache/index2/type: Unified
+sys/devices/system/cpu/cpu3/cache/index2/ways_of_associativity: 16
+sys/devices/system/cpu/cpu3/topology/core_id: 3
+sys/devices/system/cpu/cpu3/topology/core_siblings: f
+sys/devices/system/cpu/cpu3/topology/physical_package_id: -1
+sys/devices/system/cpu/cpu3/topology/thread_siblings: 8
+sys/devices/system/cpu/kernel_max: 63
+sys/devices/system/cpu/online: 0-3
+sys/devices/system/cpu/possible: 0-3
+sys/devices/system/cpu/present: 0-3
+sys/kernel/cpu_byteorder: little
+-- proc/cpuinfo --
+processor	: 0
+hart		: 1
+isa		: rv64imafdc_zicntr_zicsr_zifencei_zihpm_zba_zbb
+mmu		: sv39
+uarch		: sifive,u74-mc
+mvendorid	: 0x489
+marchid		: 0x8000000000000007
+mimpid		: 0x4210427
+
+processor	: 1
+hart		: 2
+isa		: rv64imafdc_zicntr_zicsr_zifencei_zihpm_zba_zbb
+mmu		: sv39
+uarch		: sifive,u74-mc
+mvendorid	: 0x489
+marchid		: 0x8000000000000007
+mimpid		: 0x4210427
+
+processor	: 2
+hart		: 3
+isa		: rv64imafdc_zicntr_zicsr_zifencei_zihpm_zba_zbb
+mmu		: sv39
+uarch		: sifive,u74-mc
+mvendorid	: 0x489
+marchid		: 0x8000000000000007
+mimpid		: 0x4210427
+
+processor	: 3
+hart		: 4
+isa		: rv64imafdc_zicntr_zicsr_zifencei_zihpm_zba_zbb
+mmu		: sv39
+uarch		: sifive,u74-mc
+mvendorid	: 0x489
+marchid		: 0x8000000000000007
+mimpid		: 0x4210427
+

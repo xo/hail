@@ -6,6 +6,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/xo/hail/vfs"
 )
@@ -74,7 +75,7 @@ func (c *FileCounters) Disks() ([]DiskCounter, error) {
 // parseDiskstats reads the lines of /proc/diskstats, which count sectors of
 // 512 bytes and milliseconds.
 func parseDiskstats(b []byte) []DiskCounter {
-	const sector, millisecond = 512, 1e6
+	const sector = 512
 	var disks []DiskCounter
 	for line := range bytes.Lines(b) {
 		f := strings.Fields(string(line))
@@ -85,7 +86,8 @@ func parseDiskstats(b []byte) []DiskCounter {
 			v, _ := strconv.ParseUint(f[i], 10, 64)
 			return v
 		}
-		disks = append(disks, DiskCounter{Name: f[2], Read: n(5) * sector, Written: n(9) * sector, Busy: n(12) * millisecond})
+		disks = append(disks, DiskCounter{Name: f[2], ReadBytes: n(5) * sector, WriteBytes: n(9) * sector,
+			BusyTime: time.Duration(n(12)) * time.Millisecond, Has: DiskBusy})
 	}
 	return disks
 }

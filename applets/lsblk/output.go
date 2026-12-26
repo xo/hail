@@ -3,13 +3,12 @@ package lsblk
 import (
 	"bufio"
 	"context"
-	"fmt"
 	"slices"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/xo/hail/applet"
-	"github.com/xo/hail/applets/internal/width"
+	"github.com/xo/hail/applets/internal/smartcols"
 )
 
 // maxDepth bounds the depth of the tree, for a system whose holders hold
@@ -321,36 +320,10 @@ func (w *writer) writeRow(line []cell, widths []int) {
 	w.out.WriteByte('\n')
 }
 
-// encode escapes s for the table as libsmartcols does: a character that
-// does not print, any byte past ASCII outside a locale of UTF-8, and a
-// backslash before an x, as \xHH.
+// encode escapes s for the table as libsmartcols does.
 func (w *writer) encode(s string) cell {
-	var b strings.Builder
-	n := 0
-	for i := 0; i < len(s); {
-		r, size := rune(s[i]), 1
-		if r >= utf8.RuneSelf && w.utf8 {
-			r, size = utf8.DecodeRuneInString(s[i:])
-		}
-		cw := -1
-		switch {
-		case r == '\\' && i+1 < len(s) && s[i+1] == 'x':
-			// A backslash before x would read as an escape.
-		case r < utf8.RuneSelf || w.utf8 && r != utf8.RuneError:
-			cw = width.Rune(r)
-		}
-		if cw < 0 {
-			for j := 0; j < size; j++ {
-				fmt.Fprintf(&b, `\x%02x`, s[i+j])
-			}
-			n += 4 * size
-		} else {
-			b.WriteString(s[i : i+size])
-			n += cw
-		}
-		i += size
-	}
-	return cell{text: b.String(), width: n}
+	text, n := smartcols.Encode(s, w.utf8)
+	return cell{text: text, width: n}
 }
 
 // displayWidth returns the width of s in the table.
@@ -366,7 +339,7 @@ func (w *writer) writeLines(rows []*row) {
 			if c > 0 {
 				w.out.WriteByte(' ')
 			}
-			w.out.WriteString(rawEscape(w.heading(id)))
+			w.out.WriteString(smartcols.Raw(w.heading(id)))
 		}
 		w.out.WriteByte('\n')
 	}
@@ -378,44 +351,14 @@ func (w *writer) writeLines(rows []*row) {
 			if w.o.pairs {
 				w.out.WriteString(w.heading(id))
 				w.out.WriteString(`="`)
-				w.out.WriteString(pairEscape(r.vals[c]))
+				w.out.WriteString(smartcols.Pair(r.vals[c]))
 				w.out.WriteByte('"')
 				continue
 			}
-			w.out.WriteString(rawEscape(r.vals[c]))
+			w.out.WriteString(smartcols.Raw(r.vals[c]))
 		}
 		w.out.WriteByte('\n')
 	}
-}
-
-// rawEscape escapes s for a raw line: a blank, a backslash and a byte that
-// does not print as \xHH.
-func rawEscape(s string) string {
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c == ' ' || c == '\t' || c == '\\' || c < 0x20 || c >= 0x7f {
-			fmt.Fprintf(&b, `\x%02x`, c)
-		} else {
-			b.WriteByte(c)
-		}
-	}
-	return b.String()
-}
-
-// pairEscape escapes s for the value of a pair: the characters that a
-// shell reads in double quotes and a byte that does not print as \xHH.
-func pairEscape(s string) string {
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c == '"' || c == '\\' || c == '`' || c == '$' || c < 0x20 || c >= 0x7f {
-			fmt.Fprintf(&b, `\x%02x`, c)
-		} else {
-			b.WriteByte(c)
-		}
-	}
-	return b.String()
 }
 
 // writeJSON writes the rows as JSON, with the rows below each row in its
@@ -440,7 +383,7 @@ func (w *writer) jsonRows(rows []*row, indent int) {
 		for c, id := range w.cols {
 			key := strings.ToLower(w.heading(id))
 			w.out.WriteString(inner)
-			w.out.WriteString(jsonString(key))
+			w.out.WriteString(smartcols.JSONString(key))
 			w.out.WriteString(": ")
 			w.jsonValue(&columns[id], r.vals[c], inner)
 			if c < len(w.cols)-1 || len(r.kids) > 0 {
@@ -471,7 +414,7 @@ func (w *writer) jsonValue(col *column, v, indent string) {
 		}
 		var items []string
 		for _, s := range strings.Split(v, "\n") {
-			items = append(items, jsonString(s))
+			items = append(items, smartcols.JSONString(s))
 		}
 		w.out.WriteString("[\n" + indent + "    " + strings.Join(items, ", ") + "\n" + indent + "]")
 	case col.kind == kindBool:
@@ -485,37 +428,6 @@ func (w *writer) jsonValue(col *column, v, indent string) {
 	case col.kind == kindNumber, col.kind == kindSize && w.o.bytes:
 		w.out.WriteString(v)
 	default:
-		w.out.WriteString(jsonString(v))
+		w.out.WriteString(smartcols.JSONString(v))
 	}
-}
-
-// jsonString returns s as a string of JSON, as libsmartcols escapes it.
-func jsonString(s string) string {
-	var b strings.Builder
-	b.WriteByte('"')
-	for i := 0; i < len(s); i++ {
-		switch c := s[i]; c {
-		case '"', '\\':
-			b.WriteByte('\\')
-			b.WriteByte(c)
-		case '\b':
-			b.WriteString(`\b`)
-		case '\f':
-			b.WriteString(`\f`)
-		case '\n':
-			b.WriteString(`\n`)
-		case '\r':
-			b.WriteString(`\r`)
-		case '\t':
-			b.WriteString(`\t`)
-		default:
-			if c < 0x20 {
-				fmt.Fprintf(&b, `\u%04x`, c)
-			} else {
-				b.WriteByte(c)
-			}
-		}
-	}
-	b.WriteByte('"')
-	return b.String()
 }
