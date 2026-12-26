@@ -46,4 +46,5 @@ require (
 	github.com/goccy/pythonwasm2go v0.4.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )

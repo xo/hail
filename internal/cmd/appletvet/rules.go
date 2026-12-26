@@ -367,6 +367,9 @@ var allowImports = set(
 	// the list of public suffixes, for the cookies of curl, read on
 	// 2026-12-25. It only looks up a name in a table of the build.
 	"golang.org/x/net/publicsuffix",
+	// the names of IDN in the form of ASCII, for whois, read on 2026-12-26.
+	// It computes with tables of the build.
+	"golang.org/x/net/idna",
 	// the format of Zstandard, for the applets zstd, unzstd and zstdcat,
 	// read on 2026-12-25. It starts no goroutine with a concurrency of 1,
 	// and reads no file and no environment.

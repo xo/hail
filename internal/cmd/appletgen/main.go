@@ -301,6 +301,9 @@ func versionLine(r row, ref reference) string {
 	case r.Reference == "wget":
 		// GNU Wget names itself and the system that it was built on
 		return fmt.Sprintf("GNU Wget %s built on linux-gnu.", ref.Release)
+	case r.Reference == "whois":
+		// the client of the whois package does not name itself
+		return fmt.Sprintf("Version %s.", ref.Release)
 	case r.Reference == "openbsd-netcat":
 		// netcat of Debian has no --version, and -h prints this line
 		// first. Arch Linux writes the patch level with "_", and Debian

@@ -3272,9 +3272,12 @@ applets:
     reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
   - name: whois
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    job: always
+    browser: false
     reference: whois
-    reason: "A network client with its own format, as the whois package gives it."
+    package: whois
+    reason: "It follows the client of the whois package, with its flags, its queries and its messages. The table of servers of that package is under the GPL, so the applet asks whois.iana.org which server knows an object (D87). \"whois\" below lists what differs (W255)."
   - name: xargs
     lists: [busybox]
     tier: "3"

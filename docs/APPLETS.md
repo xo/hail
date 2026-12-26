@@ -314,7 +314,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `ts` | 2 | The `ts` of moreutils 0.70, with formats of time. It reads the clock of the invocation. "ts" below gives the design of `-r` (W152). |
 | `w` | 2 | The sessions of systemd-logind, or utmp when there are none, and `/proc`, with the format of procps-ng (W154). |
 | `wall` | Out | It writes to the terminals of other users. The maintainer took it out on 2026-12-26. |
-| `whois` | Later | A network client with its own format, as the whois package gives it. |
+| `whois` | 3 | It follows the client of the whois package, and asks `whois.iana.org` which server knows an object, because the table of the reference is under the GPL (D87). "whois" below lists what differs (W255). |
 | `[[` | Out | A keyword of bash, which the parser of hail reads. It is not a command. |
 | `ascii`, `crc32`, `fatattr`, `makedevs`, `minips`, `smemcap`, `ssl_client`, `ssl_server`, `unit`, `nuke`, `mim` | Out | Commands of BusyBox only, or its helpers. A script for a host does not use them. |
 | `bash` | Out | hail is the shell. A link named `bash` starts hail as `bash` (D19). |
@@ -1830,6 +1830,44 @@ as `readwrite` of netcat moves it.
 The tests in `applets/nc` run netcat and the applet against listeners on
 127.0.0.1 and compare what each sends, receives and writes. `-h` writes the
 help of hail (D53) to the standard error, as netcat does.
+
+### whois
+
+`whois` follows the client of the whois package, release 5.6.6 (W255). It has
+every flag of the manual page, `WHOIS_OPTIONS`, `WHOIS_SERVER` and
+`/etc/whois.conf`. D87 holds how it finds a server, and which referrals it
+follows.
+
+These parts differ from the reference:
+
+- The server of a domain, an address or an AS number comes from
+  `whois.iana.org`, and not from a table. `--verbose` shows this query too, and
+  shows the query to each server. The reference leaves some of them out.
+- When IANA has a record that names no server, the applet writes that record
+  and ends with the status 1. A private network and a top-level domain with no
+  whois server have such a record.
+- The registrar gets a query when the answer of the registry names its server
+  and holds no data of the registrant.
+- `-H` hides what follows the line `>>> Last update of`, which ends a record of
+  a domain by the rules of ICANN. It hides nothing in another answer. The
+  reference can keep a notice that comes first.
+- On a terminal, a control character, a byte that is not UTF-8 and a character
+  that changes the direction of the text come out as an escape, such as `\033`
+  (D82). A pipe and a file get each byte as it is. The reference ends a line at
+  a byte NUL.
+- The applet does not change the character set of an answer. It asks
+  `whois.ripe.net` and the server of `.dk` for UTF-8, and the servers of Japan
+  for English.
+- A server of the RIPE kind does not get the flag `-V` with the version of the
+  client.
+- `-p` takes a number, and no name of a service.
+- A usage error points to `--help`, where the reference prints its help. The
+  long flags of RIPE that the manual page does not list are not there. Give
+  them after `--`, as in `whois -h whois.ripe.net -- --list-versions AS3333`.
+- A server can be silent for 60 seconds. The whole answer has a limit of 10
+  minutes and 256 MB. The reference waits 60 seconds in all.
+
+The browser build has no `whois`, because a browser gives a program no sockets.
 
 ### The programs of SSH
 

@@ -1,0 +1,161 @@
+# The answers of Version 5.6.6. to the cases in testdata/applets/whois.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: Version 5.6.6.
+cases:
+- name: a closed port
+  stdout: ""
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: the long names of the flags
+  stdout: ""
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: an abbreviation of a long name
+  stdout: "Using server 127.0.0.1.\nQuery string: \"example.com\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a port that is not a number
+  stdout: ""
+  stderr: "getaddrinfo(127.0.0.1): Servname not supported for ai_socktype\n"
+  status: 2
+- name: a negative port
+  stdout: ""
+  stderr: "getaddrinfo(127.0.0.1): Servname not supported for ai_socktype\n"
+  status: 2
+- name: a domain in capitals with a dot at its end
+  stdout: "Using server 127.0.0.1.\nQuery string: \"example.com\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: more than one word
+  stdout: "Using server 127.0.0.1.\nQuery string: \"FOO BAR baz\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: spaces at the end
+  stdout: "Using server 127.0.0.1.\nQuery string: \" foo\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: only a dot
+  stdout: "Using server 127.0.0.1.\nQuery string: \".\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: an empty object
+  stdout: "Using server 127.0.0.1.\nQuery string: \"\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a handle that starts with a mark
+  stdout: "Using server 127.0.0.1.\nQuery string: \"!FOO\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: an AS number
+  stdout: "Using server 127.0.0.1.\nQuery string: \"as15169\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a prefix
+  stdout: "Using server 127.0.0.1.\nQuery string: \"192.0.2.0/24\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: an address of IPv6
+  stdout: "Using server 127.0.0.1.\nQuery string: \"2001:db8::1\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a name of IDN
+  stdout: "Using server 127.0.0.1.\nQuery string: \"xn--bcher-kva.example\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a name of IDN with a sharp s
+  stdout: "Using server 127.0.0.1.\nQuery string: \"xn--strae-oqa.example\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a name of IDN with the full stop of Japanese
+  stdout: "Using server 127.0.0.1.\nQuery string: \"xn--wgv71a.example\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a name of IDN with an underscore
+  stdout: "Using server 127.0.0.1.\nQuery string: \"xn--_x-wka.example\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a name of IDN in the last word
+  stdout: "Using server 127.0.0.1.\nQuery string: \"domain xn--bcher-kva.example\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: an address of mail that is not in ASCII
+  stdout: "Using server 127.0.0.1.\nQuery string: \"é@bücher.example\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a name of IDN in the C locale
+  stdout: "Using server 127.0.0.1.\nQuery string: \"bücher.example\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: the flags of RIPE in their order
+  stdout: "Warning: RIPE flags used with a traditional server.\nUsing server 127.0.0.1.\nQuery string: \"-r -B -T person,role foo\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: the flags of RIPE in one word
+  stdout: "Warning: RIPE flags used with a traditional server.\nUsing server 127.0.0.1.\nQuery string: \"-r -B -T person foo\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: the flags of RIPE after the object
+  stdout: "Warning: RIPE flags used with a traditional server.\nUsing server 127.0.0.1.\nQuery string: \"-r foo\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: every flag of RIPE without a value
+  stdout: "Warning: RIPE flags used with a traditional server.\nUsing server 127.0.0.1.\nQuery string: \"-a -b -B -c -d -G -K -l -L -m -M -r -R -x foo\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: an inverse search
+  stdout: "Warning: RIPE flags used with a traditional server.\nUsing server 127.0.0.1.\nQuery string: \"-i origin as15169\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: the sources and the updates
+  stdout: "Warning: RIPE flags used with a traditional server.\nUsing server 127.0.0.1.\nQuery string: \"-s A,B -g RIPE:1-2 foo\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a template
+  stdout: "Warning: RIPE flags used with a traditional server.\nUsing server 127.0.0.1.\nQuery string: \"-t person \"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a template and an object
+  stdout: "Warning: RIPE flags used with a traditional server.\nUsing server 127.0.0.1.\nQuery string: \"-v person \"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: the version of the server
+  stdout: "Warning: RIPE flags used with a traditional server.\nUsing server 127.0.0.1.\nQuery string: \"-q version \"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: a query in the syntax of the server
+  stdout: "Using server 127.0.0.1.\nQuery string: \"-x foo\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: the flags of the environment
+  stdout: "Using server 127.0.0.1.\nQuery string: \"foo\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: the command line wins over the environment
+  stdout: "Using server 127.0.0.1.\nQuery string: \"foo\"\n\n"
+  stderr: "connect: Connection refused\n"
+  status: 2
+- name: an object with no server
+  stdout: |
+    No whois server is known for this kind of object.
+  stderr: ""
+  status: 1
+- name: an incomplete address
+  stdout: |
+    No whois server is known for this kind of object.
+  stderr: ""
+  status: 1
+- name: a number
+  stdout: |
+    No whois server is known for this kind of object.
+  stderr: ""
+  status: 1
+- name: an AS number that is too large
+  stdout: |
+    No whois server is known for this kind of object.
+  stderr: ""
+  status: 1
+- name: two words with no server
+  stdout: |
+    No whois server is known for this kind of object.
+  stderr: ""
+  status: 1

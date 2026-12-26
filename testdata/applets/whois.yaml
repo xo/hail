@@ -1,0 +1,94 @@
+# The cases of the applet whois (D51, W255). internal/cmd/appletgolden
+# records the answers of the client of the whois package in
+# golden/whois.yaml. A case does not reach the network. It names the closed
+# port 1 of 127.0.0.1, and --verbose shows the query before the connection
+# fails. The tests in applets/whois run the reference and the applet against
+# servers of the test, and check every query that needs the name of a server.
+#
+# No case holds a usage error, because the reference then prints its help,
+# which is under the GPL (D53).
+cases:
+  - name: a closed port
+    args: [whois, -h, 127.0.0.1, -p, "1", example.com]
+  - name: the long names of the flags
+    args: [whois, --host, 127.0.0.1, --port=1, example.com]
+  - name: an abbreviation of a long name
+    args: [whois, --verb, --ho=127.0.0.1, --po=1, example.com]
+  - name: a port that is not a number
+    args: [whois, -h, 127.0.0.1, -p, 1x, example.com]
+  - name: a negative port
+    args: [whois, -h, 127.0.0.1, -p, "-1", example.com]
+  - name: a domain in capitals with a dot at its end
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", EXAMPLE.COM.]
+  - name: more than one word
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", FOO, BAR, BAZ.]
+  - name: spaces at the end
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", " foo  "]
+  - name: only a dot
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", "."]
+  - name: an empty object
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", ""]
+  - name: a handle that starts with a mark
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", "!FOO"]
+  - name: an AS number
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", AS15169]
+  - name: a prefix
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", 192.0.2.0/24]
+  - name: an address of IPv6
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", "2001:DB8::1"]
+  - name: a name of IDN
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", BÜCHER.example]
+    env: [LC_ALL=, LANG=C.UTF-8]
+  - name: a name of IDN with a sharp s
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", straße.example]
+    env: [LC_ALL=, LANG=C.UTF-8]
+  - name: a name of IDN with the full stop of Japanese
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", 日本。example]
+    env: [LC_ALL=, LANG=C.UTF-8]
+  - name: a name of IDN with an underscore
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", ü_x.example]
+    env: [LC_ALL=, LANG=C.UTF-8]
+  - name: a name of IDN in the last word
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", domain, bücher.example]
+    env: [LC_ALL=, LANG=C.UTF-8]
+  - name: an address of mail that is not in ASCII
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", é@bücher.example]
+    env: [LC_ALL=, LANG=C.UTF-8]
+  - name: a name of IDN in the C locale
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", bücher.example]
+  - name: the flags of RIPE in their order
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", -r, -B, -T, "person,role", foo]
+  - name: the flags of RIPE in one word
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", -rBTperson, foo]
+  - name: the flags of RIPE after the object
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", foo, -r]
+  - name: every flag of RIPE without a value
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", -a, -b, -B, -c, -d, -G, -K, -l, -L, -m, -M, -r, -R, -x, foo]
+  - name: an inverse search
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", -i, origin, AS15169]
+  - name: the sources and the updates
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", -s, "A,B", -g, "RIPE:1-2", foo]
+  - name: a template
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", -t, person]
+  - name: a template and an object
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", -v, person, foo]
+  - name: the version of the server
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", -q, version]
+  - name: a query in the syntax of the server
+    args: [whois, --verbose, -h, 127.0.0.1, -p, "1", --, -x, foo]
+  - name: the flags of the environment
+    args: [whois, foo]
+    env: ["WHOIS_OPTIONS=--verbose -h 127.0.0.1 -p 1"]
+  - name: the command line wins over the environment
+    args: [whois, -h, 127.0.0.1, foo]
+    env: ["WHOIS_OPTIONS=--verbose -h 127.0.0.2 -p 1"]
+  - name: an object with no server
+    args: [whois, foo@example.com]
+  - name: an incomplete address
+    args: [whois, 192.0.2]
+  - name: a number
+    args: [whois, "6939"]
+  - name: an AS number that is too large
+    args: [whois, AS23456789999]
+  - name: two words with no server
+    args: [whois, foo, bar]

@@ -5164,6 +5164,26 @@ sets no group.
 
 Decide whether hail follows glibc here.
 
+## W255. The applet whois: Done
+
+The maintainer asked for `whois` on 2026-12-26. `applets/whois` follows the
+client of the whois package, release 5.6.6, and has no table of servers (D87).
+"whois" in [APPLETS.md](APPLETS.md) lists what differs.
+
+- The names of IDN go through `golang.org/x/net/idna`, which adds
+  `golang.org/x/text` to `go.mod`. hail for Linux on amd64 grows by 262,144
+  bytes with the applet.
+- The golden cases name a closed port and read the query from `--verbose`. The
+  tests of the package run the reference and the applet against servers on
+  127.0.0.1. A network of the test gives the servers their real names, so no
+  test reaches the internet.
+
+Left for later:
+
+- A server that answers in another character set than UTF-8 shows escapes on a
+  terminal. RFC 3912 gives no way to learn the character set.
+- The registries below a second label, such as `uk.com`, need `-h`.
+
 ## W260. The next applets, in tiers
 
 The maintainer chose these commands on 2026-12-26, after `whois`, `ping`, `mtr`,

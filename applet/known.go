@@ -246,6 +246,7 @@ var known = map[string]Info{
 	"which":         {Program: "GNU which", Release: "2.26", Line: "which (GNU which) 2.26"},
 	"who":           {Program: "GNU coreutils", Release: "9.13", Line: "who (GNU coreutils) 9.13"},
 	"whoami":        {Program: "GNU coreutils", Release: "9.13", Line: "whoami (GNU coreutils) 9.13"},
+	"whois":         {Program: "whois", Release: "5.6.6", Line: "Version 5.6.6.", Job: JobAlways},
 	"xargs":         {Program: "GNU findutils", Release: "4.11.0", Line: "xargs (GNU findutils) 4.11.0", Job: JobStdin},
 	"xxd":           {Program: "xxd of Vim", Release: "9.2.1453", Line: "", Job: JobStdin},
 	"xz":            {Program: "XZ Utils", Release: "5.8.5", Line: "xz (XZ Utils) 5.8.5", Job: JobStdin},
