@@ -25,12 +25,16 @@ var record = flag.Bool("record", false, "write testdata/golden.yaml with the ans
 const release = "net-tools 2.10"
 
 // needReference skips the test when the program netstat on PATH is not the
-// reference.
+// reference, or when the system gives this user no namespace. Ubuntu refuses
+// one to a user without rights.
 func needReference(t *testing.T) {
 	t.Helper()
 	b, err := exec.Command("netstat", "-V").Output()
 	if first, _, _ := strings.Cut(string(b), "\n"); err != nil || first != release {
 		t.Skipf("the program netstat on PATH is not %s", release)
+	}
+	if out, err := exec.Command("unshare", "-rmn", "true").CombinedOutput(); err != nil {
+		t.Skipf("no namespace: %v: %s", err, out)
 	}
 }
 

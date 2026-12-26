@@ -25,6 +25,8 @@ type owners struct {
 	texts map[string][]string
 	// hang makes each question wait until its context ends.
 	hang bool
+	// delay is the time that each answer takes on the real clock.
+	delay time.Duration
 
 	mu    sync.Mutex
 	asked []string
@@ -47,6 +49,7 @@ func (o *owners) LookupTXT(ctx context.Context, name string) ([]string, error) {
 		<-ctx.Done()
 		return nil, ctx.Err()
 	}
+	time.Sleep(o.delay)
 	if texts, ok := o.texts[name]; ok {
 		return texts, nil
 	}
@@ -241,20 +244,34 @@ func TestInfoErrors(t *testing.T) {
 // infoScreen runs the screen of mtr with the resolver o. It types each key of
 // keys at its time, and returns the frame before each key and the number of
 // questions at that time.
-func infoScreen(t *testing.T, n *applettest.PingNet, o applet.Resolver, args string, keys ...string) (frames []string, asked []int) {
+//
+// The answers of o come from a task, and the clock of n does not wait for
+// them. So a key waits until the frame holds its text of wants, for a limited
+// number of frames.
+func infoScreen(t *testing.T, n *applettest.PingNet, o applet.Resolver, args string, wants []string, keys ...string) (frames []string, asked []int) {
 	t.Helper()
 	c := applettest.NewConsole(applet.WinSize{Rows: 24, Cols: 80})
 	inv := invocation(n, 0, c, io.Discard, strings.Fields(args)...)
 	inv.Stdin, inv.Host.Terms, inv.Host.Resolver = c, c.Terms, o
-	for i, k := range keys {
-		n.At(time.Duration(2000+500*i)*time.Millisecond, func() {
-			frames = append(frames, showing(c.Output()))
-			if o, ok := o.(*owners); ok {
-				asked = append(asked, len(o.questions()))
-			}
-			c.Type(k)
-		})
+	i, tries := 0, 0
+	var press func()
+	press = func() {
+		frame := showing(c.Output())
+		if tries++; i < len(wants) && !strings.Contains(frame, wants[i]) && tries < 10 {
+			// The next answer ends the wait, and mtr draws it after frameWait.
+			n.At(frameWait, press)
+			return
+		}
+		frames = append(frames, frame)
+		if o, ok := o.(*owners); ok {
+			asked = append(asked, len(o.questions()))
+		}
+		c.Type(keys[i])
+		if i, tries = i+1, 0; i < len(keys) {
+			n.At(500*time.Millisecond, press)
+		}
 	}
+	n.At(2*time.Second, press)
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	if res := Mtr.Run(ctx, inv); res != applet.Exit(0) {
@@ -269,9 +286,23 @@ func TestInfoKeys(t *testing.T) {
 	n := applettest.NewPingNet(start)
 	n.Answer = path(3, 2)
 	o := newOwners()
+	o.delay = 20 * time.Millisecond
 	before := []string{"n", "n", "a", "d", "d", "d", "d", "j", "j", "h", "x", "r", "p", " ", "c", "c"}
 	keys := append(slices.Clone(before), "z", "z", "y", "y", "y", "y", "y", "y", "d", "z", "q")
-	frames, asked := infoScreen(t, n, o, "198.51.100.7", keys...)
+	wants := []string{
+		" 4. target.example (198.51.100.7)", // before z
+		" 4. AS???         target.example ",
+		" 4. target.example (198.51.100.7)", // z again
+		" 1. AS64500 64501 ",
+		" 1. 203.0.113.0/24     ",
+		" 1. US  ",
+		" 1. arin    ",
+		" 1. 2001-02-03 ",
+		" 4. target.example (198.51.100.7)", // after the last field
+		"Last  50 pings",
+		"Last  36 pings",
+	}
+	frames, asked := infoScreen(t, n, o, "198.51.100.7", append(make([]string, len(before)), wants...), keys...)
 	if len(frames) != len(keys) {
 		t.Fatalf("mtr took %d keys, want %d", len(frames), len(keys))
 	}
@@ -286,19 +317,7 @@ func TestInfoKeys(t *testing.T) {
 	if got := o.questions(); !slices.Equal(got, pathQuestions) {
 		t.Errorf("mtr asked for %q, want %q", got, pathQuestions)
 	}
-	for i, want := range []string{
-		" 4. target.example (198.51.100.7)", // before z
-		" 4. AS???         target.example ",
-		" 4. target.example (198.51.100.7)", // z again
-		" 1. AS64500 64501 ",
-		" 1. 203.0.113.0/24     ",
-		" 1. US  ",
-		" 1. arin    ",
-		" 1. 2001-02-03 ",
-		" 4. target.example (198.51.100.7)", // after the last field
-		"Last  50 pings",
-		"Last  36 pings",
-	} {
+	for i, want := range wants {
 		frame := frames[len(before)+i]
 		if !strings.Contains(frame, want) {
 			t.Errorf("the frame %d does not hold %q:\n%s", i, want, frame)
@@ -306,7 +325,7 @@ func TestInfoKeys(t *testing.T) {
 	}
 
 	// A host that cannot ask shows no field.
-	frames, _ = infoScreen(t, n, testNames{}, "-n 198.51.100.7", "z", "y", "q")
+	frames, _ = infoScreen(t, n, testNames{}, "-n 198.51.100.7", nil, "z", "y", "q")
 	if len(frames) != 3 || !strings.Contains(frames[2], " 1. 203.0.113.1 ") {
 		t.Errorf("the frames are %q", frames)
 	}
@@ -320,7 +339,7 @@ func TestInfoSlow(t *testing.T) {
 		n.Answer = path(20)
 		o = newOwners()
 		o.hang = true
-		infoScreen(t, n, o, args, "h", "x", "q")
+		infoScreen(t, n, o, args, nil, "h", "x", "q")
 		for _, r := range n.Sent() {
 			at = append(at, r.At.Sub(start))
 		}
