@@ -46,7 +46,10 @@ func (s *substitute) run(svm *vm) (err error) {
 	if !s.gflag {
 		n = s.which + 1
 	}
-	matches := re.FindAll(svm.pat, n)
+	matches, err := re.FindAll(svm.pat, n)
+	if err != nil {
+		return err
+	}
 	if svm.e.debug && len(matches) > 0 {
 		debugRegisters(svm, svm.pat, matches[0])
 	}

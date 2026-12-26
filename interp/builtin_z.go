@@ -443,7 +443,15 @@ func (z *zRun) complete(line string) (int, error) {
 			}
 		}
 		name := awkField(dir, 1)
-		if ignoreCase && re.Match(z.lower(name)) || !ignoreCase && re.Match(name) {
+		text := name
+		if ignoreCase {
+			text = z.lower(name)
+		}
+		match, err := re.Match(text)
+		if err != nil {
+			return 2, nil
+		}
+		if match {
 			b.WriteString(name + "\n")
 		}
 	}
@@ -625,7 +633,12 @@ func (z *zRun) match(q, typ string, list bool) (string, bool) {
 				return "", false
 			}
 		}
-		if re.Match(name) {
+		match, err := re.Match(name)
+		if err != nil {
+			z.errorf("awk: %v\n", err)
+			return "", false
+		}
+		if match {
 			matches.set(name, rank, awkValue{})
 		} else {
 			if ire == nil {
@@ -635,7 +648,12 @@ func (z *zRun) match(q, typ string, list bool) (string, bool) {
 					return "", false
 				}
 			}
-			if ire.Match(z.lower(name)) {
+			match, err := ire.Match(z.lower(name))
+			if err != nil {
+				z.errorf("awk: %v\n", err)
+				return "", false
+			}
+			if match {
 				imatches.set(name, rank, awkValue{})
 			}
 		}
@@ -779,7 +797,12 @@ func (z *zRun) remove(dir string) {
 	for rest := string(data); rest != ""; {
 		line, after, nl := strings.Cut(rest, "\n")
 		rest = after
-		if re.Match(line) {
+		match, err := re.Match(line)
+		if err != nil {
+			z.errorf("sed: %v\n", err)
+			return
+		}
+		if match {
 			continue
 		}
 		b.WriteString(line)

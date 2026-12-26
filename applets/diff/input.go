@@ -270,6 +270,8 @@ type ignorer struct {
 	blank bool
 	re    *regex.Regexp
 	o     *options
+	// err is the error of a search that did not end.
+	err error
 }
 
 // ignores reports whether the change of line can go without a report.
@@ -277,7 +279,12 @@ func (ig *ignorer) ignores(line []byte) bool {
 	if ig.blank && ig.isBlank(line) {
 		return true
 	}
-	return ig.re != nil && ig.re.Match(string(line))
+	if ig.re == nil || ig.err != nil {
+		return false
+	}
+	match, err := ig.re.Match(string(line))
+	ig.err = err
+	return match
 }
 
 // isBlank reports whether line is empty, after the options that ignore

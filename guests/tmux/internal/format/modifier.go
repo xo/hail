@@ -446,7 +446,7 @@ func (s *state) finish(a *action, value string) string {
 
 	for _, m := range a.substitute {
 		pattern, with := s.expand(m.args[0]), s.expand(m.args[1])
-		value = substitute(value, pattern, with, len(m.args) >= 3 && strings.Contains(m.args[2], "i"))
+		value = s.substitute(value, pattern, with, len(m.args) >= 3 && strings.Contains(m.args[2], "i"))
 		s.log("substitute '%s' to '%s': %s", pattern, with, value)
 	}
 

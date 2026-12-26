@@ -1,6 +1,10 @@
 package interp
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/xo/hail/regex"
+)
 
 // TestTestBuiltin runs test and [ with the rules and the errors of bash.
 func TestTestBuiltin(t *testing.T) {
@@ -91,8 +95,8 @@ func TestCompileRegex(t *testing.T) {
 			t.Errorf("compileRegex(%q) error = %v", c.re, err)
 			continue
 		}
-		m := r.Find(c.text)
-		if m == nil || c.text[m[0]:m[1]] != c.want {
+		m, err := r.Find(c.text)
+		if err != nil || m == nil || c.text[m[0]:m[1]] != c.want {
 			t.Errorf("compileRegex(%q) on %q matches %v, want %q", c.re, c.text, m, c.want)
 		}
 	}
@@ -111,4 +115,18 @@ func TestCompileRegex(t *testing.T) {
 			t.Errorf("compileRegex(%q) error = %v, want %q", re, err, msg)
 		}
 	}
+}
+
+// TestRegexLimit checks that =~ gives the status 2 and a message for a search
+// that takes too many steps, and not the status 1 of no match (D120).
+func TestRegexLimit(t *testing.T) {
+	old := regex.SetDefaultLimit(1)
+	defer regex.SetDefaultLimit(old)
+	const msg = "bash: line 1: [[: `(.)\\1': the regular expression takes too many steps\n"
+	check(t, []scriptTest{
+		{name: "status", script: `r="(.)\1"; [[ foo =~ $r ]]; echo $? ${#BASH_REMATCH[@]}`, stdout: "2 0\n", stderr: msg},
+		{name: "not", script: `r="(.)\1"; [[ ! foo =~ $r ]]; echo $?`, stdout: "2\n", stderr: msg},
+		{name: "or", script: `r="(.)\1"; [[ foo =~ $r || a = a ]]; echo $?`, stdout: "2\n", stderr: msg},
+		{name: "no back reference", script: `[[ foo =~ (.)(.) ]]; echo $?`, stdout: "0\n"},
+	})
 }

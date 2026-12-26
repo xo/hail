@@ -109,7 +109,14 @@ type needle struct {
 	re    *regex.Regexp
 	// start says that the expression can have a ^.
 	start bool
+	// failed says that a search took too many steps. No later one matches.
+	failed bool
 }
+
+// maxSearchSteps is the limit of a search in one line with an expression that
+// has a back reference. It is about a third of a second. The server does nothing
+// else in that time.
+const maxSearchSteps = 50_000_000
 
 // newNeedle returns what to look for. It returns nil when the text is empty or
 // the expression is not valid.
@@ -142,6 +149,7 @@ func (m *copyMode) newNeedle(text string, isRegex bool) *needle {
 	if n.re, err = regex.Compile(expr, flags); err != nil {
 		return nil
 	}
+	n.re.Limit(maxSearchSteps)
 	n.start = strings.Contains(expr, "^")
 	return n
 }
@@ -256,13 +264,23 @@ func (n *needle) previous(g *grid.Grid, y, last int) (x, width int, ok bool) {
 // find returns the first match of the expression. With inside, the text is not
 // the start of a line, so that no ^ matches there.
 func (n *needle) find(text string, inside bool) []int {
+	if n.failed {
+		return nil
+	}
 	if !inside || !n.start {
-		return n.re.Find(text)
+		at, err := n.re.Find(text)
+		n.failed = err != nil
+		return at
 	}
 	// A newline takes the place of the start of the line.
 	in := n.re.Prepare("\n" + text)
 	for i := range len(text) + 1 {
-		if at := n.re.MatchAt(in, i+1, len(text)+1); at != nil {
+		at, err := n.re.MatchAt(in, i+1, len(text)+1)
+		if err != nil {
+			n.failed = true
+			return nil
+		}
+		if at != nil {
 			return []int{at[0] - 1, at[1] - 1}
 		}
 	}
@@ -385,7 +403,7 @@ func (n *needle) previousRegex(g *grid.Grid, y, last int) (x, width int, ok bool
 	for {
 		// The rest of the text is a new one, so that a ^ matches at each step,
 		// as in C.
-		at := n.re.Find(text)
+		at := n.find(text, false)
 		if at == nil || at[0] == at[1] {
 			break
 		}
@@ -403,7 +421,7 @@ func (n *needle) previousRegex(g *grid.Grid, y, last int) (x, width int, ok bool
 		cx = endX
 		text = text[at[1]:]
 	}
-	if width <= 0 {
+	if width <= 0 || n.failed {
 		return 0, 0, false
 	}
 	return x, width, true
@@ -574,6 +592,12 @@ func (m *copyMode) find(down, isRegex bool) bool {
 	default:
 		m.markMatches(n, isRegex, visibleOnly)
 		m.settleUp()
+	}
+	if n != nil && n.failed {
+		// The user sees that the search did not end, as for one that took too
+		// long.
+		s.timedOut = true
+		m.clearMarks()
 	}
 	m.redraw()
 	return found
@@ -759,6 +783,9 @@ func (m *copyMode) markMatches(n *needle, isRegex, visibleOnly bool) {
 		// Mark only what shows.
 		start, end = m.visibleRows()
 		run(false)
+	}
+	if n.failed {
+		s.timedOut = true
 	}
 	switch {
 	case s.timedOut:

@@ -10,6 +10,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
 )
 
@@ -368,6 +369,18 @@ func TestSearch(t *testing.T) {
 	r.wantScreen(`[ "nothing" not found ]`)
 	r.keys("\x17", "\x03")
 	r.wantScreen("[ Cancelled ]")
+}
+
+// TestSearchLimit checks that a search that takes too many steps says so, and
+// not that the text holds no match (D120).
+func TestSearchLimit(t *testing.T) {
+	old := regex.SetDefaultLimit(1)
+	defer regex.SetDefaultLimit(old)
+	const msg = "the regular expression takes too many st"
+	r := start(t, []string{"f"}, []applettest.File{{Path: "f", Data: "foo\nbar\nfoo\n"}})
+	r.keys("\x17", "\x1br", "(.)\\1\r")
+	r.wantScreen(msg)
+	r.wantCursor(1, 0)
 }
 
 // TestReplace checks ^\ with Y, N and A, and the groups of a regular

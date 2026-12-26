@@ -239,14 +239,18 @@ func (s *Shell) condArith(text string) (int64, error) {
 // matchRegex matches the text against the extended regular expression re,
 // and sets BASH_REMATCH to the match and its groups. An expression that
 // does not compile prints the message of bash, and ends the test with
-// status 2.
+// status 2. So does one that takes too many steps, with a message of hail.
 func (s *Shell) matchRegex(text, re string) (bool, error) {
 	r, err := compileRegex(re, s.opts.shopt["nocasematch"], s.utf8Locale())
 	if err != nil {
 		s.errorf("[[: invalid regular expression `%s': %s", re, err.Error())
 		return false, &condStatus{status: 2}
 	}
-	m := r.Find(text)
+	m, err := r.Find(text)
+	if err != nil {
+		s.errorf("[[: `%s': %s", re, err)
+		return false, &condStatus{status: 2}
+	}
 	var groups []string
 	for i := 0; i+1 < len(m); i += 2 {
 		if m[i] < 0 {

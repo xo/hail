@@ -182,6 +182,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			inv.Errorf("error: regular expression has a match of length zero: %s", inv.Quote(x.contextExpr))
 			return applet.Exit(1)
 		}
+		if x.err != nil {
+			inv.Errorf("%s", x.err)
+			return applet.Exit(1)
+		}
 		x.lineCounts = append(x.lineCounts, x.lines)
 	}
 	x.names = names
@@ -189,6 +193,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	x.w = w
 	if err := x.output(ctx); err != nil {
 		return applet.Canceled(ctx)
+	}
+	if x.err != nil {
+		inv.Errorf("%s", x.err)
+		return applet.Exit(1)
 	}
 	if err := w.Flush(); err != nil {
 		return inv.WriteError(err)

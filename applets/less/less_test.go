@@ -12,6 +12,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
 )
 
@@ -294,5 +295,23 @@ func TestCRLF(t *testing.T) {
 	}
 	if got, want := b.String(), "a\nb\r\nc\r\n\r\n"; got != want {
 		t.Errorf("output = %q, want %q", got, want)
+	}
+}
+
+// TestSearchLimit checks that a search that takes too many steps says so, and
+// not that the text holds no match (D120).
+func TestSearchLimit(t *testing.T) {
+	old := regex.SetDefaultLimit(1)
+	defer regex.SetDefaultLimit(old)
+	tty, _, done := startLess(t, []string{"f"}, strings.NewReader(""))
+	waitOutput(t, tty, "line i")
+	tty.Type("/(.)\\1\r")
+	waitOutput(t, tty, "too many steps")
+	if out := tty.Output(); strings.Contains(out, "not found") {
+		t.Errorf("less takes the text for one without a match: %q", out)
+	}
+	tty.Type("q")
+	if res := waitResult(t, done); res.Status != 0 {
+		t.Errorf("status = %d, want 0", res.Status)
 	}
 }

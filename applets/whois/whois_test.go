@@ -23,6 +23,7 @@ import (
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
 	"github.com/xo/hail/proc"
+	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
 )
 
@@ -819,5 +820,27 @@ func TestReference(t *testing.T) {
 				t.Errorf("%q: the reference sent %q and the applet %q", argv, a, b)
 			}
 		}
+	}
+}
+
+// TestSearchLimit checks that whois asks no server when a line of
+// /etc/whois.conf takes too many steps (D120).
+func TestSearchLimit(t *testing.T) {
+	old := regex.SetDefaultLimit(1)
+	defer regex.SetDefaultLimit(old)
+	n := newNetwork(t)
+	got := runWhois(t, n, []string{"foo"}, func(inv *applet.Invocation) {
+		mem := vfs.NewMem()
+		if err := mem.Mkdir("etc", 0o755); err != nil {
+			t.Fatal(err)
+		}
+		files := []applettest.File{{Path: "whois.conf", Data: `(.)\1 whois.registrar.example`}}
+		if err := applettest.MakeTree(mem, "etc", files, 0o22); err != nil {
+			t.Fatal(err)
+		}
+		inv.FS = applettest.System(mem)
+	})
+	if want := (result{2, "", "Invalid regular expression '(.)\\1': the regular expression takes too many steps\n"}); got != want {
+		t.Errorf("got %+v, want %+v", got, want)
 	}
 }

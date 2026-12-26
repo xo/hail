@@ -54,8 +54,10 @@ type editor struct {
 	sess *applet.Session
 	// tty is the terminal that the editor opened for its keys, or nil.
 	tty io.Closer
-	out *bufio.Writer
-	scr *screen
+	// searchErr is the error of a line in the last search that did not end.
+	searchErr error
+	out       *bufio.Writer
+	scr       *screen
 
 	t *text
 	// eol is the line end that Enter types: that of the first line of

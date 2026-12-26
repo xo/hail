@@ -76,6 +76,31 @@ func TestTimeLimit(t *testing.T) {
 	}
 }
 
+// TestRegexLimit checks that a search that takes too many steps gives a line
+// for the log, that m/r gives 0 and that s leaves the text as it is (D120).
+func TestRegexLimit(t *testing.T) {
+	t.Parallel()
+	const slow = `^(.*)(.*)(.*)(.*)(.*)(.*)\6\5\4\3\2\1$`
+	text := strings.Repeat("a", 120) + "b"
+	const msg = "': the regular expression takes too many steps"
+	for _, tt := range []struct{ format, want, step string }{
+		{"#{m/r:" + slow + "," + text + "}", "0", "# matching '" + slow + msg},
+		{"#{s/" + slow + "/x/:#{l:" + text + "}}", text, "# replacing '" + slow + msg},
+	} {
+		var steps []string
+		now := time.Unix(100, 0)
+		e := &Engine{Chars: char.NewTable(), Now: func() time.Time { return now }}
+		tree := e.New(nil, Verbose)
+		tree.Print = func(line string) { steps = append(steps, line) }
+		if got := tree.Expand(tt.format); got != tt.want {
+			t.Errorf("%s = %q, want %q", tt.format, got, tt.want)
+		}
+		if !slices.Contains(steps, tt.step) {
+			t.Errorf("%s: no step %q in %q", tt.format, tt.step, steps)
+		}
+	}
+}
+
 func TestAnimation(t *testing.T) {
 	t.Parallel()
 	now := time.UnixMilli(1200)

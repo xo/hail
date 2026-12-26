@@ -173,6 +173,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		err := n.file(ctx, inv, name)
 		switch {
 		case err == nil:
+		case errors.Is(err, regex.ErrLimit):
+			out.Flush()
+			inv.Errorf("%s: %s", inv.QuoteFile(name), err)
+			return applet.Exit(1)
 		case errors.Is(err, errOverflow):
 			out.Flush()
 			inv.Errorf("line number overflow")
@@ -305,7 +309,10 @@ func (n *numberer) line(text []byte) error {
 	case 't':
 		numbered = len(text) > 0
 	case 'p':
-		numbered = st.re.Match(string(text))
+		var err error
+		if numbered, err = st.re.Match(string(text)); err != nil {
+			return err
+		}
 	}
 	if numbered {
 		if n.over {

@@ -488,6 +488,25 @@ func TestSearchOverTabAgreesWithC(t *testing.T) {
 	compareCopy(t, 30, 8, text, steps)
 }
 
+// TestSearchLimit checks that a search that takes too many steps shows that it
+// did not end, and does not say that nothing matches (D120).
+func TestSearchLimit(t *testing.T) {
+	const slow = `^(.*)(.*)(.*)(.*)(.*)(.*)\6\5\4\3\2\1$`
+	text := strings.Repeat("a", 120) + "b\r\n"
+	for _, name := range []string{"search-backward", "search-forward"} {
+		p := newCopyPane(t, 130, 8, text)
+		p.run(copyStep{1, "history-top", nil})
+		p.run(copyStep{1, name, []string{slow}})
+		if got := p.expand("#{search_timed_out}"); got != "1" {
+			t.Errorf("%s: search_timed_out = %q, want 1", name, got)
+		}
+		p.run(copyStep{1, name, []string{"b"}})
+		if got := p.expand("#{search_timed_out} #{search_count}"); got != "0 1" {
+			t.Errorf("%s after it = %q, want %q", name, got, "0 1")
+		}
+	}
+}
+
 // copyTestSeeds returns the first seed, their number and the number of steps.
 // COPY_SEEDS has others for a longer run.
 func copyTestSeeds(first uint64, seeds, n int) (uint64, int, int) {

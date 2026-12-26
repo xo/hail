@@ -22,22 +22,25 @@ type node interface {
 	eval(e *entry) bool
 }
 
+// After a test that failed, no node evaluates what follows, so that no action
+// runs on a file that the expression did not decide.
+
 // andNode is l -a r.
 type andNode struct{ l, r node }
 
-func (n *andNode) eval(e *entry) bool { return n.l.eval(e) && n.r.eval(e) }
+func (n *andNode) eval(e *entry) bool { return n.l.eval(e) && !e.failed && n.r.eval(e) }
 
 // orNode is l -o r.
 type orNode struct{ l, r node }
 
-func (n *orNode) eval(e *entry) bool { return n.l.eval(e) || n.r.eval(e) }
+func (n *orNode) eval(e *entry) bool { return n.l.eval(e) || !e.failed && n.r.eval(e) }
 
 // listNode is l , r.
 type listNode struct{ l, r node }
 
 func (n *listNode) eval(e *entry) bool {
 	n.l.eval(e)
-	return n.r.eval(e)
+	return !e.failed && n.r.eval(e)
 }
 
 // notNode is ! x.
@@ -386,7 +389,16 @@ func (p *parser) primary(name string) (node, error) {
 		if err != nil {
 			return nil, err
 		}
-		return funcNode(func(e *entry) bool { return re.Match(e.path) }), nil
+		return funcNode(func(e *entry) bool {
+			match, err := re.Match(e.path)
+			if err != nil {
+				p.f.status = 1
+				p.f.flushOut()
+				p.f.inv.Errorf("%s: %s", p.f.inv.Quote(e.path), err)
+				e.failed = true
+			}
+			return match
+		}), nil
 	case "-type", "-xtype":
 		a, err := p.arg(name)
 		if err != nil {

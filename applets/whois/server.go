@@ -187,7 +187,11 @@ func (c *client) configured(object string) (server, error) {
 		if err != nil {
 			return server{}, &errStatus{exitNetwork, "Invalid regular expression '" + fields[0] + "': " + err.Error()}
 		}
-		if re.Match(object) {
+		match, err := re.Match(object)
+		if err != nil {
+			return server{}, &errStatus{exitNetwork, "Invalid regular expression '" + fields[0] + "': " + err.Error()}
+		}
+		if match {
 			kind, _ := classify(object)
 			return server{host: serverName(fields[1]), port: defaultPort, registry: kind == kindDomain}, nil
 		}

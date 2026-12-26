@@ -116,7 +116,11 @@ func (r *regexpcond) isMet(svm *vm) (answer bool) {
 		svm.fault = svm.e.noRegex()
 		return false
 	}
-	return re.Match(svm.pat)
+	answer, err := re.Match(svm.pat)
+	if err != nil {
+		svm.fault = err
+	}
+	return answer
 }
 
 // alwayscond is an address that every line matches: a first address +0

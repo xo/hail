@@ -2902,7 +2902,7 @@ These cases are still slow, and need more than a small fix:
 - `numfmt` computes a number with a fraction, or above 2^53, with
   `math/big`, as the long double of GNU needs.
 - `grep` with a back reference runs a matcher at each place of the text.
-  It takes about 12 times as long as GNU.
+  It took about 12 times as long as GNU. W253 made it faster.
 - `cksum` reverses the bits of each byte before the CRC of `hash/crc32`,
   and that takes most of its time. Under TinyGo it has no instruction of
   the CPU for the CRC.
@@ -5165,7 +5165,7 @@ options of `REG_NOTBOL` and `REG_NOTEOL` and a limit of steps. The tests hold
 the answers of glibc 2.44. On 80,000 random expressions with these options, the
 two matchers of the package gave the same match each time.
 
-## W253. An expression with a back reference is slow, and can end without an error
+## W253. An expression with a back reference is slow, and can end without an error: Done
 
 On 2026-12-26, `grep -E '(x+x+)+\1y'` of hail took 8.4 seconds for a line of 40
 letters `x`, and GNU grep took 5 ms. `sed` of hail took as long. The matcher of
@@ -5173,13 +5173,72 @@ hail tries every way to match, up to 50 million steps at each start, and then
 goes on as if there was no match. So the answer can also be wrong, with no
 error.
 
-Two changes can help:
+Since 2026-12-27, the package has a new matcher for these expressions
+(`regex/backref.go`), and a search that passes its limit gives an error (D120).
+The matcher does five things that the old one did not:
 
-1. Look first for a character that each match must hold, such as the `y`
-   here. GNU grep does this.
-2. Give an error when a search passes its limit. GNU grep and GNU sed have no
-   limit, so what the applets and `=~` do then is a question for the
-   maintainers.
+- It looks first for up to four texts that each match holds, such as the `y`
+  here (`regex/must.go`).
+- A repetition of one character, such as `.*`, takes one entry of the stack.
+- After the first steps, it makes a table of the places from which the rest of
+  the expression can match. The table takes the expression of the group for
+  each back reference (`regex/filter.go`).
+- It keeps the states that failed, by the instruction, the place and the
+  groups that a later back reference reads (`regex/memo.go`).
+- What it learns from one start of a match serves the next start.
+
+The table gives the seconds of `grep -c -E`, with a limit of 40 to 90 seconds a
+run. `x40` is a line of 40 letters `x`. `n` is a line of random letters with no
+letter twice in a row, and `r` a line of random letters, digits and spaces.
+`big` is a text of 100 MB, for which the table has the seconds of the CPU. The
+machine was under load.
+
+| Expression | Text | Before | Now | GNU grep 3.12 |
+| --- | --- | ---: | ---: | ---: |
+| `(x+x+)+\1y` | `x20` | 0.17 | 0.00 | 0.00 |
+| `(x+x+)+\1y` | `x40` | 8.69 | 0.00 | 0.00 |
+| `(x+x+)+\1y` | `x1000` | more than 60 | 0.00 | 0.00 |
+| `(x+x+)+\1y` | `x100000` | more than 60 | 0.00 | 0.01 |
+| `(a*)*\1` | 100,000 `a` | 0.12 | 0.02 | more than 60, 3.0 GB |
+| `(.*)\1` | `x100000` | 0.07 | 0.02 | more than 60, 6.3 GB |
+| `(.+)\1` | `n100000` | 1.45 | 0.03 | 0.72 |
+| `(.....).*\1` | `r10000` | 12.23 | 0.17 | 3.26 |
+| `^(xx+)\1+y$` | `x100000` | 8.23 | 0.00 | 0.00 |
+| `(x+)x*\1z?q` | `x1000` | 36.94 | 0.00 | 0.00 |
+| `(foo).*\1` | `big` | 27.89 | 5.96 | 18.68 |
+| `(o)\1` | `big` | 13.22 | 4.65 | 2.88 |
+| `([a-z]+) \1` | `big` | 70.23 | 14.63 | 24.78 |
+| `(q.*k).*\1` | `big` | 24.37 | 3.76 | 6.02 |
+| `foo.*bar` | `big` | 2.27 | 2.30 | 0.39 |
+| `\<foo\>` | `big` | 14.34 | 3.48 | 1.80 |
+| `f(oo\|un)+` | `big` | 0.65 | 0.66 | 0.22 |
+| `zzz` | `big` | 0.23 | 0.26 | 0.11 |
+| `[0-9]+q` | `big` | 3.65 | 3.54 | 0.12 |
+
+The last five have no back reference. Four of them still go through the package
+`regexp` of Go, with no change but noise. `\<foo\>` goes through a matcher of
+this package.
+
+The answers did not change:
+
+- The old matcher is in the tests, as `reference`. On 300,000 random expressions
+  with back references, 3,580,857 searches gave the same match and the same
+  groups. The old matcher reached its limit in 19,143 more. The searches ran
+  with the table and the memory after the first steps, from the first step, and
+  with the smallest memory. Two million runs of `FuzzMatchers` found no
+  difference either.
+- `regexec` of glibc 2.44 took 48,814 of 80,000 random expressions with a back
+  reference and no `^` or `$`. It gave the same match and groups
+  for 45,096, another match for 2,192 and another group for 1,133. For 393 it
+  gave no answer in one second, or crashed. In the shortest cases, glibc misses the longest match, as for
+  `(a+)+\1` on `aaab`, where it takes `aa` and not `aaa`. Or it differs for a
+  repetition with an empty text: `()*\1` matches there and not in hail, and
+  `(){2,}\1` matches in hail and not there.
+- glibc refuses the other 31,186, because a back reference names a group of
+  another branch, as in `(a)|b\1`. The package takes them, as before.
+- `TestRandom` repeats the comparison on fewer expressions, and `FuzzMatchers`
+  searches for a difference. `REGEX_RANDOM` and `REGEX_SEED` set the number and
+  the seed.
 
 ## W254. glibc differs from regex for a ^ or a $ in a group
 

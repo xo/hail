@@ -1239,7 +1239,12 @@ func (p *pager) search(buf *string, n int) error {
 		if i := indexNUL(text); i >= 0 {
 			text = text[:i]
 		}
-		if !re.MatchBytes(text) {
+		match, err := re.MatchBytes(text)
+		if err != nil {
+			p.moreError(err.Error())
+			return nil
+		}
+		if !match {
 			continue
 		}
 		if n--; n != 0 {

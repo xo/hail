@@ -11,6 +11,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
 )
 
@@ -149,6 +150,37 @@ func TestRefused(t *testing.T) {
 		}
 		if st := Sysctl.Run(context.Background(), inv).Status; out.String() != tt.out || st != tt.status {
 			t.Errorf("%v: got %q, %d; want %q, %d", tt.args, out.String(), st, tt.out, tt.status)
+		}
+	}
+}
+
+// TestSearchLimit checks that a search that takes too many steps is an error,
+// and that sysctl sets no parameter then (D120).
+func TestSearchLimit(t *testing.T) {
+	old := regex.SetDefaultLimit(1)
+	defer regex.SetDefaultLimit(old)
+	const msg = ": the regular expression takes too many steps\n"
+	for _, test := range []struct {
+		args []string
+		out  string
+	}{
+		{[]string{"-r", `(.)\1`, "kernel.ostype"}, "sysctl: kernel.ostype" + msg},
+		{[]string{"-r", `(.)\1`, "-p"}, "sysctl: /etc/sysctl.conf(1)" + msg},
+		{[]string{"-r", `(.)\1`, "--system"}, "sysctl: /etc/sysctl.conf(1)" + msg + "* Applying /etc/sysctl.conf ...\n"},
+	} {
+		mem := procSys(t)
+		var out bytes.Buffer
+		inv := &applet.Invocation{
+			Args: append([]string{"sysctl"}, test.args...), Stdin: strings.NewReader(""), Stdout: &out, Stderr: &out,
+			FS: mem, Dir: "/",
+		}
+		st := Sysctl.Run(context.Background(), inv).Status
+		data, err := fs.ReadFile(mem, "proc/sys/kernel/ostype")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if out.String() != test.out || st != 1 || string(data) != "Linux\n" {
+			t.Errorf("%v: got %q, %d, %q, want %q, 1", test.args, out.String(), st, data, test.out)
 		}
 	}
 }

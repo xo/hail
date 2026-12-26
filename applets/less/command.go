@@ -743,7 +743,11 @@ func (p *pager) hilitePass() {
 func (p *pager) matches(start int64) (bool, [2]int64) {
 	end, _ := p.d.lineEnd(start)
 	text, idx := p.mode.plain(p.d.data[start:end])
-	m := p.re.Find(string(text))
+	m, err := p.re.Find(string(text))
+	if err != nil {
+		p.reErr = err
+		return false, [2]int64{}
+	}
 	if p.invert {
 		return m == nil, [2]int64{start, start}
 	}
@@ -800,13 +804,18 @@ func (p *pager) find(forward bool, n int, repeat, keep, first, wrap bool) {
 			pos = 0
 		}
 	}
+	p.reErr = nil
 	found, at := p.scan(pos, forward, n)
-	if !found && wrap {
+	if !found && wrap && p.reErr == nil {
 		if forward {
 			found, at = p.scan(0, true, n)
 		} else if last, ok := p.d.lastLine(); ok {
 			found, at = p.scan(last, false, n)
 		}
+	}
+	if p.reErr != nil {
+		p.message(p.reErr.Error())
+		return
 	}
 	if !found {
 		p.message("Pattern not found: " + p.reText)
@@ -830,7 +839,11 @@ func (p *pager) scan(pos int64, forward bool, n int) (bool, [2]int64) {
 		if forward && p.d.atEnd(pos) {
 			return false, [2]int64{}
 		}
-		if ok, m := p.matches(pos); ok {
+		ok, m := p.matches(pos)
+		if p.reErr != nil {
+			return false, [2]int64{}
+		}
+		if ok {
 			if !p.invert && m == ([2]int64{}) {
 				m = [2]int64{pos, pos}
 			}

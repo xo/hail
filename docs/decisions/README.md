@@ -101,7 +101,7 @@ number means a decision of hail.
 | [D83](D083-hail-holds-the-authorities-of-mozilla-for-a-system-with-none.md) | hail holds the authorities of Mozilla for a system with none | Decided |
 | [D84](D084-patch-reads-context-and-normal-diffs.md) | patch reads context and normal diffs | Decided. Amends D47 for the scope of patch |
 | [D85](D085-a-pushed-tag-publishes-the-release.md) | A pushed tag publishes the release | Decided. Amends D61 for the draft release |
-| [D86](D086-the-package-regex-is-a-module-of-its-own.md) | The package regex is a module of its own | Decided |
+| [D86](D086-the-package-regex-is-a-module-of-its-own.md) | The package regex is a module of its own | Decided. Amended by D120 |
 | [D87](D087-whois-asks-iana-for-the-server.md) | whois asks IANA for the server | Decided |
 | [D88](D088-mtr-is-an-applet-that-sends-icmp-only.md) | mtr is an applet that sends ICMP only | Decided |
 | [D89](D089-dig-drill-and-nslookup-read-dns-with-the-module-dns-of-miekg.md) | dig, drill and nslookup read DNS with the module dns of miekg | Decided. Amends D78 for the builds that lack an applet |
@@ -132,3 +132,4 @@ number means a decision of hail.
 | [D115](D115-a-client-on-windows-is-an-xterm-256color-by-default.md) | A client on Windows is an xterm-256color by default | Decided |
 | [D116](D116-hail-keeps-its-history-and-its-state-in-the-state-directory.md) | hail keeps its history and its state in the state directory | Decided |
 | [D118](D118-the-option-hailapplets-runs-an-applet-before-a-program-on-path.md) | The option hailapplets runs an applet before a program on PATH | Decided. Amends D48 and D76 |
+| [D120](D120-a-search-that-passes-its-limit-is-an-error.md) | A search that passes its limit is an error | Decided. Amends D86 |

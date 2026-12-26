@@ -14,6 +14,7 @@ import (
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
 	"github.com/xo/hail/applet/signame"
+	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
 )
 
@@ -185,6 +186,27 @@ func TestUsage(t *testing.T) {
 		inv := &applet.Invocation{Args: append([]string{"killall"}, args...), Stdin: strings.NewReader(""), Stdout: &out, Stderr: &errOut}
 		if st := Killall.Run(context.Background(), inv).Status; st != 1 || out.Len() > 0 || errOut.Len() == 0 {
 			t.Errorf("%v: status %d, %q, %q", args, st, out.String(), errOut.String())
+		}
+	}
+}
+
+// TestSearchLimit checks that killall sends no signal after a search that
+// takes too many steps (D120).
+func TestSearchLimit(t *testing.T) {
+	old := regex.SetDefaultLimit(1)
+	defer regex.SetDefaultLimit(old)
+	const msg = ": the regular expression takes too many steps\n"
+	for _, args := range [][]string{{"-r", `(.).*\2`}, {"-r", "-g", `(.)\2`}} {
+		want := args[len(args)-1] + msg
+		sigs := &signals{}
+		var out bytes.Buffer
+		inv := &applet.Invocation{
+			Args: append([]string{"killall"}, args...), Stdin: strings.NewReader(""), Stdout: &out, Stderr: &out,
+			FS: vfs.NewMem(), Dir: "/", Host: applet.Host{Procs: fakeProcs(t), Signals: sigs, Users: users{}},
+		}
+		st := Killall.Run(context.Background(), inv).Status
+		if len(sigs.got) != 0 || out.String() != want || st != 1 {
+			t.Errorf("%v: got %v, %q, %d, want no signal, %q, 1", args, sigs.got, out.String(), st, want)
 		}
 	}
 }

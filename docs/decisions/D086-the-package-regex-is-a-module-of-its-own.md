@@ -1,6 +1,6 @@
 # D86. The package regex is a module of its own
 
-Status: Decided.
+Status: Decided. Amended by D120.
 
 The maintainer decided on 2026-12-26 that `github.com/xo/hail/regex` is a Go
 module of its own, as `pattern` is (D40). xo/tmux, a port of tmux in pure Go,
@@ -30,5 +30,6 @@ modules would require each other.
   `ErrLimit` when it passes the limit, so that the caller does not take the
   end of the work for the answer "no match".
 
-The older functions, such as `Find`, keep their answers. They stop at a limit
-for each start of a match, and give no error (W253).
+The older functions, such as `Find`, kept their answers. They stopped at a limit
+for each start of a match, and gave no error. D120 changes this: each function
+gives the error now.

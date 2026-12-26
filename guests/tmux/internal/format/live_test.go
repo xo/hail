@@ -117,8 +117,9 @@ func (p *modelPane) ID() uint32 {
 func (p *modelPane) Search(text string, regex, ignoreCase bool) uint {
 	found := false
 	if regex {
-		re := compile(text, ignoreCase)
-		found = re != nil && re.Match("")
+		if re := compile(text, ignoreCase); re != nil {
+			found, _ = re.Match("")
+		}
 	} else {
 		found = fnmatch.Match("*"+text+"*", "", ignoreCase)
 	}

@@ -451,7 +451,12 @@ func (c *cutter) search(ctx context.Context, p *pattern, rep uint64) error {
 		if !ok {
 			break
 		}
-		if p.re.Match(strings.TrimSuffix(string(line), "\n")) {
+		match, err := p.re.Match(strings.TrimSuffix(string(line), "\n"))
+		if err != nil {
+			c.inv.Errorf("%s: %s", c.inv.Quote(p.arg), err)
+			return errFatal
+		}
+		if match {
 			return c.cut(ctx, p, n)
 		}
 		// Write or skip the lines that no offset can need.

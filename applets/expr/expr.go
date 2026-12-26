@@ -401,7 +401,10 @@ func (e *evaluator) colon(s, re value) value {
 		e.fail(err.Error())
 	}
 	text := s.String()
-	m := r.Find(text)
+	m, err := r.Find(text)
+	if err != nil {
+		e.fail(err.Error())
+	}
 	if r.NumSubexp() > 0 {
 		if m == nil || m[2] < 0 {
 			return value{}

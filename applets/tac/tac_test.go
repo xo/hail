@@ -49,15 +49,19 @@ func TestRegexTime(t *testing.T) {
 // slowBackward is the finder of the expression re that tries every start,
 // with no set of first bytes.
 func slowBackward(re *regex.Regexp) finder {
-	return func(data []byte) func(int) (int, int) {
+	return func(data []byte) func(int) (int, int, error) {
 		in := re.Prepare(string(data))
-		return func(limit int) (int, int) {
+		return func(limit int) (int, int, error) {
 			for p := limit - 1; p >= 0; p-- {
-				if m := re.MatchAt(in, p, limit); m != nil {
-					return p, m[1]
+				m, err := re.MatchAt(in, p, limit)
+				if err != nil {
+					return -1, -1, err
+				}
+				if m != nil {
+					return p, m[1], nil
 				}
 			}
-			return -1, -1
+			return -1, -1, nil
 		}
 	}
 }

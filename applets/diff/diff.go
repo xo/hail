@@ -624,7 +624,7 @@ func (d *differ) operands(ops []string) int {
 		}
 		status := 0
 		for _, op := range ops {
-			if d.ctx.Err() != nil || d.werr != nil {
+			if d.ctx.Err() != nil || d.werr != nil || d.fatal {
 				break
 			}
 			if o.fromSet {
@@ -1020,6 +1020,9 @@ func (d *differ) files(x, y *file, top bool) int {
 	}
 	hs := script(ca, cb)
 	markIgnored(hs, a, b, d.ig)
+	if d.ig != nil && d.ig.err != nil {
+		return d.searchError(d.ig.err)
+	}
 	status := 1
 	if (o.format == formatEd || o.format == formatForwardEd) && !o.brief {
 		// The formats of ed cannot say that a file ends without a
@@ -1077,7 +1080,21 @@ func (d *differ) files(x, y *file, top bool) int {
 	case formatIfdef:
 		p.ifdef(hs)
 	}
+	if p.err != nil {
+		return d.searchError(p.err)
+	}
 	return status
+}
+
+// searchError writes the error of a search with the expression of -I, -F or
+// -p that did not end, which ends diff, and returns the status.
+func (d *differ) searchError(err error) int {
+	if ferr := d.out.Flush(); ferr != nil && d.werr == nil {
+		d.werr = ferr
+	}
+	d.inv.Errorf("%s", err)
+	d.fatal = true
+	return 2
 }
 
 // sideHeader writes the line "diff FLAGS A B" below the operands, and sets

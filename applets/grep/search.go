@@ -311,7 +311,12 @@ func (f *fileSearch) handle(line []byte, number, offset int64) {
 		f.stop = true
 		return
 	}
-	selected := f.re.MatchBytes(line) != o.invert
+	match, err := f.re.MatchBytes(line)
+	if err != nil {
+		f.searchError(err)
+		return
+	}
+	selected := match != o.invert
 	if !selected {
 		if f.afterLeft > 0 {
 			f.afterLeft--
@@ -415,7 +420,12 @@ func (f *fileSearch) write(line []byte, number, offset int64, selected bool) {
 		if !selected {
 			matchColor = f.color(func(c *colors) string { return c.cxMatch })
 		}
-		for _, m := range f.re.FindAll(text, -1) {
+		matches, err := f.re.FindAll(text, -1)
+		if err != nil {
+			f.searchError(err)
+			return
+		}
+		for _, m := range matches {
 			if m[1] == m[0] {
 				continue
 			}
@@ -430,9 +440,28 @@ func (f *fileSearch) write(line []byte, number, offset int64, selected bool) {
 		}
 		return
 	}
+	matches, matchColor := [][]int(nil), f.matchColor(selected)
+	if matchColor != "" {
+		var err error
+		if matches, err = f.re.FindAll(text, -1); err != nil {
+			f.searchError(err)
+			return
+		}
+	}
 	f.prefix(number, offset, sep)
-	f.body(text, selected)
+	f.body(text, selected, matches, matchColor)
 	f.endLine()
+}
+
+// searchError writes the error of a search that did not end. It ends grep, so
+// that no line that grep did not decide counts as one without a match.
+func (f *fileSearch) searchError(err error) {
+	if ferr := f.out.Flush(); ferr != nil {
+		f.writeErr = ferr
+	}
+	f.trouble = true
+	f.stop, f.quit = true, true
+	f.inv.Errorf("%s: %s", f.name, err)
 }
 
 // endLine ends a line of output, and flushes it for --line-buffered. A
@@ -482,21 +511,28 @@ func (f *fileSearch) pad(n int64) string {
 	return s
 }
 
-// body writes the text of a line, with its matches in color.
-func (f *fileSearch) body(text string, selected bool) {
+// matchColor returns the color of the matches in a line, or "" when they have
+// none.
+func (f *fileSearch) matchColor(selected bool) string {
+	switch {
+	case f.colors == nil:
+	case selected && !f.o.invert:
+		return f.colors.selMatch
+	case !selected && f.o.invert:
+		return f.colors.cxMatch
+	}
+	return ""
+}
+
+// body writes the text of a line, with its matches in the color matchColor.
+func (f *fileSearch) body(text string, selected bool, matches [][]int, matchColor string) {
 	if f.colors == nil {
 		f.out.WriteString(text)
 		return
 	}
-	lineColor, matchColor := f.colors.cxLine, ""
+	lineColor := f.colors.cxLine
 	if selected {
 		lineColor = f.colors.selLine
-	}
-	switch {
-	case selected && !f.o.invert:
-		matchColor = f.colors.selMatch
-	case !selected && f.o.invert:
-		matchColor = f.colors.cxMatch
 	}
 	active := lineColor != ""
 	if active {
@@ -504,7 +540,7 @@ func (f *fileSearch) body(text string, selected bool) {
 	}
 	pos := 0
 	if matchColor != "" {
-		for _, m := range f.re.FindAll(text, -1) {
+		for _, m := range matches {
 			if m[1] == m[0] {
 				continue
 			}

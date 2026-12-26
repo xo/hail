@@ -198,7 +198,12 @@ func run(ctx context.Context, inv *applet.Invocation, kill bool) applet.Result {
 		if ctx.Err() != nil {
 			return applet.Canceled(ctx)
 		}
-		if m.match(p) != o.inverse && !m.skip(p) {
+		match := m.match(p)
+		if m.err != nil {
+			inv.Errorf("%s", m.err)
+			return applet.Exit(statusFailure)
+		}
+		if match != o.inverse && !m.skip(p) {
 			found = append(found, p)
 		}
 	}
@@ -233,6 +238,8 @@ type matcher struct {
 	name  string
 	procs applet.Procs
 	re    *regex.Regexp
+	// err is the error of a search with re that did not end.
+	err error
 	// long is true for a pattern without -f of more bytes than the name
 	// of a command has, 15 on Linux.
 	long bool
@@ -561,7 +568,11 @@ func (m *matcher) match(p *proc.Proc) bool {
 			text = strings.Join(args, " ")
 		}
 	}
-	return m.re.Match(text)
+	match, err := m.re.Match(text)
+	if err != nil {
+		m.err = err
+	}
+	return match
 }
 
 // age returns the time that the process p has run, in seconds.

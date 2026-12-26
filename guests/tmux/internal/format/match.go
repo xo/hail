@@ -45,7 +45,14 @@ func (s *state) match(m *modifier, pattern, text string) string {
 		return flag(fnmatch.Match(pattern, text, m.has('i')))
 	}
 	re := compile(pattern, m.has('i'))
-	return flag(re != nil && re.Match(text))
+	if re == nil {
+		return flag(false)
+	}
+	ok, err := re.Match(text)
+	if err != nil {
+		s.log("matching '%s': %s", pattern, err)
+	}
+	return flag(ok)
 }
 
 func (s *state) matcher() fuzzy.Matcher {
@@ -102,12 +109,18 @@ func compile(pattern string, ignoreCase bool) *regex.Regexp {
 	if err != nil {
 		return nil
 	}
+	re.Limit(maxSteps)
 	return re
 }
 
+// maxSteps is the limit of a search with an expression that has a back
+// reference. It is about a third of a second. The server does nothing else in
+// that time.
+const maxSteps = 50_000_000
+
 // substitute replaces each match of a regular expression in a text. A text
-// stays as it is when the expression is not valid.
-func substitute(text, pattern, with string, ignoreCase bool) string {
+// stays as it is when the expression is not valid, or takes too many steps.
+func (s *state) substitute(text, pattern, with string, ignoreCase bool) string {
 	if text == "" || pattern == "" {
 		return text
 	}
@@ -123,7 +136,11 @@ func substitute(text, pattern, with string, ignoreCase bool) string {
 	// expression that starts with ^ match nothing at the start.
 	empty := pattern[0] == '^'
 	for start <= len(text) {
-		m := f.find(start)
+		m, err := f.find(start)
+		if err != nil {
+			s.log("replacing '%s': %s", pattern, err)
+			return text
+		}
 		if m == nil {
 			out = append(out, text[last:]...)
 			break
@@ -156,7 +173,7 @@ type finder struct {
 // find returns the first match at or after a place, with places in the whole
 // text. The text before the place does not count, but only the start of the
 // whole text matches ^.
-func (f *finder) find(start int) []int {
+func (f *finder) find(start int) ([]int, error) {
 	if start == 0 || !f.start {
 		return f.re.FindIn(f.whole, start, len(f.text))
 	}
@@ -166,7 +183,10 @@ func (f *finder) find(start int) []int {
 	part := f.re.Prepare(before + f.text[start:])
 	size := len(before) + len(f.text) - start
 	for i := len(before); i <= size; i++ {
-		m := f.re.MatchAt(part, i, size)
+		m, err := f.re.MatchAt(part, i, size)
+		if err != nil {
+			return nil, err
+		}
 		if m == nil {
 			continue
 		}
@@ -175,9 +195,9 @@ func (f *finder) find(start int) []int {
 				m[j] += start - len(before)
 			}
 		}
-		return m
+		return m, nil
 	}
-	return nil
+	return nil, nil
 }
 
 // appendWith adds what replaces a match. \0 to \9 stand for the match and its

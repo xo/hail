@@ -365,7 +365,20 @@ func (g *getter) show(p string, x vfs.Xattrs, name string, follow bool) error {
 			return nil
 		}
 		slices.Sort(all)
-		names = slices.DeleteFunc(all, func(s string) bool { return g.match != nil && !g.match.Match(s) })
+		names = all
+		if g.match != nil {
+			names = nil
+			for _, a := range all {
+				match, err := g.match.Match(a)
+				if err != nil {
+					g.failed = true
+					_ = g.out.Flush()
+					fmt.Fprintf(g.inv.Stderr, "%s: %s: %s\n", printable(p, "\n\r\\", g.ttyErr), printable(a, "\n\r\\", g.ttyErr), err)
+				} else if match {
+					names = append(names, a)
+				}
+			}
+		}
 	}
 	first := true
 	for _, a := range names {

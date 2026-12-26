@@ -11,6 +11,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
 )
 
@@ -153,6 +154,32 @@ func TestUsage(t *testing.T) {
 		inv := &applet.Invocation{Args: append([]string{"pgrep"}, args...), Stdin: strings.NewReader(""), Stdout: &out, Stderr: &errOut}
 		if st := Pgrep.Run(context.Background(), inv).Status; st != 2 || out.Len() > 0 || errOut.Len() == 0 {
 			t.Errorf("%v: status %d, %q, %q", args, st, out.String(), errOut.String())
+		}
+	}
+}
+
+// TestSearchLimit checks that a search that takes too many steps is an error,
+// and that pkill sends no signal then (D120).
+func TestSearchLimit(t *testing.T) {
+	old := regex.SetDefaultLimit(1)
+	defer regex.SetDefaultLimit(old)
+	for _, test := range []struct {
+		cmd  *applet.Command
+		args []string
+	}{
+		{Pgrep, []string{`(.)\1`}}, {Pgrep, []string{"-v", `(.)\1`}}, {Pgrep, []string{"-f", `(.)\1`}},
+		{Pkill, []string{`(.)\1`}}, {Pkill, []string{"-f", `(.)\1`}},
+	} {
+		sigs := &signals{}
+		var out bytes.Buffer
+		inv := &applet.Invocation{
+			Args: append([]string{test.cmd.Name}, test.args...), Stdin: strings.NewReader(""), Stdout: &out, Stderr: &out,
+			Env: applet.Environ{"LC_ALL=C"}, Host: applet.Host{Procs: fakeProcs(t), Signals: sigs},
+		}
+		st := test.cmd.Run(context.Background(), inv).Status
+		want := test.cmd.Name + ": the regular expression takes too many steps\n"
+		if out.String() != want || st != statusFailure || len(sigs.got) != 0 {
+			t.Errorf("%s %v: got %q, %d, %v, want %q, %d and no signal", test.cmd.Name, test.args, out.String(), st, sigs.got, want, statusFailure)
 		}
 	}
 }

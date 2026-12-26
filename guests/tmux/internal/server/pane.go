@@ -758,7 +758,14 @@ func (p *pane) searchText(text string, isRegex, fold bool) int {
 		if err != nil {
 			return 0
 		}
-		match = re.Match
+		re.Limit(maxSearchSteps)
+		match = func(line string) bool {
+			ok, err := re.Match(line)
+			if err != nil {
+				p.logf("searching for '%s': %v", text, err)
+			}
+			return ok
+		}
 	}
 	v := p.base.Grid.View()
 	for y := range p.base.SY() {

@@ -28,6 +28,8 @@ type indexer struct {
 	wordByte       [256]bool
 	// badExpr is the expression that did not compile.
 	badExpr string
+	// err is the error of the first search that did not end.
+	err error
 	// ignore and only are the words of -i and -o, folded with -f. A nil
 	// map means no list.
 	ignore, only map[string]bool
@@ -237,7 +239,7 @@ func (x *indexer) skipSomething(file, i, limit int) int {
 		if i >= limit {
 			return i + 1
 		}
-		m := x.wordAt.FindIn(x.inputs[file], i, limit)
+		m := x.search(x.wordAt, x.inputs[file], i, limit)
 		if m == nil || m[1] == m[0] {
 			// GNU ptx loops for ever on a match of no length. One byte
 			// keeps the loop going.
@@ -254,6 +256,17 @@ func (x *indexer) skipSomething(file, i, limit int) int {
 	// The callers never reach the limit, but one byte keeps a loop going
 	// if one did.
 	return i + 1
+}
+
+// search returns the match of re in the part from start to end of in. It
+// keeps the error of a search that did not end in x.err.
+func (x *indexer) search(re *regex.Regexp, in *regex.Input, start, end int) []int {
+	if x.err != nil {
+		return nil
+	}
+	m, err := re.FindIn(in, start, end)
+	x.err = err
+	return m
 }
 
 // find finds the words of the text of the file number file. It returns
@@ -285,7 +298,7 @@ func (x *indexer) find(ctx context.Context, file int, t string) bool {
 		contextStart := cursor
 		next = len(t)
 		if x.contextRe != nil {
-			if m := x.contextRe.FindIn(in, cursor, len(t)); m != nil {
+			if m := x.search(x.contextRe, in, cursor, len(t)); m != nil {
 				if m[1] == cursor {
 					return false
 				}
@@ -296,7 +309,7 @@ func (x *indexer) find(ctx context.Context, file int, t string) bool {
 		for {
 			var start, end int
 			if x.wordRe != nil {
-				m := x.wordRe.FindIn(in, cursor, contextEnd)
+				m := x.search(x.wordRe, in, cursor, contextEnd)
 				if m == nil {
 					break
 				}

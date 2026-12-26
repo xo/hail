@@ -342,6 +342,9 @@ type entry struct {
 	broken bool
 	// prune stops the walk below a directory.
 	prune bool
+	// failed is true after a test that ended with an error, which find
+	// wrote. The rest of the expression is not evaluated for the file.
+	failed bool
 }
 
 // stat returns the details of the file e.

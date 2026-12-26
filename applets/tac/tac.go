@@ -113,6 +113,13 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				out.Flush()
 				return applet.Canceled(ctx)
 			}
+			if errors.Is(err, regex.ErrLimit) {
+				if err := out.Flush(); err != nil {
+					return inv.WriteError(err)
+				}
+				inv.Errorf("%s: %s", inv.QuoteFile(name), err)
+				return applet.Exit(1)
+			}
 			return inv.WriteError(err)
 		}
 	}
@@ -230,14 +237,14 @@ func reverseAt(ctx context.Context, w io.Writer, r io.ReaderAt, size int64, sep 
 
 // finder returns, for the text data, a function that returns where the
 // last separator in data[:limit] starts and ends, or -1.
-type finder func(data []byte) func(limit int) (int, int)
+type finder func(data []byte) func(limit int) (int, int, error)
 
 // plain returns the finder of the string sep.
 func plain(sep []byte) finder {
-	return func(data []byte) func(int) (int, int) {
-		return func(limit int) (int, int) {
+	return func(data []byte) func(int) (int, int, error) {
+		return func(limit int) (int, int, error) {
 			i := bytes.LastIndex(data[:limit], sep)
-			return i, i + len(sep)
+			return i, i + len(sep), nil
 		}
 	}
 }
@@ -251,18 +258,22 @@ func plain(sep []byte) finder {
 // the length of its match and not with the length of the text.
 func backward(re *regex.Regexp) finder {
 	set, skip := re.StartBytes()
-	return func(data []byte) func(int) (int, int) {
+	return func(data []byte) func(int) (int, int, error) {
 		in := re.Prepare(string(data))
-		return func(limit int) (int, int) {
+		return func(limit int) (int, int, error) {
 			for p := limit - 1; p >= 0; p-- {
 				if skip && !set[data[p]] {
 					continue
 				}
-				if m := re.MatchAt(in, p, limit); m != nil {
-					return p, m[1]
+				m, err := re.MatchAt(in, p, limit)
+				if err != nil {
+					return -1, -1, err
+				}
+				if m != nil {
+					return p, m[1], nil
 				}
 			}
-			return -1, -1
+			return -1, -1, nil
 		}
 	}
 }
@@ -279,7 +290,10 @@ func reverse(ctx context.Context, w io.Writer, data []byte, find finder, before 
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		i, j := last(limit)
+		i, j, err := last(limit)
+		if err != nil {
+			return err
+		}
 		if i < 0 {
 			break
 		}

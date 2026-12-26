@@ -204,12 +204,26 @@ func (s *sysctl) read(key string, quietMissing bool) int {
 	return s.show(p)
 }
 
+// wanted reports whether the expression of -r matches the parameter key, and
+// the status for a parameter that it leaves out.
+func (s *sysctl) wanted(key string) (ok bool, status int) {
+	if s.re == nil {
+		return true, 0
+	}
+	match, err := s.re.Match(key)
+	if err != nil {
+		s.inv.Errorf("%s: %s", key, err)
+		return false, 1
+	}
+	return match, 0
+}
+
 // show writes the parameter at the path p, and returns the status.
 func (s *sysctl) show(p string) int {
 	inv := s.inv
 	key := toKey(p)
-	if s.re != nil && !s.re.Match(key) {
-		return 0
+	if ok, status := s.wanted(key); !ok {
+		return status
 	}
 	if s.o.names {
 		s.out.WriteString(key + "\n")
@@ -379,7 +393,12 @@ func (s *sysctl) loadFile(ctx context.Context, name string) int {
 		}
 		if s.re != nil {
 			key, _, _ := strings.Cut(line, "=")
-			if !s.re.Match(strings.TrimSpace(key)) {
+			match, err := s.re.Match(strings.TrimSpace(key))
+			if err != nil {
+				inv.Errorf("%s(%d): %s", name, n, err)
+				return 1
+			}
+			if !match {
 				continue
 			}
 		}

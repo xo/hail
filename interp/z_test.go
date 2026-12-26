@@ -12,6 +12,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/internal/zcase"
+	"github.com/xo/hail/regex"
 )
 
 // TestZ runs each case of the builtin z, and compares the answer with the
@@ -304,5 +305,35 @@ func TestShoptHailzListed(t *testing.T) {
 		if got := stdout.String(); got != want {
 			t.Errorf("with applets %t: %q, want %q", applets, got, want)
 		}
+	}
+}
+
+// TestZRegexLimit checks that z does not change the directory after a search
+// that takes too many steps, and says so (D120).
+func TestZRegexLimit(t *testing.T) {
+	if runtime.GOOS == "windows" || runtime.GOOS == "js" || runtime.GOOS == "wasip1" || runtime.GOOS == "wasip2" {
+		t.Skip("hail knows the owner of a file only on Unix")
+	}
+	old := regex.SetDefaultLimit(1)
+	defer regex.SetDefaultLimit(old)
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(dir, "foo"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, ".z"), []byte(dir+"/foo|1|1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	sh := New(Config{
+		Name: "bash", Env: []string{"HOME=" + dir, "PATH=/nonexistent"}, Dir: dir,
+		Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: &stderr, Umask: 0o022,
+	})
+	defer sh.close()
+	sh.RunString("shopt -s hailz; z 'f(.)\\\\1'; pwd\n")
+	if got, want := stderr.String(), "awk: the regular expression takes too many steps\n"; got != want || stdout.String() != dir+"\n" {
+		t.Errorf("stdout %q, stderr %q, want %q and %q", stdout.String(), got, dir+"\n", want)
 	}
 }

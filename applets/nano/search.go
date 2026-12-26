@@ -110,6 +110,9 @@ func (e *editor) findAgain(back bool) {
 		start, _, wrapped, ok = e.findForward(re, off+1, true)
 	}
 	switch {
+	case e.searchErr != nil:
+		e.msg = e.searchErr.Error()
+		return
 	case !ok:
 		e.msg = fmt.Sprintf("%q not found", cutWidth(e.pattern, 40))
 		return
@@ -126,7 +129,10 @@ func (e *editor) findAgain(back bool) {
 // in the text.
 func (e *editor) lineMatches(re *regex.Regexp, n int) [][]int {
 	b, _ := e.t.Line(n)
-	ms := re.FindAll(string(b), -1)
+	ms, err := re.FindAll(string(b), -1)
+	if err != nil {
+		e.searchErr = err
+	}
 	if len(ms) == 0 {
 		return nil
 	}
@@ -145,6 +151,7 @@ func (e *editor) lineMatches(re *regex.Regexp, n int) [][]int {
 // or after it. With wrap, it then goes on from the start of the text up
 // to from. It returns the match and its groups in m.
 func (e *editor) findForward(re *regex.Regexp, from int, wrap bool) (start int, m []int, wrapped, ok bool) {
+	e.searchErr = nil
 	lines := e.t.Lines()
 	from = min(from, e.t.Len()+1)
 	first := e.t.LineOf(min(from, e.t.Len()))
@@ -160,7 +167,11 @@ func (e *editor) findForward(re *regex.Regexp, from int, wrap bool) (start int, 
 			n -= lines
 			wrapped = true
 		}
-		for _, mm := range e.lineMatches(re, n) {
+		ms := e.lineMatches(re, n)
+		if e.searchErr != nil {
+			return 0, nil, false, false
+		}
+		for _, mm := range ms {
 			s := mm[0]
 			if !wrapped && s < from || wrapped && n == first && s >= from {
 				continue
@@ -174,6 +185,7 @@ func (e *editor) findForward(re *regex.Regexp, from int, wrap bool) (start int, 
 // findBack finds the last match of re that starts before the offset from,
 // and then goes on from the end of the text.
 func (e *editor) findBack(re *regex.Regexp, from int) (start int, m []int, wrapped, ok bool) {
+	e.searchErr = nil
 	lines := e.t.Lines()
 	first := e.t.LineOf(from)
 	for i := 0; i <= lines; i++ {
@@ -186,6 +198,9 @@ func (e *editor) findBack(re *regex.Regexp, from int) (start int, m []int, wrapp
 			wrapped = true
 		}
 		ms := e.lineMatches(re, n)
+		if e.searchErr != nil {
+			return 0, nil, false, false
+		}
 		for j := len(ms) - 1; j >= 0; j-- {
 			s := ms[j][0]
 			if !wrapped && s >= from || wrapped && n == first && s < from {
@@ -292,6 +307,9 @@ func (e *editor) finishReplace(count int) {
 		e.msg = "Replaced 1 occurrence"
 	} else {
 		e.msg = fmt.Sprintf("Replaced %d occurrences", count)
+	}
+	if e.searchErr != nil {
+		e.msg += ", and stopped: " + e.searchErr.Error()
 	}
 }
 

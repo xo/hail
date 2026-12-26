@@ -25,6 +25,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/sed/internal/gosed"
+	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
 )
 
@@ -445,6 +446,9 @@ func (c *cmd) stream(ctx context.Context, names []string, out *bufio.Writer) (qu
 		case err != nil:
 			c.inv.Errorf("%s", err.Error())
 			c.status = statusFatal
+			if ferr := flush(out); errors.Is(err, regex.ErrLimit) && ferr != nil {
+				return false, ferr
+			}
 			return false, errRead
 		}
 	}

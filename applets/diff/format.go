@@ -18,6 +18,8 @@ type printer struct {
 	a, b *text
 	// fn finds the lines that -p and -F show beside each group.
 	fn *regex.Regexp
+	// err is the error of a search for such a line that did not end.
+	err error
 	// tabs holds the expansion of a line under -t.
 	tabs []byte
 }
@@ -160,12 +162,17 @@ func (p *printer) bounds(g []hunk) (a0, a1, b0, b1 int) {
 // at the line start of the first text: the last line before it that
 // matches, without white space at its end, cut to 40 bytes.
 func (p *printer) function(start int) string {
-	if p.fn == nil {
+	if p.fn == nil || p.err != nil {
 		return ""
 	}
 	for i := start - 1; i >= 0; i-- {
 		line := string(p.a.lines[i])
-		if !p.fn.Match(line) {
+		match, err := p.fn.Match(line)
+		if err != nil {
+			p.err = err
+			return ""
+		}
+		if !match {
 			continue
 		}
 		if len(line) > 40 {

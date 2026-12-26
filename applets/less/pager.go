@@ -77,7 +77,9 @@ type pager struct {
 	// re is the pattern of the last search, and reText its text. invert
 	// is true for a search for lines that do not match. hiliteOff is set
 	// by ESC-u.
-	re        *regex.Regexp
+	re *regex.Regexp
+	// reErr is the error of a search with re that did not end.
+	reErr     error
 	reText    string
 	invert    bool
 	literal   bool
@@ -390,7 +392,10 @@ func (p *pager) hilites(start int64) [][2]int {
 	}
 	text, idx := p.mode.plain(p.d.data[start:end])
 	var out [][2]int
-	for _, m := range p.re.FindAll(string(text), -1) {
+	// A line that the expression did not decide shows no matches. The search
+	// itself shows the error.
+	matches, _ := p.re.FindAll(string(text), -1)
+	for _, m := range matches {
 		if m[0] == m[1] {
 			continue
 		}

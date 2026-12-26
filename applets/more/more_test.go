@@ -10,6 +10,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
 )
 
@@ -254,5 +255,23 @@ func TestTerminalNames(t *testing.T) {
 		if !strings.Contains(got.Stdout, tt.want) || strings.Contains(got.Stdout, name) {
 			t.Errorf("more = %q, want %q in it", got.Stdout, tt.want)
 		}
+	}
+}
+
+// TestSearchLimit checks that a search that takes too many steps says so, and
+// not that the text holds no match (D120).
+func TestSearchLimit(t *testing.T) {
+	old := regex.SetDefaultLimit(1)
+	defer regex.SetDefaultLimit(old)
+	tty, _, done := startMore(t)
+	waitScreen(t, tty, "--More--")
+	tty.Type("/", "\\(.\\)\\1\n")
+	waitScreen(t, tty, "too many steps")
+	if out := tty.Output(); strings.Contains(out, "not found") {
+		t.Errorf("more takes the text for one without a match: %q", out)
+	}
+	tty.Type("q")
+	if res := waitResult(t, done); res.Status != 0 {
+		t.Errorf("status = %d, want 0", res.Status)
 	}
 }

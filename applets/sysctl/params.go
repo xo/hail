@@ -60,8 +60,8 @@ func (s *sysctl) stat(name string, err error) {
 
 // showParam writes the parameter name. With loud, it writes the errors.
 func (s *sysctl) showParam(name string, loud bool) int {
-	if s.re != nil && !s.re.Match(name) {
-		return 0
+	if ok, status := s.wanted(name); !ok {
+		return status
 	}
 	if s.o.names {
 		s.out.WriteString(name + "\n")

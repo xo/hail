@@ -19,6 +19,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
 )
 
@@ -500,4 +501,16 @@ func reference(t *testing.T, dir string, args ...string) []byte {
 		t.Errorf("getfattr of attr: %v", err)
 	}
 	return out
+}
+
+// TestSearchLimit checks that getfattr says that a search of -m took too many
+// steps, and does not leave out the attribute in silence (D120).
+func TestSearchLimit(t *testing.T) {
+	old := regex.SetDefaultLimit(1)
+	defer regex.SetDefaultLimit(old)
+	mem := memTree(t, applettest.File{Path: "f", Xattrs: attrs("user.aa", "x")})
+	got := run(t, Getfattr, mem, "/w", false, "-m", `(.)\1`, "f")
+	if want := (answer{stderr: "f: user.aa: the regular expression takes too many steps\n", status: 1}); got != want {
+		t.Errorf("got %v, want %v", got, want)
+	}
 }

@@ -114,6 +114,8 @@ type killer struct {
 	ns    map[string]string
 	ctx   *regex.Regexp
 	in    *bufio.Reader
+	// err is the error of a search that did not end.
+	err error
 }
 
 // prepare reads the criteria that do not depend on a name.
@@ -195,7 +197,12 @@ func (k *killer) run(ctx context.Context, names []string) applet.Result {
 			if whole && p.PID == self {
 				continue
 			}
-			if !match(p) || !k.criteria(p, uptime) {
+			ok := match(p) && k.criteria(p, uptime)
+			if k.err != nil {
+				fmt.Fprintf(inv.Stderr, "%s: %s\n", name, k.err)
+				return applet.Exit(1)
+			}
+			if !ok {
 				continue
 			}
 			target := p.PID
@@ -251,7 +258,7 @@ func (k *killer) matcher(name string) (func(*proc.Proc) bool, error) {
 		if err != nil {
 			return nil, fmt.Errorf("Bad regular expression: %s", name)
 		}
-		return func(p *proc.Proc) bool { return re.Match(k.longName(p)) }, nil
+		return func(p *proc.Proc) bool { return k.search(re, k.longName(p)) }, nil
 	}
 	if strings.Contains(name, "/") {
 		abs := path.Clean(k.inv.Abs(name))
@@ -320,11 +327,21 @@ func (k *killer) criteria(p *proc.Proc, uptime float64) bool {
 	}
 	if k.ctx != nil {
 		buf, err := k.procs.ReadFile(p.PID, "attr/current")
-		if err != nil || !k.ctx.Match(strings.TrimRight(string(buf), "\x00\n")) {
+		if err != nil || !k.search(k.ctx, strings.TrimRight(string(buf), "\x00\n")) {
 			return false
 		}
 	}
 	return true
+}
+
+// search reports whether re matches s. It keeps the error of a search that
+// did not end in k.err, which ends killall before the next signal.
+func (k *killer) search(re *regex.Regexp, s string) bool {
+	match, err := re.Match(s)
+	if err != nil {
+		k.err = err
+	}
+	return match
 }
 
 // uptime returns the time since the system started, in seconds.
