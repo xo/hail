@@ -208,6 +208,13 @@ The port gives another result than C tmux in these cases:
   editor. The port clears it.
 - C can draw a list of customize-mode that is higher than its screen. The port
   limits the height.
+- C can crash when it splits a floating pane that is larger than its window. The
+  port says that there is no space for a new pane.
+- C does not end a hyperlink at the border of a pane, and the border is then a
+  part of the link. The port ends it.
+- C can show a place outside of the window when the cursor of a floating pane is
+  above the window and the terminal is higher than the window. The port shows the
+  top of the window.
 
 ## Security
 

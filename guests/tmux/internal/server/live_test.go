@@ -40,10 +40,18 @@ type liveTmux struct {
 	replies chan string
 	ttys    map[string]string
 
+	// outer is a C tmux with a pane that is the terminal of a second client,
+	// or nil.
+	outer    *liveTmux
+	terminal string
+
 	// mu guards what the client reads.
 	mu     sync.Mutex
 	notes  []string
 	output map[string]string
+	// seen and seenOutput are how much of them the last state has.
+	seen       int
+	seenOutput map[string]int
 }
 
 var (
@@ -57,21 +65,26 @@ func stops(err error, path string) bool {
 }
 
 // startLive starts a server and its client. The client ends with the test.
-func startLive(t *testing.T, path string) *liveTmux {
+func startLive(t *testing.T, path string, options ...string) *liveTmux {
 	t.Helper()
 	l := &liveTmux{oneTmux: newTmux(t, path), replies: make(chan string, 16), output: make(map[string]string)}
 	config := strings.Join([]string{
 		"set -g automatic-rename off", "set -g window-size manual", "set -g default-size 40x12", "set -g history-limit 200",
 		"set -g default-command '" + feeder + "'", "set -g status off", "set -g remain-on-exit off",
+		strings.Join(options, "\n"),
 	}, "\n")
 	if err := os.WriteFile(filepath.Join(l.dir, "conf"), []byte(config+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	editor := filepath.Join(l.dir, "vi")
+	if err := os.WriteFile(editor, []byte("#!/bin/sh\n"+feeder+"\n"), 0o700); err != nil { //nolint:gosec // tmux runs it
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	// A fault of C tmux leaves no core file.
 	c := exec.CommandContext(ctx, "/bin/sh", "-c", `ulimit -c 0; exec "$0" "$@"`, path, "-Lformats", "-f", filepath.Join(l.dir, "conf"),
 		"-C", "new-session", "-s", "s0", "-n", "first")
-	c.Dir, c.Env = l.dir, l.env
+	c.Dir, c.Env = l.dir, append(l.env, "VISUAL="+editor)
 	in, err := c.StdinPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -97,6 +110,34 @@ func startLive(t *testing.T, path string) *liveTmux {
 		_ = c.Wait()
 	})
 	return l
+}
+
+// startTerminals starts both servers with a client in a terminal each. The
+// terminals are panes of one C tmux.
+func startTerminals(t *testing.T, reference, port string) ([2]*liveTmux, error) {
+	t.Helper()
+	outer := startLive(t, reference, "set -g focus-events on")
+	var both [2]*liveTmux
+	if _, err := outer.ask("refresh-client -f no-output"); err != nil {
+		return both, err
+	}
+	for i, path := range []string{reference, port} {
+		// The time between two keys must not matter.
+		l := startLive(t, path, "set -g status on", "set -g status-right ''", "set -g mouse on", "set -g repeat-time 0",
+			"set -g assume-paste-time 0", "set -g display-time 0", "set -g display-panes-time 0", "set -g status-interval 0",
+			"set -gw automatic-rename off")
+		both[i] = l
+		if _, err := l.ask("refresh-client -f ignore-size"); err != nil {
+			return both, err
+		}
+		attach := fmt.Sprintf("TMUX= TMUX_TMPDIR=%s exec %s -Lformats attach -t s0", l.dir, l.path)
+		text, err := outer.ask("new-window -d -P -F '#{pane_id}' " + quoteAll([]string{attach}))
+		if err != nil {
+			return both, err
+		}
+		l.outer, l.terminal = outer, strings.TrimSpace(text)
+	}
+	return both, nil
 }
 
 // read takes the lines of the client: the replies, the output of each pane, and
@@ -213,7 +254,13 @@ func (l *liveTmux) write(pane string, parts []string) {
 
 // liveChanging matches the variables that differ between two servers.
 var liveChanging = regexp.MustCompile(`(?m)^(\w*(?:pid|tty|_path|time|activity|created|last_attached|duration|written|discarded|pending|output_generation|history_(?:all_)?bytes)|client_name)=.*$` +
-	`|client-\d+|/tmp/tmux-formats-\d+`)
+	`|client-\d+|/dev/pts/\d+|/tmp/tmux-formats-\d+|/tmp/tmux\.\w+`)
+
+// linkText is a hyperlink on the terminal. C tmux does not end one at a border,
+// so the borders have one or not, by what it drew last (W280). blankEnd is the
+// end of a line, which can have blank cells or none. startedText is a program in
+// a tree, which shows the name from the time that something changed last.
+var startedText, linkText, blankEnd = regexp.MustCompile(`: ((?:\x1b\[[0-9;]*m)*)(?:sh|stty|cat|tmux|vi)\b([^ \n]*) *`), regexp.MustCompile("(?m)\x1b]8;[^\x1b]*\x1b\\\\"), regexp.MustCompile("(?m) +$")
 
 // state returns what the test compares.
 func (l *liveTmux) state() (string, error) {
@@ -245,9 +292,20 @@ func (l *liveTmux) state() (string, error) {
 		typed, _ := os.ReadFile(filepath.Join(l.dir, "in"+pane))
 		fmt.Fprintf(&out, "== typed into %s\n%q\n", pane, typed)
 	}
+	if l.outer != nil && err == nil {
+		var shown string
+		for _, line := range []string{"display-message -p -t %s '#{cursor_x},#{cursor_y} #{cursor_flag} #{cursor_shape} #{mouse_any_flag}'", "capture-pane -e -p -t %s"} {
+			if shown, err = l.outer.ask(fmt.Sprintf(line, l.terminal)); err != nil {
+				return "", err
+			}
+			shown = linkText.ReplaceAllString(startedText.ReplaceAllString(shown, ": ${1}program$2 "), "")
+			fmt.Fprintf(&out, "== terminal\n%s", blankEnd.ReplaceAllString(shown, ""))
+		}
+	}
 	add("list-buffers -F '#{buffer_name} #{buffer_size} #{buffer_sample}'")
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	l.seen, l.seenOutput = len(l.notes), make(map[string]int)
 	fmt.Fprintf(&out, "== notes\n%s\n", strings.Join(l.notes, "\n"))
 	for _, pane := range slices.Sorted(func(yield func(string) bool) {
 		for pane := range l.output {
@@ -256,29 +314,39 @@ func (l *liveTmux) state() (string, error) {
 			}
 		}
 	}) {
+		if l.output[pane] == "" {
+			continue
+		}
+		l.seenOutput[pane] = len(l.output[pane])
 		fmt.Fprintf(&out, "== output of %s\n%s\n", pane, l.output[pane])
 	}
 	return liveChanging.ReplaceAllString(out.String(), "$1"), err
 }
 
-// forget drops the output that was compared.
+// forget drops the output that the last state had. What came later is for the
+// next one.
 func (l *liveTmux) forget() {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.notes = nil
-	clear(l.output)
+	l.notes = l.notes[l.seen:]
+	for pane, n := range l.seenOutput {
+		l.output[pane] = l.output[pane][n:]
+	}
+	l.seen, l.seenOutput = 0, nil
 }
 
 // liveStep is one input: a command, or parts of the output of a program.
 type liveStep struct {
 	command string
-	pane    string
-	parts   []string
+	// outer is a command for the pane of the terminal, which %s stands for.
+	outer string
+	pane  string
+	parts []string
 }
 
 func (s liveStep) String() string {
-	if s.command != "" {
-		return s.command
+	if s.command+s.outer != "" {
+		return s.command + s.outer
 	}
 	text := fmt.Sprintf("%s %q", s.pane, s.parts)
 	if os.Getenv("TMUX_LIVE_SHORTEN") == "" && len(text) > 400 {
@@ -288,8 +356,16 @@ func (s liveStep) String() string {
 }
 
 func (l *liveTmux) do(s liveStep) (string, error) {
+	if s.outer != "" {
+		_, err := l.outer.ask(fmt.Sprintf(s.outer, l.terminal))
+		// The server reads the terminal at any time, and the next step must come
+		// after it.
+		time.Sleep(40 * time.Millisecond)
+		return "", cmp.Or(err, l.ready())
+	}
 	if s.command == "" {
 		l.write(s.pane, s.parts)
+		time.Sleep(10 * time.Millisecond)
 		return "", nil
 	}
 	if name, args, _ := strings.Cut(s.command, " "); strings.HasPrefix(name, "respawn-") && strings.HasPrefix(args, "-k ") {
@@ -355,14 +431,77 @@ func notesOf(state string) string {
 	return notes
 }
 
+// looksOutside reports whether a client of C tmux shows a place outside of the
+// window. That happens when the cursor is above the window or to its left, and
+// C tmux then does not draw all changes (W280). The offset is a huge number.
+func (l *liveTmux) looksOutside() bool {
+	if l.outer == nil {
+		return false
+	}
+	text, err := l.ask("list-clients -F '#{window_offset_x} #{window_offset_y}'")
+	return err == nil && slices.ContainsFunc(strings.Fields(text), func(n string) bool { return len(n) > 9 })
+}
+
+// redraw draws the whole terminal, if there is one.
+func (l *liveTmux) redraw() error {
+	if l.outer == nil {
+		return nil
+	}
+	name, err := l.ask("list-clients -f '#{!:#{client_control_mode}}' -F '#{client_name}'")
+	if err == nil && name != "" {
+		_, err = l.ask("refresh-client -t " + strings.TrimSpace(name))
+	}
+	return err
+}
+
+// messageColour is in the status line of a client with a message or a prompt.
+const messageColour = "48;2;184;134;11m"
+
+// isStale draws the terminals again when only they differ, and reports whether
+// the difference was not a fault of this tmux. It is not when C tmux left out a
+// part of a change. While a message or a prompt holds the terminal, how much of
+// the changes shows depends on the time, because a change that must wait draws
+// the whole window.
+func isStale(both [2]*liveTmux, states [2]string) bool {
+	split := func(state string) (shown, rest string) {
+		before, terminal, _ := strings.Cut(state, "== terminal")
+		terminal, after, _ := strings.Cut(terminal, "== list-buffers")
+		return strings.TrimSpace(terminal), before + after
+	}
+	var shown [2]string
+	for _, l := range both {
+		if l.outer == nil || l.redraw() != nil {
+			return false
+		}
+	}
+	time.Sleep(200 * time.Millisecond)
+	var rest [2]string
+	for i, l := range both {
+		state, err := l.state()
+		if err != nil {
+			return false
+		}
+		shown[i], rest[i] = split(state)
+	}
+	if shown[0] != shown[1] || rest[0] != rest[1] {
+		return false
+	}
+	last := shown[1][strings.LastIndexByte(shown[1], '\n')+1:]
+	was, _ := split(states[1])
+	return was == shown[1] || strings.Contains(last, messageColour)
+}
+
 // runLive gives each step that next returns to both servers, and compares them
 // after it. It returns a *liveFault for a difference.
-func runLive(t *testing.T, both [2]*liveTmux, next func(state string) (liveStep, bool)) error {
-	t.Helper()
+func runLive(both [2]*liveTmux, next func(state string) (liveStep, bool)) error {
 	var states [2]string
+	wait := 4 * time.Second
+	if os.Getenv("TMUX_LIVE_SHORTEN") != "" {
+		wait = time.Second
+	}
 	compare := func(n int) error {
-		pause := time.Millisecond
-		for end := time.Now().Add(4 * time.Second); ; {
+		pause, drawn := time.Millisecond, false
+		for end := time.Now().Add(wait); ; {
 			var err error
 			for i, l := range both {
 				if states[i], err = l.state(); err != nil {
@@ -372,9 +511,17 @@ func runLive(t *testing.T, both [2]*liveTmux, next func(state string) (liveStep,
 			if states[0] == states[1] {
 				both[0].forget()
 				both[1].forget()
-				return nil
+				// Both can leave the same part of a terminal as it was. The next
+				// step does not start with it.
+				return cmp.Or(both[0].redraw(), both[1].redraw())
 			}
 			if time.Now().After(end) {
+				if !drawn && isStale(both, states) {
+					drawn = true
+					// The next step draws from the same state again.
+					end = time.Now().Add(wait)
+					continue
+				}
 				return &liveFault{n, states[0], states[1]}
 			}
 			time.Sleep(pause)
@@ -387,6 +534,9 @@ func runLive(t *testing.T, both [2]*liveTmux, next func(state string) (liveStep,
 		}
 	}
 	for n := 0; ; n++ {
+		if both[0].looksOutside() {
+			return nil
+		}
 		if err := compare(n - 1); err != nil {
 			return err
 		}
@@ -422,7 +572,36 @@ func runLive(t *testing.T, both [2]*liveTmux, next func(state string) (liveStep,
 // liveGenerator makes random steps.
 type liveGenerator struct {
 	commandGenerator
-	output oracletest.Output
+	output   oracletest.Output
+	terminal bool
+}
+
+// client returns a step for the terminal of a client: a size, a key or the
+// mouse.
+func (g *liveGenerator) client() liveStep {
+	at := func(n int) string { return strconv.Itoa(1 + g.IntN(n)) }
+	switch g.IntN(8) {
+	case 0:
+		return liveStep{outer: "resize-window -t %s -x " + strconv.Itoa(8+g.IntN(80)) + " -y " + strconv.Itoa(4+g.IntN(30))}
+	case 1, 2:
+		x, y := at(40), at(12)
+		press := g.one("\x1b[<0;"+x+";"+y+"M", "\x1b[<2;"+x+";"+y+"M", "\x1b[<64;"+x+";"+y+"M", "\x1b[<65;"+x+";"+y+"M")
+		text := press
+		if !strings.HasPrefix(press, "\x1b[<6") {
+			button := press[3:4]
+			if g.IntN(2) == 0 {
+				x, y = at(40), at(12)
+				text += "\x1b[<" + g.one("32", "34") + ";" + x + ";" + y + "M"
+			}
+			text += "\x1b[<" + button + ";" + x + ";" + y + "m"
+		}
+		return liveStep{outer: "send-keys -t %s -l " + quoteAll([]string{text})}
+	case 3, 4, 5:
+		// C-b C is left out. C tmux draws that list higher than a small pane.
+		return liveStep{outer: "send-keys -t %s C-b " + g.one("Up", "Down", "Left", "Right", "o", "z", "w", "s", "\\;", "n", "p", "l", "c", "%%", "'\"'", "[", "]", "PPage",
+			"Space", "!", "M-1", "M-5", "q", "t", ",", "i", "m", "?", "=", "'{'", "'}'", "E", "C-Up", "M-Left", "'*'", "'@'", "~")}
+	}
+	return liveStep{outer: "send-keys -t %s " + g.one("q", "Escape", "Enter", "a", "Up", "Down", "Left", "C-c", "'some text' BSpace", "é", "F3", "C-Right", "g", "G", "/", "t", "h", "BTab", "C-u")}
 }
 
 func (g *liveGenerator) step(state string) liveStep {
@@ -437,6 +616,9 @@ func (g *liveGenerator) step(state string) liveStep {
 		}
 	}
 	pane := g.one(panes...)
+	if g.terminal && g.IntN(3) == 0 {
+		return g.client()
+	}
 	switch n := g.IntN(20); {
 	case n < 12:
 		var text strings.Builder
@@ -607,24 +789,80 @@ func liveRuns() (first uint64, seeds, steps int) {
 // TMUX_LIVE_SHORTEN=reference also the end of C tmux by a fault of its own.
 func TestSameInput(t *testing.T) {
 	t.Parallel()
+	compareLive(t, false)
+}
+
+// TestSameTerminal is TestSameInput with one more client in a terminal. It also
+// gives the terminal the same keys and sizes, and compares what it shows.
+func TestSameTerminal(t *testing.T) {
+	t.Parallel()
+	compareLive(t, true)
+}
+
+// TestSameSteps gives both servers with a terminal the steps that showed a fault.
+func TestSameSteps(t *testing.T) {
+	t.Parallel()
 	reference, port := oracletest.Program(t), build(t)
+	for _, test := range []struct {
+		name  string
+		steps []liveStep
+	}{
+		{"line with an image that wraps no more", []liveStep{
+			{command: "resize-window -t %0 -x 60 -y 12"},
+			{pane: "%0", parts: []string{strings.Repeat("x", 50) + "\x1bPq#1;2;50;50;50!20~\x1b\\", strings.Repeat("y", 6)}},
+			{command: "resize-window -t %0 -x 30 -y 12"},
+			{pane: "%0", parts: []string{"\x1bPq#1;2;50;50;50!20~\x1b\\"}},
+		}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+			_, err := replay(t, func(t *testing.T) ([2]*liveTmux, error) { return startTerminals(t, reference, port) }, test.steps)
+			if err != nil {
+				t.Error(err)
+			}
+		})
+	}
+}
+
+// livePair starts the two servers.
+type livePair func(t *testing.T) ([2]*liveTmux, error)
+
+func compareLive(t *testing.T, terminal bool) {
+	t.Helper()
+	reference, port := oracletest.Program(t), build(t)
+	start := func(t *testing.T) ([2]*liveTmux, error) {
+		if terminal {
+			return startTerminals(t, reference, port)
+		}
+		return [2]*liveTmux{startLive(t, reference), startLive(t, port)}, nil
+	}
 	first, seeds, steps := liveRuns()
 	for i := range seeds {
 		seed := first + uint64(i)
 		t.Run(strconv.FormatUint(seed, 10), func(t *testing.T) {
 			t.Parallel()
 			r := rand.New(rand.NewPCG(seed, 3)) //nolint:gosec // the test needs the same steps each time
-			g := &liveGenerator{commandGenerator{r}, oracletest.Output{Rand: r}}
+			g := &liveGenerator{commandGenerator{r}, oracletest.Output{Rand: r}, terminal}
 			history := make([]liveStep, 0, steps)
-			err := runLive(t, [2]*liveTmux{startLive(t, reference), startLive(t, port)}, func(state string) (liveStep, bool) {
-				if len(history) == steps {
-					return liveStep{}, false
-				}
-				history = append(history, g.step(state))
-				return history[len(history)-1], true
-			})
+			both, err := start(t)
+			if err == nil {
+				err = runLive(both, func(state string) (liveStep, bool) {
+					if len(history) == steps {
+						return liveStep{}, false
+					}
+					history = append(history, g.step(state))
+					return history[len(history)-1], true
+				})
+			}
 			if err == nil {
 				return
+			}
+			for range 2 {
+				if _, again := replay(t, start, history); again == nil {
+					// The two servers read at different times, which can matter once.
+					t.Logf("seed %d: another run has no fault: %v", seed, err)
+					return
+				}
 			}
 			crash := stops(err, reference)
 			if crash && os.Getenv("TMUX_LIVE_SHORTEN") != "reference" {
@@ -633,7 +871,7 @@ func TestSameInput(t *testing.T) {
 				return
 			}
 			if os.Getenv("TMUX_LIVE_SHORTEN") != "" {
-				history, err = shorten(t, reference, port, history, err, crash)
+				history, err = shorten(t, start, history, err, crash)
 			}
 			var text strings.Builder
 			for i, s := range history[max(0, len(history)-30):] {
@@ -644,23 +882,32 @@ func TestSameInput(t *testing.T) {
 	}
 }
 
+// replay runs steps again, with new servers.
+func replay(t *testing.T, start livePair, steps []liveStep) (both [2]*liveTmux, err error) {
+	t.Helper()
+	t.Run("again", func(t *testing.T) {
+		if both, err = start(t); err != nil {
+			return
+		}
+		i := 0
+		err = runLive(both, func(string) (liveStep, bool) {
+			if i++; i > len(steps) {
+				return liveStep{}, false
+			}
+			return steps[i-1], true
+		})
+	})
+	return both, err
+}
+
 // shorten leaves out steps while a fault stays: the end of C tmux with crash,
 // and otherwise a difference or the end of this tmux.
-func shorten(t *testing.T, reference, port string, steps []liveStep, fault error, crash bool) ([]liveStep, error) {
+func shorten(t *testing.T, start livePair, steps []liveStep, fault error, crash bool) ([]liveStep, error) {
 	t.Helper()
 	fails := func(list []liveStep) error {
-		var err error
-		t.Run("shorten", func(t *testing.T) {
-			i := 0
-			err = runLive(t, [2]*liveTmux{startLive(t, reference), startLive(t, port)}, func(string) (liveStep, bool) {
-				if i++; i > len(list) {
-					return liveStep{}, false
-				}
-				return list[i-1], true
-			})
-		})
+		both, err := replay(t, start, list)
 		var f *liveFault
-		if crash && stops(err, reference) || !crash && (errors.As(err, &f) || stops(err, port)) {
+		if crash && stops(err, both[0].path) || !crash && (errors.As(err, &f) || stops(err, both[1].path)) {
 			return err
 		}
 		return nil

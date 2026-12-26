@@ -5416,11 +5416,21 @@ function, table, type and macro of the C code. [TMUX-UPSTREAM.md](TMUX-UPSTREAM.
 how to use it. For most parts the table knows only the Go files of the whole C
 file. When you port a change, write the one Go file into the last column.
 
-## W272. Compare the port with the reference on the same input
+## W272. Compare the port with the reference on the same input: Done
 
-Send the same bytes, commands and sizes to C tmux and to the port, and compare
-`capture-pane -e`, the formats and the output of control mode. Split the bytes
-at random places. Make the input with a fuzzer.
+`TestSameInput` in `guests/tmux/internal/server` gives C tmux and the port the
+same output of programs, commands and sizes. It splits the bytes at random
+places, and compares `capture-pane -e`, the variables of the formats, what the
+programs read and what a client in control mode reads. `TestSameTerminal` adds a
+client in a terminal, with keys, the mouse and sizes, and compares what the
+terminal shows. The seeds and the number of steps are fixed, so a fault comes
+again. [CONTRIBUTING.md](../CONTRIBUTING.md) has the longer runs.
+
+On 2026-12-26 about 3000 runs of 40 to 80 steps found five faults of the port. All are
+corrected, and each has a test. W280 names the faults of C tmux that came out.
+Some differences depend on the time only: a double click, a program that starts,
+and an answer of the terminal that comes in two parts. A run that differs starts
+two times more, and counts only when it differs each time.
 
 ## W273. List everything that a user can name: Done
 
@@ -5481,11 +5491,20 @@ Decide whether the port reads each one.
 The tests that compare the port with C tmux found these faults of C at the
 base. Nobody reported them to tmux. A maintainer decides whether to.
 
-- Some layouts crash the server.
+- Some layouts crash the server. One way is to split a floating pane that is
+  larger than its window: `new-pane -x 9 -Y 3`, then `resize-window -x 1 -y 20`,
+  then `split-window -h -l 70%` in that pane. The port says that there is no
+  space for a new pane.
 - `list-keys -N` crashes after `unbind-key -a -T prefix`.
 - `move-window -r` can run without end.
 - `split-window -b -f` with a floating pane gives a wrong layout.
 - `image_grid_free_line` frees the wrong images.
+- A border has no table of hyperlinks, so the link of the cell before it does not
+  end. The border is then a part of the link.
+- A client whose terminal is narrower but higher than the window shows a place
+  outside of the window when the cursor of a floating pane is above it. An
+  example is `new-pane -x 40% -Y -2` with a window of 40 by 12 and a terminal of 20
+  by 15. It then does not draw some changes. The port shows the top of the window.
 - customize-mode with its preview in a pane of 12 rows or less draws a list
   that is higher than its screen.
 

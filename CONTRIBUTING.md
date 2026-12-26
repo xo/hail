@@ -1308,6 +1308,29 @@ To run the scripts against C tmux itself, run this command in `guests/tmux`:
 ../../contrib/contain.sh go run ./internal/cmd/regress -reference -j 8
 ```
 
+### Comparing with C tmux on random input
+
+`TestSameInput` and `TestSameTerminal` give C tmux and the port the same random
+input. `go test` does three short runs of each. `TMUX_LIVE` holds the first seed,
+the number of runs and the steps of each run. This does 60 runs of 80 steps, and
+takes about a minute:
+
+```bash
+TMUX_LIVE='1000 60 80' HAIL_TASKS=4096 HAIL_MEMORY=6G timeout 300 contrib/contain.sh \
+  go test ./guests/tmux/internal/server -run TestSameTerminal -parallel 6
+```
+
+A fault names its seed. To get the few steps that make it, run the test for that
+seed alone, with the same numbers in `TMUX_LIVE`:
+
+```bash
+TMUX_LIVE='1000 60 80' TMUX_LIVE_SHORTEN=1 HAIL_TASKS=4096 HAIL_MEMORY=6G timeout 300 \
+  contrib/contain.sh go test ./guests/tmux/internal/server -run 'TestSameTerminal/^1042$'
+```
+
+A command that ends C tmux ends the run, and is not a fault of the port. With
+`TMUX_LIVE_SHORTEN=reference`, the test also shows the steps of such an end.
+
 ### A test that deletes files
 
 Run a new test that deletes files in a `/tmp` of its own the first time:
