@@ -69,6 +69,9 @@ type Host struct {
 	// Fetch sends requests of HTTP through the browser, for curl and wget.
 	// It is nil outside the browser build (D80).
 	Fetch Fetcher
+	// Logins reads the log of logins of macOS, for last. The other systems
+	// keep it in a file.
+	Logins Logins
 }
 
 // Clock gives the time and sleeps.

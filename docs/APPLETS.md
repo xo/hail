@@ -158,7 +158,8 @@ On 2026-12-26 the maintainer added `dig` and `drill` to the list `other`, and
 moved `nslookup` from later to tier 3 (D89, W258, W259).
 The same day the maintainer added `btop`, `nmap`, `ss`, `lscpu`, `lsmem` and
 `lsns` to that list, and took 12 names out. W260 gives the order of the names
-that stay for later.
+that stay for later. `getfattr`, `setfattr` and `last` moved from later to tier
+2 that day, with `lastb`, the second name of `last` (W264).
 `applets/manifest_test.go`
 fails on a name of either release with no row, when the variables
 `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
@@ -286,7 +287,7 @@ of coreutils are not repeated.
 | `fdisk`, `mkfs.minix`, `mkfs.vfat`, `mkdosfs`, `mkswap`, `fsck`, `fsck.minix`, `swapon`, `swapoff`, `hdparm`, `pivot_root`, `switch_root`, `freeramdisk`, `fdflush`, `fdformat`, `raidautorun`, `rdev`, `volname`, `eject`, `mt`, `flash_lock`, `flash_unlock` | Out | They write disks or change the root of the system. |
 | `insmod`, `rmmod`, `modprobe`, `depmod`, `mdev`, `devmem`, `hwclock`, `adjtimex`, `rtcwake`, `readprofile` | Out | Kernel modules, devices and clocks, as root. |
 | `chvt`, `deallocvt`, `openvt`, `kbd_mode`, `loadfont`, `setfont`, `loadkmap`, `dumpkmap`, `setkeycodes`, `showkey`, `setconsole`, `setlogcons`, `fbset`, `fbsplash`, `beep`, `resize` | Out | The hardware of the console. |
-| `last` | Later | It reads wtmp, the log of logins (W260, tier A). |
+| `last` | 2 | It reads the log of logins of each system from its end. Windows has no such log. "last and lastb" below says what differs (W264). |
 | `script`, `scriptreplay` | Out | They record and replay a terminal. The maintainer took them out on 2026-12-26. |
 | `nmeter`, `killall5` | Out | `nmeter` is a command of BusyBox only. `killall5` is a program of sysvinit, which Arch Linux does not install. |
 | `usleep`, `fsync`, `pipe_progress`, `ttysize` | Out | Commands of BusyBox only. A script for a host does not use them. |
@@ -304,7 +305,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `unshare`, `setpriv` | Wrapper | Each sets namespaces or privileges of a process for the program that it runs. `unshare` starts its program as a child with the clone flags (D57). |
 | `nsenter` | Later | `setns` fails in a process with more than one thread, and Go has no `setns` between the fork and `execve` (D57). W260, tier C. |
 | `add-shell`, `remove-shell` | Out | They edit `/etc/shells`, a file of the system. The maintainer took them out on 2026-12-26. |
-| `getfattr`, `setfattr` | Later | Extended attributes, which W84 adds to vfs. The format of the attr package (W260, tier A). |
+| `getfattr`, `setfattr` | 2 | Extended attributes through vfs, with the format of the attr package. OpenBSD and Windows have none that hail can reach. "getfattr and setfattr" below says what differs (W264). |
 | `iostat`, `mpstat` | Later | The formats of sysstat, and the statistics of the kernel over time (W260, tier A). |
 | `lsof` | Later | Many formats, and every kind of open file in `/proc` (W260, tier B). |
 | `lspci`, `lsscsi`, `lsusb` | Later | The names of devices come from databases of IDs that the image does not hold (W260, tier B). |
@@ -339,7 +340,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211, W231 and W260 add:
+that W203 to W211, W231, W260 and W264 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -356,6 +357,7 @@ that W203 to W211, W231 and W260 add:
 | `cygpath` | 2 | On Windows only, for the scripts of Git Bash (D74, W211). |
 | `gzcat` | 2 | The name of `zcat` on macOS and the BSD systems. "Compressors" below says what differs there (W231). |
 | `shasum` | 1 | The program of the Perl module Digest::SHA, on the digests and the check of `sha256sum`. "shasum" below says what differs (W231). |
+| `lastb` | 2 | `last` on the logins that failed, in `/var/log/btmp` of Linux (W264). |
 | `btop`, `nmap`, `ss`, `lscpu` | Later | Tier A of W260, which comes next. |
 | `lsmem`, `lsns` | Later | Tier B of W260. |
 
@@ -1687,6 +1689,76 @@ for `uuencode`. The applets differ in these points:
 - Both take the numbers of the errors of the system from the
   errors of Linux, as sharutils writes them in `fserr 2 (No such file or
   directory)`, on every system.
+### getfattr and setfattr
+
+`getfattr` and `setfattr` follow attr 2.6.0 (W264). They have every flag of the
+manual pages. Both reach the attributes through the interface `Xattrs` of
+`vfs`.
+
+| System | What the applets reach |
+| --- | --- |
+| Linux | Every namespace that the kernel gives to the user. |
+| macOS | Names without a namespace, such as `com.apple.quarantine`. `getfattr` without `-m` shows all of them, because the default pattern `^user\.` would hide them. |
+| FreeBSD, NetBSD | The namespaces `user` and `system`. A device, a FIFO or a socket gives an error, and so does a link itself with `-h`. |
+| OpenBSD | Nothing. The system has no extended attributes, and the applets say so and end with status 1. |
+| Windows, the browser | Nothing. Windows has no close match, and the applets say so and end with status 1. |
+
+`-R` does not follow a link out of the tree with `-P`, because it opens each
+directory relative to the one before. It keeps at most 4096 directories open,
+and names a directory that is deeper.
+
+`setfattr --restore` reads a dump, and another person can write that dump. A
+name in it can be absolute or hold `..`, as in the reference. So a dump can
+change the attributes of each file that the user can change. With `-P`, no part
+of a name can be a symbolic link. Read a dump of another person before you
+restore it.
+
+The applets differ from the reference in these points:
+
+- On a terminal, a control character of a name or of a value shows as an octal
+  escape, such as `\033` (D82). `--only-values` keeps the newline and the tab.
+- `setfattr -v 0s` sets an empty value. The reference sets nothing and gives no
+  error.
+- `setfattr -P --restore` refuses the name `l/` when `l` is a link. The
+  reference follows that link. The applet also needs the right to read each
+  directory of the name.
+- A name in a dump that holds a NUL gives an error. The reference cuts the name
+  at the NUL.
+- A line of a dump can have 33 MiB at most.
+
+### last and lastb
+
+`last` and `lastb` follow util-linux 2.42.4 (W264). The package
+`applets/internal/utmp` reads the log from its end, in blocks of 64 KiB, so a
+large log costs little memory.
+
+| System | The log of `last` | A record |
+| --- | --- | --- |
+| Linux | `/var/log/wtmp`, and `/var/log/btmp` for `lastb` | 384 bytes, or 400 bytes on arm64 and loong64 |
+| FreeBSD | `/var/log/utx.log` | A length, and then the record without the zeros at its end |
+| NetBSD | `/var/log/wtmpx`, or `/var/log/wtmp` when it is missing | 520, 516 or 40 bytes |
+| OpenBSD | `/var/log/wtmp` | 304 bytes |
+| macOS | The C library, which reads the log of the system (ASL) | The part `Logins` of the host gives each entry |
+| Windows | None. The event log needs another reader, so `last` asks for `-f`. | |
+
+`-f` reads a log of each of these systems on every system. The applet finds the
+form from the records, and tries the form of its own system first. It reads
+logs of little-endian machines only. Outside Linux, `lastb` needs `-f`.
+
+util-linux does not read the database of wtmpdb, and neither does hail. A Linux
+system that has only wtmpdb has no `/var/log/wtmp`, and `last` says that it
+cannot open the file.
+
+The applet differs from the reference in these points:
+
+- On a terminal, a tab, a newline, a carriage return and a bell in a name show
+  as `*` and a letter, as the other control characters do (D82).
+- When the size of a log is not a multiple of the record, the applet counts the
+  records from the start of the file. The reference counts from the end, and
+  reads wrong records.
+- A directory and a pipe give an error and status 1, with no line `begins`.
+- An interrupt prints no line about the interrupt.
+
 ### utmp and the sessions of systemd-logind
 
 `who`, `users`, `pinky`, `uptime` and `w` share the package
@@ -1713,6 +1785,7 @@ sessions of systemd-logind, the files in `/run/systemd/sessions`.
 
 macOS and the BSD systems keep their records in other files with other
 layouts, and NetBSD and OpenBSD have a `/var/run/utmp` of another layout.
+`last` reads the logs in these layouts, and the five applets here do not.
 So on a system other than Linux the default file gives no records, and
 `who`, `users` and `pinky` print nothing. A file named as an operand is
 read as glibc records on every system. On FreeBSD, NetBSD, OpenBSD, macOS
@@ -2606,6 +2679,7 @@ type Host struct {
 	Params Params // the parameters of the kernel, for sysctl outside Linux
 	Mounts Mounts // the table of mounts, for df and lsblk outside Linux
 	Blocks Blocks // the block devices, for lsblk outside Linux
+	Logins Logins // the log of logins, for last on macOS
 }
 ```
 

@@ -190,7 +190,7 @@ func (r runner) check(name string) checkResult {
 			continue
 		}
 		got, err := r.run(&c)
-		if badName(err) {
+		if badName(err) || noXattrs(&c, err) {
 			res.skipped++
 			continue
 		}
@@ -210,6 +210,14 @@ func (r runner) check(name string) checkResult {
 		res.passed++
 	}
 	return res
+}
+
+// noXattrs reports whether the tree of the case c failed with the error err
+// because the file system of the temporary folder has no extended attributes.
+func noXattrs(c *applettest.Case, err error) bool {
+	return errors.Is(err, errors.ErrUnsupported) && slices.ContainsFunc(c.Files, func(f applettest.File) bool {
+		return len(f.Xattrs) > 0
+	})
 }
 
 // sameModes gives each file of got the mode of the file of the same path in

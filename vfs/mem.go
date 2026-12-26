@@ -24,7 +24,7 @@ import (
 // [fs.ReadFileFS] and [fs.ReadLinkFS], and an [OpenFileFS], [MkdirFS],
 // [RemoveFS], [RenameFS], [SymlinkFS], [MkfifoFS], [AccessFS], [ChmodFS],
 // [ChownFS], [ChtimesFS], [LinkFS], [MknodFS], [TruncateFS], [SyncFS],
-// [StatfsFS], [DirFS] and [ExchangeFS]. It is safe for use by many
+// [StatfsFS], [DirFS], [ExchangeFS] and [XattrFS]. It is safe for use by many
 // goroutines at once.
 //
 // A name is a name of [io/fs]: it has no leading slash, and "." is the root.
@@ -135,6 +135,8 @@ type memNode struct {
 	rdev     uint64
 	// attrs holds the attribute flags of chattr.
 	attrs uint32
+	// xattrs holds the extended attributes, by their names.
+	xattrs map[string][]byte
 
 	atime, mtime, ctime time.Time
 

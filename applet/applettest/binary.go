@@ -62,10 +62,22 @@ func (g *Goldens) decode() error {
 	return nil
 }
 
-// decodeFiles decodes the data in base64 of the files files.
+// decodeFiles decodes the data and the attributes in base64 of the files
+// files.
 func decodeFiles(files []File) error {
 	for i := range files {
 		f := &files[i]
+		for j := range f.Xattrs {
+			x := &f.Xattrs[j]
+			if x.Value64 == "" {
+				continue
+			}
+			buf, err := base64.StdEncoding.DecodeString(x.Value64)
+			if err != nil {
+				return fmt.Errorf("%s: value64 of %s: %w", f.Path, x.Name, err)
+			}
+			x.Value, x.Value64 = string(buf), ""
+		}
 		if f.Data64 == "" {
 			continue
 		}
@@ -90,12 +102,7 @@ func (g *Goldens) Encode() {
 		if !utf8.ValidString(a.Stderr) {
 			a.Stderr64, a.Stderr = base64.StdEncoding.EncodeToString([]byte(a.Stderr)), ""
 		}
-		for j := range a.Files {
-			f := &a.Files[j]
-			if !yamlSafe(f.Data) {
-				f.Data64, f.Data = base64.StdEncoding.EncodeToString([]byte(f.Data)), ""
-			}
-		}
+		encodeFiles(a.Files)
 	}
 }
 
@@ -109,10 +116,22 @@ func (c *Cases) Encode() {
 		if !yamlSafe(k.Stdin) {
 			k.Stdin64, k.Stdin = base64.StdEncoding.EncodeToString([]byte(k.Stdin)), ""
 		}
-		for j := range k.Files {
-			f := &k.Files[j]
-			if !yamlSafe(f.Data) {
-				f.Data64, f.Data = base64.StdEncoding.EncodeToString([]byte(f.Data)), ""
+		encodeFiles(k.Files)
+	}
+}
+
+// encodeFiles moves the data and the attributes of the files files that YAML
+// cannot hold into their fields in base64.
+func encodeFiles(files []File) {
+	for i := range files {
+		f := &files[i]
+		if !yamlSafe(f.Data) {
+			f.Data64, f.Data = base64.StdEncoding.EncodeToString([]byte(f.Data)), ""
+		}
+		for j := range f.Xattrs {
+			x := &f.Xattrs[j]
+			if !yamlSafe(x.Value) {
+				x.Value64, x.Value = base64.StdEncoding.EncodeToString([]byte(x.Value)), ""
 			}
 		}
 	}
@@ -181,6 +200,9 @@ func normal(g *Goldens) Goldens {
 			a.Files = nil
 		} else {
 			a.Files = append([]File(nil), a.Files...)
+			for j := range a.Files {
+				a.Files[j].Xattrs = append([]Xattr(nil), a.Files[j].Xattrs...)
+			}
 		}
 		n.Cases[i] = a
 	}

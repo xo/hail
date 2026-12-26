@@ -1,0 +1,49 @@
+# The answers of lastb from util-linux 2.42.4 to the cases in testdata/applets/lastb.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: lastb from util-linux 2.42.4
+cases:
+- name: failed logins
+  stdout: "reboot   ~            6.1.0-arch1-1    Fri Dec 11 14:46 - 14:46  (00:00)\n         tty1                          Fri Dec 11 14:45 - 14:45  (00:00)\n*[[31m    ssh:notty    192.0.2.7        Fri Dec 11 14:43 - 14:43  (00:00)\nann-h    tty1                          Fri Dec 11 14:41 - 14:41  (00:00)\nroot     ssh:notty    192.0.2.7        Fri Dec 11 14:40 - 14:40  (00:00)\n\nfailed begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: failed logins with full times and the host last
+  stdout: "reboot   ~            Fri Dec 11 14:46:40 2026 - Fri Dec 11 14:46:40 2026  (00:00)     6.1.0-arch1-1\n         tty1         Fri Dec 11 14:45:00 2026 - Fri Dec 11 14:45:00 2026  (00:00)\n*[[31m    ssh:notty    Fri Dec 11 14:43:20 2026 - Fri Dec 11 14:43:20 2026  (00:00)     192.0.2.7\nann-h    tty1         Fri Dec 11 14:41:40 2026 - Fri Dec 11 14:41:40 2026  (00:00)\nroot     ssh:notty    Fri Dec 11 14:40:00 2026 - Fri Dec 11 14:40:00 2026  (00:00)     192.0.2.7\n\nfailed begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: failed logins with no times
+  stdout: |
+    reboot   ~            6.1.0-arch1-1       (00:00)
+             tty1                             (00:00)
+    *[[31m    ssh:notty    192.0.2.7           (00:00)
+    ann-h    tty1                             (00:00)
+    root     ssh:notty    192.0.2.7           (00:00)
+  stderr: ""
+  status: 0
+- name: failed logins with -x
+  stdout: "reboot   ~            6.1.0-arch1-1    Fri Dec 11 14:46 - 14:46  (00:00)\n         tty1                          Fri Dec 11 14:45 - 14:45  (00:00)\n*[[31m    ssh:notty    192.0.2.7        Fri Dec 11 14:43 - 14:43  (00:00)\nann-h    tty1                          Fri Dec 11 14:41 - 14:41  (00:00)\nroot     ssh:notty    192.0.2.7        Fri Dec 11 14:40 - 14:40  (00:00)\n\nfailed begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: failed logins of a user
+  stdout: "root     ssh:notty    192.0.2.7        Fri Dec 11 14:40 - 14:40  (00:00)\n\nfailed begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: failed logins since a time
+  stdout: "reboot   ~            6.1.0-arch1-1    Fri Dec 11 14:46 - 14:46  (00:00)\n         tty1                          Fri Dec 11 14:45 - 14:45  (00:00)\n*[[31m    ssh:notty    192.0.2.7        Fri Dec 11 14:43 - 14:43  (00:00)\n\nfailed begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: two failed logins
+  stdout: "reboot   ~            6.1.0-arch1-1    Fri Dec 11 14:46 - 14:46  (00:00)\n         tty1                          Fri Dec 11 14:45 - 14:45  (00:00)\n\nfailed begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: a log of sessions
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13 - 17:13  (00:00)\ndan-h    tty3         ::1              Mon Dec 14 17:11 - 17:11  (00:00)\nreboot   ~            6.1.0-arch1-1    Mon Dec 14 17:10 - 17:10  (00:00)\ncat-h    tty2                          Mon Dec 14 14:51 - 14:51  (00:00)\nreboot   ~            6.1.0-arch1-1    Mon Dec 14 14:50 - 14:50  (00:00)\nshutdown ~            6.1.0-arch1-1    Mon Dec 14 14:48 - 14:48  (00:00)\naveryve* pts/1        a.very.long.hos* Mon Dec 14 14:40 - 14:40  (00:00)\n         pts/0                         Fri Dec 11 15:45 - 15:45  (00:00)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43 - 14:43  (00:00)\nann-h    tty1                          Fri Dec 11 14:41 - 14:41  (00:00)\nLOGIN    tty1                          Fri Dec 11 14:40 - 14:40  (00:00)\nrunlevel ~            k                Fri Dec 11 14:40 - 14:40  (00:00)\nreboot   ~            6.1.0-arch1-1    Fri Dec 11 14:40 - 14:40  (00:00)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: a missing log
+  stdout: ""
+  stderr: "lastb: cannot open nowhere: No such file or directory\n"
+  status: 1
+- name: a bad flag
+  stdout: ""
+  stderr: "lastb: invalid option -- 'N'\nTry 'lastb --help' for more information.\n"
+  status: 1

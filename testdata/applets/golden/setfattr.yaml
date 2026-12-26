@@ -1,0 +1,610 @@
+# The answers of setfattr 2.6.0 to the cases in testdata/applets/setfattr.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: setfattr 2.6.0
+cases:
+- name: set a value
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: one
+  - path: g
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: one
+    - name: user.b
+      value: b
+- name: set no value
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+- name: remove
+  stdout: ""
+  stderr: "setfattr: f: No such attribute\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: g
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.b
+      value: b
+- name: a value in hex
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: ab
+- name: an odd value in hex
+  stdout: ""
+  stderr: |
+    bad input encoding
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a bad value in hex
+  stdout: ""
+  stderr: |
+    bad input encoding
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: an empty value in hex
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+- name: a value in base64
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: ab
+- name: a value in base64 without its padding
+  stdout: ""
+  stderr: |
+    bad input encoding
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a value in base64 with white space between the groups
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: abcabcab
+- name: a value in base64 with a line feed in a group
+  stdout: ""
+  stderr: |
+    bad input encoding
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a value in base64 after its end
+  stdout: ""
+  stderr: |
+    bad input encoding
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a value in base64 with bits that are not used
+  stdout: ""
+  stderr: |
+    bad input encoding
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a value in base64 that is only padding
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+- name: a value in quotes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: "a\"b\\cA\x00\ax\\q"
+- name: a value with escapes and no quotes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: "a\"b\\cA9\\x\\"
+- name: a value with one quote
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: "\"abc"
+- name: a value that is one quote
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: "\""
+- name: a raw value
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: "\"0x\\101\""
+- name: a name with escapes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: "user.a=b\\A\\77\\\""
+      value: x
+- name: the name of a removal with escapes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: names that the system refuses
+  stdout: ""
+  stderr: "setfattr: f: Operation not supported\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a name that is only a namespace
+  stdout: ""
+  stderr: "setfattr: f: Invalid argument\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: missing files
+  stdout: ""
+  stderr: "setfattr: nowhere: No such file or directory\nsetfattr: : No such file or directory\nsetfattr: f/: Not a directory\nsetfattr: bad: No such file or directory\n"
+  status: 1
+  files:
+  - path: bad
+    link: nowhere
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+- name: a link
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+  - path: l
+    link: f
+- name: a link itself
+  stdout: ""
+  stderr: "setfattr: l: Operation not permitted\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+- name: a dump
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: user.dir
+      value: d
+  - path: d/a =b
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: one
+    - name: user.b
+      value: ab
+    - name: user.c
+    - name: user.d
+      value: abc
+    - name: user.e
+      value: a="b"
+  - path: dump
+    data: "\n\n# file: d/a =b\nuser.a=\"one\"\nuser\\056b=0x6162\nuser.c\nuser.d=0sYWJj\nuser.e=a\\075\"b\"\n\n\n# file: n\\012l\nuser.a=\n\n# file: d\nuser.dir=\"d\"\n"
+    mode: "644"
+  - path: |-
+      n
+      l
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+- name: a dump with the ends of lines of DOS
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "# file: f\r\nuser.a=\"one\"\r\n\r\n# file: f\r\nuser.b=\"two\"\r\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: one
+    - name: user.b
+      value: two
+- name: a dump on the standard input
+  stdout: ""
+  stderr: "setfattr: No filename found in line 3 of standard input, aborting\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: one
+- name: the warnings about a dump
+  stdout: ""
+  stderr: "Warning: option --restore=file is unsafe without option -P (--physical) as it traverses symbolic links in pathnames\nWarning: option --restore=file is unsafe without option -h (--no-dereference) as it dereferences symbolic link pathnames\n"
+  status: 0
+  files:
+  - path: dump
+    data: "# file: f\nuser.a=\"one\"\n\n# file: f\nuser.b=1\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: one
+    - name: user.b
+      value: "1"
+- name: the warning about -P
+  stdout: ""
+  stderr: "Warning: option --restore=file is unsafe without option -P (--physical) as it traverses symbolic links in pathnames\n"
+  status: 0
+  files:
+  - path: dump
+    data: "# file: f\nuser.a=\"one\"\n\n# file: f\nuser.b=1\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: one
+    - name: user.b
+      value: "1"
+- name: the warning about -h
+  stdout: ""
+  stderr: "Warning: option --restore=file is unsafe without option -h (--no-dereference) as it dereferences symbolic link pathnames\n"
+  status: 0
+  files:
+  - path: dump
+    data: "# file: f\nuser.a=\"one\"\n\n# file: f\nuser.b=1\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: one
+    - name: user.b
+      value: "1"
+- name: a dump with faults
+  stdout: ""
+  stderr: "setfattr: f: Operation not supported\nbad input encoding\nsetfattr: nowhere: No such file or directory\nsetfattr: nowhere: No such file or directory\nsetfattr: dump: No filename found in line 12, aborting\n"
+  status: 1
+  files:
+  - path: dump
+    data: "# file: f\n# a comment\nuser.a=0x1\nuser.b=1\n\n# file: nowhere\nuser.a=1\nuser.b=1\n\n# file: f\nuser.c=1\n\n\nstray\n# file: f\nuser.d=1\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.b
+      value: "1"
+    - name: user.c
+      value: "1"
+- name: a dump that starts with no name
+  stdout: ""
+  stderr: "setfattr: dump: No filename found in line 0, aborting\n"
+  status: 1
+  files:
+  - path: dump
+    data: |
+      
+      
+      
+      user.a=1
+    mode: "644"
+- name: a dump that is not there
+  stdout: ""
+  stderr: "setfattr: nowhere: No such file or directory\n"
+  status: 0
+- name: a dump that is a directory
+  stdout: ""
+  stderr: "setfattr: d: Is a directory\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a dump that goes through a link
+  stdout: ""
+  stderr: "setfattr: lookup of directory l/ without following symlinks: Too many levels of symbolic links\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: "1"
+  - path: dump
+    data: "# file: d/f\nuser.a=1\n\n# file: l/f\nuser.b=1\n\n# file: d/f\nuser.c=1\n"
+    mode: "644"
+  - path: l
+    link: d
+- name: a dump that goes through a link without -P
+  stdout: ""
+  stderr: "Warning: option --restore=file is unsafe without option -P (--physical) as it traverses symbolic links in pathnames\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.b
+      value: "1"
+  - path: dump
+    data: "# file: l/f\nuser.b=1\n"
+    mode: "644"
+  - path: l
+    link: d
+- name: a dump that names a link
+  stdout: ""
+  stderr: "setfattr: d/l: Operation not permitted\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/l
+    link: ../f
+  - path: dump
+    data: "# file: d/l\nuser.b=1\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+- name: a dump that names a link with -P alone
+  stdout: ""
+  stderr: "Warning: option --restore=file is unsafe without option -h (--no-dereference) as it dereferences symbolic link pathnames\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/l
+    link: ../f
+  - path: dump
+    data: "# file: d/l\nuser.b=1\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.b
+      value: "1"
+- name: a dump that goes up
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: "1"
+  - path: w
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: user.dot
+      value: "1"
+  - path: w/a
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: user.dd
+      value: "1"
+  - path: w/a/b
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: user.sl
+      value: "1"
+  - path: w/a/b/f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: "1"
+  - path: w/dump
+    data: "# file: ../f\nuser.a=1\n\n# file: a/b/../../g\nuser.a=1\n\n# file: a/../../w/./a/b/f\nuser.a=1\n\n# file: ..\nuser.up=1\n\n# file: .\nuser.dot=1\n\n# file: a/b/..\nuser.dd=1\n\n# file: a/b/\nuser.sl=1\n"
+    mode: "644"
+  - path: w/g
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: "1"
+- name: a dump that goes through a file
+  stdout: ""
+  stderr: "setfattr: lookup of directory f/../ without following symlinks: Not a directory\n"
+  status: 1
+  files:
+  - path: dump
+    data: "# file: f/../dump\nuser.a=1\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+- name: a dump and an operand
+  stdout: ""
+  stderr: "Usage: setfattr {-n name} [-v value] [-h] file...\n       setfattr {-x name} [-h] file...\n       setfattr [-hP] --restore=file\nTry `setfattr --help' for more information.\n"
+  status: 2
+  files:
+  - path: dump
+    data: "# file: f\nuser.a=\"one\"\n\n# file: f\nuser.b=1\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: one
+    - name: user.b
+      value: "1"
+- name: a dump and a name
+  stdout: ""
+  stderr: "Usage: setfattr {-n name} [-v value] [-h] file...\n       setfattr {-x name} [-h] file...\n       setfattr [-hP] --restore=file\nTry `setfattr --help' for more information.\n"
+  status: 2
+  files:
+  - path: dump
+    data: "# file: f\nuser.a=\"one\"\n\n# file: f\nuser.b=1\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+- name: no operand
+  stdout: ""
+  stderr: "Usage: setfattr {-n name} [-v value] [-h] file...\n       setfattr {-x name} [-h] file...\n       setfattr [-hP] --restore=file\nTry `setfattr --help' for more information.\n"
+  status: 2
+- name: no name
+  stdout: ""
+  stderr: "Usage: setfattr {-n name} [-v value] [-h] file...\n       setfattr {-x name} [-h] file...\n       setfattr [-hP] --restore=file\nTry `setfattr --help' for more information.\n"
+  status: 2
+- name: two names
+  stdout: ""
+  stderr: "Usage: setfattr {-n name} [-v value] [-h] file...\n       setfattr {-x name} [-h] file...\n       setfattr [-hP] --restore=file\nTry `setfattr --help' for more information.\n"
+  status: 2
+- name: a name and a removal
+  stdout: ""
+  stderr: "Usage: setfattr {-n name} [-v value] [-h] file...\n       setfattr {-x name} [-h] file...\n       setfattr [-hP] --restore=file\nTry `setfattr --help' for more information.\n"
+  status: 2
+- name: a removal with a value
+  stdout: ""
+  stderr: "Usage: setfattr {-n name} [-v value] [-h] file...\n       setfattr {-x name} [-h] file...\n       setfattr [-hP] --restore=file\nTry `setfattr --help' for more information.\n"
+  status: 2
+- name: -P without a dump
+  stdout: ""
+  stderr: "Usage: setfattr {-n name} [-v value] [-h] file...\n       setfattr {-x name} [-h] file...\n       setfattr [-hP] --restore=file\nTry `setfattr --help' for more information.\n"
+  status: 2
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "setfattr: option '--r=x' is ambiguous; possibilities: '--remove' '--restore' '--raw'\nUsage: setfattr {-n name} [-v value] [-h] file...\n       setfattr {-x name} [-h] file...\n       setfattr [-hP] --restore=file\nTry `setfattr --help' for more information.\n"
+  status: 2

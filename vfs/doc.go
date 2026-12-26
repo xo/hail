@@ -28,7 +28,10 @@
 // the os backend makes those calls itself on Unix, and fails elsewhere.
 // [Fallocate] and [Attrs] work on an open file, for fallocate, chattr and
 // lsattr. [Exchange] swaps two files, for mv --exchange. The os backend
-// gives these three on Linux only. [NewMemAs] makes a
+// gives these three on Linux only. [XattrsOf] finds the [Xattrs] of a file
+// system or of an open directory, which read and set extended attributes,
+// for getfattr and setfattr. The os backend gives them on Linux, macOS,
+// FreeBSD and NetBSD. [NewMemAs] makes a
 // [Mem] whose user is another user, such as root, for a test that changes
 // owners.
 //

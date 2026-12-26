@@ -1,0 +1,266 @@
+# The cases of the applet getfattr (D51). internal/cmd/appletgolden records
+# the answers of getfattr of attr to them in golden/getfattr.yaml. The files
+# have attributes of the namespace user only, because another one needs root.
+cases:
+  - name: the names
+    skiprealos: &noattr
+      windows: "Windows has no extended attributes for hail"
+      openbsd: "OpenBSD has no extended attributes"
+    args: [getfattr, f, g, none]
+    files:
+      - path: f
+        data: "x"
+        xattrs: &two
+          - {name: user.b, value: two}
+          - {name: user.a, value: one}
+      - {path: g, data: "x", xattrs: [{name: user.empty}]}
+      - {path: none, data: "x"}
+  - name: the values
+    skiprealos: *noattr
+    args: [getfattr, -d, f, g]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+      - {path: g, data: "x", xattrs: [{name: user.empty}]}
+  - name: one name
+    skiprealos: *noattr
+    args: [getfattr, -n, user.a, f]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+  - name: the last name counts and wins over a pattern
+    skiprealos: *noattr
+    args: [getfattr, --name=user.a, -n, user.b, -d, -m, "a", f]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+  - name: a name that is not there
+    skiprealos: *noattr
+    args: [getfattr, -n, user.c, f, g]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+      - {path: g, data: "x", xattrs: [{name: user.c, value: c}]}
+  - name: a name without a namespace
+    skiprealos: &linux
+      windows: "Windows has no extended attributes for hail"
+      openbsd: "OpenBSD has no extended attributes"
+      darwin: "macOS has no namespaces"
+    args: [getfattr, -n, nons, f]
+    files: &plain
+      - {path: f, data: "x"}
+  - name: a name that is only a namespace
+    skiprealos: *linux
+    args: [getfattr, -n, user., f]
+    files: *plain
+  - name: an empty name
+    skiprealos: &kernel
+      windows: "Windows has no extended attributes for hail"
+      openbsd: "OpenBSD has no extended attributes"
+      darwin: "the kernel gives another error"
+      freebsd: "the kernel gives another error"
+      netbsd: "the kernel gives another error"
+    args: [getfattr, -n, "", f]
+    files: *plain
+  - name: a name with a line feed in a message
+    skiprealos: *noattr
+    args: [getfattr, -n, "user.q\n=", f]
+    files: *plain
+  - name: values in hex
+    skiprealos: *noattr
+    args: [getfattr, -d, -e, hex, f]
+    files:
+      - &odd
+        path: f
+        data: "x"
+        xattrs:
+          - {name: user.a, value: 'q"b\s'}
+          - {name: user.b, value: "l\nr\r\0t\tz"}
+          - {name: user.c, value64: /wCAAA==}
+          - {name: user.d}
+  - name: values in base64
+    skiprealos: *noattr
+    args: [getfattr, -d, --encoding=base64, f]
+    files: [*odd]
+  - name: values as text
+    skiprealos: *noattr
+    args: [getfattr, -d, -e, text, f]
+    files: [*odd]
+  - name: values that choose their encoding
+    skiprealos: *noattr
+    args: [getfattr, -d, f]
+    files:
+      - path: f
+        data: "x"
+        xattrs:
+          - {name: user.a, value: 'q"b\s'}
+          - {name: user.b7, value: "\x01123456"}
+          - {name: user.b8, value: "\x011234567"}
+          - {name: user.c7, value: "\x01123456\0"}
+          - {name: user.c8, value: "\x011234567\0"}
+          - {name: user.d, value: "a\0"}
+          - {name: user.e, value: "a\0\0"}
+          - {name: user.f, value: "\0"}
+          - {name: user.g, value: "a\0b"}
+          - {name: user.h, value: "é"}
+          - {name: user.i, value: "é and twenty letters"}
+          - {name: user.j, value: "a line\n"}
+          - {name: user.k, value: "a longer line\n"}
+          - {name: user.l, value: "\t2345678"}
+          - {name: user.m, value: "\x7f2345678"}
+  - name: the locale does not matter
+    skiprealos: *noattr
+    env: [LC_ALL=C.UTF-8]
+    args: [getfattr, -d, f]
+    files:
+      - {path: f, data: "x", xattrs: [{name: user.h, value: "é"}]}
+  - name: the values alone
+    skiprealos: *noattr
+    args: [getfattr, --only-values, f, g]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+      - {path: g, data: "x", xattrs: [{name: user.c, value: "x\0\n"}]}
+  - name: one value alone
+    skiprealos: *noattr
+    args: [getfattr, --only-values, -n, user.b, f]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+  - name: a pattern
+    skiprealos: *noattr
+    args: [getfattr, -m, "a|^user.c+$", f]
+    files:
+      - path: f
+        data: "x"
+        xattrs: [{name: user.a}, {name: user.b}, {name: user.ccc}, {name: user.cd}]
+  - name: a pattern is of one case
+    skiprealos: *noattr
+    args: [getfattr, -m, "USER", f]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+  - name: a bad pattern
+    args: [getfattr, -m, "(", f]
+    files: *plain
+  - name: names that need an escape
+    skiprealos: *noattr
+    skipos: &names {windows: "Windows takes no such name"}
+    args: [getfattr, -d, "a\nb\\c=d"]
+    files:
+      - path: "a\nb\\c=d"
+        data: "x"
+        xattrs: [{name: "user.a\nb\\c=d\re", value: x}]
+  - name: a missing file with a name that needs an escape
+    args: [getfattr, "a\nb\\c"]
+  - name: missing files
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
+    skiprealos: *noattr
+    args: [getfattr, nowhere, f, "", f/, f/x]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+  - name: missing files and a name
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
+    skiprealos: *noattr
+    args: [getfattr, -n, user.a, nowhere, f, "", f/, bad]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+      - {path: bad, link: nowhere}
+  - name: missing files and a name in a tree
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
+    skiprealos: *noattr
+    args: [getfattr, -R, -n, user.a, nowhere, f, "", f/, bad]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+      - {path: bad, link: nowhere}
+  - name: a link
+    skiprealos: *noattr
+    args: [getfattr, l, bad]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+      - {path: l, link: f}
+      - {path: bad, link: nowhere}
+  - name: a link itself
+    skiprealos: *noattr
+    args: [getfattr, -h, l, bad]
+    files:
+      - {path: f, data: "x", xattrs: *two}
+      - {path: l, link: f}
+      - {path: bad, link: nowhere}
+  - name: a link to a directory with a slash
+    skiprealos: *noattr
+    args: [getfattr, -h, l/]
+    files:
+      - {path: d, dir: true, xattrs: *two}
+      - {path: l, link: d}
+  - name: a tree
+    skiprealos: &order
+      windows: "Windows has no extended attributes for hail"
+      openbsd: "OpenBSD has no extended attributes"
+      darwin: "the order of the directory is another"
+      freebsd: "the order of the directory is another"
+      netbsd: "the order of the directory is another"
+    args: [getfattr, -R, a]
+    files: &tree
+      - {path: out, dir: true, xattrs: [{name: user.out}]}
+      - {path: out/x, data: "x", xattrs: [{name: user.x}]}
+      - {path: a, dir: true, xattrs: [{name: user.a}]}
+      - {path: a/b, dir: true}
+      - {path: a/b/f, data: "x", xattrs: [{name: user.f, value: f}]}
+      - {path: a/lout, link: ../out}
+      - {path: a/lup, link: ..}
+      - {path: a/lself, link: .}
+      - {path: a/lf, link: b/f}
+      - {path: a/lbad, link: nowhere}
+      - {path: la, link: a}
+  - name: a tree with -P
+    skiprealos: *order
+    args: [getfattr, -RP, a, la]
+    files: *tree
+  - name: a tree with -L
+    skiprealos: *order
+    args: [getfattr, -RL, a]
+    files: *tree
+  - name: the last of -L and -P counts
+    skiprealos: *order
+    args: [getfattr, -R, --logical, --physical, la]
+    files: *tree
+  - name: a tree through a link
+    skiprealos: *order
+    args: [getfattr, -R, la]
+    files: *tree
+  - name: a tree without the files of the links
+    skiprealos: *order
+    args: [getfattr, -Rh, la, a]
+    files: *tree
+  - name: a name in a tree
+    skiprealos: *order
+    args: [getfattr, -R, -n, user.f, a]
+    files: *tree
+  - name: the working directory
+    skiprealos: *order
+    args: [getfattr, -R, .]
+    files: *tree
+  - name: a path with dots
+    skiprealos: *order
+    args: [getfattr, -R, ./a/, ././a/b, a//b//]
+    files: *tree
+  - name: one file system
+    skiprealos: *order
+    args: [getfattr, -R, --one-file-system, a]
+    files: *tree
+  - name: a file with -R
+    skiprealos: *noattr
+    args: [getfattr, -R, a/b/f, nowhere, bad]
+    files:
+      - {path: a, dir: true}
+      - {path: a/b, dir: true}
+      - {path: a/b/f, data: "x", xattrs: *two}
+      - {path: bad, link: nowhere}
+  - name: a root of the file system
+    skiprealos: *noattr
+    skipreal: "it names a file of the system"
+    args: [getfattr, /nowhere]
+  - name: no operand
+    args: [getfattr, -d]
+  - name: a bad encoding
+    args: [getfattr, -e, he, f]
+  - name: a bad flag
+    args: [getfattr, -v, f]
+  - name: an ambiguous flag
+    args: [getfattr, --o, f]
+  - name: a flag without its argument
+    args: [getfattr, -n]

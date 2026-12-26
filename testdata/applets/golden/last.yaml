@@ -1,0 +1,455 @@
+# The answers of last from util-linux 2.42.4 to the cases in testdata/applets/last.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: last from util-linux 2.42.4
+cases:
+- name: a log
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10   still running\ncat-h    tty2                          Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50   still running\naveryve* pts/1        a.very.long.hos* Mon Dec 14 14:40 - down   (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43 - 15:45  (01:01)\nann-h    tty1                          Fri Dec 11 14:41 - down  (3+00:06)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: the shutdowns and the run levels
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10   still running\ncat-h    tty2                          Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50   still running\nshutdown system down  6.1.0-arch1-1    Mon Dec 14 14:48 - 14:50  (00:01)\naveryve* pts/1        a.very.long.hos* Mon Dec 14 14:40 - down   (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43 - 15:45  (01:01)\nann-h    tty1                          Fri Dec 11 14:41 - down  (3+00:06)\nrunlevel (to lvl 5)   k                Fri Dec 11 14:40 - 14:48 (3+00:08)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: full times
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13:20 2026   gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11:40 2026   gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10:00 2026   still running\ncat-h    tty2                          Mon Dec 14 14:51:40 2026 - crash                     (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50:00 2026   still running\naveryve* pts/1        a.very.long.hos* Mon Dec 14 14:40:00 2026 - down                      (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43:20 2026 - Fri Dec 11 15:45:00 2026  (01:01)\nann-h    tty1                          Fri Dec 11 14:41:40 2026 - down                     (3+00:06)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40:00 2026 - Mon Dec 14 14:48:20 2026 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: full times and shutdowns
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13:20 2026   gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11:40 2026   gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10:00 2026   still running\ncat-h    tty2                          Mon Dec 14 14:51:40 2026 - crash                     (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50:00 2026   still running\nshutdown system down  6.1.0-arch1-1    Mon Dec 14 14:48:20 2026 - Mon Dec 14 14:50:00 2026  (00:01)\naveryve* pts/1        a.very.long.hos* Mon Dec 14 14:40:00 2026 - down                      (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43:20 2026 - Fri Dec 11 15:45:00 2026  (01:01)\nann-h    tty1                          Fri Dec 11 14:41:40 2026 - down                     (3+00:06)\nrunlevel (to lvl 5)   k                Fri Dec 11 14:40:10 2026 - Mon Dec 14 14:48:20 2026 (3+00:08)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40:00 2026 - Mon Dec 14 14:48:20 2026 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: the host in the last column
+  stdout: "gui-h    :0           Mon Dec 14 17:13    gone - no logout  :0\ndan-h    tty3         Mon Dec 14 17:11    gone - no logout  ::1\nreboot   system boot  Mon Dec 14 17:10   still running      6.1.0-arch1-1\ncat-h    tty2         Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  Mon Dec 14 14:50   still running      6.1.0-arch1-1\naveryve* pts/1        Mon Dec 14 14:40 - down   (00:08)     a.very.long.host.name.example.com\nbob-h    pts/0        Fri Dec 11 14:43 - 15:45  (01:01)     10.0.0.5\nann-h    tty1         Fri Dec 11 14:41 - down  (3+00:06)\nreboot   system boot  Fri Dec 11 14:40 - 14:48 (3+00:08)    6.1.0-arch1-1\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: the host in the last column with full times
+  stdout: "gui-h    :0           Mon Dec 14 17:13:20 2026   gone - no logout                      :0\ndan-h    tty3         Mon Dec 14 17:11:40 2026   gone - no logout                      ::1\nreboot   system boot  Mon Dec 14 17:10:00 2026   still running                         6.1.0-arch1-1\ncat-h    tty2         Mon Dec 14 14:51:40 2026 - crash                     (02:18)\nreboot   system boot  Mon Dec 14 14:50:00 2026   still running                         6.1.0-arch1-1\naveryve* pts/1        Mon Dec 14 14:40:00 2026 - down                      (00:08)     a.very.long.host.name.example.com\nbob-h    pts/0        Fri Dec 11 14:43:20 2026 - Fri Dec 11 15:45:00 2026  (01:01)     10.0.0.5\nann-h    tty1         Fri Dec 11 14:41:40 2026 - down                     (3+00:06)\nreboot   system boot  Fri Dec 11 14:40:00 2026 - Mon Dec 14 14:48:20 2026 (3+00:08)    6.1.0-arch1-1\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: whole names
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10   still running\ncat-h    tty2                          Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50   still running\naveryveryverylongusername pts/1        a.very.long.host.name.example.com Mon Dec 14 14:40 - down   (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43 - 15:45  (01:01)\nann-h    tty1                          Fri Dec 11 14:41 - down  (3+00:06)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: whole names and the host last
+  stdout: "gui-h    :0           Mon Dec 14 17:13    gone - no logout  :0\ndan-h    tty3         Mon Dec 14 17:11    gone - no logout  ::1\nreboot   system boot  Mon Dec 14 17:10   still running      6.1.0-arch1-1\ncat-h    tty2         Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  Mon Dec 14 14:50   still running      6.1.0-arch1-1\naveryveryverylongusername pts/1        Mon Dec 14 14:40 - down   (00:08)     a.very.long.host.name.example.com\nbob-h    pts/0        Fri Dec 11 14:43 - 15:45  (01:01)     10.0.0.5\nann-h    tty1         Fri Dec 11 14:41 - down  (3+00:06)\nreboot   system boot  Fri Dec 11 14:40 - 14:48 (3+00:08)    6.1.0-arch1-1\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: addresses in a log
+  stdout: "gui-h    :0           0.0.0.0          Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         2001:db8::1      Mon Dec 14 17:11    gone - no logout\nreboot   system boot  0.0.0.0          Mon Dec 14 17:10   still running\ncat-h    tty2         0.0.0.0          Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  0.0.0.0          Mon Dec 14 14:50   still running\naveryve* pts/1        192.0.2.77       Mon Dec 14 14:40 - down   (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43 - 15:45  (01:01)\nann-h    tty1         0.0.0.0          Fri Dec 11 14:41 - down  (3+00:06)\nreboot   system boot  0.0.0.0          Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: no host
+  stdout: "gui-h    :0           Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         Mon Dec 14 17:11    gone - no logout\nreboot   system boot  Mon Dec 14 17:10   still running\ncat-h    tty2         Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  Mon Dec 14 14:50   still running\naveryve* pts/1        Mon Dec 14 14:40 - down   (00:08)\nbob-h    pts/0        Fri Dec 11 14:43 - 15:45  (01:01)\nann-h    tty1         Fri Dec 11 14:41 - down  (3+00:06)\nreboot   system boot  Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: no host and the host last
+  stdout: "gui-h    :0           Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         Mon Dec 14 17:11    gone - no logout\nreboot   system boot  Mon Dec 14 17:10   still running\ncat-h    tty2         Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  Mon Dec 14 14:50   still running\naveryve* pts/1        Mon Dec 14 14:40 - down   (00:08)\nbob-h    pts/0        Fri Dec 11 14:43 - 15:45  (01:01)\nann-h    tty1         Fri Dec 11 14:41 - down  (3+00:06)\nreboot   system boot  Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: no times
+  stdout: |
+    gui-h    :0           :0                 no logout
+    dan-h    tty3         ::1                no logout
+    reboot   system boot  6.1.0-arch1-1      running
+    cat-h    tty2                             (02:18)
+    reboot   system boot  6.1.0-arch1-1      running
+    averyve* pts/1        a.very.long.hos*    (00:08)
+    bob-h    pts/0        10.0.0.5            (01:01)
+    ann-h    tty1                            (3+00:06)
+    reboot   system boot  6.1.0-arch1-1      (3+00:08)
+  stderr: ""
+  status: 0
+- name: no times and the host last
+  stdout: |
+    gui-h    :0             no logout    :0
+    dan-h    tty3           no logout    ::1
+    reboot   system boot    running      6.1.0-arch1-1
+    cat-h    tty2            (02:18)
+    reboot   system boot    running      6.1.0-arch1-1
+    shutdown system down     (00:01)     6.1.0-arch1-1
+    averyve* pts/1           (00:08)     a.very.long.host.name.example.com
+    bob-h    pts/0           (01:01)     10.0.0.5
+    ann-h    tty1           (3+00:06)
+    runlevel (to lvl 5)     (3+00:08)    k
+    reboot   system boot    (3+00:08)    6.1.0-arch1-1
+  stderr: ""
+  status: 0
+- name: times of ISO 8601
+  stdout: "gui-h    :0           :0               2026-12-14T17:13:20+00:00   gone - no logout\ndan-h    tty3         ::1              2026-12-14T17:11:40+00:00   gone - no logout\nreboot   system boot  6.1.0-arch1-1    2026-12-14T17:10:00+00:00   still running\ncat-h    tty2                          2026-12-14T14:51:40+00:00 - crash                      (02:18)\nreboot   system boot  6.1.0-arch1-1    2026-12-14T14:50:00+00:00   still running\naveryve* pts/1        a.very.long.hos* 2026-12-14T14:40:00+00:00 - down                       (00:08)\nbob-h    pts/0        10.0.0.5         2026-12-11T14:43:20+00:00 - 2026-12-11T15:45:00+00:00  (01:01)\nann-h    tty1                          2026-12-11T14:41:40+00:00 - down                      (3+00:06)\nreboot   system boot  6.1.0-arch1-1    2026-12-11T14:40:00+00:00 - 2026-12-14T14:48:20+00:00 (3+00:08)\n\nstory begins 2026-12-11T14:40:00+00:00\n"
+  stderr: ""
+  status: 0
+- name: times of ISO 8601 with the host last
+  stdout: "gui-h    :0           2026-12-14T17:13:20+00:00   gone - no logout                       :0\ndan-h    tty3         2026-12-14T17:11:40+00:00   gone - no logout                       ::1\nreboot   system boot  2026-12-14T17:10:00+00:00   still running                          6.1.0-arch1-1\ncat-h    tty2         2026-12-14T14:51:40+00:00 - crash                      (02:18)\nreboot   system boot  2026-12-14T14:50:00+00:00   still running                          6.1.0-arch1-1\nshutdown system down  2026-12-14T14:48:20+00:00 - 2026-12-14T14:50:00+00:00  (00:01)     6.1.0-arch1-1\naveryve* pts/1        2026-12-14T14:40:00+00:00 - down                       (00:08)     a.very.long.host.name.example.com\nbob-h    pts/0        2026-12-11T14:43:20+00:00 - 2026-12-11T15:45:00+00:00  (01:01)     10.0.0.5\nann-h    tty1         2026-12-11T14:41:40+00:00 - down                      (3+00:06)\nrunlevel (to lvl 5)   2026-12-11T14:40:10+00:00 - 2026-12-14T14:48:20+00:00 (3+00:08)    k\nreboot   system boot  2026-12-11T14:40:00+00:00 - 2026-12-14T14:48:20+00:00 (3+00:08)    6.1.0-arch1-1\n\nstory begins 2026-12-11T14:40:00+00:00\n"
+  stderr: ""
+  status: 0
+- name: short times by name
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10   still running\ncat-h    tty2                          Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50   still running\naveryve* pts/1        a.very.long.hos* Mon Dec 14 14:40 - down   (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43 - 15:45  (01:01)\nann-h    tty1                          Fri Dec 11 14:41 - down  (3+00:06)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: full times by name
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13:20 2026   gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11:40 2026   gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10:00 2026   still running\ncat-h    tty2                          Mon Dec 14 14:51:40 2026 - crash                     (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50:00 2026   still running\naveryve* pts/1        a.very.long.hos* Mon Dec 14 14:40:00 2026 - down                      (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43:20 2026 - Fri Dec 11 15:45:00 2026  (01:01)\nann-h    tty1                          Fri Dec 11 14:41:40 2026 - down                     (3+00:06)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40:00 2026 - Mon Dec 14 14:48:20 2026 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: tabs
+  stdout: "gui-h   \t:0          \t:0              \tMon Dec 14 17:13\t   gone\t- no logout\ndan-h   \ttty3        \t::1             \tMon Dec 14 17:11\t   gone\t- no logout\nreboot  \tsystem boot \t6.1.0-arch1-1   \tMon Dec 14 17:10\t  still\trunning\ncat-h   \ttty2        \t                \tMon Dec 14 14:51\t- crash\t (02:18)\nreboot  \tsystem boot \t6.1.0-arch1-1   \tMon Dec 14 14:50\t  still\trunning\naveryve*\tpts/1       \ta.very.long.hos*\tMon Dec 14 14:40\t- down \t (00:08)\nbob-h   \tpts/0       \t10.0.0.5        \tFri Dec 11 14:43\t- 15:45\t (01:01)\nann-h   \ttty1        \t                \tFri Dec 11 14:41\t- down \t(3+00:06)\nreboot  \tsystem boot \t6.1.0-arch1-1   \tFri Dec 11 14:40\t- 14:48\t(3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: tabs with the host last and full times
+  stdout: "gui-h   \t:0          \tMon Dec 14 17:13:20 2026\t  gone - no logout        \t            \t:0\ndan-h   \ttty3        \tMon Dec 14 17:11:40 2026\t  gone - no logout        \t            \t::1\nreboot  \tsystem boot \tMon Dec 14 17:10:00 2026\t  still running           \t            \t6.1.0-arch1-1\ncat-h   \ttty2        \tMon Dec 14 14:51:40 2026\t- crash                   \t (02:18)\nreboot  \tsystem boot \tMon Dec 14 14:50:00 2026\t  still running           \t            \t6.1.0-arch1-1\naveryve*\tpts/1       \tMon Dec 14 14:40:00 2026\t- down                    \t (00:08)    \ta.very.long.host.name.example.com\nbob-h   \tpts/0       \tFri Dec 11 14:43:20 2026\t- Fri Dec 11 15:45:00 2026\t (01:01)    \t10.0.0.5\nann-h   \ttty1        \tFri Dec 11 14:41:40 2026\t- down                    \t(3+00:06)\nreboot  \tsystem boot \tFri Dec 11 14:40:00 2026\t- Mon Dec 14 14:48:20 2026\t(3+00:08)   \t6.1.0-arch1-1\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: tabs with no times
+  stdout: |
+    gui-h   	:0          	:0              			no logout
+    dan-h   	tty3        	::1             			no logout
+    reboot  	system boot 	6.1.0-arch1-1   			running
+    cat-h   	tty2        	                			 (02:18)
+    reboot  	system boot 	6.1.0-arch1-1   			running
+    averyve*	pts/1       	a.very.long.hos*			 (00:08)
+    bob-h   	pts/0       	10.0.0.5        			 (01:01)
+    ann-h   	tty1        	                			(3+00:06)
+    reboot  	system boot 	6.1.0-arch1-1   			(3+00:08)
+  stderr: ""
+  status: 0
+- name: another time zone
+  stdout: "gui-h    :0           :0               Mon Dec 14 12:13:20 2026   gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 12:11:40 2026   gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 12:10:00 2026   still running\ncat-h    tty2                          Mon Dec 14 09:51:40 2026 - crash                     (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 09:50:00 2026   still running\naveryve* pts/1        a.very.long.hos* Mon Dec 14 09:40:00 2026 - down                      (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 09:43:20 2026 - Fri Dec 11 10:45:00 2026  (01:01)\nann-h    tty1                          Fri Dec 11 09:41:40 2026 - down                     (3+00:06)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 09:40:00 2026 - Mon Dec 14 09:48:20 2026 (3+00:08)\n\nstory begins Fri Dec 11 09:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: another time zone in ISO 8601
+  stdout: "gui-h    :0           :0               2026-12-14T22:58:20+05:45   gone - no logout\ndan-h    tty3         ::1              2026-12-14T22:56:40+05:45   gone - no logout\nreboot   system boot  6.1.0-arch1-1    2026-12-14T22:55:00+05:45   still running\ncat-h    tty2                          2026-12-14T20:36:40+05:45 - crash                      (02:18)\nreboot   system boot  6.1.0-arch1-1    2026-12-14T20:35:00+05:45   still running\naveryve* pts/1        a.very.long.hos* 2026-12-14T20:25:00+05:45 - down                       (00:08)\nbob-h    pts/0        10.0.0.5         2026-12-11T20:28:20+05:45 - 2026-12-11T21:30:00+05:45  (01:01)\nann-h    tty1                          2026-12-11T20:26:40+05:45 - down                      (3+00:06)\nreboot   system boot  6.1.0-arch1-1    2026-12-11T20:25:00+05:45 - 2026-12-14T20:33:20+05:45 (3+00:08)\n\nstory begins 2026-12-11T20:25:00+05:45\n"
+  stderr: ""
+  status: 0
+- name: three lines
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10   still running\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: two lines by a digit
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: digits between flags
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10   still running\ncat-h    tty2                          Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50   still running\nshutdown system down  6.1.0-arch1-1    Mon Dec 14 14:48 - 14:50  (00:01)\naveryve* pts/1        a.very.long.hos* Mon Dec 14 14:40 - down   (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43 - 15:45  (01:01)\nann-h    tty1                          Fri Dec 11 14:41 - down  (3+00:06)\nrunlevel (to lvl 5)   k                Fri Dec 11 14:40 - 14:48 (3+00:08)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: a digit after -n
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10   still running\ncat-h    tty2                          Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50   still running\naveryve* pts/1        a.very.long.hos* Mon Dec 14 14:40 - down   (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43 - 15:45  (01:01)\nann-h    tty1                          Fri Dec 11 14:41 - down  (3+00:06)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: -n after a digit
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10   still running\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: no limit
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10   still running\ncat-h    tty2                          Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50   still running\naveryve* pts/1        a.very.long.hos* Mon Dec 14 14:40 - down   (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43 - 15:45  (01:01)\nann-h    tty1                          Fri Dec 11 14:41 - down  (3+00:06)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: a negative limit
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10   still running\ncat-h    tty2                          Mon Dec 14 14:51 - crash  (02:18)\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50   still running\naveryve* pts/1        a.very.long.hos* Mon Dec 14 14:40 - down   (00:08)\nbob-h    pts/0        10.0.0.5         Fri Dec 11 14:43 - 15:45  (01:01)\nann-h    tty1                          Fri Dec 11 14:41 - down  (3+00:06)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: a limit over two files
+  stdout: "gui-h    :0           :0               Mon Dec 14 17:13    gone - no logout\ndan-h    tty3         ::1              Mon Dec 14 17:11    gone - no logout\n\nstory begins Fri Dec 11 14:40:00 2026\ndan-h    c                             Fri Dec 11 16:36    gone - no logout\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: a limit of x
+  stdout: ""
+  stderr: "last: failed to parse number: 'x'\n"
+  status: 1
+- name: a limit of nothing
+  stdout: ""
+  stderr: "last: failed to parse number: ''\n"
+  status: 1
+- name: a limit of 0x2
+  stdout: "dan-h    c                             Fri Dec 11 16:36    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 16:20   still running\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: a limit of 1x
+  stdout: ""
+  stderr: "last: failed to parse number: '1x'\n"
+  status: 1
+- name: a limit of 99999999999
+  stdout: ""
+  stderr: "last: failed to parse number: '99999999999': Numerical result out of range\n"
+  status: 1
+- name: a limit of 2147483648
+  stdout: ""
+  stderr: "last: failed to parse number: '2147483648': Numerical result out of range\n"
+  status: 1
+- name: a limit of plus 2
+  stdout: "dan-h    c                             Fri Dec 11 16:36    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 16:20   still running\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: a limit of 2 after a blank
+  stdout: "dan-h    c                             Fri Dec 11 16:36    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 16:20   still running\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: a limit of 010
+  stdout: "dan-h    c                             Fri Dec 11 16:36    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 16:20   still running\ncat-h    a                             Fri Dec 11 15:38 - down   (00:25)\nbob-h    b                             Fri Dec 11 15:13 - 15:46  (00:33)\nann-h    a                             Fri Dec 11 14:56 - 15:30  (00:33)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: a clock that goes back
+  stdout: "bob-h    tty2                          Fri Dec 11 13:20 - down   (00:05)\nann-h    tty1                          Fri Dec 11 14:41 - 13:18  (-1:23)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40 - 13:25  (-1:15)\n\nclock begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: the changes of the clock
+  stdout: "shutdown system down  6.1.0-arch1-1    Fri Dec 11 13:25 - 00:00 (-20798+13:25)\ny        new time                      Fri Dec 11 13:23\nx        old time                      Fri Dec 11 13:21\nbob-h    tty2                          Fri Dec 11 13:20 - down   (00:05)\ndate     new time                      Fri Dec 11 13:16\ndate     old time                      Fri Dec 11 14:43\nann-h    tty1                          Fri Dec 11 14:41 - 13:18  (-1:23)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40 - 13:25  (-1:15)\n\nclock begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: the changes of the clock with full times and the host last
+  stdout: "shutdown system down  Fri Dec 11 13:25:00 2026 - Thu Jan  1 00:00:00 1970 (-20798+13:2 6.1.0-arch1-1\ny        new time     Fri Dec 11 13:23:20 2026\nx        old time     Fri Dec 11 13:21:40 2026\nbob-h    tty2         Fri Dec 11 13:20:00 2026 - down                      (00:05)\ndate     new time     Fri Dec 11 13:16:40 2026\ndate     old time     Fri Dec 11 14:43:20 2026\nann-h    tty1         Fri Dec 11 14:41:40 2026 - Fri Dec 11 13:18:20 2026  (-1:23)\nreboot   system boot  Fri Dec 11 14:40:00 2026 - Fri Dec 11 13:25:00 2026  (-1:15)     6.1.0-arch1-1\n\nclock begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: the changes of the clock with no times
+  stdout: |
+    shutdown system down  6.1.0-arch1-1      (-20798+13:25)
+    y        new time
+    x        old time
+    bob-h    tty2                             (00:05)
+    date     new time
+    date     old time
+    ann-h    tty1                             (-1:23)
+    reboot   system boot  6.1.0-arch1-1       (-1:15)
+  stderr: ""
+  status: 0
+- name: control characters
+  stdout: "uuuuuuu* llllllllllll hhhhhhhhhhhhhhh* Fri Dec 11 14:41    gone - no logout\nn\nl\\377*?    tty\n3        \\303\\251\r\t             Fri Dec 11 14:41    gone - no logout\na*[[2Jb   tt*[[31m      ho\ast*[]0;t       Fri Dec 11 14:41    gone - no logout\n\ncontrol begins Fri Dec 11 14:41:40 2026\n"
+  stderr: ""
+  status: 0
+- name: control characters in whole names
+  stdout: "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu llllllllllll Fri Dec 11 14:41    gone - no logout  hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\nn\nl\\377*?    tty\n3        Fri Dec 11 14:41    gone - no logout  \\303\\251\na*[[2Jb   tt*[[31m      Fri Dec 11 14:41    gone - no logout  ho\ast*[]0;t\n\ncontrol begins Fri Dec 11 14:41:40 2026\n"
+  stderr: ""
+  status: 0
+- name: run levels
+  stdout: "runlevel (to lvl      k                Fri Dec 11 14:41:20 2026   still running\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:41:10 2026   still running\nrunlevel (to lvl 0)   k                Fri Dec 11 14:41:00 2026 - Fri Dec 11 14:41:20 2026  (00:00)\nann-h    tty1                          Fri Dec 11 14:40:55 2026 - down                      (00:00)\nrunlevel (to lvl 5)   k                Fri Dec 11 14:40:50 2026 - Fri Dec 11 14:41:00 2026  (00:00)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40:40 2026 - Fri Dec 11 14:41:00 2026  (00:00)\nrunlevel (to lvl 6)   k                Fri Dec 11 14:40:30 2026 - Fri Dec 11 14:40:50 2026  (00:00)\nrunlevel (to lvl 3)   k                Fri Dec 11 14:40:20 2026 - Fri Dec 11 14:40:30 2026  (00:00)\nrunlevel (to lvl S)   k                Fri Dec 11 14:40:10 2026 - Fri Dec 11 14:40:20 2026  (00:00)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40:00 2026 - Fri Dec 11 14:40:30 2026  (00:00)\n\nlevels begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: run levels without -x
+  stdout: "reboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:41:10 2026   still running\nann-h    tty1                          Fri Dec 11 14:40:55 2026 - down                      (00:00)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40:40 2026 - Fri Dec 11 14:41:00 2026  (00:00)\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40:00 2026 - Fri Dec 11 14:40:30 2026  (00:00)\n\nlevels begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: lines that sessions share
+  stdout: "til-h    ~x                            Fri Dec 11 14:49    gone - no logout\ntil-h    ~                             Fri Dec 11 14:49    gone - no logout\nemp-h    tty7                          Fri Dec 11 14:48    gone - no logout\nini-h    tty6                          Fri Dec 11 14:48    gone - no logout\nLOGIN    tty5                          Fri Dec 11 14:48    gone - no logout\nnone-h                                 Fri Dec 11 14:48    gone - no logout\n1        tty2                          Fri Dec 11 14:46    gone - no logout\nann-h    pts/1                         Fri Dec 11 14:43    gone - no logout\nbob-h    tty1                          Fri Dec 11 14:41 - 14:45  (00:03)\nann-h    tty1                          Fri Dec 11 14:40 - 14:41  (00:01)\n\nlines begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: one user
+  stdout: "ann-h    pts/1                         Fri Dec 11 14:43    gone - no logout\nann-h    tty1                          Fri Dec 11 14:40 - 14:41  (00:01)\n\nlines begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: one terminal
+  stdout: "bob-h    tty1                          Fri Dec 11 14:41 - 14:45  (00:03)\nann-h    tty1                          Fri Dec 11 14:40 - 14:41  (00:01)\n\nlines begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: one terminal by its number
+  stdout: "1        tty2                          Fri Dec 11 14:46    gone - no logout\nbob-h    tty1                          Fri Dec 11 14:41 - 14:45  (00:03)\nann-h    tty1                          Fri Dec 11 14:40 - 14:41  (00:01)\n\nlines begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: a terminal of a network login
+  stdout: "ann-h    pts/1                         Fri Dec 11 14:43    gone - no logout\n\nlines begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: two names
+  stdout: "none-h                                 Fri Dec 11 14:48    gone - no logout\n1        tty2                          Fri Dec 11 14:46    gone - no logout\n\nlines begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: a part of a name
+  stdout: |
+    
+    lines begins Fri Dec 11 14:40:00 2026
+  stderr: ""
+  status: 0
+- name: the boots
+  stdout: "reboot   system boot  6.1.0-arch1-1    Mon Dec 14 17:10   still running\nreboot   system boot  6.1.0-arch1-1    Mon Dec 14 14:50   still running\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 14:40 - 14:48 (3+00:08)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: the shutdowns by name
+  stdout: "shutdown system down  6.1.0-arch1-1    Mon Dec 14 14:48 - 14:50  (00:01)\n\nstory begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: lengths of sessions
+  stdout: "u-back3  h                             Mon Dec 14 15:46 - 14:40 (-3+01:06)\nu-back2  g                             Fri Dec 11 15:46 - 14:40  (-1:06)\nu-back1  f                             Fri Dec 11 14:41 - 14:40  (-00:01)\nu-long   e                             Fri Dec 11 14:40 - 15:41 (1234+01:01)\nu-day    d                             Fri Dec 11 14:40 - 14:39  (23:59)\nu-3600   c                             Fri Dec 11 14:40 - 15:40  (01:00)\nu-59     b                             Fri Dec 11 14:40 - 14:40  (00:00)\nu-0      a                             Fri Dec 11 14:40 - 14:40  (00:00)\n\nspans begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: lengths of sessions with the host last
+  stdout: "u-back3  h            Mon Dec 14 15:46:40 2026 - Fri Dec 11 14:40:00 2026 (-3+01:06)\nu-back2  g            Fri Dec 11 15:46:40 2026 - Fri Dec 11 14:40:00 2026  (-1:06)\nu-back1  f            Fri Dec 11 14:41:40 2026 - Fri Dec 11 14:40:00 2026  (-00:01)\nu-long   e            Fri Dec 11 14:40:00 2026 - Sun Apr 28 15:41:01 2030 (1234+01:01)\nu-day    d            Fri Dec 11 14:40:00 2026 - Sat Dec 12 14:39:59 2026  (23:59)\nu-3600   c            Fri Dec 11 14:40:00 2026 - Fri Dec 11 15:40:00 2026  (01:00)\nu-59     b            Fri Dec 11 14:40:00 2026 - Fri Dec 11 14:40:59 2026  (00:00)\nu-0      a            Fri Dec 11 14:40:00 2026 - Fri Dec 11 14:40:00 2026  (00:00)\n\nspans begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: lengths of sessions with no times
+  stdout: |
+    u-back3  h                               (-3+01:06)
+    u-back2  g                                (-1:06)
+    u-back1  f                                (-00:01)
+    u-long   e                               (1234+01:01)
+    u-day    d                                (23:59)
+    u-3600   c                                (01:00)
+    u-59     b                                (00:00)
+    u-0      a                                (00:00)
+  stderr: ""
+  status: 0
+- name: addresses
+  stdout: "third    h            0:0:1::          Fri Dec 11 14:40    gone - no logout\nlow      g            ::2              Fri Dec 11 14:40    gone - no logout\none      f            ::1              Fri Dec 11 14:40    gone - no logout\nv4comp   e            ::1.2.3.4        Fri Dec 11 14:40    gone - no logout\nmapped   d            192.0.2.8        Fri Dec 11 14:40    gone - no logout\nv6       c            2001:db8:0:1::7  Fri Dec 11 14:40    gone - no logout\nv4       b            192.0.2.7        Fri Dec 11 14:40    gone - no logout\nnone     a            0.0.0.0          Fri Dec 11 14:40    gone - no logout\n\naddresses begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: addresses in whole
+  stdout: "third    h            Fri Dec 11 14:40    gone - no logout  0:0:1::\nlow      g            Fri Dec 11 14:40    gone - no logout  ::2\none      f            Fri Dec 11 14:40    gone - no logout  ::1\nv4comp   e            Fri Dec 11 14:40    gone - no logout  ::1.2.3.4\nmapped   d            Fri Dec 11 14:40    gone - no logout  192.0.2.8\nv6       c            Fri Dec 11 14:40    gone - no logout  2001:db8:0:1::7\nv4       b            Fri Dec 11 14:40    gone - no logout  192.0.2.7\nnone     a            Fri Dec 11 14:40    gone - no logout  0.0.0.0\n\naddresses begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: names and addresses
+  stdout: "third    h            0:0:1::          Fri Dec 11 14:40    gone - no logout\nlow      g            ::2              Fri Dec 11 14:40    gone - no logout\none      f            ::1              Fri Dec 11 14:40    gone - no logout\nv4comp   e            ::1.2.3.4        Fri Dec 11 14:40    gone - no logout\nmapped   d            192.0.2.8        Fri Dec 11 14:40    gone - no logout\nv6       c            2001:db8:0:1::7  Fri Dec 11 14:40    gone - no logout\nv4       b            192.0.2.7        Fri Dec 11 14:40    gone - no logout\nnone     a            0.0.0.0          Fri Dec 11 14:40    gone - no logout\n\naddresses begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: since a time
+  stdout: "dan-h    c                             Fri Dec 11 16:36:40 2026   gone - no logout\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 16:20:00 2026   still running\ncat-h    a                             Fri Dec 11 15:38:20 2026 - down                      (00:25)\nbob-h    b                             Fri Dec 11 15:13:20 2026 - Fri Dec 11 15:46:40 2026  (00:33)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: since the time of a login
+  stdout: "dan-h    c                             Fri Dec 11 16:36:40 2026   gone - no logout\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 16:20:00 2026   still running\ncat-h    a                             Fri Dec 11 15:38:20 2026 - down                      (00:25)\nbob-h    b                             Fri Dec 11 15:13:20 2026 - Fri Dec 11 15:46:40 2026  (00:33)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: until a time
+  stdout: "cat-h    a                             Fri Dec 11 15:38:20 2026   gone - no logout\nbob-h    b                             Fri Dec 11 15:13:20 2026   gone - no logout\nann-h    a                             Fri Dec 11 14:56:40 2026 - Fri Dec 11 15:30:00 2026  (00:33)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: since and until
+  stdout: "cat-h    a                             Fri Dec 11 15:38:20 2026   gone - no logout\nbob-h    b                             Fri Dec 11 15:13:20 2026 - Fri Dec 11 15:46:40 2026  (00:33)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: present before each login
+  stdout: |
+    
+    times begins Fri Dec 11 14:56:40 2026
+  stderr: ""
+  status: 0
+- name: present at a login
+  stdout: "ann-h    a                             Fri Dec 11 14:56:40 2026 - Fri Dec 11 15:30:00 2026  (00:33)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: present in a session
+  stdout: "bob-h    b                             Fri Dec 11 15:13:20 2026 - Fri Dec 11 15:46:40 2026  (00:33)\nann-h    a                             Fri Dec 11 14:56:40 2026 - Fri Dec 11 15:30:00 2026  (00:33)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: present at a logout
+  stdout: "bob-h    b                             Fri Dec 11 15:13:20 2026 - Fri Dec 11 15:46:40 2026  (00:33)\nann-h    a                             Fri Dec 11 14:56:40 2026 - Fri Dec 11 15:30:00 2026  (00:33)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: present at the shutdown
+  stdout: "shutdown system down  6.1.0-arch1-1    Fri Dec 11 16:03:20 2026 - Fri Dec 11 16:20:00 2026  (00:16)\ncat-h    a                             Fri Dec 11 15:38:20 2026 - down                      (00:25)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: present after the boot
+  stdout: "dan-h    c                             Fri Dec 11 16:36:40 2026   gone - no logout\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 16:20:00 2026   still running\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: present and since
+  stdout: "cat-h    a                             Fri Dec 11 15:38:20 2026 - down                      (00:25)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: present and a limit
+  stdout: "bob-h    b                             Fri Dec 11 15:13:20 2026 - Fri Dec 11 15:46:40 2026  (00:33)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: a bad time for s
+  stdout: ""
+  stderr: "last: invalid time value \"x\"\n"
+  status: 1
+- name: a bad time for t
+  stdout: ""
+  stderr: "last: invalid time value \"\"\n"
+  status: 1
+- name: a bad time for p
+  stdout: ""
+  stderr: "last: invalid time value \"Friday\"\n"
+  status: 1
+- name: a bad time for since 2026-12-11 24:00
+  stdout: ""
+  stderr: "last: invalid time value \"2026-12-11 24:00\"\n"
+  status: 1
+- name: an empty log and a log
+  stdout: "ann-h    a                             Fri Dec 11 14:56 - 15:30  (00:33)\n\ntimes begins Fri Dec 11 14:56:40 2026\nann-h    pts/1                         Fri Dec 11 14:43    gone - no logout\nann-h    tty1                          Fri Dec 11 14:40 - 14:41  (00:01)\n\nlines begins Fri Dec 11 14:40:00 2026\n"
+  stderr: ""
+  status: 0
+- name: zeros
+  stdout: |
+    
+    zeros begins Thu Jan  1 00:00:00 1970
+  stderr: ""
+  status: 0
+- name: a missing log
+  stdout: ""
+  stderr: "last: cannot open nowhere: No such file or directory\n"
+  status: 1
+- name: a missing log after a log
+  stdout: "dan-h    c                             Fri Dec 11 16:36    gone - no logout\nreboot   system boot  6.1.0-arch1-1    Fri Dec 11 16:20   still running\ncat-h    a                             Fri Dec 11 15:38 - down   (00:25)\nbob-h    b                             Fri Dec 11 15:13 - 15:46  (00:33)\nann-h    a                             Fri Dec 11 14:56 - 15:30  (00:33)\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: "last: cannot open nowhere: No such file or directory\n"
+  status: 1
+- name: a missing log before a log
+  stdout: ""
+  stderr: "last: cannot open nowhere: No such file or directory\n"
+  status: 1
+- name: a bad format
+  stdout: ""
+  stderr: "last: unknown time format: sho\n"
+  status: 1
+- name: a format in capitals
+  stdout: ""
+  stderr: "last: unknown time format: ISO\n"
+  status: 1
+- name: two formats
+  stdout: ""
+  stderr: "last: options --fulltimes and --time-format cannot be combined\n"
+  status: 1
+- name: two formats the other way round
+  stdout: ""
+  stderr: "last: options --time-format and --fulltimes cannot be combined\n"
+  status: 1
+- name: one format two times
+  stdout: "dan-h    c                             Fri Dec 11 16:36:40 2026   gone - no logout\n\ntimes begins Fri Dec 11 14:56:40 2026\n"
+  stderr: ""
+  status: 0
+- name: a bad flag
+  stdout: ""
+  stderr: "last: invalid option -- 'N'\nTry 'last --help' for more information.\n"
+  status: 1
+- name: a bad long flag
+  stdout: ""
+  stderr: "last: unrecognized option '--foo'\nTry 'last --help' for more information.\n"
+  status: 1
+- name: a flag without its argument
+  stdout: ""
+  stderr: "last: option requires an argument -- 'f'\nTry 'last --help' for more information.\n"
+  status: 1
+- name: the abbreviation --f
+  stdout: ""
+  stderr: "last: option '--f' is ambiguous; possibilities: '--file' '--fulltimes' '--fullnames'\nTry 'last --help' for more information.\n"
+  status: 1
+- name: the abbreviation --t
+  stdout: ""
+  stderr: "last: option '--t' is ambiguous; possibilities: '--tab-separated' '--time-format'\nTry 'last --help' for more information.\n"
+  status: 1
+- name: the abbreviation --h
+  stdout: ""
+  stderr: "last: option '--h' is ambiguous; possibilities: '--help' '--hostlast'\nTry 'last --help' for more information.\n"
+  status: 1
+- name: the abbreviation --no
+  stdout: ""
+  stderr: "last: cannot open nowhere: No such file or directory\n"
+  status: 1
+- name: the abbreviation --s
+  stdout: ""
+  stderr: "last: option '--s' is ambiguous; possibilities: '--since' '--system'\nTry 'last --help' for more information.\n"
+  status: 1
+- name: the abbreviation --l
+  stdout: ""
+  stderr: "last: failed to parse number: '-f'\n"
+  status: 1
+- name: the abbreviation --u
+  stdout: ""
+  stderr: "last: invalid time value \"-f\"\n"
+  status: 1
+- name: the abbreviation --n
+  stdout: ""
+  stderr: "last: cannot open nowhere: No such file or directory\n"
+  status: 1
+- name: the abbreviation --i=x
+  stdout: ""
+  stderr: "last: option '--ip' doesn't allow an argument\nTry 'last --help' for more information.\n"
+  status: 1

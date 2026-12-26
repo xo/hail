@@ -3,6 +3,7 @@ package applettest
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -115,6 +116,9 @@ func treeText(files []File) string {
 		default:
 			fmt.Fprintf(&b, "%s %s %q\n", f.Path, f.Mode, f.Data)
 		}
+		for _, x := range f.Xattrs {
+			fmt.Fprintf(&b, "%s %q=%q\n", f.Path, x.Name, x.Value)
+		}
 	}
 	return b.String()
 }
@@ -202,6 +206,9 @@ func RunWith(cmd *applet.Command, c *Case, runner applet.Runner) (*Answer, error
 	if err != nil {
 		return nil, err
 	}
+	if c.NoTree {
+		files = nil
+	}
 	out, errText := stdout.String(), stderr.String()
 	switch t := c.Terminal; {
 	case t != nil && t.Stdout:
@@ -246,6 +253,15 @@ func MakeTree(fsys fs.FS, dir string, files []File, umask fs.FileMode) error {
 		if err != nil {
 			return err
 		}
+		for _, x := range f.Xattrs {
+			attrs, ok := vfs.XattrsOf(fsys)
+			if !ok {
+				return fmt.Errorf("%s: extended attributes: %w", f.Path, errors.ErrUnsupported)
+			}
+			if err := attrs.Setxattr(name, x.Name, []byte(x.Value), false); err != nil {
+				return err
+			}
+		}
 	}
 	// A new file changes the time of its folder, so the times come after
 	// every file, and those of a folder after those of its files.
@@ -262,6 +278,30 @@ func MakeTree(fsys fs.FS, dir string, files []File, umask fs.FileMode) error {
 		}
 	}
 	return nil
+}
+
+// readXattrs returns the extended attributes of the namespace user of the
+// file name, sorted. It returns none where the file system has none.
+func readXattrs(fsys fs.FS, name string) []Xattr {
+	attrs, ok := vfs.XattrsOf(fsys)
+	if !ok {
+		return nil
+	}
+	names, err := attrs.Listxattr(name, false)
+	if err != nil {
+		return nil
+	}
+	slices.Sort(names)
+	var out []Xattr
+	for _, n := range names {
+		if !strings.HasPrefix(n, "user.") {
+			continue
+		}
+		if v, err := attrs.Getxattr(name, n, false); err == nil {
+			out = append(out, Xattr{Name: n, Value: string(v)})
+		}
+	}
+	return out
 }
 
 // ReadTree returns the tree under the folder dir of the file system fsys,
@@ -299,6 +339,7 @@ func ReadTree(fsys fs.FS, dir string, always bool) ([]File, error) {
 		default:
 			f.Data = "(" + fi.Mode().Type().String() + ")"
 		}
+		f.Xattrs = readXattrs(fsys, p)
 		files = append(files, f)
 		return nil
 	})

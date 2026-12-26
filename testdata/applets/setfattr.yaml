@@ -1,0 +1,278 @@
+# The cases of the applet setfattr (D51). internal/cmd/appletgolden records
+# the answers of setfattr of attr to them in golden/setfattr.yaml, with the
+# attributes of each file after the run.
+cases:
+  - name: set a value
+    skiprealos: &noattr
+      windows: "Windows has no extended attributes for hail"
+      openbsd: "OpenBSD has no extended attributes"
+    args: [setfattr, -n, user.a, -v, one, f, g]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "x", xattrs: [{name: user.a, value: old}, {name: user.b, value: b}]}
+  - name: set no value
+    skiprealos: *noattr
+    args: [setfattr, --name, user.a, f]
+    files: &plain
+      - {path: f, data: "x"}
+  - name: remove
+    skiprealos: *noattr
+    args: [setfattr, -x, user.a, f, g]
+    files:
+      - {path: f, data: "x"}
+      - {path: g, data: "x", xattrs: [{name: user.a, value: old}, {name: user.b, value: b}]}
+  - name: a value in hex
+    skiprealos: *noattr
+    args: [setfattr, -n, user.a, -v, "0X6 16\t2\n", f]
+    files: *plain
+  - name: an odd value in hex
+    args: [setfattr, -n, user.a, -v, "0x616", f]
+    files: *plain
+  - name: a bad value in hex
+    args: [setfattr, -n, user.a, -v, "0x6g", f]
+    files: *plain
+  - name: an empty value in hex
+    skiprealos: *noattr
+    args: [setfattr, -n, user.a, -v, "0x", f]
+    files: *plain
+  - name: a value in base64
+    skiprealos: *noattr
+    args: [setfattr, -n, user.a, -v, "0sYWI= ", f]
+    files: *plain
+  - name: a value in base64 without its padding
+    args: [setfattr, -n, user.a, -v, "0sYWI", f]
+    files: *plain
+  - name: a value in base64 with white space between the groups
+    skiprealos: *noattr
+    args: [setfattr, -n, user.a, -v, "0s YWJj\n\tYWJj\r\nYWI=\n", f]
+    files: *plain
+  - name: a value in base64 with a line feed in a group
+    args: [setfattr, -n, user.a, -v, "0sYW\nJj", f]
+    files: *plain
+  - name: a value in base64 after its end
+    args: [setfattr, -n, user.a, -v, "0sYWI=YWJj", f]
+    files: *plain
+  - name: a value in base64 with bits that are not used
+    args: [setfattr, -n, user.a, -v, "0sYW==", f]
+    files: *plain
+  - name: a value in base64 that is only padding
+    skiprealos: *noattr
+    args: [setfattr, -n, user.a, -v, "0S====", f]
+    files: *plain
+  - name: a value in quotes
+    skiprealos: *noattr
+    args: [setfattr, -n, user.a, -v, '"a\"b\\c\101\0\7x\q"', f]
+    files: *plain
+  - name: a value with escapes and no quotes
+    skiprealos: *noattr
+    args: [setfattr, -n, user.a, -v, 'a\"b\\c\1019\x\', f]
+    files: *plain
+  - name: a value with one quote
+    skiprealos: *noattr
+    args: [setfattr, -n, user.a, -v, '"abc', f]
+    files: *plain
+  - name: a value that is one quote
+    skiprealos: *noattr
+    args: [setfattr, -n, user.a, -v, '"', f]
+    files: *plain
+  - name: a raw value
+    skiprealos: *noattr
+    args: [setfattr, --raw, -n, user.a, -v, '"0x\101"', f]
+    files: *plain
+  - name: a name with escapes
+    skiprealos: *noattr
+    args: [setfattr, -n, 'user.a\075b\\101\77\"', -v, x, f]
+    files: *plain
+  - name: the name of a removal with escapes
+    skiprealos: *noattr
+    args: [setfattr, --raw, -x, 'user.a\075b', f]
+    files:
+      - {path: f, data: "x", xattrs: [{name: user.a=b}]}
+  - name: names that the system refuses
+    skiprealos: &kernel
+      windows: "Windows has no extended attributes for hail"
+      openbsd: "OpenBSD has no extended attributes"
+      darwin: "macOS has no namespaces"
+    args: [setfattr, -n, nons, f]
+    files: *plain
+  - name: a name that is only a namespace
+    skiprealos: *kernel
+    args: [setfattr, -n, user., f]
+    files: *plain
+  - name: missing files
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
+    skiprealos: *noattr
+    args: [setfattr, -n, user.a, nowhere, f, "", f/, bad]
+    files:
+      - {path: f, data: "x"}
+      - {path: bad, link: nowhere}
+  - name: a link
+    skiprealos: *noattr
+    args: [setfattr, -n, user.a, l]
+    files: &link
+      - {path: f, data: "x"}
+      - {path: l, link: f}
+  - name: a link itself
+    skiprealos: &linklinux
+      windows: "Windows has no extended attributes for hail"
+      openbsd: "OpenBSD has no extended attributes"
+      darwin: "a link can have attributes"
+      freebsd: "a link can have attributes"
+      netbsd: "a link can have attributes"
+    args: [setfattr, -h, -n, user.a, l]
+    files: *link
+  - name: a dump
+    skiprealos: *noattr
+    args: [setfattr, -hP, --restore=dump]
+    files:
+      - {path: d, dir: true}
+      - {path: "d/a =b", data: "x"}
+      - {path: "n\nl", data: "x"}
+      - path: dump
+        data: |+
+
+
+          # file: d/a =b
+          user.a="one"
+          user\056b=0x6162
+          user.c
+          user.d=0sYWJj
+          user.e=a\075"b"
+
+
+          # file: n\012l
+          user.a=
+
+          # file: d
+          user.dir="d"
+  - name: a dump with the ends of lines of DOS
+    skiprealos: *noattr
+    args: [setfattr, -hP, --restore=dump]
+    files:
+      - {path: f, data: "x"}
+      - {path: dump, data: "# file: f\r\nuser.a=\"one\"\r\n\r\n# file: f\r\nuser.b=\"two\"\r\n"}
+  - name: a dump on the standard input
+    skiprealos: *noattr
+    args: [setfattr, -hP, --restore=-]
+    stdin: "# file: f\nuser.a=\"one\"\n\nbad\n"
+    files: *plain
+  - name: the warnings about a dump
+    skiprealos: *noattr
+    args: [setfattr, --restore=dump, --restore=dump]
+    files: &dump
+      - {path: f, data: "x"}
+      - {path: dump, data: "# file: f\nuser.a=\"one\"\n\n# file: f\nuser.b=1\n"}
+  - name: the warning about -P
+    skiprealos: *noattr
+    args: [setfattr, -h, --restore=dump]
+    files: *dump
+  - name: the warning about -h
+    skiprealos: *noattr
+    args: [setfattr, -P, --restore=dump]
+    files: *dump
+  - name: a dump with faults
+    skiprealos: *kernel
+    args: [setfattr, -hP, --restore=dump]
+    files:
+      - {path: f, data: "x"}
+      - path: dump
+        data: |
+          # file: f
+          # a comment
+          user.a=0x1
+          user.b=1
+
+          # file: nowhere
+          user.a=1
+          user.b=1
+
+          # file: f
+          user.c=1
+
+
+          stray
+          # file: f
+          user.d=1
+  - name: a dump that starts with no name
+    args: [setfattr, -hP, --restore=dump]
+    files:
+      - {path: dump, data: "\n\n\nuser.a=1\n"}
+  - name: a dump that is not there
+    args: [setfattr, -hP, --restore=nowhere]
+  - name: a dump that is a directory
+    skiprealos: {windows: "the error of the system is another"}
+    args: [setfattr, -hP, --restore=d]
+    files:
+      - {path: d, dir: true}
+  - name: a dump that goes through a link
+    skiprealos: *noattr
+    args: [setfattr, -hP, --restore=dump]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "x"}
+      - {path: l, link: d}
+      - {path: dump, data: "# file: d/f\nuser.a=1\n\n# file: l/f\nuser.b=1\n\n# file: d/f\nuser.c=1\n"}
+  - name: a dump that goes through a link without -P
+    skiprealos: *noattr
+    args: [setfattr, -h, --restore=dump]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: "x"}
+      - {path: l, link: d}
+      - {path: dump, data: "# file: l/f\nuser.b=1\n"}
+  - name: a dump that names a link
+    skiprealos: *linklinux
+    args: [setfattr, -hP, --restore=dump]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/l, link: ../f}
+      - {path: dump, data: "# file: d/l\nuser.b=1\n"}
+  - name: a dump that names a link with -P alone
+    skiprealos: *noattr
+    args: [setfattr, -P, --restore=dump]
+    files:
+      - {path: f, data: "x"}
+      - {path: d, dir: true}
+      - {path: d/l, link: ../f}
+      - {path: dump, data: "# file: d/l\nuser.b=1\n"}
+  - name: a dump that goes up
+    skiprealos: *noattr
+    dir: w
+    args: [setfattr, -hP, --restore=dump]
+    files:
+      - {path: f, data: "x"}
+      - {path: w, dir: true}
+      - {path: w/a, dir: true}
+      - {path: w/a/b, dir: true}
+      - {path: w/a/b/f, data: "x"}
+      - {path: w/g, data: "x"}
+      - {path: w/dump, data: "# file: ../f\nuser.a=1\n\n# file: a/b/../../g\nuser.a=1\n\n# file: a/../../w/./a/b/f\nuser.a=1\n\n# file: ..\nuser.up=1\n\n# file: .\nuser.dot=1\n\n# file: a/b/..\nuser.dd=1\n\n# file: a/b/\nuser.sl=1\n"}
+  - name: a dump that goes through a file
+    skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}
+    skiprealos: *noattr
+    args: [setfattr, -hP, --restore=dump]
+    files:
+      - {path: f, data: "x"}
+      - {path: dump, data: "# file: f/../dump\nuser.a=1\n"}
+  - name: a dump and an operand
+    skiprealos: *noattr
+    args: [setfattr, -hP, --restore=dump, f]
+    files: *dump
+  - name: a dump and a name
+    args: [setfattr, -hP, --restore=dump, -n, user.a]
+    files: *dump
+  - name: no operand
+    args: [setfattr, -n, user.a]
+  - name: no name
+    args: [setfattr, -v, a, f]
+  - name: two names
+    args: [setfattr, -n, user.a, -n, user.b, f]
+  - name: a name and a removal
+    args: [setfattr, -n, user.a, -x, user.b, f]
+  - name: a removal with a value
+    args: [setfattr, -x, user.a, -v, b, f]
+  - name: -P without a dump
+    args: [setfattr, -P, -n, user.a, f]
+  - name: an ambiguous flag
+    args: [setfattr, --r=x, f]

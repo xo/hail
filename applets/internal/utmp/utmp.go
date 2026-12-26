@@ -4,13 +4,15 @@
 // and the files of the sessions of systemd-logind under
 // /run/systemd/sessions.
 //
-// The records have the layout of struct utmp of glibc on Linux, which is
-// the same on 32-bit and 64-bit systems, in little-endian byte order. macOS
-// and the BSD systems keep their records in other files with other
-// layouts, which this package does not read. NetBSD and OpenBSD keep a
-// file /var/run/utmp of another layout. So on a system other than Linux the
-// default file gives no records, as glibc gives none for a missing file. A
-// file named by its caller is read on every system.
+// The records have the layout of struct utmp of glibc on Linux, in
+// little-endian byte order: [Linux384], or [Linux400] on ARM and LoongArch of
+// 64 bits. macOS and the BSD systems keep who is logged in in other files
+// with other layouts, which Read does not read. So on a system other than
+// Linux the default file gives no records, as glibc gives none for a missing
+// file. A file named by its caller is read on every system.
+//
+// It also reads the logs of logins, such as wtmp, for the applet last. See
+// [Log].
 package utmp
 
 import (
@@ -32,7 +34,7 @@ import (
 // Path is the utmp file that glibc reads by default, _PATH_UTMP.
 const Path = "/var/run/utmp"
 
-// Size is the size of one record.
+// Size is the size of one record of [Linux384].
 const Size = 384
 
 // The sizes of the strings of a record.
@@ -77,6 +79,9 @@ type Record struct {
 	// Addr is the address of the remote host: four 32-bit words in the
 	// order of the network. An IPv4 address is the first word.
 	Addr [16]byte
+	// Key pairs a login with its logout, where the line does not do so, as
+	// on FreeBSD. It is empty for the other forms.
+	Key string
 }
 
 // Time returns the time of r.
@@ -168,7 +173,9 @@ func Read(ctx context.Context, inv *applet.Invocation, name string, opts int) ([
 	if err == nil {
 		defer f.Close()
 		br := bufio.NewReaderSize(f, 64*Size)
-		buf := make([]byte, Size)
+		head, _ := br.Peek(64 * Size)
+		form := detect(head, sizeOf(f, len(head)), Linux384, []*Form{Linux400})
+		buf := make([]byte, form.size)
 		for {
 			if err := ctx.Err(); err != nil {
 				return nil, err
@@ -176,7 +183,7 @@ func Read(ctx context.Context, inv *applet.Invocation, name string, opts int) ([
 			if _, err := io.ReadFull(br, buf); err != nil {
 				break
 			}
-			r := Parse(buf)
+			r := form.parse(buf)
 			if r.User == "runlevel" && r.Line == "~" {
 				runlevel = r.Sec
 			}
@@ -207,6 +214,15 @@ func Read(ctx context.Context, inv *applet.Invocation, name string, opts int) ([
 		}
 	}
 	return recs, nil
+}
+
+// sizeOf returns the size of the file f, or least when the file says less,
+// as a pipe does.
+func sizeOf(f fs.File, least int) int64 {
+	if fi, err := f.Stat(); err == nil && fi.Size() > int64(least) {
+		return fi.Size()
+	}
+	return int64(least)
 }
 
 // keep reports whether the record r passes the options opts.

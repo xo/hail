@@ -5254,8 +5254,6 @@ the work, and are not the tiers of D47.
 | A | `ss`, `netstat` | One reader of sockets for both. The two write different formats. |
 | A | `lscpu` | `/proc/cpuinfo` and `/sys/devices/system/cpu`. |
 | A | `iostat`, `mpstat` | `/proc/diskstats` and `/proc/stat`, over time, as `vmstat` reads them. |
-| A | `getfattr`, `setfattr` | Extended attributes in vfs (W84). |
-| A | `last` | A reader of wtmp. |
 | B | `lsof` | Every kind of open file in `/proc`. `fuser` reads a part of it. |
 | B | `lsns`, `lsmem` | `/proc/PID/ns`, and `/sys/devices/system/memory`. |
 | B | `lspci`, `lsusb`, `lsscsi` | The lists `pci.ids` and `usb.ids` give the names of devices. An applet can read the lists of the system, and show numbers when there are none. A copy in hail needs a look at the licenses and the size. |
@@ -5281,6 +5279,34 @@ today.
 The maintainer took these commands out on the same day: `ifconfig`, `route`,
 `arp`, `nameif`, `iptunnel`, `tc`, `rfkill`, `wall`, `add-shell`, `remove-shell`,
 `script` and `scriptreplay`.
+
+## W264. The applets getfattr, setfattr, last and lastb: Done
+
+`getfattr` and `setfattr` follow attr 2.6.0, and `last` and `lastb` follow
+util-linux 2.42.4. "getfattr and setfattr" and "last and lastb" in APPLETS.md
+say what each system has and what differs from the references.
+
+Three parts of hail grew:
+
+- `vfs` has the interface `Xattrs`, for Linux, macOS, FreeBSD, NetBSD and the
+  file system in memory.
+- `applets/internal/utmp` reads the log of logins of each system from its end.
+- `applet.Host` has the part `Logins`, which reads the log on macOS through the
+  C library, without cgo.
+
+A golden case can set and record the attributes of a file with `xattrs`, and
+leave out its tree with `notree`. The logs of the cases of `last` are in
+`applets/last/canned_test.go`.
+
+The binary of hail for Linux on amd64 grew by 310,723 bytes, or by 221,184 bytes
+without symbols.
+
+These parts are not done:
+
+- The event log of Windows for `last`.
+- Logs of big-endian machines.
+- The attributes of a link itself, and of a device, a FIFO or a socket, on
+  FreeBSD and NetBSD.
 
 ## W266. The guest tmux: Done
 

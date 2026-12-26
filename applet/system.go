@@ -40,6 +40,7 @@ func SystemHost() Host {
 		Sockets:     systemSockets{},
 		Pinger:      systemPinger{},
 		Fetch:       systemFetcher(),
+		Logins:      systemLogins(),
 	}
 }
 

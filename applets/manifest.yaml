@@ -1260,10 +1260,11 @@ applets:
     reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
   - name: getfattr
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: attr
+    package: getfattr
     suites: [toybox]
-    reason: "Extended attributes, which W84 adds to vfs. The format of the attr package (W260, tier A)."
+    reason: "They read and set extended attributes through vfs, with the format of the attr package (W264). OpenBSD and Windows have none that hail can reach."
   - name: getopt
     lists: [busybox]
     tier: "2"
@@ -1589,11 +1590,20 @@ applets:
     reason: "Daemons. They run once, for a long time, so the shell saves nothing."
   - name: last
     lists: [busybox]
-    tier: Later
+    tier: "2"
     browser: false
     reference: util-linux
+    package: last
     suites: [util-linux]
-    reason: "It reads wtmp, the log of logins (W260, tier A)."
+    reason: "It reads the log of logins of each system from its end: wtmp of Linux, NetBSD and OpenBSD, utx.log of FreeBSD, and the C library of macOS (W264). Windows has no such log."
+  - name: lastb
+    lists: [other]
+    tier: "2"
+    browser: false
+    reference: util-linux
+    package: last
+    suites: [util-linux]
+    reason: "The logins that failed, in btmp of Linux. It is last under another name (W264)."
   - name: less
     lists: [busybox]
     tier: "3"
@@ -2534,10 +2544,11 @@ applets:
     reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
   - name: setfattr
     lists: [busybox]
-    tier: Later
+    tier: "2"
     reference: attr
+    package: getfattr
     suites: [toybox]
-    reason: "Extended attributes, which W84 adds to vfs. The format of the attr package (W260, tier A)."
+    reason: "They read and set extended attributes through vfs, with the format of the attr package (W264). OpenBSD and Windows have none that hail can reach."
   - name: setfiles
     lists: [busybox]
     tier: Out

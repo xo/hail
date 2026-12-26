@@ -72,6 +72,10 @@ type Case struct {
 	// Files is the tree of files under the working directory before the
 	// run.
 	Files []File `yaml:"files,omitempty"`
+	// NoTree leaves the tree after the run out of the answer. It is for a
+	// program that only reads, and whose files are large, so that not every
+	// answer holds them again.
+	NoTree bool `yaml:"notree,omitempty"`
 	// Skip says why the case does not run in memory, such as a case that
 	// needs a terminal. The recorder still records it.
 	Skip string `yaml:"skip,omitempty"`
@@ -114,6 +118,17 @@ type File struct {
 	// default is the time when the run makes the tree. A symbolic link
 	// takes no Mtime, and an answer holds none.
 	Mtime string `yaml:"mtime,omitempty"`
+	// Xattrs holds the extended attributes of the file. An answer holds
+	// those of the namespace user only, because a system can add others.
+	Xattrs []Xattr `yaml:"xattrs,omitempty"`
+}
+
+// Xattr is one extended attribute of a [File].
+type Xattr struct {
+	Name  string `yaml:"name"`
+	Value string `yaml:"value,omitempty"`
+	// Value64 is the value in base64, as Data64 of a [File] is the data.
+	Value64 string `yaml:"value64,omitempty"`
 }
 
 // Goldens is the content of testdata/applets/golden/NAME.yaml.
@@ -143,7 +158,8 @@ type Answer struct {
 	// Signal is the number of the signal that ended the run, or 0.
 	Signal int `yaml:"signal,omitempty"`
 	// Files is the tree under the working directory after the run, with
-	// the mode of each file, when the case had a tree or made one.
+	// the mode of each file, when the case had a tree or made one, and has
+	// no NoTree.
 	Files []File `yaml:"files,omitempty"`
 }
 

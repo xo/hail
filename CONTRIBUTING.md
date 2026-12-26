@@ -1097,9 +1097,20 @@ find the ones that only fail in memory. The cases of `unshare` need user namespa
 the `unshare` of the host cannot make one, the tool skips them and says
 why. In the same way it skips the cases of `setarch` when the
 `setarch linux32` of the host fails, as it does on an arm64 processor
-that cannot run 32-bit programs. CI runs `-check` on Linux through the binaries and the links of Go
+that cannot run 32-bit programs. It skips a case whose files have `xattrs`,
+the extended attributes, when the temporary folder cannot hold them. A case
+with `notree: true` records no tree of files. CI runs `-check` on Linux through the binaries and the links of Go
 and of TinyGo. The runs of TinyGo are in the job "Test the TinyGo
 applets", apart from the unit tests of TinyGo.
+
+The cases of `last` and `lastb` hold logs in base64. The records of each log
+are in `applets/last/canned_test.go`. After a change there, write the logs into
+the cases, and record the answers again:
+
+```bash
+go test ./applets/last -run TestCanned -write
+TMPDIR=/dev/shm go run ./internal/cmd/appletgolden last lastb
+```
 
 ### The suites of coreutils, BusyBox and toybox
 

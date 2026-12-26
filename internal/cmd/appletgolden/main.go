@@ -581,7 +581,9 @@ func (r runner) run(c *applettest.Case) (*applettest.Answer, error) {
 	for i := range files {
 		files[i].Link = replaceWork(files[i].Link, forms)
 	}
-	a.Files = files
+	if !c.NoTree {
+		a.Files = files
+	}
 	return a, nil
 }
 
