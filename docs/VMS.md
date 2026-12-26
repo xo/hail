@@ -418,6 +418,19 @@ contrib/vm/hail-vm.sh test freebsd
 RUN=TestProcSubstFifo contrib/vm/hail-vm.sh test freebsd ./interp
 ```
 
+`ARGS` passes more flags to each test binary. The test `TestAttach` of tmux
+builds tmux with Go, which these VMs and Windows do not have. Build it on the
+host, in the folder of the package, and name it with a flag. The script copies
+the file into the VM. Delete it after the run:
+
+```bash
+GOOS=freebsd GOARCH=amd64 go build -o guests/tmux/internal/client/vm.tmux ./cmd/tmux
+```
+
+```bash
+ARGS=-client.tmux=vm.tmux contrib/vm/hail-vm.sh test freebsd ./guests/tmux/internal/client
+```
+
 No systemd runs in these VMs, so `contrib/contain.sh` cannot contain a
 run there. `hail-vm.sh` runs each command in them through sh, with
 `ulimit -u` (`ulimit -p` in NetBSD and OpenBSD) at the processes of `user`

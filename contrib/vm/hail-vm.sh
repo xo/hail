@@ -24,9 +24,10 @@
 # binaries into the VM with the files of the repository that git does not
 # ignore, runs each binary there in the folder of its package, and prints
 # its output. In Windows and macOS the default packages are ./syntax ./vfs
-# ./proc ./internal/compat. RUN=regexp passes -test.run to each binary. No
-# Go toolchain is needed in the VM. Go builds at most HAIL_VM_JOBS packages
-# at a time, 4 by default.
+# ./proc ./internal/compat. RUN=regexp passes -test.run to each binary, and
+# ARGS passes more flags, with a space between two of them. No Go toolchain is
+# needed in the VM. Go builds at most HAIL_VM_JOBS packages at a time, 4 by
+# default.
 #
 # `compat` builds hail and internal/cmd/compat for the VM with Go, copies
 # them into the VM with the YAML cases and the golden files, runs the cases
@@ -377,7 +378,7 @@ test_bsd() {
 	done
 	bsd_push "$which"
 	(cd "$tmp" && tar -czf - hail) | bsd_sh "$which" 'tar -xzf -'
-	local failed=0 args
+	local failed=0 args extra
 	for pkg in "${built[@]}"; do
 		rel=${pkg#./}
 		[ "$rel" = . ] && rel=
@@ -387,6 +388,8 @@ test_bsd() {
 		# that it prints where each test waits.
 		args=(-test.v -test.timeout="$((TIMEOUT > 60 ? TIMEOUT - 30 : TIMEOUT))s")
 		[ -n "${RUN:-}" ] && args+=(-test.run="$RUN")
+		read -ra extra <<< "${ARGS:-}"
+		args+=("${extra[@]}")
 		if ! HAIL_VM_DIR=/home/user/hail/$rel run "$which" "./$bin" "${args[@]}"; then
 			failed=$((failed + 1))
 		fi
@@ -473,9 +476,11 @@ test_vm() {
 		echo "== $build test $pkg on $name"
 		# A test binary of TinyGo has no -test.timeout. The limit of time
 		# of run holds for it.
-		local args=(-test.v)
+		local args=(-test.v) extra
 		[ "$build" = go ] && args+=(-test.timeout="${TIMEOUT}s")
 		[ -n "${RUN:-}" ] && args+=(-test.run="$RUN")
+		read -ra extra <<< "${ARGS:-}"
+		args+=("${extra[@]}")
 		case "$which" in
 			win)
 				if ! HAIL_VM_DIR=$vmdir run win "$vmdir$sep$bin" "${args[@]}"; then
