@@ -5163,3 +5163,44 @@ shortest expression with another group is `(a?$)*` on an empty text, where glibc
 sets no group.
 
 Decide whether hail follows glibc here.
+
+## W260. The next applets, in tiers
+
+The maintainer chose these commands on 2026-12-26, after `whois`, `ping`, `mtr`,
+`dig`, `drill` and `nslookup`. Tier A comes first. The letters give the order of
+the work, and are not the tiers of D47.
+
+| Tier | Commands | What the work needs |
+| --- | --- | --- |
+| A | `btop` | A screen of its own, with graphs, the mouse and the themes of btop. The numbers come from the same files as those of `top`. |
+| A | `nmap` | A design first, as below. |
+| A | `ss`, `netstat` | One reader of sockets for both. The two write different formats. |
+| A | `lscpu` | `/proc/cpuinfo` and `/sys/devices/system/cpu`. |
+| A | `iostat`, `mpstat` | `/proc/diskstats` and `/proc/stat`, over time, as `vmstat` reads them. |
+| A | `getfattr`, `setfattr` | Extended attributes in vfs (W84). |
+| A | `last` | A reader of wtmp. |
+| B | `lsof` | Every kind of open file in `/proc`. `fuser` reads a part of it. |
+| B | `lsns`, `lsmem` | `/proc/PID/ns`, and `/sys/devices/system/memory`. |
+| B | `lspci`, `lsusb`, `lsscsi` | The lists `pci.ids` and `usb.ids` give the names of devices. An applet can read the lists of the system, and show numbers when there are none. A copy in hail needs a look at the licenses and the size. |
+| C | `mount`, `umount`, `losetup`, `blkid`, `findfs` | The options of util-linux, `fstab`, and a probe of superblocks. Most uses need root. |
+| C | `nsenter` | A way to call `setns` before Go starts its threads (D57). |
+| C | `lzop`, `unlzop`, `lzopcat` | A compressor of LZO in pure Go. |
+
+A design of `nmap` must answer these questions:
+
+- Which scans go in. A scan that connects needs no rights. The others need raw
+  sockets, and so root on most systems.
+- Where the names of services come from. The data files of nmap are under the
+  license of nmap, so hail does not copy them. `/etc/services` or the list of
+  IANA can give the names.
+- What stays out. The scripts of nmap are programs in Lua, which rule 2 of D47
+  keeps out. The guess of an operating system and of a version needs the data
+  files.
+
+The files of `/proc` and `/sys` are those of Linux. D90 says how far the work for
+the other systems goes. W210 and W211 hold the calls that the applets use there
+today.
+
+The maintainer took these commands out on the same day: `ifconfig`, `route`,
+`arp`, `nameif`, `iptunnel`, `tc`, `rfkill`, `wall`, `add-shell`, `remove-shell`,
+`script` and `scriptreplay`.

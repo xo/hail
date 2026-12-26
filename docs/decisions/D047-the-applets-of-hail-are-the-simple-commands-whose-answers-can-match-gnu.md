@@ -1,6 +1,6 @@
 # D47. The applets of hail are the simple commands whose answers can match GNU
 
-Status: Proposed. Amended by D84 for the scope of patch.
+Status: Proposed. Amended by D84 for the scope of patch and by D90 for the systems other than Linux.
 
 The maintainer asked on 2026-12-06 for a build of hail for small images of
 embedded Linux, in which one binary runs the standard commands in its own

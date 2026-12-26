@@ -102,6 +102,10 @@ D47 holds the rules. An applet goes in when all of these hold:
 4. It is not a daemon, a login program or a tool that formats disks. Those
    gain nothing from the shell, and a fault in them costs much.
 
+An applet also runs on macOS, Windows and the BSD systems where the work for
+that is straightforward. Where it is not, hail leaves the applet or a part of
+it out on that system, with a message (D90).
+
 The tiers below set the order of the work:
 
 | Tier | Meaning |
@@ -150,6 +154,9 @@ compressors of W202 to W206, the programs of SSH (W207 to W209) and
 `cygpath` (D74). The same day the maintainer added `shasum` and `gzcat` to
 the list `other`, because scripts for macOS use them (W231), and moved `bc`
 from out to tier 3 (D77, W233).
+On 2026-12-26 the maintainer added `btop`, `nmap`, `ss`, `lscpu`, `lsmem` and
+`lsns` to the list `other`, and took 12 names out. W260 gives the order of the
+names that stay for later.
 `applets/manifest_test.go`
 fails on a name of either release with no row, when the variables
 `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
@@ -256,7 +263,7 @@ of coreutils are not repeated.
 | `unzip` | 3 | archive/zip of Go reads the format. The applet follows Info-ZIP UnZip 6.00, and extracts as safely as `tar`. "unzip and zip" below gives the design (W153). |
 | `ar`, `cpio` | 3 | Each format is small, and the applet reads and writes it itself. "ar and cpio" below says what differs (W202). |
 | `uncompress` | 2 | It is `compress -d` of ncompress 5.0. The `uncompress` that Arch Linux installs is a script of GNU gzip. "Compressors" below says what differs (W204). |
-| `lzop` | Later | It needs a format that Go does not have, or a pure Go module whose output is not yet compared. |
+| `lzop` | Later | It needs a format that Go does not have, or a pure Go module whose output is not yet compared (W260, tier C). |
 | `rpm`, `rpm2cpio`, `dpkg`, `dpkg-deb`, `makemime`, `reformime` | Out | Package managers and mail tools. |
 | `ps`, `top`, `vmstat`, `watch` | 3 | `ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen. |
 | `pgrep`, `pkill`, `pidof`, `killall`, `free`, `fuser`, `sysctl`, `dmesg`, `lsmod`, `chattr`, `lsattr`, `ipcs`, `ipcrm`, `renice`, `clear`, `reset`, `time` | 2 | Each reads `/proc`, `/sys` or one system call, and has one format. Outside Linux, the host gives what `/proc` gives there (W210, W211). `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program. |
@@ -264,9 +271,10 @@ of coreutils are not repeated.
 | `ip`, `ipaddr`, `iplink`, `iproute`, `iprule` | 3 | Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`. On macOS and the BSD systems it reads the routing socket, and shows these four without changes (W148). |
 | `wget`, `nc` | 3 | Each reaches the network through the parts `Resolver` and `Sockets` of the host (D49). `wget` follows GNU Wget, and `nc` follows openbsd-netcat, which Arch Linux installs (D51). "wget" and "nc" below list what each does (W157). |
 | `ping`, `ping6`, `nslookup` | Later | Each has its own output format and a network to test against. `ping` follows iputils (D51). |
-| `ifconfig`, `route`, `arp`, `netstat`, `nameif`, `iptunnel` | Later | net-tools, which iproute2 replaced. |
+| `netstat` | Later | The program of net-tools. It shares the reader of sockets with `ss` (W260, tier A). |
+| `ifconfig`, `route`, `arp`, `nameif`, `iptunnel` | Out | The older tools of net-tools, which iproute2 replaced. hail has `ip`. The maintainer took them out on 2026-12-26. |
 | `uuencode`, `uudecode` | 2 | The maintainer moved them to later on 2026-12-06, and asked for them on 2026-12-19 (W152). They follow GNU sharutils 4.15.2: the forms of uuencode and of base64, the mode in the header, and the messages of AutoOpts. "uuencode and uudecode" below lists what differs. |
-| `blkid`, `findfs`, `losetup`, `mount`, `umount` | Later | `mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks. |
+| `blkid`, `findfs`, `losetup`, `mount`, `umount` | Later | `mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks (W260, tier C). |
 | `lsblk` | 3 | It reads `/sys` and `/proc/self/mountinfo`, and has many columns and the formats of libsmartcols. "pstree and lsblk" below says what is off (W155). Outside Linux it is partial (W211). |
 | `init`, `linuxrc`, `runlevel`, `getty`, `login`, `su`, `sulogin`, `passwd`, `chpasswd`, `cryptpw`, `mkpasswd`, `adduser`, `addgroup`, `deluser`, `delgroup` | Out | Login, users and the first process. A fault there locks a system. |
 | `crond`, `crontab`, `syslogd`, `klogd`, `logread`, `httpd`, `ftpd`, `telnetd`, `tftpd`, `dnsd`, `inetd`, `tcpsvd`, `udpsvd`, `udhcpc`, `udhcpd`, `dhcprelay`, `dumpleases`, `zcip`, `fakeidentd`, `lpd`, `acpid`, `inotifyd`, `watchdog`, `ifplugd` | Out | Daemons. They run once, for a long time, so the shell saves nothing. |
@@ -275,7 +283,8 @@ of coreutils are not repeated.
 | `fdisk`, `mkfs.minix`, `mkfs.vfat`, `mkdosfs`, `mkswap`, `fsck`, `fsck.minix`, `swapon`, `swapoff`, `hdparm`, `pivot_root`, `switch_root`, `freeramdisk`, `fdflush`, `fdformat`, `raidautorun`, `rdev`, `volname`, `eject`, `mt`, `flash_lock`, `flash_unlock` | Out | They write disks or change the root of the system. |
 | `insmod`, `rmmod`, `modprobe`, `depmod`, `mdev`, `devmem`, `hwclock`, `adjtimex`, `rtcwake`, `readprofile` | Out | Kernel modules, devices and clocks, as root. |
 | `chvt`, `deallocvt`, `openvt`, `kbd_mode`, `loadfont`, `setfont`, `loadkmap`, `dumpkmap`, `setkeycodes`, `showkey`, `setconsole`, `setlogcons`, `fbset`, `fbsplash`, `beep`, `resize` | Out | The hardware of the console. |
-| `script`, `scriptreplay`, `last` | Later | A pseudo-terminal of their own, or wtmp. |
+| `last` | Later | It reads wtmp, the log of logins (W260, tier A). |
+| `script`, `scriptreplay` | Out | They record and replay a terminal. The maintainer took them out on 2026-12-26. |
 | `nmeter`, `killall5` | Out | `nmeter` is a command of BusyBox only. `killall5` is a program of sysvinit, which Arch Linux does not install. |
 | `usleep`, `fsync`, `pipe_progress`, `ttysize` | Out | Commands of BusyBox only. A script for a host does not use them. |
 
@@ -290,21 +299,21 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `uuidgen` | 2 | Random UUIDs with the options and the format of util-linux. |
 | `ipneigh` | 3 | Part of the family of `ip`. |
 | `unshare`, `setpriv` | Wrapper | Each sets namespaces or privileges of a process for the program that it runs. `unshare` starts its program as a child with the clone flags (D57). |
-| `nsenter` | Later | `setns` fails in a process with more than one thread, and Go has no `setns` between the fork and `execve` (D57). |
-| `add-shell`, `remove-shell` | Later | They edit `/etc/shells`, a file of the system, as debianutils does. |
-| `getfattr`, `setfattr` | Later | Extended attributes, which W84 adds to vfs. The format of the attr package. |
-| `iostat`, `mpstat` | Later | The formats of sysstat, and the statistics of the kernel over time. |
-| `lsof` | Later | Many formats, and every kind of open file in `/proc`. |
-| `lspci`, `lsscsi`, `lsusb` | Later | The names of devices come from databases of IDs that the image does not hold. |
-| `lzopcat`, `unlzop` | Later | Each needs a format that Go does not have, as for `lzop`. |
+| `nsenter` | Later | `setns` fails in a process with more than one thread, and Go has no `setns` between the fork and `execve` (D57). W260, tier C. |
+| `add-shell`, `remove-shell` | Out | They edit `/etc/shells`, a file of the system. The maintainer took them out on 2026-12-26. |
+| `getfattr`, `setfattr` | Later | Extended attributes, which W84 adds to vfs. The format of the attr package (W260, tier A). |
+| `iostat`, `mpstat` | Later | The formats of sysstat, and the statistics of the kernel over time (W260, tier A). |
+| `lsof` | Later | Many formats, and every kind of open file in `/proc` (W260, tier B). |
+| `lspci`, `lsscsi`, `lsusb` | Later | The names of devices come from databases of IDs that the image does not hold (W260, tier B). |
+| `lzopcat`, `unlzop` | Later | Each needs a format that Go does not have, as for `lzop` (W260, tier C). |
 | `xzcat` | 2 | `xz -dc` of the applet `xz` (W121, W156). |
 | `pstree` | 2 | The tree of processes, drawn with the characters of the terminal, as psmisc does (W155). |
 | `netcat` | 3 | The same program as `nc`, which follows openbsd-netcat (D51, W157). |
-| `rfkill` | Later | Radio devices, with the format of util-linux. |
-| `tc` | Later | Traffic control of iproute2, a large language of options. |
+| `rfkill` | Out | Radio devices. The maintainer took it out on 2026-12-26. |
+| `tc` | Out | Traffic control of iproute2, a large language of options. The maintainer took it out on 2026-12-26. |
 | `ts` | 2 | The `ts` of moreutils 0.70, with formats of time. It reads the clock of the invocation. "ts" below gives the design of `-r` (W152). |
 | `w` | 2 | The sessions of systemd-logind, or utmp when there are none, and `/proc`, with the format of procps-ng (W154). |
-| `wall` | Later | It writes to the terminals of other users. |
+| `wall` | Out | It writes to the terminals of other users. The maintainer took it out on 2026-12-26. |
 | `whois` | Later | A network client with its own format, as the whois package gives it. |
 | `[[` | Out | A keyword of bash, which the parser of hail reads. It is not a command. |
 | `ascii`, `crc32`, `fatattr`, `makedevs`, `minips`, `smemcap`, `ssl_client`, `ssl_server`, `unit`, `nuke`, `mim` | Out | Commands of BusyBox only, or its helpers. A script for a host does not use them. |
@@ -326,7 +335,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211 and W231 add:
+that W203 to W211, W231 and W260 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -343,6 +352,8 @@ that W203 to W211 and W231 add:
 | `cygpath` | 2 | On Windows only, for the scripts of Git Bash (D74, W211). |
 | `gzcat` | 2 | The name of `zcat` on macOS and the BSD systems. "Compressors" below says what differs there (W231). |
 | `shasum` | 1 | The program of the Perl module Digest::SHA, on the digests and the check of `sha256sum`. "shasum" below says what differs (W231). |
+| `btop`, `nmap`, `ss`, `lscpu` | Later | Tier A of W260, which comes next. |
+| `lsmem`, `lsns` | Later | Tier B of W260. |
 
 ### patch
 
