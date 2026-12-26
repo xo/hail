@@ -98,9 +98,9 @@ compile() {
 		;;
 	iproute2)
 		./configure
-		make -j"$jobs" SUBDIRS="lib ip"
+		make -j"$jobs" SUBDIRS="lib ip misc"
 		mkdir -p "$prefix/bin"
-		cp ip/ip "$prefix/bin/"
+		cp ip/ip misc/ss "$prefix/bin/"
 		return
 		;;
 	lz4)

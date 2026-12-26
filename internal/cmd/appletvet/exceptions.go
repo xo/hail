@@ -20,9 +20,10 @@ var hail = &policy{
 		"github.com/xo/hail/applets/...",
 	},
 	skip: map[string]string{
-		"github.com/xo/hail/applet/applettest":                  "the harness of the golden tests (D51), which only tests import",
-		"github.com/xo/hail/applets/internal/dnsclient/dnstest": "the server of the tests of dig, drill and nslookup, which only tests import",
-		"github.com/xo/hail/applets/internal/wrap/wraptest":     "the harness of the tests of the wrappers, which only tests import",
+		"github.com/xo/hail/applet/applettest":                   "the harness of the golden tests (D51), which only tests import",
+		"github.com/xo/hail/applets/internal/dnsclient/dnstest":  "the server of the tests of dig, drill and nslookup, which only tests import",
+		"github.com/xo/hail/applets/internal/sockets/sockettest": "the harness that compares ss and netstat with their references, which only tests import",
+		"github.com/xo/hail/applets/internal/wrap/wraptest":      "the harness of the tests of the wrappers, which only tests import",
 	},
 	exceptions: []exception{
 		{
@@ -162,6 +163,18 @@ var hail = &policy{
 			files:  []string{"icmp_windows.go"},
 			rules:  []string{"unsafe"},
 			reason: "the functions of iphlpapi that send an echo request take pointers, and golang.org/x/sys/windows has no wrapper for them",
+		},
+		{
+			pkg:    "github.com/xo/hail/applet",
+			files:  []string{"socktable_windows.go"},
+			rules:  []string{"system", "unsafe"},
+			reason: "the functions of iphlpapi that list the sockets take pointers, and golang.org/x/sys/windows has no wrapper for them (D49, W262)",
+		},
+		{
+			pkg:    "github.com/xo/hail/applet",
+			files:  []string{"multicast_net.go"},
+			rules:  []string{"network"},
+			reason: "the groups of multicast of the links are an optional part of the SocketTable of Host, for netstat -g (D49, W262)",
 		},
 		{
 			pkg:    "github.com/xo/hail/applet",

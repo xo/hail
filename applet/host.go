@@ -69,6 +69,8 @@ type Host struct {
 	// Sockets opens connections, listeners and sockets of datagrams, for
 	// nc and wget.
 	Sockets Sockets
+	// SocketTable lists the sockets of the system, for ss and netstat.
+	SocketTable SocketTable
 	// Pinger sends echo requests of ICMP, for ping and mtr.
 	Pinger Pinger
 	// NameServers gives the servers of DNS of the system. It is nil where

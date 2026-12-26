@@ -188,13 +188,6 @@ func TestSystem(t *testing.T) {
 	}
 	for _, args := range [][]string{nil, {"-P", "ALL"}} {
 		stdout, stderr, st := runMpstat(context.Background(), vfs.OS(), applet.SystemHost(), args...)
-		if runtime.GOOS == "darwin" && args != nil {
-			// macOS gives the times of all processors together.
-			if st != 2 || !strings.Contains(stderr, "each processor") {
-				t.Errorf("%q: got status %d, %q, %q", args, st, stdout, stderr)
-			}
-			continue
-		}
 		t.Log(stdout)
 		got := rows(stdout)
 		if st != 0 || stderr != "" || len(got) == 0 || !strings.HasPrefix(got[0], "all ") || args != nil && len(got) < 2 {

@@ -41,6 +41,7 @@ func SystemHost() Host {
 		NameServers: systemNameServers(),
 		Resolver:    systemSockets{},
 		Sockets:     systemSockets{},
+		SocketTable: systemSocketTable(),
 		Pinger:      systemPinger{},
 		Fetch:       systemFetcher(),
 		Logins:      systemLogins(),

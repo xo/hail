@@ -966,6 +966,32 @@ go run ./internal/cmd/ianaports /usr/share/iana-etc/port-numbers.iana
 Do not open the data files or the source of Nmap for this work, and do not make
 the list in `applets/nmap/common.go` from the output of Nmap (D93).
 
+### Testing ss and netstat
+
+The sockets of a host change all the time. So the cases of these two applets are
+not in `testdata/applets`. Each applet has its command lines in
+`testdata/cases.yaml` of its package, and the answers of its reference in
+`testdata/golden.yaml`. The sockets of the cases never change:
+
+- For `ss`, `dump_test.go` builds the messages that the kernel sends through
+  netlink. The recorder gives them to the reference through a small library in C,
+  `testdata/shim.c`, which takes the place of the socket of netlink.
+- For `netstat`, `netstat_test.go` holds the files of `/proc/net`. The recorder
+  mounts them over `/proc` in a namespace of its own.
+
+To record the answers after a change to the cases, you need Linux, a C compiler,
+net-tools 2.10, and `ss` of iproute2 7.4.0, which `contrib/build-references.sh`
+builds. Put that `ss` first on `PATH`, and run this for one package at a time:
+
+```bash
+contrib/contain.sh timeout 100 go test ./applets/ss -run TestRecord -record
+```
+
+`TestLive` opens sockets in a network namespace of its own, and compares the applet
+with the reference there. `TestReference` of `ss` compares random command lines on
+random sockets, with the flags `-random N` and `-seed S`. Both skip when the program
+on `PATH` is not the pinned release.
+
 ### A case on a terminal
 
 The standard input, output and error of a case are pipes. A case that

@@ -1,6 +1,8 @@
 package applet
 
 import (
+	"encoding/binary"
+	"slices"
 	"testing"
 
 	"golang.org/x/sys/unix"
@@ -60,5 +62,23 @@ func TestFromKernel(t *testing.T) {
 		if got := fromKernel(tt.from); got != tt.want {
 			t.Errorf("fromKernel(%v) = %v, want %v", tt.from, got, tt.want)
 		}
+	}
+}
+
+// TestRouteMetrics checks that a route has the metrics that the kernel gives.
+func TestRouteMetrics(t *testing.T) {
+	attr := func(typ uint16, v []byte) []byte {
+		b := binary.NativeEndian.AppendUint16(nil, uint16(4+len(v)))
+		return append(binary.NativeEndian.AppendUint16(b, typ), v...)
+	}
+	num := func(v uint32) []byte { return binary.NativeEndian.AppendUint32(nil, v) }
+	metrics := slices.Concat(attr(unix.RTAX_ADVMSS, num(1400)), attr(unix.RTAX_WINDOW, num(5000)), attr(unix.RTAX_RTT, num(2400)))
+	body := append([]byte{unix.AF_INET, 8, 0, 0, 254, 0, 0, 1, 0, 0, 0, 0}, slices.Concat(attr(unix.RTA_DST, []byte{10, 0, 0, 0}), attr(unix.RTA_METRICS, metrics))...)
+	r, ok := parseRoute(netlinkMessage{typ: unix.RTM_NEWROUTE, body: body})
+	if !ok || !r.HasMetrics || r.AdvMSS != 1400 || r.Window != 5000 || r.RTT != 2400 {
+		t.Errorf("%v: %+v", ok, r)
+	}
+	if r, ok := parseRoute(netlinkMessage{typ: unix.RTM_NEWROUTE, body: body[:20]}); !ok || r.AdvMSS != 0 {
+		t.Errorf("a route without metrics: %v: %+v", ok, r)
 	}
 }

@@ -2029,9 +2029,11 @@ applets:
     reason: "The same program as `nc`, which follows openbsd-netcat (D51, W157)."
   - name: netstat
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: net-tools
-    reason: "The program of net-tools. It shares the reader of sockets with `ss` (W260, tier A)."
+    package: netstat
+    reason: "The program of net-tools, on every system (D51, W262). It shares the reader of sockets with `ss`, and takes the routes and the links from the part NetConfig. \"ss and netstat\" below lists what each system has."
   - name: nice
     lists: [coreutils, busybox]
     tier: Wrapper
@@ -2739,9 +2741,11 @@ applets:
     reason: "The maintainer chose it on 2026-12-19 (W152). It reads the whole standard input, and then writes it to a file, or adds it with `-a`. It writes the file in place and not through a temporary file and a rename, so it keeps the file, its links and its mode."
   - name: ss
     lists: [other]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: iproute2
-    reason: "The sockets of the system, with the format of iproute2 (W260, tier A)."
+    package: ss
+    reason: "The sockets of the system, with the format of iproute2 (W262). It lists them through the part SocketTable of the host, which asks the kernel of Linux through netlink. \"ss and netstat\" below lists what each system has."
   - name: ssh
     lists: [other]
     tier: "3"

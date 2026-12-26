@@ -185,6 +185,12 @@ type Route struct {
 	// when HasPref is true.
 	Pref    uint8
 	HasPref bool
+	// AdvMSS, Window and RTT are the metrics RTA_METRICS of the route: the
+	// segment size to tell the peer, the limit of the window, and the round
+	// trip time in units of 1/8 ms. Each is 0 when the route does not set
+	// it. HasMetrics is true when the system says so for each route.
+	AdvMSS, Window, RTT uint32
+	HasMetrics          bool
 	// Nexthops holds the next hops of a route with many.
 	Nexthops []Nexthop
 }

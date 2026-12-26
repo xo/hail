@@ -1,0 +1,135 @@
+# The command lines of ss. A backslash takes the next character as it is.
+- ss
+- ss -a
+- ss -n
+- ss -an
+- ss -t
+- ss -tan
+- ss -tanH
+- ss -tanQ
+- ss -tar
+- ss -tane
+- ss -tano
+- ss -tani
+- ss -tanm
+- ss -tanp
+- ss -tanpH
+- ss -tanemipo --tos --cgroup --inet-sockopt
+- ss -tanemipoO --tos --cgroup --inet-sockopt
+- ss -l
+- ss -ltn
+- ss -lntp
+- ss -B
+- ss -ua
+- ss -uanpem
+- ss -wa
+- ss -wane
+- ss -x
+- ss -xa
+- ss -xapem
+- ss -0a
+- ss -0apem
+- ss -f netlink -a
+- ss -f netlink -anpem
+- ss --vsock -a
+- ss --xdp -ane
+- ss -Manei
+- ss -Sanei
+- ss -4 -a
+- ss -6 -an
+- ss -f inet -ltn
+- ss -f unix -l
+- ss -A all -an
+- ss -A inet -an
+- ss -A tcp,udp -an
+- ss -A all,!tcp,!udp -an
+- ss -A unix_stream -a
+- ss --socket=vsock_stream -a
+- ss --query unix_seqpacket -a
+- COLUMNS=80 ss -an
+- COLUMNS=80 ss -tan
+- COLUMNS=80 ss -tane
+- COLUMNS=132 ss -tanp
+- COLUMNS=40 ss -tan
+- COLUMNS=10 ss -tan
+- COLUMNS=300 ss -xape
+- COLUMNS=0 ss -tan
+- ss -tn state established
+- ss -tn state ESTABLISHED
+- ss -tn state connected
+- ss -tn state bucket
+- ss -tn exclude listening
+- ss -tn state all exclude time-wait
+- ss -t state foo
+- ss -t state
+- ss -tn state established \( dport = :22 or sport = :ssh \)
+- ss -tan sport = :22
+- ss -tan sport = :ssh or dport = :https
+- ss -tan sport 22
+- ss -tan sport != 22 and not dport = 0
+- ss -tan sport \> 1023
+- ss -tan sport ge 631 sport le 8080
+- ss -tan dport = :nosuch
+- ss -tan src 127.0.0.1
+- ss -tan src 127.0.0.1:22
+- ss -tan src 127/8
+- ss -tan dst 198.51.100.0/24
+- ss -tan dst 198.51.100.0/33
+- ss -tan src [::1]
+- ss -tan src [::1
+- ss -tan src 2001:db8::/32
+- ss -tan src \*:22
+- ss -tan src localhost
+- ss -tan src inet6:\*
+- ss -a src unix:/run/\*
+- ss -a src unix:@\*
+- ss -xa src /run/a.sock
+- ss -a src link:ip
+- ss -a src netlink:rtnl:kernel
+- ss -a sport = vsock:1024
+- ss -tan dev lo
+- ss -tan dev != lo
+- ss -tan dev nosuch
+- ss -tan fwmark = 51
+- ss -tan fwmark = 0x33/0xff
+- ss -tan fwmark x
+- ss -tan autobound
+- ss -tan foo
+- ss -tan foo bar
+- ss -tan sport
+- ss -tan sport = :22 or
+- ss -tan \( sport = :22
+- ss -tan sport = :22 \)
+- ss -tan not
+- ss -tan cgroup /
+- ss -tan cgroup /sys/fs/cgroup/nosuch
+- ss -tan -F filter
+- ss -tan -F -
+- ss -tan -F bad
+- ss -tan -F nosuch
+- ss -F filter -F filter
+- ss -A foo
+- ss -f foo
+- ss -A tcp,,udp
+- ss -A !all
+- ss --foo
+- ss -k
+- ss -A
+- ss --nu
+- ss --no-que -t -a
+- ss --re=1
+- ss -t -- -a
+- ss -s
+- ss -s -t
+- ss -s -4 dst 198.51.100.9
+- ss -s state foo
+- ss --help=1
+- TCPDIAG_FILE=nosuch ss -t
+- ss -A unix_dgram state established exclude established
+- ss -6 -w state all exclude all
+- ss -w exclude all
+- ss -a autobound
+- ss -a not autobound
+- ss state connected
+- ss state synchronized
+- ss exclude big

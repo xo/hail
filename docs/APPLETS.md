@@ -159,10 +159,11 @@ moved `nslookup` from later to tier 3 (D89, W258, W259).
 The same day the maintainer added `btop`, `nmap`, `ss`, `lscpu`, `lsmem` and
 `lsns` to that list, and took 12 names out. W260 gives the order of the names
 that stay for later. The first tier of W260 came into hail that day too: `btop`
-(D91, W261), `nmap` (D93, W265), `lscpu`, `iostat` and `mpstat` (W263), and
-`getfattr`, `setfattr`, `last` and `lastb` (W264). `applets/manifest_test.go`
-fails on a name of either release with no row, when the variables
-`HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
+(D91, W261), `nmap` (D93, W265), `ss` and `netstat` (W262), `lscpu`, `iostat`
+and `mpstat` (W263), and `getfattr`, `setfattr`, `last` and `lastb` (W264).
+`applets/manifest_test.go` fails on a name of either release with no row, when
+the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
+sources.
 
 The tables below group the names. Where a table and the manifest differ,
 the manifest holds the current state.
@@ -275,7 +276,7 @@ of coreutils are not repeated.
 | `wget`, `nc` | 3 | Each reaches the network through the parts `Resolver` and `Sockets` of the host (D49). `wget` follows GNU Wget, and `nc` follows openbsd-netcat, which Arch Linux installs (D51). "wget" and "nc" below list what each does (W157). |
 | `ping`, `ping6` | 3 | Each reaches the network through the part `Pinger` of the host, which needs no root on Linux, macOS and Windows. They follow iputils (D51). "ping" below lists what is off (W256). |
 | `nslookup` | 3 | It follows nslookup of BIND, on the engine of `dig` and `drill`. "dig, drill and nslookup" below lists what each does (D89, W259). |
-| `netstat` | Later | The program of net-tools. It shares the reader of sockets with `ss` (W260, tier A). |
+| `netstat` | 3 | The program of net-tools, on every system. It shares the reader of sockets with `ss`. "ss and netstat" below lists what each system has (W262). |
 | `ifconfig`, `route`, `arp`, `nameif`, `iptunnel` | Out | The older tools of net-tools, which iproute2 replaced. hail has `ip`. The maintainer took them out on 2026-12-26. |
 | `uuencode`, `uudecode` | 2 | The maintainer moved them to later on 2026-12-06, and asked for them on 2026-12-19 (W152). They follow GNU sharutils 4.15.2: the forms of uuencode and of base64, the mode in the header, and the messages of AutoOpts. "uuencode and uudecode" below lists what differs. |
 | `blkid`, `findfs`, `losetup`, `mount`, `umount` | Later | `mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks (W260, tier C). |
@@ -341,7 +342,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211, W231, W260, W263 and W264 add:
+that W203 to W211, W231, W260 and W262 to W264 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -361,6 +362,7 @@ that W203 to W211, W231, W260, W263 and W264 add:
 | `lastb` | 2 | `last` on the logins that failed, in `/var/log/btmp` of Linux (W264). |
 | `btop` | 3 | It draws the state of the system on the whole terminal. The maintainer asked for it on 2026-12-26. "btop" below says what is in (W261, D91). |
 | `lscpu` | 3 | It reads `/proc/cpuinfo` and `/sys`, and has the formats of libsmartcols. "lscpu" below says what is off (W263). |
+| `ss` | 3 | The sockets of the system, with the format of iproute2. "ss and netstat" below lists what each system has (W262). |
 | `lsmem`, `lsns` | Later | Tier B of W260. |
 
 ### patch
@@ -774,7 +776,7 @@ only.
 
 | System | `iostat` | `mpstat` |
 | --- | --- | --- |
-| macOS | `-c` only. The counters of the disks need IOKit, and `iostat` says so with status 1. | The line of all processors. `-P` gives an error. |
+| macOS | `-c` only. The counters of the disks need IOKit, and `iostat` says so with status 1. | Yes, without `-I` |
 | FreeBSD | All but the merged requests and the flushes | Yes, with `-I SUM` |
 | NetBSD | The counts, the sizes, the queue and `%util` | Yes, without `-I` |
 | OpenBSD | The counts, the sizes and `%util` | Yes, without `-I` |
@@ -1148,6 +1150,7 @@ The applets differ from util-linux in these ways:
   nothing, because only `-C` gives colors.
 - `column` takes `--color` and `--color=` from ox as one empty value, and
   reads the arguments again to tell them apart.
+
 ### curl
 
 The maintainer decided on 2026-12-19 that `curl` is an applet with the
@@ -1768,6 +1771,7 @@ for `uuencode`. The applets differ in these points:
 - Both take the numbers of the errors of the system from the
   errors of Linux, as sharutils writes them in `fserr 2 (No such file or
   directory)`, on every system.
+
 ### getfattr and setfattr
 
 `getfattr` and `setfattr` follow attr 2.6.0 (W264). They have every flag of the
@@ -2351,6 +2355,110 @@ whole frames. They also run the applet on `applettest.Console` with a clock that
 the test moves, and make sure that the terminal gets its state back after `q`, a
 signal, a hang up, a stop and a panic. `TestHost` reads the system that runs it.
 
+### ss and netstat
+
+`ss` follows iproute2 7.4.0, and `netstat` follows net-tools 2.10 (W262). Both
+list the sockets through the part `SocketTable` of `Host`. The columns, the
+messages and the exit statuses are those of the references. The help is in the
+words of hail (D53). `netstat` takes the flags of net-tools on every system
+(D51), and not those of the `netstat` that macOS, Windows and the BSD systems
+have.
+
+A socket has a kind, such as TCP or Unix, and each system lists some kinds and
+some fields:
+
+| System | Where the sockets come from | Kinds |
+| --- | --- | --- |
+| Linux | Netlink, with the protocol `sock_diag`. When the kernel has no `sock_diag` for a kind, the files of `/proc/net` | TCP, MPTCP, UDP, UDP-Lite, SCTP, raw, Unix, packet, netlink, vsock, XDP |
+| macOS | The tables `pcblist_n` of sysctl | TCP, UDP, raw, Unix |
+| FreeBSD | The tables `pcblist` and `kern.file` of sysctl | TCP, UDP, UDP-Lite, raw, Unix |
+| NetBSD | The tables `pcblist` and `kern.file2` of sysctl | TCP, UDP, raw, Unix |
+| OpenBSD | The table `kern.file` of sysctl | TCP, UDP, raw, Unix |
+| Windows | `GetExtendedTcpTable` and `GetExtendedUdpTable` | TCP, UDP |
+| The browser and WASI | None. The commands fail with a message | |
+
+| Field | Linux | macOS, FreeBSD | NetBSD | OpenBSD | Windows |
+| --- | --- | --- | --- | --- | --- |
+| The queues | Yes | Yes | Yes | Yes | `-` |
+| The process, `-p` | Yes | Yes | Root only | Yes | Yes |
+| The user, `-e` | Yes | Yes | No | Yes | No |
+| Whether a Unix socket listens | Yes | Yes | No | No | No Unix sockets |
+| Timers, `-o` | Yes | No | No | No | No |
+| `ss -i`, `-m`, `--tos`, `--cgroup` | Yes | No | No | No | No |
+
+A column that the system cannot fill shows `-`. A flag that asks for such a field,
+or a kind that the user names and the system does not list, fails with a
+message and the status 1. Without a named kind, the two commands list the kinds
+that the system has. A normal user sees the processes that the system shows to
+that user.
+
+`netstat` has more than the list of sockets:
+
+| Flag | Linux | macOS, FreeBSD, NetBSD, OpenBSD | Windows |
+| --- | --- | --- | --- |
+| `-r`, the routes | `NetConfig`, and `/proc/net/ipv6_route` | `NetConfig`, as `ip route` | A message |
+| `-i`, the links | `NetConfig` | `NetConfig`, as `ip -s link` | A message |
+| `-g`, the groups of multicast | `/proc/net/igmp` and `igmp6` | macOS and FreeBSD, without the counts. NetBSD and OpenBSD give a message | Without the counts |
+| `-s`, the counters | `/proc/net/snmp`, `netstat` and `snmp6` | A message | A message |
+
+`ss -s` reads the counts of `/proc/net/sockstat`. On another system it counts the
+sockets that the system lists, and shows `-` for the orphans and the fragments.
+
+The names of ports come from `/etc/services`, and those of protocols from
+`/etc/protocols`. A system without these files shows numbers.
+
+The language of filters of `ss` is in: `state`, `exclude`, `src`, `dst`,
+`sport`, `dport`, `dev`, `fwmark`, `cgroup`, `autobound`, and the words `and`,
+`or` and `not`.
+
+These flags of `ss` are out, and each fails with a message:
+
+- `-K`, because hail does not close the sockets of other programs.
+- `-E`, which waits for the sockets that end.
+- `-N`. Run `ip netns exec` in its place.
+- `-Z` and `-z`. hail does not read the contexts of SELinux.
+- `-b`, `--bpf-maps`, `--bpf-map-id` and `--tipc`.
+
+`ss` differs from the reference in these points:
+
+- A control character in the name of a program or of a socket shows as `?` (D82).
+  The widths of the columns count characters, and not bytes.
+- In a filter, a name such as `:ssh` gives the port of any protocol of
+  `/etc/services`. The reference takes the protocol of the table.
+- The filter `dst netlink:rtnl` matches no socket. The reference matches some.
+  The CID of an address of vsock counts in a filter. The reference ignores it.
+- `-A packet_raw` and `-A packet_dgram` each show one type. The reference shows
+  both.
+- The names of the ports of SCTP and MPTCP come from any protocol of
+  `/etc/services`.
+- `-O` writes no `t` before `umem`, which the reference adds by mistake.
+- The reference says on the standard error that it cannot open a control group.
+  hail does not.
+- The reference has no list when the kernel has no `sock_diag`. hail reads
+  `/proc/net`.
+
+`netstat` differs from the reference in these points:
+
+- `-ie`, which writes the links as `ifconfig` does, is out. The message names
+  `ip -s addr`.
+- `-M`, `-Z` and the families AX.25, IPX, NET/ROM, ROSE and X.25 give a message.
+  `--ddp`, `--l2cap` and `--rfcomm` are unknown flags.
+- The path of a Unix socket shows whole. The reference cuts it at the first
+  space.
+- `-4` and `-6` choose the associations of SCTP too, and each address of IPv6
+  of an association shows. The reference repeats the first one.
+- The name of a host in the domain of this host shows whole.
+- A byte that a terminal does not print shows as `?` (D82).
+- A line of `/proc` that hail cannot read gives a warning. The reference shows the
+  values of the line before it.
+
+The part `SocketTable` can serve `fuser` outside Linux later. W262 says where.
+
+The tests in `applets/ss` and `applets/netstat` hold the answers of the
+references to sockets that never change. On Linux, they also open sockets in a
+network namespace of their own, and compare the applets with the references there.
+CONTRIBUTING.md says how to record the answers.
+
 ### The programs of SSH
 
 `ssh`, `sshd`, `scp`, `sftp`, `sftp-server`, `ssh-keygen`, `ssh-agent` and
@@ -2874,6 +2982,8 @@ type Host struct {
 	// NameServers gives the servers of DNS on Windows, for dig, drill and
 	// nslookup. It is nil where /etc/resolv.conf names them.
 	NameServers NameServers
+	// SocketTable lists the sockets of the system, for ss and netstat.
+	SocketTable SocketTable
 	Fetch    Fetcher  // the requests of a browser, for curl and wget, nil outside one
 
 	Params Params // the parameters of the kernel, for sysctl outside Linux
@@ -3395,6 +3505,8 @@ work. An applet reads these inputs:
   that Go builds into the binary, `time/tzdata`. The maintainer decided
   this on 2026-12-07, for Windows and for containers without zone files.
   It adds about 400 KB to a binary.
+- Names, through vfs: `/etc/services` and `/etc/protocols`, for `ss` and
+  `netstat`. `ss` also reads the variable `TCPDIAG_FILE`.
 - Files of configuration, through vfs: the `terminal-colors.d` of
   util-linux, the `toprc` of top, `sysctl.conf` and `sysctl.d`, the magic
   files of file, and the terminfo database.

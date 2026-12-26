@@ -41,6 +41,7 @@ every other agent read the same rules. Edit this file, not that one.
 | Checking the rules of an applet with the analyzer | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing the programs of SSH against OpenSSH | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing dig, drill and nslookup against BIND and ldns | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Testing ss and netstat against iproute2 and net-tools | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Following GoAWK in the copy that the applet awk runs | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the cases of the applets through their binaries, the suites of coreutils, BusyBox and toybox, and the comparison on random runs | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the tests of turtle under hail | [CONTRIBUTING.md](CONTRIBUTING.md) |

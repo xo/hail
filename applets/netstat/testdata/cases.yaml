@@ -1,0 +1,114 @@
+# The command lines of netstat. A name before a colon chooses the files of the
+# system, as scenes in netstat_test.go names them.
+- netstat
+- netstat -a
+- netstat -an
+- netstat -l
+- netstat -ln
+- netstat -al
+- netstat -t
+- netstat -tn
+- netstat -tan
+- netstat -tln
+- netstat -tanW
+- netstat -taW
+- netstat -tane
+- netstat -taee
+- netstat -tae --numeric-users
+- netstat -ta --numeric-hosts
+- netstat -ta --numeric-ports
+- netstat -tano
+- netstat -tanp
+- netstat -tanpeo
+- netstat -tulpn
+- netstat -uan
+- netstat -u
+- netstat -uano
+- netstat -Uan
+- netstat -wa
+- netstat -wano
+- netstat -San4
+- netstat -San4ep
+- netstat -Sl4
+- netstat -S4
+- netstat -x
+- netstat -xa
+- netstat -xl
+- netstat -xanp
+- netstat -xaeo
+- netstat -4
+- netstat -4an
+- netstat -6an
+- netstat -46tn
+- netstat -A inet -tn
+- netstat -A inet6 -tn
+- netstat -A inet,unix -n
+- netstat --protocol=unix -a
+- netstat --inet -an
+- netstat --inet6 -an
+- netstat --unix
+- netstat -A foo
+- netstat --ax25
+- netstat --ipx
+- netstat -A x25
+- netstat -tx
+- netstat extra -tn words
+- netstat -r
+- netstat -rn
+- netstat -rne
+- netstat -rnee
+- netstat -rneee
+- netstat -rnF
+- netstat -rnFC
+- netstat -rn4
+- netstat -r6
+- netstat -r6n
+- netstat -r6nC
+- netstat -r6nFC
+- netstat -rn46
+- netstat -rn -A unix
+- netstat -g
+- netstat -gn
+- netstat -g4
+- netstat -g6n
+- netstat -gxn
+- netstat -gtn
+- netstat -s
+- netstat -st
+- netstat -su
+- netstat -sw
+- netstat -sS
+- netstat -sU
+- netstat -s6
+- netstat -s6t
+- netstat -s6u
+- netstat -s6w
+- netstat -s46
+- netstat -sx
+- netstat -M
+- netstat -Z
+- netstat -ri
+- netstat -rs
+- netstat -is
+- netstat --foo
+- netstat -k
+- netstat -A
+- netstat --num
+- netstat --stat
+- "bare: netstat"
+- "bare: netstat -t"
+- "bare: netstat -t6"
+- "bare: netstat -u"
+- "bare: netstat -w"
+- "bare: netstat -S"
+- "bare: netstat -x"
+- "bare: netstat -s"
+- "bare: netstat -s6"
+- "bare: netstat -sS"
+- "bare: netstat -g"
+- "bare: netstat -r6"
+- "old: netstat -an"
+- "old: netstat -tan"
+- "old: netstat -s"
+- "old: netstat -gn"
+- "old: netstat -rnC"

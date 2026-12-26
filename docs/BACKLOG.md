@@ -5249,11 +5249,11 @@ the work, and are not the tiers of D47.
 
 | Tier | Commands | What the work needs |
 | --- | --- | --- |
-| A | `btop` | A screen of its own, with graphs, the mouse and the themes of btop. The numbers come from the same files as those of `top`. |
-| A | `nmap` | The design in D93. |
-| A | `ss`, `netstat` | One reader of sockets for both. The two write different formats. |
-| A | `lscpu` | `/proc/cpuinfo` and `/sys/devices/system/cpu`. |
-| A | `iostat`, `mpstat` | `/proc/diskstats` and `/proc/stat`, over time, as `vmstat` reads them. |
+| A | `btop` | Done (W261). A screen of its own, with graphs, the mouse and the themes of btop. The numbers come from the same files as those of `top`. |
+| A | `nmap` | Done (W265). The design in D93. |
+| A | `ss`, `netstat` | Done (W262). One reader of sockets for both. The two write different formats. |
+| A | `lscpu` | Done (W263). `/proc/cpuinfo` and `/sys/devices/system/cpu`. |
+| A | `iostat`, `mpstat` | Done (W263). `/proc/diskstats` and `/proc/stat`, over time, as `vmstat` reads them. |
 | B | `lsof` | Every kind of open file in `/proc`. `fuser` reads a part of it. |
 | B | `lsns`, `lsmem` | `/proc/PID/ns`, and `/sys/devices/system/memory`. |
 | B | `lspci`, `lsusb`, `lsscsi` | The lists `pci.ids` and `usb.ids` give the names of devices. An applet can read the lists of the system, and show numbers when there are none. A copy in hail needs a look at the licenses and the size. |
@@ -5287,6 +5287,29 @@ These parts are open:
 - The temperatures on NetBSD and OpenBSD, which `envsys` and `hw.sensors` hold.
 - The choice of a battery on a machine with two, with the option
   `selected_battery`.
+
+## W262. The applets ss and netstat: Done
+
+`ss` follows iproute2 7.4.0, and `netstat` follows net-tools 2.10. Both use the
+part `SocketTable` of the host, which has a reader for Linux, macOS, FreeBSD,
+NetBSD, OpenBSD and Windows. "ss and netstat" of [APPLETS.md](APPLETS.md) lists
+what each system has, what is out and what differs. The flag `-r` needed the
+metrics of a route, so `NetConfig` gives them on Linux.
+
+The tests ran on Linux and on macOS 15 on 2026-12-26. On macOS, the lists had the
+same sockets as those of the `netstat` of the system. The readers for FreeBSD,
+NetBSD, OpenBSD and Windows ran on the same day in the VMs, where
+`TestSystemSockets` in `applet` found its own sockets.
+
+The part `SocketTable` can give `fuser` the sockets of TCP and UDP outside Linux:
+
+- On macOS, FreeBSD, OpenBSD and Windows, each socket names its processes. On
+  NetBSD, it names them to root only.
+- macOS names one process for each socket, the last one that used it.
+- For a Unix socket, `fuser` needs the file behind the path. The part gives the
+  path only.
+
+`fuser` did not change.
 
 ## W263. The applets lscpu, iostat and mpstat: Done
 

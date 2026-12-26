@@ -137,7 +137,7 @@ func (systemNetConfig) NSID(f any) (int32, error) {
 	return -1, nil
 }
 
-// netlinkSocket is a socket of rtnetlink.
+// netlinkSocket is a socket of netlink.
 type netlinkSocket struct {
 	fd  int
 	seq uint32
@@ -145,7 +145,12 @@ type netlinkSocket struct {
 
 // openNetlink opens a socket of rtnetlink.
 func openNetlink() (*netlinkSocket, error) {
-	fd, err := unix.Socket(unix.AF_NETLINK, unix.SOCK_RAW|unix.SOCK_CLOEXEC, unix.NETLINK_ROUTE)
+	return openNetlinkProtocol(unix.NETLINK_ROUTE)
+}
+
+// openNetlinkProtocol opens a socket of netlink for the protocol proto.
+func openNetlinkProtocol(proto int) (*netlinkSocket, error) {
+	fd, err := unix.Socket(unix.AF_NETLINK, unix.SOCK_RAW|unix.SOCK_CLOEXEC, proto)
 	if err != nil {
 		return nil, fmt.Errorf("netlink: %w", err)
 	}
@@ -220,7 +225,10 @@ func (s *netlinkSocket) request(typ uint16, flags uint16, body []byte) ([]netlin
 				return out, nil
 			}
 			out = append(out, netlinkMessage{typ: mtype, body: append([]byte(nil), mbody...)})
-			if mflags&unix.NLM_F_MULTI == 0 && flags&unix.NLM_F_ACK == 0 {
+			// sock_diag gives the associations of SCTP without the flag
+			// NLM_F_MULTI in the middle of a dump, which ends with
+			// NLMSG_DONE only.
+			if mflags&unix.NLM_F_MULTI == 0 && flags&unix.NLM_F_ACK == 0 && flags&unix.NLM_F_DUMP != unix.NLM_F_DUMP {
 				return out, nil
 			}
 		}
@@ -233,11 +241,6 @@ func (s *netlinkSocket) request(typ uint16, flags uint16, body []byte) ([]netlin
 func fromKernel(from unix.Sockaddr) bool {
 	sa, ok := from.(*unix.SockaddrNetlink)
 	return ok && sa.Pid == 0
-}
-
-// align4 rounds n up to a multiple of 4.
-func align4(n int) int {
-	return (n + 3) &^ 3
 }
 
 // attrs splits b into attributes of netlink, by type. A later attribute of
@@ -464,6 +467,11 @@ func parseRoute(m netlinkMessage) (Route, bool) {
 		r.Table = v
 	}
 	r.Metric, r.HasMetric = u32(a[unix.RTA_PRIORITY])
+	r.HasMetrics = true
+	metrics := attrs(a[unix.RTA_METRICS])
+	r.AdvMSS, _ = u32(metrics[unix.RTAX_ADVMSS])
+	r.Window, _ = u32(metrics[unix.RTAX_WINDOW])
+	r.RTT, _ = u32(metrics[unix.RTAX_RTT])
 	if v := a[unix.RTA_PREF]; len(v) > 0 {
 		r.Pref, r.HasPref = v[0], true
 	}
