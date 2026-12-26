@@ -352,6 +352,13 @@ func drive(t *testing.T, p *page) {
 	if want := "#282c34 #abb2bf rgb(40, 44, 52)"; err != nil || colors != want {
 		t.Errorf("the colors of the page: %q, %v, want %q", colors, err, want)
 	}
+	// ghostty-web makes the element editable, and a browser then draws a cursor
+	// of its own in it, unless the style hides that one.
+	caret, err := chromedp.Run(p.ctx, chromedp.Evaluate[string](
+		`(e => e.contentEditable + " " + getComputedStyle(e).caretColor)(document.getElementById("terminal"))`))
+	if want := "true rgba(0, 0, 0, 0)"; err != nil || caret != want {
+		t.Errorf("the element of the terminal: %q, %v, want %q", caret, err, want)
+	}
 
 	p.run("a file of the home directory", `echo "$(<welcome.txt)"`, regexp.MustCompile(`(?m)^Welcome to hail\.$`))
 	p.run("echo", "echo hi", regexp.MustCompile(`(?m)^hi$`))

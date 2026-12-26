@@ -24,7 +24,9 @@
   :root { color-scheme: dark; }
   html, body { height: 100%; margin: 0; background: #282c34; color: #abb2bf; }
   body { display: flex; flex-direction: column; font: 14px system-ui, sans-serif; }
-  #terminal { flex: 1; min-height: 0; padding: 8px; box-sizing: border-box; overflow: hidden; }
+  /* ghostty-web makes this element editable, and Firefox then draws a cursor of
+     its own in it. */
+  #terminal { flex: 1; min-height: 0; padding: 8px; box-sizing: border-box; overflow: hidden; caret-color: transparent; }
   #status { position: fixed; top: 8px; right: 16px; padding: 4px 8px; border-radius: 4px; background: #2e3440; }
 </style>
 </head>
