@@ -758,8 +758,14 @@ func (s *Store) write(w Screen, im *image, bg colour.Colour, keepCursor bool) {
 	g := w.Grid()
 	cx, cy := w.Position()
 	width, sy := int(im.geom.sx), int(im.geom.sy)
-	sx := min(width, g.SX-cx)
-	if sx <= 0 {
+	sx := width
+	if cx <= g.SX {
+		sx = min(width, g.SX-cx)
+	}
+	// A line with an image does not wrap when the screen gets narrower, so the
+	// cursor can be past the last column. The image is then out of view, and
+	// the cursor still moves.
+	if sx == 0 {
 		return
 	}
 

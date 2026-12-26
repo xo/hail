@@ -1,0 +1,33 @@
+//go:build unix
+
+package server
+
+import (
+	"fmt"
+	"testing"
+)
+
+// These tests hold what TestSameInput found. C tmux gave each answer.
+
+func (p *copyPane) wantCursor(x, y int) {
+	p.t.Helper()
+	if p.base.X != x || p.base.Y != y {
+		p.t.Errorf("the cursor is at %d,%d, want %d,%d", p.base.X, p.base.Y, x, y)
+	}
+}
+
+func (p *copyPane) resize(width, height int) {
+	p.t.Helper()
+	p.run(copyStep{1, "@resize", []string{fmt.Sprint(width), fmt.Sprint(height)}})
+}
+
+// A line with an image keeps its cursor when the pane gets narrower. An image
+// at such a cursor moves it as any other.
+func TestImagePastTheLastColumn(t *testing.T) {
+	const sixel = "\x1bPq#1;2;50;50;50!5A\x1b\\"
+	p := newCopyPane(t, 40, 12, "\x1b_Ga=T,f=24,s=1,v=1,C=1;AAAA\x1b\\qqqxxx")
+	p.resize(1, 12)
+	p.wantCursor(6, 0)
+	p.received([]byte(sixel))
+	p.wantCursor(0, 1)
+}
