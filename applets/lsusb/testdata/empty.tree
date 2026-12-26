@@ -1,0 +1,57 @@
+# A system without a device of USB.
+sys/bus/usb/devices/
+sys/bus/usb/drivers/
+sys/class/
+sys/devices/pci0/
+-- usr/share/hwdata/usb.ids --
+# made up
+1d6b  Linux Test Foundation
+	0002  2.0 root hub
+	0003  3.0 root hub
+1234  Vend A
+	0001  Hub one
+	0002  Mouse two
+	0003  Disk three
+	0004  Serial four
+	0005  Sound five
+	0006  Camera six
+abcd  Vend B
+C 00  (Defined at Interface level)
+C 01  Audio
+	01  Control Device
+	02  Streaming
+	03  MIDI Streaming
+C 02  Communications
+	02  Abstract (modem)
+		01  AT-commands (v.25ter)
+C 03  Human Interface Device
+	01  Boot Interface Subclass
+		02  Mouse
+C 08  Mass Storage
+	06  SCSI
+		50  Bulk-Only
+		62  UAS
+C 09  Hub
+	00  Unused
+		00  Full speed (or root) hub
+		01  Single TT
+		03  SuperSpeed hub
+C 0a  CDC Data
+C 0b  Chip/SmartCard
+C 0e  Video
+	01  Video Control
+	02  Video Streaming
+C ef  Miscellaneous Device
+	02  ?
+		01  Interface Association
+C fe  Application Specific Interface
+	01  Device Firmware Update
+AT 0101  USB Streaming
+AT 0301  Speaker
+HID 21  HID
+HID 22  Report
+HCC 00  Not supported
+HCC 33  US
+VT 0101  USB Streaming
+VT 0201  Camera Sensor
+-- end --

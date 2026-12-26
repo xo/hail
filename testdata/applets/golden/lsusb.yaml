@@ -1,0 +1,19 @@
+# The answers of lsusb (usbutils) 020 to the cases in testdata/applets/lsusb.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: lsusb (usbutils) 020
+cases:
+- name: a file that is not there
+  stdout: ""
+  stderr: |
+    Cannot open none
+  status: 1
+- name: a file that is not a device
+  stdout: ""
+  stderr: |
+    Cannot open file
+  status: 1
+  files:
+  - path: file
+    data: |
+      x
+    mode: "644"

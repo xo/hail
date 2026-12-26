@@ -1,0 +1,704 @@
+# A made-up system with a host of each kind of transport, and NVMe.
+sys/block/nvme0n1 -> ../devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n1
+sys/block/nvme0n2 -> ../devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n2
+sys/block/sda -> ../devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/block/sda
+sys/block/sdb -> ../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/block/sdb
+sys/block/sdc -> ../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/block/sdc
+sys/block/sdd -> ../devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/block/sdd
+sys/block/sde -> ../devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/block/sde
+sys/block/sdf -> ../devices/platform/host5/session1/target5:0:0/5:0:0:1/block/sdf
+sys/block/sdg -> ../devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/block/sdg
+sys/block/sdh -> ../devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/block/sdh
+sys/block/sr0 -> ../devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/block/sr0
+sys/bus/scsi/devices/0:0:0:0 -> ../../../devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0
+sys/bus/scsi/devices/1:0:0:0 -> ../../../devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0
+sys/bus/scsi/devices/2:0:0:0 -> ../../../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0
+sys/bus/scsi/devices/2:0:0:1 -> ../../../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1
+sys/bus/scsi/devices/3:0:0:0 -> ../../../devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0
+sys/bus/scsi/devices/4:0:1:5 -> ../../../devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5
+sys/bus/scsi/devices/5:0:0:1 -> ../../../devices/platform/host5/session1/target5:0:0/5:0:0:1
+sys/bus/scsi/devices/6:0:3:0 -> ../../../devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0
+sys/bus/scsi/devices/7:0:0:0 -> ../../../devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0
+sys/bus/scsi/devices/8:0:0:0 -> ../../../devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0
+sys/bus/scsi/devices/9:0:12:0 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0
+sys/bus/scsi/devices/9:0:13:0 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0
+sys/bus/scsi/devices/9:0:1:0 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0
+sys/bus/scsi/devices/9:0:30:0 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0
+sys/bus/scsi/devices/9:0:3:0 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0
+sys/bus/scsi/devices/9:0:8:0 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0
+sys/bus/scsi/devices/host0 -> ../../../devices/pci0/0000:00:1f.2/ata1/host0
+sys/bus/scsi/devices/host1 -> ../../../devices/pci0/0000:00:1f.1/ata2/host1
+sys/bus/scsi/devices/host2 -> ../../../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2
+sys/bus/scsi/devices/host3 -> ../../../devices/pci0/0000:02:00.0/host3
+sys/bus/scsi/devices/host4 -> ../../../devices/pci0/0000:03:00.0/host4
+sys/bus/scsi/devices/host5 -> ../../../devices/platform/host5
+sys/bus/scsi/devices/host6 -> ../../../devices/pci0/0000:04:00.0/host6
+sys/bus/scsi/devices/host7 -> ../../../devices/pci0/0000:05:00.0/host7
+sys/bus/scsi/devices/host8 -> ../../../devices/pci0/0000:06:00.0/fw1/fw1.0/host8
+sys/bus/scsi/devices/host9 -> ../../../devices/pci0/0000:07:00.0/host9
+sys/bus/scsi/devices/target0:0:0 -> ../../../devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0
+sys/bus/scsi/devices/target1:0:0 -> ../../../devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0
+sys/bus/scsi/devices/target2:0:0 -> ../../../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0
+sys/bus/scsi/devices/target3:0:0 -> ../../../devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0
+sys/bus/scsi/devices/target4:0:1 -> ../../../devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1
+sys/bus/scsi/devices/target5:0:0 -> ../../../devices/platform/host5/session1/target5:0:0
+sys/bus/scsi/devices/target6:0:3 -> ../../../devices/pci0/0000:04:00.0/host6/target6:0:3
+sys/bus/scsi/devices/target7:0:0 -> ../../../devices/pci0/0000:05:00.0/host7/target7:0:0
+sys/bus/scsi/devices/target8:0:0 -> ../../../devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0
+sys/bus/scsi/devices/target9:0:1 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:1
+sys/bus/scsi/devices/target9:0:12 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:12
+sys/bus/scsi/devices/target9:0:13 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:13
+sys/bus/scsi/devices/target9:0:3 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:3
+sys/bus/scsi/devices/target9:0:30 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:30
+sys/bus/scsi/devices/target9:0:8 -> ../../../devices/pci0/0000:07:00.0/host9/target9:0:8
+sys/class/block/nvme0n1 -> ../../devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n1
+sys/class/block/nvme0n2 -> ../../devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n2
+sys/class/block/sda -> ../../devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/block/sda
+sys/class/block/sdb -> ../../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/block/sdb
+sys/class/block/sdc -> ../../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/block/sdc
+sys/class/block/sdd -> ../../devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/block/sdd
+sys/class/block/sde -> ../../devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/block/sde
+sys/class/block/sdf -> ../../devices/platform/host5/session1/target5:0:0/5:0:0:1/block/sdf
+sys/class/block/sdg -> ../../devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/block/sdg
+sys/class/block/sdh -> ../../devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/block/sdh
+sys/class/block/sr0 -> ../../devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/block/sr0
+sys/class/fc_host/host4 -> ../../devices/pci0/0000:03:00.0/host4/fc_host/host4
+sys/class/fc_remote_ports/rport-4:0-1 -> ../../devices/pci0/0000:03:00.0/host4/rport-4:0-1/fc_remote_ports/rport-4:0-1
+sys/class/fc_transport/target4:0:1 -> ../../devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/fc_transport/target4:0:1
+sys/class/iscsi_host/host5 -> ../../devices/platform/host5/iscsi_host/host5
+sys/class/iscsi_session/session1 -> ../../devices/platform/host5/session1/iscsi_session/session1
+sys/class/nvme/nvme0 -> ../../devices/pci0/0000:01:00.0/nvme/nvme0
+sys/class/nvme-subsystem/
+sys/class/sas_device/end_device-3:0 -> ../../devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_device/end_device-3:0
+sys/class/sas_end_device/end_device-3:0 -> ../../devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_end_device/end_device-3:0
+sys/class/sas_host/host3 -> ../../devices/pci0/0000:02:00.0/host3/sas_host/host3
+sys/class/sas_phy/phy-3:0 -> ../../devices/pci0/0000:02:00.0/host3/phy-3:0/sas_phy/phy-3:0
+sys/class/sas_port/port-3:0 -> ../../devices/pci0/0000:02:00.0/host3/port-3:0/sas_port/port-3:0
+sys/class/scsi_device/0:0:0:0 -> ../../devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/scsi_device/0:0:0:0
+sys/class/scsi_device/1:0:0:0 -> ../../devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/scsi_device/1:0:0:0
+sys/class/scsi_device/2:0:0:0 -> ../../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/scsi_device/2:0:0:0
+sys/class/scsi_device/2:0:0:1 -> ../../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/scsi_device/2:0:0:1
+sys/class/scsi_device/3:0:0:0 -> ../../devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/scsi_device/3:0:0:0
+sys/class/scsi_device/4:0:1:5 -> ../../devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/scsi_device/4:0:1:5
+sys/class/scsi_device/5:0:0:1 -> ../../devices/platform/host5/session1/target5:0:0/5:0:0:1/scsi_device/5:0:0:1
+sys/class/scsi_device/6:0:3:0 -> ../../devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/scsi_device/6:0:3:0
+sys/class/scsi_device/7:0:0:0 -> ../../devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/scsi_device/7:0:0:0
+sys/class/scsi_device/8:0:0:0 -> ../../devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/scsi_device/8:0:0:0
+sys/class/scsi_device/9:0:12:0 -> ../../devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/scsi_device/9:0:12:0
+sys/class/scsi_device/9:0:13:0 -> ../../devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/scsi_device/9:0:13:0
+sys/class/scsi_device/9:0:1:0 -> ../../devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/scsi_device/9:0:1:0
+sys/class/scsi_device/9:0:30:0 -> ../../devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/scsi_device/9:0:30:0
+sys/class/scsi_device/9:0:3:0 -> ../../devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/scsi_device/9:0:3:0
+sys/class/scsi_device/9:0:8:0 -> ../../devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/scsi_device/9:0:8:0
+sys/class/scsi_generic/sg0 -> ../../devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/scsi_generic/sg0
+sys/class/scsi_generic/sg1 -> ../../devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/scsi_generic/sg1
+sys/class/scsi_generic/sg2 -> ../../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/scsi_generic/sg2
+sys/class/scsi_generic/sg3 -> ../../devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/scsi_generic/sg3
+sys/class/scsi_generic/sg4 -> ../../devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/scsi_generic/sg4
+sys/class/scsi_host/host0 -> ../../devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0
+sys/class/scsi_host/host1 -> ../../devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1
+sys/class/scsi_host/host2 -> ../../devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2
+sys/class/scsi_host/host3 -> ../../devices/pci0/0000:02:00.0/host3/scsi_host/host3
+sys/class/scsi_host/host4 -> ../../devices/pci0/0000:03:00.0/host4/scsi_host/host4
+sys/class/scsi_host/host5 -> ../../devices/platform/host5/scsi_host/host5
+sys/class/scsi_host/host6 -> ../../devices/pci0/0000:04:00.0/host6/scsi_host/host6
+sys/class/scsi_host/host7 -> ../../devices/pci0/0000:05:00.0/host7/scsi_host/host7
+sys/class/scsi_host/host8 -> ../../devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8
+sys/class/scsi_host/host9 -> ../../devices/pci0/0000:07:00.0/host9/scsi_host/host9
+sys/class/scsi_tape/st0 -> ../../devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/scsi_tape/st0
+sys/class/spi_host/host6 -> ../../devices/pci0/0000:04:00.0/host6/spi_host/host6
+sys/class/spi_transport/target6:0:3 -> ../../devices/pci0/0000:04:00.0/host6/target6:0:3/spi_transport/target6:0:3
+sys/class/srp_host/host7 -> ../../devices/pci0/0000:05:00.0/host7/srp_host/host7
+sys/dev/block/
+sys/dev/char/
+sys/devices/pci0/0000:00:14.0/usb1/1-3/idProduct: 0001
+sys/devices/pci0/0000:00:14.0/usb1/1-3/idVendor: 1234
+sys/devices/pci0/0000:00:14.0/usb1/1-3/serial: USBSER
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/subsystem -> ../../../../../../../bus/scsi
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/uevent: DEVTYPE=scsi_host
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/active_mode: Initiator
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/can_queue: 32
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/cmd_per_lun: 1
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/device -> ../..
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/host_busy: 0
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/proc_name: usb-storage
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/prot_capabilities: 0
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/prot_guard_type: 0
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/sg_tablesize: 128
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/state: running
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/subsystem -> ../../../../../../../../../class/scsi_host
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/scsi_host/host2/unique_id: 2
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/uevent: 
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/device_blocked: 0
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/generic -> scsi_generic/sg2
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/iocounterbits: 32
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/model: Stick           
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/queue_depth: 32
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/queue_type: simple
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/rev: 1.0 
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/scsi_level: 7
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/state: running
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/subsystem -> ../../../../../../../../../bus/scsi
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/timeout: 30
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/type: 0
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/vendor: USBV    
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/block/sdb/dev: 8:16
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/block/sdb/device -> ../..
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/block/sdb/size: 0
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/block/sdb/queue/logical_block_size: 512
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/scsi_device/2:0:0:0/device -> ../..
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/scsi_device/2:0:0:0/uevent: 
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/scsi_generic/sg2/dev: 21:2
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0/scsi_generic/sg2/device -> ../..
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/device_blocked: 0
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/iocounterbits: 32
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/iodone_cnt: 0x10
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/ioerr_cnt: 0x1
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/iorequest_cnt: 0x11
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/model: Card            
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/queue_depth: 32
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/queue_type: simple
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/rev: 1.0 
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/scsi_level: 7
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/state: running
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/subsystem -> ../../../../../../../../../bus/scsi
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/timeout: 30
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/type: 0
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/vendor: USBV    
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/block/sdc/dev: 8:32
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/block/sdc/device -> ../..
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/block/sdc/size: 2097152
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/block/sdc/queue/logical_block_size: 512
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/scsi_device/2:0:0:1/device -> ../..
+sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1/scsi_device/2:0:0:1/uevent: 
+sys/devices/pci0/0000:00:1f.1/ata2/host1/subsystem -> ../../../../../bus/scsi
+sys/devices/pci0/0000:00:1f.1/ata2/host1/uevent: DEVTYPE=scsi_host
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/active_mode: Initiator
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/can_queue: 32
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/cmd_per_lun: 1
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/device -> ../..
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/host_busy: 0
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/proc_name: ata_piix
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/prot_capabilities: 0
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/prot_guard_type: 0
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/sg_tablesize: 128
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/state: running
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/subsystem -> ../../../../../../../class/scsi_host
+sys/devices/pci0/0000:00:1f.1/ata2/host1/scsi_host/host1/unique_id: 1
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/uevent: 
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/device_blocked: 0
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/generic -> scsi_generic/sg1
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/iocounterbits: 32
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/model: DVD-ROM         
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/queue_depth: 32
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/queue_type: simple
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/rev: 0.9 
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/scsi_level: 7
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/state: running
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/subsystem -> ../../../../../../../bus/scsi
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/timeout: 30
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/type: 5
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/vendor: OPT     
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/block/sr0/dev: 11:0
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/block/sr0/device -> ../..
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/block/sr0/size: 2097151
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/block/sr0/queue/logical_block_size: 2048
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/scsi_device/1:0:0:0/device -> ../..
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/scsi_device/1:0:0:0/uevent: 
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/scsi_generic/sg1/dev: 21:1
+sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0/scsi_generic/sg1/device -> ../..
+sys/devices/pci0/0000:00:1f.2/ata1/host0/subsystem -> ../../../../../bus/scsi
+sys/devices/pci0/0000:00:1f.2/ata1/host0/uevent: DEVTYPE=scsi_host
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/active_mode: Initiator
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/can_queue: 32
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/cmd_per_lun: 1
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/device -> ../..
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/host_busy: 0
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/proc_name: ahci
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/prot_capabilities: 0
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/prot_guard_type: 0
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/sg_tablesize: 128
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/state: running
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/subsystem -> ../../../../../../../class/scsi_host
+sys/devices/pci0/0000:00:1f.2/ata1/host0/scsi_host/host0/unique_id: 0
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/uevent: 
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/device_blocked: 0
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/generic -> scsi_generic/sg0
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/iocounterbits: 32
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/model: SATA DISK 1     
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/queue_depth: 32
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/queue_type: simple
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/rev: 1A01
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/scsi_level: 7
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/state: running
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/subsystem -> ../../../../../../../bus/scsi
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/timeout: 30
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/type: 0
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/vendor: ATA     
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/vpd_pg83 = 0083002a0103000850011223344556670201001a41544120202020204449534b204d4f44454c202053455249414c
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/wwid: naa.5001122334455667
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/block/sda/dev: 8:0
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/block/sda/device -> ../..
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/block/sda/size: 1953525168
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/block/sda/queue/logical_block_size: 512
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/scsi_device/0:0:0:0/device -> ../..
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/scsi_device/0:0:0:0/uevent: 
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/scsi_generic/sg0/dev: 21:0
+sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0/scsi_generic/sg0/device -> ../..
+sys/devices/pci0/0000:01:00.0/device: 0xa808
+sys/devices/pci0/0000:01:00.0/subsystem_device: 0xa801
+sys/devices/pci0/0000:01:00.0/subsystem_vendor: 0x144d
+sys/devices/pci0/0000:01:00.0/vendor: 0x144d
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/address: 0000:01:00.0
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/cntlid: 1
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/dev: 240:0
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/device -> ../..
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/firmware_rev: FW1.0 
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/model: NVMODEL X0                    
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/serial: SN0                 
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/state: live
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/subsysnqn: nqn.2014.08.org:x0
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/transport: pcie
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n1/dev: 259:0
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n1/device -> ..
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n1/nsid: 1
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n1/size: 4194304
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n1/wwid: eui.0011223344556677
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n1/queue/logical_block_size: 4096
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n2/dev: 259:1
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n2/device -> ..
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n2/nsid: 2
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n2/size: 4194304
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n2/wwid: eui.0011223344556677
+sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n2/queue/logical_block_size: 4096
+sys/devices/pci0/0000:02:00.0/host3/subsystem -> ../../../../bus/scsi
+sys/devices/pci0/0000:02:00.0/host3/uevent: DEVTYPE=scsi_host
+sys/devices/pci0/0000:02:00.0/host3/phy-3:0/sas_phy/phy-3:0/device_type: end device
+sys/devices/pci0/0000:02:00.0/host3/phy-3:0/sas_phy/phy-3:0/initiator_port_protocols: smp, stp, ssp
+sys/devices/pci0/0000:02:00.0/host3/phy-3:0/sas_phy/phy-3:0/invalid_dword_count: 0
+sys/devices/pci0/0000:02:00.0/host3/phy-3:0/sas_phy/phy-3:0/negotiated_linkrate: 12.0 Gbit
+sys/devices/pci0/0000:02:00.0/host3/phy-3:0/sas_phy/phy-3:0/phy_identifier: 0
+sys/devices/pci0/0000:02:00.0/host3/phy-3:0/sas_phy/phy-3:0/sas_address: 0x5000000000000001
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/phy-3:0 -> ../phy-3:0
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_device/end_device-3:0/bay_identifier: 4
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_device/end_device-3:0/device -> ../..
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_device/end_device-3:0/device_type: end device
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_device/end_device-3:0/enclosure_identifier: 0x500
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_device/end_device-3:0/initiator_port_protocols: none
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_device/end_device-3:0/phy_identifier: 0
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_device/end_device-3:0/sas_address: 0x5000c50011223344
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_device/end_device-3:0/scsi_target_id: 0
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_device/end_device-3:0/target_port_protocols: ssp
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_end_device/end_device-3:0/I_T_nexus_loss_timeout: 2000
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_end_device/end_device-3:0/initiator_response_timeout: 2000
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_end_device/end_device-3:0/ready_led_meaning: 0
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_end_device/end_device-3:0/tlr_enabled: 0
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/sas_end_device/end_device-3:0/tlr_supported: 0
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/uevent: 
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/device_blocked: 0
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/generic -> scsi_generic/sg3
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/iocounterbits: 32
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/model: SAS DISK        
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/queue_depth: 32
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/queue_type: simple
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/rev: 1.0 
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/sas_address: 0x5000c50011223344
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/scsi_level: 7
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/state: running
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/subsystem -> ../../../../../../../../bus/scsi
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/timeout: 30
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/type: 0
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/vendor: SASVEND 
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/vpd_pg83 = 00830020010300085000c50011223340619300085000c500112233446194000400000001
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/block/sdd/dev: 8:48
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/block/sdd/device -> ../..
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/block/sdd/size: 2097152
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/block/sdd/queue/logical_block_size: 512
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/scsi_device/3:0:0:0/device -> ../..
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/scsi_device/3:0:0:0/uevent: 
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/scsi_generic/sg3/dev: 21:3
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0/scsi_generic/sg3/device -> ../..
+sys/devices/pci0/0000:02:00.0/host3/port-3:0/sas_port/port-3:0/num_phys: 1
+sys/devices/pci0/0000:02:00.0/host3/sas_host/host3/device -> ../..
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/active_mode: Initiator
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/can_queue: 32
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/cmd_per_lun: 1
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/device -> ../..
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/host_busy: 0
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/proc_name: mpt3sas
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/prot_capabilities: 0
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/prot_guard_type: 0
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/sg_tablesize: 128
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/state: running
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/subsystem -> ../../../../../../class/scsi_host
+sys/devices/pci0/0000:02:00.0/host3/scsi_host/host3/unique_id: 3
+sys/devices/pci0/0000:03:00.0/host4/subsystem -> ../../../../bus/scsi
+sys/devices/pci0/0000:03:00.0/host4/uevent: DEVTYPE=scsi_host
+sys/devices/pci0/0000:03:00.0/host4/fc_host/host4/active_fc4s: 0x00
+sys/devices/pci0/0000:03:00.0/host4/fc_host/host4/device -> ../..
+sys/devices/pci0/0000:03:00.0/host4/fc_host/host4/fabric_name: 0x1000
+sys/devices/pci0/0000:03:00.0/host4/fc_host/host4/node_name: 0x20000000c9aabbcc
+sys/devices/pci0/0000:03:00.0/host4/fc_host/host4/port_id: 0x010100
+sys/devices/pci0/0000:03:00.0/host4/fc_host/host4/port_name: 0x10000000c9aabbcc
+sys/devices/pci0/0000:03:00.0/host4/fc_host/host4/port_state: Online
+sys/devices/pci0/0000:03:00.0/host4/fc_host/host4/port_type: NPort (fabric via point-to-point)
+sys/devices/pci0/0000:03:00.0/host4/fc_host/host4/speed: 16 Gbit
+sys/devices/pci0/0000:03:00.0/host4/fc_host/host4/supported_classes: Class 3
+sys/devices/pci0/0000:03:00.0/host4/fc_host/host4/symbolic_name: sym
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/fc_remote_ports/rport-4:0-1/dev_loss_tmo: 30
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/fc_remote_ports/rport-4:0-1/fast_io_fail_tmo: 5
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/fc_remote_ports/rport-4:0-1/maxframe_size: 2048 bytes
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/fc_remote_ports/rport-4:0-1/node_name: 0x5006016092345678
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/fc_remote_ports/rport-4:0-1/port_id: 0x010200
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/fc_remote_ports/rport-4:0-1/port_name: 0x5006016012345678
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/fc_remote_ports/rport-4:0-1/port_state: Online
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/fc_remote_ports/rport-4:0-1/roles: FCP Target
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/fc_remote_ports/rport-4:0-1/scsi_target_id: 1
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/fc_remote_ports/rport-4:0-1/supported_classes: Class 3
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/uevent: 
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/device_blocked: 0
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/iocounterbits: 32
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/iodone_cnt: 0x10
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/ioerr_cnt: 0x1
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/iorequest_cnt: 0x11
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/model: LUN5            
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/queue_depth: 32
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/queue_type: simple
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/rev: 1.0 
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/scsi_level: 7
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/state: running
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/subsystem -> ../../../../../../../bus/scsi
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/timeout: 30
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/type: 0
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/vendor: FCV     
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/block/sde/dev: 8:64
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/block/sde/device -> ../..
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/block/sde/size: 2097152
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/block/sde/queue/logical_block_size: 512
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/scsi_device/4:0:1:5/device -> ../..
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5/scsi_device/4:0:1:5/uevent: 
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/fc_transport/target4:0:1/device -> ../..
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/fc_transport/target4:0:1/node_name: 0x5006016092345678
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/fc_transport/target4:0:1/port_id: 0x010200
+sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/fc_transport/target4:0:1/port_name: 0x5006016012345678
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/active_mode: Initiator
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/can_queue: 32
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/cmd_per_lun: 1
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/device -> ../..
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/host_busy: 0
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/proc_name: lpfc
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/prot_capabilities: 0
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/prot_guard_type: 0
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/sg_tablesize: 128
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/state: running
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/subsystem -> ../../../../../../class/scsi_host
+sys/devices/pci0/0000:03:00.0/host4/scsi_host/host4/unique_id: 4
+sys/devices/pci0/0000:04:00.0/host6/subsystem -> ../../../../bus/scsi
+sys/devices/pci0/0000:04:00.0/host6/uevent: DEVTYPE=scsi_host
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/active_mode: Initiator
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/can_queue: 32
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/cmd_per_lun: 1
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/device -> ../..
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/host_busy: 0
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/proc_name: sym53c8xx
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/prot_capabilities: 0
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/prot_guard_type: 0
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/sg_tablesize: 128
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/state: running
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/subsystem -> ../../../../../../class/scsi_host
+sys/devices/pci0/0000:04:00.0/host6/scsi_host/host6/unique_id: 6
+sys/devices/pci0/0000:04:00.0/host6/spi_host/host6/signalling: LVD
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/uevent: 
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/device_blocked: 0
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/generic -> scsi_generic/sg4
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/iocounterbits: 32
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/model: TAPE            
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/queue_depth: 32
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/queue_type: simple
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/rev: 1.0 
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/scsi_level: 7
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/state: running
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/subsystem -> ../../../../../../bus/scsi
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/tape -> scsi_tape/st0
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/timeout: 30
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/type: 1
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/vendor: TAPEV   
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/scsi_device/6:0:3:0/device -> ../..
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/scsi_device/6:0:3:0/uevent: 
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/scsi_generic/sg4/dev: 21:4
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/scsi_generic/sg4/device -> ../..
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/scsi_tape/st0/dev: 9:0
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0/scsi_tape/st0/device -> ../..
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/spi_transport/target6:0:3/dt: 1
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/spi_transport/target6:0:3/iu: 0
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/spi_transport/target6:0:3/offset: 31
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/spi_transport/target6:0:3/period: 12.5
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/spi_transport/target6:0:3/qas: 0
+sys/devices/pci0/0000:04:00.0/host6/target6:0:3/spi_transport/target6:0:3/width: 1
+sys/devices/pci0/0000:05:00.0/host7/subsystem -> ../../../../bus/scsi
+sys/devices/pci0/0000:05:00.0/host7/uevent: DEVTYPE=scsi_host
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/active_mode: Initiator
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/can_queue: 32
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/cmd_per_lun: 1
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/device -> ../..
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/dgid: fe80:0000:0000:0000:0002:c903:00fa:abcd
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/host_busy: 0
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/local_ib_device: mlx
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/orig_dgid: fe80:0000:0000:0000:0002:c903:00fa:abcd
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/proc_name: ib_srp
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/prot_capabilities: 0
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/prot_guard_type: 0
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/sg_tablesize: 128
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/state: running
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/subsystem -> ../../../../../../class/scsi_host
+sys/devices/pci0/0000:05:00.0/host7/scsi_host/host7/unique_id: 7
+sys/devices/pci0/0000:05:00.0/host7/srp_host/host7/uevent: 
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/uevent: 
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/device_blocked: 0
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/iocounterbits: 32
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/model: SRPDISK         
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/queue_depth: 32
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/queue_type: simple
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/rev: 1.0 
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/scsi_level: 7
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/state: running
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/subsystem -> ../../../../../../bus/scsi
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/timeout: 30
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/type: 0
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/vendor: SRPV    
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/block/sdg/dev: 8:96
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/block/sdg/device -> ../..
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/block/sdg/size: 2097152
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/block/sdg/queue/logical_block_size: 512
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/scsi_device/7:0:0:0/device -> ../..
+sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0/scsi_device/7:0:0:0/uevent: 
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/subsystem -> ../../../../../../bus/scsi
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/uevent: DEVTYPE=scsi_host
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/active_mode: Initiator
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/can_queue: 32
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/cmd_per_lun: 1
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/device -> ../..
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/host_busy: 0
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/proc_name: sbp2
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/prot_capabilities: 0
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/prot_guard_type: 0
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/sg_tablesize: 128
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/state: running
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/subsystem -> ../../../../../../../../class/scsi_host
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/scsi_host/host8/unique_id: 8
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/uevent: 
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/device_blocked: 0
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/ieee1394_id: 0011223344556677:000001:0000
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/iocounterbits: 32
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/model: FW              
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/queue_depth: 32
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/queue_type: simple
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/rev: 1.0 
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/scsi_level: 7
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/state: running
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/subsystem -> ../../../../../../../../bus/scsi
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/timeout: 30
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/type: 14
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/vendor: FWV     
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/block/sdh/dev: 8:112
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/block/sdh/device -> ../..
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/block/sdh/size: 2097152
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/block/sdh/queue/logical_block_size: 512
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/scsi_device/8:0:0:0/device -> ../..
+sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0/scsi_device/8:0:0:0/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/subsystem -> ../../../../bus/scsi
+sys/devices/pci0/0000:07:00.0/host9/uevent: DEVTYPE=scsi_host
+sys/devices/pci0/0000:07:00.0/host9/scsi_host/host9/active_mode: Initiator
+sys/devices/pci0/0000:07:00.0/host9/scsi_host/host9/can_queue: 32
+sys/devices/pci0/0000:07:00.0/host9/scsi_host/host9/cmd_per_lun: 1
+sys/devices/pci0/0000:07:00.0/host9/scsi_host/host9/device -> ../..
+sys/devices/pci0/0000:07:00.0/host9/scsi_host/host9/host_busy: 0
+sys/devices/pci0/0000:07:00.0/host9/scsi_host/host9/prot_capabilities: 0
+sys/devices/pci0/0000:07:00.0/host9/scsi_host/host9/prot_guard_type: 0
+sys/devices/pci0/0000:07:00.0/host9/scsi_host/host9/sg_tablesize: 128
+sys/devices/pci0/0000:07:00.0/host9/scsi_host/host9/state: running
+sys/devices/pci0/0000:07:00.0/host9/scsi_host/host9/subsystem -> ../../../../../../class/scsi_host
+sys/devices/pci0/0000:07:00.0/host9/scsi_host/host9/unique_id: 9
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/device_blocked: 0
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/iocounterbits: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/model: MODEL           
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/queue_depth: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/queue_type: simple
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/rev: 1.0 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/scsi_level: 7
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/state: running
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/subsystem -> ../../../../../../bus/scsi
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/timeout: 30
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/type: 1
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/vendor: VEND    
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/scsi_device/9:0:1:0/device -> ../..
+sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0/scsi_device/9:0:1:0/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/device_blocked: 0
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/iocounterbits: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/model: MODEL           
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/queue_depth: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/queue_type: simple
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/rev: 1.0 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/scsi_level: 7
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/state: running
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/subsystem -> ../../../../../../bus/scsi
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/timeout: 30
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/type: 12
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/vendor: VEND    
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/scsi_device/9:0:12:0/device -> ../..
+sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0/scsi_device/9:0:12:0/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/device_blocked: 0
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/iocounterbits: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/model: MODEL           
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/queue_depth: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/queue_type: simple
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/rev: 1.0 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/scsi_level: 7
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/state: running
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/subsystem -> ../../../../../../bus/scsi
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/timeout: 30
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/type: 13
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/vendor: VEND    
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/scsi_device/9:0:13:0/device -> ../..
+sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0/scsi_device/9:0:13:0/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/device_blocked: 0
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/iocounterbits: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/model: MODEL           
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/queue_depth: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/queue_type: simple
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/rev: 1.0 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/scsi_level: 7
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/state: running
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/subsystem -> ../../../../../../bus/scsi
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/timeout: 30
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/type: 3
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/vendor: VEND    
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/scsi_device/9:0:3:0/device -> ../..
+sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0/scsi_device/9:0:3:0/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/device_blocked: 0
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/iocounterbits: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/model: MODEL           
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/queue_depth: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/queue_type: simple
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/rev: 1.0 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/scsi_level: 7
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/state: running
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/subsystem -> ../../../../../../bus/scsi
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/timeout: 30
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/type: 30
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/vendor: VEND    
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/scsi_device/9:0:30:0/device -> ../..
+sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0/scsi_device/9:0:30:0/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/uevent: 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/device_blocked: 0
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/iocounterbits: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/iodone_cnt: 0x10
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/ioerr_cnt: 0x1
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/iorequest_cnt: 0x11
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/model: MODEL           
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/queue_depth: 32
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/queue_type: simple
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/rev: 1.0 
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/scsi_level: 7
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/state: running
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/subsystem -> ../../../../../../bus/scsi
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/timeout: 30
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/type: 8
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/vendor: VEND    
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/scsi_device/9:0:8:0/device -> ../..
+sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0/scsi_device/9:0:8:0/uevent: 
+sys/devices/platform/host5/subsystem -> ../../../bus/scsi
+sys/devices/platform/host5/uevent: DEVTYPE=scsi_host
+sys/devices/platform/host5/iscsi_host/host5/device -> ../..
+sys/devices/platform/host5/iscsi_host/host5/hwaddress: <NULL>
+sys/devices/platform/host5/iscsi_host/host5/initiatorname: iqn.x:init
+sys/devices/platform/host5/iscsi_host/host5/ipaddress: <NULL>
+sys/devices/platform/host5/iscsi_host/host5/netdev: <NULL>
+sys/devices/platform/host5/scsi_host/host5/active_mode: Initiator
+sys/devices/platform/host5/scsi_host/host5/can_queue: 32
+sys/devices/platform/host5/scsi_host/host5/cmd_per_lun: 1
+sys/devices/platform/host5/scsi_host/host5/device -> ../..
+sys/devices/platform/host5/scsi_host/host5/host_busy: 0
+sys/devices/platform/host5/scsi_host/host5/proc_name: iscsi_tcp
+sys/devices/platform/host5/scsi_host/host5/prot_capabilities: 0
+sys/devices/platform/host5/scsi_host/host5/prot_guard_type: 0
+sys/devices/platform/host5/scsi_host/host5/sg_tablesize: 128
+sys/devices/platform/host5/scsi_host/host5/state: running
+sys/devices/platform/host5/scsi_host/host5/subsystem -> ../../../../../class/scsi_host
+sys/devices/platform/host5/scsi_host/host5/unique_id: 5
+sys/devices/platform/host5/session1/iscsi_session/session1/data_pdu_in_order: 1
+sys/devices/platform/host5/session1/iscsi_session/session1/data_seq_in_order: 1
+sys/devices/platform/host5/session1/iscsi_session/session1/erl: 0
+sys/devices/platform/host5/session1/iscsi_session/session1/first_burst_len: 262144
+sys/devices/platform/host5/session1/iscsi_session/session1/immediate_data: 1
+sys/devices/platform/host5/session1/iscsi_session/session1/initial_r2t: 0
+sys/devices/platform/host5/session1/iscsi_session/session1/max_burst_len: 16776192
+sys/devices/platform/host5/session1/iscsi_session/session1/max_outstanding_r2t: 1
+sys/devices/platform/host5/session1/iscsi_session/session1/recovery_tmo: 120
+sys/devices/platform/host5/session1/iscsi_session/session1/state: LOGGED_IN
+sys/devices/platform/host5/session1/iscsi_session/session1/targetname: iqn.2001-04.com.example:storage
+sys/devices/platform/host5/session1/iscsi_session/session1/tpgt: 1
+sys/devices/platform/host5/session1/target5:0:0/uevent: 
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/device_blocked: 0
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/iocounterbits: 32
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/iodone_cnt: 0x10
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/ioerr_cnt: 0x1
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/iorequest_cnt: 0x11
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/model: disk1           
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/queue_depth: 32
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/queue_type: simple
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/rev: 1.0 
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/scsi_level: 7
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/state: running
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/subsystem -> ../../../../../../bus/scsi
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/timeout: 30
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/type: 0
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/vendor: LIO-ORG 
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/vpd_pg83 = 00830074010300106001405aabbccddeeff00112233445560308002c69716e2e323030312d30342e636f6d2e6578616d706c653a73746f726167652c4c2c307830303031000000005398002c69716e2e323030312d30342e636f6d2e6578616d706c653a73746f726167652c742c30783030303100000000
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/block/sdf/dev: 8:80
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/block/sdf/device -> ../..
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/block/sdf/size: 2097152
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/block/sdf/queue/logical_block_size: 512
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/scsi_device/5:0:0:1/device -> ../..
+sys/devices/platform/host5/session1/target5:0:0/5:0:0:1/scsi_device/5:0:0:1/uevent: 

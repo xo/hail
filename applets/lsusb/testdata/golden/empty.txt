@@ -1,0 +1,29 @@
+$ lsusb 
+status 1
+$ lsusb -v
+status 1
+$ lsusb -t
+$ lsusb -tv
+$ lsusb -tvv
+$ lsusb -s 2
+status 1
+$ lsusb -s 1:
+status 1
+$ lsusb -s 1:5 -v
+status 1
+$ lsusb -s :5
+status 1
+$ lsusb -s 02:002 -v
+status 1
+$ lsusb -s 9
+status 1
+$ lsusb -d 1234:
+status 1
+$ lsusb -d :0002
+status 1
+$ lsusb -d 1234:0003 -v
+status 1
+$ lsusb -d abcd:
+status 1
+$ lsusb -d 1234:0009
+status 1

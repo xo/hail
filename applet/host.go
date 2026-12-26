@@ -50,6 +50,15 @@ type Host struct {
 	// Blocks lists the block devices, for lsblk. It is nil on Linux, which
 	// has /sys/block.
 	Blocks Blocks
+	// PCI reads the devices of PCI, for lspci. It is nil on Linux, which has
+	// /sys/bus/pci.
+	PCI PCIBus
+	// USB reads the devices of USB, for lsusb. It is nil on Linux, which has
+	// /sys/bus/usb.
+	USB USBBus
+	// SCSI reads the devices of SCSI, for lsscsi. It is nil on Linux, which
+	// has /sys/bus/scsi, and on the BSD systems and macOS.
+	SCSI SCSIBus
 	// Counters reads the counters of the disks and of the network
 	// interfaces, and what the machine says about its processors, for
 	// btop.

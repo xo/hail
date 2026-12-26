@@ -1,0 +1,80 @@
+
+-H
+-t
+-Ht
+-g
+-s
+-ss
+-sss
+-S
+-SS
+-u
+-uu
+-uuu
+-U
+-UU
+-c
+-cg
+-cl
+-cL
+-d
+-dgs
+-kdgs
+-b
+-bs
+-k
+-kg
+-kdg
+-kD
+-kb
+-kbg
+-kbD
+-kx
+-kxx
+-kp
+-kP
+-kpP
+-l
+-ll
+-lll
+-L
+-kl
+-kL
+-tL
+-ktL
+-HL
+-Hl
+-Hll
+-Hlll
+-v
+-kv
+-kN
+-NH
+-Hk
+-kuu
+-kuuu
+-kU
+-kUU
+-kbu
+-kbt
+-kDt
+-kxt
+-kbx
+-kss
+-ksss
+-kSS
+-HtL 5
+-kw N
+-ktw N
+-kt N
+-kll N
+-k 3
+-k 9:0:3
+-k [4:*:*:5]
+-k 0:0:0:0
+-k -:-:1
+-k N:0:1:2
+-H 4
+-H N:0
+--hosts --transport
+--kname --size --generic

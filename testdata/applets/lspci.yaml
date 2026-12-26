@@ -1,0 +1,61 @@
+# The cases of the applet lspci (D51). internal/cmd/appletgolden records the
+# answers of lspci of pciutils to them in golden/lspci.yaml. The devices of a
+# host differ, so each case reads a dump of made-up devices, and a list of
+# made-up names. lspci_test.go reads the trees of whole machines, and
+# applets/internal/sysdev/sysdevtest/record.sh records the answers to them.
+cases:
+  - name: the devices of a dump
+    files: &dump
+      - path: dump
+        data: |
+          00:00.0 a line of lspci
+          00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00
+          10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+          20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11
+          30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+          40: 01 00 23 48 08 00
+
+          00:01.0 x
+          	Control: this line does not count
+          00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00
+          10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20
+          20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00
+          30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00
+
+          01:00.0 x
+          00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00
+          10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00
+          20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+          30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+          01:00.1 x
+          00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00
+          10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+          20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+          30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+      - path: ids
+        data: "1234  Vend A\n\t0001  Host bridge one\n\t0002  Root port two\nabcd  Vend B\n\t2222  Disk\nC 01  Mass storage controller\n\t08  Non-Volatile memory controller\n\t\t02  NVM Express\nC 06  Bridge\n\t00  Host bridge\n\t04  PCI bridge\n"
+    args: [lspci, -O, hwdb.disable=1, -F, dump, -i, ids]
+  - {name: the numbers, files: *dump, args: [lspci, -F, dump, -n]}
+  - {name: names and numbers, files: *dump, args: [lspci, -O, hwdb.disable=1, -F, dump, -i, ids, -nn]}
+  - {name: the form for programs, files: *dump, args: [lspci, -O, hwdb.disable=1, -F, dump, -i, ids, -mm]}
+  - {name: the long form for programs, files: *dump, args: [lspci, -O, hwdb.disable=1, -F, dump, -i, ids, -vmm]}
+  - {name: more about each device, files: *dump, args: [lspci, -O, hwdb.disable=1, -F, dump, -i, ids, -v]}
+  - {name: all about each device, files: *dump, args: [lspci, -O, hwdb.disable=1, -F, dump, -i, ids, -vvv]}
+  - {name: the tree, files: *dump, args: [lspci, -F, dump, -t]}
+  - {name: the tree with names, files: *dump, args: [lspci, -O, hwdb.disable=1, -F, dump, -i, ids, -tv]}
+  - {name: the bytes, files: *dump, args: [lspci, -F, dump, -n, -x]}
+  - {name: the way through the bridges, files: *dump, args: [lspci, -F, dump, -n, -PP]}
+  - {name: one slot, files: *dump, args: [lspci, -F, dump, -n, -s, "01:"]}
+  - {name: one function, files: *dump, args: [lspci, -F, dump, -n, -s, ".1"]}
+  - {name: one maker, files: *dump, args: [lspci, -F, dump, -n, -d, "abcd:"]}
+  - {name: one class, files: *dump, args: [lspci, -F, dump, -n, -d, "::0604"]}
+  - {name: the domain, files: *dump, args: [lspci, -F, dump, -n, -D]}
+  - {name: no such device, files: *dump, args: [lspci, -F, dump, -n, -s, "1f:1f.7"]}
+  - name: a dump with a wrong byte
+    files: [{path: dump, data: "00:00.0 x\n00: 34 zz\n"}]
+    args: [lspci, -F, dump, -n]
+  - {name: no dump, args: [lspci, -F, none, -n]}
+  - {name: a wrong slot, files: *dump, args: [lspci, -F, dump, -s, "zz:"]}
+  - {name: a wrong device, files: *dump, args: [lspci, -F, dump, -d, "12345:"]}
+  - {name: no such way, args: [lspci, -A, none]}

@@ -1,0 +1,953 @@
+$ lspci -O hwdb.disable=1 
+00:00.0 Host bridge: Vend A Host bridge one
+00:1e.0 PCI bridge: Vend A Old PCI bridge
+02:04.0 System peripheral: Vend A Function six
+02:05.0 Bridge [0607]: Vend B Card B
+02:06.0 System peripheral: Vend A Function six
+02:07.0 System peripheral: Vend A Function six
+$ lspci -O hwdb.disable=1 -n
+00:00.0 0600: 1234:0001
+00:1e.0 0604: 1234:0005
+02:04.0 0880: 1234:0006
+02:05.0 0607: abcd:2222
+02:06.0 0880: 1234:0006
+02:07.0 0880: 1234:0006
+$ lspci -O hwdb.disable=1 -nn
+00:00.0 Host bridge [0600]: Vend A Host bridge one [1234:0001]
+00:1e.0 PCI bridge [0604]: Vend A Old PCI bridge [1234:0005]
+02:04.0 System peripheral [0880]: Vend A Function six [1234:0006]
+02:05.0 Bridge [0607]: Vend B Card B [abcd:2222]
+02:06.0 System peripheral [0880]: Vend A Function six [1234:0006]
+02:07.0 System peripheral [0880]: Vend A Function six [1234:0006]
+$ lspci -O hwdb.disable=1 -D
+0000:00:00.0 Host bridge: Vend A Host bridge one
+0000:00:1e.0 PCI bridge: Vend A Old PCI bridge
+0000:02:04.0 System peripheral: Vend A Function six
+0000:02:05.0 Bridge [0607]: Vend B Card B
+0000:02:06.0 System peripheral: Vend A Function six
+0000:02:07.0 System peripheral: Vend A Function six
+$ lspci -O hwdb.disable=1 -m
+00:00.0 "Host bridge" "Vend A" "Host bridge one" -p00 "" ""
+00:1e.0 "PCI bridge" "Vend A" "Old PCI bridge" -p01 "Vend B" "Device 0001"
+02:04.0 "System peripheral" "Vend A" "Function six" -p00 "" ""
+02:05.0 "Bridge [0607]" "Vend B" "Card B" -p00 "" ""
+02:06.0 "System peripheral" "Vend A" "Function six" -p00 "" ""
+02:07.0 "System peripheral" "Vend A" "Function six" -p00 "" ""
+$ lspci -O hwdb.disable=1 -mm
+00:00.0 "Host bridge" "Vend A" "Host bridge one" -p00 "" ""
+00:1e.0 "PCI bridge" "Vend A" "Old PCI bridge" -p01 "Vend B" "Device 0001"
+02:04.0 "System peripheral" "Vend A" "Function six" -p00 "" ""
+02:05.0 "Bridge [0607]" "Vend B" "Card B" -p00 "" ""
+02:06.0 "System peripheral" "Vend A" "Function six" -p00 "" ""
+02:07.0 "System peripheral" "Vend A" "Function six" -p00 "" ""
+$ lspci -O hwdb.disable=1 -mmn
+00:00.0 "0600" "1234" "0001" -p00 "" ""
+00:1e.0 "0604" "1234" "0005" -p01 "abcd" "0001"
+02:04.0 "0880" "1234" "0006" -p00 "" ""
+02:05.0 "0607" "abcd" "2222" -p00 "" ""
+02:06.0 "0880" "1234" "0006" -p00 "" ""
+02:07.0 "0880" "1234" "0006" -p00 "" ""
+$ lspci -O hwdb.disable=1 -mmnn
+00:00.0 "Host bridge [0600]" "Vend A [1234]" "Host bridge one [0001]" -p00 "" ""
+00:1e.0 "PCI bridge [0604]" "Vend A [1234]" "Old PCI bridge [0005]" -p01 "Vend B [abcd]" "Device [0001]"
+02:04.0 "System peripheral [0880]" "Vend A [1234]" "Function six [0006]" -p00 "" ""
+02:05.0 "Bridge [0607]" "Vend B [abcd]" "Card B [2222]" -p00 "" ""
+02:06.0 "System peripheral [0880]" "Vend A [1234]" "Function six [0006]" -p00 "" ""
+02:07.0 "System peripheral [0880]" "Vend A [1234]" "Function six [0006]" -p00 "" ""
+$ lspci -O hwdb.disable=1 -vm
+Device:	00:00.0
+Class:	Host bridge
+Vendor:	Vend A
+Device:	Host bridge one
+ProgIf:	00
+
+Device:	00:1e.0
+Class:	PCI bridge
+Vendor:	Vend A
+Device:	Old PCI bridge
+SVendor:	Vend B
+SDevice:	Device 0001
+ProgIf:	01
+
+Device:	02:04.0
+Class:	System peripheral
+Vendor:	Vend A
+Device:	Function six
+PhySlot:	3
+ProgIf:	00
+
+Device:	02:05.0
+Class:	Bridge [0607]
+Vendor:	Vend B
+Device:	Card B
+ProgIf:	00
+
+Device:	02:06.0
+Class:	System peripheral
+Vendor:	Vend A
+Device:	Function six
+ProgIf:	00
+
+Device:	02:07.0
+Class:	System peripheral
+Vendor:	Vend A
+Device:	Function six
+ProgIf:	00
+
+$ lspci -O hwdb.disable=1 -vmm
+Slot:	00:00.0
+Class:	Host bridge
+Vendor:	Vend A
+Device:	Host bridge one
+ProgIf:	00
+
+Slot:	00:1e.0
+Class:	PCI bridge
+Vendor:	Vend A
+Device:	Old PCI bridge
+SVendor:	Vend B
+SDevice:	Device 0001
+ProgIf:	01
+
+Slot:	02:04.0
+Class:	System peripheral
+Vendor:	Vend A
+Device:	Function six
+PhySlot:	3
+ProgIf:	00
+
+Slot:	02:05.0
+Class:	Bridge [0607]
+Vendor:	Vend B
+Device:	Card B
+ProgIf:	00
+
+Slot:	02:06.0
+Class:	System peripheral
+Vendor:	Vend A
+Device:	Function six
+ProgIf:	00
+
+Slot:	02:07.0
+Class:	System peripheral
+Vendor:	Vend A
+Device:	Function six
+ProgIf:	00
+
+$ lspci -O hwdb.disable=1 -vmmnn
+Slot:	00:00.0
+Class:	Host bridge [0600]
+Vendor:	Vend A [1234]
+Device:	Host bridge one [0001]
+ProgIf:	00
+
+Slot:	00:1e.0
+Class:	PCI bridge [0604]
+Vendor:	Vend A [1234]
+Device:	Old PCI bridge [0005]
+SVendor:	Vend B [abcd]
+SDevice:	Device [0001]
+ProgIf:	01
+
+Slot:	02:04.0
+Class:	System peripheral [0880]
+Vendor:	Vend A [1234]
+Device:	Function six [0006]
+PhySlot:	3
+ProgIf:	00
+
+Slot:	02:05.0
+Class:	Bridge [0607]
+Vendor:	Vend B [abcd]
+Device:	Card B [2222]
+ProgIf:	00
+
+Slot:	02:06.0
+Class:	System peripheral [0880]
+Vendor:	Vend A [1234]
+Device:	Function six [0006]
+ProgIf:	00
+
+Slot:	02:07.0
+Class:	System peripheral [0880]
+Vendor:	Vend A [1234]
+Device:	Function six [0006]
+ProgIf:	00
+
+$ lspci -O hwdb.disable=1 -vmmk
+Slot:	00:00.0
+Class:	Host bridge
+Vendor:	Vend A
+Device:	Host bridge one
+ProgIf:	00
+
+Slot:	00:1e.0
+Class:	PCI bridge
+Vendor:	Vend A
+Device:	Old PCI bridge
+SVendor:	Vend B
+SDevice:	Device 0001
+ProgIf:	01
+
+Slot:	02:04.0
+Class:	System peripheral
+Vendor:	Vend A
+Device:	Function six
+PhySlot:	3
+ProgIf:	00
+Driver:	gpiodrv
+
+Slot:	02:05.0
+Class:	Bridge [0607]
+Vendor:	Vend B
+Device:	Card B
+ProgIf:	00
+
+Slot:	02:06.0
+Class:	System peripheral
+Vendor:	Vend A
+Device:	Function six
+ProgIf:	00
+
+Slot:	02:07.0
+Class:	System peripheral
+Vendor:	Vend A
+Device:	Function six
+ProgIf:	00
+
+$ lspci -O hwdb.disable=1 -k
+00:00.0 Host bridge: Vend A Host bridge one
+00:1e.0 PCI bridge: Vend A Old PCI bridge
+	Subsystem: Vend B Device 0001
+02:04.0 System peripheral: Vend A Function six
+	Kernel driver in use: gpiodrv
+02:05.0 Bridge [0607]: Vend B Card B
+02:06.0 System peripheral: Vend A Function six
+02:07.0 System peripheral: Vend A Function six
+$ lspci -O hwdb.disable=1 -v
+00:00.0 Host bridge: Vend A Host bridge one
+	Flags: bus master, medium devsel, latency 64
+	Capabilities: [40] AGP version 2.0
+	Capabilities: [4c] HyperTransport: Revision ID: 0.01
+
+00:1e.0 PCI bridge: Vend A Old PCI bridge (prog-if 01 [Subtractive decode])
+	Subsystem: Vend B Device 0001
+	Flags: bus master, 66MHz, medium devsel, latency 32, IRQ 9
+	Bus: primary=00, secondary=02, subordinate=03, sec-latency=64
+	I/O behind bridge: 00002000-00003fff [size=8K] [32-bit]
+	Memory behind bridge: f1000000-f11fffff [size=2M] [32-bit]
+	Prefetchable memory behind bridge: [disabled] [32-bit]
+	Capabilities: [40] Subsystem: Vend B Device 0001
+	Capabilities: [48] PCI-X bridge device
+
+02:04.0 System peripheral: Vend A Function six
+	Physical Slot: 3
+	Flags: bus master, 66MHz, slow devsel, latency 64, IRQ 10
+	I/O ports at 4000 [size=256]
+	Memory at f1120000 (32-bit, non-prefetchable) [disabled] [size=128]
+	Capabilities: [40] Power Management version 2
+	Capabilities: [48] PCI-X non-bridge device
+	Capabilities: [50] Slot ID: 1 slots, First-, chassis 05
+	Capabilities: [54] CompactPCI hot-swap <?>
+	Capabilities: [58] Debug port: BAR=1 offset=00a0
+	Capabilities: [5c] PCI Advanced Features
+	Kernel driver in use: gpiodrv
+
+02:05.0 Bridge [0607]: Vend B Card B
+	Flags: bus master, medium devsel, latency 0, IRQ 11
+	Bus: primary=00, secondary=00, subordinate=00, sec-latency=0
+	Memory window 0: 00000000-00000fff
+	Memory window 1: 00000000-00000fff
+	I/O window 0: 00000000-00000003
+	I/O window 1: 00000000-00000003
+	Capabilities: [40] Null
+
+02:06.0 System peripheral: Vend A Function six
+	Flags: fast devsel
+	Capabilities: <access denied>
+
+02:07.0 System peripheral: Vend A Function six
+	Flags: fast devsel
+	Capabilities: [40] Power Management version 0
+	Capabilities: [48] MSI: Enable- Count=1/1 Maskable- 64bit-
+	Capabilities: [40] <chain looped>
+
+$ lspci -O hwdb.disable=1 -vn
+00:00.0 0600: 1234:0001
+	Flags: bus master, medium devsel, latency 64
+	Capabilities: [40] AGP version 2.0
+	Capabilities: [4c] HyperTransport: Revision ID: 0.01
+
+00:1e.0 0604: 1234:0005 (prog-if 01 [Subtractive decode])
+	Subsystem: abcd:0001
+	Flags: bus master, 66MHz, medium devsel, latency 32, IRQ 9
+	Bus: primary=00, secondary=02, subordinate=03, sec-latency=64
+	I/O behind bridge: 00002000-00003fff [size=8K] [32-bit]
+	Memory behind bridge: f1000000-f11fffff [size=2M] [32-bit]
+	Prefetchable memory behind bridge: [disabled] [32-bit]
+	Capabilities: [40] Subsystem: abcd:0001
+	Capabilities: [48] PCI-X bridge device
+
+02:04.0 0880: 1234:0006
+	Physical Slot: 3
+	Flags: bus master, 66MHz, slow devsel, latency 64, IRQ 10
+	I/O ports at 4000 [size=256]
+	Memory at f1120000 (32-bit, non-prefetchable) [disabled] [size=128]
+	Capabilities: [40] Power Management version 2
+	Capabilities: [48] PCI-X non-bridge device
+	Capabilities: [50] Slot ID: 1 slots, First-, chassis 05
+	Capabilities: [54] CompactPCI hot-swap <?>
+	Capabilities: [58] Debug port: BAR=1 offset=00a0
+	Capabilities: [5c] PCI Advanced Features
+	Kernel driver in use: gpiodrv
+
+02:05.0 0607: abcd:2222
+	Flags: bus master, medium devsel, latency 0, IRQ 11
+	Bus: primary=00, secondary=00, subordinate=00, sec-latency=0
+	Memory window 0: 00000000-00000fff
+	Memory window 1: 00000000-00000fff
+	I/O window 0: 00000000-00000003
+	I/O window 1: 00000000-00000003
+	Capabilities: [40] Null
+
+02:06.0 0880: 1234:0006
+	Flags: fast devsel
+	Capabilities: <access denied>
+
+02:07.0 0880: 1234:0006
+	Flags: fast devsel
+	Capabilities: [40] Power Management version 0
+	Capabilities: [48] MSI: Enable- Count=1/1 Maskable- 64bit-
+	Capabilities: [40] <chain looped>
+
+$ lspci -O hwdb.disable=1 -vv
+00:00.0 Host bridge: Vend A Host bridge one
+	Control: I/O- Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort+ >SERR- <PERR- INTx-
+	Latency: 64
+	Capabilities: [40] AGP version 2.0
+		Status: RQ=32 Iso- ArqSz=0 Cal=0 SBA+ ITACoh- GART64- HTrans- 64bit- FW+ AGP3+ Rate=x1,x2
+		Command: RQ=1 ArqSz=0 Cal=0 SBA- AGP- GART64- 64bit- FW- Rate=<none>
+	Capabilities: [4c] HyperTransport: Revision ID: 0.01
+
+00:1e.0 PCI bridge: Vend A Old PCI bridge (prog-if 01 [Subtractive decode])
+	Subsystem: Vend B Device 0001
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr+ Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz+ UDF- FastB2B+ ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 32
+	Interrupts: unknown pin routed to IRQ 9
+	Bus: primary=00, secondary=02, subordinate=03, sec-latency=64
+	I/O behind bridge: 00002000-00003fff [size=8K] [32-bit]
+	Memory behind bridge: f1000000-f11fffff [size=2M] [32-bit]
+	Prefetchable memory behind bridge: [disabled] [32-bit]
+	Secondary status: 66MHz- FastB2B+ ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort+ <SERR- <PERR-
+	BridgeCtl: Parity+ SERR+ NoISA- VGA+ VGA16- MAbort- >Reset- FastB2B-
+		PriDiscTmr- SecDiscTmr- DiscTmrStat- DiscTmrSERREn-
+	Capabilities: [40] Subsystem: Vend B Device 0001
+	Capabilities: [48] PCI-X bridge device
+		Secondary Status: 64bit+ 133MHz+ SCD- USC- SCO- SRD- Freq=conv
+		Status: Dev=00:02.0 64bit+ 133MHz+ SCD- USC- SCO- SRD-
+		Upstream: Capacity=8 CommitmentLimit=16
+		Downstream: Capacity=8 CommitmentLimit=16
+
+02:04.0 System peripheral: Vend A Function six
+	Physical Slot: 3
+	Control: I/O+ Mem- BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz+ UDF- FastB2B+ ParErr- DEVSEL=slow >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 64 (2000ns min, 8000ns max)
+	Interrupts: unknown pin routed to IRQ 10
+	Region 0: I/O ports at 4000 [size=256]
+	Region 1: Memory at f1120000 (32-bit, non-prefetchable) [disabled] [size=128]
+	Capabilities: [40] Power Management version 2
+		Flags: PMEClk- DSI- D1+ D2+ AuxCurrent=0mA PME(D0+,D1+,D2+,D3hot+,D3cold-)
+		Status: D0 NoSoftRst- PME-Enable- DSel=0 DScale=2 PME-
+	Capabilities: [48] PCI-X non-bridge device
+		Command: DPERE- ERO+ RBC=512 OST=3
+		Status: Dev=02:01.0 64bit+ 133MHz+ SCD- USC- DC=simple DMMRBC=2048 DMOST=3 DMCRS=8 RSCEM- 266MHz- 533MHz-
+	Capabilities: [50] Slot ID: 1 slots, First-, chassis 05
+	Capabilities: [54] CompactPCI hot-swap <?>
+	Capabilities: [58] Debug port: BAR=1 offset=00a0
+	Capabilities: [5c] PCI Advanced Features
+		AFCap: TP+ FLR+
+		AFCtrl: FLR-
+		AFStatus: TP-
+	Kernel driver in use: gpiodrv
+
+02:05.0 Bridge [0607]: Vend B Card B
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupts: unknown pin routed to IRQ 11
+	Bus: primary=00, secondary=00, subordinate=00, sec-latency=0
+	Memory window 0: 00000000-00000fff
+	Memory window 1: 00000000-00000fff
+	I/O window 0: 00000000-00000003
+	I/O window 1: 00000000-00000003
+	BridgeCtl: Parity- SERR- ISA- VGA- MAbort- >Reset- 16bInt- PostWrite-
+	Capabilities: [40] Null
+
+02:06.0 System peripheral: Vend A Function six
+	Control: I/O- Mem- BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Capabilities: <access denied>
+
+02:07.0 System peripheral: Vend A Function six
+	Control: I/O- Mem- BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Capabilities: [40] Power Management version 0
+		Flags: PMEClk- DSI- D1- D2- AuxCurrent=0mA PME(D0-,D1-,D2-,D3hot-,D3cold-)
+		Status: D0 NoSoftRst- PME-Enable- DSel=0 DScale=0 PME-
+	Capabilities: [48] MSI: Enable- Count=1/1 Maskable- 64bit-
+		Address: 00000000  Data: 0000
+	Capabilities: [40] <chain looped>
+
+$ lspci -O hwdb.disable=1 -vvv
+00:00.0 Host bridge: Vend A Host bridge one
+	Control: I/O- Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort+ >SERR- <PERR- INTx-
+	Latency: 64
+	Capabilities: [40] AGP version 2.0
+		Status: RQ=32 Iso- ArqSz=0 Cal=0 SBA+ ITACoh- GART64- HTrans- 64bit- FW+ AGP3+ Rate=x1,x2
+		Command: RQ=1 ArqSz=0 Cal=0 SBA- AGP- GART64- 64bit- FW- Rate=<none>
+	Capabilities: [4c] HyperTransport: Revision ID: 0.01
+
+00:1e.0 PCI bridge: Vend A Old PCI bridge (prog-if 01 [Subtractive decode])
+	Subsystem: Vend B Device 0001
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr+ Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz+ UDF- FastB2B+ ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 32
+	Interrupts: unknown pin routed to IRQ 9
+	Bus: primary=00, secondary=02, subordinate=03, sec-latency=64
+	I/O behind bridge: 00002000-00003fff [size=8K] [32-bit]
+	Memory behind bridge: f1000000-f11fffff [size=2M] [32-bit]
+	Prefetchable memory behind bridge: fff00000-000fffff [disabled] [32-bit]
+	Secondary status: 66MHz- FastB2B+ ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort+ <SERR- <PERR-
+	BridgeCtl: Parity+ SERR+ NoISA- VGA+ VGA16- MAbort- >Reset- FastB2B-
+		PriDiscTmr- SecDiscTmr- DiscTmrStat- DiscTmrSERREn-
+	Capabilities: [40] Subsystem: Vend B Device 0001
+	Capabilities: [48] PCI-X bridge device
+		Secondary Status: 64bit+ 133MHz+ SCD- USC- SCO- SRD- Freq=conv
+		Status: Dev=00:02.0 64bit+ 133MHz+ SCD- USC- SCO- SRD-
+		Upstream: Capacity=8 CommitmentLimit=16
+		Downstream: Capacity=8 CommitmentLimit=16
+
+02:04.0 System peripheral: Vend A Function six
+	Physical Slot: 3
+	Control: I/O+ Mem- BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz+ UDF- FastB2B+ ParErr- DEVSEL=slow >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 64 (2000ns min, 8000ns max)
+	Interrupts: unknown pin routed to IRQ 10
+	Region 0: I/O ports at 4000 [size=256]
+	Region 1: Memory at f1120000 (32-bit, non-prefetchable) [disabled] [size=128]
+	Capabilities: [40] Power Management version 2
+		Flags: PMEClk- DSI- D1+ D2+ AuxCurrent=0mA PME(D0+,D1+,D2+,D3hot+,D3cold-)
+		Status: D0 NoSoftRst- PME-Enable- DSel=0 DScale=2 PME-
+	Capabilities: [48] PCI-X non-bridge device
+		Command: DPERE- ERO+ RBC=512 OST=3
+		Status: Dev=02:01.0 64bit+ 133MHz+ SCD- USC- DC=simple DMMRBC=2048 DMOST=3 DMCRS=8 RSCEM- 266MHz- 533MHz-
+	Capabilities: [50] Slot ID: 1 slots, First-, chassis 05
+	Capabilities: [54] CompactPCI hot-swap <?>
+	Capabilities: [58] Debug port: BAR=1 offset=00a0
+	Capabilities: [5c] PCI Advanced Features
+		AFCap: TP+ FLR+
+		AFCtrl: FLR-
+		AFStatus: TP-
+	Kernel driver in use: gpiodrv
+
+02:05.0 Bridge [0607]: Vend B Card B
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupts: unknown pin routed to IRQ 11
+	Bus: primary=00, secondary=00, subordinate=00, sec-latency=0
+	Memory window 0: 00000000-00000fff
+	Memory window 1: 00000000-00000fff
+	I/O window 0: 00000000-00000003
+	I/O window 1: 00000000-00000003
+	BridgeCtl: Parity- SERR- ISA- VGA- MAbort- >Reset- 16bInt- PostWrite-
+	Capabilities: [40] Null
+
+02:06.0 System peripheral: Vend A Function six
+	Control: I/O- Mem- BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Capabilities: <access denied>
+
+02:07.0 System peripheral: Vend A Function six
+	Control: I/O- Mem- BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Capabilities: [40] Power Management version 0
+		Flags: PMEClk- DSI- D1- D2- AuxCurrent=0mA PME(D0-,D1-,D2-,D3hot-,D3cold-)
+		Status: D0 NoSoftRst- PME-Enable- DSel=0 DScale=0 PME-
+	Capabilities: [48] MSI: Enable- Count=1/1 Maskable- 64bit-
+		Address: 00000000  Data: 0000
+	Capabilities: [40] <chain looped>
+
+$ lspci -O hwdb.disable=1 -vvvnn -D
+0000:00:00.0 Host bridge [0600]: Vend A Host bridge one [1234:0001]
+	Control: I/O- Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort+ >SERR- <PERR- INTx-
+	Latency: 64
+	Capabilities: [40] AGP version 2.0
+		Status: RQ=32 Iso- ArqSz=0 Cal=0 SBA+ ITACoh- GART64- HTrans- 64bit- FW+ AGP3+ Rate=x1,x2
+		Command: RQ=1 ArqSz=0 Cal=0 SBA- AGP- GART64- 64bit- FW- Rate=<none>
+	Capabilities: [4c] HyperTransport: Revision ID: 0.01
+
+0000:00:1e.0 PCI bridge [0604]: Vend A Old PCI bridge [1234:0005] (prog-if 01 [Subtractive decode])
+	Subsystem: Vend B Device [abcd:0001]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr+ Stepping- SERR+ FastB2B- DisINTx-
+	Status: Cap+ 66MHz+ UDF- FastB2B+ ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 32
+	Interrupts: unknown pin routed to IRQ 9
+	Bus: primary=00, secondary=02, subordinate=03, sec-latency=64
+	I/O behind bridge: 00002000-00003fff [size=8K] [32-bit]
+	Memory behind bridge: f1000000-f11fffff [size=2M] [32-bit]
+	Prefetchable memory behind bridge: fff00000-000fffff [disabled] [32-bit]
+	Secondary status: 66MHz- FastB2B+ ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort+ <SERR- <PERR-
+	BridgeCtl: Parity+ SERR+ NoISA- VGA+ VGA16- MAbort- >Reset- FastB2B-
+		PriDiscTmr- SecDiscTmr- DiscTmrStat- DiscTmrSERREn-
+	Capabilities: [40] Subsystem: Vend B Device [abcd:0001]
+	Capabilities: [48] PCI-X bridge device
+		Secondary Status: 64bit+ 133MHz+ SCD- USC- SCO- SRD- Freq=conv
+		Status: Dev=00:02.0 64bit+ 133MHz+ SCD- USC- SCO- SRD-
+		Upstream: Capacity=8 CommitmentLimit=16
+		Downstream: Capacity=8 CommitmentLimit=16
+
+0000:02:04.0 System peripheral [0880]: Vend A Function six [1234:0006]
+	Physical Slot: 3
+	Control: I/O+ Mem- BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz+ UDF- FastB2B+ ParErr- DEVSEL=slow >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 64 (2000ns min, 8000ns max)
+	Interrupts: unknown pin routed to IRQ 10
+	Region 0: I/O ports at 4000 [size=256]
+	Region 1: Memory at f1120000 (32-bit, non-prefetchable) [disabled] [size=128]
+	Capabilities: [40] Power Management version 2
+		Flags: PMEClk- DSI- D1+ D2+ AuxCurrent=0mA PME(D0+,D1+,D2+,D3hot+,D3cold-)
+		Status: D0 NoSoftRst- PME-Enable- DSel=0 DScale=2 PME-
+	Capabilities: [48] PCI-X non-bridge device
+		Command: DPERE- ERO+ RBC=512 OST=3
+		Status: Dev=02:01.0 64bit+ 133MHz+ SCD- USC- DC=simple DMMRBC=2048 DMOST=3 DMCRS=8 RSCEM- 266MHz- 533MHz-
+	Capabilities: [50] Slot ID: 1 slots, First-, chassis 05
+	Capabilities: [54] CompactPCI hot-swap <?>
+	Capabilities: [58] Debug port: BAR=1 offset=00a0
+	Capabilities: [5c] PCI Advanced Features
+		AFCap: TP+ FLR+
+		AFCtrl: FLR-
+		AFStatus: TP-
+	Kernel driver in use: gpiodrv
+
+0000:02:05.0 Bridge [0607]: Vend B Card B [abcd:2222]
+	Control: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=medium >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Latency: 0
+	Interrupts: unknown pin routed to IRQ 11
+	Bus: primary=00, secondary=00, subordinate=00, sec-latency=0
+	Memory window 0: 00000000-00000fff
+	Memory window 1: 00000000-00000fff
+	I/O window 0: 00000000-00000003
+	I/O window 1: 00000000-00000003
+	BridgeCtl: Parity- SERR- ISA- VGA- MAbort- >Reset- 16bInt- PostWrite-
+	Capabilities: [40] Null
+
+0000:02:06.0 System peripheral [0880]: Vend A Function six [1234:0006]
+	Control: I/O- Mem- BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Capabilities: <access denied>
+
+0000:02:07.0 System peripheral [0880]: Vend A Function six [1234:0006]
+	Control: I/O- Mem- BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-
+	Status: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-
+	Capabilities: [40] Power Management version 0
+		Flags: PMEClk- DSI- D1- D2- AuxCurrent=0mA PME(D0-,D1-,D2-,D3hot-,D3cold-)
+		Status: D0 NoSoftRst- PME-Enable- DSel=0 DScale=0 PME-
+	Capabilities: [48] MSI: Enable- Count=1/1 Maskable- 64bit-
+		Address: 00000000  Data: 0000
+	Capabilities: [40] <chain looped>
+
+$ lspci -O hwdb.disable=1 -t
+-[0000:00]-+-00.0
+           \-1e.0-[02-03]--+-04.0
+                           +-05.0--
+                           +-06.0
+                           \-07.0
+$ lspci -O hwdb.disable=1 -tv
+-[0000:00]-+-00.0  Vend A Host bridge one
+           \-1e.0-[02-03]--+-04.0  Vend A Function six
+                           +-05.0--
+                           +-06.0  Vend A Function six
+                           \-07.0  Vend A Function six
+$ lspci -O hwdb.disable=1 -tnn
+-[0000:00]-+-00.0
+           \-1e.0-[02-03]--+-04.0
+                           +-05.0--
+                           +-06.0
+                           \-07.0
+$ lspci -O hwdb.disable=1 -tvnn
+-[0000:00]-+-00.0  Vend A Host bridge one [1234:0001]
+           \-1e.0-[02-03]--+-04.0  Vend A Function six [1234:0006]
+                           +-05.0--
+                           +-06.0  Vend A Function six [1234:0006]
+                           \-07.0  Vend A Function six [1234:0006]
+$ lspci -O hwdb.disable=1 -tP
+-[0000:00]-+-00.0
+           \-1e.0-[02-03]--+-04.0
+                           +-05.0--
+                           +-06.0
+                           \-07.0
+$ lspci -O hwdb.disable=1 -tPP
+-[0000:00]-+-00.0
+           \-1e.0-[02-03]--+-04.0
+                           +-05.0--
+                           +-06.0
+                           \-07.0
+$ lspci -O hwdb.disable=1 -P
+00:00.0 Host bridge: Vend A Host bridge one
+00:1e.0 PCI bridge: Vend A Old PCI bridge
+00:1e.0/04.0 System peripheral: Vend A Function six
+00:1e.0/05.0 Bridge [0607]: Vend B Card B
+00:1e.0/06.0 System peripheral: Vend A Function six
+00:1e.0/07.0 System peripheral: Vend A Function six
+$ lspci -O hwdb.disable=1 -PP
+00:00.0 Host bridge: Vend A Host bridge one
+00:1e.0 PCI bridge: Vend A Old PCI bridge
+00:1e.0/02:04.0 System peripheral: Vend A Function six
+00:1e.0/02:05.0 Bridge [0607]: Vend B Card B
+00:1e.0/02:06.0 System peripheral: Vend A Function six
+00:1e.0/02:07.0 System peripheral: Vend A Function six
+$ lspci -O hwdb.disable=1 -P -v
+00:00.0 Host bridge: Vend A Host bridge one
+	Flags: bus master, medium devsel, latency 64
+	Capabilities: [40] AGP version 2.0
+	Capabilities: [4c] HyperTransport: Revision ID: 0.01
+
+00:1e.0 PCI bridge: Vend A Old PCI bridge (prog-if 01 [Subtractive decode])
+	Subsystem: Vend B Device 0001
+	Flags: bus master, 66MHz, medium devsel, latency 32, IRQ 9
+	Bus: primary=00, secondary=02, subordinate=03, sec-latency=64
+	I/O behind bridge: 00002000-00003fff [size=8K] [32-bit]
+	Memory behind bridge: f1000000-f11fffff [size=2M] [32-bit]
+	Prefetchable memory behind bridge: [disabled] [32-bit]
+	Capabilities: [40] Subsystem: Vend B Device 0001
+	Capabilities: [48] PCI-X bridge device
+
+00:1e.0/04.0 System peripheral: Vend A Function six
+	Physical Slot: 3
+	Flags: bus master, 66MHz, slow devsel, latency 64, IRQ 10
+	I/O ports at 4000 [size=256]
+	Memory at f1120000 (32-bit, non-prefetchable) [disabled] [size=128]
+	Capabilities: [40] Power Management version 2
+	Capabilities: [48] PCI-X non-bridge device
+	Capabilities: [50] Slot ID: 1 slots, First-, chassis 05
+	Capabilities: [54] CompactPCI hot-swap <?>
+	Capabilities: [58] Debug port: BAR=1 offset=00a0
+	Capabilities: [5c] PCI Advanced Features
+	Kernel driver in use: gpiodrv
+
+00:1e.0/05.0 Bridge [0607]: Vend B Card B
+	Flags: bus master, medium devsel, latency 0, IRQ 11
+	Bus: primary=00, secondary=00, subordinate=00, sec-latency=0
+	Memory window 0: 00000000-00000fff
+	Memory window 1: 00000000-00000fff
+	I/O window 0: 00000000-00000003
+	I/O window 1: 00000000-00000003
+	Capabilities: [40] Null
+
+00:1e.0/06.0 System peripheral: Vend A Function six
+	Flags: fast devsel
+	Capabilities: <access denied>
+
+00:1e.0/07.0 System peripheral: Vend A Function six
+	Flags: fast devsel
+	Capabilities: [40] Power Management version 0
+	Capabilities: [48] MSI: Enable- Count=1/1 Maskable- 64bit-
+	Capabilities: [40] <chain looped>
+
+$ lspci -O hwdb.disable=1 -b
+00:00.0 Host bridge: Vend A Host bridge one
+00:1e.0 PCI bridge: Vend A Old PCI bridge
+02:04.0 System peripheral: Vend A Function six
+02:05.0 Bridge [0607]: Vend B Card B
+02:06.0 System peripheral: Vend A Function six
+02:07.0 System peripheral: Vend A Function six
+$ lspci -O hwdb.disable=1 -s 1f -vb
+$ lspci -O hwdb.disable=1 -s 02:04 -vb
+02:04.0 System peripheral: Vend A Function six
+	Physical Slot: 3
+	Flags: bus master, 66MHz, slow devsel, latency 64
+	I/O ports at 4000
+	Memory at f1120000 (32-bit, non-prefetchable) [disabled]
+	Memory at 00080000 (low-1M, non-prefetchable) [disabled]
+	Capabilities: [40] Power Management version 2
+	Capabilities: [48] PCI-X non-bridge device
+	Capabilities: [50] Slot ID: 1 slots, First-, chassis 05
+	Capabilities: [54] CompactPCI hot-swap <?>
+	Capabilities: [58] Debug port: BAR=1 offset=00a0
+	Capabilities: [5c] PCI Advanced Features
+	Kernel driver in use: gpiodrv
+
+$ lspci -O hwdb.disable=1 -x
+00:00.0 Host bridge: Vend A Host bridge one
+00: 34 12 01 00 06 01 10 22 00 00 00 06 00 40 00 00
+10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+
+00:1e.0 PCI bridge: Vend A Old PCI bridge
+00: 34 12 05 00 47 01 b0 02 00 01 04 06 00 20 01 00
+10: 00 00 00 00 00 00 00 00 00 02 03 40 21 31 80 22
+20: 00 f1 10 f1 f0 ff 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 0b 00
+
+02:04.0 System peripheral: Vend A Function six
+00: 34 12 06 00 05 00 b0 04 00 00 80 08 00 40 00 00
+10: 01 40 00 00 00 00 12 f1 02 00 08 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 08 20
+
+02:05.0 Bridge [0607]: Vend B Card B
+00: cd ab 22 22 07 00 10 02 00 00 07 06 00 00 02 00
+10: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+40: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+02:06.0 System peripheral: Vend A Function six
+00: 34 12 06 00 00 00 10 00 00 00 80 08 00 00 00 00
+10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+
+02:07.0 System peripheral: Vend A Function six
+00: 34 12 06 00 00 00 10 00 00 00 80 08 00 00 00 00
+10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+
+$ lspci -O hwdb.disable=1 -xxx
+00:00.0 Host bridge: Vend A Host bridge one
+00: 34 12 01 00 06 01 10 22 00 00 00 06 00 40 00 00
+10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+40: 02 4c 20 00 1b 02 00 1f 00 00 00 00 08 00 01 88
+50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+90: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+00:1e.0 PCI bridge: Vend A Old PCI bridge
+00: 34 12 05 00 47 01 b0 02 00 01 04 06 00 20 01 00
+10: 00 00 00 00 00 00 00 00 00 02 03 40 21 31 80 22
+20: 00 f1 10 f1 f0 ff 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 0b 00
+40: 0d 48 00 00 cd ab 01 00 07 00 03 02 10 00 03 01
+50: 08 00 10 00 08 00 10 00 00 00 00 00 00 00 00 00
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+90: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+02:04.0 System peripheral: Vend A Function six
+00: 34 12 06 00 05 00 b0 04 00 00 80 08 00 40 00 00
+10: 01 40 00 00 00 00 12 f1 02 00 08 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 08 20
+40: 01 48 02 7e 00 40 00 00 07 50 22 00 08 02 43 01
+50: 04 54 81 05 06 58 00 00 0a 5c a0 20 13 00 06 03
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+90: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+02:05.0 Bridge [0607]: Vend B Card B
+00: cd ab 22 22 07 00 10 02 00 00 07 06 00 00 02 00
+10: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+40: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+90: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+02:06.0 System peripheral: Vend A Function six
+00: 34 12 06 00 00 00 10 00 00 00 80 08 00 00 00 00
+10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+
+02:07.0 System peripheral: Vend A Function six
+00: 34 12 06 00 00 00 10 00 00 00 80 08 00 00 00 00
+10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+40: 01 48 00 00 00 00 00 00 05 40 00 00 00 00 00 00
+50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+90: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+$ lspci -O hwdb.disable=1 -xxxx
+00:00.0 Host bridge: Vend A Host bridge one
+00: 34 12 01 00 06 01 10 22 00 00 00 06 00 40 00 00
+10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+40: 02 4c 20 00 1b 02 00 1f 00 00 00 00 08 00 01 88
+50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+90: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+00:1e.0 PCI bridge: Vend A Old PCI bridge
+00: 34 12 05 00 47 01 b0 02 00 01 04 06 00 20 01 00
+10: 00 00 00 00 00 00 00 00 00 02 03 40 21 31 80 22
+20: 00 f1 10 f1 f0 ff 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 0b 00
+40: 0d 48 00 00 cd ab 01 00 07 00 03 02 10 00 03 01
+50: 08 00 10 00 08 00 10 00 00 00 00 00 00 00 00 00
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+90: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+02:04.0 System peripheral: Vend A Function six
+00: 34 12 06 00 05 00 b0 04 00 00 80 08 00 40 00 00
+10: 01 40 00 00 00 00 12 f1 02 00 08 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 08 20
+40: 01 48 02 7e 00 40 00 00 07 50 22 00 08 02 43 01
+50: 04 54 81 05 06 58 00 00 0a 5c a0 20 13 00 06 03
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+90: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+02:05.0 Bridge [0607]: Vend B Card B
+00: cd ab 22 22 07 00 10 02 00 00 07 06 00 00 02 00
+10: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+40: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+90: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+02:06.0 System peripheral: Vend A Function six
+00: 34 12 06 00 00 00 10 00 00 00 80 08 00 00 00 00
+10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+
+02:07.0 System peripheral: Vend A Function six
+00: 34 12 06 00 00 00 10 00 00 00 80 08 00 00 00 00
+10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+40: 01 48 00 00 00 00 00 00 05 40 00 00 00 00 00 00
+50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+90: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+$ lspci -O hwdb.disable=1 -s 01:00.0 -vv
+$ lspci -O hwdb.disable=1 -s .1
+$ lspci -O hwdb.disable=1 -s 1f
+$ lspci -O hwdb.disable=1 -s 0001::
+$ lspci -O hwdb.disable=1 -s 0:0.0 -x
+00:00.0 Host bridge: Vend A Host bridge one
+00: 34 12 01 00 06 01 10 22 00 00 00 06 00 40 00 00
+10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00
+
+$ lspci -O hwdb.disable=1 -d 1234:
+00:00.0 Host bridge: Vend A Host bridge one
+00:1e.0 PCI bridge: Vend A Old PCI bridge
+02:04.0 System peripheral: Vend A Function six
+02:06.0 System peripheral: Vend A Function six
+02:07.0 System peripheral: Vend A Function six
+$ lspci -O hwdb.disable=1 -d :0004 -n
+$ lspci -O hwdb.disable=1 -d ::0604
+00:1e.0 PCI bridge: Vend A Old PCI bridge
+$ lspci -O hwdb.disable=1 -d ::0108:02 -mm
+$ lspci -O hwdb.disable=1 -d abcd:2222 -v
+02:05.0 Bridge [0607]: Vend B Card B
+	Flags: bus master, medium devsel, latency 0, IRQ 11
+	Bus: primary=00, secondary=00, subordinate=00, sec-latency=0
+	Memory window 0: 00000000-00000fff
+	Memory window 1: 00000000-00000fff
+	I/O window 0: 00000000-00000003
+	I/O window 1: 00000000-00000003
+	Capabilities: [40] Null
+
+$ lspci -O hwdb.disable=1 -s 77:

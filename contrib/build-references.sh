@@ -15,8 +15,8 @@
 # With no NAME, the script builds each program of the list below. It leaves a
 # program that is there already. The test of applets/manifest.yaml compares
 # the releases below with the manifest. The build needs a C compiler, make,
-# xz and bzip2. It needs bison for iproute2, and the headers of readline for
-# bc.
+# xz and bzip2. It needs bison for iproute2, the headers of readline for bc,
+# and meson, ninja and the headers of libusb and libudev for usbutils.
 #
 # Most programs are under the GPL. They are not part of hail, and the
 # repository never holds them (rule 6 of AGENTS.md). The checksums below are
@@ -49,6 +49,7 @@ grep 3.12 2649b27c0e90e632eadcd757be06c6e9a4f48d941de51e7c0f83ff76408a07b9 $gnu/
 gzip 1.15 9aa0cc780dec156b8282844833b342ab7cb08c25d2cd9a1869cdd0df31deff48 $gnu/gzip/gzip-1.15.tar.xz
 iproute2 7.4.0 4aeec92e1997e8a01ed67dd3677f243dd8c4342f972e82e7cd57dfdad92ec250 $kernel/iproute2/iproute2-7.4.0.tar.xz
 lz4 1.12.0 90da509d3f0e5d4c6457ab1046a32c986a8e0785ab899086df1cffbcc2220954 https://github.com/lz4/lz4/releases/download/v1.12.0/lz4-1.12.0.tar.gz
+lsscsi 0.32 0a800e9e94dca2ab702d65d72777ae8cae078e3d74d0bcbed64ba0849e8029a1 https://sources.buildroot.net/lsscsi/lsscsi-0.32.tgz
 ncompress 5.0 96ec931d06ab827fccad377839bfb91955274568392ddecf809e443443aead46 https://github.com/vapier/ncompress/archive/refs/tags/v5.0.tar.gz
 patch 2.8.1 3240c7959c5347c8ed347e3c4201c0337bf4240d5cf09d68889e58eeaba30e17 $gnu/patch/patch-2.8.1.tar.xz
 sed 4.10 b8e72182b2ec96a3574e2998c47b7aaa64cc20ce000d8e9ac313cc07cecf28c7 $gnu/sed/sed-4.10.tar.xz
@@ -56,6 +57,7 @@ sharutils 4.15.2 2b05cff7de5d7b646dc1669bc36c35fdac02ac6ae4b6c19cb3340d87ec553a9
 sysstat 12.8.0 8aa2054c56c941ab30e1b14ad2e0076a7e6d6bf01f50e22d954885b8a7f9a679 https://github.com/sysstat/sysstat/archive/v12.8.0/sysstat-12.8.0.tar.gz
 tar 1.35 4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16 $gnu/tar/tar-1.35.tar.xz
 time 1.10 e8c29fb4ab599d8478e41e8618f50db8aede9c90af27d0d2ef28ae50d5de09c3 $gnu/time/time-1.10.tar.gz
+usbutils 020 20287d68fcd9ebb50a05ba0645a4af7583bd8dfc7307215ba121e4bc6d057aa1 https://cdn.kernel.org/pub/linux/utils/usb/usbutils/usbutils-020.tar.xz
 which 2.26 758dc7d6fb44b9a2812a2884cacc6d19227dd3258d165357381a752cfa94f4b2 $gnu/which/which-2.26.tar.gz
 "
 
@@ -118,6 +120,13 @@ compile() {
 		make -j"$jobs" iostat mpstat
 		mkdir -p "$prefix/bin"
 		cp iostat mpstat "$prefix/bin/"
+		return
+		;;
+	usbutils)
+		meson setup build
+		meson compile -C build lsusb
+		mkdir -p "$prefix/bin"
+		cp build/lsusb "$prefix/bin/"
 		return
 		;;
 	esac

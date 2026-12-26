@@ -1,0 +1,535 @@
+# The answers of release: 0.32  2021/05/05 [svn: r167] to the cases in testdata/applets/lsscsi.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "release: 0.32  2021/05/05 [svn: r167]"
+cases:
+- name: a disk
+  stdout: "[3:0:1:2]    disk    VEND     MODEL            1.0   -        \n"
+  stderr: ""
+  status: 0
+  files:
+  - path: sys
+    dir: true
+    mode: "755"
+  - path: sys/bus
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2/model
+    data64: TU9ERUwgICAgICAgICAgIAo=
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/queue_depth
+    data: |
+      32
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/rev
+    data: |
+      1.0 
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/scsi_level
+    data: |
+      6
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/state
+    data: |
+      running
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/type
+    data: |
+      0
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/vendor
+    data64: VkVORCAgICAK
+    mode: "644"
+  - path: sys/class
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3/proc_name
+    data: |
+      drv
+    mode: "644"
+- name: a disk as proc has it
+  stdout: "Attached devices: \nHost: scsi3 Channel: 00 Target: 01 Lun: 02\n  Vendor: VEND     Model: MODEL            Rev: 1.0 \n  Type:   Direct-Access                    ANSI SCSI revision: 05\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: sys
+    dir: true
+    mode: "755"
+  - path: sys/bus
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2/model
+    data64: TU9ERUwgICAgICAgICAgIAo=
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/queue_depth
+    data: |
+      32
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/rev
+    data: |
+      1.0 
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/scsi_level
+    data: |
+      6
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/state
+    data: |
+      running
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/type
+    data: |
+      0
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/vendor
+    data64: VkVORCAgICAK
+    mode: "644"
+  - path: sys/class
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3/proc_name
+    data: |
+      drv
+    mode: "644"
+- name: more about a disk
+  stdout: "[3:0:1:2]    disk    VEND     MODEL            1.0   -        \n  state=running queue_depth=32 scsi_level=6 type=0 device_blocked=? timeout=?\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: sys
+    dir: true
+    mode: "755"
+  - path: sys/bus
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2/model
+    data64: TU9ERUwgICAgICAgICAgIAo=
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/queue_depth
+    data: |
+      32
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/rev
+    data: |
+      1.0 
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/scsi_level
+    data: |
+      6
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/state
+    data: |
+      running
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/type
+    data: |
+      0
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/vendor
+    data64: VkVORCAgICAK
+    mode: "644"
+  - path: sys/class
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3/proc_name
+    data: |
+      drv
+    mode: "644"
+- name: each attribute of a disk
+  stdout: "[3:0:1:2]    disk    VEND     MODEL            1.0   -        \n  queue_depth=32\n  scsi_level=6\n  state=running\n  type=0\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: sys
+    dir: true
+    mode: "755"
+  - path: sys/bus
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2/model
+    data64: TU9ERUwgICAgICAgICAgIAo=
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/queue_depth
+    data: |
+      32
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/rev
+    data: |
+      1.0 
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/scsi_level
+    data: |
+      6
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/state
+    data: |
+      running
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/type
+    data: |
+      0
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/vendor
+    data64: VkVORCAgICAK
+    mode: "644"
+  - path: sys/class
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3/proc_name
+    data: |
+      drv
+    mode: "644"
+- name: the host
+  stdout: "[3]    drv           \n"
+  stderr: ""
+  status: 0
+  files:
+  - path: sys
+    dir: true
+    mode: "755"
+  - path: sys/bus
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2/model
+    data64: TU9ERUwgICAgICAgICAgIAo=
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/queue_depth
+    data: |
+      32
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/rev
+    data: |
+      1.0 
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/scsi_level
+    data: |
+      6
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/state
+    data: |
+      running
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/type
+    data: |
+      0
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/vendor
+    data64: VkVORCAgICAK
+    mode: "644"
+  - path: sys/class
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3/proc_name
+    data: |
+      drv
+    mode: "644"
+- name: the unit in base 16
+  stdout: "[3:0:1:0x0002]              disk    VEND     MODEL            1.0   -        \n"
+  stderr: ""
+  status: 0
+  files:
+  - path: sys
+    dir: true
+    mode: "755"
+  - path: sys/bus
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2/model
+    data64: TU9ERUwgICAgICAgICAgIAo=
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/queue_depth
+    data: |
+      32
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/rev
+    data: |
+      1.0 
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/scsi_level
+    data: |
+      6
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/state
+    data: |
+      running
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/type
+    data: |
+      0
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/vendor
+    data64: VkVORCAgICAK
+    mode: "644"
+  - path: sys/class
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3/proc_name
+    data: |
+      drv
+    mode: "644"
+- name: a disk of another host
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: sys
+    dir: true
+    mode: "755"
+  - path: sys/bus
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2/model
+    data64: TU9ERUwgICAgICAgICAgIAo=
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/queue_depth
+    data: |
+      32
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/rev
+    data: |
+      1.0 
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/scsi_level
+    data: |
+      6
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/state
+    data: |
+      running
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/type
+    data: |
+      0
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/vendor
+    data64: VkVORCAgICAK
+    mode: "644"
+  - path: sys/class
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3/proc_name
+    data: |
+      drv
+    mode: "644"
+- name: the parts of an address
+  stdout: "[3:0:1:2]    disk    VEND     MODEL            1.0   -        \n"
+  stderr: ""
+  status: 0
+  files:
+  - path: sys
+    dir: true
+    mode: "755"
+  - path: sys/bus
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2/model
+    data64: TU9ERUwgICAgICAgICAgIAo=
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/queue_depth
+    data: |
+      32
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/rev
+    data: |
+      1.0 
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/scsi_level
+    data: |
+      6
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/state
+    data: |
+      running
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/type
+    data: |
+      0
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/vendor
+    data64: VkVORCAgICAK
+    mode: "644"
+  - path: sys/class
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3/proc_name
+    data: |
+      drv
+    mode: "644"
+- name: a disk that fits
+  stdout: "[3:0:1:2]    disk    VEND     MODEL            1.0   -        \n"
+  stderr: ""
+  status: 0
+  files:
+  - path: sys
+    dir: true
+    mode: "755"
+  - path: sys/bus
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2
+    dir: true
+    mode: "755"
+  - path: sys/bus/scsi/devices/3:0:1:2/model
+    data64: TU9ERUwgICAgICAgICAgIAo=
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/queue_depth
+    data: |
+      32
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/rev
+    data: |
+      1.0 
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/scsi_level
+    data: |
+      6
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/state
+    data: |
+      running
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/type
+    data: |
+      0
+    mode: "644"
+  - path: sys/bus/scsi/devices/3:0:1:2/vendor
+    data64: VkVORCAgICAK
+    mode: "644"
+  - path: sys/class
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3
+    dir: true
+    mode: "755"
+  - path: sys/class/scsi_host/host3/proc_name
+    data: |
+      drv
+    mode: "644"

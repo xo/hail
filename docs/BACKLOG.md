@@ -5345,10 +5345,11 @@ the work, and are not the tiers of D47.
 | A | `ss`, `netstat` | Done (W262). One reader of sockets for both. The two write different formats. |
 | A | `lscpu` | Done (W263). `/proc/cpuinfo` and `/sys/devices/system/cpu`. |
 | A | `iostat`, `mpstat` | Done (W263). `/proc/diskstats` and `/proc/stat`, over time, as `vmstat` reads them. |
-| B | `lsof` | Every kind of open file in `/proc`. `fuser` reads a part of it. |
-| B | `lsns`, `lsmem` | `/proc/PID/ns`, and `/sys/devices/system/memory`. |
-| B | `lspci`, `lsusb`, `lsscsi` | The lists `pci.ids` and `usb.ids` give the names of devices. An applet can read the lists of the system, and show numbers when there are none. A copy in hail needs a look at the licenses and the size. |
-| C | `mount`, `umount`, `losetup`, `blkid`, `findfs` | The options of util-linux, `fstab`, and a probe of superblocks. Most uses need root. |
+| B | `lsof` | Done (W286). Every kind of open file in `/proc`. `fuser` reads a part of it. |
+| B | `lsns`, `lsmem` | Done (W287). `/proc/PID/ns`, and `/sys/devices/system/memory`. |
+| B | `lspci`, `lsusb`, `lsscsi` | Done (W288). They read `pci.ids` and `usb.ids` of the system, and show numbers without them. Both lists are under GPL-2+ or BSD-3, so hail can hold a copy. With gzip they add 379 kB and 255 kB. The maintainer has not decided. |
+| C | `mount`, `umount` | Done (W289). The options of util-linux, and `fstab`. Most uses need root. |
+| C | `losetup`, `blkid`, `findfs` | The options of util-linux, and a probe of superblocks. Most uses need root. |
 | C | `nsenter` | A way to call `setns` before Go starts its threads (D57). |
 | C | `lzop`, `unlzop`, `lzopcat` | A compressor of LZO in pure Go. |
 
@@ -5694,6 +5695,32 @@ Left for later:
 - The filter `-Q` of `lsns`. It is a language of its own, which `lsblk` has too.
 - `lsblk` still has its own writer of tables. It can move to `smartcols`, and then
   fit its columns to the terminal.
+
+## W288. The applets lspci, lsusb and lsscsi: Done
+
+The three applets are from tier B of W260. `lspci` follows pciutils 3.15.0,
+`lsusb` follows usbutils 020, and `lsscsi` follows lsscsi 0.32. "lspci, lsusb and
+lsscsi" in [APPLETS.md](APPLETS.md) says what each does on each system, and what
+differs.
+
+- `applets/internal/sysdev` holds the reader of `/sys` and of the lists of names.
+  Its folder `sysdevtest` holds the trees of the tests and the script that
+  records the answers of the references.
+- `applet.Host` has three new parts, `PCI`, `USB` and `SCSI`.
+- `contrib/build-references.sh` builds usbutils and lsscsi.
+
+The parts for FreeBSD, NetBSD, OpenBSD and Windows pass `go vet`. No test ran
+there on 2026-12-27. `TestSystemDevices` in `applet` and `TestLive` of each
+applet read the real system.
+
+Left for later:
+
+- A copy of `pci.ids` and `usb.ids` in hail. Both lists are under the GPL, version
+  2 or later, or the BSD license with three clauses. Packed with gzip, they add
+  379 kB and 255 kB to the binary.
+- `lsscsi` on the BSD systems and macOS.
+- The configuration space on Windows and macOS, which needs a driver.
+- The descriptors that only an open device of USB gives.
 
 ## W289. The applets mount and umount: Done
 

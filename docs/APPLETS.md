@@ -161,7 +161,8 @@ The same day the maintainer added `btop`, `nmap`, `ss`, `lscpu`, `lsmem` and
 that stay for later. The first tier of W260 came into hail that day too: `btop`
 (D91, W261), `nmap` (D93, W265), `ss` and `netstat` (W262), `lscpu`, `iostat`
 and `mpstat` (W263), and `getfattr`, `setfattr`, `last` and `lastb` (W264).
-`lsns` and `lsmem` came on 2026-12-27 (W287).
+On 2026-12-27 `lsof` (W286), `lsns` and `lsmem` (W287), `lspci`, `lsusb` and
+`lsscsi` (W288), and `mount` and `umount` (W289) followed.
 `applets/manifest_test.go` fails on a name of either release with no row, when
 the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
 sources.
@@ -311,7 +312,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `getfattr`, `setfattr` | 2 | Extended attributes through vfs, with the format of the attr package. OpenBSD and Windows have none that hail can reach. "getfattr and setfattr" below says what differs (W264). |
 | `iostat`, `mpstat` | 3 | The text and the JSON of sysstat, with intervals. "iostat and mpstat" below says what is off (W263). |
 | `lsof` | 3 | The open files of the processes, with the format of lsof. It reads them with the reader that `fuser` has, and the sockets through the part `SocketTable` of the host. "lsof" below lists what each system has (W286). |
-| `lspci`, `lsscsi`, `lsusb` | Later | The names of devices come from databases of IDs that the image does not hold (W260, tier B). |
+| `lspci`, `lsscsi`, `lsusb` | 3 | They read `/sys` and binary data of the devices. Names come from the lists `pci.ids` and `usb.ids` of the system, and without a list the applets show the numbers. "lspci, lsusb and lsscsi" below says what is off (W288). |
 | `lzopcat`, `unlzop` | Later | Each needs a format that Go does not have, as for `lzop` (W260, tier C). |
 | `xzcat` | 2 | `xz -dc` of the applet `xz` (W121, W156). |
 | `pstree` | 2 | The tree of processes, drawn with the characters of the terminal, as psmisc does (W155). |
@@ -783,6 +784,74 @@ Neither has an answer outside Linux, so each fails there with a message and stat
   there, and `free` shows that number. A summary with one line of three could pass
   for a full answer. `lsmem --sysroot` reads a copy of the files of Linux on
   every system.
+
+### lspci, lsusb and lsscsi
+
+`lspci` follows pciutils 3.15.0, `lsusb` follows usbutils 020, and `lsscsi`
+follows lsscsi 0.32 (W288). They share `applets/internal/sysdev`, which reads
+the files of `/sys` and the lists of names. hail holds no copy of `pci.ids` or
+`usb.ids`. It looks for the lists of the system in `/usr/share/hwdata`,
+`/usr/share/misc` and the folders of the packages of the BSD systems and macOS.
+A list can be packed with gzip.
+
+All three read data that a device chooses. Each offset has a bound, and a chain
+of capabilities or of bridges that goes around ends. On a terminal, a control
+character of a device shows as `?` (D82).
+
+`lspci` has `-m`, `-mm`, `-vm`, `-vmm`, `-t`, `-v` to `-vvv`, `-k`, `-x` to
+`-xxxx`, `-b`, `-D`, `-P`, `-PP`, `-n`, `-nn`, `-s`, `-d`, `-i`, `-F`, `-A` and
+`-O`. These parts differ from pciutils:
+
+- `-q` and `-Q` ask a server of DNS for names. `-M`, `-H` and `-p` reach the
+  hardware or old lists, and `-G` is for the authors of pciutils. Each ends with
+  a message.
+- These capabilities show their name, and `<?>` or no details: HyperTransport,
+  the registers of AGP 3, Power Budgeting, Root Complex Link, Multicast, CXL,
+  Device 3, IDE and the two of the Flit mode.
+- The letter of a pin of an interrupt is the right one. pciutils 3.15.0 writes `B`
+  for the pin A.
+- With `-b` and in a dump, a region with an address of 64 bits is one region.
+  pciutils also shows its high half as a region of its own.
+- pciutils crashes on a bridge with the bus 0 behind it in some trees, and on two
+  bridges that hold each other. The applet writes a tree for both.
+- Names come from `pci.ids` only. pciutils also reads the database of udev, unless
+  `-O hwdb.disable=1` is there.
+
+`lsusb` has `-v`, `-s`, `-d`, `-D`, `-t` and `-V`. It reads only `/sys`, so no user
+needs a right on a device. These parts differ from usbutils:
+
+- What only the device itself knows is not there: the descriptor of a hub, the
+  qualifier, the status, the BOS descriptor and the reports of HID.
+- The strings of the configuration and the interfaces come from `/sys`, so each
+  user sees them. usbutils shows them only to a user who can open the device.
+- A device whose descriptors lie about their number or their size shows each
+  descriptor that is there. usbutils shows none of them.
+- Audio of the classes 2 and 3, and the formats of a video stream that usbutils
+  leaves out or cuts, show as bytes.
+
+`lsscsi` has each option of lsscsi 0.32. That release has no `-J`. These parts
+differ from it:
+
+- `-w` takes the name from the links `wwn-*` of udev. lsscsi 0.32 takes it from
+  the links `scsi-*`, and writes the kind of the name as its first digit.
+- `-HtL` and `-Htv` show the details of the transport. lsscsi 0.32 loses the path
+  to them.
+- `-Hd` shows the numbers of a controller of NVMe.
+- The namespaces of NVMe come in the order of their numbers.
+
+The tests hold small trees of `/sys` that hail wrote. The references read the
+same trees.
+
+| System | `lspci` | `lsusb` | `lsscsi` |
+| --- | --- | --- | --- |
+| Linux | `/sys/bus/pci`, or `/proc/bus/pci` | `/sys/bus/usb` | `/sys/bus/scsi` and `/sys/class/nvme` |
+| FreeBSD | The ioctls of `/dev/pci`. The configuration space needs root | The nodes `/dev/ugen*`, for root or the group `operator` | No |
+| NetBSD | The ioctls of `/dev/pci*`, as root | The nodes `/dev/usb*`. The descriptors need a node that the user can write | No |
+| OpenBSD | The ioctls of `/dev/pci*`, as root | The nodes `/dev/usb*`, as root. `-t` ends with a message, because the system does not tell the hub of a device | No |
+| macOS | The numbers and the classes, from IOKit. There is no configuration space | The devices and the tree, from IOKit. There are no descriptors | No |
+| Windows | The numbers, the classes and the drivers, from SetupAPI. There is no configuration space | The devices, the tree and the descriptors, from the hubs | The disks and the CD drives, without `-H`, `-l`, `-u`, `-i`, `-w`, `-g`, `-d`, `-p` and `-P` |
+
+`No` means that the applet ends with a message and the status 1.
 
 ### iostat and mpstat
 
@@ -3171,6 +3240,9 @@ type Host struct {
 	DiskIO DiskIO // the counters of the disks, for iostat
 	// Namespaces describes the namespaces of Linux, for lsns.
 	Namespaces Namespaces
+	PCI  PCIBus  // the devices of PCI, for lspci outside Linux
+	USB  USBBus  // the devices of USB, for lsusb outside Linux
+	SCSI SCSIBus // the devices of SCSI, for lsscsi on Windows
 }
 ```
 

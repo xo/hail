@@ -24,6 +24,7 @@ var hail = &policy{
 		"github.com/xo/hail/applet/applettest":                   "the harness of the golden tests (D51), which only tests import",
 		"github.com/xo/hail/applets/internal/dnsclient/dnstest":  "the server of the tests of dig, drill and nslookup, which only tests import",
 		"github.com/xo/hail/applets/internal/sockets/sockettest": "the harness that compares ss and netstat with their references, which only tests import",
+		"github.com/xo/hail/applets/internal/sysdev/sysdevtest":  "the harness of the trees of lspci, lsusb and lsscsi, which only tests import",
 		"github.com/xo/hail/applets/internal/wrap/wraptest":      "the harness of the tests of the wrappers, which only tests import",
 	},
 	exceptions: []exception{
@@ -305,6 +306,23 @@ var hail = &policy{
 			rules: []string{"unsafe"},
 			reason: "GetLogicalProcessorInformationEx takes a pointer, " +
 				"and golang.org/x/sys/windows has no wrapper for it",
+		},
+		{
+			pkg: "github.com/xo/hail/applet",
+			files: []string{
+				"ioctl_bsd.go", "iokit_darwin.go", "pci_freebsd.go", "pci_netbsd.go", "pci_openbsd.go", "pci_windows.go",
+				"scsi_windows.go", "setupapi_windows.go", "usb_freebsd.go", "usb_netbsd.go", "usb_openbsd.go", "usb_windows.go",
+			},
+			rules: []string{"system", "import"},
+			reason: "these files are the parts PCI, USB and SCSI of Host (W288), which a test replaces: " +
+				"the devices for lspci, lsusb and lsscsi",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"ioctl_bsd.go", "iokit_darwin.go", "pci_freebsd.go", "usb_freebsd.go", "usb_netbsd.go", "usb_openbsd.go"},
+			rules: []string{"unsafe"},
+			reason: "the ioctls of /dev/pci and of the nodes of USB take structures that hold pointers, " +
+				"and IOKit of macOS gives pointers. golang.org/x/sys/unix has no wrapper for them",
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",

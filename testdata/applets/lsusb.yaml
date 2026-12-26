@@ -1,0 +1,8 @@
+# The cases of the applet lsusb (D51). internal/cmd/appletgolden records the
+# answers of lsusb of usbutils to them in golden/lsusb.yaml. The devices of a
+# host differ, so a case here stops before it reads one. lsusb_test.go reads
+# the trees of whole systems, and
+# applets/internal/sysdev/sysdevtest/record.sh records the answers to them.
+cases:
+  - {name: a file that is not there, args: [lsusb, -D, none]}
+  - {name: a file that is not a device, files: [{path: file, data: "x\n"}], args: [lsusb, -D, file]}

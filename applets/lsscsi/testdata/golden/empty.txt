@@ -1,0 +1,85 @@
+$ lsscsi 
+$ lsscsi -H
+$ lsscsi -t
+$ lsscsi -Ht
+$ lsscsi -g
+$ lsscsi -s
+$ lsscsi -ss
+$ lsscsi -sss
+$ lsscsi -S
+$ lsscsi -SS
+$ lsscsi -u
+$ lsscsi -uu
+$ lsscsi -uuu
+$ lsscsi -U
+$ lsscsi -UU
+$ lsscsi -c
+Attached devices: none
+$ lsscsi -cg
+Attached devices: none
+$ lsscsi -cl
+Attached devices: none
+$ lsscsi -cL
+Attached devices: none
+$ lsscsi -d
+$ lsscsi -dgs
+$ lsscsi -kdgs
+$ lsscsi -b
+$ lsscsi -bs
+$ lsscsi -k
+$ lsscsi -kg
+$ lsscsi -kdg
+$ lsscsi -kD
+$ lsscsi -kb
+$ lsscsi -kbg
+$ lsscsi -kbD
+$ lsscsi -kx
+$ lsscsi -kxx
+$ lsscsi -kp
+$ lsscsi -kP
+$ lsscsi -kpP
+$ lsscsi -l
+$ lsscsi -ll
+$ lsscsi -lll
+$ lsscsi -L
+$ lsscsi -kl
+$ lsscsi -kL
+$ lsscsi -tL
+$ lsscsi -ktL
+$ lsscsi -HL
+$ lsscsi -Hl
+$ lsscsi -Hll
+$ lsscsi -Hlll
+$ lsscsi -v
+$ lsscsi -kv
+$ lsscsi -kN
+$ lsscsi -NH
+$ lsscsi -Hk
+$ lsscsi -kuu
+$ lsscsi -kuuu
+$ lsscsi -kU
+$ lsscsi -kUU
+$ lsscsi -kbu
+$ lsscsi -kbt
+$ lsscsi -kDt
+$ lsscsi -kxt
+$ lsscsi -kbx
+$ lsscsi -kss
+$ lsscsi -ksss
+$ lsscsi -kSS
+$ lsscsi -HtL 5
+$ lsscsi -kw N
+$ lsscsi -ktw N
+$ lsscsi -kt N
+$ lsscsi -kll N
+$ lsscsi -k 3
+$ lsscsi -k 9:0:3
+$ lsscsi -k [4:*:*:5]
+$ lsscsi -k 0:0:0:0
+$ lsscsi -k -:-:1
+status 1
+$ lsscsi -k N:0:1:2
+$ lsscsi -H 4
+$ lsscsi -H N:0
+$ lsscsi --hosts --transport
+$ lsscsi --kname --size --generic

@@ -1772,19 +1772,25 @@ applets:
     reason: "The open files of the processes, with the format of lsof (W286). It reads them with the reader that `fuser` has, and the sockets through the part SocketTable of the host. \"lsof\" below lists what each system has."
   - name: lspci
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: pciutils
-    reason: "The names of devices come from databases of IDs that the image does not hold (W260, tier B)."
+    package: lspci
+    reason: "The devices of PCI from `/sys/bus/pci`, `/proc/bus/pci`, a dump or the calls of the system, with the names of the list of the system."
   - name: lsscsi
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: lsscsi
-    reason: "The names of devices come from databases of IDs that the image does not hold (W260, tier B)."
+    package: lsscsi
+    reason: "The devices and the hosts of SCSI and NVMe, from `/sys`."
   - name: lsusb
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: usbutils
-    reason: "The names of devices come from databases of IDs that the image does not hold (W260, tier B)."
+    package: lsusb
+    reason: "The devices of USB and their descriptors from `/sys/bus/usb` or the calls of the system, with the names of the list of the system."
   - name: lz4
     lists: [other]
     tier: "2"

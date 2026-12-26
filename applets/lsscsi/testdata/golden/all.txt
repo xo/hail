@@ -1,0 +1,2603 @@
+$ lsscsi 
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -        
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -        
+[2:0:0:0]    disk    USBV     Stick            1.0   -        
+[2:0:0:1]    disk    USBV     Card             1.0   -        
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -        
+[4:0:1:5]    disk    FCV      LUN5             1.0   -        
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -        
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -        
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -        
+[8:0:0:0]    sim dsk FWV      FW               1.0   -        
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+[N:0:1:1]    disk    NVMODEL X0__1                              -        
+[N:0:1:2]    disk    NVMODEL X0__2                              -        
+$ lsscsi -H
+[0]    ahci          
+[1]    ata_piix      
+[2]    usb-storage   
+[3]    mpt3sas       
+[4]    lpfc          
+[5]    iscsi_tcp     
+[6]    sym53c8xx     
+[7]    ib_srp        
+[8]    sbp2          
+[9]    proc_name=????  
+[N:0]  -          NVMODEL X0                        SN0                 FW1.0   
+$ lsscsi -t
+[0:0:0:0]    disk    sata:5001122334455667           -        
+[1:0:0:0]    cd/dvd  ata:                            -        
+[2:0:0:0]    disk    usb:1-3:1.0                     -        
+[2:0:0:1]    disk    usb:1-3:1.0                     -        
+[3:0:0:0]    disk    sas:0x5000c50011223344          -        
+[4:0:1:5]    disk    fc:0x5006016012345678,0x010200  -        
+[5:0:0:1]    disk    iqn.2001-04.com.example:storage,t,0x1  -        
+[6:0:3:0]    tape    spi:3                           -        
+[7:0:0:0]    disk    srp:                            -        
+[8:0:0:0]    sim dsk sbp:0011223344556677:000001:0000:  -        
+[9:0:1:0]    tape                                    -        
+[9:0:3:0]    process                                 -        
+[9:0:8:0]    mediumx                                 -        
+[9:0:12:0]   storage                                 -        
+[9:0:13:0]   enclosu                                 -        
+[9:0:30:0]   wlun                                    -        
+[N:0:1:1]    disk    pcie 0x144d:0xa801                         -        
+[N:0:1:2]    disk    pcie 0x144d:0xa801                         -        
+$ lsscsi -Ht
+[0]    ahci          sata:
+[1]    ata_piix      ata:
+[2]    usb-storage   usb:1-3:1.0
+[3]    mpt3sas       sas:0x5000000000000001
+[4]    lpfc          fc:0x10000000c9aabbcc,0x010100
+[5]    iscsi_tcp     iscsi:
+[6]    sym53c8xx     spi:
+[7]    ib_srp        srp:
+[8]    sbp2          
+[9]    proc_name=????  
+[N:0]  -            pcie 0x144d:0xa801
+$ lsscsi -g
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -          -        
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -          -        
+[2:0:0:0]    disk    USBV     Stick            1.0   -          -        
+[2:0:0:1]    disk    USBV     Card             1.0   -          -        
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -          -        
+[4:0:1:5]    disk    FCV      LUN5             1.0   -          -        
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -          -        
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -          -        
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -          -        
+[8:0:0:0]    sim dsk FWV      FW               1.0   -          -        
+[9:0:1:0]    tape    VEND     MODEL            1.0   -          -        
+[9:0:3:0]    process VEND     MODEL            1.0   -          -        
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -          -        
+[9:0:12:0]   storage VEND     MODEL            1.0   -          -        
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -          -        
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -          -        
+[N:0:1:1]    disk    NVMODEL X0__1                              -          -        
+[N:0:1:2]    disk    NVMODEL X0__2                              -          -        
+$ lsscsi -s
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -          1.00TB
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -          1.07GB
+[2:0:0:0]    disk    USBV     Stick            1.0   -               -
+[2:0:0:1]    disk    USBV     Card             1.0   -          1.07GB
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -          1.07GB
+[4:0:1:5]    disk    FCV      LUN5             1.0   -          1.07GB
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -          1.07GB
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -               -
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -          1.07GB
+[8:0:0:0]    sim dsk FWV      FW               1.0   -          1.07GB
+[9:0:1:0]    tape    VEND     MODEL            1.0   -               -
+[9:0:3:0]    process VEND     MODEL            1.0   -               -
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -               -
+[9:0:12:0]   storage VEND     MODEL            1.0   -               -
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -               -
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -               -
+[N:0:1:1]    disk    NVMODEL X0__1                              -          2.14GB
+[N:0:1:2]    disk    NVMODEL X0__2                              -          2.14GB
+$ lsscsi -ss
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -          931GiB
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -          1023MiB
+[2:0:0:0]    disk    USBV     Stick            1.0   -               -
+[2:0:0:1]    disk    USBV     Card             1.0   -          1.00GiB
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -          1.00GiB
+[4:0:1:5]    disk    FCV      LUN5             1.0   -          1.00GiB
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -          1.00GiB
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -               -
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -          1.00GiB
+[8:0:0:0]    sim dsk FWV      FW               1.0   -          1.00GiB
+[9:0:1:0]    tape    VEND     MODEL            1.0   -               -
+[9:0:3:0]    process VEND     MODEL            1.0   -               -
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -               -
+[9:0:12:0]   storage VEND     MODEL            1.0   -               -
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -               -
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -               -
+[N:0:1:1]    disk    NVMODEL X0__1                              -          2.00GiB
+[N:0:1:2]    disk    NVMODEL X0__2                              -          2.00GiB
+$ lsscsi -sss
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -            1953525168
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -                524287
+[2:0:0:0]    disk    USBV     Stick            1.0   -                     0
+[2:0:0:1]    disk    USBV     Card             1.0   -               2097152
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -               2097152
+[4:0:1:5]    disk    FCV      LUN5             1.0   -               2097152
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -               2097152
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -               -
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -               2097152
+[8:0:0:0]    sim dsk FWV      FW               1.0   -               2097152
+[9:0:1:0]    tape    VEND     MODEL            1.0   -               -
+[9:0:3:0]    process VEND     MODEL            1.0   -               -
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -               -
+[9:0:12:0]   storage VEND     MODEL            1.0   -               -
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -               -
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -               -
+[N:0:1:1]    disk    NVMODEL X0__1                              -                524288
+[N:0:1:2]    disk    NVMODEL X0__2                              -                524288
+$ lsscsi -S
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -            1953525168
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -                524287
+[2:0:0:0]    disk    USBV     Stick            1.0   -                     0
+[2:0:0:1]    disk    USBV     Card             1.0   -               2097152
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -               2097152
+[4:0:1:5]    disk    FCV      LUN5             1.0   -               2097152
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -               2097152
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -               -
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -               2097152
+[8:0:0:0]    sim dsk FWV      FW               1.0   -               2097152
+[9:0:1:0]    tape    VEND     MODEL            1.0   -               -
+[9:0:3:0]    process VEND     MODEL            1.0   -               -
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -               -
+[9:0:12:0]   storage VEND     MODEL            1.0   -               -
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -               -
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -               -
+[N:0:1:1]    disk    NVMODEL X0__1                              -                524288
+[N:0:1:2]    disk    NVMODEL X0__2                              -                524288
+$ lsscsi -SS
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -            1953525168,512
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -                524287,2048
+[2:0:0:0]    disk    USBV     Stick            1.0   -                     0,512
+[2:0:0:1]    disk    USBV     Card             1.0   -               2097152,512
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -               2097152,512
+[4:0:1:5]    disk    FCV      LUN5             1.0   -               2097152,512
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -               2097152,512
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -               -
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -               2097152,512
+[8:0:0:0]    sim dsk FWV      FW               1.0   -               2097152,512
+[9:0:1:0]    tape    VEND     MODEL            1.0   -               -
+[9:0:3:0]    process VEND     MODEL            1.0   -               -
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -               -
+[9:0:12:0]   storage VEND     MODEL            1.0   -               -
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -               -
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -               -
+[N:0:1:1]    disk    NVMODEL X0__1                              -                524288,4096
+[N:0:1:2]    disk    NVMODEL X0__2                              -                524288,4096
+$ lsscsi -u
+[0:0:0:0]    disk    5001122334455667                  -        
+[1:0:0:0]    cd/dvd  none                              -        
+[2:0:0:0]    disk    none                              -        
+[2:0:0:1]    disk    none                              -        
+[3:0:0:0]    disk    5000c50011223340                  -        
+[4:0:1:5]    disk    none                              -        
+[5:0:0:1]    disk    iqn.2001-04.com.example:storage,_ -        
+[6:0:3:0]    tape    none                              -        
+[7:0:0:0]    disk    none                              -        
+[8:0:0:0]    sim dsk none                              -        
+[9:0:1:0]    tape    none                              -        
+[9:0:3:0]    process none                              -        
+[9:0:8:0]    mediumx none                              -        
+[9:0:12:0]   storage none                              -        
+[9:0:13:0]   enclosu none                              -        
+[9:0:30:0]   wlun    none                              -        
+[N:0:1:1]    disk    0011223344556677                           -        
+[N:0:1:2]    disk    0011223344556677                           -        
+$ lsscsi -uu
+[0:0:0:0]    disk    5001122334455667                  -        
+[1:0:0:0]    cd/dvd  none                              -        
+[2:0:0:0]    disk    none                              -        
+[2:0:0:1]    disk    none                              -        
+[3:0:0:0]    disk    5000c50011223340                  -        
+[4:0:1:5]    disk    none                              -        
+[5:0:0:1]    disk    _04.com.example:storage,L,0x0001  -        
+[6:0:3:0]    tape    none                              -        
+[7:0:0:0]    disk    none                              -        
+[8:0:0:0]    sim dsk none                              -        
+[9:0:1:0]    tape    none                              -        
+[9:0:3:0]    process none                              -        
+[9:0:8:0]    mediumx none                              -        
+[9:0:12:0]   storage none                              -        
+[9:0:13:0]   enclosu none                              -        
+[9:0:30:0]   wlun    none                              -        
+[N:0:1:1]    disk    0011223344556677                           -        
+[N:0:1:2]    disk    0011223344556677                           -        
+$ lsscsi -uuu
+[0:0:0:0]    disk    5001122334455667  -        
+[1:0:0:0]    cd/dvd  none                              -        
+[2:0:0:0]    disk    none                              -        
+[2:0:0:1]    disk    none                              -        
+[3:0:0:0]    disk    5000c50011223340  -        
+[4:0:1:5]    disk    none                              -        
+[5:0:0:1]    disk    iqn.2001-04.com.example:storage,L,0x0001  -        
+[6:0:3:0]    tape    none                              -        
+[7:0:0:0]    disk    none                              -        
+[8:0:0:0]    sim dsk none                              -        
+[9:0:1:0]    tape    none                              -        
+[9:0:3:0]    process none                              -        
+[9:0:8:0]    mediumx none                              -        
+[9:0:12:0]   storage none                              -        
+[9:0:13:0]   enclosu none                              -        
+[9:0:30:0]   wlun    none                              -        
+[N:0:1:1]    disk    0011223344556677                           -        
+[N:0:1:2]    disk    0011223344556677                           -        
+$ lsscsi -U
+[0:0:0:0]    disk    5001122334455667  -        
+[1:0:0:0]    cd/dvd  none                              -        
+[2:0:0:0]    disk    none                              -        
+[2:0:0:1]    disk    none                              -        
+[3:0:0:0]    disk    5000c50011223340  -        
+[4:0:1:5]    disk    none                              -        
+[5:0:0:1]    disk    iqn.2001-04.com.example:storage,L,0x0001  -        
+[6:0:3:0]    tape    none                              -        
+[7:0:0:0]    disk    none                              -        
+[8:0:0:0]    sim dsk none                              -        
+[9:0:1:0]    tape    none                              -        
+[9:0:3:0]    process none                              -        
+[9:0:8:0]    mediumx none                              -        
+[9:0:12:0]   storage none                              -        
+[9:0:13:0]   enclosu none                              -        
+[9:0:30:0]   wlun    none                              -        
+[N:0:1:1]    disk    0011223344556677                           -        
+[N:0:1:2]    disk    0011223344556677                           -        
+$ lsscsi -UU
+[0:0:0:0]    disk    naa.5001122334455667  -        
+[1:0:0:0]    cd/dvd  none                              -        
+[2:0:0:0]    disk    none                              -        
+[2:0:0:1]    disk    none                              -        
+[3:0:0:0]    disk    naa.5000c50011223340  -        
+[4:0:1:5]    disk    none                              -        
+[5:0:0:1]    disk    iqn.2001-04.com.example:storage,L,0x0001  -        
+[6:0:3:0]    tape    none                              -        
+[7:0:0:0]    disk    none                              -        
+[8:0:0:0]    sim dsk none                              -        
+[9:0:1:0]    tape    none                              -        
+[9:0:3:0]    process none                              -        
+[9:0:8:0]    mediumx none                              -        
+[9:0:12:0]   storage none                              -        
+[9:0:13:0]   enclosu none                              -        
+[9:0:30:0]   wlun    none                              -        
+[N:0:1:1]    disk    eui.0011223344556677                       -        
+[N:0:1:2]    disk    eui.0011223344556677                       -        
+$ lsscsi -c
+Attached devices: 
+Host: scsi0 Channel: 00 Target: 00 Lun: 00
+  Vendor: ATA      Model: SATA DISK 1      Rev: 1A01
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+Host: scsi1 Channel: 00 Target: 00 Lun: 00
+  Vendor: OPT      Model: DVD-ROM          Rev: 0.9 
+  Type:   CD-ROM                           ANSI SCSI revision: 06
+Host: scsi2 Channel: 00 Target: 00 Lun: 00
+  Vendor: USBV     Model: Stick            Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+Host: scsi2 Channel: 00 Target: 00 Lun: 01
+  Vendor: USBV     Model: Card             Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+Host: scsi3 Channel: 00 Target: 00 Lun: 00
+  Vendor: SASVEND  Model: SAS DISK         Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+Host: scsi4 Channel: 00 Target: 01 Lun: 05
+  Vendor: FCV      Model: LUN5             Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+Host: scsi5 Channel: 00 Target: 00 Lun: 01
+  Vendor: LIO-ORG  Model: disk1            Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+Host: scsi6 Channel: 00 Target: 03 Lun: 00
+  Vendor: TAPEV    Model: TAPE             Rev: 1.0 
+  Type:   Sequential-Access                ANSI SCSI revision: 06
+Host: scsi7 Channel: 00 Target: 00 Lun: 00
+  Vendor: SRPV     Model: SRPDISK          Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+Host: scsi8 Channel: 00 Target: 00 Lun: 00
+  Vendor: FWV      Model: FW               Rev: 1.0 
+  Type:   Simplified direct-access         ANSI SCSI revision: 06
+Host: scsi9 Channel: 00 Target: 01 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Sequential-Access                ANSI SCSI revision: 06
+Host: scsi9 Channel: 00 Target: 03 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Processor                        ANSI SCSI revision: 06
+Host: scsi9 Channel: 00 Target: 08 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Medium Changer                   ANSI SCSI revision: 06
+Host: scsi9 Channel: 00 Target: 12 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Storage array                    ANSI SCSI revision: 06
+Host: scsi9 Channel: 00 Target: 13 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Enclosure                        ANSI SCSI revision: 06
+Host: scsi9 Channel: 00 Target: 30 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Well known LU                    ANSI SCSI revision: 06
+$ lsscsi -cg
+Attached devices: 
+Host: scsi0 Channel: 00 Target: 00 Lun: 00
+  Vendor: ATA      Model: SATA DISK 1      Rev: 1A01
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+-
+Host: scsi1 Channel: 00 Target: 00 Lun: 00
+  Vendor: OPT      Model: DVD-ROM          Rev: 0.9 
+  Type:   CD-ROM                           ANSI SCSI revision: 06
+-
+Host: scsi2 Channel: 00 Target: 00 Lun: 00
+  Vendor: USBV     Model: Stick            Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+-
+Host: scsi2 Channel: 00 Target: 00 Lun: 01
+  Vendor: USBV     Model: Card             Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+-
+Host: scsi3 Channel: 00 Target: 00 Lun: 00
+  Vendor: SASVEND  Model: SAS DISK         Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+-
+Host: scsi4 Channel: 00 Target: 01 Lun: 05
+  Vendor: FCV      Model: LUN5             Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+-
+Host: scsi5 Channel: 00 Target: 00 Lun: 01
+  Vendor: LIO-ORG  Model: disk1            Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+-
+Host: scsi6 Channel: 00 Target: 03 Lun: 00
+  Vendor: TAPEV    Model: TAPE             Rev: 1.0 
+  Type:   Sequential-Access                ANSI SCSI revision: 06
+-
+Host: scsi7 Channel: 00 Target: 00 Lun: 00
+  Vendor: SRPV     Model: SRPDISK          Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+-
+Host: scsi8 Channel: 00 Target: 00 Lun: 00
+  Vendor: FWV      Model: FW               Rev: 1.0 
+  Type:   Simplified direct-access         ANSI SCSI revision: 06
+-
+Host: scsi9 Channel: 00 Target: 01 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Sequential-Access                ANSI SCSI revision: 06
+-
+Host: scsi9 Channel: 00 Target: 03 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Processor                        ANSI SCSI revision: 06
+-
+Host: scsi9 Channel: 00 Target: 08 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Medium Changer                   ANSI SCSI revision: 06
+-
+Host: scsi9 Channel: 00 Target: 12 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Storage array                    ANSI SCSI revision: 06
+-
+Host: scsi9 Channel: 00 Target: 13 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Enclosure                        ANSI SCSI revision: 06
+-
+Host: scsi9 Channel: 00 Target: 30 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Well known LU                    ANSI SCSI revision: 06
+-
+$ lsscsi -cl
+Attached devices: 
+Host: scsi0 Channel: 00 Target: 00 Lun: 00
+  Vendor: ATA      Model: SATA DISK 1      Rev: 1A01
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+Host: scsi1 Channel: 00 Target: 00 Lun: 00
+  Vendor: OPT      Model: DVD-ROM          Rev: 0.9 
+  Type:   CD-ROM                           ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=5 device_blocked=0 timeout=30
+Host: scsi2 Channel: 00 Target: 00 Lun: 00
+  Vendor: USBV     Model: Stick            Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+Host: scsi2 Channel: 00 Target: 00 Lun: 01
+  Vendor: USBV     Model: Card             Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+Host: scsi3 Channel: 00 Target: 00 Lun: 00
+  Vendor: SASVEND  Model: SAS DISK         Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+Host: scsi4 Channel: 00 Target: 01 Lun: 05
+  Vendor: FCV      Model: LUN5             Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+Host: scsi5 Channel: 00 Target: 00 Lun: 01
+  Vendor: LIO-ORG  Model: disk1            Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+Host: scsi6 Channel: 00 Target: 03 Lun: 00
+  Vendor: TAPEV    Model: TAPE             Rev: 1.0 
+  Type:   Sequential-Access                ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=1 device_blocked=0 timeout=30
+Host: scsi7 Channel: 00 Target: 00 Lun: 00
+  Vendor: SRPV     Model: SRPDISK          Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+Host: scsi8 Channel: 00 Target: 00 Lun: 00
+  Vendor: FWV      Model: FW               Rev: 1.0 
+  Type:   Simplified direct-access         ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=14 device_blocked=0 timeout=30
+Host: scsi9 Channel: 00 Target: 01 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Sequential-Access                ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=1 device_blocked=0 timeout=30
+Host: scsi9 Channel: 00 Target: 03 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Processor                        ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=3 device_blocked=0 timeout=30
+Host: scsi9 Channel: 00 Target: 08 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Medium Changer                   ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=8 device_blocked=0 timeout=30
+Host: scsi9 Channel: 00 Target: 12 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Storage array                    ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=12 device_blocked=0 timeout=30
+Host: scsi9 Channel: 00 Target: 13 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Enclosure                        ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=13 device_blocked=0 timeout=30
+Host: scsi9 Channel: 00 Target: 30 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Well known LU                    ANSI SCSI revision: 06
+  state=running queue_depth=32 scsi_level=7 type=30 device_blocked=0 timeout=30
+$ lsscsi -cL
+Attached devices: 
+Host: scsi0 Channel: 00 Target: 00 Lun: 00
+  Vendor: ATA      Model: SATA DISK 1      Rev: 1A01
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+Host: scsi1 Channel: 00 Target: 00 Lun: 00
+  Vendor: OPT      Model: DVD-ROM          Rev: 0.9 
+  Type:   CD-ROM                           ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=5
+Host: scsi2 Channel: 00 Target: 00 Lun: 00
+  Vendor: USBV     Model: Stick            Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+Host: scsi2 Channel: 00 Target: 00 Lun: 01
+  Vendor: USBV     Model: Card             Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+Host: scsi3 Channel: 00 Target: 00 Lun: 00
+  Vendor: SASVEND  Model: SAS DISK         Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+Host: scsi4 Channel: 00 Target: 01 Lun: 05
+  Vendor: FCV      Model: LUN5             Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+Host: scsi5 Channel: 00 Target: 00 Lun: 01
+  Vendor: LIO-ORG  Model: disk1            Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+Host: scsi6 Channel: 00 Target: 03 Lun: 00
+  Vendor: TAPEV    Model: TAPE             Rev: 1.0 
+  Type:   Sequential-Access                ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=1
+Host: scsi7 Channel: 00 Target: 00 Lun: 00
+  Vendor: SRPV     Model: SRPDISK          Rev: 1.0 
+  Type:   Direct-Access                    ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+Host: scsi8 Channel: 00 Target: 00 Lun: 00
+  Vendor: FWV      Model: FW               Rev: 1.0 
+  Type:   Simplified direct-access         ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=14
+Host: scsi9 Channel: 00 Target: 01 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Sequential-Access                ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=1
+Host: scsi9 Channel: 00 Target: 03 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Processor                        ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=3
+Host: scsi9 Channel: 00 Target: 08 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Medium Changer                   ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=8
+Host: scsi9 Channel: 00 Target: 12 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Storage array                    ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=12
+Host: scsi9 Channel: 00 Target: 13 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Enclosure                        ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=13
+Host: scsi9 Channel: 00 Target: 30 Lun: 00
+  Vendor: VEND     Model: MODEL            Rev: 1.0 
+  Type:   Well known LU                    ANSI SCSI revision: 06
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=30
+$ lsscsi -d
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -        [8:0]
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -        [11:0]
+[2:0:0:0]    disk    USBV     Stick            1.0   -        [8:16]
+[2:0:0:1]    disk    USBV     Card             1.0   -        [8:32]
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -        [8:48]
+[4:0:1:5]    disk    FCV      LUN5             1.0   -        [8:64]
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -        [8:80]
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -        [9:0]
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -        [8:96]
+[8:0:0:0]    sim dsk FWV      FW               1.0   -        [8:112]
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+[N:0:1:1]    disk    NVMODEL X0__1                              -         [259:0]
+[N:0:1:2]    disk    NVMODEL X0__2                              -         [259:1]
+$ lsscsi -dgs
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -        [8:0]  -        [21:0]  1.00TB
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -        [11:0]  -        [21:1]  1.07GB
+[2:0:0:0]    disk    USBV     Stick            1.0   -        [8:16]  -        [21:2]       -
+[2:0:0:1]    disk    USBV     Card             1.0   -        [8:32]  -          1.07GB
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -        [8:48]  -        [21:3]  1.07GB
+[4:0:1:5]    disk    FCV      LUN5             1.0   -        [8:64]  -          1.07GB
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -        [8:80]  -          1.07GB
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -        [9:0]  -        [21:4]       -
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -        [8:96]  -          1.07GB
+[8:0:0:0]    sim dsk FWV      FW               1.0   -        [8:112]  -          1.07GB
+[9:0:1:0]    tape    VEND     MODEL            1.0   -          -               -
+[9:0:3:0]    process VEND     MODEL            1.0   -          -               -
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -          -               -
+[9:0:12:0]   storage VEND     MODEL            1.0   -          -               -
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -          -               -
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -          -               -
+[N:0:1:1]    disk    NVMODEL X0__1                              -         [259:0]  -          2.14GB
+[N:0:1:2]    disk    NVMODEL X0__2                              -         [259:1]  -          2.14GB
+$ lsscsi -kdgs
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda [8:0]  /dev/sg0 [21:0]  1.00TB
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0 [11:0]  /dev/sg1 [21:1]  1.07GB
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb [8:16]  /dev/sg2 [21:2]       -
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc [8:32]  -          1.07GB
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd [8:48]  /dev/sg3 [21:3]  1.07GB
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde [8:64]  -          1.07GB
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf [8:80]  -          1.07GB
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0 [9:0]  /dev/sg4 [21:4]       -
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg [8:96]  -          1.07GB
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh [8:112]  -          1.07GB
+[9:0:1:0]    tape    VEND     MODEL            1.0   -          -               -
+[9:0:3:0]    process VEND     MODEL            1.0   -          -               -
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -          -               -
+[9:0:12:0]   storage VEND     MODEL            1.0   -          -               -
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -          -               -
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -          -               -
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1 [259:0]  -          2.14GB
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2 [259:1]  -          2.14GB
+$ lsscsi -b
+[0:0:0:0]    -        
+[1:0:0:0]    -        
+[2:0:0:0]    -        
+[2:0:0:1]    -        
+[3:0:0:0]    -        
+[4:0:1:5]    -        
+[5:0:0:1]    -        
+[6:0:3:0]    -        
+[7:0:0:0]    -        
+[8:0:0:0]    -        
+[9:0:1:0]    -        
+[9:0:3:0]    -        
+[9:0:8:0]    -        
+[9:0:12:0]   -        
+[9:0:13:0]   -        
+[9:0:30:0]   -        
+[N:0:1:1]    -        
+[N:0:1:2]    -        
+$ lsscsi -bs
+[0:0:0:0]    -          1.00TB
+[1:0:0:0]    -          1.07GB
+[2:0:0:0]    -               -
+[2:0:0:1]    -          1.07GB
+[3:0:0:0]    -          1.07GB
+[4:0:1:5]    -          1.07GB
+[5:0:0:1]    -          1.07GB
+[6:0:3:0]    -               -
+[7:0:0:0]    -          1.07GB
+[8:0:0:0]    -          1.07GB
+[9:0:1:0]    -               -
+[9:0:3:0]    -               -
+[9:0:8:0]    -               -
+[9:0:12:0]   -               -
+[9:0:13:0]   -               -
+[9:0:30:0]   -               -
+[N:0:1:1]    -          2.14GB
+[N:0:1:2]    -          2.14GB
+$ lsscsi -k
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda 
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0 
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb 
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc 
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd 
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde 
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf 
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0 
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg 
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh 
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2
+$ lsscsi -kg
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda   /dev/sg0 
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0   /dev/sg1 
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb   /dev/sg2 
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc   -        
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd   /dev/sg3 
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde   -        
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf   -        
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0   /dev/sg4 
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg   -        
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh   -        
+[9:0:1:0]    tape    VEND     MODEL            1.0   -          -        
+[9:0:3:0]    process VEND     MODEL            1.0   -          -        
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -          -        
+[9:0:12:0]   storage VEND     MODEL            1.0   -          -        
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -          -        
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -          -        
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1  -        
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2  -        
+$ lsscsi -kdg
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda [8:0]  /dev/sg0 [21:0]
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0 [11:0]  /dev/sg1 [21:1]
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb [8:16]  /dev/sg2 [21:2]
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc [8:32]  -        
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd [8:48]  /dev/sg3 [21:3]
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde [8:64]  -        
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf [8:80]  -        
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0 [9:0]  /dev/sg4 [21:4]
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg [8:96]  -        
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh [8:112]  -        
+[9:0:1:0]    tape    VEND     MODEL            1.0   -          -        
+[9:0:3:0]    process VEND     MODEL            1.0   -          -        
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -          -        
+[9:0:12:0]   storage VEND     MODEL            1.0   -          -        
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -          -        
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -          -        
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1 [259:0]  -        
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2 [259:1]  -        
+$ lsscsi -kD
+[0:0:0:0]    0x0     ATA      SATA DISK 1      1A01  /dev/sda 
+[1:0:0:0]    0x5     OPT      DVD-ROM          0.9   /dev/sr0 
+[2:0:0:0]    0x0     USBV     Stick            1.0   /dev/sdb 
+[2:0:0:1]    0x0     USBV     Card             1.0   /dev/sdc 
+[3:0:0:0]    0x0     SASVEND  SAS DISK         1.0   /dev/sdd 
+[4:0:1:5]    0x0     FCV      LUN5             1.0   /dev/sde 
+[5:0:0:1]    0x0     LIO-ORG  disk1            1.0   /dev/sdf 
+[6:0:3:0]    0x1     TAPEV    TAPE             1.0   /dev/st0 
+[7:0:0:0]    0x0     SRPV     SRPDISK          1.0   /dev/sdg 
+[8:0:0:0]    0xe     FWV      FW               1.0   /dev/sdh 
+[9:0:1:0]    0x1     VEND     MODEL            1.0   -        
+[9:0:3:0]    0x3     VEND     MODEL            1.0   -        
+[9:0:8:0]    0x8     VEND     MODEL            1.0   -        
+[9:0:12:0]   0xc     VEND     MODEL            1.0   -        
+[9:0:13:0]   0xd     VEND     MODEL            1.0   -        
+[9:0:30:0]   0x1e    VEND     MODEL            1.0   -        
+[N:0:1:1]    0x0     NVMODEL X0__1                              /dev/nvme0n1
+[N:0:1:2]    0x0     NVMODEL X0__2                              /dev/nvme0n2
+$ lsscsi -kb
+[0:0:0:0]    /dev/sda 
+[1:0:0:0]    /dev/sr0 
+[2:0:0:0]    /dev/sdb 
+[2:0:0:1]    /dev/sdc 
+[3:0:0:0]    /dev/sdd 
+[4:0:1:5]    /dev/sde 
+[5:0:0:1]    /dev/sdf 
+[6:0:3:0]    /dev/st0 
+[7:0:0:0]    /dev/sdg 
+[8:0:0:0]    /dev/sdh 
+[9:0:1:0]    -        
+[9:0:3:0]    -        
+[9:0:8:0]    -        
+[9:0:12:0]   -        
+[9:0:13:0]   -        
+[9:0:30:0]   -        
+[N:0:1:1]    /dev/nvme0n1
+[N:0:1:2]    /dev/nvme0n2
+$ lsscsi -kbg
+[0:0:0:0]    /dev/sda   /dev/sg0 
+[1:0:0:0]    /dev/sr0   /dev/sg1 
+[2:0:0:0]    /dev/sdb   /dev/sg2 
+[2:0:0:1]    /dev/sdc   -        
+[3:0:0:0]    /dev/sdd   /dev/sg3 
+[4:0:1:5]    /dev/sde   -        
+[5:0:0:1]    /dev/sdf   -        
+[6:0:3:0]    /dev/st0   /dev/sg4 
+[7:0:0:0]    /dev/sdg   -        
+[8:0:0:0]    /dev/sdh   -        
+[9:0:1:0]    -          -        
+[9:0:3:0]    -          -        
+[9:0:8:0]    -          -        
+[9:0:12:0]   -          -        
+[9:0:13:0]   -          -        
+[9:0:30:0]   -          -        
+[N:0:1:1]    /dev/nvme0n1  -        
+[N:0:1:2]    /dev/nvme0n2  -        
+$ lsscsi -kbD
+[0:0:0:0]    0x0     /dev/sda 
+[1:0:0:0]    0x5     /dev/sr0 
+[2:0:0:0]    0x0     /dev/sdb 
+[2:0:0:1]    0x0     /dev/sdc 
+[3:0:0:0]    0x0     /dev/sdd 
+[4:0:1:5]    0x0     /dev/sde 
+[5:0:0:1]    0x0     /dev/sdf 
+[6:0:3:0]    0x1     /dev/st0 
+[7:0:0:0]    0x0     /dev/sdg 
+[8:0:0:0]    0xe     /dev/sdh 
+[9:0:1:0]    0x1     -        
+[9:0:3:0]    0x3     -        
+[9:0:8:0]    0x8     -        
+[9:0:12:0]   0xc     -        
+[9:0:13:0]   0xd     -        
+[9:0:30:0]   0x1e    -        
+[N:0:1:1]    0x0     /dev/nvme0n1
+[N:0:1:2]    0x0     /dev/nvme0n2
+$ lsscsi -kx
+[0:0:0:0x0000]              disk    ATA      SATA DISK 1      1A01  /dev/sda 
+[1:0:0:0x0000]              cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0 
+[2:0:0:0x0000]              disk    USBV     Stick            1.0   /dev/sdb 
+[2:0:0:0x0001]              disk    USBV     Card             1.0   /dev/sdc 
+[3:0:0:0x0000]              disk    SASVEND  SAS DISK         1.0   /dev/sdd 
+[4:0:1:0x0005]              disk    FCV      LUN5             1.0   /dev/sde 
+[5:0:0:0x0001]              disk    LIO-ORG  disk1            1.0   /dev/sdf 
+[6:0:3:0x0000]              tape    TAPEV    TAPE             1.0   /dev/st0 
+[7:0:0:0x0000]              disk    SRPV     SRPDISK          1.0   /dev/sdg 
+[8:0:0:0x0000]              sim dsk FWV      FW               1.0   /dev/sdh 
+[9:0:1:0x0000]              tape    VEND     MODEL            1.0   -        
+[9:0:3:0x0000]              process VEND     MODEL            1.0   -        
+[9:0:8:0x0000]              mediumx VEND     MODEL            1.0   -        
+[9:0:12:0x0000]             storage VEND     MODEL            1.0   -        
+[9:0:13:0x0000]             enclosu VEND     MODEL            1.0   -        
+[9:0:30:0x0000]             wlun    VEND     MODEL            1.0   -        
+[N:0:1:0x0001]              disk    NVMODEL X0__1                              /dev/nvme0n1
+[N:0:1:0x0002]              disk    NVMODEL X0__2                              /dev/nvme0n2
+$ lsscsi -kxx
+[0:0:0:0x0000000000000000]  disk    ATA      SATA DISK 1      1A01  /dev/sda 
+[1:0:0:0x0000000000000000]  cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0 
+[2:0:0:0x0000000000000000]  disk    USBV     Stick            1.0   /dev/sdb 
+[2:0:0:0x0001000000000000]  disk    USBV     Card             1.0   /dev/sdc 
+[3:0:0:0x0000000000000000]  disk    SASVEND  SAS DISK         1.0   /dev/sdd 
+[4:0:1:0x0005000000000000]  disk    FCV      LUN5             1.0   /dev/sde 
+[5:0:0:0x0001000000000000]  disk    LIO-ORG  disk1            1.0   /dev/sdf 
+[6:0:3:0x0000000000000000]  tape    TAPEV    TAPE             1.0   /dev/st0 
+[7:0:0:0x0000000000000000]  disk    SRPV     SRPDISK          1.0   /dev/sdg 
+[8:0:0:0x0000000000000000]  sim dsk FWV      FW               1.0   /dev/sdh 
+[9:0:1:0x0000000000000000]  tape    VEND     MODEL            1.0   -        
+[9:0:3:0x0000000000000000]  process VEND     MODEL            1.0   -        
+[9:0:8:0x0000000000000000]  mediumx VEND     MODEL            1.0   -        
+[9:0:12:0x0000000000000000] storage VEND     MODEL            1.0   -        
+[9:0:13:0x0000000000000000] enclosu VEND     MODEL            1.0   -        
+[9:0:30:0x0000000000000000] wlun    VEND     MODEL            1.0   -        
+[N:0:1:0x00000001]          disk    NVMODEL X0__1                              /dev/nvme0n1
+[N:0:1:0x00000002]          disk    NVMODEL X0__2                              /dev/nvme0n2
+$ lsscsi -kp
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda   -          -               
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0   -          -               
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb   -          -               
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc   -          -               
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd   -          -               
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde   -          -               
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf   -          -               
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0   -          -               
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg   -          -               
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh   -          -               
+[9:0:1:0]    tape    VEND     MODEL            1.0   -          -          -               
+[9:0:3:0]    process VEND     MODEL            1.0   -          -          -               
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -          -          -               
+[9:0:12:0]   storage VEND     MODEL            1.0   -          -          -               
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -          -          -               
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -          -          -               
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2
+$ lsscsi -kP
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda   -   
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0   -   
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb   -   
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc   -   
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd   -   
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde   -   
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf   -   
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0   -   
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg   -   
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh   -   
+[9:0:1:0]    tape    VEND     MODEL            1.0   -          -   
+[9:0:3:0]    process VEND     MODEL            1.0   -          -   
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -          -   
+[9:0:12:0]   storage VEND     MODEL            1.0   -          -   
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -          -   
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -          -   
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2
+$ lsscsi -kpP
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda   -          -                 -   
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0   -          -                 -   
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb   -          -                 -   
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc   -          -                 -   
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd   -          -                 -   
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde   -          -                 -   
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf   -          -                 -   
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0   -          -                 -   
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg   -          -                 -   
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh   -          -                 -   
+[9:0:1:0]    tape    VEND     MODEL            1.0   -          -          -                 -   
+[9:0:3:0]    process VEND     MODEL            1.0   -          -          -                 -   
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -          -          -                 -   
+[9:0:12:0]   storage VEND     MODEL            1.0   -          -          -                 -   
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -          -          -                 -   
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -          -          -                 -   
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2
+$ lsscsi -l
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -        
+  state=running queue_depth=32 scsi_level=7 type=5 device_blocked=0 timeout=30
+[2:0:0:0]    disk    USBV     Stick            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[2:0:0:1]    disk    USBV     Card             1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[4:0:1:5]    disk    FCV      LUN5             1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=1 device_blocked=0 timeout=30
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[8:0:0:0]    sim dsk FWV      FW               1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=14 device_blocked=0 timeout=30
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=1 device_blocked=0 timeout=30
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=3 device_blocked=0 timeout=30
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=8 device_blocked=0 timeout=30
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=12 device_blocked=0 timeout=30
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=13 device_blocked=0 timeout=30
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=30 device_blocked=0 timeout=30
+[N:0:1:1]    disk    NVMODEL X0__1                              -        
+  capability=?  ext_range=?  hidden=?  nsid=1  range=?  removable=?
+[N:0:1:2]    disk    NVMODEL X0__2                              -        
+  capability=?  ext_range=?  hidden=?  nsid=2  range=?  removable=?
+$ lsscsi -ll
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -        
+  state=running queue_depth=32 scsi_level=7 type=5 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[2:0:0:0]    disk    USBV     Stick            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[2:0:0:1]    disk    USBV     Card             1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[4:0:1:5]    disk    FCV      LUN5             1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=1 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[8:0:0:0]    sim dsk FWV      FW               1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=14 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=1 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=3 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=8 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=12 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=13 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=30 device_blocked=0 timeout=30
+  iocounterbits=32 iodone_cnt=0x10 ioerr_cnt=0x1 iorequest_cnt=0x11
+  queue_type=simple
+[N:0:1:1]    disk    NVMODEL X0__1                              -        
+  capability=?  ext_range=?  hidden=?  nsid=1  range=?  removable=?
+  nr_requests=?  read_ahead_kb=?  write_cache=?
+  logical_block_size=4096  physical_block_size=?
+[N:0:1:2]    disk    NVMODEL X0__2                              -        
+  capability=?  ext_range=?  hidden=?  nsid=2  range=?  removable=?
+  nr_requests=?  read_ahead_kb=?  write_cache=?
+  logical_block_size=4096  physical_block_size=?
+$ lsscsi -lll
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=5
+[2:0:0:0]    disk    USBV     Stick            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[2:0:0:1]    disk    USBV     Card             1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[4:0:1:5]    disk    FCV      LUN5             1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=1
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[8:0:0:0]    sim dsk FWV      FW               1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=14
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=1
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=3
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=8
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=12
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=13
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=30
+[N:0:1:1]    disk    NVMODEL X0__1                              -        
+  capability=?
+  ext_range=?
+  hidden=?
+  nsid=1
+  range=?
+  removable=?
+  nr_requests=?
+  read_ahead_kb=?
+  write_cache=?
+  logical_block_size=4096
+  physical_block_size=?
+[N:0:1:2]    disk    NVMODEL X0__2                              -        
+  capability=?
+  ext_range=?
+  hidden=?
+  nsid=2
+  range=?
+  removable=?
+  nr_requests=?
+  read_ahead_kb=?
+  write_cache=?
+  logical_block_size=4096
+  physical_block_size=?
+$ lsscsi -L
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=5
+[2:0:0:0]    disk    USBV     Stick            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[2:0:0:1]    disk    USBV     Card             1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[4:0:1:5]    disk    FCV      LUN5             1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=1
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[8:0:0:0]    sim dsk FWV      FW               1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=14
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=1
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=3
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=8
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=12
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=13
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=30
+[N:0:1:1]    disk    NVMODEL X0__1                              -        
+  capability=?
+  ext_range=?
+  hidden=?
+  nsid=1
+  range=?
+  removable=?
+  nr_requests=?
+  read_ahead_kb=?
+  write_cache=?
+  logical_block_size=4096
+  physical_block_size=?
+[N:0:1:2]    disk    NVMODEL X0__2                              -        
+  capability=?
+  ext_range=?
+  hidden=?
+  nsid=2
+  range=?
+  removable=?
+  nr_requests=?
+  read_ahead_kb=?
+  write_cache=?
+  logical_block_size=4096
+  physical_block_size=?
+$ lsscsi -kl
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda 
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0 
+  state=running queue_depth=32 scsi_level=7 type=5 device_blocked=0 timeout=30
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb 
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc 
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd 
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde 
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf 
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0 
+  state=running queue_depth=32 scsi_level=7 type=1 device_blocked=0 timeout=30
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg 
+  state=running queue_depth=32 scsi_level=7 type=0 device_blocked=0 timeout=30
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh 
+  state=running queue_depth=32 scsi_level=7 type=14 device_blocked=0 timeout=30
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=1 device_blocked=0 timeout=30
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=3 device_blocked=0 timeout=30
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=8 device_blocked=0 timeout=30
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=12 device_blocked=0 timeout=30
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=13 device_blocked=0 timeout=30
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+  state=running queue_depth=32 scsi_level=7 type=30 device_blocked=0 timeout=30
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1
+  capability=?  ext_range=?  hidden=?  nsid=1  range=?  removable=?
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2
+  capability=?  ext_range=?  hidden=?  nsid=2  range=?  removable=?
+$ lsscsi -kL
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda 
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0 
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=5
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb 
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc 
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd 
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde 
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf 
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0 
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=1
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg 
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=0
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh 
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=14
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=1
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=3
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=8
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=12
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=13
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+  device_blocked=0
+  iocounterbits=32
+  iodone_cnt=0x10
+  ioerr_cnt=0x1
+  iorequest_cnt=0x11
+  queue_depth=32
+  queue_type=simple
+  scsi_level=7
+  state=running
+  timeout=30
+  type=30
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1
+  capability=?
+  ext_range=?
+  hidden=?
+  nsid=1
+  range=?
+  removable=?
+  nr_requests=?
+  read_ahead_kb=?
+  write_cache=?
+  logical_block_size=4096
+  physical_block_size=?
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2
+  capability=?
+  ext_range=?
+  hidden=?
+  nsid=2
+  range=?
+  removable=?
+  nr_requests=?
+  read_ahead_kb=?
+  write_cache=?
+  logical_block_size=4096
+  physical_block_size=?
+$ lsscsi -tL
+[0:0:0:0]    disk    sata:5001122334455667           -        
+  transport=sata
+  wwn=5001122334455667
+[1:0:0:0]    cd/dvd  ata:                            -        
+  transport=ata
+[2:0:0:0]    disk    usb:1-3:1.0                     -        
+  transport=usb
+  device_name=1-3:1.0
+[2:0:0:1]    disk    usb:1-3:1.0                     -        
+  transport=usb
+  device_name=1-3:1.0
+[3:0:0:0]    disk    sas:0x5000c50011223344          -        
+  transport=sas
+  vendor=SASVEND 
+  model=SAS DISK        
+  initiator_response_timeout=2000
+  I_T_nexus_loss_timeout=2000
+  ready_led_meaning=0
+  tlr_enabled=0
+  tlr_supported=0
+[4:0:1:5]    disk    fc:0x5006016012345678,0x010200  -        
+  transport=fc:
+  vendor=FCV     
+  model=LUN5            
+  rport-4:0-1
+  node_name=0x5006016092345678
+  port_name=0x5006016012345678
+  port_id=0x010200
+  port_state=Online
+  roles=FCP Target
+  scsi_target_id=1
+  supported_classes=Class 3
+  fast_io_fail_tmo=5
+  dev_loss_tmo=30
+[5:0:0:1]    disk    iqn.2001-04.com.example:storage,t,0x1  -        
+  transport=iSCSI
+  targetname=iqn.2001-04.com.example:storage
+  tpgt=1
+  data_pdu_in_order=1
+  data_seq_in_order=1
+  erl=0
+  first_burst_len=262144
+  initial_r2t=0
+  max_burst_len=16776192
+  max_outstanding_r2t=1
+  recovery_tmo=120
+[6:0:3:0]    tape    spi:3                           -        
+  transport=spi
+  target_id=3
+  dt=1
+  offset=31
+  period=12.5
+  width=1
+[7:0:0:0]    disk    srp:                            -        
+  transport=srp
+  orig_dgid=0002:c903:00fa:abcd
+  dgid=0002:c903:00fa:abcd
+[8:0:0:0]    sim dsk sbp:0011223344556677:000001:0000:  -        
+  transport=sbp
+  ieee1394_id=0011223344556677:000001:0000
+[9:0:1:0]    tape                                    -        
+[9:0:3:0]    process                                 -        
+[9:0:8:0]    mediumx                                 -        
+[9:0:12:0]   storage                                 -        
+[9:0:13:0]   enclosu                                 -        
+[9:0:30:0]   wlun                                    -        
+[N:0:1:1]    disk    pcie 0x144d:0xa801                         -        
+  capability=?
+  ext_range=?
+  hidden=?
+  nsid=1
+  range=?
+  removable=?
+  nr_requests=?
+  read_ahead_kb=?
+  write_cache=?
+  logical_block_size=4096
+  physical_block_size=?
+[N:0:1:2]    disk    pcie 0x144d:0xa801                         -        
+  capability=?
+  ext_range=?
+  hidden=?
+  nsid=2
+  range=?
+  removable=?
+  nr_requests=?
+  read_ahead_kb=?
+  write_cache=?
+  logical_block_size=4096
+  physical_block_size=?
+$ lsscsi -ktL
+[0:0:0:0]    disk    sata:5001122334455667           /dev/sda 
+  transport=sata
+  wwn=5001122334455667
+[1:0:0:0]    cd/dvd  ata:                            /dev/sr0 
+  transport=ata
+[2:0:0:0]    disk    usb:1-3:1.0                     /dev/sdb 
+  transport=usb
+  device_name=1-3:1.0
+[2:0:0:1]    disk    usb:1-3:1.0                     /dev/sdc 
+  transport=usb
+  device_name=1-3:1.0
+[3:0:0:0]    disk    sas:0x5000c50011223344          /dev/sdd 
+  transport=sas
+  vendor=SASVEND 
+  model=SAS DISK        
+  initiator_response_timeout=2000
+  I_T_nexus_loss_timeout=2000
+  ready_led_meaning=0
+  tlr_enabled=0
+  tlr_supported=0
+[4:0:1:5]    disk    fc:0x5006016012345678,0x010200  /dev/sde 
+  transport=fc:
+  vendor=FCV     
+  model=LUN5            
+  rport-4:0-1
+  node_name=0x5006016092345678
+  port_name=0x5006016012345678
+  port_id=0x010200
+  port_state=Online
+  roles=FCP Target
+  scsi_target_id=1
+  supported_classes=Class 3
+  fast_io_fail_tmo=5
+  dev_loss_tmo=30
+[5:0:0:1]    disk    iqn.2001-04.com.example:storage,t,0x1  /dev/sdf 
+  transport=iSCSI
+  targetname=iqn.2001-04.com.example:storage
+  tpgt=1
+  data_pdu_in_order=1
+  data_seq_in_order=1
+  erl=0
+  first_burst_len=262144
+  initial_r2t=0
+  max_burst_len=16776192
+  max_outstanding_r2t=1
+  recovery_tmo=120
+[6:0:3:0]    tape    spi:3                           /dev/st0 
+  transport=spi
+  target_id=3
+  dt=1
+  offset=31
+  period=12.5
+  width=1
+[7:0:0:0]    disk    srp:                            /dev/sdg 
+  transport=srp
+  orig_dgid=0002:c903:00fa:abcd
+  dgid=0002:c903:00fa:abcd
+[8:0:0:0]    sim dsk sbp:0011223344556677:000001:0000:  /dev/sdh 
+  transport=sbp
+  ieee1394_id=0011223344556677:000001:0000
+[9:0:1:0]    tape                                    -        
+[9:0:3:0]    process                                 -        
+[9:0:8:0]    mediumx                                 -        
+[9:0:12:0]   storage                                 -        
+[9:0:13:0]   enclosu                                 -        
+[9:0:30:0]   wlun                                    -        
+[N:0:1:1]    disk    pcie 0x144d:0xa801                         /dev/nvme0n1
+  capability=?
+  ext_range=?
+  hidden=?
+  nsid=1
+  range=?
+  removable=?
+  nr_requests=?
+  read_ahead_kb=?
+  write_cache=?
+  logical_block_size=4096
+  physical_block_size=?
+[N:0:1:2]    disk    pcie 0x144d:0xa801                         /dev/nvme0n2
+  capability=?
+  ext_range=?
+  hidden=?
+  nsid=2
+  range=?
+  removable=?
+  nr_requests=?
+  read_ahead_kb=?
+  write_cache=?
+  logical_block_size=4096
+  physical_block_size=?
+$ lsscsi -HL
+[0]    ahci          
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=0
+[1]    ata_piix      
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=1
+[2]    usb-storage   
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=2
+[3]    mpt3sas       
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=3
+[4]    lpfc          
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=4
+[5]    iscsi_tcp     
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=5
+[6]    sym53c8xx     
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=6
+[7]    ib_srp        
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=7
+[8]    sbp2          
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=8
+[9]    proc_name=????  
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=9
+[N:0]  -        
+  cntlid=1
+  state=live
+  firmware_rev=FW1.0 
+  model=NVMODEL X0
+  serial=SN0
+$ lsscsi -Hl
+[0]    ahci          
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+[1]    ata_piix      
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+[2]    usb-storage   
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+[3]    mpt3sas       
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+[4]    lpfc          
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+[5]    iscsi_tcp     
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+[6]    sym53c8xx     
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+[7]    ib_srp        
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+[8]    sbp2          
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+[9]    proc_name=????  
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+[N:0]  -        
+  cntlid=1  state=live  firmware_rev=FW1.0 
+$ lsscsi -Hll
+[0]    ahci          
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+  can_queue=32     state=running    unique_id=0  
+[1]    ata_piix      
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+  can_queue=32     state=running    unique_id=1  
+[2]    usb-storage   
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+  can_queue=32     state=running    unique_id=2  
+[3]    mpt3sas       
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+  can_queue=32     state=running    unique_id=3  
+[4]    lpfc          
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+  can_queue=32     state=running    unique_id=4  
+[5]    iscsi_tcp     
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+  can_queue=32     state=running    unique_id=5  
+[6]    sym53c8xx     
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+  can_queue=32     state=running    unique_id=6  
+[7]    ib_srp        
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+  can_queue=32     state=running    unique_id=7  
+[8]    sbp2          
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+  can_queue=32     state=running    unique_id=8  
+[9]    proc_name=????  
+  cmd_per_lun=1    host_busy=0    sg_tablesize=128  unchecked_isa_dma=?? 
+  can_queue=32     state=running    unique_id=9  
+[N:0]  -        
+  cntlid=1  state=live  firmware_rev=FW1.0 
+  model=NVMODEL X0  serial=SN0
+$ lsscsi -Hlll
+[0]    ahci          
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=0
+[1]    ata_piix      
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=1
+[2]    usb-storage   
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=2
+[3]    mpt3sas       
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=3
+[4]    lpfc          
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=4
+[5]    iscsi_tcp     
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=5
+[6]    sym53c8xx     
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=6
+[7]    ib_srp        
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=7
+[8]    sbp2          
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=8
+[9]    proc_name=????  
+  can_queue=32
+  cmd_per_lun=1
+  host_busy=0
+  sg_tablesize=128
+  state=running
+  unique_id=9
+[N:0]  -        
+  cntlid=1
+  state=live
+  firmware_rev=FW1.0 
+  model=NVMODEL X0
+  serial=SN0
+$ lsscsi -v
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  -        
+  dir: /sys/bus/scsi/devices/0:0:0:0  [/sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0]
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   -        
+  dir: /sys/bus/scsi/devices/1:0:0:0  [/sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0]
+[2:0:0:0]    disk    USBV     Stick            1.0   -        
+  dir: /sys/bus/scsi/devices/2:0:0:0  [/sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0]
+[2:0:0:1]    disk    USBV     Card             1.0   -        
+  dir: /sys/bus/scsi/devices/2:0:0:1  [/sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1]
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   -        
+  dir: /sys/bus/scsi/devices/3:0:0:0  [/sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0]
+[4:0:1:5]    disk    FCV      LUN5             1.0   -        
+  dir: /sys/bus/scsi/devices/4:0:1:5  [/sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5]
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   -        
+  dir: /sys/bus/scsi/devices/5:0:0:1  [/sys/devices/platform/host5/session1/target5:0:0/5:0:0:1]
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   -        
+  dir: /sys/bus/scsi/devices/6:0:3:0  [/sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0]
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   -        
+  dir: /sys/bus/scsi/devices/7:0:0:0  [/sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0]
+[8:0:0:0]    sim dsk FWV      FW               1.0   -        
+  dir: /sys/bus/scsi/devices/8:0:0:0  [/sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0]
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:1:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0]
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:3:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0]
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:8:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0]
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:12:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0]
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:13:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0]
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:30:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0]
+[N:0:1:1]    dsk/nvm NVMODEL X0__1                              -        
+  dir: /sys/class/nvme/nvme0/nvme0n1  [/sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n1]
+[N:0:1:2]    dsk/nvm NVMODEL X0__2                              -        
+  dir: /sys/class/nvme/nvme0/nvme0n2  [/sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n2]
+$ lsscsi -kv
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda 
+  dir: /sys/bus/scsi/devices/0:0:0:0  [/sys/devices/pci0/0000:00:1f.2/ata1/host0/target0:0:0/0:0:0:0]
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0 
+  dir: /sys/bus/scsi/devices/1:0:0:0  [/sys/devices/pci0/0000:00:1f.1/ata2/host1/target1:0:0/1:0:0:0]
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb 
+  dir: /sys/bus/scsi/devices/2:0:0:0  [/sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:0]
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc 
+  dir: /sys/bus/scsi/devices/2:0:0:1  [/sys/devices/pci0/0000:00:14.0/usb1/1-3/1-3:1.0/host2/target2:0:0/2:0:0:1]
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd 
+  dir: /sys/bus/scsi/devices/3:0:0:0  [/sys/devices/pci0/0000:02:00.0/host3/port-3:0/end_device-3:0/target3:0:0/3:0:0:0]
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde 
+  dir: /sys/bus/scsi/devices/4:0:1:5  [/sys/devices/pci0/0000:03:00.0/host4/rport-4:0-1/target4:0:1/4:0:1:5]
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf 
+  dir: /sys/bus/scsi/devices/5:0:0:1  [/sys/devices/platform/host5/session1/target5:0:0/5:0:0:1]
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0 
+  dir: /sys/bus/scsi/devices/6:0:3:0  [/sys/devices/pci0/0000:04:00.0/host6/target6:0:3/6:0:3:0]
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg 
+  dir: /sys/bus/scsi/devices/7:0:0:0  [/sys/devices/pci0/0000:05:00.0/host7/target7:0:0/7:0:0:0]
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh 
+  dir: /sys/bus/scsi/devices/8:0:0:0  [/sys/devices/pci0/0000:06:00.0/fw1/fw1.0/host8/target8:0:0/8:0:0:0]
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:1:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:1/9:0:1:0]
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:3:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:3/9:0:3:0]
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:8:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:8/9:0:8:0]
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:12:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:12/9:0:12:0]
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:13:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:13/9:0:13:0]
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+  dir: /sys/bus/scsi/devices/9:0:30:0  [/sys/devices/pci0/0000:07:00.0/host9/target9:0:30/9:0:30:0]
+[N:0:1:1]    dsk/nvm NVMODEL X0__1                              /dev/nvme0n1
+  dir: /sys/class/nvme/nvme0/nvme0n1  [/sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n1]
+[N:0:1:2]    dsk/nvm NVMODEL X0__2                              /dev/nvme0n2
+  dir: /sys/class/nvme/nvme0/nvme0n2  [/sys/devices/pci0/0000:01:00.0/nvme/nvme0/nvme0n2]
+$ lsscsi -kN
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda 
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0 
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb 
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc 
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd 
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde 
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf 
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0 
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg 
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh 
+[9:0:1:0]    tape    VEND     MODEL            1.0   -        
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -        
+[9:0:12:0]   storage VEND     MODEL            1.0   -        
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -        
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -        
+$ lsscsi -NH
+[0]    ahci          
+[1]    ata_piix      
+[2]    usb-storage   
+[3]    mpt3sas       
+[4]    lpfc          
+[5]    iscsi_tcp     
+[6]    sym53c8xx     
+[7]    ib_srp        
+[8]    sbp2          
+[9]    proc_name=????  
+$ lsscsi -Hk
+[0]    ahci          
+[1]    ata_piix      
+[2]    usb-storage   
+[3]    mpt3sas       
+[4]    lpfc          
+[5]    iscsi_tcp     
+[6]    sym53c8xx     
+[7]    ib_srp        
+[8]    sbp2          
+[9]    proc_name=????  
+[N:0]  /dev/nvme0  NVMODEL X0                        SN0                 FW1.0   
+$ lsscsi -kuu
+[0:0:0:0]    disk    5001122334455667                  /dev/sda 
+[1:0:0:0]    cd/dvd  none                              /dev/sr0 
+[2:0:0:0]    disk    none                              /dev/sdb 
+[2:0:0:1]    disk    none                              /dev/sdc 
+[3:0:0:0]    disk    5000c50011223340                  /dev/sdd 
+[4:0:1:5]    disk    none                              /dev/sde 
+[5:0:0:1]    disk    _04.com.example:storage,L,0x0001  /dev/sdf 
+[6:0:3:0]    tape    none                              /dev/st0 
+[7:0:0:0]    disk    none                              /dev/sdg 
+[8:0:0:0]    sim dsk none                              /dev/sdh 
+[9:0:1:0]    tape    none                              -        
+[9:0:3:0]    process none                              -        
+[9:0:8:0]    mediumx none                              -        
+[9:0:12:0]   storage none                              -        
+[9:0:13:0]   enclosu none                              -        
+[9:0:30:0]   wlun    none                              -        
+[N:0:1:1]    disk    0011223344556677                           /dev/nvme0n1
+[N:0:1:2]    disk    0011223344556677                           /dev/nvme0n2
+$ lsscsi -kuuu
+[0:0:0:0]    disk    5001122334455667  /dev/sda 
+[1:0:0:0]    cd/dvd  none                              /dev/sr0 
+[2:0:0:0]    disk    none                              /dev/sdb 
+[2:0:0:1]    disk    none                              /dev/sdc 
+[3:0:0:0]    disk    5000c50011223340  /dev/sdd 
+[4:0:1:5]    disk    none                              /dev/sde 
+[5:0:0:1]    disk    iqn.2001-04.com.example:storage,L,0x0001  /dev/sdf 
+[6:0:3:0]    tape    none                              /dev/st0 
+[7:0:0:0]    disk    none                              /dev/sdg 
+[8:0:0:0]    sim dsk none                              /dev/sdh 
+[9:0:1:0]    tape    none                              -        
+[9:0:3:0]    process none                              -        
+[9:0:8:0]    mediumx none                              -        
+[9:0:12:0]   storage none                              -        
+[9:0:13:0]   enclosu none                              -        
+[9:0:30:0]   wlun    none                              -        
+[N:0:1:1]    disk    0011223344556677                           /dev/nvme0n1
+[N:0:1:2]    disk    0011223344556677                           /dev/nvme0n2
+$ lsscsi -kU
+[0:0:0:0]    disk    5001122334455667  /dev/sda 
+[1:0:0:0]    cd/dvd  none                              /dev/sr0 
+[2:0:0:0]    disk    none                              /dev/sdb 
+[2:0:0:1]    disk    none                              /dev/sdc 
+[3:0:0:0]    disk    5000c50011223340  /dev/sdd 
+[4:0:1:5]    disk    none                              /dev/sde 
+[5:0:0:1]    disk    iqn.2001-04.com.example:storage,L,0x0001  /dev/sdf 
+[6:0:3:0]    tape    none                              /dev/st0 
+[7:0:0:0]    disk    none                              /dev/sdg 
+[8:0:0:0]    sim dsk none                              /dev/sdh 
+[9:0:1:0]    tape    none                              -        
+[9:0:3:0]    process none                              -        
+[9:0:8:0]    mediumx none                              -        
+[9:0:12:0]   storage none                              -        
+[9:0:13:0]   enclosu none                              -        
+[9:0:30:0]   wlun    none                              -        
+[N:0:1:1]    disk    0011223344556677                           /dev/nvme0n1
+[N:0:1:2]    disk    0011223344556677                           /dev/nvme0n2
+$ lsscsi -kUU
+[0:0:0:0]    disk    naa.5001122334455667  /dev/sda 
+[1:0:0:0]    cd/dvd  none                              /dev/sr0 
+[2:0:0:0]    disk    none                              /dev/sdb 
+[2:0:0:1]    disk    none                              /dev/sdc 
+[3:0:0:0]    disk    naa.5000c50011223340  /dev/sdd 
+[4:0:1:5]    disk    none                              /dev/sde 
+[5:0:0:1]    disk    iqn.2001-04.com.example:storage,L,0x0001  /dev/sdf 
+[6:0:3:0]    tape    none                              /dev/st0 
+[7:0:0:0]    disk    none                              /dev/sdg 
+[8:0:0:0]    sim dsk none                              /dev/sdh 
+[9:0:1:0]    tape    none                              -        
+[9:0:3:0]    process none                              -        
+[9:0:8:0]    mediumx none                              -        
+[9:0:12:0]   storage none                              -        
+[9:0:13:0]   enclosu none                              -        
+[9:0:30:0]   wlun    none                              -        
+[N:0:1:1]    disk    eui.0011223344556677                       /dev/nvme0n1
+[N:0:1:2]    disk    eui.0011223344556677                       /dev/nvme0n2
+$ lsscsi -kbu
+[0:0:0:0]    5001122334455667                  /dev/sda 
+[1:0:0:0]    none                              /dev/sr0 
+[2:0:0:0]    none                              /dev/sdb 
+[2:0:0:1]    none                              /dev/sdc 
+[3:0:0:0]    5000c50011223340                  /dev/sdd 
+[4:0:1:5]    none                              /dev/sde 
+[5:0:0:1]    iqn.2001-04.com.example:storage,_ /dev/sdf 
+[6:0:3:0]    none                              /dev/st0 
+[7:0:0:0]    none                              /dev/sdg 
+[8:0:0:0]    none                              /dev/sdh 
+[9:0:1:0]    none                              -        
+[9:0:3:0]    none                              -        
+[9:0:8:0]    none                              -        
+[9:0:12:0]   none                              -        
+[9:0:13:0]   none                              -        
+[9:0:30:0]   none                              -        
+[N:0:1:1]    0011223344556677                           /dev/nvme0n1
+[N:0:1:2]    0011223344556677                           /dev/nvme0n2
+$ lsscsi -kbt
+[0:0:0:0]    sata:5001122334455667           /dev/sda 
+[1:0:0:0]    ata:                            /dev/sr0 
+[2:0:0:0]    usb:1-3:1.0                     /dev/sdb 
+[2:0:0:1]    usb:1-3:1.0                     /dev/sdc 
+[3:0:0:0]    sas:0x5000c50011223344          /dev/sdd 
+[4:0:1:5]    fc:0x5006016012345678,0x010200  /dev/sde 
+[5:0:0:1]    iqn.2001-04.com.example:storage,t,0x1  /dev/sdf 
+[6:0:3:0]    spi:3                           /dev/st0 
+[7:0:0:0]    srp:                            /dev/sdg 
+[8:0:0:0]    sbp:0011223344556677:000001:0000:  /dev/sdh 
+[9:0:1:0]                                    -        
+[9:0:3:0]                                    -        
+[9:0:8:0]                                    -        
+[9:0:12:0]                                   -        
+[9:0:13:0]                                   -        
+[9:0:30:0]                                   -        
+[N:0:1:1]    pcie 0x144d:0xa801                         /dev/nvme0n1
+[N:0:1:2]    pcie 0x144d:0xa801                         /dev/nvme0n2
+$ lsscsi -kDt
+[0:0:0:0]    0x0     sata:5001122334455667           /dev/sda 
+[1:0:0:0]    0x5     ata:                            /dev/sr0 
+[2:0:0:0]    0x0     usb:1-3:1.0                     /dev/sdb 
+[2:0:0:1]    0x0     usb:1-3:1.0                     /dev/sdc 
+[3:0:0:0]    0x0     sas:0x5000c50011223344          /dev/sdd 
+[4:0:1:5]    0x0     fc:0x5006016012345678,0x010200  /dev/sde 
+[5:0:0:1]    0x0     iqn.2001-04.com.example:storage,t,0x1  /dev/sdf 
+[6:0:3:0]    0x1     spi:3                           /dev/st0 
+[7:0:0:0]    0x0     srp:                            /dev/sdg 
+[8:0:0:0]    0xe     sbp:0011223344556677:000001:0000:  /dev/sdh 
+[9:0:1:0]    0x1                                     -        
+[9:0:3:0]    0x3                                     -        
+[9:0:8:0]    0x8                                     -        
+[9:0:12:0]   0xc                                     -        
+[9:0:13:0]   0xd                                     -        
+[9:0:30:0]   0x1e                                    -        
+[N:0:1:1]    0x0     pcie 0x144d:0xa801                         /dev/nvme0n1
+[N:0:1:2]    0x0     pcie 0x144d:0xa801                         /dev/nvme0n2
+$ lsscsi -kxt
+[0:0:0:0x0000]              disk    sata:5001122334455667           /dev/sda 
+[1:0:0:0x0000]              cd/dvd  ata:                            /dev/sr0 
+[2:0:0:0x0000]              disk    usb:1-3:1.0                     /dev/sdb 
+[2:0:0:0x0001]              disk    usb:1-3:1.0                     /dev/sdc 
+[3:0:0:0x0000]              disk    sas:0x5000c50011223344          /dev/sdd 
+[4:0:1:0x0005]              disk    fc:0x5006016012345678,0x010200  /dev/sde 
+[5:0:0:0x0001]              disk    iqn.2001-04.com.example:storage,t,0x1  /dev/sdf 
+[6:0:3:0x0000]              tape    spi:3                           /dev/st0 
+[7:0:0:0x0000]              disk    srp:                            /dev/sdg 
+[8:0:0:0x0000]              sim dsk sbp:0011223344556677:000001:0000:  /dev/sdh 
+[9:0:1:0x0000]              tape                                    -        
+[9:0:3:0x0000]              process                                 -        
+[9:0:8:0x0000]              mediumx                                 -        
+[9:0:12:0x0000]             storage                                 -        
+[9:0:13:0x0000]             enclosu                                 -        
+[9:0:30:0x0000]             wlun                                    -        
+[N:0:1:0x0001]              disk    pcie 0x144d:0xa801                         /dev/nvme0n1
+[N:0:1:0x0002]              disk    pcie 0x144d:0xa801                         /dev/nvme0n2
+$ lsscsi -kbx
+[0:0:0:0x0000]              /dev/sda 
+[1:0:0:0x0000]              /dev/sr0 
+[2:0:0:0x0000]              /dev/sdb 
+[2:0:0:0x0001]              /dev/sdc 
+[3:0:0:0x0000]              /dev/sdd 
+[4:0:1:0x0005]              /dev/sde 
+[5:0:0:0x0001]              /dev/sdf 
+[6:0:3:0x0000]              /dev/st0 
+[7:0:0:0x0000]              /dev/sdg 
+[8:0:0:0x0000]              /dev/sdh 
+[9:0:1:0x0000]              -        
+[9:0:3:0x0000]              -        
+[9:0:8:0x0000]              -        
+[9:0:12:0x0000]             -        
+[9:0:13:0x0000]             -        
+[9:0:30:0x0000]             -        
+[N:0:1:0x0001]              /dev/nvme0n1
+[N:0:1:0x0002]              /dev/nvme0n2
+$ lsscsi -kss
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda   931GiB
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0   1023MiB
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb        -
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc   1.00GiB
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd   1.00GiB
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde   1.00GiB
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf   1.00GiB
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0        -
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg   1.00GiB
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh   1.00GiB
+[9:0:1:0]    tape    VEND     MODEL            1.0   -               -
+[9:0:3:0]    process VEND     MODEL            1.0   -               -
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -               -
+[9:0:12:0]   storage VEND     MODEL            1.0   -               -
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -               -
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -               -
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1  2.00GiB
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2  2.00GiB
+$ lsscsi -ksss
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda     1953525168
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0         524287
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb              0
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc        2097152
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd        2097152
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde        2097152
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf        2097152
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0        -
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg        2097152
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh        2097152
+[9:0:1:0]    tape    VEND     MODEL            1.0   -               -
+[9:0:3:0]    process VEND     MODEL            1.0   -               -
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -               -
+[9:0:12:0]   storage VEND     MODEL            1.0   -               -
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -               -
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -               -
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1        524288
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2        524288
+$ lsscsi -kSS
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda     1953525168,512
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0         524287,2048
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb              0,512
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc        2097152,512
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd        2097152,512
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde        2097152,512
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf        2097152,512
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0        -
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg        2097152,512
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh        2097152,512
+[9:0:1:0]    tape    VEND     MODEL            1.0   -               -
+[9:0:3:0]    process VEND     MODEL            1.0   -               -
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -               -
+[9:0:12:0]   storage VEND     MODEL            1.0   -               -
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -               -
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -               -
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1        524288,4096
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2        524288,4096
+$ lsscsi -HtL 5
+[5]    iscsi_tcp     iscsi:
+  transport=iSCSI
+$ lsscsi -kw N
+[N:0:1:1]    disk    NVMODEL X0__1                              eui.0011223344556677                       /dev/nvme0n1
+[N:0:1:2]    disk    NVMODEL X0__2                              eui.0011223344556677                       /dev/nvme0n2
+$ lsscsi -ktw N
+[N:0:1:1]    disk    pcie 0x144d:0xa801                         eui.0011223344556677                       /dev/nvme0n1
+[N:0:1:2]    disk    pcie 0x144d:0xa801                         eui.0011223344556677                       /dev/nvme0n2
+$ lsscsi -kt N
+[N:0:1:1]    disk    pcie 0x144d:0xa801                         /dev/nvme0n1
+[N:0:1:2]    disk    pcie 0x144d:0xa801                         /dev/nvme0n2
+$ lsscsi -kll N
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1
+  capability=?  ext_range=?  hidden=?  nsid=1  range=?  removable=?
+  nr_requests=?  read_ahead_kb=?  write_cache=?
+  logical_block_size=4096  physical_block_size=?
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2
+  capability=?  ext_range=?  hidden=?  nsid=2  range=?  removable=?
+  nr_requests=?  read_ahead_kb=?  write_cache=?
+  logical_block_size=4096  physical_block_size=?
+$ lsscsi -k 3
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd 
+$ lsscsi -k 9:0:3
+[9:0:3:0]    process VEND     MODEL            1.0   -        
+$ lsscsi -k [4:*:*:5]
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde 
+$ lsscsi -k 0:0:0:0
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda 
+$ lsscsi -k -:-:1
+status 1
+$ lsscsi -k N:0:1:2
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2
+$ lsscsi -H 4
+[4]    lpfc          
+$ lsscsi -H N:0
+[N:0]  -          NVMODEL X0                        SN0                 FW1.0   
+$ lsscsi --hosts --transport
+[0]    ahci          sata:
+[1]    ata_piix      ata:
+[2]    usb-storage   usb:1-3:1.0
+[3]    mpt3sas       sas:0x5000000000000001
+[4]    lpfc          fc:0x10000000c9aabbcc,0x010100
+[5]    iscsi_tcp     iscsi:
+[6]    sym53c8xx     spi:
+[7]    ib_srp        srp:
+[8]    sbp2          
+[9]    proc_name=????  
+[N:0]  -            pcie 0x144d:0xa801
+$ lsscsi --kname --size --generic
+[0:0:0:0]    disk    ATA      SATA DISK 1      1A01  /dev/sda   /dev/sg0   1.00TB
+[1:0:0:0]    cd/dvd  OPT      DVD-ROM          0.9   /dev/sr0   /dev/sg1   1.07GB
+[2:0:0:0]    disk    USBV     Stick            1.0   /dev/sdb   /dev/sg2        -
+[2:0:0:1]    disk    USBV     Card             1.0   /dev/sdc   -          1.07GB
+[3:0:0:0]    disk    SASVEND  SAS DISK         1.0   /dev/sdd   /dev/sg3   1.07GB
+[4:0:1:5]    disk    FCV      LUN5             1.0   /dev/sde   -          1.07GB
+[5:0:0:1]    disk    LIO-ORG  disk1            1.0   /dev/sdf   -          1.07GB
+[6:0:3:0]    tape    TAPEV    TAPE             1.0   /dev/st0   /dev/sg4        -
+[7:0:0:0]    disk    SRPV     SRPDISK          1.0   /dev/sdg   -          1.07GB
+[8:0:0:0]    sim dsk FWV      FW               1.0   /dev/sdh   -          1.07GB
+[9:0:1:0]    tape    VEND     MODEL            1.0   -          -               -
+[9:0:3:0]    process VEND     MODEL            1.0   -          -               -
+[9:0:8:0]    mediumx VEND     MODEL            1.0   -          -               -
+[9:0:12:0]   storage VEND     MODEL            1.0   -          -               -
+[9:0:13:0]   enclosu VEND     MODEL            1.0   -          -               -
+[9:0:30:0]   wlun    VEND     MODEL            1.0   -          -               -
+[N:0:1:1]    disk    NVMODEL X0__1                              /dev/nvme0n1  -          2.14GB
+[N:0:1:2]    disk    NVMODEL X0__2                              /dev/nvme0n2  -          2.14GB

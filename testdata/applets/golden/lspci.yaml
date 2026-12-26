@@ -1,0 +1,470 @@
+# The answers of lspci version 3.15.0 to the cases in testdata/applets/lspci.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: lspci version 3.15.0
+cases:
+- name: the devices of a dump
+  stdout: "00:00.0 Host bridge: Vend A Host bridge one (rev 02)\n00:01.0 PCI bridge: Vend A Root port two\n01:00.0 Non-Volatile memory controller: Vend B Disk (rev 01)\n01:00.1 Class 0880: Vend B Device 2223\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: the numbers
+  stdout: "00:00.0 0600: 1234:0001 (rev 02)\n00:01.0 0604: 1234:0002\n01:00.0 0108: abcd:2222 (rev 01)\n01:00.1 0880: abcd:2223\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: names and numbers
+  stdout: "00:00.0 Host bridge [0600]: Vend A Host bridge one [1234:0001] (rev 02)\n00:01.0 PCI bridge [0604]: Vend A Root port two [1234:0002]\n01:00.0 Non-Volatile memory controller [0108]: Vend B Disk [abcd:2222] (rev 01)\n01:00.1 Class [0880]: Vend B Device [abcd:2223]\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: the form for programs
+  stdout: |
+    00:00.0 "Host bridge" "Vend A" "Host bridge one" -r02 -p00 "Vend A" "Device 1111"
+    00:01.0 "PCI bridge" "Vend A" "Root port two" -p00 "" ""
+    01:00.0 "Non-Volatile memory controller" "Vend B" "Disk" -r01 -p02 "" ""
+    01:00.1 "Class 0880" "Vend B" "Device 2223" -p00 "" ""
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: the long form for programs
+  stdout: |+
+    Slot:	00:00.0
+    Class:	Host bridge
+    Vendor:	Vend A
+    Device:	Host bridge one
+    SVendor:	Vend A
+    SDevice:	Device 1111
+    Rev:	02
+    ProgIf:	00
+    
+    Slot:	00:01.0
+    Class:	PCI bridge
+    Vendor:	Vend A
+    Device:	Root port two
+    ProgIf:	00
+    
+    Slot:	01:00.0
+    Class:	Non-Volatile memory controller
+    Vendor:	Vend B
+    Device:	Disk
+    Rev:	01
+    ProgIf:	02
+    
+    Slot:	01:00.1
+    Class:	Class 0880
+    Vendor:	Vend B
+    Device:	Device 2223
+    ProgIf:	00
+
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: more about each device
+  stdout: "00:00.0 Host bridge: Vend A Host bridge one (rev 02)\n\tSubsystem: Vend A Device 1111\n\tFlags: bus master, fast devsel, latency 0\n\tCapabilities: [40] Power Management version 3\n\n00:01.0 PCI bridge: Vend A Root port two\n\tFlags: bus master, fast devsel, latency 0\n\tBus: primary=00, secondary=01, subordinate=02, sec-latency=0\n\tI/O behind bridge: 0000d000-0000efff [size=8K] [32-bit]\n\tMemory behind bridge: f0000000-f7ffffff [size=128M] [32-bit]\n\tPrefetchable memory behind bridge: 00000003c0000000-00000003cfffffff [size=256M] [64-bit]\n\n01:00.0 Non-Volatile memory controller: Vend B Disk (rev 01) (prog-if 02 [NVM Express])\n\tFlags: bus master, fast devsel, latency 0\n\tMemory at f0000000 (32-bit, non-prefetchable)\n\tI/O ports at 3000 [disabled]\n\n01:00.1 Class 0880: Vend B Device 2223\n\tFlags: fast devsel\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: all about each device
+  stdout: "00:00.0 Host bridge: Vend A Host bridge one (rev 02)\n\tSubsystem: Vend A Device 1111\n\tControl: I/O- Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-\n\tStatus: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-\n\tLatency: 0\n\tCapabilities: [40] Power Management version 3\n\t\tFlags: PMEClk- DSI+ D1- D2- AuxCurrent=0mA PME(D0+,D1-,D2-,D3hot+,D3cold-)\n\n00:01.0 PCI bridge: Vend A Root port two\n\tControl: I/O+ Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR+ FastB2B- DisINTx+\n\tStatus: Cap+ 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-\n\tLatency: 0, Cache Line Size: 64 bytes\n\tBus: primary=00, secondary=01, subordinate=02, sec-latency=0\n\tI/O behind bridge: 0000d000-0000efff [size=8K] [32-bit]\n\tMemory behind bridge: f0000000-f7ffffff [size=128M] [32-bit]\n\tPrefetchable memory behind bridge: 00000003c0000000-00000003cfffffff [size=256M] [64-bit]\n\tSecondary status: 66MHz- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort+ <SERR- <PERR-\n\tBridgeCtl: Parity+ SERR+ NoISA- VGA- VGA16+ MAbort- >Reset- FastB2B-\n\t\tPriDiscTmr- SecDiscTmr- DiscTmrStat- DiscTmrSERREn-\n\n01:00.0 Non-Volatile memory controller: Vend B Disk (rev 01) (prog-if 02 [NVM Express])\n\tControl: I/O- Mem+ BusMaster+ SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx+\n\tStatus: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-\n\tLatency: 0, Cache Line Size: 64 bytes\n\tRegion 0: Memory at f0000000 (32-bit, non-prefetchable)\n\tRegion 1: I/O ports at 3000 [disabled]\n\n01:00.1 Class 0880: Vend B Device 2223\n\tControl: I/O- Mem- BusMaster- SpecCycle- MemWINV- VGASnoop- ParErr- Stepping- SERR- FastB2B- DisINTx-\n\tStatus: Cap- 66MHz- UDF- FastB2B- ParErr- DEVSEL=fast >TAbort- <TAbort- <MAbort- >SERR- <PERR- INTx-\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: the tree
+  stdout: "-[0000:00]-+-00.0\n           \\-01.0-[01-02]--+-00.0\n                           \\-00.1\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: the tree with names
+  stdout: "-[0000:00]-+-00.0  Vend A Host bridge one\n           \\-01.0-[01-02]--+-00.0  Vend B Disk\n                           \\-00.1  Vend B Device 2223\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: the bytes
+  stdout: "00:00.0 0600: 1234:0001 (rev 02)\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n\n00:01.0 0604: 1234:0002\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 0108: abcd:2222 (rev 01)\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 0880: abcd:2223\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: the way through the bridges
+  stdout: "00:00.0 0600: 1234:0001 (rev 02)\n00:01.0 0604: 1234:0002\n00:01.0/01:00.0 0108: abcd:2222 (rev 01)\n00:01.0/01:00.1 0880: abcd:2223\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: one slot
+  stdout: "01:00.0 0108: abcd:2222 (rev 01)\n01:00.1 0880: abcd:2223\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: one function
+  stdout: "01:00.1 0880: abcd:2223\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: one maker
+  stdout: "01:00.0 0108: abcd:2222 (rev 01)\n01:00.1 0880: abcd:2223\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: one class
+  stdout: "00:01.0 0604: 1234:0002\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: the domain
+  stdout: "0000:00:00.0 0600: 1234:0001 (rev 02)\n0000:00:01.0 0604: 1234:0002\n0000:01:00.0 0108: abcd:2222 (rev 01)\n0000:01:00.1 0880: abcd:2223\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: no such device
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: a dump with a wrong byte
+  stdout: ""
+  stderr: "lspci: dump: Malformed line\n"
+  status: 1
+  files:
+  - path: dump
+    data: "00:00.0 x\n00: 34 zz\n"
+    mode: "644"
+- name: no dump
+  stdout: ""
+  stderr: "lspci: dump: Cannot open none: No such file or directory\n"
+  status: 1
+- name: a wrong slot
+  stdout: ""
+  stderr: "lspci: -s: Invalid bus number\n"
+  status: 1
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: a wrong device
+  stdout: ""
+  stderr: "lspci: -d: Invalid vendor ID\n"
+  status: 1
+  files:
+  - path: dump
+    data: "00:00.0 a line of lspci\n00: 34 12 01 00 06 00 10 00 02 00 00 06 00 00 00 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 34 12 11 11\n30: 00 00 00 00 40 00 00 00 00 00 00 00 00 00 00 00\n40: 01 00 23 48 08 00\n\n00:01.0 x\n\tControl: this line does not count\n00: 34 12 02 00 07 05 10 00 00 00 04 06 10 00 01 00\n10: 00 00 00 00 00 00 00 00 00 01 02 00 d1 e1 00 20\n20: 00 f0 f0 f7 01 c0 f1 cf 03 00 00 00 03 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 13 00\n\n01:00.0 x\n00: cd ab 22 22 06 04 00 00 01 02 08 01 10 00 80 00\n10: 00 00 00 f0 01 30 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\n01:00.1 x\n00: cd ab 23 22 00 00 00 00 00 00 80 08 00 00 80 00\n10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n"
+    mode: "644"
+  - path: ids
+    data: |
+      1234  Vend A
+      	0001  Host bridge one
+      	0002  Root port two
+      abcd  Vend B
+      	2222  Disk
+      C 01  Mass storage controller
+      	08  Non-Volatile memory controller
+      		02  NVM Express
+      C 06  Bridge
+      	00  Host bridge
+      	04  PCI bridge
+    mode: "644"
+- name: no such way
+  stdout: ""
+  stderr: "lspci: No such PCI access method: none (see `-A help' for a list)\n"
+  status: 1

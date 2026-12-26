@@ -1,0 +1,12 @@
+# A system without a device of SCSI or NVMe.
+sys/block/
+sys/bus/scsi/devices/
+sys/class/block/
+sys/class/nvme/
+sys/class/nvme-subsystem/
+sys/class/scsi_device/
+sys/class/scsi_generic/
+sys/class/scsi_host/
+sys/dev/block/
+sys/dev/char/
+sys/devices/

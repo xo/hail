@@ -1,0 +1,33 @@
+# The cases of the applet lsscsi (D51). internal/cmd/appletgolden records the
+# answers of lsscsi to them in golden/lsscsi.yaml. The devices of a host
+# differ, so a case here reads a small tree of its own, or stops before it
+# reads one. lsscsi_test.go reads the trees of whole systems, and
+# applets/internal/sysdev/sysdevtest/record.sh records the answers to them.
+cases:
+  - name: a disk
+    files: &disk
+      - {path: sys, dir: true}
+      - {path: sys/class, dir: true}
+      - {path: sys/class/scsi_host, dir: true}
+      - {path: sys/class/scsi_host/host3, dir: true}
+      - {path: sys/class/scsi_host/host3/proc_name, data: "drv\n"}
+      - {path: sys/bus, dir: true}
+      - {path: sys/bus/scsi, dir: true}
+      - {path: sys/bus/scsi/devices, dir: true}
+      - {path: "sys/bus/scsi/devices/3:0:1:2", dir: true}
+      - {path: "sys/bus/scsi/devices/3:0:1:2/type", data: "0\n"}
+      - {path: "sys/bus/scsi/devices/3:0:1:2/vendor", data: "VEND    \n"}
+      - {path: "sys/bus/scsi/devices/3:0:1:2/model", data: "MODEL           \n"}
+      - {path: "sys/bus/scsi/devices/3:0:1:2/rev", data: "1.0 \n"}
+      - {path: "sys/bus/scsi/devices/3:0:1:2/scsi_level", data: "6\n"}
+      - {path: "sys/bus/scsi/devices/3:0:1:2/state", data: "running\n"}
+      - {path: "sys/bus/scsi/devices/3:0:1:2/queue_depth", data: "32\n"}
+    args: [lsscsi, -y, sys, -k]
+  - {name: a disk as proc has it, files: *disk, args: [lsscsi, -y, sys, -c]}
+  - {name: more about a disk, files: *disk, args: [lsscsi, -y, sys, -k, -l]}
+  - {name: each attribute of a disk, files: *disk, args: [lsscsi, -y, sys, -k, -L]}
+  - {name: the host, files: *disk, args: [lsscsi, -y, sys, -H]}
+  - {name: the unit in base 16, files: *disk, args: [lsscsi, -y, sys, -k, -x]}
+  - {name: a disk of another host, files: *disk, args: [lsscsi, -y, sys, -k, "4"]}
+  - {name: the parts of an address, files: *disk, args: [lsscsi, -y, sys, -k, "3", "0", "1", "2"]}
+  - {name: a disk that fits, files: *disk, args: [lsscsi, -y, sys, -k, "[3:-:1:*]"]}

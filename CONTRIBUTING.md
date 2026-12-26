@@ -898,6 +898,16 @@ program, those tests skip.
   contrib/contain.sh timeout 100 go test ./applets/lsns -run TestRecord -record
   ```
 
+- `lspci`, `lsusb` and `lsscsi` have trees of whole systems in
+  `applets/NAME/testdata`. The script mounts each tree at `/sys` in a namespace
+  of its own, so it needs user namespaces. `contrib/build-references.sh` builds
+  usbutils and lsscsi:
+
+  ```bash
+  PATH=/var/tmp/hail-refs/pinned/bin:$PATH \
+    sh applets/internal/sysdev/sysdevtest/record.sh lsusb
+  ```
+
 `appletgolden` reads the release of the programs of OpenSSH from `ssh -V`.
 `funzip` and the scripts of bzip2 print no release, so the tool trusts the
 ones on `PATH`. Make sure that they are bzip2 1.0.8 and UnZip 6.00.
@@ -1147,7 +1157,8 @@ file of `applet` keeps every rule. If an applet needs a call that a rule
 refuses, add the call to `applet` behind the invocation or `Host`. Add an
 exception for an applet only when that cannot work, and give the reason.
 The tool does not check test files,
-`applet/applettest` or `applets/internal/wrap/wraptest`. It does not
+`applet/applettest`, `applets/internal/sysdev/sysdevtest` or
+`applets/internal/wrap/wraptest`. It does not
 follow an address of a variable that a package keeps, such as `p := &v`,
 so a write through `p` is not found.
 
