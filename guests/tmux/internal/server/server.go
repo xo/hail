@@ -378,7 +378,8 @@ func (s *server) recreateSocket() {
 		_ = s.listener.Close()
 	}
 	s.listener = l
-	s.attachedSeen = -1
+	// As in C, the new socket gets its permission only when the first client
+	// attaches or the last one detaches.
 	s.updateSocket()
 	go s.accept(l)
 }

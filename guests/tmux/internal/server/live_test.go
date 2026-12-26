@@ -824,6 +824,54 @@ func TestSameSteps(t *testing.T) {
 	}
 }
 
+// TestSocketModesAgreeWithC deletes the socket of a server with a client and
+// makes it again with SIGUSR1. The mode of the socket shows whether a client is
+// attached.
+func TestSocketModesAgreeWithC(t *testing.T) {
+	t.Parallel()
+	modes := func(path string) (out []string) {
+		l := startLive(t, path)
+		text, err := l.ask("display-message -p '#{pid} #{socket_path}'")
+		if err != nil {
+			t.Fatal(err)
+		}
+		pid, socket := 0, ""
+		if _, err := fmt.Sscan(text, &pid, &socket); err != nil || pid <= 1 {
+			t.Fatalf("the server is %q: %v", text, err)
+		}
+		// Each new command is a client, which the server takes only after it set
+		// the mode.
+		add := func(attached string) {
+			for range 200 {
+				if strings.TrimSpace(l.run(t, "list-sessions", "-F", "#{session_attached}")) == attached {
+					break
+				}
+				time.Sleep(10 * time.Millisecond)
+			}
+			st, err := os.Stat(socket)
+			if err != nil {
+				t.Fatal(err)
+			}
+			out = append(out, st.Mode().Perm().String())
+		}
+		add("1")
+		if err := os.Remove(socket); err != nil {
+			t.Fatal(err)
+		}
+		if err := unix.Kill(pid, unix.SIGUSR1); err != nil {
+			t.Fatal(err)
+		}
+		add("1")
+		l.run(t, "detach-client", "-s", "s0")
+		add("0")
+		return out
+	}
+	want, got := modes(oracletest.Program(t)), modes(build(t))
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
 // livePair starts the two servers.
 type livePair func(t *testing.T) ([2]*liveTmux, error)
 

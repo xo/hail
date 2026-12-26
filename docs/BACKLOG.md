@@ -5509,17 +5509,24 @@ base. Nobody reported them to tmux. A maintainer decides whether to.
   regular expression, and a character that replaced the second half of a wide one
   counts as nothing. The search does not find such a character. The port does the
   same, because W281 follows C.
+- The x bits of the socket show that a client is attached. After `SIGUSR1`, the
+  new socket does not get them for a client that is attached already. The port
+  does the same, because W281 follows C.
 - customize-mode with its preview in a pane of 12 rows or less draws a list
   that is higher than its screen.
 
 Each needs a small script that shows it before it is reported.
 
-## W281. Close the small gaps
+## W281. Close the small gaps: Done
 
-- The search of copy mode with a regular expression ignores the flag of a tab.
-- The x bits of the socket after `SIGUSR1` can differ from C.
-- `guests/tmux/internal/char/tmuxtest` and `guests/tmux/internal/key/reftest` do the same and can be
-  one package.
+C tmux decided each of them.
+
+- A search of copy mode with a regular expression takes the flag of a tab from the
+  same place as C. `TestSearchOverTabAgreesWithC` compares it.
+- After `SIGUSR1`, the new socket has no x bits until the next client attaches or
+  the last one detaches. `TestSocketModesAgreeWithC` compares it.
+- `internal/char/tmuxtest` and `internal/key/reftest` are now a part of
+  `internal/oracletest`.
 
 ## W282. Send more to a client on macOS: Done, no change needed
 
