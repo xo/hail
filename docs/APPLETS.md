@@ -3913,6 +3913,11 @@ Both interpreters start a program through a copy of hail there, so a script can
 start an applet, a program of Windows or a script of the shell. The arguments
 change as in the shell, so a script writes `cmd //c`, and not `cmd /c`.
 
+On the BSD systems, `kill` ends a program that Perl started for each signal that ends
+one by default, and hail sends the signal to every other process. The number of an error is that of WASI there, as in Python, so `$! + 0` is 44
+for a file that does not exist, and `perl` ends with that status when it cannot open
+its program. The names, such as `$!{ENOENT}`, and the texts are right (W298).
+
 Perl on Windows has these limits (D122):
 
 - hail replaces `system`, `exec`, `qx`, `open`, `kill` and `getppid`. A program

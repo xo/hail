@@ -2,7 +2,10 @@
 
 package main
 
-import "testing"
+import (
+	"runtime"
+	"testing"
+)
 
 // TestPerl runs perl as a guest, and compares it with the perl of the host
 // where it is on PATH.
@@ -93,13 +96,24 @@ func TestPerl(t *testing.T) {
 	}, {
 		name:   "no file",
 		args:   []string{"perl", "nonexistent.pl"},
-		code:   2,
+		code:   perlNoFile(),
 		errHas: `Can't open perl script "nonexistent.pl"`,
-		host:   true,
+		host:   perlNoFile() == 2,
 	}, {
 		name:   "unknown switch",
 		args:   []string{"perl", "-q"},
 		code:   255,
 		errHas: "Unrecognized switch: -q  (-h will show valid options).\n",
 	}})
+}
+
+// perlNoFile returns the status of perl for a program that does not exist, which
+// is the number of the error. go-perl knows the numbers of Linux and macOS, and
+// gives those of WASI on the BSD systems (W298).
+func perlNoFile() int {
+	switch runtime.GOOS {
+	case "freebsd", "netbsd", "openbsd":
+		return 44
+	}
+	return 2
 }

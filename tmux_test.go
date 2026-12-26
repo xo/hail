@@ -5,6 +5,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -33,6 +34,11 @@ func TestTmux(t *testing.T) {
 		{"link", link, []string{"tmux"}, "/nonexistent"},
 		{"option", self, []string{"hail", "--applet=tmux"}, "/nonexistent"},
 	} {
+		if runtime.GOOS == "openbsd" {
+			// The system does not tell a program its path. Go takes it from
+			// the first argument, and PATH does not hold these names.
+			test.argv = append([]string{test.program}, test.argv[1:]...)
+		}
 		t.Run(test.name, func(t *testing.T) {
 			env := tmuxEnv(dir, asHail+"=1", "PATH="+test.path)
 			checkTmux(t, func(args ...string) run {

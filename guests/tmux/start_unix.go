@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"runtime"
 	"syscall"
 
 	"golang.org/x/sys/unix"
@@ -155,7 +156,12 @@ func (s *setup) spawn(data []byte, conn, lock *os.File) error {
 		files = append(files, lock)
 	}
 	// The title of the process in a list of processes, as C tmux sets it.
-	argv := append([]string{s.name()}, s.inv.Self[1:]...)
+	name := s.name()
+	if runtime.GOOS == "openbsd" {
+		// The server finds its own program by this name (docs/TMUX.md).
+		name = s.inv.Self[0]
+	}
+	argv := append([]string{name}, s.inv.Self[1:]...)
 	argv = append(argv, serverWord, "("+s.socketPath+")")
 	p, err := os.StartProcess(s.inv.Self[0], argv, &os.ProcAttr{
 		Dir: s.dir, Env: append([]string{}, s.vars...), Files: files, Sys: &syscall.SysProcAttr{Setsid: true},

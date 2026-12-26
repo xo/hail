@@ -5897,3 +5897,18 @@ Two faults of `z` went with it:
 
 Done on 2026-12-27, as the maintainer asked. `shopt -s hailapplets` turns it on. D118
 holds the rules, and what the option does not reach.
+
+## W298. Perl on the BSD systems
+
+On 2026-12-27 the tests of Perl ran on FreeBSD, NetBSD and OpenBSD. `kill` had no
+effect there, and hail now sends the signal. go-perl v0.4.0 has the numbers of errors
+and signals only for Linux and macOS, so a program that compares `$!` with a number of
+the host does not work there. That needs a change in go-perl.
+
+## W299. A signal of a program that ends at once can arrive late
+
+A program can send hail a signal and then end. hail runs the trap before the next
+command, but it can miss a signal whose handler did not run yet. The comment of
+`flushSignals` in `interp/sighub_unix.go` says how. On FreeBSD, `TestTrapOrder` ran 25
+scripts 15 times on 2026-12-27, and 3 scripts printed the trap late or not at all. On
+Linux this needs a heavy load.

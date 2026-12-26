@@ -131,8 +131,7 @@ const commandsProgram = `sub {
         return $parent == $self ? $pid : $parent == 1 ? $ppid : $parent;
     };
 
-    # The signals that end a program by default.
-    my $ends = qr/^(?:SIG)?(?:HUP|INT|QUIT|ABRT|USR1|USR2|PIPE|ALRM|TERM|1|2|3|6|10|12|13|14|15)$/;
+    my $ends = ` + endSignals + `;
     *CORE::GLOBAL::kill = sub (@) {
         my ($signal, @pids) = @_;
         my $count = 0;
@@ -184,16 +183,7 @@ func setUpCommands(ctx context.Context, p *goperl.Perl, inv *applet.Invocation) 
 	}); err != nil {
 		return err
 	}
-	if err := p.Bind("hail::kill", func(args []goperl.Value) ([]goperl.Value, error) {
-		words, err := texts(args, 2)
-		if err != nil {
-			return nil, err
-		}
-		if err := killProcess(inv, words[0], words[1]); err != nil {
-			return []goperl.Value{goperl.ValueOf(errnoName(err))}, nil
-		}
-		return []goperl.Value{goperl.ValueOf("")}, nil
-	}); err != nil {
+	if err := bindKill(p, inv); err != nil {
 		return err
 	}
 	root := filepath.VolumeName(hail)
@@ -208,6 +198,57 @@ func setUpCommands(ctx context.Context, p *goperl.Perl, inv *applet.Invocation) 
 		args = append(args, goperl.ValueOf("TZ"), goperl.ValueOf(zoneOf(inv)), goperl.Undef())
 	}
 	return call(ctx, p, commandsProgram, args...)
+}
+
+// endSignals is a pattern of Perl for the signals that end a program by default.
+const endSignals = `qr/^(?:SIG)?(?:HUP|INT|QUIT|ABRT|USR1|USR2|PIPE|ALRM|TERM|1|2|3|6|10|12|13|14|15)$/`
+
+// killProgram is a routine that replaces the operator kill on the BSD systems,
+// where the one of go-perl v0.4.0 can only end a program that Perl started. hail
+// sends the signal to every other process.
+const killProgram = `sub {
+    no warnings;
+    my $ends = ` + endSignals + `;
+    *CORE::GLOBAL::kill = sub (@) {
+        my ($signal, @pids) = @_;
+        my $count = 0;
+        for my $p (@pids) {
+            if (CORE::kill($signal, $p)) {
+                $count++;
+            } elsif ($signal =~ $ends && CORE::kill(0, $p)) {
+                $count += CORE::kill("KILL", $p);
+            } elsif ($p > 0 && $signal !~ /^-/) {
+                my ($error) = hail::kill("$signal", int $p);
+                $count++ if !$error;
+                $! = Errno->can($error)->() if $error && require Errno;
+            }
+        }
+        return $count;
+    };
+    return;
+}`
+
+// setUpKill runs killProgram in the interpreter p.
+func setUpKill(ctx context.Context, p *goperl.Perl, inv *applet.Invocation) error {
+	if err := bindKill(p, inv); err != nil {
+		return err
+	}
+	return call(ctx, p, killProgram)
+}
+
+// bindKill gives the interpreter p the routine hail::kill, which sends a signal
+// to a process and returns the name of the error, or "".
+func bindKill(p *goperl.Perl, inv *applet.Invocation) error {
+	return p.Bind("hail::kill", func(args []goperl.Value) ([]goperl.Value, error) {
+		words, err := texts(args, 2)
+		if err != nil {
+			return nil, err
+		}
+		if err := killProcess(inv, words[0], words[1]); err != nil {
+			return []goperl.Value{goperl.ValueOf(errnoName(err))}, nil
+		}
+		return []goperl.Value{goperl.ValueOf("")}, nil
+	})
 }
 
 // texts returns the arguments of a call from Perl, of which there are at least
@@ -227,8 +268,8 @@ func texts(args []goperl.Value, least int) ([]string, error) {
 	return words, nil
 }
 
-// killProcess sends the signal, a name or a number of Linux, to the process of
-// Windows with the ID pid.
+// killProcess sends the signal, a name or a number of Linux, to the process of the
+// host with the ID pid.
 func killProcess(inv *applet.Invocation, signal, pid string) error {
 	id, err := strconv.Atoi(pid)
 	if err != nil {
@@ -299,7 +340,7 @@ func isName(s string) bool {
 }
 
 // errnoName returns the name of the error number of err in the module Errno.
-// The numbers of the interpreter are not those of Windows.
+// The numbers of the interpreter are not those of the host.
 func errnoName(err error) string {
 	switch {
 	case errors.Is(err, syscall.EPERM):

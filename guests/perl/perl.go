@@ -268,10 +268,13 @@ func setUp(ctx context.Context, p *goperl.Perl, inv *applet.Invocation) error {
 	if err := call(ctx, p, setUpProgram, goperl.ValueOf(inv.Dir), exe); err != nil {
 		return err
 	}
-	if runtime.GOOS == "windows" {
+	switch runtime.GOOS {
+	case "windows":
 		return setUpCommands(ctx, p, inv)
+	case "linux", "darwin":
+		return nil
 	}
-	return nil
+	return setUpKill(ctx, p, inv)
 }
 
 // call calls the routine with the source src in the interpreter p.

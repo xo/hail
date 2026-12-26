@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"runtime"
 	"strings"
 	"syscall"
 
@@ -82,7 +83,18 @@ func (s *Shell) runNoFile(cmd *applet.Command, args []string) error {
 		s.status = s.runApplet(cmd, args)
 		return nil
 	}
-	return s.runFile(s.self, args)
+	return s.runFile(s.self, copyArgs(runtime.GOOS, s.self, cmd.Name, args))
+}
+
+// copyArgs returns the arguments of the program self, a copy of hail that runs the
+// applet name for the command args. The name of the applet is enough on every
+// system but OpenBSD. A program there finds its own file by the name that started
+// it (ownexe.Path), and tmux starts its server from that file.
+func copyArgs(goos, self, name string, args []string) []string {
+	if goos != "openbsd" {
+		return args
+	}
+	return append([]string{self, appletOption + name}, args[1:]...)
 }
 
 // wrapperRunner returns the runner of the programs of the wrappers of the

@@ -9,6 +9,7 @@ import (
 	"io"
 	"io/fs"
 	"maps"
+	"runtime"
 	"strings"
 
 	"github.com/xo/hail/proc"
@@ -253,12 +254,16 @@ func builtinExec(s *Shell, args []string) (int, error) {
 	if s.refused("exec", "") {
 		return 1, nil
 	}
+	argv := rest
 	path, err := s.lookPath(rest[0])
 	fallback := err != nil && errors.Is(err, errNotFound) && s.appletFallback() && s.appletFor(rest[0]) != nil
 	if (fallback || s.appletFirst(rest[0]) != nil) && s.self != "" && proc.CanStart {
 		// No file has the name (D48), or hailapplets is on (D118). A copy of
 		// hail named after the applet replaces the shell.
 		path, err = s.self, nil
+		if argv0 == "" && !login {
+			argv = copyArgs(runtime.GOOS, s.self, s.appletFor(rest[0]).Name, rest)
+		}
 	}
 	// bash runs a command with a "/" by its full path (full_pathname), and
 	// names that path in an error.
@@ -287,7 +292,7 @@ func builtinExec(s *Shell, args []string) (int, error) {
 	if s.hasSlash(rest[0]) {
 		path = full
 	}
-	argv := append([]string(nil), rest...)
+	argv = append([]string(nil), argv...)
 	if argv0 != "" {
 		argv[0] = argv0
 	}
