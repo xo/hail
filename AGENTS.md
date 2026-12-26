@@ -138,7 +138,8 @@ of `docs/PLAN.md`. Ask the maintainers.
     random runs (W87, W107). With `-turtle`, it takes the cases out of the tests
     of turtle, only in a container. `internal/cmd/appletvet` checks
     the applets for the rules of D49 and D56 (W81). Run it after a change
-    under `applet` or `applets`. None of these thirteen is part of hail, and
+    under `applet` or `applets`. `internal/cmd/licenses` writes the file
+    `LICENSE` of a release (W267). None of these fourteen is part of hail, and
     rules 4, 12 and 14 do not apply to them.
 14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
     TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the

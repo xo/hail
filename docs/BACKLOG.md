@@ -5375,3 +5375,14 @@ the reader of `/etc/services`. These parts are for later:
 
 D94 holds the rules, and "tmux" in [APPLETS.md](APPLETS.md) says how hail runs
 it. `go.mod` names v0.1.0 of `xo/tmux`.
+
+## W267. The licenses in a release: Done
+
+The packages of a release held only the license of hail. The licenses of most
+modules that hail links, such as the ISC license of tmux, ask for their notice
+in each copy. The maintainer accepted on 2026-12-26 that the notices go in
+before v0.4.0. `internal/cmd/licenses` writes them after the license of hail,
+into the file `LICENSE` of each archive. The packages for apt and RPM take that
+file from the archive. The tool fails when a module has no license.
+
+Homebrew builds hail from its source, so its package does not hold the file.

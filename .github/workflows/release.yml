@@ -82,7 +82,9 @@ jobs:
           echo "$DIR/$BIN: $got"
       - name: Archive
         run: |
-          cp LICENSE "$DIR"
+          # the licenses of hail and of the code that it links (W267). GOOS is
+          # the target here, and the tool runs on the host
+          GOOS= GOARCH= go run ./internal/cmd/licenses --extra "go=$(go env GOROOT)/LICENSE" > "$DIR/LICENSE"
           name=$APP-${VER#v}-$GOOS-$GOARCH
           if [ "$GOOS" = windows ]; then
             (cd "$DIR" && zip -q "$name.zip" "$BIN" LICENSE && unzip -l "$name.zip")
@@ -191,7 +193,10 @@ jobs:
           dir=build/${{ matrix.goos }}/wasm
           mkdir -p "$dir"
           tinygo build -tags ${{ matrix.tags }} -stack-size=8MB -no-debug -target ${{ matrix.target }} -o "$dir/$APP.wasm" .
-          cp LICENSE "$dir"
+          # the archive of TinyGo holds no license
+          curl -fsSL -o "$RUNNER_TEMP/LICENSE.tinygo" "https://raw.githubusercontent.com/tinygo-org/tinygo/v$TINYGO_VERSION/LICENSE"
+          go run ./internal/cmd/licenses --extra "go=$(go env GOROOT)/LICENSE" \
+            --extra "tinygo=$RUNNER_TEMP/LICENSE.tinygo" > "$dir/LICENSE"
           files=("$APP.wasm" LICENSE)
           if [ "${{ matrix.goos }}" = js ]; then
             cp "$(tinygo env TINYGOROOT)/targets/wasm_exec.js" "$dir"

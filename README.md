@@ -446,7 +446,8 @@ is in [docs/PLAN.md](docs/PLAN.md), the known work is in
 
 ## License
 
-hail is under the [MIT license](LICENSE). The YAML test cases that come from
+hail is under the [MIT license](LICENSE). The file `LICENSE` in a release also
+holds the licenses of the code that hail links. The YAML test cases that come from
 brush keep the MIT notice of brush. No file of GNU bash is in this
 repository. The applets `rar` and `unrar` use `compress/rar` of
 [xo/magic](https://github.com/xo/magic), which is under the
