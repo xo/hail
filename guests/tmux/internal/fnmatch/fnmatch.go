@@ -1,5 +1,10 @@
 // Package fnmatch matches a text with a pattern of the shell, as fnmatch(3) of
 // glibc does in a locale of UTF-8 (D108).
+//
+// The module pattern of hail matches as bash does, which has a matcher of its
+// own. So tmux keeps this one (W285). Only here does ?? match an é, does a \ at
+// the end of a pattern match nothing, and does a class that does not exist spoil
+// its bracket expression. TestThePatternsOfBashDiffer holds the cases.
 package fnmatch
 
 import (

@@ -1,5 +1,9 @@
 // Package cerr gives the numbers and the texts of errors as C has them,
 // because tmux prints them and sends the numbers between its processes.
+//
+// internal/errtext of hail gives the text of glibc on every system. C tmux gives
+// the text of its own system, and so does this package (W285). The two agree on
+// Linux.
 package cerr
 
 import (

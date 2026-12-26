@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
+	"github.com/xo/hail/pattern"
 )
 
 type sample struct {
@@ -32,6 +33,28 @@ func TestMatch(t *testing.T) {
 	for _, s := range samples {
 		if got := Match(s.pattern, s.text, s.fold); got != s.want {
 			t.Errorf("%q on %q, fold %v: expected %v, got: %v", s.pattern, s.text, s.fold, s.want, got)
+		}
+	}
+}
+
+// TestThePatternsOfBashDiffer holds the reason for this package: glibc and bash
+// give another answer to these. When the module pattern of hail changes and the
+// test fails, look again whether tmux can use it.
+func TestThePatternsOfBashDiffer(t *testing.T) {
+	t.Parallel()
+	for _, s := range []sample{
+		{"??", "é", false, true}, {`\`, `\`, false, false}, {"[[:nope:]a]", "a", false, false},
+		{"[[=b=]]", "B", true, false}, {"[[:alpha:]]", "²", false, true},
+	} {
+		mode := pattern.UTF8
+		if s.fold {
+			mode |= pattern.NoCase
+		}
+		if got := Match(s.pattern, s.text, s.fold); got != s.want {
+			t.Errorf("%q on %q: expected %v, got: %v", s.pattern, s.text, s.want, got)
+		}
+		if got := pattern.Match(s.pattern, s.text, mode); got == s.want {
+			t.Errorf("%q on %q: the module pattern now gives %v too", s.pattern, s.text, got)
 		}
 	}
 }

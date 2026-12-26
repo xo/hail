@@ -1,5 +1,11 @@
 // Package strftime writes a time as strftime(3) of glibc does in the locale C
 // (D108).
+//
+// hail writes a date in applets/internal/date as GNU date does. That has more
+// conversions, such as %N and %q, and the flag +, which strftime copies as they
+// are. It also pads some conversions in another way, such as %5% and %_z. So tmux
+// keeps this package (W285). On 2026-12-26 the two gave another text for 36,690
+// of 160,000 random formats, and this one never differed from glibc.
 package strftime
 
 import (

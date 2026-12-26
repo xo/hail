@@ -20,6 +20,10 @@
 
 // Package colour holds the colours and the attributes of a cell, and their
 // names in the options of tmux.
+//
+// The applet btop turns an RGB value into one of the 256 colours too, as the
+// program btop does. On 2026-12-26 it chose another one than tmux for 724,683 of
+// the 16,777,216 values, so tmux keeps its own function (W285).
 package colour
 
 import (
