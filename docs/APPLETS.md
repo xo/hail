@@ -309,7 +309,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `add-shell`, `remove-shell` | Out | They edit `/etc/shells`, a file of the system. The maintainer took them out on 2026-12-26. |
 | `getfattr`, `setfattr` | 2 | Extended attributes through vfs, with the format of the attr package. OpenBSD and Windows have none that hail can reach. "getfattr and setfattr" below says what differs (W264). |
 | `iostat`, `mpstat` | 3 | The text and the JSON of sysstat, with intervals. "iostat and mpstat" below says what is off (W263). |
-| `lsof` | Later | Many formats, and every kind of open file in `/proc` (W260, tier B). |
+| `lsof` | 3 | The open files of the processes, with the format of lsof. It reads them with the reader that `fuser` has, and the sockets through the part `SocketTable` of the host. "lsof" below lists what each system has (W286). |
 | `lspci`, `lsscsi`, `lsusb` | Later | The names of devices come from databases of IDs that the image does not hold (W260, tier B). |
 | `lzopcat`, `unlzop` | Later | Each needs a format that Go does not have, as for `lzop` (W260, tier C). |
 | `xzcat` | 2 | `xz -dc` of the applet `xz` (W121, W156). |
@@ -2493,12 +2493,87 @@ These flags of `ss` are out, and each fails with a message:
 - A line of `/proc` that hail cannot read gives a warning. The reference shows the
   values of the line before it.
 
-The part `SocketTable` can serve `fuser` outside Linux later. W262 says where.
+The part `SocketTable` can serve `fuser` outside Linux later, as it serves `lsof`.
+W262 says where.
 
 The tests in `applets/ss` and `applets/netstat` hold the answers of the
 references to sockets that never change. On Linux, they also open sockets in a
 network namespace of their own, and compare the applets with the references there.
 CONTRIBUTING.md says how to record the answers.
+
+### lsof
+
+`lsof` follows lsof 4.99.7 (W286). The columns, the messages and the exit statuses
+are those of the reference, and the help is in the words of hail (D53). The code is
+written for hail and takes nothing from lsof.
+
+The package `applets/internal/openfiles` reads the open files from the part `Procs`
+of the host. `fuser`, `ss -p` and `netstat -p` use it too, so hail has one reader.
+The sockets come from the part `SocketTable`.
+
+On Linux, `lsof` lists the working folder, the root, the program, the maps and each
+descriptor: files, folders, devices, pipes, sockets, and the files without a path,
+such as `eventfd`, `epoll`, `timerfd` and `pidfd`. These options are in:
+
+- To select: names, `-p`, `-u`, `-c`, `-g`, `-d`, `-i`, `-U`, `-N`, `+L`, `+d`,
+  `+D`, `-x`, `-f`, `-s` with states, `-K`, `-X` and `-a`. A `^` leaves an item out.
+- To show: `-F` with every field of the reference and with NUL, `-J`, `-j`, `-t`,
+  `-l`, `-n`, `-P`, `-R`, `-g`, `-o`, `-s`, `-H`, `-T`, `+f`, `+c` and `+L`.
+- `-r` and `+r`, `-V`, `-Q`, `-w` and `-b`.
+
+These options are out, and each gives a message:
+
+- `-E` and `+E`, the other ends of pipes and sockets.
+- `-e` and `+e`, the file systems to leave alone. `-b` leaves all of them alone.
+- `+m`, a list of the devices of mounts, and `+M`, the names of a port mapper.
+- `-A`, `-C`, `-D`, `-k`, `-m`, `-z` and `-Z`, which the build of the
+  reference in Arch Linux refuses too.
+
+`-S` and `-O` have no effect, because the applet starts no process that a stopped
+file system can block. `-T f` shows nothing.
+
+What each system gives:
+
+| System | Files | Sockets |
+| --- | --- | --- |
+| Linux | All | TCP, UDP, UDP-Lite, SCTP, ICMP, raw, Unix, packet and netlink |
+| macOS | The working folder, the program, the maps, and the descriptors that have a path | TCP, UDP, raw, Unix |
+| FreeBSD | As macOS | TCP, UDP, UDP-Lite, raw, Unix |
+| NetBSD | The working folder, the program and the maps | TCP, UDP, raw, Unix, for root only |
+| OpenBSD | The working folder | TCP, UDP, raw, Unix |
+| Windows | The files that hail finds for `fuser` | TCP, UDP |
+| The browser and WASI | None. The command fails with a message | None |
+
+Outside Linux, these limits hold:
+
+- When the system does not give the descriptor of a socket, the column FD shows `?`.
+- Pipes and other files without a path do not show. A warning says so when the
+  options ask for all files of a process. `-w` turns it off.
+- There are no threads, no flags of files and no locks.
+- On Windows, the column USER shows `?` for a process whose user hail cannot read.
+
+`lsof` differs from the reference in these points:
+
+- A byte that a terminal does not print shows as an escape (D82), also where the
+  reference writes it, and so does a character that shows as nothing.
+- The threads of `lsof` itself show with `-K` only. They come from Go.
+- A lock for reading and writing on the same file shows as `u`, as the manual page
+  says. The reference shows one of the two. Locks on btrfs show.
+- A map in another mount namespace shows its size. The reference shows an error.
+- A name finds the maps of a file on btrfs too. The reference finds only the
+  descriptors there.
+- A Unix socket with a space in its path shows the whole path.
+- The same argument two times does not change the exit status.
+- A name of a mount point that is relative, or that goes through a link, counts as
+  the file system.
+- In JSON, a socket of IP has a name, and a Unix socket has a state.
+- `-b` gives no warning for each file.
+- `-r` with `c` and a count stops after that many listings. The reference takes the
+  count for `-c` too.
+- `-s` with the states of UDP is an error, and `-i` with `@localhost` works. The
+  build of the reference in Arch Linux crashes on both.
+
+CONTRIBUTING.md says how the tests compare the applet with the reference.
 
 ### The programs of SSH
 

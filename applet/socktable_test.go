@@ -330,7 +330,11 @@ func TestProcSockets(t *testing.T) {
 			"   1: 0100007F:0016 0200007F:C350 01 00000024:00000000 02:000000C8 00000003     0        2 778 1 0000 100 0 0 10 0\n",
 		"tcp6": "  sl  local_address\n   0: 0000000000000000FFFF00000100007F:0050 00000000000000000000000000000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 779 1\n",
 		"unix": "Num       RefCount Protocol Flags    Type St Inode Path\n" +
-			"0000000000000000: 00000002 00000000 00010000 0001 01 601 /run/a b\n0000000000000000: 00000003 00000000 00000000 0001 03 602\n",
+			"00000000a1b2c3d4: 00000002 00000000 00010000 0001 01 601 /run/a b\n0000000000000000: 00000003 00000000 00000000 0001 03 602\n",
+		"icmp":     "  sl  local_address\n   0: 0100007F:0007 0200007F:0000 01 00000000:00000000 00:00000000 00000000  1000        0 780 2 0000000000000000 0\n",
+		"sctp/eps": " ENDPT     SOCK   STY SST HBKT LPORT   UID INODE LADDRS\n",
+		"sctp/assocs": " ASSOC     SOCK   STY SST ST HBKT ASSOC-ID TX_QUEUE RX_QUEUE UID INODE LPORT RPORT LADDRS <-> RADDRS\n" +
+			"  e1 0 2 1 3 0 9 0 0 501 7000 29 40 127.0.0.1 <-> *127.0.0.2 1000 2 2 0 0 0 0 0\n",
 		"netlink": "sk               Eth Pid        Groups   Rmem     Wmem     Dump  Locks    Drops    Inode\n0000000000000000 0   2400       00000001 5        0        0     2        0        801     \n",
 		"packet":  "sk               RefCnt Type Proto  Iface R Rmem   User   Inode\n0000000000000000 3      3    0003   2     1 9      0      701   \n",
 	})}
@@ -354,7 +358,7 @@ func TestProcSockets(t *testing.T) {
 		}
 	}
 	list, err = p.ListSockets(t.Context(), SocketQuery{Kind: SocketUnix})
-	if err != nil || len(list.Sockets) != 2 || list.Sockets[0].Path != "/run/a b" || list.Sockets[0].State != SocketListening || list.Sockets[1].State != SocketEstablished {
+	if err != nil || len(list.Sockets) != 2 || list.Sockets[0].Path != "/run/a b" || list.Sockets[0].State != SocketListening || list.Sockets[1].State != SocketEstablished || list.Sockets[0].Address != 0xa1b2c3d4 || list.Sockets[1].Address != 0 {
 		t.Errorf("unix: %+v, %v", list, err)
 	}
 	list, err = p.ListSockets(t.Context(), SocketQuery{Kind: SocketNetlink})
@@ -364,6 +368,14 @@ func TestProcSockets(t *testing.T) {
 	list, err = p.ListSockets(t.Context(), SocketQuery{Kind: SocketPacket})
 	if err != nil || len(list.Sockets) != 1 || list.Sockets[0].Interface != 2 || list.Sockets[0].RecvQ != 9 {
 		t.Errorf("packet: %+v, %v", list, err)
+	}
+	list, err = p.ListSockets(t.Context(), SocketQuery{Kind: SocketICMP, Family: 4})
+	if err != nil || len(list.Sockets) != 1 || list.Sockets[0].Inode != 780 || list.Sockets[0].Local != end("127.0.0.1:7") || list.Sockets[0].Protocol != 1 {
+		t.Errorf("icmp: %+v, %v", list, err)
+	}
+	list, err = p.ListSockets(t.Context(), SocketQuery{Kind: SocketSCTP})
+	if err != nil || len(list.Sockets) != 1 || list.Sockets[0].Address != 0xe1 || list.Sockets[0].ID != 9 || list.Sockets[0].Inode != 7000 {
+		t.Errorf("sctp: %+v, %v", list, err)
 	}
 	for _, k := range []SocketKind{SocketUDP, SocketVsock, SocketXDP, SocketMPTCP} {
 		if _, err := p.ListSockets(t.Context(), SocketQuery{Kind: k}); !errors.Is(err, errors.ErrUnsupported) {
@@ -503,7 +515,7 @@ func FuzzSocketTables(f *testing.F) {
 	f.Add(make([]byte, obsdFileSize), byte(4))
 	f.Add(make([]byte, 60), byte(5))
 	f.Fuzz(func(t *testing.T, b []byte, which byte) {
-		for kind := SocketTCP; kind <= SocketXDP; kind++ {
+		for kind := SocketTCP; kind <= SocketICMP; kind++ {
 			var out []Socket
 			switch which % 7 {
 			case 0:
@@ -541,11 +553,11 @@ func FuzzProcSockets(f *testing.F) {
 	f.Add("ENDPT\n 0 0 2 10 29 7000 0 501 127.0.0.1 10.0.0.1\n")
 	f.Fuzz(func(t *testing.T, text string) {
 		files := make(map[string]string)
-		for _, name := range []string{"tcp", "tcp6", "udp", "raw6", "unix", "packet", "netlink", "sctp/eps", "sctp/assocs"} {
+		for _, name := range []string{"tcp", "tcp6", "udp", "raw6", "icmp", "unix", "packet", "netlink", "sctp/eps", "sctp/assocs"} {
 			files[name] = text
 		}
 		p := &ProcSockets{Procs: procNet(t, files)}
-		for kind := SocketTCP; kind <= SocketXDP; kind++ {
+		for kind := SocketTCP; kind <= SocketICMP; kind++ {
 			_, _ = p.ListSockets(t.Context(), SocketQuery{Kind: kind})
 		}
 	})

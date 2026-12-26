@@ -66,7 +66,7 @@ for this, because it has no limit.
 | `csplit`, `nl`, `tac`, `ptx` | A message and the status 1 |
 | `diff -I`, `-F` | A message and the status 2 |
 | `pgrep`, `pkill`, `killall` | A message and the status of a failure. They send no later signal |
-| `getfattr -m`, `sysctl -r`, `whois` | A message and the status of a failure |
+| `getfattr -m`, `lsof -c`, `sysctl -r`, `whois` | A message and the status of a failure |
 | `less`, `more`, `nano` | The message in place of "not found" |
 | The builtin `z` | A message of `awk` or `sed`, as for an expression that is not valid |
 | tmux | A search in copy mode ends as one that took too long. A format gives 0, or leaves its text as it is, and the log has a line |

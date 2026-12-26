@@ -329,9 +329,9 @@ type fileMapper interface {
 	fileMaps(pid int) ([]procMap, error)
 }
 
-// MappedFiles returns the paths of the files that the process pid maps. It
-// is not a method of Procs, so an applet asserts it.
-func (h *hostProcs) MappedFiles(pid int) ([]string, error) {
+// FileMaps returns the maps of the process pid that have a file, in the form
+// of the file maps. It is not a method of Procs, so an applet asserts it.
+func (h *hostProcs) FileMaps(pid int) ([]byte, error) {
 	read := h.src.maps
 	if fm, ok := h.src.(fileMapper); ok {
 		read = fm.fileMaps
@@ -340,13 +340,13 @@ func (h *hostProcs) MappedFiles(pid int) ([]string, error) {
 	if err != nil {
 		return nil, missing(pid, "maps", err)
 	}
-	var paths []string
+	var files []procMap
 	for _, m := range maps {
 		if strings.HasPrefix(m.path, "/") {
-			paths = append(paths, m.path)
+			files = append(files, m)
 		}
 	}
-	return paths, nil
+	return formatMaps(files, false), nil
 }
 
 // ReadLink returns the target of the link name of the process pid.

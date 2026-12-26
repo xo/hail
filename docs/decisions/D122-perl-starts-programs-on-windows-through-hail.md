@@ -1,6 +1,6 @@
 # D122. Perl starts programs on Windows through hail
 
-Status: Decided. The maintainer accepted this on 2026-12-27.
+Status: Decided.
 
 go-perl v0.4.0 starts a program with the path and the directory that Perl gives.
 On Windows these are paths of the shell (D36), such as `/c/x`, and Windows does

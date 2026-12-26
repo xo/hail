@@ -1765,10 +1765,11 @@ applets:
     reason: "The namespaces of Linux, from `/proc` and the calls for a namespace, as a list, trees and JSON of util-linux. The other systems have no namespaces."
   - name: lsof
     lists: [busybox]
-    tier: Later
+    tier: "3"
     browser: false
     reference: lsof
-    reason: "Many formats, and every kind of open file in `/proc` (W260, tier B)."
+    package: lsof
+    reason: "The open files of the processes, with the format of lsof (W286). It reads them with the reader that `fuser` has, and the sockets through the part SocketTable of the host. \"lsof\" below lists what each system has."
   - name: lspci
     lists: [busybox]
     tier: Later

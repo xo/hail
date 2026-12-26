@@ -127,6 +127,7 @@ var known = map[string]Info{
 	"lsmem":         {Program: "util-linux", Release: "2.42.4", Line: "lsmem from util-linux 2.42.4"},
 	"lsmod":         {Program: "kmod", Release: "34.4", Line: "kmod version 34.4"},
 	"lsns":          {Program: "util-linux", Release: "2.42.4", Line: "lsns from util-linux 2.42.4"},
+	"lsof":          {Program: "lsof", Release: "4.99.7", Line: ""},
 	"lz4":           {Program: "LZ4", Release: "1.12.0", Line: "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***", Job: JobStdin},
 	"lz4cat":        {Program: "LZ4", Release: "1.12.0", Line: "*** lz4 v1.12.0 64-bit multithread, by Yann Collet ***", Job: JobStdin},
 	"lzcat":         {Program: "XZ Utils", Release: "5.8.5", Line: "xz (XZ Utils) 5.8.5", Job: JobStdin},

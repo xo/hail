@@ -272,15 +272,26 @@ func (fileMapSource) fileMaps(int) ([]procMap, error) {
 	return []procMap{{path: "/lib/x"}}, nil
 }
 
-// TestMappedFiles checks that MappedFiles names the maps that have a file,
-// and that it asks a source for these maps alone when the source can.
-func TestMappedFiles(t *testing.T) {
+// TestFileMaps checks that FileMaps gives the maps that have a file, and that
+// it asks a source for these maps alone when the source can.
+func TestFileMaps(t *testing.T) {
 	h, src := fakeProcs()
-	if got, err := h.MappedFiles(1); err != nil || !slices.Equal(got, []string{"/bin/sh"}) {
-		t.Errorf("MappedFiles = %q, %v", got, err)
+	paths := func(h *hostProcs) []string {
+		b, err := h.FileMaps(1)
+		if err != nil {
+			t.Errorf("FileMaps gave the error %v", err)
+		}
+		var paths []string
+		for line := range strings.Lines(string(b)) {
+			f := strings.Fields(line)
+			paths = append(paths, f[len(f)-1])
+		}
+		return paths
 	}
-	h = newHostProcs(fileMapSource{src}, 16)
-	if got, err := h.MappedFiles(1); err != nil || !slices.Equal(got, []string{"/lib/x"}) {
-		t.Errorf("MappedFiles of files alone = %q, %v", got, err)
+	if got := paths(h); !slices.Equal(got, []string{"/bin/sh"}) {
+		t.Errorf("FileMaps has the files %q", got)
+	}
+	if got := paths(newHostProcs(fileMapSource{src}, 16)); !slices.Equal(got, []string{"/lib/x"}) {
+		t.Errorf("FileMaps of files alone has the files %q", got)
 	}
 }

@@ -35,7 +35,7 @@ const procSocketFields = SocketQueues | SocketUser | SocketInode | SocketTimers
 func (p *ProcSockets) ListSockets(ctx context.Context, q SocketQuery) (*SocketList, error) {
 	list := &SocketList{Has: procSocketFields}
 	switch q.Kind {
-	case SocketTCP, SocketUDP, SocketUDPLite, SocketRaw:
+	case SocketTCP, SocketUDP, SocketUDPLite, SocketRaw, SocketICMP:
 		missing := 0
 		families := q.families()
 		for _, family := range families {
@@ -174,6 +174,8 @@ func parseInetSocket(kind SocketKind, family int, line string) (Socket, bool) {
 		s.Type, s.Protocol = SocketDgram, 136
 	case SocketRaw:
 		s.Type = SocketRawType
+	case SocketICMP:
+		s.Type, s.Protocol = SocketDgram, 1
 	}
 	var ok [6]bool
 	s.Local, ok[0] = procAddrPort(f[1], family)
@@ -222,7 +224,7 @@ func parseUnixSocket(line string) (Socket, bool) {
 	if err != nil {
 		return Socket{}, false
 	}
-	s := Socket{RefCount: uint32(v[0]), Protocol: int(v[1]), Flags: uint32(v[2]), Type: int(v[3]), Inode: inode}
+	s := Socket{Address: kernelAddress(strings.TrimSuffix(f[0], ":")), RefCount: uint32(v[0]), Protocol: int(v[1]), Flags: uint32(v[2]), Type: int(v[3]), Inode: inode}
 	// The low bits keep the state of the kernel, for netstat.
 	s.LocalPort = uint32(v[4])
 	switch {
@@ -320,7 +322,7 @@ func parseSCTPEndpoint(line string) (Socket, bool) {
 	port, err2 := strconv.ParseUint(f[5], 10, 16)
 	uid, err3 := strconv.ParseUint(f[6], 10, 32)
 	inode, err4 := strconv.ParseUint(f[7], 10, 64)
-	s := Socket{Type: SocketStream, Protocol: 132, State: uint8(state), UID: int(uid), Inode: inode}
+	s := Socket{Type: SocketStream, Protocol: 132, State: uint8(state), UID: int(uid), Inode: inode, Address: kernelAddress(f[0])}
 	s.Locals = sctpAddrs(f[8:])
 	s.Local = netip.AddrPortFrom(firstAddr(s.Locals), uint16(port))
 	s.Family = addrFamily(s.Local.Addr())
@@ -342,7 +344,8 @@ func parseSCTPAssociation(line string) (Socket, bool) {
 	inode, err5 := strconv.ParseUint(f[10], 10, 64)
 	lport, err6 := strconv.ParseUint(f[11], 10, 16)
 	rport, err7 := strconv.ParseUint(f[12], 10, 16)
-	s := Socket{Type: SocketStream, Protocol: 132, State: uint8(state), SendQ: uint32(tx), RecvQ: uint32(rx), UID: int(uid), Inode: inode}
+	id, err8 := strconv.ParseUint(f[6], 10, 32)
+	s := Socket{Type: SocketStream, Protocol: 132, State: uint8(state), SendQ: uint32(tx), RecvQ: uint32(rx), UID: int(uid), Inode: inode, Address: kernelAddress(f[0]), ID: uint32(id)}
 	rest := f[13:]
 	split := len(rest)
 	for i, w := range rest {
@@ -356,7 +359,16 @@ func parseSCTPAssociation(line string) (Socket, bool) {
 	s.Local = netip.AddrPortFrom(firstAddr(s.Locals), uint16(lport))
 	s.Peer = netip.AddrPortFrom(firstAddr(s.Peers), uint16(rport))
 	s.Family = addrFamily(s.Local.Addr())
-	return s, len(s.Peers) > 0 && cmp.Or(err1, err2, err3, err4, err5, err6, err7) == nil
+	return s, len(s.Peers) > 0 && cmp.Or(err1, err2, err3, err4, err5, err6, err7, err8) == nil
+}
+
+// kernelAddress reads an address of the kernel, or returns 0.
+func kernelAddress(s string) uint64 {
+	v, err := strconv.ParseUint(s, 16, 64)
+	if err != nil {
+		return 0
+	}
+	return v
 }
 
 // sctpAddrs reads the addresses at the start of words. The kernel marks the

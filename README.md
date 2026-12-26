@@ -95,7 +95,7 @@ has no program of its name:
 | Languages | `perl`, `python3`, `bc`, `jq` |
 | Archives | `tar`, `zip`, `7z`, `rar`, `gzip`, `xz`, `zstd` |
 | Network | `ssh`, `sshd`, `scp`, `curl`, `wget`, `dig`, `ping`, `mtr`, `nmap`, `nc` |
-| System | `tmux`, `btop`, `top`, `ps`, `ss`, `ip`, `lsblk` |
+| System | `tmux`, `btop`, `top`, `ps`, `ss`, `lsof`, `ip`, `lsblk` |
 
 ```bash
 hail -c 'python3 -c "print(6 * 7)"'             # from the shell

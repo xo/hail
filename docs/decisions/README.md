@@ -133,5 +133,5 @@ number means a decision of hail.
 | [D116](D116-hail-keeps-its-history-and-its-state-in-the-state-directory.md) | hail keeps its history and its state in the state directory | Decided |
 | [D118](D118-the-option-hailapplets-runs-an-applet-before-a-program-on-path.md) | The option hailapplets runs an applet before a program on PATH | Decided. Amends D48 and D76 |
 | [D120](D120-a-search-that-passes-its-limit-is-an-error.md) | A search that passes its limit is an error | Decided. Amends D86 |
-| [D121](D121-one-function-finds-the-local-time-zone.md) | One function finds the local time zone | Decided. The maintainer accepted this on 2026-12-27 |
-| [D122](D122-perl-starts-programs-on-windows-through-hail.md) | Perl starts programs on Windows through hail | Decided. The maintainer accepted this on 2026-12-27 |
+| [D121](D121-one-function-finds-the-local-time-zone.md) | One function finds the local time zone | Decided |
+| [D122](D122-perl-starts-programs-on-windows-through-hail.md) | Perl starts programs on Windows through hail | Decided |

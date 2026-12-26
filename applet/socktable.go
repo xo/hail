@@ -33,13 +33,16 @@ const (
 	SocketNetlink
 	SocketVsock
 	SocketXDP
+	// SocketICMP is a socket of datagrams that sends echo requests, as ping
+	// opens it.
+	SocketICMP
 )
 
 // socketKindNames are the names of the kinds, for a message.
 var socketKindNames = [...]string{
 	SocketTCP: "tcp", SocketMPTCP: "mptcp", SocketUDP: "udp", SocketUDPLite: "udplite", SocketRaw: "raw",
 	SocketSCTP: "sctp", SocketUnix: "unix", SocketPacket: "packet", SocketNetlink: "netlink",
-	SocketVsock: "vsock", SocketXDP: "xdp",
+	SocketVsock: "vsock", SocketXDP: "xdp", SocketICMP: "icmp",
 }
 
 // String returns the name of k.
@@ -52,7 +55,7 @@ func (k SocketKind) String() string {
 
 // Inet reports whether the sockets of the kind k have addresses of IP.
 func (k SocketKind) Inet() bool {
-	return k <= SocketSCTP
+	return k <= SocketSCTP || k == SocketICMP
 }
 
 // SocketQuery says which sockets [SocketTable.ListSockets] returns.
@@ -218,6 +221,13 @@ type Socket struct {
 	// Retrans counts the retransmissions, and Probes the probes that got no
 	// answer.
 	Retrans, Probes uint32
+
+	// Address is the address in the kernel of a socket of the kind unix, or of
+	// an end point or an association of the kind sctp, from /proc/net. A user
+	// without rights sees a hash in its place, which is the same in each
+	// table. ID is the number of an association of the kind sctp.
+	Address uint64
+	ID      uint32
 
 	// RefCount and Flags are the count of users and the flags of a socket of
 	// the kind unix in /proc/net/unix.

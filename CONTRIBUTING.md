@@ -1002,6 +1002,37 @@ with the reference there. `TestReference` of `ss` compares random command lines 
 random sockets, with the flags `-random N` and `-seed S`. Both skip when the program
 on `PATH` is not the pinned release.
 
+### Testing lsof
+
+The open files of a host change all the time. So the tests of `lsof` never compare
+the whole host. The tests in `applets/lsof` start a scene of their own: two processes
+in namespaces of their own, which open each kind of file at a fixed descriptor.
+
+- `testdata/cases.yaml` holds the command lines, with `MAIN` and `CHILD` for the
+  numbers of the two processes. A line that starts with `closed` runs without the
+  right to read the processes, and one with `C` runs in the C locale.
+- `testdata/golden.yaml` holds the answers of the reference, and the files
+  `testdata/*.tape` hold what the applet read from the system at that time.
+  `TestGolden` plays the tapes on every system.
+- `TestLive` runs each line with the applet and with the reference in the scene.
+- `TestReference` does the same with random options.
+- `TestSystem` finds a file and a socket of the test itself on the system that runs
+  it.
+
+`TestLive`, `TestReference` and `TestRecord` need Linux, a user who can make
+namespaces, and lsof 4.99.7 on `PATH`. They skip otherwise. After a change to the
+cases or to what the applet reads, record the answers and the tapes again:
+
+```bash
+contrib/contain.sh timeout 100 go test ./applets/lsof -run TestRecord -record -count=1
+```
+
+To compare 1000 random command lines, which takes about a minute and a half:
+
+```bash
+contrib/contain.sh timeout 300 go test ./applets/lsof -run TestReference -random 1000 -seed 1
+```
+
 ### A case on a terminal
 
 The standard input, output and error of a case are pipes. A case that

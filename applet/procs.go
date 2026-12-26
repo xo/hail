@@ -155,3 +155,33 @@ func (p *FileProcs) ReadDirOrder(pid int, name string) ([]string, error) {
 	}
 	return names, nil
 }
+
+// Stat returns what describes the file name of the process pid. With follow,
+// it describes the file that a link names, so that "fd/3" gives the open file
+// itself, also when no path leads to it. It is not a method of Procs, so an
+// applet asserts it.
+func (p *FileProcs) Stat(pid int, name string, follow bool) (fs.FileInfo, error) {
+	fsys, rel, err := p.resolve(procPath(pid, name))
+	if err != nil {
+		return nil, err
+	}
+	if follow {
+		return fs.Stat(fsys, rel)
+	}
+	return fs.Lstat(fsys, rel)
+}
+
+// Getxattr returns the extended attribute attr of the file that the link name
+// of the process pid names. The kernel names the protocol of a socket so. It
+// is not a method of Procs, so an applet asserts it.
+func (p *FileProcs) Getxattr(pid int, name, attr string) ([]byte, error) {
+	fsys, rel, err := p.resolve(procPath(pid, name))
+	if err != nil {
+		return nil, err
+	}
+	x, ok := vfs.XattrsOf(fsys)
+	if !ok {
+		return nil, &fs.PathError{Op: "getxattr", Path: rel, Err: errors.ErrUnsupported}
+	}
+	return x.Getxattr(rel, attr, true)
+}

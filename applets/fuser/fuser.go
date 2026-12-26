@@ -18,6 +18,7 @@ import (
 	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/openfiles"
 	"github.com/xo/hail/applets/internal/proc"
 	"github.com/xo/hail/applets/internal/sigtab"
 )
@@ -282,19 +283,10 @@ func (f *finder) openers(procs applet.Procs, self int, t target) []int {
 		}
 		return pids
 	}
-	rd, ok := procs.(dirReader)
-	if !ok {
-		return nil
-	}
-	if _, err := rd.ReadDir(self, "fd"); errors.Is(err, errors.ErrUnsupported) && !f.o.silent {
+	if _, err := openfiles.New(procs).Descriptors(self, 0); errors.Is(err, errors.ErrUnsupported) && !f.o.silent {
 		io.WriteString(f.inv.Stderr, "Cannot read the open files of the processes on this system.\n")
 	}
 	return nil
-}
-
-// dirReader is a part Procs that lists a folder of a process.
-type dirReader interface {
-	ReadDir(pid int, name string) ([]string, error)
 }
 
 // resolve reads the name name as a path or a port.
@@ -336,51 +328,23 @@ func (f *finder) resolve(name string) (target, bool) {
 	return t, true
 }
 
-// mounts returns the mount points of the system, from mountinfo.
-func (f *finder) mounts() []string {
-	var points []string
+// mounts returns the mounted file systems.
+func (f *finder) mounts() []openfiles.Mount {
 	procs := f.inv.Host.Procs
 	if procs == nil {
 		return nil
 	}
 	self, _ := proc.Self(f.inv)
-	buf, err := procs.ReadFile(self, "mountinfo")
-	if err != nil {
-		return nil
-	}
-	for _, line := range strings.Split(string(buf), "\n") {
-		if fields := strings.Fields(line); len(fields) > 4 {
-			points = append(points, unescape(fields[4]))
-		}
-	}
-	return points
-}
-
-// unescape turns the octal escapes of mountinfo, such as \040, into bytes.
-func unescape(s string) string {
-	if !strings.Contains(s, `\`) {
-		return s
-	}
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		if s[i] == '\\' && i+3 < len(s) {
-			if n, err := strconv.ParseUint(s[i+1:i+4], 8, 8); err == nil {
-				b.WriteByte(byte(n))
-				i += 3
-				continue
-			}
-		}
-		b.WriteByte(s[i])
-	}
-	return b.String()
+	ms, _ := openfiles.New(procs).Mounts(self)
+	return ms
 }
 
 // mountOf returns the mount point that holds the path p.
 func (f *finder) mountOf(p string) string {
 	best := "/"
 	for _, m := range f.mounts() {
-		if within(p, m) && len(m) > len(best) {
-			best = m
+		if within(p, m.Point) && len(m.Point) > len(best) {
+			best = m.Point
 		}
 	}
 	return best
@@ -440,69 +404,30 @@ func (f *finder) uses(procs applet.Procs, p *proc.Proc, t target) int {
 		}
 		return proc.SameName(link, t.path)
 	}
+	files := openfiles.New(procs)
 	u := 0
 	for _, l := range []struct {
 		name string
 		use  int
 	}{{"cwd", useCwd}, {"root", useRoot}, {"exe", useExe}} {
-		if link, err := procs.ReadLink(p.PID, l.name); err == nil && match(link) {
+		if link, err := files.Link(p.PID, 0, l.name); err == nil && match(link) {
 			u |= l.use
 		}
 	}
-	if rd, ok := procs.(dirReader); ok {
-		fds, _ := rd.ReadDir(p.PID, "fd")
-		for _, fd := range fds {
-			link, err := procs.ReadLink(p.PID, "fd/"+fd)
-			if err != nil || !match(link) {
-				continue
-			}
-			u |= useFile
-			if info, err := procs.ReadFile(p.PID, "fdinfo/"+fd); err == nil && writable(string(info)) {
-				u |= useWrite
-			}
+	fds, _ := files.Descriptors(p.PID, 0)
+	for _, d := range fds {
+		if d.Err != nil || !match(d.Target) {
+			continue
+		}
+		u |= useFile
+		if in, err := files.Info(p.PID, 0, d.FD); err == nil && in.Flags&(openfiles.WriteOnly|openfiles.ReadWrite) != 0 {
+			u |= useWrite
 		}
 	}
-	if t.sockets == nil && slices.ContainsFunc(mappedFiles(procs, p.PID), match) {
+	if t.sockets == nil && slices.ContainsFunc(files.MappedFiles(p.PID), match) {
 		u |= useMap
 	}
 	return u
-}
-
-// fileMapper is a part Procs that names the files that a process maps,
-// without a read of all its maps.
-type fileMapper interface {
-	MappedFiles(pid int) ([]string, error)
-}
-
-// mappedFiles returns the paths in the maps of the process pid, or nil when
-// the maps cannot be read.
-func mappedFiles(procs applet.Procs, pid int) []string {
-	if fm, ok := procs.(fileMapper); ok {
-		paths, _ := fm.MappedFiles(pid)
-		return paths
-	}
-	buf, err := procs.ReadFile(pid, "maps")
-	if err != nil {
-		return nil
-	}
-	var paths []string
-	for line := range strings.Lines(string(buf)) {
-		if fields := strings.Fields(line); len(fields) >= 6 {
-			paths = append(paths, strings.Join(fields[5:], " "))
-		}
-	}
-	return paths
-}
-
-// writable reports whether the fdinfo info is of a file open to write.
-func writable(info string) bool {
-	for _, line := range strings.Split(info, "\n") {
-		if v, ok := strings.CutPrefix(line, "flags:"); ok {
-			n, err := strconv.ParseUint(strings.TrimSpace(v), 8, 32)
-			return err == nil && n&3 != 0
-		}
-	}
-	return false
 }
 
 // userName returns the name of the real user of p, or its number.

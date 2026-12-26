@@ -1,6 +1,6 @@
 # D121. One function finds the local time zone
 
-Status: Decided. The maintainer accepted this on 2026-12-27.
+Status: Decided.
 
 `LoadZone` of package `applet` finds the time zone for the applets, for the shell
 and for the guest `python3`. It reads `TZ`, and then `/etc/localtime`. Before
