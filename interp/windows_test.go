@@ -154,7 +154,7 @@ func TestShebang(t *testing.T) {
 		{"#!\n", false, "", "", false},
 		{"echo\n", false, "", "", false},
 	} {
-		interp, arg, ok := shebang([]byte(tt.data), tt.win)
+		interp, arg, ok := vfs.Shebang([]byte(tt.data), tt.win)
 		if interp != tt.interp || arg != tt.arg || ok != tt.ok {
 			t.Errorf("%q: got %q %q %v, want %q %q %v", tt.data, interp, arg, ok, tt.interp, tt.arg, tt.ok)
 		}

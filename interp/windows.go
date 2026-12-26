@@ -124,29 +124,6 @@ func (s *Shell) exeFile(path string) string {
 	return path + ".exe"
 }
 
-// shebang reads the #! line at the start of data. It returns the
-// interpreter and the one argument after it, as Linux reads the line: the
-// rest of the line, with the blanks at its ends removed. A CR at the end of
-// the line is dropped on Windows.
-func shebang(data []byte, win bool) (string, string, bool) {
-	if !bytes.HasPrefix(data, []byte("#!")) {
-		return "", "", false
-	}
-	line, _, _ := bytes.Cut(data[2:], []byte("\n"))
-	if win {
-		line = bytes.TrimSuffix(line, []byte("\r"))
-	}
-	text := strings.Trim(string(line), " \t")
-	if text == "" {
-		return "", "", false
-	}
-	interp, arg := text, ""
-	if i := strings.IndexAny(text, " \t"); i >= 0 {
-		interp, arg = text[:i], strings.Trim(text[i+1:], " \t")
-	}
-	return interp, arg, true
-}
-
 // lastElem returns the last element of path, with "/" and "\" as
 // separators.
 func lastElem(path string) string {
@@ -190,7 +167,7 @@ func (s *Shell) winCommand(path string, args []string) (string, []string, error)
 	if bytes.HasPrefix(head, []byte("MZ")) {
 		return path, args, nil
 	}
-	interp, arg, ok := shebang(head, true)
+	interp, arg, ok := vfs.Shebang(head, true)
 	if !ok {
 		return "", nil, syscall.ENOEXEC
 	}

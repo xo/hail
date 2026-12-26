@@ -88,3 +88,26 @@ func readHead(fsys fs.FS, name string, n int) []byte {
 	m, _ := io.ReadFull(f, buf)
 	return buf[:m]
 }
+
+// Shebang reads the #! line at the start of data. It returns the
+// interpreter and the one argument after it, as Linux reads the line: the
+// rest of the line, with the blanks at its ends removed. A CR at the end of
+// the line is dropped when win is true, for Windows.
+func Shebang(data []byte, win bool) (interp, arg string, ok bool) {
+	if !bytes.HasPrefix(data, []byte("#!")) {
+		return "", "", false
+	}
+	line, _, _ := bytes.Cut(data[2:], []byte("\n"))
+	if win {
+		line = bytes.TrimSuffix(line, []byte("\r"))
+	}
+	text := strings.Trim(string(line), " \t")
+	if text == "" {
+		return "", "", false
+	}
+	interp = text
+	if i := strings.IndexAny(text, " \t"); i >= 0 {
+		interp, arg = text[:i], strings.Trim(text[i+1:], " \t")
+	}
+	return interp, arg, true
+}

@@ -28,8 +28,14 @@ func (r *ProcessRunner) RunUsage(ctx context.Context, inv *Invocation, argv []st
 	if err != nil {
 		return Result{}, proc.Usage{}, err
 	}
+	file, name := inv.Abs(f), argv[0]
+	if hostWindows {
+		if file, argv, err = inv.winScript(file, argv); err != nil {
+			return Result{}, proc.Usage{}, execError(name, err)
+		}
+	}
 	files, closeChild, copies, input := r.files(inv)
-	file, dir, env := nativeForm(inv.Abs(f), inv.Dir, inv.Env)
+	file, dir, env := nativeForm(file, inv.Dir, inv.Env)
 	pa := &proc.Attr{
 		Dir:     dir,
 		Env:     env,
@@ -53,7 +59,7 @@ func (r *ProcessRunner) RunUsage(ctx context.Context, inv *Invocation, argv []st
 		for _, t := range copies {
 			_ = t.Wait()
 		}
-		return Result{}, proc.Usage{}, execError(argv[0], err)
+		return Result{}, proc.Usage{}, execError(name, err)
 	}
 	type waited struct {
 		st  proc.Status

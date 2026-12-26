@@ -143,6 +143,12 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 	if attr.Arg0 != "" {
 		argv = append([]string{attr.Arg0}, argv[1:]...)
 	}
+	if hostWindows && !settings.Search {
+		var err error
+		if file, argv, err = inv.winScript(file, argv); err != nil {
+			return Result{}, execError(name, err)
+		}
+	}
 	files, closeChild, copies, input := r.files(inv)
 	file, dir, env := nativeForm(file, inv.Dir, inv.Env)
 	pa := &proc.Attr{

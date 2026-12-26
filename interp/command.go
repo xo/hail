@@ -786,7 +786,7 @@ func (s *Shell) interpreter(path string) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	interp, _, ok := shebang(data, s.fam.win)
+	interp, _, ok := vfs.Shebang(data, s.fam.win)
 	return interp, ok
 }
 
