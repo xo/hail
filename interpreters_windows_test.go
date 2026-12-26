@@ -8,6 +8,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/xo/hail/applet"
+	"github.com/xo/hail/guests/python"
 )
 
 // hailOn runs the test binary as hail -c script in the directory dir, with
@@ -79,6 +82,76 @@ except FileNotFoundError as e: print("none", e.filename)'`, "none no-such-progra
 				}
 			}
 			r := hailOn(t, dir, tt.script)
+			if out := strings.ReplaceAll(r.stdout, "\r\n", "\n"); out != tt.out {
+				t.Errorf("got %q, want %q, with the errors %q", out, tt.out, r.stderr)
+			}
+		})
+	}
+}
+
+// asPython is the variable that makes the test binary run as the standalone
+// binary cmd/python3, which is not hail (D95).
+const asPython = "HAIL_TEST_AS_PYTHON"
+
+// init runs the binary as cmd/python3 when asPython is set. A program that it
+// starts from the same file is hail.
+func init() {
+	if os.Getenv(asPython) != "1" {
+		return
+	}
+	_ = os.Unsetenv(asPython)
+	_ = os.Setenv(asHail, "1")
+	applet.Main(python.Python3)
+}
+
+// TestStandalonePythonWindows runs cmd/python3 with and without a hail on
+// PATH. It starts each program through that hail.
+func TestStandalonePythonWindows(t *testing.T) {
+	self, err := os.Executable()
+	if err != nil {
+		t.Skip(err)
+	}
+	bin := t.TempDir()
+	hail := filepath.Join(bin, "hail.exe")
+	if err := os.Link(self, hail); err != nil {
+		b, err := os.ReadFile(self)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(hail, b, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const system = `C:\Windows\System32`
+	for _, tt := range []struct {
+		name, path, script, out string
+	}{
+		{"program", bin + ";" + system, `import subprocess as s; print(s.run(["cmd", "//c", "exit 6"]).returncode)`, "6\n"},
+		{"applet", bin + ";" + system, `import subprocess as s; print(s.check_output(["printf", "%s,", "a b", "c"], text=True))`, "a b,c,\n"},
+		{"shell", bin + ";" + system, `import subprocess as s; print(s.check_output("echo a b | tr a-z A-Z", shell=True, text=True), end="")`, "A B\n"},
+		{"cwd", bin + ";" + system, `import subprocess as s; print(s.check_output(["ls"], cwd="d", text=True), end="")`, "x\n"},
+		{"no hail, no program", system, `print(6 * 7)`, "42\n"},
+		{"no hail", system, `
+import os, subprocess
+for f in (lambda: subprocess.run(["cmd.exe", "/c", "exit 5"]), lambda: os.posix_spawn("cmd.exe", ["cmd.exe"], {})):
+	try: f()
+	except OSError as e: print(e.strerror)`, strings.Repeat("this python starts a program through hail, and hail is not on PATH\n", 2)},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := os.Mkdir(filepath.Join(dir, "d"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, "d", "x"), nil, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			var env []string
+			for _, kv := range os.Environ() {
+				if name, _, _ := strings.Cut(kv, "="); !strings.EqualFold(name, "PATH") {
+					env = append(env, kv)
+				}
+			}
+			r := runProgram(t, self, dir, "", append(env, asPython+"=1", "PATH="+tt.path), "python3", "-c", tt.script)
 			if out := strings.ReplaceAll(r.stdout, "\r\n", "\n"); out != tt.out {
 				t.Errorf("got %q, want %q, with the errors %q", out, tt.out, r.stderr)
 			}

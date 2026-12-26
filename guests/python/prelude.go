@@ -21,6 +21,8 @@ package python
 // shell does. The program gets its arguments in the form of Windows, as from
 // Git Bash. The program /bin/sh, which shell=True and os.system start, is
 // hail under its own name, because it runs the applets under that name only.
+// The standalone binary of python takes the hail on PATH (D95). Without one, it
+// starts no program.
 const prelude = `
 import os, sys
 
@@ -47,6 +49,9 @@ def _hail_find(names, env):
 
 def _hail_spawn_windows(names, args, env, actions):
     import errno
+    if not _hail_self:
+        raise OSError(errno.ENOTSUP, "this python starts a program through "
+                      "hail, and hail is not on PATH")
     if env is None:
         env = os.environ
     env = {os.fsdecode(k): os.fsdecode(v) for k, v in env.items()}
@@ -75,7 +80,7 @@ def _hail_spawn_windows(names, args, env, actions):
     finally:
         os.chdir(old)
 
-if _hail_self:
+if _hail_windows:
     # subprocess and scripts call os.posix_spawn with the path of a program.
     _hail_posix_spawn = os.posix_spawn
 
@@ -124,7 +129,7 @@ def _hail_fork_exec(args, executable_list, close_fds, fds_to_keep, cwd,
         os.chdir(cwd)
     try:
         failure = None
-        if _hail_self:
+        if _hail_windows:
             try:
                 return _hail_spawn_windows(executable_list, args, env, actions)
             except FileNotFoundError as e:

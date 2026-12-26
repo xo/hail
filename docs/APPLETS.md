@@ -3301,7 +3301,7 @@ go install github.com/xo/hail/cmd/date@latest
 
 `python3`, `perl` and `tmux` as standalone binaries hold no hail. `python3` and
 `python` on Windows start a program through hail, so they look for `hail` on
-`PATH`. `tmux` on Windows opens the program of `SHELL`, or PowerShell, in a new pane.
+`PATH`. Without it, they start no program, and the error says so. `tmux` on Windows opens the program of `SHELL`, or PowerShell, in a new pane.
 
 A standalone binary also gives the size of each applet alone for W88. W107
 holds the work.

@@ -5394,5 +5394,6 @@ D95 moves the standalone binaries from `applets/cmd` to `cmd`, and adds those of
 four and runs them. On Linux on amd64, Perl takes 52 MB, Python 48 MB and tmux 17
 MB with their symbols.
 
-The standalone Python on Windows looks for `hail` on `PATH` to start a program.
-No test covers that.
+The standalone Python on Windows starts a program through the `hail` on `PATH`.
+Without one, it starts no program, and the error says so.
+`TestStandalonePythonWindows` covers both.

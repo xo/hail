@@ -223,7 +223,7 @@ func runProgram(ctx context.Context, p *python.Python, inv *applet.Invocation, c
 // runPrelude runs the code of prelude in a namespace of its own. On Windows,
 // the namespace also gets what the prelude needs to start a program through
 // hail: the program file of hail, the TZ that hail set, and the names of the
-// applets. Without a hail, the module starts the programs itself.
+// applets.
 func runPrelude(ctx context.Context, p *python.Python, inv *applet.Invocation) error {
 	builtins, err := p.Import(ctx, "builtins")
 	if err != nil {
@@ -266,8 +266,9 @@ func runPrelude(ctx context.Context, p *python.Python, inv *applet.Invocation) e
 		}
 	}
 	for name, v := range map[string]python.Value{
-		"_hail_env":  changed,
-		"_hail_self": python.ValueOf(self), "_hail_applets": applets,
+		"_hail_env":     changed,
+		"_hail_windows": python.ValueOf(runtime.GOOS == "windows"),
+		"_hail_self":    python.ValueOf(self), "_hail_applets": applets,
 	} {
 		if err := globals.SetItem(ctx, python.ValueOf(name), v); err != nil {
 			return err
@@ -281,8 +282,9 @@ func runPrelude(ctx context.Context, p *python.Python, inv *applet.Invocation) e
 	return err
 }
 
-// shell returns the program file of hail: the one that runs the guest, or the
-// one on PATH for a standalone binary (D95). It returns "" when there is none.
+// shell returns the program file of hail as a path of Windows: the one that runs
+// the guest, or the one on PATH for a standalone binary (D95). It returns "" when
+// there is none.
 func shell(inv *applet.Invocation) string {
 	if hail := inv.Hail(); hail != "" {
 		return hail
@@ -291,7 +293,7 @@ func shell(inv *applet.Invocation) string {
 	if err != nil {
 		return ""
 	}
-	return path
+	return vfs.HostMSYS().NativeBackslash(inv.Abs(path))
 }
 
 // flush flushes sys.stdout and sys.stderr, unless the program closed them.
