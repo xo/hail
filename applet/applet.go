@@ -7,7 +7,7 @@
 // and a test can give an applet a file system and a clock in memory.
 //
 // [Main] runs one applet as a whole process. The standalone binaries under
-// applets/cmd call it (D54), and so does hail when another program runs a
+// cmd call it (D54), and so does hail when another program runs a
 // link to it under the name of an applet (D48).
 package applet
 

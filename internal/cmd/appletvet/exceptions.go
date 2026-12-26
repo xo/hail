@@ -18,6 +18,7 @@ var hail = &policy{
 	scope: []string{
 		"github.com/xo/hail/applet/...",
 		"github.com/xo/hail/applets/...",
+		"github.com/xo/hail/cmd/...",
 	},
 	skip: map[string]string{
 		"github.com/xo/hail/applet/applettest":                   "the harness of the golden tests (D51), which only tests import",
@@ -48,6 +49,30 @@ var hail = &policy{
 			rules: []string{"import"},
 			reason: "These files put Python, Perl and tmux in the build (D76, D94). Each one always runs in a process of its own, " +
 				"as a copy of hail (D52), so the rules for code that runs inside the shell do not hold for it",
+		},
+		{
+			pkg:    "github.com/xo/hail/cmd/perl",
+			files:  []string{"main.go"},
+			rules:  []string{"import"},
+			reason: "The standalone binary of a guest imports the guest, and runs nothing else (D95)",
+		},
+		{
+			pkg:    "github.com/xo/hail/cmd/python",
+			files:  []string{"main.go"},
+			rules:  []string{"import"},
+			reason: "The standalone binary of a guest imports the guest, and runs nothing else (D95)",
+		},
+		{
+			pkg:    "github.com/xo/hail/cmd/python3",
+			files:  []string{"main.go"},
+			rules:  []string{"import"},
+			reason: "The standalone binary of a guest imports the guest, and runs nothing else (D95)",
+		},
+		{
+			pkg:    "github.com/xo/hail/cmd/tmux",
+			files:  []string{"main.go"},
+			rules:  []string{"import"},
+			reason: "The standalone binary of a guest imports the guest, and runs nothing else (D95)",
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",

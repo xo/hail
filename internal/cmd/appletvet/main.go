@@ -10,7 +10,7 @@
 //
 //	go run ./internal/cmd/appletvet [-tags list] [packages]
 //
-// With no packages, appletvet checks ./applet/... and ./applets/.... It
+// With no packages, appletvet checks ./applet/..., ./applets/... and ./cmd/.... It
 // checks the files that the GOOS and the GOARCH of the environment build.
 // It exits with status 1 when it finds a problem, and with status 2 when
 // it cannot load the packages.
@@ -52,7 +52,7 @@ func main() {
 // It prints each problem, and returns their count.
 func run(tags string, patterns []string) (int, error) {
 	if len(patterns) == 0 {
-		patterns = []string{"./applet/...", "./applets/..."}
+		patterns = []string{"./applet/...", "./applets/...", "./cmd/..."}
 	}
 	cfg := &packages.Config{Mode: packages.LoadAllSyntax}
 	if tags != "" {

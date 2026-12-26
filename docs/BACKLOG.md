@@ -5386,3 +5386,13 @@ into the file `LICENSE` of each archive. The packages for apt and RPM take that
 file from the archive. The tool fails when a module has no license.
 
 Homebrew builds hail from its source, so its package does not hold the file.
+
+## W268. The standalone binaries in cmd: Done
+
+D95 moves the standalone binaries from `applets/cmd` to `cmd`, and adds those of
+`python3`, `python`, `perl` and `tmux`. `TestStandalone` in the root builds the
+four and runs them. On Linux on amd64, Perl takes 52 MB, Python 48 MB and tmux 17
+MB with their symbols.
+
+The standalone Python on Windows looks for `hail` on `PATH` to start a program.
+No test covers that.

@@ -24,7 +24,7 @@
 // (internal/cmd/bench/helper). bench builds it with the go command.
 //
 // --applets measures the applets instead: the Go build and the TinyGo
-// build of each one, from applets/cmd, against the program that it follows
+// build of each one, from cmd, against the program that it follows
 // (W123). The cases are in appletcases.go, and the inputs that they read
 // are generated from a seed under --data.
 //

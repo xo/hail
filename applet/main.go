@@ -16,7 +16,7 @@ import (
 // environment, and none of the start-up of the shell. If the applet ends by
 // a signal, such as SIGPIPE, the process ends by that signal, so that its
 // parent sees what it sees from the GNU program. The standalone binaries
-// under applets/cmd call it (D54).
+// under cmd call it (D54).
 func Main(cmd *Command) {
 	runMain(cmd, os.Args, base(os.Args[0]) == cmd.Name, nil)
 }

@@ -250,6 +250,12 @@ it on the command line:
 hail --applet=ls -l
 ```
 
+Each applet also builds as a program of its own, without the rest of hail:
+
+```sh
+go install github.com/xo/hail/cmd/date@latest
+```
+
 A link to hail with the name of an applet also runs the applet:
 
 ```bash

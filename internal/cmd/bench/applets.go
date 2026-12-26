@@ -141,7 +141,7 @@ func buildApplets(cases []appletCase, dir string, tinygo, reuse bool) (map[strin
 	for _, name := range names {
 		out := filepath.Join(dir, "go", name)
 		fmt.Fprintf(os.Stderr, "building %s with Go\n", name)
-		b, err := exec.Command("go", "build", "-o", out, "./applets/cmd/"+name).CombinedOutput()
+		b, err := exec.Command("go", "build", "-o", out, "./cmd/"+name).CombinedOutput()
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "skipping %s: %v\n%s", name, err, b)
 			continue
@@ -172,7 +172,7 @@ func buildApplets(cases []appletCase, dir string, tinygo, reuse bool) (map[strin
 			defer func() { <-sem }()
 			fmt.Fprintf(os.Stderr, "building %s with TinyGo\n", name)
 			_ = os.Remove(out)
-			b, err := exec.Command("tinygo", "build", "-stack-size=8MB", "-o", out, "./applets/cmd/"+name).CombinedOutput()
+			b, err := exec.Command("tinygo", "build", "-stack-size=8MB", "-o", out, "./cmd/"+name).CombinedOutput()
 			mu.Lock()
 			defer mu.Unlock()
 			if err != nil {

@@ -32,7 +32,7 @@ const (
 type appletCase struct {
 	// family groups the cases in the tables, such as "text" or "hashes".
 	family string
-	// applet names the applet, the folder under applets/cmd.
+	// applet names the applet, the folder under cmd.
 	applet string
 	// label describes the case in the table.
 	label string

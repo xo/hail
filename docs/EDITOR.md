@@ -276,7 +276,7 @@ YAML with the decoder of the shell. No variable of the environment and no
 field of the invocation carries the section, and the shell copies nothing
 to the applet. The applet reads the file in each of the ways that it runs:
 in the process of the shell, as a copy of hail, and as the standalone
-binary of `applets/cmd/nano`.
+binary of `cmd/nano`.
 
 When the file is not there, or has no section `nano`, nothing changes. A
 file that the editor cannot read or decode, and a key with a value that is

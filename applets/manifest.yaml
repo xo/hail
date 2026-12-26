@@ -14,7 +14,7 @@
 # Each row gives the tier of D47 and its reason, the program that the applet
 # follows (D51), and the test suites to fetch for it (W87). A row of an
 # applet that is written names its package, the folder under applets/ that
-# holds it. internal/cmd/appletgen writes applets/all, applets/cmd and
+# holds it. internal/cmd/appletgen writes applets/all, cmd and
 # applet/known.go from the rows. Where two
 # programs of a command are common, the reference is the one that Arch Linux
 # installs. A row of tier Out has no reference and no suite. The release of

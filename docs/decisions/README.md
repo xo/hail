@@ -72,11 +72,11 @@ number means a decision of hail.
 | [D47](D047-the-applets-of-hail-are-the-simple-commands-whose-answers-can-match-gnu.md) | The applets of hail are the simple commands whose answers can match GNU | Proposed. Amended by D84 for the scope of patch and by D90 for the systems other than Linux |
 | [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Proposed. Amended by D76 for the name hail, and by D79 for making the links |
 | [D49](D049-an-applet-takes-its-whole-world-from-its-invocation.md) | An applet takes its whole world from its invocation | Proposed |
-| [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed. Amended by D76 for the tags and the module of the guests. Amended by D78 for a build by TinyGo, and by D80 for the browser build |
+| [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed. Amended by D76 for the tags and the module of the guests. Amended by D78 for a build by TinyGo, and by D80 for the browser build. Amended by D95 for the folder of the standalone binaries |
 | [D51](D051-gnu-on-linux-amd64-is-the-reference-for-every-applet-through-golden-files.md) | GNU on Linux amd64 is the reference for every applet, through golden files | Proposed. Amended by D58 for hail nano, by D73 for dmesg on two BSD systems, by D81 for wget, by D82 for ar, cpio and more on a terminal, and on 2026-12-11 for commands that GNU does not have |
-| [D52](D052-a-guest-program-runs-as-a-copy-of-hail.md) | A guest program runs as a copy of hail | Proposed. Amended on 2026-12-11 for builds that cannot start a process, and by D76 for the module |
+| [D52](D052-a-guest-program-runs-as-a-copy-of-hail.md) | A guest program runs as a copy of hail | Proposed. Amended on 2026-12-11 for builds that cannot start a process, and by D76 for the module. Amended by D95 for the standalone binaries |
 | [D53](D053-an-applet-gives-its-help-and-its-version-as-hail-gives-them.md) | An applet gives its help and its version as hail gives them | Decided |
-| [D54](D054-each-applet-also-builds-as-a-standalone-binary-from-applets-cmd.md) | Each applet also builds as a standalone binary from applets/cmd | Proposed |
+| [D54](D054-each-applet-also-builds-as-a-standalone-binary-from-applets-cmd.md) | Each applet also builds as a standalone binary from applets/cmd | Proposed. Amended by D95 for the folder and for the guests |
 | [D55](D055-every-applet-has-a-fuzz-target-and-every-run-holds-the-same-properties.md) | Every applet has a fuzz target, and every run holds the same properties | Proposed |
 | [D56](D056-an-applet-gives-no-user-more-than-the-gnu-program-and-bash-give.md) | An applet gives no user more than the GNU program and bash give | Proposed. Amended by D58 for hail nano |
 | [D57](D057-a-wrapper-that-runs-as-a-whole-process-sets-the-attribute-on-itself-and-then-executes-its-program.md) | A wrapper that runs as a whole process sets the attribute on itself and then executes its program | Decided |
@@ -109,3 +109,4 @@ number means a decision of hail.
 | [D91](D091-btop-is-an-applet-that-shows-the-system-without-gpus.md) | btop is an applet that shows the system without GPUs | Decided |
 | [D93](D093-nmap-is-a-small-scanner-that-takes-nothing-from-nmap.md) | nmap is a small scanner that takes nothing from Nmap | Decided |
 | [D94](D094-tmux-is-a-guest-on-the-port-in-pure-go.md) | tmux is a guest on the port in pure Go | Decided |
+| [D95](D095-each-command-builds-as-a-standalone-binary-from-cmd.md) | Each command builds as a standalone binary from cmd | Decided. Amends D50. Amends D52. Amends D54 |

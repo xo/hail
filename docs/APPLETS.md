@@ -3223,11 +3223,11 @@ D50 holds the layout:
 | `applets/internal/...` | Code that applets share: modes, quoting, the walk of a tree, dates. |
 | `applets/all` | One generated file for each applet. Each holds one blank import behind its tags. |
 | `applets/manifest.yaml` | The tier, the tag, the reference, the license notes and the size of each applet. The generator writes `applets/all` and the known names from it. |
-| `applets/cmd/<name>` | The `main.go` of the standalone binary of each applet, which the generator writes (D54). |
+| `cmd/<name>` | The `main.go` of the standalone binary of each applet and each guest, which the generator writes (D54, D95). |
 
-The folders `cmd`, `all` and `internal` under `applets/` are not applets. A
+The folders `all` and `internal` under `applets/` are not applets. A
 test or a generator that takes each folder under `applets/` as an applet
-skips those three. No applet and no family of applets has one of those
+skips those two. No applet and no family of applets has one of those
 names. The entry point of the standalone binaries stays in the package
 `applet`, as in `applet.Main(cp.Command)`.
 
@@ -3260,8 +3260,7 @@ such a file for every build by TinyGo. The generator joins the tools of rule 13 
 
 Some applets are large Go programs that must have a process of their own,
 such as `python3`, `perl` and `tmux` (D52). A row of the manifest with `guest: true`
-names one. Its package is a folder under `guests/`, it has no standalone
-binary, and it builds with Go only. The main function of hail is the package
+names one. Its package is a folder under `guests/`, and it builds with Go only. The main function of hail is the package
 `app`, and `main.go` at the root calls it (W86).
 
 Another module can build hail with commands of its own. It calls `app.Main`
@@ -3273,7 +3272,8 @@ know as a job of its own, and as a copy of hail where hail can start a process
 
 The maintainer asked on 2026-12-06 that each applet also builds as a
 standalone binary, from its own equivalent of `main.go` at
-`applets/cmd/<name>`. D54 proposes the rules:
+`applets/cmd/<name>`. The maintainer moved them on 2026-12-26 to `cmd/<name>`,
+with Python, Perl and tmux (D95). D54 holds the other rules:
 
 - Each `main.go` is a few lines that call one shared entry point, such as
   `applet.Main(cp.Command)`. Step 1 of "When another program runs a link"
@@ -3281,8 +3281,8 @@ standalone binary, from its own equivalent of `main.go` at
   give the same answers.
 - `internal/cmd/appletgen` writes the files from the manifest. A test fails
   when a file differs from what the generator writes.
-- Each name has its own directory. `applets/cmd/ls`, `applets/cmd/dir` and
-  `applets/cmd/vdir` each call the family `ls` under their own name. `[`
+- Each name has its own directory. `cmd/ls`, `cmd/dir` and
+  `cmd/vdir` each call the family `ls` under their own name. `[`
   cannot be a directory of a Go import path, so the binary `test` answers
   as `[` when its `argv[0]` is `[`.
 - A standalone binary imports its applet package directly and needs no
@@ -3292,6 +3292,16 @@ standalone binary, from its own equivalent of `main.go` at
   It holds no shell and no starter, and reads no option of hail.
 - It does not change D48. A standalone `cp` on `PATH` is not hail, so hail
   starts it as an external program.
+
+A user installs one command with Go:
+
+```sh
+go install github.com/xo/hail/cmd/date@latest
+```
+
+`python3`, `perl` and `tmux` as standalone binaries hold no hail. `python3` and
+`python` on Windows start a program through hail, so they look for `hail` on
+`PATH`. `tmux` on Windows opens the program of `SHELL`, or PowerShell, in a new pane.
 
 A standalone binary also gives the size of each applet alone for W88. W107
 holds the work.

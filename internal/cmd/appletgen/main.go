@@ -10,8 +10,8 @@
 //   - applets/all/<name>_tinygo.go, the same for each name that a build by
 //     TinyGo lists and does not hold outside a browser (D78, D80). The file
 //     holds for wasip1 too, for a name that no build for WASI holds (D89).
-//   - applets/cmd/<name>/main.go, the standalone binary of each applet that
-//     has a package under applets/.
+//   - cmd/<name>/main.go, the standalone binary of each applet that has a
+//     package under applets/ or guests/ (D95).
 //
 // A row of the manifest has a package when the applet is written. Run it
 // from the root of the repository after a change to the manifest:
@@ -58,7 +58,7 @@ func run(root string) error {
 		if err := os.Remove(filepath.Join(root, name)); err != nil {
 			return err
 		}
-		// a folder of applets/cmd that is empty now goes too
+		// a folder of cmd that is empty now goes too
 		_ = os.Remove(filepath.Dir(filepath.Join(root, name)))
 	}
 	for _, name := range slices.Sorted(maps.Keys(files)) {
@@ -118,12 +118,20 @@ type row struct {
 	// Windows, such as cygpath. Its own tag adds it on every system.
 	Windows bool `yaml:"windows"`
 	// Guest is true for a program that runs only as a copy of hail (D52),
-	// such as perl. Its package is under guests/, it has no standalone
-	// binary, and it builds with Go only.
+	// such as perl, or as a standalone binary (D95). Its package is under
+	// guests/, and it builds with Go only.
 	Guest bool `yaml:"guest"`
 	// Bits64 is true for a command that no target of 32 bits builds, such
 	// as perl (D65).
 	Bits64 bool `yaml:"bits64"`
+}
+
+// dir returns the folder that holds the package of the row r.
+func (r row) dir() string {
+	if r.Guest {
+		return "guests"
+	}
+	return "applets"
 }
 
 // browserLacks reports whether the browser build lists the name of the row
@@ -231,14 +239,11 @@ func generate(root string) (map[string][]byte, error) {
 			return nil, err
 		}
 		files[filepath.Join("applets", "all", r.Name+".go")] = all
-		if r.Guest {
-			continue
-		}
 		cmd, err := gofmt(cmdFile(r))
 		if err != nil {
 			return nil, err
 		}
-		files[filepath.Join("applets", "cmd", r.Name, "main.go")] = cmd
+		files[filepath.Join("cmd", r.Name, "main.go")] = cmd
 	}
 	return files, nil
 }
@@ -459,10 +464,6 @@ func allFile(r row) string {
 // allFileAs returns the file of applets/all that adds the variable ident
 // of the package of the row r, behind the tag tag.
 func allFileAs(r row, tag, ident string) string {
-	dir := "applets"
-	if r.Guest {
-		dir = "guests"
-	}
 	return header + fmt.Sprintf(`//go:build %s
 
 package all
@@ -472,8 +473,12 @@ import "github.com/xo/hail/%s/%s"
 func init() {
 	add(%s.%s)
 }
-`, constraint(r, tag), dir, r.Package, r.Package, ident)
+`, constraint(r, tag), r.dir(), r.Package, r.Package, ident)
 }
+
+// bits64 is the end of the build line of a command that no target of 32 bits
+// builds.
+const bits64 = " && !386 && !arm && !mips && !mipsle"
 
 // constraint returns the build line of the row r, behind the tag tag. A
 // build holds every applet by default (D76). The tag no_applets leaves
@@ -507,7 +512,7 @@ func constraint(r row, tag string) string {
 		line += " && !wasip1"
 	}
 	if r.Bits64 {
-		line += " && !386 && !arm && !mips && !mipsle"
+		line += bits64
 	}
 	return line
 }
@@ -548,29 +553,35 @@ func init() {
 `, line, r.Name)
 }
 
-// cmdFile returns applets/cmd/<name>/main.go for the row r. TinyGo finds no
+// cmdFile returns cmd/<name>/main.go for the row r. TinyGo finds no
 // file to build for an applet that needs TLS (D78), and no compiler finds one
-// for a system that lacks the applet (D89).
+// for a system that lacks the applet (D65, D89).
 func cmdFile(r row) string {
 	build := ""
 	switch {
-	case r.wasip1Lacks():
-		build = "//go:build !tinygo && !js && !wasip1\n\n"
+	case r.wasip1Lacks(), r.Guest:
+		build = "//go:build !tinygo && !js && !wasip1"
 	case r.tinygoLacks():
-		build = "//go:build !tinygo\n\n"
+		build = "//go:build !tinygo"
 	}
-	return header + build + fmt.Sprintf(`// Command %s is the applet %s of hail as a binary of its own (D54).
+	if r.Bits64 {
+		build += bits64
+	}
+	if build != "" {
+		build += "\n\n"
+	}
+	return header + build + fmt.Sprintf(`// Command %s is the applet %s of hail as a binary of its own (D95).
 package main
 
 import (
 	"github.com/xo/hail/applet"
-	"github.com/xo/hail/applets/%s"
+	"github.com/xo/hail/%s/%s"
 )
 
 func main() {
 	applet.Main(%s.%s)
 }
-`, r.Name, r.Name, r.Package, r.Package, Ident(r.Name))
+`, r.Name, r.Name, r.dir(), r.Package, r.Package, Ident(r.Name))
 }
 
 // Tag returns the build tag of the applet name, such as applet_cp or
@@ -627,11 +638,11 @@ func gofmt(src string) ([]byte, error) {
 	return buf, nil
 }
 
-// staleFiles returns the generated files under applets/all and applets/cmd
+// staleFiles returns the generated files under applets/all and cmd
 // that files does not hold.
 func staleFiles(root string, files map[string][]byte) ([]string, error) {
 	var stale []string
-	for _, dir := range []string{filepath.Join("applets", "all"), filepath.Join("applets", "cmd")} {
+	for _, dir := range []string{filepath.Join("applets", "all"), "cmd"} {
 		err := filepath.WalkDir(filepath.Join(root, dir), func(p string, d os.DirEntry, err error) error {
 			if os.IsNotExist(err) {
 				return filepath.SkipDir

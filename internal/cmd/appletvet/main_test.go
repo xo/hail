@@ -66,7 +66,7 @@ func TestScope(t *testing.T) {
 		{"github.com/xo/hail/applet/signame", true},
 		{"github.com/xo/hail/applets/cat", true},
 		{"github.com/xo/hail/applets/internal/num", true},
-		{"github.com/xo/hail/applets/cmd/cat", true},
+		{"github.com/xo/hail/cmd/cat", true},
 		{"github.com/xo/hail/applettest", false},
 		{"github.com/xo/hail/applet/applettest", false},
 		{"github.com/xo/hail/interp", false},

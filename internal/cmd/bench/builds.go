@@ -202,12 +202,12 @@ func makeLinks(dir, target string, names []string) error {
 	return nil
 }
 
-// appletNames returns the name of each standalone binary of applets/cmd,
+// appletNames returns the name of each standalone binary of cmd,
 // and [, which are the names of the applets (D54).
 func appletNames() ([]string, error) {
-	entries, err := os.ReadDir(filepath.Join("applets", "cmd"))
+	entries, err := os.ReadDir("cmd")
 	if err != nil {
-		return nil, fmt.Errorf("reading applets/cmd from the root of the repository: %w", err)
+		return nil, fmt.Errorf("reading cmd from the root of the repository: %w", err)
 	}
 	names := []string{"["}
 	for _, e := range entries {

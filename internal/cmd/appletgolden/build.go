@@ -13,10 +13,10 @@ import (
 )
 
 // buildPrograms puts a program for each applet of names, or for every
-// folder of applets/cmd when names is empty, into the folder dir. kind
+// folder of cmd when names is empty, into the folder dir. kind
 // says which:
 //
-//   - go: the standalone binary of applets/cmd/NAME, built with Go.
+//   - go: the standalone binary of cmd/NAME, built with Go.
 //   - tinygo: the same binary built with TinyGo, -stack-size=8MB and the
 //     tag noasm (W121), at most two builds at once (rule 15).
 //   - hail: hail built with Go, as dir/hail, and a link
@@ -48,7 +48,7 @@ func buildPrograms(kind, dir string, names []string, jobs int) error {
 	case "go":
 		pkgs := make([]string, len(names))
 		for i, name := range names {
-			pkgs[i] = "./applets/cmd/" + name
+			pkgs[i] = "./cmd/" + name
 		}
 		if err := goTool("go", append([]string{"build", "-o", dir + "/"}, pkgs...)...); err != nil {
 			return err
@@ -83,7 +83,7 @@ func buildPrograms(kind, dir string, names []string, jobs int) error {
 	return fmt.Errorf("-build %q: want go, tinygo, hail, hail-tinygo or links", kind)
 }
 
-// cmdNames returns the names of the folders of applets/cmd, which are the
+// cmdNames returns the names of the folders of cmd, which are the
 // names of the standalone binaries (D54). With tinygo set, it leaves out
 // those that TinyGo does not build (D78).
 func cmdNames(tinygo bool) ([]string, error) {
@@ -91,7 +91,7 @@ func cmdNames(tinygo bool) ([]string, error) {
 	if tinygo {
 		args = append(args, "-tags", "tinygo,noasm")
 	}
-	out, err := exec.Command("go", append(args, "./applets/cmd/...")...).Output()
+	out, err := exec.Command("go", append(args, "./cmd/...")...).Output()
 	if err != nil {
 		return nil, fmt.Errorf("run appletgolden from the root of the repository: %w", err)
 	}
@@ -117,7 +117,7 @@ func tinygoBuilds(dir string, names []string, jobs int) error {
 		wg.Go(func() {
 			for name := range ch {
 				out := filepath.Join(dir, name)
-				err := goTool("tinygo", "build", "-tags", "noasm", "-stack-size=8MB", "-o", out, "./applets/cmd/"+name)
+				err := goTool("tinygo", "build", "-tags", "noasm", "-stack-size=8MB", "-o", out, "./cmd/"+name)
 				fmt.Fprintf(os.Stderr, "built %s with TinyGo\n", name)
 				if err != nil {
 					mu.Lock()

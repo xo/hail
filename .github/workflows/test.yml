@@ -222,7 +222,7 @@ jobs:
           HAIL_TASKS: '8192'
           HAIL_MEMORY: 8G
         run: |
-          contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /applets/ -e /guests/)
+          contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /applets/ -e /guests/ -e /cmd/)
           (cd pattern && ../contrib/contain.sh tinygo test -stack-size=8MB ./...)
           (cd regex && ../contrib/contain.sh tinygo test -stack-size=8MB ./...)
 
@@ -231,7 +231,7 @@ jobs:
   # in four parts at once. Each part takes each fourth package of the list.
   # The packages under internal run under Go only, as in the job tinygo.
   # The tags leave out a package that TinyGo does not build, such as
-  # applets/cmd/curl (D78)
+  # applets/dig (D89)
   unit-tinygo:
     name: Test the TinyGo units of the applets (${{ matrix.part }} of 4)
     runs-on: ubuntu-24.04
@@ -334,7 +334,7 @@ jobs:
           go build -o "$RUNNER_TEMP/appletgolden" ./internal/cmd/appletgolden
           contrib/applet-sizes.sh "$RUNNER_TEMP/applets-hail"
           # shellcheck disable=SC2046
-          "$RUNNER_TEMP/appletgolden" -build links -dir "$RUNNER_TEMP/applets-hail" $(go list -tags tinygo,noasm -f '{{.ImportPath}}' ./applets/cmd/... | sed 's|.*/||')
+          "$RUNNER_TEMP/appletgolden" -build links -dir "$RUNNER_TEMP/applets-hail" $(go list -tags tinygo,noasm -f '{{.ImportPath}}' ./cmd/... | sed 's|.*/||')
           "$RUNNER_TEMP/appletgolden" -check "$RUNNER_TEMP/applets-hail"
 
   # Each applet builds as a binary of its own with TinyGo too (D54, W107).
@@ -388,8 +388,8 @@ jobs:
           PART: ${{ matrix.part }}
         run: |
           mkdir -p "$RUNNER_TEMP/applets-tinygo"
-          go list -tags tinygo,noasm -f '{{.ImportPath}}' ./applets/cmd/... | sed 's|.*/||' | awk -v k="$PART" 'NR % 4 == k % 4' > "$RUNNER_TEMP/names"
-          sed 's|.*|applets/cmd/&/|' "$RUNNER_TEMP/names" | xargs -P "$(nproc)" -I{} sh -c 'tinygo build -tags noasm -stack-size=8MB -o "$RUNNER_TEMP/applets-tinygo/$(basename "$1")" "./$1"' sh {}
+          go list -tags tinygo,noasm -f '{{.ImportPath}}' ./cmd/... | sed 's|.*/||' | awk -v k="$PART" 'NR % 4 == k % 4' > "$RUNNER_TEMP/names"
+          sed 's|.*|cmd/&/|' "$RUNNER_TEMP/names" | xargs -P "$(nproc)" -I{} sh -c 'tinygo build -tags noasm -stack-size=8MB -o "$RUNNER_TEMP/applets-tinygo/$(basename "$1")" "./$1"' sh {}
 
       - name: Start a systemd user manager
         uses: ./.github/actions/user-systemd

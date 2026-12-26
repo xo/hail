@@ -29,7 +29,7 @@ supported (D30). The tools under `internal` are not part of hail, and run
 under Go only, so leave them out:
 
 ```bash
-tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /guests/)
+tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /guests/ -e /cmd/)
 ```
 
 The packages `pattern` (D40) and `regex` (D86) are Go modules of their own,
@@ -75,7 +75,7 @@ more than the 1024 tasks that `contrib/contain.sh` allows by default. Give
 the TinyGo tests a higher limit:
 
 ```bash
-HAIL_TASKS=8192 HAIL_MEMORY=8G contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /guests/)
+HAIL_TASKS=8192 HAIL_MEMORY=8G contrib/contain.sh tinygo test -tags noasm -stack-size=8MB $(go list ./... | grep -v -e /internal/ -e /guests/ -e /cmd/)
 ```
 
 On Linux, the tests of the interactive shell run hail on a pseudo-terminal,
@@ -776,7 +776,7 @@ compares the answer with the golden one.
    programs for `7z`, `rar`, `lzip`, `compress`, `sftp-server`, `gzcat`, `shasum`
    and `bzcmp` come from.
 3. Write the applet, and add `package: NAME` to its row in the manifest.
-4. Write the files that the manifest implies: `applets/cmd/NAME/main.go`,
+4. Write the files that the manifest implies: `cmd/NAME/main.go`,
    `applets/all/NAME.go` and `applet/known.go`:
 
    ```bash
@@ -792,7 +792,7 @@ compares the answer with the golden one.
    ```
 
    ```bash
-   tinygo build -stack-size=8MB -o cat ./applets/cmd/cat
+   tinygo build -stack-size=8MB -o cat ./cmd/cat
    ```
 6. Check the rules of an applet, as "Checking the rules of an applet"
    says.
@@ -1120,7 +1120,7 @@ runs the packages under `internal` with Go only.
 
 `go test` runs the cases of an applet in a file system in memory. The
 runs in this section use real programs on Linux: the standalone binaries
-of `applets/cmd`, a link to hail for each applet, and the reference
+of `cmd`, a link to hail for each applet, and the reference
 programs (W87, W107). Each tool runs inside limits of processes and memory
 of its own (rule 15 of AGENTS.md). Put the builds and the work under
 `/var/tmp`, not under `/tmp`.
@@ -1430,7 +1430,7 @@ whole run. It leaves out the cases that need a pseudo-terminal.
 
 `--applets` measures the applets instead of the shells (W123). Each case
 names an applet, its arguments and its input. The tool runs the case under
-the Go build and the TinyGo build of the applet, from `applets/cmd`, and
+the Go build and the TinyGo build of the applet, from `cmd`, and
 under the program that the applet follows, such as GNU `sort`. It looks for
 that program in `/usr/bin` and the other folders of the system before the
 path. Run it from the root of the repository:
