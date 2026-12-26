@@ -32,10 +32,11 @@ func openScript(h *host, name, dir, path, script string) ([]byte, int) {
 		}
 	}
 	switch {
-	case err == nil:
 	case isDir(h.ns, vfs.Abs(dir, file)):
+		// NetBSD reads a directory as a file, and Linux fails with EISDIR.
 		fmt.Fprintf(h.stderr, "%s: %s: Is a directory\n", script, file)
 		return nil, 126
+	case err == nil:
 	default:
 		fmt.Fprintf(h.stderr, "%s: %s: %s\n", name, file, interp.ErrorText(err))
 		if errors.Is(err, fs.ErrNotExist) {
