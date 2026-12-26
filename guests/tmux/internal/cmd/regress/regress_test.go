@@ -63,6 +63,32 @@ func TestJudge(t *testing.T) {
 	}
 }
 
+// TestParts checks that each script is in exactly one part.
+func TestParts(t *testing.T) {
+	t.Parallel()
+	scripts := []string{"a", "b", "c", "d", "e"}
+	for _, parts := range []string{"1", "2", "4", "5", "7"} {
+		var all []string
+		for i := range 7 {
+			part, n, err := parsePart(string(rune('1'+i)) + "/" + parts)
+			if (err == nil) != (string(rune('1'+i)) <= parts) {
+				t.Errorf("part %d of %s gives the error: %v", i+1, parts, err)
+			}
+			if err == nil {
+				all = append(all, selectPart(scripts, part, n)...)
+			}
+		}
+		if slices.Sort(all); !slices.Equal(all, scripts) {
+			t.Errorf("expected %v in %s parts, got: %v", scripts, parts, all)
+		}
+	}
+	for _, s := range []string{"", "1", "0/4", "5/4", "a/4", "1/", "1/4/2"} {
+		if _, _, err := parsePart(s); err == nil {
+			t.Errorf("expected an error for %q", s)
+		}
+	}
+}
+
 // TestRun runs small scripts, with and without namespaces.
 func TestRun(t *testing.T) {
 	t.Parallel()

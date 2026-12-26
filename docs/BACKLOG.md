@@ -5433,11 +5433,11 @@ at random places. Make the input with a fuzzer.
 Compare `list-commands`, `list-keys`, `show-options` and the names of the
 formats between the reference and the port. A script does not cover each one.
 
-## W274. Run the regression scripts in CI
+## W274. Run the regression scripts in CI: Done
 
-A job on Linux builds the reference and runs the scripts. All of them are
-`pass`, and one run takes about 20 minutes with 8 scripts at once. Ubuntu 24.04 limits the namespaces that
-`guests/tmux/internal/cmd/regress` uses, so look at the line "private /tmp" of its output.
+The job `regress` of `test.yml` runs all of them on Linux on amd64, in four
+parts. It gets only the scripts of C tmux and does not build C tmux, so the
+tests that compare the port with it still skip in CI.
 
 ## W275. Test on the BSDs and on Windows in virtual machines
 

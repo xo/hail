@@ -22,6 +22,8 @@ import (
 	"os/signal"
 	"path/filepath"
 	"regexp"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -32,6 +34,7 @@ type config struct {
 	expected  string
 	logs      string
 	run       string
+	part      string
 	jobs      int
 	timeout   time.Duration
 	reference bool
@@ -45,6 +48,7 @@ func main() {
 	flag.StringVar(&c.expected, "expected", filepath.Join("test", "regress", "expected.tsv"), "the `file` with the expected results")
 	flag.StringVar(&c.logs, "logs", filepath.Join("test", ".oracle", "logs"), "the `folder` for the output of each script that does not pass")
 	flag.StringVar(&c.run, "run", "", "run only the scripts whose name matches the regular expression")
+	flag.StringVar(&c.part, "part", "1/1", "run only one `part` of the scripts: 2/4 is the second of four")
 	flag.IntVar(&c.jobs, "j", 4, "how many scripts run at once")
 	flag.DurationVar(&c.timeout, "timeout", 3*time.Minute, "the limit of time of each script")
 	flag.Parse()
@@ -68,6 +72,10 @@ func (c config) main(ctx context.Context) error {
 	filter, err := regexp.Compile(c.run)
 	if err != nil {
 		return fmt.Errorf("reading -run: %w", err)
+	}
+	part, parts, err := parsePart(c.part)
+	if err != nil {
+		return err
 	}
 	tree, err := filepath.EvalSymlinks(c.tree)
 	if err != nil {
@@ -103,8 +111,9 @@ func (c config) main(ctx context.Context) error {
 			selected = append(selected, s)
 		}
 	}
+	selected = selectPart(selected, part, parts)
 	if len(selected) == 0 {
-		return fmt.Errorf("no script matches %q", c.run)
+		return fmt.Errorf("no script matches %q in part %s", c.run, c.part)
 	}
 	results, err := r.runAll(ctx, selected, c.jobs)
 	if err != nil {
@@ -119,4 +128,27 @@ func (c config) main(ctx context.Context) error {
 		return fmt.Errorf("%d problems. The logs are in %s", len(problems), c.logs)
 	}
 	return nil
+}
+
+// parsePart reads a part of all scripts, such as 2/4.
+func parsePart(s string) (part, parts int, err error) {
+	a, b, _ := strings.Cut(s, "/")
+	part, err = strconv.Atoi(a)
+	if err == nil {
+		parts, err = strconv.Atoi(b)
+	}
+	if err != nil || part < 1 || part > parts {
+		return 0, 0, fmt.Errorf("-part is %q, and it must be a part such as 2/4", s)
+	}
+	return part, parts, nil
+}
+
+// selectPart returns every script whose turn it is. Scripts with names that are
+// alike take about the same time, so they go to different parts.
+func selectPart(scripts []string, part, parts int) []string {
+	var list []string
+	for i := part - 1; i < len(scripts); i += parts {
+		list = append(list, scripts[i])
+	}
+	return list
 }

@@ -1,0 +1,88 @@
+name: tmux
+on:
+  push:
+    paths: &paths
+      # The applet tmux, and the code of hail that runs it (D96)
+      - guests/tmux/**
+      - cmd/tmux/**
+      - applet/**
+      - regex/**
+      - vfs/**
+      - main.go
+      - go.mod
+      - contrib/contain.sh
+      - .github/workflows/tmux.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # hail is pure Go (AGENTS.md rule 2)
+  CGO_ENABLED: '0'
+
+jobs:
+  # The regression scripts of tmux (D104), with hail under the name tmux. They
+  # wait most of the time, so four runners share them
+  scripts:
+    name: Run the scripts of tmux (${{ matrix.part }} of 4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      # Ubuntu denies a user the namespaces that keep the scripts apart. Its sh
+      # is dash, which has no \e in printf, and six scripts need that
+      - name: Prepare the system
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo ln -sf bash /bin/sh
+
+      - name: Get the scripts
+        run: guests/tmux/test/regress/fetch.sh "$RUNNER_TEMP/tmux-c"
+
+      - name: Run the scripts
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          go build -o "$RUNNER_TEMP/bin/hail" .
+          ln "$RUNNER_TEMP/bin/hail" "$RUNNER_TEMP/bin/tmux"
+          go build -o "$RUNNER_TEMP/regress" ./guests/tmux/internal/cmd/regress
+          HAIL_TASKS=4096 HAIL_MEMORY=12G contrib/contain.sh "$RUNNER_TEMP/regress" \
+            -tmux "$RUNNER_TEMP/bin/tmux" -tree "$RUNNER_TEMP/tmux-c" \
+            -expected guests/tmux/test/regress/expected.tsv \
+            -logs "$RUNNER_TEMP/logs" -part ${{ matrix.part }}/4 -j 4 -timeout 4m
+
+      - name: Show the end of each log
+        if: ${{ failure() }}
+        run: tail -n 60 "$RUNNER_TEMP"/logs/*.log
+
+  # The race detector needs cgo, which only the runner has
+  race:
+    name: Test with the race detector
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        env:
+          CGO_ENABLED: '1'
+        run: HAIL_TASKS=4096 HAIL_MEMORY=12G contrib/contain.sh go test -race -count=1 -timeout 15m ./guests/tmux/...
