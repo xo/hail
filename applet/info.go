@@ -21,9 +21,10 @@ type Info struct {
 	// Job says when an interactive shell with job control runs the applet
 	// as a job of its own, with a keeper (W83).
 	Job Job
-	// Process is true for a guest (D52): where hail can start a process,
-	// the shell runs it as a copy of hail with the name of the program,
-	// and never in the process of the shell.
+	// Process is true for a guest (D52) and for an applet that needs a
+	// process of its own, such as git (D124): where hail can start a
+	// process, the shell runs it as a copy of hail with the name of the
+	// program, and never in the process of the shell.
 	Process bool
 }
 

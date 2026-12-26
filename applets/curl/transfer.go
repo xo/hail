@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/netrc"
 	"github.com/xo/hail/vfs"
 )
 
@@ -481,7 +482,7 @@ func (s *state) setAuth(req *request, t *target, trusted bool) *failure {
 		}
 		return fail(26, ".netrc error: no such file")
 	}
-	user, pass, ok, err := netrcLogin(string(b), t.host, req.user)
+	user, pass, ok, err := netrc.Login(string(b), t.host, req.user)
 	switch {
 	case err != nil && c.netrcOptional, err == nil && !ok:
 		return nil
@@ -562,7 +563,7 @@ func (s *state) proxyFor(t *target) (*target, *failure) {
 	} else {
 		list = env.Get("no_proxy")
 	}
-	if noProxy(list, t.host) {
+	if netrc.NoProxy(list, t.host) {
 		return nil, nil
 	}
 	var p string

@@ -381,6 +381,13 @@ var hail = &policy{
 				"close() and the end of the program wait for it, and a panic in it is raised again on the goroutine of the applet, as applet.Go does",
 		},
 		{
+			pkg:   "github.com/xo/hail/applets/git",
+			files: []string{"fs.go"},
+			rules: []string{"import"},
+			reason: "the file system of go-git joins names as the system does, so the method Join calls filepath.Join. " +
+				"It only computes, and the other methods turn each name into the form of vfs (D124)",
+		},
+		{
 			pkg:   "github.com/xo/hail/applets/timeout",
 			files: []string{"timeout.go"},
 			rules: []string{"clock"},

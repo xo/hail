@@ -1,4 +1,6 @@
-package curl
+// Package netrc reads what the applets that speak HTTP share with curl: the
+// logins of a .netrc file, and the list of hosts that use no proxy.
+package netrc
 
 import (
 	"errors"
@@ -12,11 +14,11 @@ type netrcEntry struct {
 	login, password              string
 }
 
-// netrcLogin returns the login and the password that the text of a .netrc
+// Login returns the login and the password that the text of a .netrc
 // file gives for the host host: those of the first entry of its machine, or
 // of the entry default. When user is not "", it takes only an entry of that
 // user, or one that has a password and no login.
-func netrcLogin(text, host, user string) (login, password string, ok bool, err error) {
+func Login(text, host, user string) (login, password string, ok bool, err error) {
 	z := &netrcLexer{text: withoutComments(text)}
 	var e netrcEntry
 	found := func() bool {
@@ -143,10 +145,10 @@ func (z *netrcLexer) skipMacro() {
 	_, z.text, _ = strings.Cut(text, "\n\n")
 }
 
-// noProxy reports whether the list list of --noproxy or NO_PROXY names the
+// NoProxy reports whether the list list of --noproxy or NO_PROXY names the
 // host host: * names every host, a name names itself and the hosts under
 // it, and an address with a length of prefix names a network.
-func noProxy(list, host string) bool {
+func NoProxy(list, host string) bool {
 	host = strings.ToLower(strings.TrimSuffix(host, "."))
 	addr, addrErr := netip.ParseAddr(host)
 	for _, e := range strings.Split(list, ",") {

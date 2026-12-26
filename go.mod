@@ -13,6 +13,9 @@ godebug (
 require (
 	codeberg.org/miekg/dns v0.6.158
 	github.com/andybalholm/brotli v1.3.0
+	github.com/go-git/gcfg/v2 v2.0.3
+	github.com/go-git/go-billy/v6 v6.0.0-beta.1
+	github.com/go-git/go-git/v6 v6.0.0-beta.2
 	github.com/goccy/go-perl v0.4.0
 	github.com/goccy/go-python v0.4.0
 	github.com/goccy/go-yaml v1.19.2
@@ -20,6 +23,7 @@ require (
 	github.com/itchyny/timefmt-go v0.1.9
 	github.com/klauspost/compress v1.21.0
 	github.com/mattn/go-runewidth v0.0.34
+	github.com/sergi/go-diff v1.4.5
 	github.com/ulikunitz/xz v0.5.18
 	github.com/xo/hail/pattern v0.1.0
 	github.com/xo/hail/regex v0.2.0
@@ -42,9 +46,15 @@ require (
 )
 
 require (
+	github.com/Microsoft/go-winio v0.6.4 // indirect
+	github.com/ProtonMail/go-crypto v1.5.2 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
+	github.com/cloudflare/circl v1.6.3 // indirect
+	github.com/emirpasic/gods v1.18.1 // indirect
 	github.com/goccy/perlwasm2go v0.3.2 // indirect
 	github.com/goccy/pythonwasm2go v0.4.0 // indirect
+	github.com/kevinburke/ssh_config v1.6.0 // indirect
+	github.com/pjbgf/sha1cd v0.8.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/text v0.45.0 // indirect

@@ -328,7 +328,7 @@ func TestZRegexLimit(t *testing.T) {
 	}
 	var stdout, stderr bytes.Buffer
 	sh := New(Config{
-		Name: "bash", Env: []string{"HOME=" + dir, "PATH=/nonexistent"}, Dir: dir,
+		Name: "bash", Env: []string{"HOME=" + dir, "PATH=/nonexistent", "_Z_DATA=" + filepath.Join(dir, ".z")}, Dir: dir,
 		Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: &stderr, Umask: 0o022,
 	})
 	defer sh.close()

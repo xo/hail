@@ -135,3 +135,4 @@ number means a decision of hail.
 | [D120](D120-a-search-that-passes-its-limit-is-an-error.md) | A search that passes its limit is an error | Decided. Amends D86 |
 | [D121](D121-one-function-finds-the-local-time-zone.md) | One function finds the local time zone | Decided |
 | [D122](D122-perl-starts-programs-on-windows-through-hail.md) | Perl starts programs on Windows through hail | Decided |
+| [D124](D124-git-is-a-thin-command-line-over-go-git.md) | git is a thin command line over go-git | Decided |

@@ -5817,6 +5817,47 @@ the modes that it gets with util-linux, and `genfstab` gave the same text.
 Left for later: `--poll` needs a wait for a change of `/proc/self/mountinfo`, which
 `applet.Host` does not have.
 
+## W295. The applet git: Done
+
+D124 says what the applet is for and what it leaves out. "git" in
+[APPLETS.md](APPLETS.md) lists its commands. With a `PATH` that had links to hail,
+the compiler and `make` but no git, it fetched and built these projects on
+2026-12-27: lua v5.4.7, zlib v1.3.1, jq 1.7.1 with its submodule, and fzf v0.60.0
+with `go build`.
+
+The scripts of jq and of fzf ask for `git describe`, so the applet has a small one, as
+the exception of D124. With it, `jq --version` prints `jq-1.7.1`, and `make` of fzf
+gets its version alone. `TestDescribeRandom` compares it with Git on random histories
+with merges.
+
+Those builds also asked for three things that the applet does not have. None of them
+stopped a build:
+
+- `git cat-file blob COMMIT:go.mod`, by `go build` at a tag. The build goes on, and
+  the version in the binary is right.
+- `git for-each-ref --merged=COMMIT`, by `go build` at a commit without a tag. The
+  build goes on, and the version in the binary is `(devel)`. The commit and its time
+  are right.
+- `git symbolic-ref --short HEAD`, in a part of the Makefile of fzf for releases.
+
+The tests pass on Linux, macOS, FreeBSD, NetBSD, OpenBSD and Windows 11. The first run
+on Windows, on 2026-12-27, found these faults, which are now corrected:
+
+- The applet made real links, and Git for Windows writes plain files. The applet now
+  knows `core.symlinks` (D124).
+- The address of a local repository was a path of the shell, such as `/tmp/src`.
+- The repository of a submodule had no `core.filemode=false`, so Git found a change in
+  each file that can run. `add` and `commit -a` also took the mode of such a file away.
+- The applet did not read `core.autocrlf` in the system file of Git for Windows, and
+  gave go-git only the value in the file of the repository.
+- The applet did not read `~/_netrc`.
+- An applet that runs as its own process could not start a script on Windows. The
+  runner in `applet` now starts one through `sh` of `PATH`, or through hail
+  (`applet/winscript.go`).
+
+Two tests do not run on Windows: the one with the server `git http-backend`, and the one
+that sends SIGINT.
+
 ## W296. Keep the history and the data file of z in the state directory: Done
 
 Done on 2026-12-27, as the maintainer asked. D116 holds the rule. The history of hail

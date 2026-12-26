@@ -955,6 +955,24 @@ case ten times and keeps the longest answer.
 A build by TinyGo does not hold these packages (D89), so their tests run under Go
 only.
 
+### Testing git
+
+The tests in `applets/git` make their own repositories, and serve them over http,
+https, ssh and the protocol of git on 127.0.0.1. They do not use the internet, and
+they do not read the configuration of the user:
+
+```bash
+contrib/contain.sh timeout 300 go test ./applets/git
+```
+
+When `PATH` has a real git, the tests compare the files, the output and the
+repository with it. The last comparison was with Git 2.98.0. `TestAttack` holds the
+repositories that try to write outside of the work tree. Run all of them after an
+update of go-git (D124).
+
+`TestDescribeRandom` compares `git describe` on random histories. The variable
+`HAIL_DESCRIBE_RUNS` sets how many, such as 1000 after a change to `describe.go`.
+
 ### Testing nmap
 
 The tests of `nmap` never scan another host. They are in `applets/nmap`, and

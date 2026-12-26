@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"runtime"
 	"slices"
 	"strings"
 	"syscall"
@@ -154,7 +155,10 @@ func newWorld(t *testing.T) *world {
 			t.Fatal(err)
 		}
 	}
-	w.link("../../sdb1", `/dev/disk/by-label/my\x20disk`)
+	if runtime.GOOS != "windows" {
+		// A name with a backslash is no name of a file on Windows.
+		w.link("../../sdb1", `/dev/disk/by-label/my\x20disk`)
+	}
 	w.link("../../sdb1", "/dev/disk/by-uuid/1234-ABCD")
 	w.link("../../sda1", "/dev/disk/by-label/root")
 	return w
@@ -323,6 +327,9 @@ func TestRequests(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
+			if runtime.GOOS == "windows" && test.name == "a label" {
+				t.Skip("the label has a space, which is a backslash in the name of its link")
+			}
 			w := newWorld(t)
 			w.link("new", "/mnt/link")
 			if out, errs, st := w.do(test.args...); out != "" || errs != "" || st != 0 {

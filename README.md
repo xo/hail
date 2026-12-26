@@ -94,7 +94,7 @@ has no program of its name:
 | Files and text | the commands of coreutils, `find`, `grep`, `sed`, `awk`, `diff`, `patch`, `less`, `nano` |
 | Languages | `perl`, `python3`, `bc`, `jq` |
 | Archives | `tar`, `zip`, `7z`, `rar`, `gzip`, `xz`, `zstd` |
-| Network | `ssh`, `sshd`, `scp`, `curl`, `wget`, `dig`, `ping`, `mtr`, `nmap`, `nc` |
+| Network | `ssh`, `sshd`, `scp`, `curl`, `wget`, `git` (the part that fetches and checks out), `dig`, `ping`, `mtr`, `nmap`, `nc` |
 | System | `tmux`, `btop`, `top`, `ps`, `ss`, `lsof`, `ip`, `lsblk` |
 
 ```bash

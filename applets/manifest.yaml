@@ -52,6 +52,11 @@
 # binary of its own. The field bits64 is true for a command that no target
 # of 32 bits builds.
 #
+# The field process is true for an applet that the shell runs only as a copy
+# of hail, such as git, whose library can end the process that it is in
+# (D124). The applet stays a package under applets/ and has a binary of its
+# own.
+#
 # docs/APPLETS.md groups the rows in tables and gives the plan. Where the two
 # differ, this file holds the current state.
 
@@ -159,6 +164,11 @@ references:
     release: "1.0"
     license: GPL-3.0-or-later
     arch: gettext
+  git:
+    program: Git
+    release: "2.98.0"
+    license: GPL-2.0-only
+    arch: git
   grep:
     program: GNU grep
     release: "3.12"
@@ -1291,6 +1301,17 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Login, users and the first process. A fault there locks a system."
+  - name: git
+    lists: [other]
+    tier: "3"
+    browser: false
+    tinygo: false
+    wasip1: false
+    process: true
+    reference: git
+    package: git
+    job: always
+    reason: "The maintainer decided on 2026-12-27 that git is a thin command line over the library go-git, for a machine without git: it fetches the source of a project, checks out a version, and lets the compiler of the system build it (D124, W295). It has no feature of Git that go-git lacks, such as merge and rebase."
   - name: git-icdiff
     lists: [other]
     tier: "3"

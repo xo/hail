@@ -206,6 +206,18 @@ var members = map[string]memberPolicy{
 		allow: set("New", "RRToType"),
 		other: "network",
 	},
+	// git opens each repository on a file system that it makes from vfs
+	// (D124). These functions of go-git open the files of the system by
+	// themselves.
+	"github.com/go-git/go-git/v6": {
+		deny: map[string]string{
+			"PlainInit":            "files",
+			"PlainOpen":            "files",
+			"PlainOpenWithOptions": "files",
+			"PlainClone":           "files",
+			"PlainCloneContext":    "files",
+		},
+	},
 	"github.com/xo/ox": {
 		deny: map[string]string{
 			"Run":                       "process",
@@ -396,6 +408,39 @@ var allowImports = set(
 	// the reader of a key in a build by TinyGo (sshconf)
 	"crypto/ecdsa", "crypto/ed25519", "crypto/elliptic", "encoding/pem",
 	"golang.org/x/crypto/ssh/agent", "golang.org/x/crypto/ssh/knownhosts",
+	// the library of Git, for the applet git (D124), read on 2026-12-27.
+	// It reads and writes files through the billy.Filesystem that the
+	// applet makes from vfs. The applet gives it the connection or the
+	// dialer of each transport, and does not use its transport of SSH,
+	// which opens the files of the user.
+	"github.com/go-git/gcfg/v2", "github.com/go-git/go-billy/v6",
+	"github.com/go-git/go-billy/v6/util", "github.com/go-git/go-git/v6",
+	"github.com/go-git/go-git/v6/config",
+	"github.com/go-git/go-git/v6/plumbing",
+	"github.com/go-git/go-git/v6/plumbing/cache",
+	"github.com/go-git/go-git/v6/plumbing/client",
+	"github.com/go-git/go-git/v6/plumbing/filemode",
+	"github.com/go-git/go-git/v6/plumbing/format/config",
+	"github.com/go-git/go-git/v6/plumbing/format/gitattributes",
+	"github.com/go-git/go-git/v6/plumbing/format/gitignore",
+	"github.com/go-git/go-git/v6/plumbing/format/idxfile",
+	"github.com/go-git/go-git/v6/plumbing/format/index",
+	"github.com/go-git/go-git/v6/plumbing/format/packfile",
+	"github.com/go-git/go-git/v6/plumbing/format/revfile",
+	"github.com/go-git/go-git/v6/plumbing/object",
+	"github.com/go-git/go-git/v6/plumbing/storer",
+	"github.com/go-git/go-git/v6/plumbing/transport",
+	"github.com/go-git/go-git/v6/plumbing/transport/file",
+	"github.com/go-git/go-git/v6/plumbing/transport/git",
+	"github.com/go-git/go-git/v6/plumbing/transport/http",
+	"github.com/go-git/go-git/v6/storage",
+	"github.com/go-git/go-git/v6/storage/filesystem",
+	"github.com/go-git/go-git/v6/storage/filesystem/dotgit",
+	"github.com/go-git/go-git/v6/storage/memory",
+	"github.com/go-git/go-git/v6/utils/diff",
+	"github.com/go-git/go-git/v6/utils/merkletrie",
+	"github.com/go-git/go-git/v6/x/plugin",
+	"github.com/sergi/go-diff/diffmatchpatch",
 	// the widths of characters on a terminal, for hail nano (D58). The
 	// module is in every build of hail through rline. Its init reads
 	// RUNEWIDTH_EASTASIAN and the locale of the process, so an applet

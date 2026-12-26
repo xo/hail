@@ -74,6 +74,8 @@ type row struct {
 	// Guest is true for a program that runs only as a copy of hail, such as
 	// perl (D52). Its package is under guests/.
 	Guest bool `yaml:"guest"`
+	// Process is true for an applet that always runs as a copy of hail.
+	Process bool `yaml:"process"`
 	// Bits64 is true for a command that no target of 32 bits builds.
 	Bits64 bool `yaml:"bits64"`
 }

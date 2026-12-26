@@ -83,6 +83,7 @@ var known = map[string]Info{
 	"fuser":         {Program: "psmisc", Release: "23.7", Line: "fuser (PSmisc) 23.7"},
 	"getfattr":      {Program: "attr", Release: "2.6.0", Line: ""},
 	"getopt":        {Program: "util-linux", Release: "2.42.4", Line: "getopt from util-linux 2.42.4"},
+	"git":           {Program: "Git", Release: "2.98.0", Line: "", Job: JobAlways, Process: true},
 	"git-icdiff":    {Program: "icdiff", Release: "2.0.10", Line: "icdiff version 2.0.10"},
 	"grep":          {Program: "GNU grep", Release: "3.12", Line: "grep (GNU grep) 3.12", Job: JobStdin},
 	"groups":        {Program: "GNU coreutils", Release: "9.13", Line: "groups (GNU coreutils) 9.13"},

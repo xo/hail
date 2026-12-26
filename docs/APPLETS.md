@@ -129,6 +129,7 @@ checks the SHA-256 sum of each archive:
 | GNU coreutils 9.13 | 109 | The programs of `build-aux/gen-lists-of-programs.sh`, without `libstdbuf.so`, and with `install` for `ginstall`. The reference of most applets, and its tests. |
 | BusyBox 1.38.0 | 440 | The first argument of each `APPLET` macro in the lines `//applet:` of the sources. Its tests. |
 | toybox 0.8.15 | | Its tests, under the 0BSD license, and the code to read for `patch` (W106). |
+| Git 2.98.0 | | The reference of `git`. Its tests run the Git of the host when `PATH` has one (D124, W295). |
 | icdiff 2.0.10 | | The reference of `icdiff` and `git-icdiff`, run by Python 3.14, and the cases of its `test.sh` (D51, W133). |
 
 The two lists share 93 names, so 456 names are candidates.
@@ -163,6 +164,8 @@ that stay for later. The first tier of W260 came into hail that day too: `btop`
 and `mpstat` (W263), and `getfattr`, `setfattr`, `last` and `lastb` (W264).
 On 2026-12-27 `lsof` (W286), `lsns` and `lsmem` (W287), `lspci`, `lsusb` and
 `lsscsi` (W288), `mount` and `umount` (W289), and `findmnt` (W294) followed.
+On 2026-12-27 the maintainer added `git` to that list, as a thin command line over
+a library (D124, W295).
 `applets/manifest_test.go` fails on a name of either release with no row, when
 the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
 sources.
@@ -345,7 +348,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211, W231, W260, W262 to W264 and W294 add:
+that W203 to W211, W231, W260, W262 to W264, W294 and W295 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -367,6 +370,7 @@ that W203 to W211, W231, W260, W262 to W264 and W294 add:
 | `findmnt` | 3 | It reads `/proc/self/mountinfo` or an fstab, and has the formats of libsmartcols. "findmnt" below says what is off (W294). |
 | `lscpu` | 3 | It reads `/proc/cpuinfo` and `/sys`, and has the formats of libsmartcols. "lscpu" below says what is off (W263). |
 | `ss` | 3 | The sockets of the system, with the format of iproute2. "ss and netstat" below lists what each system has (W262). |
+| `git` | 3 | The part of Git that fetches a project and checks it out, on the library go-git. "git" below lists what is in (W295, D124). |
 | `lsmem` | 3 | The blocks of memory of Linux, in the formats of libsmartcols. "lsns and lsmem" below says what differs (W287). |
 | `lsns` | 3 | The namespaces of Linux, as a list, a tree or JSON. "lsns and lsmem" below says what differs (W287). |
 
@@ -1426,6 +1430,115 @@ the headers of `-i` and `-D` with the header `Date` hidden, the output of
 YAML cases need no server. They cover the faults of the arguments and
 connections to the closed port 1 of 127.0.0.1. No test needs the
 internet.
+
+### git
+
+`git` is for a machine that has no git: it fetches the source of a project, checks
+out the right version, and leaves the build to the compiler of the system. It is a
+thin command line over the library go-git (D124, W295). The Git of the system wins
+when `PATH` has one, as for every applet.
+
+| Commands | What is in |
+| --- | --- |
+| `clone` | `-b` with a branch or a tag, `--depth`, `--single-branch`, `--no-tags`, `--recurse-submodules`, `--shallow-submodules`, `-o`, `-n`, `--bare`, `-q` and `--progress` |
+| `checkout`, `switch`, `restore` | A branch, a tag or a commit, a new branch, and files from the index or from `HEAD` |
+| `reset`, `clean` | `--hard`, `--mixed`, `--soft`, and `-n`, `-f`, `-d`, `-x` and `-X` |
+| `fetch`, `pull` | `--depth`, `--unshallow`, `--tags`, `--prune`, and a branch, a tag or a commit by name. `pull` only goes forward. |
+| `submodule` | `init`, `update` with `--init` and `--recursive`, and `status` |
+| `remote`, `ls-remote`, `init` | |
+| `status`, `log`, `rev-list`, `show`, `diff`, `ls-files` | The text for a person, `--short`, `--porcelain`, and `--format` with the letters that scripts use |
+| `branch`, `tag`, `rev-parse`, `config` | `config` only reads |
+| `describe` | `--tags`, `--always`, `--abbrev`, `--dirty`, `--long`, `--exact-match`, `--match` and `--exclude`, for one commit |
+| `add`, `commit`, `push`, `rm`, `mv` | No signatures |
+
+A command or an option that is not there ends with a message, as in
+`git: hail has no 'git merge': the library go-git cannot merge two histories`.
+
+#### What to know before you use it
+
+- A clone that fails or that Ctrl-C stops removes what it made. It keeps a folder that
+  was there.
+- `--depth 1` saves most of the time and of the disk for a large project. A clone of
+  1.3 GB needed 558 MB of memory.
+- A clone with `--depth` or `--single-branch` gets no tags, except the one that `-b`
+  names. `git fetch --tags` gets the others. Git gets the tags of the commits that it
+  fetched.
+- A repository in the format reftable, which Git 2.98 makes by default, gives an error
+  that names the reason. `git init --ref-format=files` of Git makes one that the applet
+  can read.
+- `pull` stops when it is not a fast-forward, because go-git cannot merge.
+- `push` refuses a shallow repository and a repository in a local folder. go-git has
+  open faults there.
+- `restore --source` and `checkout COMMIT -- FILE` take `HEAD` only.
+- `describe` needs the tags and the commits up to one of them. After a clone with
+  `--depth 1` it finds only a tag of the commit itself. When a commit is not newer than
+  its parent, the number of commits can differ from that of Git. Both can then be
+  wrong, because both walk by time.
+- `status` shows a rename as a file that is gone and a new one. `submodule status`
+  shows the short name of the commit in parentheses, where Git shows `describe`.
+- `config` does not write. A script that runs
+  `git config --global --add safe.directory DIR` gets an error. The applet does not
+  need this setting, because it runs no program that a repository names.
+- `go build` gets the commit, its time and the version of a tag. `go` gets a module
+  from a proxy. It cannot get one directly from a repository, because it needs
+  `git cat-file` and `git archive` for that.
+
+#### Files and attributes
+
+The applet refuses a tree with a name that leads out of the work tree or into `.git`,
+such as `..`, `.GIT` or `git~1`. It never writes through a link of the repository.
+
+| Setting | What happens |
+| --- | --- |
+| `core.autocrlf` | go-git applies it. It changes each text, also one that has CR LF in the repository, which Git leaves alone. |
+| `core.symlinks` | With `false`, each link of the repository is a plain file that holds the target, as in Git. This is the default on Windows, and there the applet writes the setting into each new repository. |
+| `core.filemode` | With `false`, a commit keeps the mode that a tracked file has in the repository. A new file cannot run. The applet writes `false` on Windows. |
+| The attribute `text` | `add` refuses a text whose lines end in CR LF, because go-git does not change them to LF. |
+| Files of LFS | The checkout stops and names them. With `GIT_LFS_SKIP_SMUDGE=1`, it writes the pointers. |
+| `eol=crlf`, `working-tree-encoding`, `ident` | A warning names the files. They get the content that the repository has. |
+| Other filters | The files get the content that the repository has, as in Git without the program of the filter. `add` refuses such a file. |
+
+#### Connections
+
+- The applet speaks `https`, `http`, `ssh`, `git` and `file`, and takes a local
+  folder. It starts no `git-upload-pack` for a local folder.
+- The authorities of TLS come from where `curl` of hail gets them, and also from
+  `GIT_SSL_CAINFO` and `http.sslCAInfo`. The proxy comes from `http.proxy`,
+  `https_proxy`, `http_proxy`, `all_proxy` and `no_proxy`.
+- For `ssh`, it runs the applet `ssh`, with the same `known_hosts`, configuration and
+  agent. The check of the key of the host is always on. `GIT_SSH_COMMAND` and
+  `GIT_SSH` name another program.
+- A login comes from the URL, from `~/.netrc` or from the program of `GIT_ASKPASS`.
+  On Windows, `~/_netrc` counts when there is no `~/.netrc`.
+  A message never shows the password of a URL.
+- `url.BASE.insteadOf` works. `http.extraHeader` and `include.path` do not.
+- A submodule from a local folder needs `protocol.file.allow=always`, as in Git.
+
+#### git on Windows
+
+- The applet and Git for Windows can work on the same repository. The address of a
+  local repository goes into the configuration as a path of Windows, such as
+  `C:/src/project`, because Git for Windows cannot read `/c/src/project`.
+- The installer of Git for Windows writes `core.autocrlf=true` into its file
+  `etc/gitconfig`. The applet reads that file when Git for Windows is on `PATH`, so
+  both write the same files. Without Git for Windows, a text keeps the LF of the
+  repository.
+- When you type a path with `\`, Git keeps it in the address of a repository, and the
+  applet writes it with `/`.
+- `core.symlinks=true` gives real links. The user must then have the right to make
+  them, as in the developer mode of Windows.
+- `ssh` can be the applet, the one of Windows or the one of Git for Windows. The first
+  one on `PATH` counts.
+- A program of `GIT_ASKPASS` can be a script. The `sh` or the `bash` on `PATH` runs it.
+  Where `PATH` has none, hail runs it.
+
+#### Programs that look for git
+
+`make`, `npm`, `go` and other programs look for a file `git` on `PATH`. They do not
+know the applets, so they need a link. `hail --install-links=DIR` makes it with all
+others. If `DIR` comes before the folder of a real git on `PATH`, the link hides that
+git. Put `DIR` last, or remove the link `git`. `git-icdiff` needs a real git, because
+it runs `git difftool`.
 
 ### curl and wget in a browser
 
@@ -3562,7 +3675,9 @@ that fails. A row with `tinygo: false`, such as `curl`, does the same for a
 build by TinyGo, in `applets/all/<name>_tinygo.go` (D78). Its tags leave out
 the browser build, where TinyGo builds the applet too (D80). A row with
 `wasip1: false`, such as `dig`, has the other two fields too. The file for
-TinyGo then holds for WASI with both compilers (D89). Each guest has
+TinyGo then holds for WASI with both compilers (D89). A row with
+`process: true`, such as `git`, names an applet that the shell always runs as a copy
+of hail (D124). Each guest has
 such a file for every build by TinyGo. The generator joins the tools of rule 13 of AGENTS.md, and rules 4, 12 and
 14 do not apply to it.
 
@@ -4088,6 +4203,8 @@ When the tests run:
   and Python, which are under the PSF license. `icdiff` is written from
   the behavior of icdiff, and not from its code (W133). The same holds for
   `shasum`, whose reference is under the license of Perl.
+- `git` uses go-git and go-billy, under Apache-2.0 (D124). It has no code and no text
+  of Git, which is under version 2 of the GPL.
 - `nmap` takes nothing from Nmap, whose license hail cannot take (D93). Its names
   of ports are a copy of the registry of IANA, which is under CC0 1.0, in
   `applets/internal/services/iana` (W265).

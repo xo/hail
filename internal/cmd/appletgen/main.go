@@ -121,6 +121,10 @@ type row struct {
 	// such as perl, or as a standalone binary (D95). Its package is under
 	// guests/, and it builds with Go only.
 	Guest bool `yaml:"guest"`
+	// Process is true for an applet that the shell runs only as a copy of
+	// hail, such as git, whose library starts goroutines that no recover
+	// covers (D124). A guest always runs so.
+	Process bool `yaml:"process"`
 	// Bits64 is true for a command that no target of 32 bits builds, such
 	// as perl (D65).
 	Bits64 bool `yaml:"bits64"`
@@ -277,7 +281,7 @@ func knownFile(m *manifest) ([]byte, error) {
 		case "stdin":
 			b.WriteString(", Job: JobStdin")
 		}
-		if r.Guest {
+		if r.Guest || r.Process {
 			b.WriteString(", Process: true")
 		}
 		b.WriteString("},\n")
