@@ -63,6 +63,38 @@ A change that `xo/terminfo` needs goes to that repository.
 
 `internal/pty` calls nothing of tmux, so another part of hail can use it.
 
+## The guest and hail
+
+The guest takes its arguments, environment, directory and standard streams from
+`applet.Invocation`, as Python and Perl do. The streams must be files, because
+the client passes them to the server. The list of users, with the home folder and
+the shell of the user, comes from the invocation too. `guests/internal/host` holds
+the code that more than one guest needs.
+
+On Windows the invocation holds the paths of the shell, such as `/c/x`. tmux opens
+files without hail, so the guest turns the directory and the variables back into
+paths of Windows. The variable `Path` is `PATH` in tmux there.
+
+The port uses `regex` of hail, `xo/terminfo` and `xo/ox`, as other parts of hail
+do. For the rest it keeps code of its own, because hail follows GNU and bash, and
+tmux must follow C tmux (D108). These comparisons ran on 2026-12-26:
+
+| In the port | In hail | Compared | Different answers |
+| --- | --- | ---: | ---: |
+| `internal/width` | `applets/internal/width` | 1,114,112 code points | 806,409, most of them with no character |
+| `internal/strftime` | `applets/internal/date` | 160,000 random formats and times | 36,690 |
+| `internal/fnmatch` | the module `pattern` | 200,000 random patterns and texts | 77 |
+| `internal/json` | `encoding/json` of Go | 100,000 random texts | 8,023 that only Go takes, and 6,005 that it writes in another way |
+| `internal/colour`, the nearest of 256 colors | the applet `btop` | 16,777,216 colors | 724,683 |
+| `internal/cerr` | `internal/errtext` | the errors of Linux | 0 on Linux |
+
+`internal/errtext` gives the texts of Linux on every system. C tmux gives those of
+its own system, and so does the port. Between 18 and 25 texts differ on macOS and
+the BSDs, and Windows has texts of its own.
+
+Go does not let the port import a package from `applets/internal`. A package that
+both need must first move, for example to `internal`.
+
 ## The event loop
 
 One goroutine owns the state (D102). It takes events from a queue: bytes from a

@@ -3260,7 +3260,8 @@ such a file for every build by TinyGo. The generator joins the tools of rule 13 
 
 Some applets are large Go programs that must have a process of their own,
 such as `python3`, `perl` and `tmux` (D52). A row of the manifest with `guest: true`
-names one. Its package is a folder under `guests/`, and it builds with Go only. The main function of hail is the package
+names one. Its package is a folder under `guests/`, and it builds with Go only.
+`guests/internal/host` holds the code that guests share. The main function of hail is the package
 `app`, and `main.go` at the root calls it (W86).
 
 Another module can build hail with commands of its own. It calls `app.Main`
@@ -3375,6 +3376,9 @@ tmux set-option -g default-shell /usr/local/bin/hail
 ```
 
 On Windows a new pane opens hail, unless `SHELL` holds a path of Windows. [TMUX.md](TMUX.md) lists what differs on each system.
+
+`TestTmux` in the root runs the guest from the shell, through a link and with
+`--applet=tmux`. `TestStandalone` does the same with the standalone binary.
 
 ### Python and Perl
 

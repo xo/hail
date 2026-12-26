@@ -4,6 +4,7 @@ on:
     paths: &paths
       # The applet tmux, and the code of hail that runs it (D96)
       - guests/tmux/**
+      - guests/internal/**
       - cmd/tmux/**
       - applet/**
       - regex/**

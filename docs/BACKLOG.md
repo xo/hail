@@ -5513,13 +5513,18 @@ results. One fault of the port came out of them, and it is corrected.
 D96 moves the code, the history, the decisions and the backlog of `xo/tmux` into
 hail. The guest and the port are one package.
 
-## W285. Make the guest tmux like the other guests
+## W285. Make the guest tmux like the other guests: Done
 
-The port came from a repository of its own, so it has its own form of things that
-hail has. Bring it to the form of `guests/python` and `guests/perl`:
+The port came from a repository of its own, so it had its own form of things that
+hail has. It now has the form of `guests/python` and `guests/perl`:
 
-- Take the arguments, the environment, the directory and the files from
-  `applet.Invocation`, and put code that two guests share in `guests/internal`.
-- Use the packages of hail for the width of a character, for `strftime` and for
-  `fnmatch`, when the answers of the tests stay the same.
-- Test the guest from the shell, as `python_test.go` in the root does.
+- The guest takes the arguments, the environment, the directory, the streams and
+  the user from `applet.Invocation`. `guests/internal/host` holds the code that two
+  guests share.
+- The port keeps its packages for the width of a character, for `strftime`, for
+  `fnmatch`, for JSON and for colors, because those of hail give other answers.
+  "The guest and hail" in [TMUX.md](TMUX.md) has the numbers.
+- `TestTmux` in the root runs the guest from the shell.
+
+No test ran on Windows, macOS or the BSDs after this change. The code passes
+`go vet` for each of them.
