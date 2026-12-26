@@ -602,7 +602,9 @@ func sessions() []session {
 			steps: []step{
 				{send: "for i in 1 2; do sleep 30; echo i=$i; done" + keyEnter, expect: ""},
 				{send: keyCtrlZ, expect: "test$ "},
-				{send: "kill %1" + keyEnter, expect: "test$ "},
+				// The job ends before or after the next prompt, in bash too, so
+				// the line waits for it.
+				{send: "kill %1; sleep 0.5" + keyEnter, expect: "test$ "},
 				{send: "echo next" + keyEnter, expect: "test$ "},
 			},
 		},
