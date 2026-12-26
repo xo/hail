@@ -47,7 +47,7 @@ runs as WebAssembly.
   without MSYS or Cygwin, and it builds with [TinyGo][tinygo] and for
   WebAssembly.
 - One binary also holds more than 250 commands, such as `ls`, `grep`, `tar`,
-  `curl`, `jq`, `ssh`, `python3` and `perl`. A script can use them on a
+  `curl`, `jq`, `ssh`, `tmux`, `python3` and `perl`. A script can use them on a
   machine that lacks them.
 - The interactive shell has line editing in emacs or vi mode, your inputrc,
   history, Tab completion that works with bash-completion, colors as you

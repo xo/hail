@@ -43,9 +43,9 @@ var hail = &policy{
 		},
 		{
 			pkg:   "github.com/xo/hail/applets/all",
-			files: []string{"perl.go", "python.go", "python3.go"},
+			files: []string{"perl.go", "python.go", "python3.go", "tmux.go"},
 			rules: []string{"import"},
-			reason: "These files put Python and Perl in the build (D76). Each of the two always runs in a process of its own, " +
+			reason: "These files put Python, Perl and tmux in the build (D76, D94). Each one always runs in a process of its own, " +
 				"as a copy of hail (D52), so the rules for code that runs inside the shell do not hold for it",
 		},
 		{

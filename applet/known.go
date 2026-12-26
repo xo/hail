@@ -216,6 +216,7 @@ var known = map[string]Info{
 	"test":          {Program: "GNU coreutils", Release: "9.13", Line: "test (GNU coreutils) 9.13"},
 	"time":          {Program: "GNU time", Release: "1.10", Line: "time (GNU Time) 1.10"},
 	"timeout":       {Program: "GNU coreutils", Release: "9.13", Line: "timeout (GNU coreutils) 9.13"},
+	"tmux":          {Program: "tmux", Release: "next-3.9", Line: "", Job: JobAlways, Process: true},
 	"top":           {Program: "procps-ng", Release: "4.0.8", Line: "top from procps-ng 4.0.8", Job: JobAlways},
 	"touch":         {Program: "GNU coreutils", Release: "9.13", Line: "touch (GNU coreutils) 9.13"},
 	"tr":            {Program: "GNU coreutils", Release: "9.13", Line: "tr (GNU coreutils) 9.13", Job: JobStdin},

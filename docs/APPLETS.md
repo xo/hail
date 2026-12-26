@@ -2870,7 +2870,7 @@ such a file for every build by TinyGo. The generator joins the tools of rule 13 
 14 do not apply to it.
 
 Some applets are large Go programs that must have a process of their own,
-such as `python3` and `perl` (D52). A row of the manifest with `guest: true`
+such as `python3`, `perl` and `tmux` (D52). A row of the manifest with `guest: true`
 names one. Its package is a folder under `guests/`, it has no standalone
 binary, and it builds with Go only. The main function of hail is the package
 `app`, and `main.go` at the root calls it (W86).
@@ -2951,6 +2951,32 @@ W88 measures the size that each such applet adds: the size of the stripped
 build with it, less the size without it, for Go and for TinyGo. Modules that
 two applets share count once. The maintainer decided on 2026-12-06 that no
 build has a limit of size for now.
+
+### tmux
+
+D94 holds the rules. The applet `tmux` runs `github.com/xo/tmux`, a port of tmux
+to pure Go, which follows the version `next-3.9`. It has the commands, the keys,
+the options and the files of tmux. It builds with Go only, and stays out of the
+browser build. This tag leaves it out of a build:
+
+```sh
+go build -tags no_applet_tmux -o hail .
+```
+
+The first `tmux` starts a server, which is one more copy of hail. A list of
+processes shows it as `tmux`. The server goes on when the shell or the terminal
+ends, and `tmux attach` connects to it again. The server keeps the binary that
+started it. After an update of hail, `tmux kill-server` ends the old one.
+
+A new pane opens the shell of the user, which `SHELL` names. To open hail in each
+pane, give tmux the path of hail:
+
+```sh
+tmux set-option -g default-shell /usr/local/bin/hail
+```
+
+On Windows a new pane opens hail, unless `SHELL` holds a path of Windows. The file
+`docs/DESIGN.md` of `xo/tmux` lists what differs on each system.
 
 ### Python and Perl
 

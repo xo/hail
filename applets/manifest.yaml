@@ -338,6 +338,11 @@ references:
     release: "1.10"
     license: GPL-3.0-only
     arch: time
+  tmux:
+    program: tmux
+    release: "next-3.9"
+    license: ISC
+    arch: tmux
   tree:
     program: tree
     release: "2.3.2"
@@ -2940,6 +2945,15 @@ applets:
     package: timeout
     suites: [coreutils, toybox]
     reason: "Without a program, `env` is tier 1. With one, both run the program through the dispatch of D48, so an applet runs in hail. `timeout` ends it with status 124."
+  - name: tmux
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: tmux
+    package: tmux
+    guest: true
+    job: always
+    reason: "The maintainer decided on 2026-12-26 that hail has tmux, which github.com/xo/tmux gives (D94). The tests of that module compare it with the reference."
   - name: top
     lists: [busybox]
     tier: "3"

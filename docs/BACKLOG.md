@@ -5281,3 +5281,8 @@ today.
 The maintainer took these commands out on the same day: `ifconfig`, `route`,
 `arp`, `nameif`, `iptunnel`, `tc`, `rfkill`, `wall`, `add-shell`, `remove-shell`,
 `script` and `scriptreplay`.
+
+## W266. The guest tmux: Done
+
+D94 holds the rules, and "tmux" in [APPLETS.md](APPLETS.md) says how hail runs
+it. `go.mod` names v0.1.0 of `xo/tmux`.
