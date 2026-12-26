@@ -139,7 +139,12 @@ func (s *Shell) runAndOr(l *syntax.AndOrList) error {
 	if more {
 		s.noErrExit--
 	}
-	if err != nil {
+	if err != nil || !more {
+		return err
+	}
+	// The traps of signals run before the next pipeline, and see the status
+	// that decides whether it runs.
+	if err := s.runPending(); err != nil {
 		return err
 	}
 	for i, next := range l.Additional {
@@ -165,6 +170,9 @@ func (s *Shell) runAndOr(l *syntax.AndOrList) error {
 			s.noErrExit--
 		}
 		if err != nil {
+			return err
+		}
+		if err := s.runPending(); err != nil {
 			return err
 		}
 	}
@@ -233,6 +241,12 @@ func (s *Shell) runUntimed(p *syntax.Pipeline) error {
 	}
 	if p.Bang {
 		s.noErrExit--
+		if err == nil && len(p.Seq) > 1 {
+			// The traps of signals see the status of a longer pipeline
+			// before ! negates it, and that of one command after, as in
+			// bash.
+			err = s.runPending()
+		}
 		if err == nil {
 			s.status = boolStatus(s.status != 0)
 		}
@@ -354,6 +368,10 @@ func (s *Shell) checkErrExitTrap(trap bool) error {
 // trap ERR runs, as bash sets it after a simple command, a subshell or
 // ((. A pipeline of more commands sets PIPESTATUS itself, and [[ ]]
 // leaves it as it was.
+//
+// The traps of the signals that came during the command run first, with its
+// status. bash runs them as the trap ERR starts, so a command that fails in
+// them does not run it again.
 func (s *Shell) errExit(trap, own bool) error {
 	if s.status == 0 || s.noErrExit != 0 {
 		return nil
@@ -362,6 +380,9 @@ func (s *Shell) errExit(trap, own bool) error {
 		if action, ok := s.activeTrap(trapErr); ok {
 			if own {
 				s.setPipeStatus(s.status)
+			}
+			if err := s.runPendingInErr(); err != nil {
+				return err
 			}
 			if err := s.runTrap(trapErr, action); err != nil {
 				return err
@@ -377,6 +398,17 @@ func (s *Shell) errExit(trap, own bool) error {
 		return s.errorExit(s.status)
 	}
 	return nil
+}
+
+// runPendingInErr is runPending at the start of the trap ERR, which does not
+// run while it runs.
+func (s *Shell) runPendingInErr() error {
+	if s.running == nil {
+		s.running = make(map[int]bool)
+	}
+	s.running[trapErr] = true
+	defer delete(s.running, trapErr)
+	return s.runPending()
 }
 
 // errorExit returns the exitError of an error that ends the shell with
@@ -815,7 +847,10 @@ func (s *Shell) runCompound(c syntax.CompoundCommand, redirects *syntax.Redirect
 	if saved, restore := s.noteStdinRedir(c, redirects); restore {
 		defer func() { s.stdinRedir = saved }()
 	}
-	return s.withRedirects(redirects, func() error {
+	// bash runs the trap ERR of a subshell without its redirections, and that
+	// of (( )) and [[ ]] with them.
+	check := false
+	err := s.withRedirects(redirects, func() (err error) {
 		if ownLine > 0 {
 			s.line = ownLine
 		}
@@ -823,7 +858,8 @@ func (s *Shell) runCompound(c syntax.CompoundCommand, redirects *syntax.Redirect
 		case *syntax.CompoundCommandBraceGroup:
 			return s.runList(&c.Command.List)
 		case *syntax.CompoundCommandSubshell:
-			return s.runSubshell(c)
+			check, err = s.runSubshell(c)
+			return err
 		case *syntax.CompoundCommandForClause:
 			return s.runFor(&c.Command)
 		case *syntax.CompoundCommandSelectClause:
@@ -847,16 +883,21 @@ func (s *Shell) runCompound(c syntax.CompoundCommand, redirects *syntax.Redirect
 		}
 		return nil
 	})
+	if err != nil || !check {
+		return err
+	}
+	return s.checkErrExit()
 }
 
 // runSubshell runs a list in a subshell, on a copy of the state (D6). The
 // subshell runs on the goroutine of its caller, which waits for it anyway.
 // With job control, a subshell of the shell at the top is a job of the
 // foreground, which can stop: it runs on a goroutine of its own, so that
-// the shell can go on without it.
-func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) error {
+// the shell can go on without it. The first result is false when that job
+// stopped, and its status is not to be checked for the trap ERR and set -e.
+func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) (bool, error) {
 	if err := s.canSubshell(); err != nil {
-		return err
+		return false, err
 	}
 	list := &c.Command.List
 	t := s.timeSubshell
@@ -872,7 +913,7 @@ func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) error {
 		s.status = sub.runInSubshell(run)
 		childEnded(s.pending)
 		s.reapCoprocs()
-		return s.checkErrExit()
+		return true, nil
 	}
 	fj := newJob(jobForeground, oneLine(c.String()))
 	fj.root, fj.pid, fj.changed = sub.pending, sub.bashPid, s.jobs.changed
@@ -888,10 +929,7 @@ func (s *Shell) runSubshell(c *syntax.CompoundCommandSubshell) error {
 	}()
 	s.status = s.waitForeground(fj)
 	s.reapCoprocs()
-	if !fj.ended() {
-		return nil
-	}
-	return s.checkErrExit()
+	return fj.ended(), nil
 }
 
 // loopControl handles the error of the body of a loop. It returns whether

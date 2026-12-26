@@ -68,6 +68,9 @@ type family struct {
 	// interrupted is true after the user pressed Ctrl-C while a command of
 	// an interactive shell ran (Shell.Interrupt).
 	interrupted atomic.Bool
+	// subProgramEnded is true after a program of a subshell ended, until the
+	// shell at the top looks for the signals that it sent (runPending).
+	subProgramEnded atomic.Bool
 	// intMu holds together the two steps of a SIGINT that reaches the
 	// shell at the top (receiveInt), so that a read that gave up its line
 	// for the signal drops the queued copy of it (dropInterrupt).

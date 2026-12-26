@@ -220,10 +220,6 @@ type Shell struct {
 	// callRedirected is true while a command with redirections runs, for
 	// the function that it calls.
 	callRedirected bool
-	// intTrapNow is true when SIGINT ended the program that the shell
-	// waited for, and the trap of SIGINT is to run at once
-	// (intAfterProgram).
-	intTrapNow bool
 	// exitTrapDepth is the depth of subshells plus 1 of the shell whose
 	// trap EXIT runs, or 0.
 	exitTrapDepth int

@@ -264,6 +264,10 @@ func (s *Shell) isTop() bool {
 // s. It returns the error that ends the shell or the subshell, or the
 // change of flow that a trap asks for.
 func (s *Shell) runPending() error {
+	if s.fam.subProgramEnded.Load() && s.isTop() {
+		s.fam.subProgramEnded.Store(false)
+		s.flushSignals()
+	}
 	sigs := s.pending.take()
 	// bash runs the traps that wait in the order of their signals.
 	slices.Sort(sigs)

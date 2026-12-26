@@ -321,7 +321,7 @@ func (s *Shell) runExternal(args []string) error {
 		}
 	}
 	s.status = s.start(path, args)
-	return s.intAfterProgram()
+	return nil
 }
 
 // execStatus returns the status of a command that could not run with the
@@ -340,7 +340,7 @@ func execStatus(err error) int {
 // its status.
 func (s *Shell) runFile(path string, args []string) error {
 	s.status = s.start(path, args)
-	return s.intAfterProgram()
+	return nil
 }
 
 // start starts the file at path with the arguments args, waits for it, and
@@ -553,6 +553,11 @@ func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
 			// The signals that the program sent to hail reach the queue
 			// before the shell goes on, as in bash.
 			s.flushSignals()
+			if !s.isTop() {
+				// A program of a subshell can send one too. The shell at
+				// the top looks for it when it goes on (runPending).
+				s.fam.subProgramEnded.Store(true)
+			}
 			if st.Signal != nil && s.job != nil && !s.isTop() {
 				// So do the signals that it sent to the group of the job.
 				s.job.flushKeeper()
@@ -615,26 +620,6 @@ func (s *Shell) programKilled(pid, n int, core bool) {
 	s.killedAs(pid, n, core, s.commandText1())
 }
 
-// intAfterProgram runs the trap of SIGINT at once when SIGINT ended the
-// program that the shell waited for, as wait_for of bash does with
-// maybe_call_trap_handler, before the trap ERR and set -e. $? stays the
-// status of the program.
-func (s *Shell) intAfterProgram() error {
-	if !s.intTrapNow {
-		return nil
-	}
-	s.intTrapNow = false
-	t := s.traps[sigINT]
-	if t == nil || t.action == "" {
-		return nil
-	}
-	s.pending.drop(sigINT)
-	status := s.status
-	err := s.runTrap(sigINT, t.action)
-	s.status = status
-	return err
-}
-
 // killedAs is programKilled for the program or the job with the text
 // text, as jobs prints it.
 func (s *Shell) killedAs(pid, n int, core bool, text string) {
@@ -660,7 +645,6 @@ func (s *Shell) killedAs(pid, n int, core bool, text string) {
 			_, _ = io.WriteString(s.files.writer(1), "\n")
 		case t != nil && t.action != "":
 			s.pending.push(sigINT)
-			s.intTrapNow = true
 		case t != nil:
 		case s.opts.interactive:
 			s.interruptedByChild()

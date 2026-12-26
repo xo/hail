@@ -159,14 +159,21 @@ func (s *Shell) reportedExit(prev int) (int, bool) {
 }
 
 // runSimple runs a simple command.
-func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
+func (s *Shell) runSimple(c *syntax.SimpleCommand) (err error) {
 	line, hasLoc := simpleLine(c)
 	if hasLoc {
 		s.line = s.lineBase + line
 	}
 	s.adjustLine()
 	s.curSimple = c
-	errTrap := s.errTrapSet()
+	errTrap, check := s.errTrapSet(), false
+	// This runs after every other defer. bash runs the trap ERR once the
+	// redirections and the assignments of the command are gone.
+	defer func() {
+		if check && err == nil {
+			err = s.checkErrExitTrap(errTrap)
+		}
+	}()
 	// The commands of the trap DEBUG and of the words are not the command
 	// of the stage or of the job (stageCommand). It is again as the
 	// command runs.
@@ -210,7 +217,9 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 	s.prevCmdName = prevName
 	if len(args) == 0 {
 		s.cmdName = ""
-		return s.runAssignments(assigns, redirects, substs)
+		errTrap = true
+		check, err = s.runAssignments(assigns, redirects, substs)
+		return err
 	}
 	s.cmdName = args[0]
 	saved := s.files
@@ -245,7 +254,8 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 				// bash makes the redirections of an external command after
 				// it forks, and the discard ends the child only.
 				s.status = 1
-				return s.checkErrExit()
+				errTrap, check = true, true
+				return nil
 			}
 			err = s.redirectFailed(err)
 			if err == nil && s.opts.on("posix") && specialBuiltins[args[0]] && !s.opts.interactive {
@@ -335,7 +345,8 @@ func (s *Shell) runSimple(c *syntax.SimpleCommand) error {
 		// command.
 		s.line = s.lineBase + line
 	}
-	return s.checkErrExitTrap(errTrap)
+	check = true
+	return nil
 }
 
 // errTrapSet reports whether the trap ERR runs here. It is not inlined,
@@ -439,10 +450,12 @@ func (s *Shell) unexportUnderscore() {
 // assignments change the variables of the shell, and its redirections open
 // and close their files. Its status is that of the last command
 // substitution that it ran, or 0. substs is s.substs before the command.
-func (s *Shell) runAssignments(assigns []*syntax.Assignment, redirects []syntax.IoRedirect, substs int) error {
+// check asks the caller for the trap ERR and set -e, after the redirections
+// are gone.
+func (s *Shell) runAssignments(assigns []*syntax.Assignment, redirects []syntax.IoRedirect, substs int) (check bool, err error) {
 	for _, a := range assigns {
 		if err := s.assign(a, false); err != nil {
-			return err
+			return false, err
 		}
 	}
 	if s.substs == substs {
@@ -459,17 +472,14 @@ func (s *Shell) runAssignments(assigns []*syntax.Assignment, redirects []syntax.
 		for _, r := range redirects {
 			if err := s.redirect(r); err != nil {
 				s.keepFdVars(saved)
-				return s.redirectFailed(err)
+				return false, s.redirectFailed(err)
 			}
 		}
 		s.keepFdVars(saved)
 	}
-	if s.substs != substs {
-		// A command substitution that failed fails the command, and set -e
-		// applies, as in x=$(false).
-		return s.checkErrExit()
-	}
-	return nil
+	// A command substitution that failed fails the command, and set -e
+	// applies, as in x=$(false).
+	return s.substs != substs, nil
 }
 
 // assign runs an assignment. With temp, the variable goes to the scope of
