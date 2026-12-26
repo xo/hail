@@ -1,0 +1,232 @@
+# The cases of the applet findmnt (D51). internal/cmd/appletgolden records
+# the answers of findmnt of util-linux to them in golden/findmnt.yaml. The
+# mounts of a host differ, so each case reads a table or an fstab of its own.
+# findmnt_test.go checks what differs from util-linux on purpose, and
+# reference_test.go compares the mounts of the host.
+cases:
+  - name: the tree
+    files: &files
+      - path: mi
+        data: |
+          25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@
+          26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw
+          30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro
+          31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home
+          33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw
+          34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k
+          35 31 0:54 / /hail/home/x\040y rw - nfs4 host:/z rw,vers=4.2
+          40 25 0:55 / /hail/net rw - cifs //host/share rw
+      - path: fstab
+        data: |
+          # a comment
+          UUID=1234-HAIL	/	ext4	rw,noauto,relatime 0 1
+          LABEL=x\040y /hail/label ext4
+          tmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0
+          //host/share /hail/net cifs ro,user 3 0
+          none none swap sw 0 0
+      - {path: bad, data: "/dev/hail1 /hail/a ext4 rw x\nshort\n/dev/hail2 /hail/b ext4 rw\n"}
+      - {path: d, dir: true}
+      - {path: d/10.fstab, data: "/dev/hail10 /hail/10 ext4\n"}
+      - {path: d/9.fstab, data: "/dev/hail9 /hail/9 ext4\n"}
+      - {path: d/other, data: "/dev/hail0 /hail/0 ext4\n"}
+    args: [findmnt, -F, mi]
+  - name: the tree with ASCII lines
+    files: *files
+    args: ["findmnt", "-A", "-F", "mi", "--ascii"]
+  - name: the tree in UTF-8
+    files: *files
+    args: ["findmnt", "-F", "mi"]
+    env: [LC_ALL=C.UTF-8]
+  - name: a list
+    files: *files
+    args: ["findmnt", "-l", "-F", "mi"]
+  - name: raw lines
+    files: *files
+    args: ["findmnt", "-r", "-F", "mi"]
+  - name: pairs
+    files: *files
+    args: ["findmnt", "-P", "-F", "mi"]
+  - name: JSON
+    files: *files
+    args: ["findmnt", "-J", "-F", "mi"]
+  - name: JSON of a list
+    files: *files
+    args: ["findmnt", "-J", "-l", "-F", "mi"]
+  - name: no headings
+    files: *files
+    args: ["findmnt", "-n", "-F", "mi"]
+  - name: no source folder
+    files: *files
+    args: ["findmnt", "-v", "-F", "mi"]
+  - name: the columns of genfstab
+    files: *files
+    args: ["findmnt", "-Recvruno", "SOURCE,TARGET,FSTYPE,OPTIONS,FSROOT", "-F", "mi", "/hail/home"]
+  - name: the mount of a source for genfstab
+    files: *files
+    args: ["findmnt", "-funcevo", "TARGET", "-F", "mi", "/dev/mapper/hail"]
+  - name: a source and a mount point
+    files: *files
+    args: ["findmnt", "-F", "mi", "one", "/hail/home/a"]
+  - name: a source that is not on the mount point
+    files: *files
+    args: ["findmnt", "-F", "mi", "one", "/hail/home"]
+  - name: a source with a folder
+    files: *files
+    args: ["findmnt", "-F", "mi", "-no", "TARGET", "/dev/mapper/hail[/@home]"]
+  - name: the numbers of a device
+    files: *files
+    args: ["findmnt", "-F", "mi", "-no", "TARGET", "8:1"]
+  - name: a mount point that does not exist
+    files: *files
+    args: ["findmnt", "-F", "mi", "/hail/none"]
+  - name: a mount point with the flag
+    files: *files
+    args: ["findmnt", "-F", "mi", "-M", "/hail/boot"]
+  - name: a source with the flag
+    files: *files
+    args: ["findmnt", "-F", "mi", "-S", "/dev/hail1"]
+  - name: the submounts
+    files: *files
+    args: ["findmnt", "-F", "mi", "-R", "/hail/home"]
+  - name: the first of two mounts
+    files: *files
+    args: ["findmnt", "-F", "mi", "-no", "SOURCE", "/hail/home/a"]
+  - name: the last of two mounts
+    files: *files
+    args: ["findmnt", "-F", "mi", "-no", "SOURCE", "-d", "backward", "/hail/home/a"]
+  - name: a direction that does not exist
+    files: *files
+    args: ["findmnt", "-F", "mi", "-d", "sideways"]
+  - name: unique mount points
+    files: *files
+    args: ["findmnt", "-F", "mi", "-U", "-lno", "TARGET,SOURCE"]
+  - name: the first mount only
+    files: *files
+    args: ["findmnt", "-F", "mi", "-f"]
+  - name: one type
+    files: *files
+    args: ["findmnt", "-F", "mi", "-t", "tmpfs"]
+  - name: two types in a list
+    files: *files
+    args: ["findmnt", "-F", "mi", "-lt", "tmpfs,nfs4"]
+  - name: types to leave out
+    files: *files
+    args: ["findmnt", "-F", "mi", "-lt", "notmpfs,btrfs"]
+  - name: inverted types
+    files: *files
+    args: ["findmnt", "-F", "mi", "-li", "-t", "btrfs"]
+  - name: one option
+    files: *files
+    args: ["findmnt", "-F", "mi", "-lO", "ro"]
+  - name: an option to leave out
+    files: *files
+    args: ["findmnt", "-F", "mi", "-lO", "nosize"]
+  - name: an option with a plus
+    files: *files
+    args: ["findmnt", "-F", "mi", "-lO", "+noexec"]
+  - name: a type that no mount has
+    files: *files
+    args: ["findmnt", "-F", "mi", "-t", "hail"]
+  - name: the real file systems
+    files: *files
+    args: ["findmnt", "-F", "mi", "--real"]
+  - name: the pseudo file systems
+    files: *files
+    args: ["findmnt", "-F", "mi", "--pseudo"]
+  - name: the shadowed mounts
+    files: *files
+    args: ["findmnt", "-F", "mi", "--shadowed"]
+  - name: the numbers of the mounts
+    files: *files
+    args: ["findmnt", "-F", "mi", "-o", "ID,PARENT,MAJ:MIN,TARGET"]
+  - name: the propagation
+    files: *files
+    args: ["findmnt", "-F", "mi", "-o", "TARGET,PROPAGATION,OPT-FIELDS"]
+  - name: the options apart
+    files: *files
+    args: ["findmnt", "-F", "mi", "-o", "TARGET,VFS-OPTIONS,FS-OPTIONS"]
+  - name: all the options of a mount
+    files: *files
+    args: ["findmnt", "-F", "mi", "--vfs-all", "-o", "TARGET,VFS-OPTIONS"]
+  - name: a column with a plus
+    files: *files
+    args: ["findmnt", "-F", "mi", "-o", "+PROPAGATION"]
+  - name: the columns as names of a shell
+    files: *files
+    args: ["findmnt", "-F", "mi", "-y", "-P", "-o", "MAJ:MIN,OPT-FIELDS"]
+  - name: columns in small letters
+    files: *files
+    args: ["findmnt", "-F", "mi", "-o", "target,fstype"]
+  - name: a column that does not exist
+    files: *files
+    args: ["findmnt", "-F", "mi", "-o", "TARGET,HAIL"]
+  - name: a column with a comma after it
+    files: *files
+    args: ["findmnt", "-F", "mi", "-o", "target,"]
+  - name: a column of a poll
+    files: *files
+    args: ["findmnt", "-F", "mi", "-o", "ACTION"]
+  - name: an fstab
+    files: *files
+    args: ["findmnt", "-s", "-F", "fstab"]
+  - name: an fstab as JSON
+    files: *files
+    args: ["findmnt", "-s", "-J", "-F", "fstab"]
+  - name: the numbers of an fstab
+    files: *files
+    args: ["findmnt", "-s", "-F", "fstab", "-o", "TARGET,FREQ,PASSNO"]
+  - name: the label of an fstab
+    files: *files
+    args: ["findmnt", "-s", "-F", "fstab", "-o", "TARGET,SOURCE,LABEL,UUID"]
+  - name: a tag of an fstab
+    files: *files
+    args: ["findmnt", "-s", "-F", "fstab", "UUID=1234-HAIL"]
+  - name: a tag with the flag
+    files: *files
+    args: ["findmnt", "-s", "-F", "fstab", "-S", "UUID=1234-HAIL"]
+  - name: the options of an fstab
+    files: *files
+    args: ["findmnt", "-s", "-F", "fstab", "-o", "TARGET,OPTIONS,VFS-OPTIONS,FS-OPTIONS"]
+  - name: an option of an fstab
+    files: *files
+    args: ["findmnt", "-s", "-F", "fstab", "-O", "noauto"]
+  - name: bad lines of an fstab
+    files: *files
+    args: ["findmnt", "-s", "-F", "bad"]
+  - name: a folder of fstabs
+    files: *files
+    args: ["findmnt", "-s", "-F", "d", "-o", "SOURCE"]
+  - name: two tables
+    files: *files
+    args: ["findmnt", "-F", "mi", "-F", "mi", "-t", "vfat"]
+  - name: a table that does not exist
+    files: *files
+    args: ["findmnt", "-F", "none"]
+  - name: the file systems of an fstab with a check
+    files: *files
+    args: ["findmnt", "-x", "-F", "fstab"]
+  - name: bad lines with a check
+    files: *files
+    args: ["findmnt", "-x", "-F", "bad"]
+  - name: pairs and JSON
+    files: *files
+    args: ["findmnt", "-J", "-P"]
+  - name: a list and raw lines
+    files: *files
+    args: ["findmnt", "-l", "-r"]
+  - name: three operands
+    files: *files
+    args: ["findmnt", "-F", "mi", "one", "/hail/home/a", "c"]
+  - name: a type with no value
+    files: *files
+    args: ["findmnt", "-t"]
+  - name: an unknown flag
+    files: *files
+    args: ["findmnt", "--hail"]
+  - name: a task that is not a number
+    files: *files
+    args: ["findmnt", "-N", "x"]
+  - name: the tags of the partitions of an fstab
+    files:
+      - {path: tags, data: "PARTUUID=77 /hail/a ext4\nPARTLABEL=q\\040r /hail/b ext4\nLABEL=\"z\" /hail/c ext4\n/dev/hail1 /hail/d ext4\n"}
+    args: ["findmnt", "-s", "-F", "tags", "-o", "SOURCE,UUID,LABEL,PARTUUID,PARTLABEL"]

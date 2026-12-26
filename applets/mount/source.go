@@ -3,15 +3,14 @@ package mount
 import (
 	"encoding/binary"
 	"errors"
-	"fmt"
 	"io"
 	"io/fs"
-	"path"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/mounts"
 	"github.com/xo/hail/applets/realpath"
 )
 
@@ -20,53 +19,10 @@ func canonicalize(inv *applet.Invocation, p string) (string, error) {
 	return realpath.Canonicalize(inv, p, realpath.Options{Missing: realpath.Existing})
 }
 
-// tagFolders holds the folder of the links of each tag. udev makes the links.
-var tagFolders = map[string]string{
-	"LABEL":     "by-label",
-	"UUID":      "by-uuid",
-	"PARTLABEL": "by-partlabel",
-	"PARTUUID":  "by-partuuid",
-	"ID":        "by-id",
-}
-
-// splitTag returns the parts of a source such as LABEL=root or
-// UUID="1234-ABCD", and false for another source.
-func splitTag(s string) (tag, value string, ok bool) {
-	tag, value, ok = strings.Cut(s, "=")
-	if !ok || tagFolders[tag] == "" {
-		return "", "", false
-	}
-	for _, q := range [...]string{`"`, `'`} {
-		if len(value) >= 2 && strings.HasPrefix(value, q) && strings.HasSuffix(value, q) {
-			value = value[1 : len(value)-1]
-			break
-		}
-	}
-	return tag, value, true
-}
-
-// udevName returns the name of the link of the value s. udev writes a byte
-// that is not safe in a name as \xNN.
-func udevName(s string) string {
-	var b strings.Builder
-	for i := range len(s) {
-		c := s[i]
-		if c >= 0x80 || c >= '0' && c <= '9' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || strings.IndexByte("#+-.:=@_", c) >= 0 {
-			b.WriteByte(c)
-		} else {
-			fmt.Fprintf(&b, `\x%02x`, c)
-		}
-	}
-	return b.String()
-}
-
-// errNoTag is the error of a tag that no device has.
-var errNoTag = errors.New("can't find the tag")
-
 // resolveTag returns the device of the source s when s is a tag, and s
 // itself otherwise.
 func (c *caller) resolveTag(s string) (string, error) {
-	tag, value, ok := splitTag(s)
+	tag, value, ok := mounts.SplitTag(s)
 	if !ok {
 		return s, nil
 	}
@@ -75,38 +31,18 @@ func (c *caller) resolveTag(s string) (string, error) {
 		names = append(names, strings.ToLower(value), strings.ToUpper(value))
 	}
 	for _, name := range names {
-		if name == "" {
-			continue
-		}
-		if p, ok := c.canonical(path.Join("/dev/disk", tagFolders[tag], udevName(name))); ok {
-			return c.mapperName(p), nil
+		if p, err := mounts.TagDevice(c.inv, tag, name); err == nil {
+			return p, nil
 		}
 	}
-	return "", errNoTag
-}
-
-// mapperName returns the name in /dev/mapper of the device p, when p is a
-// device of the device mapper such as /dev/dm-0.
-func (c *caller) mapperName(p string) string {
-	name, ok := strings.CutPrefix(p, "/dev/dm-")
-	if !ok || strings.Contains(name, "/") {
-		return p
-	}
-	s, err := readFile(c.inv, "/sys/block/dm-"+name+"/dm/name", 4096)
-	if s = strings.TrimSuffix(s, "\n"); err != nil || s == "" || strings.Contains(s, "/") {
-		return p
-	}
-	if _, err := c.inv.Stat("/dev/mapper/" + s); err != nil {
-		return p
-	}
-	return "/dev/mapper/" + s
+	return "", mounts.ErrNoTag
 }
 
 // devicePath returns the path of the device or of the file s without a
 // symbolic link, and s itself when it names no file.
 func (c *caller) devicePath(s string) string {
-	if p, ok := c.canonical(s); ok {
-		return c.mapperName(p)
+	if p, err := mounts.Canonical(c.inv, s); err == nil {
+		return p
 	}
 	return s
 }

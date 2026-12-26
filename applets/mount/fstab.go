@@ -67,11 +67,16 @@ func (c *caller) readFstab(flag string) ([]fstabEntry, error) {
 			return nil, errParse
 		}
 		empty = empty && data == ""
-		got, bad := parseFstab(data)
+		got, bad := mounts.ParseFstab(data)
 		for _, n := range bad {
 			c.inv.Errorf("%s: parse error at line %d -- ignored", c.show(name), n)
 		}
-		list = append(list, got...)
+		for _, e := range got {
+			if e.Target != "/" {
+				e.Target = strings.TrimRight(e.Target, "/")
+			}
+			list = append(list, fstabEntry{source: e.Source, target: e.Target, fstype: e.Type, options: e.Options})
+		}
 	}
 	if flag != "" && empty {
 		return nil, errParse
@@ -131,32 +136,6 @@ func compareVersions(a, b string) int {
 		x, y = x[1:], y[1:]
 	}
 	return strings.Compare(a, b)
-}
-
-// parseFstab reads the lines of an fstab. It returns the numbers of the lines
-// that hold no entry too.
-func parseFstab(data string) (list []fstabEntry, bad []int) {
-	n := 0
-	for line := range strings.SplitSeq(data, "\n") {
-		n++
-		f := strings.FieldsFunc(line, func(r rune) bool { return r == ' ' || r == '\t' || r == '\r' })
-		if len(f) == 0 || f[0][0] == '#' {
-			continue
-		}
-		if len(f) < 3 {
-			bad = append(bad, n)
-			continue
-		}
-		e := fstabEntry{source: mounts.Unescape(f[0]), target: mounts.Unescape(f[1]), fstype: mounts.Unescape(f[2])}
-		if len(f) > 3 && f[3][0] != '#' {
-			e.options = mounts.Unescape(f[3])
-		}
-		if e.target != "/" {
-			e.target = strings.TrimRight(e.target, "/")
-		}
-		list = append(list, e)
-	}
-	return list, bad
 }
 
 // readFile reads the file p, up to limit bytes.

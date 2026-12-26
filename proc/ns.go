@@ -52,6 +52,12 @@ type Namespaces struct {
 	// file system, after Root, as unshare --mount-proc does. A path
 	// inside Root is a path inside the new root.
 	MountProc string
+	// Outer is not nil when the child waits in its new user namespace
+	// until hail wrote the maps from outside (ns_maps.go).
+	Outer *OuterMaps
+	// TimeOffsets holds the offsets of the clocks of a new time namespace
+	// of Unshare.
+	TimeOffsets []TimeOffset
 }
 
 // The flags of mount(2) for a propagation.
@@ -86,6 +92,8 @@ const (
 	// change of its propagation to private before it.
 	NSProcMount       NSStep = "proc"
 	NSProcPropagation NSStep = "proc propagation"
+	// NSTime is the write of TimeOffsets.
+	NSTime NSStep = "time"
 	// NSUnknown is a step that the build cannot tell. Under Go, os/exec
 	// gives the errno of the child and not its step.
 	NSUnknown NSStep = ""

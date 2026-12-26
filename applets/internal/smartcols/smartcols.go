@@ -116,6 +116,9 @@ const (
 	String Kind = iota
 	Number
 	Bool
+	// Array is a list of strings with a newline between them, which JSON
+	// writes as an array.
+	Array
 )
 
 // Column is a column of a [Table].
@@ -499,7 +502,7 @@ func (t *Table) compact(w *bufio.Writer, r *Row) {
 		if i > 0 {
 			w.WriteByte(',')
 		}
-		w.WriteString(JSONString(strings.ToLower(t.Columns[i].Name)) + ":" + t.jsonValue(i, r.Cells[i]))
+		w.WriteString(JSONString(strings.ToLower(t.Columns[i].Name)) + ":" + t.jsonValue(i, r.Cells[i], ""))
 	}
 	if len(r.Kids) > 0 {
 		w.WriteString(`,"children":[`)
@@ -523,7 +526,7 @@ func (t *Table) pretty(w *bufio.Writer, rows []*Row, indent int) {
 			w.WriteString(pad + "{\n")
 		}
 		for c := range t.Columns {
-			w.WriteString(inner + JSONString(strings.ToLower(t.Columns[c].Name)) + ": " + t.jsonValue(c, r.Cells[c]))
+			w.WriteString(inner + JSONString(strings.ToLower(t.Columns[c].Name)) + ": " + t.jsonValue(c, r.Cells[c], inner))
 			if c < len(t.Columns)-1 || len(r.Kids) > 0 {
 				w.WriteByte(',')
 			}
@@ -542,9 +545,22 @@ func (t *Table) pretty(w *bufio.Writer, rows []*Row, indent int) {
 	}
 }
 
-// jsonValue returns the value s of the column i as JSON.
-func (t *Table) jsonValue(i int, s string) string {
+// jsonValue returns the value s of the column i as JSON. An array starts a
+// line of its own for its values when indent is not empty.
+func (t *Table) jsonValue(i int, s, indent string) string {
 	switch t.Columns[i].Kind {
+	case Array:
+		if s == "" {
+			return "[]"
+		}
+		var list []string
+		for v := range strings.SplitSeq(s, "\n") {
+			list = append(list, JSONString(v))
+		}
+		if indent == "" {
+			return "[" + strings.Join(list, ",") + "]"
+		}
+		return "[\n" + indent + "    " + strings.Join(list, ", ") + "\n" + indent + "]"
 	case Bool:
 		if s == "" || strings.IndexByte("0Nn", s[0]) >= 0 {
 			return "false"

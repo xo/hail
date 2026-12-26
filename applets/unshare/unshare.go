@@ -12,13 +12,17 @@
 // holds the children of the program, as with unshare. A new time
 // namespace holds the program after execve, as with unshare.
 //
-// os/exec cannot mount proc or give the mounts a propagation other than
-// private between the fork and execve. So a build by Go runs the program
-// for --mount-proc, --propagation slave and --propagation shared through
-// the starter, a copy of hail. A standalone binary has no starter, and a
-// starter cannot run after unshare(CLONE_NEWPID), so a build by Go refuses
-// these options there, and with --pid without --fork. A build by TinyGo
-// takes these steps in its own child.
+// A user that is not root cannot write a map of more than one ID. The
+// programs newuidmap and newgidmap of the host write the maps of
+// --map-auto, --map-subids, --map-users and --map-groups, while the program
+// waits in its new user namespace (maps.go). Root writes them itself.
+//
+// os/exec cannot wait for such a map between the fork and execve, mount
+// proc, write the offsets of the clocks, or give the mounts a propagation
+// other than private. So a build by Go runs the program for these options
+// through the starter, a copy of hail. A standalone binary has no starter,
+// so a build by Go refuses these options there. A build by TinyGo takes
+// these steps in its own child.
 package unshare
 
 import (
@@ -82,8 +86,13 @@ type options struct {
 	setUID      int
 	setGID      int
 	keepCaps    bool
-	timeOffset  bool
-	unsupported string
+	// monotonic and boottime are the offsets of the clocks, or nil.
+	monotonic, boottime *int64
+	unsupported         string
+	// users and groups hold the ranges of the options of maps.go, and
+	// forward is --forward-signals.
+	users, groups idRanges
+	forward       bool
 }
 
 // run runs unshare.
@@ -115,16 +124,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		inv.Errorf("%s is not supported by this unshare", o.unsupported)
 		return applet.Exit(statusFail)
 	}
-	if o.setgroups == "allow" && o.mapGroup != -1 {
+	if o.setgroups == "allow" && o.mapGroup != -1 && !o.groups.given {
 		inv.Errorf("options --setgroups=allow and --map-group are mutually exclusive")
 		return applet.Exit(statusFail)
 	}
-	if o.timeOffset {
-		if o.flags&cloneNewTime == 0 {
-			inv.Errorf("options --monotonic and --boottime require unsharing of a time namespace (-T)")
-		} else {
-			inv.Errorf("--monotonic and --boottime are not supported by this unshare")
-		}
+	if (o.monotonic != nil || o.boottime != nil) && o.flags&cloneNewTime == 0 {
+		inv.Errorf("options --monotonic and --boottime require unsharing of a time namespace (-T)")
 		return applet.Exit(statusFail)
 	}
 	if o.setgroups != "" && o.flags&cloneNewUser == 0 {
@@ -133,9 +138,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		inv.Errorf("cannot open /proc/self/setgroups: %s", applet.ErrorText(syscall.EACCES))
 		return applet.Exit(statusFail)
 	}
-	if o.setgroups == "deny" && o.mapGroup != -1 {
-		// unshare writes deny once for the map of the groups, and the
-		// kernel refuses the second write.
+	if o.setgroups == "deny" && (o.mapGroup != -1 || !o.groups.empty()) {
+		// unshare writes deny once for --map-group, or after the map of
+		// the ranges, and the kernel refuses the second write.
 		inv.Errorf("write failed /proc/self/setgroups: %s", applet.ErrorText(syscall.EPERM))
 		return applet.Exit(statusFail)
 	}
@@ -206,6 +211,33 @@ func (o *options) flagSet(inv *applet.Invocation) *ox.FlagSet {
 			return nil
 		}
 	}
+	mapIDs := func(to *idRanges, isGroup bool) func(*ox.Context, string) error {
+		return func(_ *ox.Context, v string) error {
+			o.flags |= cloneNewUser
+			if err := to.add(inv, v, isGroup); err != nil {
+				return stop("%s", err)
+			}
+			return nil
+		}
+	}
+	both := func(v string) func(*ox.Context, string) error {
+		return func(c *ox.Context, _ string) error {
+			if err := mapIDs(&o.users, false)(c, v); err != nil {
+				return err
+			}
+			return mapIDs(&o.groups, true)(c, v)
+		}
+	}
+	offset := func(clock string, to **int64) func(*ox.Context, string) error {
+		return func(_ *ox.Context, v string) error {
+			n, err := parseOffset(v)
+			if err != nil {
+				return stop("failed to parse %s offset: '%s'%s", clock, v, err)
+			}
+			*to = &n
+			return nil
+		}
+	}
 	hook := func(fn func()) func(*ox.Context) {
 		return func(*ox.Context) { fn() }
 	}
@@ -260,10 +292,10 @@ func (o *options) flagSet(inv *applet.Invocation) *ox.FlagSet {
 			o.flags |= cloneNewUser
 			o.mapUser, o.mapGroup = -2, -2
 		}), ox.Short("c")).
-		Hook("map-auto", "map ranges of IDs from /etc/subuid and /etc/subgid", hook(func() { o.setUnsupported("--map-auto") })).
-		Hook("map-subids", "map the first range of IDs of the user", hook(func() { o.setUnsupported("--map-subids") })).
-		Var("map-users", "map COUNT users from OUTER to INNER", ox.HookT, ox.Default(unsupported("map-users")), ox.Spec("INNER:OUTER:COUNT")).
-		Var("map-groups", "map COUNT groups from OUTER to INNER", ox.HookT, ox.Default(unsupported("map-groups")), ox.Spec("INNER:OUTER:COUNT")).
+		Var("map-auto", "map the ranges of the user in /etc/subuid and /etc/subgid to the IDs from 0", ox.HookT, ox.Default(both("auto")), ox.NoArg(true, "")).
+		Var("map-subids", "map the ranges of the user in /etc/subuid and /etc/subgid to themselves", ox.HookT, ox.Default(both("subids")), ox.NoArg(true, "")).
+		Var("map-users", "map COUNT users from OUTER to INNER, or take auto, subids or all", ox.HookT, ox.Default(mapIDs(&o.users, false)), ox.Spec("INNER:OUTER:COUNT")).
+		Var("map-groups", "map COUNT groups from OUTER to INNER, or take auto, subids or all", ox.HookT, ox.Default(mapIDs(&o.groups, true)), ox.Spec("INNER:OUTER:COUNT")).
 		Var("owner", "set the owner of the user namespace", ox.HookT, ox.Default(unsupported("owner")), ox.Spec("UID:GID")).
 		Hook("fork", "run the program as a child of unshare", hook(func() { o.fork = true }), ox.Short("f")).
 		Var("kill-child", "send SIGNAL, SIGKILL by default, to the program when unshare ends", ox.HookT,
@@ -278,7 +310,7 @@ func (o *options) flagSet(inv *applet.Invocation) *ox.FlagSet {
 				}
 				return nil
 			}), optional("SIGNAL")).
-		Hook("forward-signals", "send SIGTERM and SIGINT on to the program", hook(func() { o.setUnsupported("--forward-signals") })).
+		Hook("forward-signals", "send SIGTERM and SIGINT on to the program", hook(func() { o.fork, o.forward = true, true })).
 		Var("setgroups", "allow or deny setgroups in a new user namespace", ox.HookT, ox.Default(func(_ *ox.Context, v string) error {
 			if v != "allow" && v != "deny" {
 				return stop("unsupported --setgroups argument '%s'", v)
@@ -287,21 +319,10 @@ func (o *options) flagSet(inv *applet.Invocation) *ox.FlagSet {
 			return nil
 		}), ox.Spec("allow|deny")).
 		Hook("keep-caps", "keep the capabilities of the new user namespace", hook(func() { o.keepCaps = true })).
-		Var("monotonic", "set the offset of the monotonic clock", ox.HookT, ox.Default(func(*ox.Context, string) error {
-			o.timeOffset = true
-			return nil
-		}), ox.Spec("OFFSET")).
-		Var("boottime", "set the offset of the boot time clock", ox.HookT, ox.Default(func(*ox.Context, string) error {
-			o.timeOffset = true
-			return nil
-		}), ox.Spec("OFFSET"))
-}
-
-// setUnsupported keeps the first option that the applet lacks.
-func (o *options) setUnsupported(name string) {
-	if o.unsupported == "" {
-		o.unsupported = name
-	}
+		Var("monotonic", "add SECONDS to the monotonic clock in a new time namespace", ox.HookT,
+			ox.Default(offset("monotonic", &o.monotonic)), ox.Spec("SECONDS")).
+		Var("boottime", "add SECONDS to the boot time clock in a new time namespace", ox.HookT,
+			ox.Default(offset("boottime", &o.boottime)), ox.Spec("SECONDS"))
 }
 
 // mapID reads the user, or the group when isGroup is true, of --map-user
@@ -396,6 +417,15 @@ func (o *options) exec(ctx context.Context, inv *applet.Invocation, argv []strin
 		case o.mapGroup >= 0:
 			ns.GIDMap = []proc.IDMap{{Inner: o.mapGroup, Outer: ids.EGID, Count: 1}}
 		}
+		if r := o.outerMaps(inv, ns, ids); r != nil {
+			return *r
+		}
+	}
+	if o.monotonic != nil {
+		ns.TimeOffsets = append(ns.TimeOffsets, proc.TimeOffset{Clock: "monotonic", Seconds: *o.monotonic})
+	}
+	if o.boottime != nil {
+		ns.TimeOffsets = append(ns.TimeOffsets, proc.TimeOffset{Clock: "boottime", Seconds: *o.boottime})
 	}
 	if o.setUID >= 0 {
 		ns.SetUID, ns.UID = true, o.setUID
@@ -422,12 +452,20 @@ func (o *options) exec(ctx context.Context, inv *applet.Invocation, argv []strin
 			sub.Dir = inv.Abs(o.wd)
 		}
 	}
-	res, err := wrap.Run(ctx, &sub, argv, applet.ProcAttr{Namespaces: ns})
+	ctx, signals, stop := o.signals(ctx, inv, ns)
+	defer stop()
+	res, err := wrap.Run(ctx, &sub, argv, applet.ProcAttr{Namespaces: ns, Signals: signals})
 	if err == nil {
 		return res
 	}
+	if errors.Is(err, proc.ErrMapsCanceled) {
+		return applet.Canceled(ctx)
+	}
 	var ne *proc.NSError
 	if errors.As(err, &ne) {
+		if ne.Step == proc.NSMaps {
+			return o.mapsError(inv, ne.Err)
+		}
 		o.nsError(inv, ns, ne)
 		return applet.Exit(statusFail)
 	}
@@ -497,8 +535,12 @@ func (o *options) nsError(inv *applet.Invocation, ns *proc.Namespaces, ne *proc.
 		return
 	}
 	switch step {
-	case proc.NSMaps:
-		inv.Errorf("cannot write the maps of the user namespace: %s", text)
+	case proc.NSTime:
+		if errors.Is(ne.Err, errors.ErrUnsupported) {
+			inv.Errorf("--monotonic and --boottime are not supported by this build of unshare")
+			return
+		}
+		inv.Errorf("failed to write to /proc/self/timens_offsets: %s", text)
 	case proc.NSMount:
 		inv.Errorf("cannot change root filesystem propagation: %s", text)
 	case proc.NSRoot:

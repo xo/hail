@@ -369,7 +369,8 @@ func TestFstab(t *testing.T) {
 		"data /mnt/a\\040b tmpfs size=1m,_netdev\n" +
 		"/dev/none /mnt/gone ext4 nofail\n" +
 		"/dev/sdb2 none swap sw\n" +
-		"wrong\n"
+		"wrong\n" +
+		"/dev/sdb1 /mnt/number ext4 ro 1x 0\n"
 	setup := func(t *testing.T) *world {
 		w := newWorld(t)
 		w.write("/etc/fstab", fstab)
@@ -381,7 +382,7 @@ func TestFstab(t *testing.T) {
 		}
 		return w
 	}
-	const warning = "mount: /etc/fstab: parse error at line 8 -- ignored\n"
+	const warning = "mount: /etc/fstab: parse error at line 8 -- ignored\nmount: /etc/fstab: parse error at line 9 -- ignored\n"
 	t.Run("a target", func(t *testing.T) {
 		w := setup(t)
 		if _, errs, st := w.do("mount", "/mnt/new"); errs != warning || st != 0 {

@@ -783,11 +783,11 @@ func sameSource(a, b string) bool {
 	if a == b {
 		return true
 	}
-	at, av, ok := splitTag(a)
+	at, av, ok := mounts.SplitTag(a)
 	if !ok {
 		return false
 	}
-	bt, bv, ok := splitTag(b)
+	bt, bv, ok := mounts.SplitTag(b)
 	return ok && at == bt && av == bv
 }
 
@@ -831,7 +831,7 @@ func (c *caller) labelOf(e *mounts.Entry) string {
 			entries, _ := fs.ReadDir(fsys, name)
 			for _, l := range entries {
 				if p, ok := c.canonical("/dev/disk/by-label/" + l.Name()); ok {
-					c.labels[p] = fromUdev(l.Name())
+					c.labels[p] = mounts.Unhex(l.Name())
 				}
 			}
 		}
@@ -840,20 +840,4 @@ func (c *caller) labelOf(e *mounts.Entry) string {
 		return c.labels[p]
 	}
 	return ""
-}
-
-// fromUdev undoes udevName.
-func fromUdev(s string) string {
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		if strings.HasPrefix(s[i:], `\x`) && i+4 <= len(s) {
-			if v, err := strconv.ParseUint(s[i+2:i+4], 16, 8); err == nil {
-				b.WriteByte(byte(v))
-				i += 3
-				continue
-			}
-		}
-		b.WriteByte(s[i])
-	}
-	return b.String()
 }

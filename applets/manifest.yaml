@@ -1159,6 +1159,14 @@ applets:
     reference: util-linux
     suites: [util-linux]
     reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks (W260, tier C)."
+  - name: findmnt
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: util-linux
+    package: findmnt
+    suites: [util-linux]
+    reason: "The mounts from `/proc/self/mountinfo`, an fstab or a file, in the tree, list, raw, pairs and JSON formats of util-linux. `genfstab` needs it (W294)."
   - name: flash_eraseall
     lists: [busybox]
     tier: Out

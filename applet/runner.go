@@ -158,6 +158,12 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 		Settings:   settings,
 		Namespaces: attr.Namespaces,
 	}
+	if pa.Namespaces != nil && pa.Starter == "" {
+		// A link to hail has a copy of hail, which takes the steps that
+		// os/exec cannot take in the namespaces. A standalone binary has
+		// none.
+		pa.Starter = inv.Hail()
+	}
 	if inv.Umask != r.Umask {
 		pa.SetUmask, pa.Umask = true, uint32(inv.Umask)
 		// A whole process without a starter sets its own umask around

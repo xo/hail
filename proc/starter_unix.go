@@ -19,7 +19,7 @@ import (
 // needsStarter reports whether the child at path with the arguments argv
 // and attr starts through a starter.
 func needsStarter(path string, argv []string, attr *Attr) bool {
-	return attr.SetUmask && !attr.OwnUmask || len(attr.Limits) > 0 || attr.Settings.changes() || nsStarter(attr.Namespaces) ||
+	return attr.SetUmask && !attr.OwnUmask || len(attr.Limits) > 0 || attr.Settings.changes() || nsStarter(attr) ||
 		attr.Starter != "" && (needsIgnore(attr) || argv0Lost(path, argv))
 }
 
@@ -49,6 +49,7 @@ func readRequest(fd int) ([]byte, error) {
 		return nil, errors.New("starter: no request on a pipe")
 	}
 	var b []byte
+	ready := false
 	buf := make([]byte, 64<<10)
 	for {
 		n, err := syscall.Read(fd, buf)
@@ -57,6 +58,8 @@ func readRequest(fd int) ([]byte, error) {
 			continue
 		case err != nil:
 			return nil, fmt.Errorf("starter: reading the request: %w", err)
+		case n == 0 && string(b) == waitPrefix:
+			return nil, errNoMaps
 		case n == 0:
 			return b, nil
 		}
@@ -64,6 +67,13 @@ func readRequest(fd int) ([]byte, error) {
 			return nil, errors.New("starter: the request is too long")
 		}
 		b = append(b, buf[:n]...)
+		if !ready && len(b) >= len(waitPrefix) && string(b[:len(waitPrefix)]) == waitPrefix {
+			// The check of the parent is over, so its user IDs and
+			// those of the starter can change with the maps.
+			ready = true
+			msg := [starterMsg]byte{starterReady}
+			_, _ = syscall.Write(starterErrFd, msg[:])
+		}
 	}
 }
 

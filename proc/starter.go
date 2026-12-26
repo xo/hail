@@ -67,11 +67,14 @@ const starterMsg = 5
 // pipe of errors closes when execve succeeds, so startStarter keeps the
 // promise of [Start].
 func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
-	if ns := attr.Namespaces; nsStarter(ns) && (attr.Starter == "" || ns.Unshare&cloneNewPID != 0) {
-		// After unshare(CLONE_NEWPID), the runtime of Go in the starter
-		// cannot start a thread.
+	if ns := attr.Namespaces; nsStarter(attr) && attr.Starter == "" {
 		step := NSMount
-		if ns.MountProc != "" {
+		switch {
+		case ns.Outer != nil && ns.Outer.needsWait(ns):
+			step = NSMaps
+		case len(ns.TimeOffsets) > 0:
+			step = NSTime
+		case ns.MountProc != "":
 			step = NSProcMount
 		}
 		return nil, &NSError{Step: step, Err: errors.ErrUnsupported}
@@ -107,7 +110,7 @@ func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
 	}
 	req = append(req, attr.Settings.args()...)
 	sa := *attr
-	if ns := attr.Namespaces; nsStarter(ns) {
+	if ns := attr.Namespaces; nsStarter(attr) {
 		req = append(req, nsArgs(ns)...)
 		sa.Namespaces = starterNamespaces(ns)
 	}
@@ -130,6 +133,14 @@ func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
 	if err != nil {
 		_ = reqW.Close()
 		return nil, err
+	}
+	if ns := attr.Namespaces; ns != nil && ns.Outer != nil {
+		if err := outerMaps(p.Pid, attr, reqW, errR); err != nil {
+			// The starter ends when the request ends early.
+			_ = reqW.Close()
+			_, _ = p.Wait()
+			return nil, err
+		}
 	}
 	// The starter reads the request after it checks its parent. A write
 	// fails when the starter ended before, and the pipe of errors then
@@ -233,6 +244,10 @@ func RunStarter(args []string) bool {
 		os.Exit(127)
 	}
 	st, err := readStarter()
+	if errors.Is(err, errNoMaps) {
+		// hail reports the map that failed.
+		os.Exit(127)
+	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "hail: %v\n", err)
 		failStarter(st.fd, starterUsage, syscall.EINVAL)
@@ -258,9 +273,11 @@ type starter struct {
 	path     string
 	argv     []string
 
-	// ns holds the steps of the namespaces that the starter takes on, in
-	// Propagation, Root, Dir, MountProc, SetGID, GID, SetUID and UID.
-	ns Namespaces
+	// ns holds the steps of the namespaces that the starter takes on.
+	// nsDrop takes back the ambient capabilities that the starter got for
+	// these steps.
+	ns     Namespaces
+	nsDrop bool
 }
 
 // parseStarter reads the elements of the request of a starter.
@@ -318,7 +335,9 @@ func parseStarter(args []string) (starter, error) {
 					st.dfl = append(st.dfl, syscall.Signal(n))
 				}
 			}
-		case "nsprop", "nsroot", "nsdir", "nsproc", "nsgid", "nsuid":
+		case "nswait":
+			// The starter saw it before the request ended (ns_maps.go).
+		case "nsprop", "nsroot", "nsdir", "nsproc", "nsgid", "nsuid", "nsunshare", "nstime", "nsdrop", "nscaps", "nsdeath":
 			if err := st.parseNS(key, value); err != nil {
 				return st, err
 			}

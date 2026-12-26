@@ -2517,8 +2517,9 @@ The causes of the 17:
 - `unshare` (7 cases). In a whole process, `-p` without `--fork` unshares
   the PID namespace of the process itself, and then the Go runtime cannot
   start a thread and ends with "fatal error: newosproc". `--propagation`
-  and `--mount-proc` need the starter, which a whole process does not
-  have. In memory, `wraptest.User` runs the cases.
+  and `--mount-proc` need the starter, which a standalone binary does not
+  have. A link to hail has it since W293. In memory, `wraptest.User` runs
+  the cases.
 
 `-skipped` also runs the cases with `skip`. Four of them pass on a real
 folder: `cksum` "debug", `diff` "not minimal", `pr` "pr -m -t x y nofile
@@ -5776,6 +5777,45 @@ mount on the same file system, and a file that another file is mounted on, were 
 mount points for it. `genfstab` of arch-install-scripts failed because of this. The
 applet now asks the table of mounts, with the reader of `mount`. It keeps the old
 rule for a system without a table.
+
+## W293. unshare --map-auto: Done
+
+`pacstrap -N` calls `unshare` with `--map-auto` as a user who is not root. The
+applet now has `--map-auto`, `--map-subids`, `--map-users` and `--map-groups` in all
+their forms, `--forward-signals`, `--monotonic` and `--boottime`. "unshare" in
+[APPLETS.md](APPLETS.md) says what differs.
+
+- `proc` runs `newuidmap` and `newgidmap`, while the starter or the child of TinyGo
+  waits in its new user namespace. When one fails, hangs or is interrupted, no
+  process stays behind.
+- `--mount-proc` and `--propagation` now work with a map to an ID other than 0.
+  They failed with EPERM before in a build by Go.
+- `-U --setgroups deny` now writes `deny`. It did nothing before.
+- `unshare --fork` as a whole process ignores SIGINT and SIGTERM, as util-linux does.
+- `pacstrap -N` ran to its end with this applet, and gave the package list that
+  util-linux gives.
+
+Left for later: `--owner`, and a starter for the standalone binary that Go builds.
+
+## W294. The applet findmnt: Done
+
+`genfstab` calls `findmnt`. The applet follows util-linux 2.42.4, and "findmnt" in
+[APPLETS.md](APPLETS.md) says what differs. The golden cases read tables of their own.
+Another test compares the applet with util-linux on the mounts of the host and on random
+tables. `genfstab` gave the same fstab with the applet as with util-linux, in 18 forms and
+three more calls.
+
+On 2026-12-27, `pacstrap -N`, `genfstab` and `arch-chroot -N` ran with `unshare`, `mount`,
+`umount`, `mountpoint` and `findmnt` of hail. The new root had the packages, the files and
+the modes that it gets with util-linux, and `genfstab` gave the same text.
+
+- `applets/internal/mounts` now reads an fstab, the tags of a device and the optional
+  fields of mountinfo too. `mount` uses the same reader, so it now also refuses a
+  line whose last fields are no numbers, as util-linux does.
+- The kind `Array` of a column in `applets/internal/smartcols` writes an array of JSON.
+
+Left for later: `--poll` needs a wait for a change of `/proc/self/mountinfo`, which
+`applet.Host` does not have.
 
 ## W296. Keep the history and the data file of z in the state directory: Done
 

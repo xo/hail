@@ -1,0 +1,2351 @@
+# The answers of findmnt from util-linux 2.42.4 to the cases in testdata/applets/findmnt.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: findmnt from util-linux 2.42.4
+cases:
+- name: the tree
+  stdout: |
+    TARGET             SOURCE                   FSTYPE OPTIONS
+    /                  /dev/mapper/hail         btrfs  rw,relatime,ssd,subvol=/@
+    |-/hail/proc       proc                     proc   rw,nosuid,nodev,noexec,relatime
+    |-/hail/boot       /dev/hail1               vfat   rw,relatime,errors=remount-ro
+    |-/hail/home       /dev/mapper/hail[/@home] btrfs  ro,relatime,subvol=/@home
+    | |-/hail/home/a   one                      tmpfs  rw
+    | | `-/hail/home/a two                      tmpfs  ro,size=4k
+    | `-/hail/home/x y host:/z                  nfs4   rw,vers=4.2
+    `-/hail/net        //host/share             cifs   rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the tree with ASCII lines
+  stdout: |
+    TARGET             SOURCE                   FSTYPE OPTIONS
+    /                  /dev/mapper/hail         btrfs  rw,relatime,ssd,subvol=/@
+    |-/hail/proc       proc                     proc   rw,nosuid,nodev,noexec,relatime
+    |-/hail/boot       /dev/hail1               vfat   rw,relatime,errors=remount-ro
+    |-/hail/home       /dev/mapper/hail[/@home] btrfs  ro,relatime,subvol=/@home
+    | |-/hail/home/a   one                      tmpfs  rw
+    | | `-/hail/home/a two                      tmpfs  ro,size=4k
+    | `-/hail/home/x y host:/z                  nfs4   rw,vers=4.2
+    `-/hail/net        //host/share             cifs   rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the tree in UTF-8
+  stdout: |
+    TARGET             SOURCE                   FSTYPE OPTIONS
+    /                  /dev/mapper/hail         btrfs  rw,relatime,ssd,subvol=/@
+    ├─/hail/proc       proc                     proc   rw,nosuid,nodev,noexec,relatime
+    ├─/hail/boot       /dev/hail1               vfat   rw,relatime,errors=remount-ro
+    ├─/hail/home       /dev/mapper/hail[/@home] btrfs  ro,relatime,subvol=/@home
+    │ ├─/hail/home/a   one                      tmpfs  rw
+    │ │ └─/hail/home/a two                      tmpfs  ro,size=4k
+    │ └─/hail/home/x y host:/z                  nfs4   rw,vers=4.2
+    └─/hail/net        //host/share             cifs   rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a list
+  stdout: |
+    TARGET         SOURCE                   FSTYPE OPTIONS
+    /              /dev/mapper/hail         btrfs  rw,relatime,ssd,subvol=/@
+    /hail/proc     proc                     proc   rw,nosuid,nodev,noexec,relatime
+    /hail/boot     /dev/hail1               vfat   rw,relatime,errors=remount-ro
+    /hail/home     /dev/mapper/hail[/@home] btrfs  ro,relatime,subvol=/@home
+    /hail/home/a   one                      tmpfs  rw
+    /hail/home/a   two                      tmpfs  ro,size=4k
+    /hail/home/x y host:/z                  nfs4   rw,vers=4.2
+    /hail/net      //host/share             cifs   rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: raw lines
+  stdout: "TARGET SOURCE FSTYPE OPTIONS\n/ /dev/mapper/hail btrfs rw,relatime,ssd,subvol=/@\n/hail/proc proc proc rw,nosuid,nodev,noexec,relatime\n/hail/boot /dev/hail1 vfat rw,relatime,errors=remount-ro\n/hail/home /dev/mapper/hail[/@home] btrfs ro,relatime,subvol=/@home\n/hail/home/a one tmpfs rw\n/hail/home/a two tmpfs ro,size=4k\n/hail/home/x\\x20y host:/z nfs4 rw,vers=4.2\n/hail/net //host/share cifs rw\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: pairs
+  stdout: |
+    TARGET="/" SOURCE="/dev/mapper/hail" FSTYPE="btrfs" OPTIONS="rw,relatime,ssd,subvol=/@"
+    TARGET="/hail/proc" SOURCE="proc" FSTYPE="proc" OPTIONS="rw,nosuid,nodev,noexec,relatime"
+    TARGET="/hail/boot" SOURCE="/dev/hail1" FSTYPE="vfat" OPTIONS="rw,relatime,errors=remount-ro"
+    TARGET="/hail/home" SOURCE="/dev/mapper/hail[/@home]" FSTYPE="btrfs" OPTIONS="ro,relatime,subvol=/@home"
+    TARGET="/hail/home/a" SOURCE="one" FSTYPE="tmpfs" OPTIONS="rw"
+    TARGET="/hail/home/a" SOURCE="two" FSTYPE="tmpfs" OPTIONS="ro,size=4k"
+    TARGET="/hail/home/x y" SOURCE="host:/z" FSTYPE="nfs4" OPTIONS="rw,vers=4.2"
+    TARGET="/hail/net" SOURCE="//host/share" FSTYPE="cifs" OPTIONS="rw"
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: JSON
+  stdout: "{\n   \"filesystems\": [\n      {\n         \"target\": \"/\",\n         \"source\": \"/dev/mapper/hail\",\n         \"fstype\": \"btrfs\",\n         \"options\": \"rw,relatime,ssd,subvol=/@\",\n         \"children\": [\n            {\n               \"target\": \"/hail/proc\",\n               \"source\": \"proc\",\n               \"fstype\": \"proc\",\n               \"options\": \"rw,nosuid,nodev,noexec,relatime\"\n            },{\n               \"target\": \"/hail/boot\",\n               \"source\": \"/dev/hail1\",\n               \"fstype\": \"vfat\",\n               \"options\": \"rw,relatime,errors=remount-ro\"\n            },{\n               \"target\": \"/hail/home\",\n               \"source\": \"/dev/mapper/hail[/@home]\",\n               \"fstype\": \"btrfs\",\n               \"options\": \"ro,relatime,subvol=/@home\",\n               \"children\": [\n                  {\n                     \"target\": \"/hail/home/a\",\n                     \"source\": \"one\",\n                     \"fstype\": \"tmpfs\",\n                     \"options\": \"rw\",\n                     \"children\": [\n                        {\n                           \"target\": \"/hail/home/a\",\n                           \"source\": \"two\",\n                           \"fstype\": \"tmpfs\",\n                           \"options\": \"ro,size=4k\"\n                        }\n                     ]\n                  },{\n                     \"target\": \"/hail/home/x y\",\n                     \"source\": \"host:/z\",\n                     \"fstype\": \"nfs4\",\n                     \"options\": \"rw,vers=4.2\"\n                  }\n               ]\n            },{\n               \"target\": \"/hail/net\",\n               \"source\": \"//host/share\",\n               \"fstype\": \"cifs\",\n               \"options\": \"rw\"\n            }\n         ]\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: JSON of a list
+  stdout: "{\n   \"filesystems\": [\n      {\n         \"target\": \"/\",\n         \"source\": \"/dev/mapper/hail\",\n         \"fstype\": \"btrfs\",\n         \"options\": \"rw,relatime,ssd,subvol=/@\"\n      },{\n         \"target\": \"/hail/proc\",\n         \"source\": \"proc\",\n         \"fstype\": \"proc\",\n         \"options\": \"rw,nosuid,nodev,noexec,relatime\"\n      },{\n         \"target\": \"/hail/boot\",\n         \"source\": \"/dev/hail1\",\n         \"fstype\": \"vfat\",\n         \"options\": \"rw,relatime,errors=remount-ro\"\n      },{\n         \"target\": \"/hail/home\",\n         \"source\": \"/dev/mapper/hail[/@home]\",\n         \"fstype\": \"btrfs\",\n         \"options\": \"ro,relatime,subvol=/@home\"\n      },{\n         \"target\": \"/hail/home/a\",\n         \"source\": \"one\",\n         \"fstype\": \"tmpfs\",\n         \"options\": \"rw\"\n      },{\n         \"target\": \"/hail/home/a\",\n         \"source\": \"two\",\n         \"fstype\": \"tmpfs\",\n         \"options\": \"ro,size=4k\"\n      },{\n         \"target\": \"/hail/home/x y\",\n         \"source\": \"host:/z\",\n         \"fstype\": \"nfs4\",\n         \"options\": \"rw,vers=4.2\"\n      },{\n         \"target\": \"/hail/net\",\n         \"source\": \"//host/share\",\n         \"fstype\": \"cifs\",\n         \"options\": \"rw\"\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: no headings
+  stdout: |
+    /                  /dev/mapper/hail         btrfs rw,relatime,ssd,subvol=/@
+    |-/hail/proc       proc                     proc  rw,nosuid,nodev,noexec,relatime
+    |-/hail/boot       /dev/hail1               vfat  rw,relatime,errors=remount-ro
+    |-/hail/home       /dev/mapper/hail[/@home] btrfs ro,relatime,subvol=/@home
+    | |-/hail/home/a   one                      tmpfs rw
+    | | `-/hail/home/a two                      tmpfs ro,size=4k
+    | `-/hail/home/x y host:/z                  nfs4  rw,vers=4.2
+    `-/hail/net        //host/share             cifs  rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: no source folder
+  stdout: |
+    TARGET             SOURCE           FSTYPE OPTIONS
+    /                  /dev/mapper/hail btrfs  rw,relatime,ssd,subvol=/@
+    |-/hail/proc       proc             proc   rw,nosuid,nodev,noexec,relatime
+    |-/hail/boot       /dev/hail1       vfat   rw,relatime,errors=remount-ro
+    |-/hail/home       /dev/mapper/hail btrfs  ro,relatime,subvol=/@home
+    | |-/hail/home/a   one              tmpfs  rw
+    | | `-/hail/home/a two              tmpfs  ro,size=4k
+    | `-/hail/home/x y host:/z          nfs4   rw,vers=4.2
+    `-/hail/net        //host/share     cifs   rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the columns of genfstab
+  stdout: "/dev/mapper/hail /hail/home btrfs ro,relatime,subvol=/@home /@home\none /hail/home/a tmpfs rw /\ntwo /hail/home/a tmpfs ro,size=4k /\nhost:/z /hail/home/x\\x20y nfs4 rw,vers=4.2 /\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the mount of a source for genfstab
+  stdout: |
+    /
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a source and a mount point
+  stdout: |
+    TARGET       SOURCE FSTYPE OPTIONS
+    /hail/home/a one    tmpfs  rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a source that is not on the mount point
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a source with a folder
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the numbers of a device
+  stdout: |
+    /hail/boot
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a mount point that does not exist
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a mount point with the flag
+  stdout: |
+    TARGET     SOURCE     FSTYPE OPTIONS
+    /hail/boot /dev/hail1 vfat   rw,relatime,errors=remount-ro
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a source with the flag
+  stdout: |
+    TARGET     SOURCE     FSTYPE OPTIONS
+    /hail/boot /dev/hail1 vfat   rw,relatime,errors=remount-ro
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the submounts
+  stdout: |
+    TARGET           SOURCE                   FSTYPE OPTIONS
+    /hail/home       /dev/mapper/hail[/@home] btrfs  ro,relatime,subvol=/@home
+    |-/hail/home/a   one                      tmpfs  rw
+    | `-/hail/home/a two                      tmpfs  ro,size=4k
+    `-/hail/home/x y host:/z                  nfs4   rw,vers=4.2
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the first of two mounts
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the last of two mounts
+  stdout: |
+    two
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a direction that does not exist
+  stdout: ""
+  stderr: "findmnt: unknown direction 'sideways'\n"
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: unique mount points
+  stdout: |
+    /              /dev/mapper/hail
+    /hail/proc     proc
+    /hail/boot     /dev/hail1
+    /hail/home     /dev/mapper/hail[/@home]
+    /hail/home/a   two
+    /hail/home/x y host:/z
+    /hail/net      //host/share
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the first mount only
+  stdout: |
+    TARGET SOURCE           FSTYPE OPTIONS
+    /      /dev/mapper/hail btrfs  rw,relatime,ssd,subvol=/@
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: one type
+  stdout: |
+    TARGET         SOURCE FSTYPE OPTIONS
+    /hail/home/a   one    tmpfs  rw
+    `-/hail/home/a two    tmpfs  ro,size=4k
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: two types in a list
+  stdout: |
+    TARGET         SOURCE  FSTYPE OPTIONS
+    /hail/home/a   one     tmpfs  rw
+    /hail/home/a   two     tmpfs  ro,size=4k
+    /hail/home/x y host:/z nfs4   rw,vers=4.2
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: types to leave out
+  stdout: |
+    TARGET         SOURCE       FSTYPE OPTIONS
+    /hail/proc     proc         proc   rw,nosuid,nodev,noexec,relatime
+    /hail/boot     /dev/hail1   vfat   rw,relatime,errors=remount-ro
+    /hail/home/x y host:/z      nfs4   rw,vers=4.2
+    /hail/net      //host/share cifs   rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: inverted types
+  stdout: |
+    TARGET         SOURCE       FSTYPE OPTIONS
+    /hail/proc     proc         proc   rw,nosuid,nodev,noexec,relatime
+    /hail/boot     /dev/hail1   vfat   rw,relatime,errors=remount-ro
+    /hail/home/a   one          tmpfs  rw
+    /hail/home/a   two          tmpfs  ro,size=4k
+    /hail/home/x y host:/z      nfs4   rw,vers=4.2
+    /hail/net      //host/share cifs   rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: one option
+  stdout: |
+    TARGET       SOURCE                   FSTYPE OPTIONS
+    /hail/home   /dev/mapper/hail[/@home] btrfs  ro,relatime,subvol=/@home
+    /hail/home/a two                      tmpfs  ro,size=4k
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: an option to leave out
+  stdout: |
+    TARGET         SOURCE                   FSTYPE OPTIONS
+    /              /dev/mapper/hail         btrfs  rw,relatime,ssd,subvol=/@
+    /hail/proc     proc                     proc   rw,nosuid,nodev,noexec,relatime
+    /hail/boot     /dev/hail1               vfat   rw,relatime,errors=remount-ro
+    /hail/home     /dev/mapper/hail[/@home] btrfs  ro,relatime,subvol=/@home
+    /hail/home/a   one                      tmpfs  rw
+    /hail/home/x y host:/z                  nfs4   rw,vers=4.2
+    /hail/net      //host/share             cifs   rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: an option with a plus
+  stdout: |
+    TARGET     SOURCE FSTYPE OPTIONS
+    /hail/proc proc   proc   rw,nosuid,nodev,noexec,relatime
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a type that no mount has
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the real file systems
+  stdout: |
+    TARGET             SOURCE                   FSTYPE OPTIONS
+    /                  /dev/mapper/hail         btrfs  rw,relatime,ssd,subvol=/@
+    |-/hail/boot       /dev/hail1               vfat   rw,relatime,errors=remount-ro
+    |-/hail/home       /dev/mapper/hail[/@home] btrfs  ro,relatime,subvol=/@home
+    | `-/hail/home/x y host:/z                  nfs4   rw,vers=4.2
+    `-/hail/net        //host/share             cifs   rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the pseudo file systems
+  stdout: |
+    TARGET         SOURCE FSTYPE OPTIONS
+    /hail/proc     proc   proc   rw,nosuid,nodev,noexec,relatime
+    /hail/home/a   one    tmpfs  rw
+    `-/hail/home/a two    tmpfs  ro,size=4k
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the shadowed mounts
+  stdout: |
+    TARGET       SOURCE FSTYPE OPTIONS
+    /hail/home/a one    tmpfs  rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the numbers of the mounts
+  stdout: |
+    ID PARENT MAJ:MIN TARGET
+    25      1   0:23  /
+    26     25   0:47  |-/hail/proc
+    30     25   8:1   |-/hail/boot
+    31     25   0:23  |-/hail/home
+    33     31   0:52  | |-/hail/home/a
+    34     33   0:53  | | `-/hail/home/a
+    35     31   0:54  | `-/hail/home/x y
+    40     25   0:55  `-/hail/net
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the propagation
+  stdout: ""
+  stdout64: VEFSR0VUICAgICAgICAgICAgIFBST1BBR0FUSU9OICAgICAgICBPUFQtRklFTERTCi8gICAgICAgICAgICAgICAgICBzaGFyZWQgICAgICAgICAgICAgc2hhcmVkOjEKfC0vaGFpbC9wcm9jICAgICAgIHNoYXJlZCAgICAgICAgICAgICBzaGFyZWQ6Mgp8LS9oYWlsL2Jvb3QgICAgICAgc2hhcmVkICAgICAgICAgICAgIHNoYXJlZDo2CnwtL2hhaWwvaG9tZSAgICAgICBwcml2YXRlLHNsYXZlICAgICAgbWFzdGVyOjcKfCB8LS9oYWlsL2hvbWUvYSAgIHByaXZhdGUsdW5iaW5kYWJsZSB1bmJpbmRhYmxlCnwgfCBgLS9oYWlsL2hvbWUvYSBwcml2YXRlICAgICAgICAgICAgCnwgYC0vaGFpbC9ob21lL3ggeSBwcml2YXRlICAgICAgICAgICAgCmAtL2hhaWwvbmV0ICAgICAgICBwcml2YXRlICAgICAgICAgICAgCg==
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the options apart
+  stdout: |
+    TARGET             VFS-OPTIONS                     FS-OPTIONS
+    /                  rw,relatime                     rw,ssd,subvol=/@
+    |-/hail/proc       rw,nosuid,nodev,noexec,relatime rw
+    |-/hail/boot       rw,relatime                     rw,errors=remount-ro
+    |-/hail/home       ro,relatime                     rw,subvol=/@home
+    | |-/hail/home/a   rw                              rw
+    | | `-/hail/home/a ro                              rw,size=4k
+    | `-/hail/home/x y rw                              rw,vers=4.2
+    `-/hail/net        rw                              rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: all the options of a mount
+  stdout: |
+    TARGET             VFS-OPTIONS
+    /                  rw,exec,suid,dev,async,loud,nomand,atime,noiversion,diratime,relatime,nostrictatime,nolazytime,symfollow
+    |-/hail/proc       rw,noexec,nosuid,nodev,async,loud,nomand,atime,noiversion,diratime,relatime,nostrictatime,nolazytime,symfollow
+    |-/hail/boot       rw,exec,suid,dev,async,loud,nomand,atime,noiversion,diratime,relatime,nostrictatime,nolazytime,symfollow
+    |-/hail/home       ro,exec,suid,dev,async,loud,nomand,atime,noiversion,diratime,relatime,nostrictatime,nolazytime,symfollow
+    | |-/hail/home/a   rw,exec,suid,dev,async,loud,nomand,atime,noiversion,diratime,norelatime,nostrictatime,nolazytime,symfollow
+    | | `-/hail/home/a ro,exec,suid,dev,async,loud,nomand,atime,noiversion,diratime,norelatime,nostrictatime,nolazytime,symfollow
+    | `-/hail/home/x y rw,exec,suid,dev,async,loud,nomand,atime,noiversion,diratime,norelatime,nostrictatime,nolazytime,symfollow
+    `-/hail/net        rw,exec,suid,dev,async,loud,nomand,atime,noiversion,diratime,norelatime,nostrictatime,nolazytime,symfollow
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a column with a plus
+  stdout: |
+    TARGET             SOURCE                   FSTYPE OPTIONS                         PROPAGATION
+    /                  /dev/mapper/hail         btrfs  rw,relatime,ssd,subvol=/@       shared
+    |-/hail/proc       proc                     proc   rw,nosuid,nodev,noexec,relatime shared
+    |-/hail/boot       /dev/hail1               vfat   rw,relatime,errors=remount-ro   shared
+    |-/hail/home       /dev/mapper/hail[/@home] btrfs  ro,relatime,subvol=/@home       private,slave
+    | |-/hail/home/a   one                      tmpfs  rw                              private,unbindable
+    | | `-/hail/home/a two                      tmpfs  ro,size=4k                      private
+    | `-/hail/home/x y host:/z                  nfs4   rw,vers=4.2                     private
+    `-/hail/net        //host/share             cifs   rw                              private
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the columns as names of a shell
+  stdout: |
+    MAJ_MIN="0:23" OPT_FIELDS="shared:1"
+    MAJ_MIN="0:47" OPT_FIELDS="shared:2"
+    MAJ_MIN="8:1" OPT_FIELDS="shared:6"
+    MAJ_MIN="0:23" OPT_FIELDS="master:7"
+    MAJ_MIN="0:52" OPT_FIELDS="unbindable"
+    MAJ_MIN="0:53" OPT_FIELDS=""
+    MAJ_MIN="0:54" OPT_FIELDS=""
+    MAJ_MIN="0:55" OPT_FIELDS=""
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: columns in small letters
+  stdout: |
+    TARGET             FSTYPE
+    /                  btrfs
+    |-/hail/proc       proc
+    |-/hail/boot       vfat
+    |-/hail/home       btrfs
+    | |-/hail/home/a   tmpfs
+    | | `-/hail/home/a tmpfs
+    | `-/hail/home/x y nfs4
+    `-/hail/net        cifs
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a column that does not exist
+  stdout: ""
+  stderr: "findmnt: unknown column: HAIL\n"
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a column with a comma after it
+  stdout: ""
+  stderr: "findmnt: unknown column: target,\n"
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a column of a poll
+  stdout: ""
+  stderr: "findmnt: ACTION column is requested, but --poll is not enabled\n"
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: an fstab
+  stdout: |
+    TARGET      SOURCE         FSTYPE OPTIONS
+    /           UUID=1234-HAIL ext4   rw,noauto,relatime
+    /hail/label LABEL=x y      ext4   
+    /hail/tmp   tmpfs          tmpfs  size=1G,x-systemd.foo
+    /hail/net   //host/share   cifs   ro,user
+    none        none           swap   sw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: an fstab as JSON
+  stdout: "{\n   \"filesystems\": [\n      {\n         \"target\": \"/\",\n         \"source\": \"UUID=1234-HAIL\",\n         \"fstype\": \"ext4\",\n         \"options\": \"rw,noauto,relatime\"\n      },{\n         \"target\": \"/hail/label\",\n         \"source\": \"LABEL=x y\",\n         \"fstype\": \"ext4\",\n         \"options\": null\n      },{\n         \"target\": \"/hail/tmp\",\n         \"source\": \"tmpfs\",\n         \"fstype\": \"tmpfs\",\n         \"options\": \"size=1G,x-systemd.foo\"\n      },{\n         \"target\": \"/hail/net\",\n         \"source\": \"//host/share\",\n         \"fstype\": \"cifs\",\n         \"options\": \"ro,user\"\n      },{\n         \"target\": \"none\",\n         \"source\": \"none\",\n         \"fstype\": \"swap\",\n         \"options\": \"sw\"\n      }\n   ]\n}\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the numbers of an fstab
+  stdout: |
+    TARGET      FREQ PASSNO
+    /              0      1
+    /hail/label    0      0
+    /hail/tmp      0      0
+    /hail/net      3      0
+    none           0      0
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the label of an fstab
+  stdout: ""
+  stdout64: VEFSR0VUICAgICAgU09VUkNFICAgICAgICAgTEFCRUwgVVVJRAovICAgICAgICAgICBVVUlEPTEyMzQtSEFJTCAgICAgICAxMjM0LUhBSUwKL2hhaWwvbGFiZWwgTEFCRUw9eCB5ICAgICAgeCB5ICAgCi9oYWlsL3RtcCAgIHRtcGZzICAgICAgICAgICAgICAgIAovaGFpbC9uZXQgICAvL2hvc3Qvc2hhcmUgICAgICAgICAKbm9uZSAgICAgICAgbm9uZSAgICAgICAgICAgICAgICAgCg==
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a tag of an fstab
+  stdout: |
+    TARGET SOURCE         FSTYPE OPTIONS
+    /      UUID=1234-HAIL ext4   rw,noauto,relatime
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a tag with the flag
+  stdout: |
+    TARGET SOURCE         FSTYPE OPTIONS
+    /      UUID=1234-HAIL ext4   rw,noauto,relatime
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the options of an fstab
+  stdout: |
+    TARGET      OPTIONS               VFS-OPTIONS FS-OPTIONS
+    /           rw,noauto,relatime    rw,relatime 
+    /hail/label                                   
+    /hail/tmp   size=1G,x-systemd.foo             size=1G
+    /hail/net   ro,user               ro          
+    none        sw                                sw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: an option of an fstab
+  stdout: |
+    TARGET      SOURCE         FSTYPE OPTIONS
+    /           UUID=1234-HAIL ext4   rw,noauto,relatime
+    /hail/label LABEL=x y      ext4   
+    /hail/tmp   tmpfs          tmpfs  size=1G,x-systemd.foo
+    /hail/net   //host/share   cifs   ro,user
+    none        none           swap   sw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: bad lines of an fstab
+  stdout: |
+    TARGET  SOURCE     FSTYPE OPTIONS
+    /hail/b /dev/hail2 ext4   rw
+  stderr: "findmnt: bad: parse error at line 1 -- ignored\nfindmnt: bad: parse error at line 2 -- ignored\n"
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a folder of fstabs
+  stdout: |
+    SOURCE
+    /dev/hail9
+    /dev/hail10
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: two tables
+  stdout: |
+    TARGET     SOURCE     FSTYPE OPTIONS
+    /hail/boot /dev/hail1 vfat   rw,relatime,errors=remount-ro
+    /hail/boot /dev/hail1 vfat   rw,relatime,errors=remount-ro
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a table that does not exist
+  stdout: ""
+  stderr: "findmnt: can't read none: No such file or directory\n"
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the file systems of an fstab with a check
+  stdout: "/\n   [W] unreachable: UUID=1234-HAIL\n/hail/label\n   [E] unreachable on boot required target: No such file or directory\n   [E] unreachable on boot required source: LABEL=x y\n/hail/tmp\n   [E] unreachable on boot required target: No such file or directory\n/hail/net\n   [E] unreachable on boot required target: No such file or directory\nnone\n   [W] unreachable source: none: No such file or directory\n   [W] cannot detect on-disk filesystem type (No such file or directory)\n"
+  stderr: |
+    
+    0 parse errors, 4 errors, 3 warnings
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: bad lines with a check
+  stdout: "/hail/b\n   [E] unreachable on boot required target: No such file or directory\n   [W] unreachable source: /dev/hail2: No such file or directory\n   [W] cannot detect on-disk filesystem type (No such file or directory)\n"
+  stderr: "findmnt: bad: parse error at line 1 -- ignored\nfindmnt: bad: parse error at line 2 -- ignored\n\n2 parse errors, 1 error, 2 warnings\n"
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: pairs and JSON
+  stdout: ""
+  stderr: "findmnt: options --json and --pairs cannot be combined\n"
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a list and raw lines
+  stdout: ""
+  stderr: "findmnt: options --list and --raw cannot be combined\n"
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: three operands
+  stdout: |
+    TARGET       SOURCE FSTYPE OPTIONS
+    /hail/home/a one    tmpfs  rw
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a type with no value
+  stdout: ""
+  stderr: "findmnt: option requires an argument -- 't'\nTry 'findmnt --help' for more information.\n"
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "findmnt: unrecognized option '--hail'\nTry 'findmnt --help' for more information.\n"
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: a task that is not a number
+  stdout: ""
+  stderr: "findmnt: invalid TID argument: 'x'\n"
+  status: 1
+  files:
+  - path: bad
+    data: |
+      /dev/hail1 /hail/a ext4 rw x
+      short
+      /dev/hail2 /hail/b ext4 rw
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/10.fstab
+    data: |
+      /dev/hail10 /hail/10 ext4
+    mode: "644"
+  - path: d/9.fstab
+    data: |
+      /dev/hail9 /hail/9 ext4
+    mode: "644"
+  - path: d/other
+    data: |
+      /dev/hail0 /hail/0 ext4
+    mode: "644"
+  - path: fstab
+    data: "# a comment\nUUID=1234-HAIL\t/\text4\trw,noauto,relatime 0 1\nLABEL=x\\040y /hail/label ext4\ntmpfs /hail/tmp tmpfs size=1G,x-systemd.foo 0\n//host/share /hail/net cifs ro,user 3 0\nnone none swap sw 0 0\n"
+    mode: "644"
+  - path: mi
+    data: "25 1 0:23 / / rw,relatime shared:1 - btrfs /dev/mapper/hail rw,ssd,subvol=/@\n26 25 0:47 / /hail/proc rw,nosuid,nodev,noexec,relatime shared:2 - proc proc rw\n30 25 8:1 / /hail/boot rw,relatime shared:6 - vfat /dev/hail1 rw,errors=remount-ro\n31 25 0:23 /@home /hail/home ro,relatime master:7 - btrfs /dev/mapper/hail rw,subvol=/@home\n33 31 0:52 / /hail/home/a rw unbindable - tmpfs one rw\n34 33 0:53 / /hail/home/a ro - tmpfs two rw,size=4k\n35 31 0:54 / /hail/home/x\\040y rw - nfs4 host:/z rw,vers=4.2\n40 25 0:55 / /hail/net rw - cifs //host/share rw\n"
+    mode: "644"
+- name: the tags of the partitions of an fstab
+  stdout: ""
+  stdout64: U09VUkNFICAgICAgICBVVUlEIExBQkVMIFBBUlRVVUlEIFBBUlRMQUJFTApQQVJUVVVJRD03NyAgICAgICAgICAgICAgNzcgICAgICAgClBBUlRMQUJFTD1xIHIgICAgICAgICAgICAgICAgICAgICBxIHIKTEFCRUw9InoiICAgICAgICAgIHogICAgICAgICAgICAgIAovZGV2L2hhaWwxICAgICAgICAgICAgICAgICAgICAgICAgCg==
+  stderr: ""
+  status: 0
+  files:
+  - path: tags
+    data: "PARTUUID=77 /hail/a ext4\nPARTLABEL=q\\040r /hail/b ext4\nLABEL=\"z\" /hail/c ext4\n/dev/hail1 /hail/d ext4\n"
+    mode: "644"

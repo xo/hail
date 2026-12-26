@@ -162,7 +162,7 @@ that stay for later. The first tier of W260 came into hail that day too: `btop`
 (D91, W261), `nmap` (D93, W265), `ss` and `netstat` (W262), `lscpu`, `iostat`
 and `mpstat` (W263), and `getfattr`, `setfattr`, `last` and `lastb` (W264).
 On 2026-12-27 `lsof` (W286), `lsns` and `lsmem` (W287), `lspci`, `lsusb` and
-`lsscsi` (W288), and `mount` and `umount` (W289) followed.
+`lsscsi` (W288), `mount` and `umount` (W289), and `findmnt` (W294) followed.
 `applets/manifest_test.go` fails on a name of either release with no row, when
 the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
 sources.
@@ -345,7 +345,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211, W231, W260 and W262 to W264 add:
+that W203 to W211, W231, W260, W262 to W264 and W294 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -364,6 +364,7 @@ that W203 to W211, W231, W260 and W262 to W264 add:
 | `shasum` | 1 | The program of the Perl module Digest::SHA, on the digests and the check of `sha256sum`. "shasum" below says what differs (W231). |
 | `lastb` | 2 | `last` on the logins that failed, in `/var/log/btmp` of Linux (W264). |
 | `btop` | 3 | It draws the state of the system on the whole terminal. The maintainer asked for it on 2026-12-26. "btop" below says what is in (W261, D91). |
+| `findmnt` | 3 | It reads `/proc/self/mountinfo` or an fstab, and has the formats of libsmartcols. "findmnt" below says what is off (W294). |
 | `lscpu` | 3 | It reads `/proc/cpuinfo` and `/sys`, and has the formats of libsmartcols. "lscpu" below says what is off (W263). |
 | `ss` | 3 | The sockets of the system, with the format of iproute2. "ss and netstat" below lists what each system has (W262). |
 | `lsmem` | 3 | The blocks of memory of Linux, in the formats of libsmartcols. "lsns and lsmem" below says what differs (W287). |
@@ -711,6 +712,59 @@ need SELinux and the namespaces of a process.
   under every parent.
 - Without `--sysroot`, a system with no `/sys/block` is an error with
   status 32. util-linux shows nothing there.
+
+### findmnt
+
+`findmnt` follows util-linux 2.42.4 (W294). It lists the mounts from
+`/proc/self/mountinfo`, those of another process with `-N`, the entries of an
+fstab with `-s`, and those of a file with `-F`. It writes a tree, a list, raw
+lines, pairs and JSON, and `--verify` checks an fstab. `genfstab` of
+arch-install-scripts needs it.
+
+macOS, the BSD systems and Windows give their mounts by a call, which knows no
+number of a mount. There `findmnt` makes the tree from the paths. The columns
+`ID`, `PARENT`, `MAJ:MIN`, `PROPAGATION`, `OPT-FIELDS` and `TID` are empty, and
+`-N` is an error.
+
+These parts differ from util-linux:
+
+- It does not support `--poll`, `--filter`, `--hyperlink`, `--uniq-id` and
+  `--kernel=listmount`. Each gives an error with status 1.
+- It reads no device. The UUIDs, the labels and the types come from the links
+  in `/dev/disk` and from `/run/udev/data`. The column `SOURCES` holds one
+  device, also when more devices have the same tag.
+- With `-l`, `-r` and `-P`, util-linux does not apply `--real`, `--pseudo`,
+  `--shadowed` and a lone `-i`. The applet applies them.
+- With `-f`, a source and a mount point together, util-linux does not look at
+  the mount point. The applet does.
+- `-P --tree` writes no lines of the tree.
+- In a terminal that is too narrow, util-linux starts a new line after a wide
+  value. The applet cuts only the columns of options.
+- util-linux replaces the source `/dev/root` with the real device. The applet
+  shows it as the table gives it.
+- The texts of `--help` and `--list-columns` are those of hail.
+
+### unshare
+
+`unshare` follows util-linux 2.42.4. A user who is not root can map one ID
+alone. For more, `--map-auto`, `--map-subids`, `--map-users` and
+`--map-groups` run the programs `newuidmap` and `newgidmap` of the host, which
+have the right to write a range from `/etc/subuid` and `/etc/subgid` (W293).
+Root writes the maps itself.
+
+These parts differ from util-linux:
+
+- It does not support `--owner`, `--load-interp` and a file that keeps a
+  namespace.
+- The standalone binary that Go builds has no starter. It refuses the maps of
+  ranges for a user who is not root, `--mount-proc`, `--monotonic` and
+  `--boottime`. The binary that TinyGo builds has them all, and so does a link
+  to hail.
+- When the program does not exist and a map fails too, the applet names the
+  program.
+- When `newgidmap` does not exist, the applet says so before it runs
+  `newuidmap`.
+- A line of `/etc/subuid` with letters after a number is no entry.
 
 ### lscpu
 
@@ -2821,11 +2875,11 @@ in memory after the applet clears it.
 
 ### The system commands outside Linux
 
-`uname`, `arch`, `hostid`, `df`, `sysctl`, `dmesg`, `setarch`, `lsblk`,
+`uname`, `arch`, `hostid`, `df`, `findmnt`, `sysctl`, `dmesg`, `setarch`, `lsblk`,
 `mount`, `umount` and `mountpoint` run on Linux, macOS, Windows and the BSD
-systems (W211, W289). Linux keeps its
+systems (W211, W289, W294). Linux keeps its
 files in `/proc` and `/sys`. Elsewhere three parts of `applet.Host` serve
-the applets: `Params` for `sysctl`, `Mounts` for `df`, `lsblk`, `mount`,
+the applets: `Params` for `sysctl`, `Mounts` for `df`, `findmnt`, `lsblk`, `mount`,
 `umount` and `mountpoint`, and `Blocks` for `lsblk`. Each part is nil on Linux. The flags and the form of
 the output stay those of the reference on Linux (D51), and the facts come
 from the system. W212 holds the results on the real systems.
@@ -2838,6 +2892,7 @@ from the system. W212 holds the results on the real systems.
 | `sysctl` | read and set | read and set | reads a fixed table of names | read and set | read and set | no |
 | `dmesg` | yes, with `-a` | yes | yes, without `-C` | yes, with `-a` | as root, without `-C` | no |
 | `lsblk` | partial | partial | partial | partial | partial | partial |
+| `findmnt` | without the numbers of a mount | the same | the same | the same | the same | the same |
 | `setarch` | the machine itself, and `-R` on 64 bits | the machine itself | the machine itself | the machine itself | the machine itself, and `x86_64` on arm64 | the machine itself |
 
 - `uname -p` prints the architecture that the system gives, such as
@@ -3047,6 +3102,11 @@ these rules:
   namespace it holds no right that the process that made the namespace
   lacks. So it skips the check of the binary there, and still checks the
   IDs.
+- For `unshare --map-auto` and the other maps of ranges, the starter waits in
+  its new user namespace before it reads its request. hail runs `newuidmap`
+  and `newgidmap` in that time, and then sends the request. If a map fails, or
+  if hail ends, the request ends too, and the starter ends without the
+  program.
 - The check of the parent is not proof of who asked. So the request of the
   starter comes on a pipe that hail opens for it on descriptor 3, and the
   arguments hold only `--hail-starter` (D56). The files of the child come

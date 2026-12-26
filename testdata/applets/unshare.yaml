@@ -136,6 +136,7 @@ cases:
     args: ["unshare", "-c", "--setgroups=allow", "true"]
   - name: setgroups deny in a user namespace
     args: ["unshare", "-U", "--setgroups", "deny", "true"]
+    skipreal: "os/exec denies setgroups only with a map of the groups, and a standalone binary has no starter (W293)"
   - name: setgroups allow in a user namespace
     args: ["unshare", "-U", "--setgroups", "allow", "true"]
   - name: setgroups deny with map root
@@ -207,3 +208,54 @@ cases:
     args: ["unshare", "-r", "--keep-caps", "true"]
   - name: a namespace before the root
     args: ["unshare", "-m", "--root", "/", "true"]
+  # The ranges of the user are in /etc/subuid and /etc/subgid of the host, so
+  # the cases of auto and subids are in the tests of the applet.
+  - name: a range without a count
+    args: ["unshare", "--map-users", "0:100000", "true"]
+  - name: a range with a bad count
+    args: ["unshare", "--map-users", "0:1:x", "true"]
+  - name: a range that is a word
+    args: ["unshare", "--map-users", "foo", "true"]
+  - name: an empty range
+    args: ["unshare", "--map-users", "", "true"]
+  - name: a range with four numbers
+    args: ["unshare", "--map-users", "0:1:2:3", "true"]
+  - name: a range with an empty number
+    args: ["unshare", "--map-users", "1::3", "true"]
+  - name: a range with space at its end
+    args: ["unshare", "--map-users", "1:2:3 ", "true"]
+  - name: a range in hexadecimal
+    args: ["unshare", "--map-users", "0x10:010:3", "true"]
+  - name: a range with two separators
+    args: ["unshare", "--map-users", "1:2,3", "true"]
+  - name: a range with a name
+    args: ["unshare", "--map-users", "root:2:3", "true"]
+  - name: a bad range of groups
+    args: ["unshare", "--map-groups", "foo", "true"]
+  - name: a bad range after a good one
+    args: ["unshare", "--map-users", "0:1:2", "--map-users", "AUTO", "true"]
+  - name: a range of no IDs
+    args: ["unshare", "--map-users", "0:0:0", "true"]
+  - name: ranges of no IDs in the old form
+    args: ["unshare", "--map-groups", "5,6,0", "--map-users", " 5:+6:0", "true"]
+  - name: a missing value of --map-users
+    args: ["unshare", "--map-users"]
+  - name: setgroups deny with a range of groups
+    args: ["unshare", "--map-groups", "0:0:0", "--setgroups=deny", "true"]
+    skipreal: "os/exec denies setgroups only with a map of the groups, and a standalone binary has no starter (W293)"
+  - name: a bad monotonic
+    args: ["unshare", "-T", "--monotonic", "x", "true"]
+  - name: a fraction in boottime
+    args: ["unshare", "-T", "--boottime", "1.5", "true"]
+  - name: an empty boottime
+    args: ["unshare", "-T", "--boottime", "", "true"]
+  - name: a boottime that is too large
+    args: ["unshare", "-T", "--boottime", "99999999999999999999", "true"]
+  - name: offsets without a user namespace
+    args: ["unshare", "-T", "--boottime", "5", "true"]
+    skipreal: "a standalone binary by Go cannot write the offsets of the clocks without the starter (W293)"
+  - name: offsets in a user namespace
+    args: ["unshare", "-rT", "--boottime", " 5", "--monotonic", "-5", "true"]
+    skipreal: "a standalone binary by Go cannot write the offsets of the clocks without the starter (W293)"
+  - name: forward-signals
+    args: ["unshare", "-r", "--forward-signals", "false"]

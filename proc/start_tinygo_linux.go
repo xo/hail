@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io/fs"
 	"runtime"
+	"slices"
 	"syscall"
 	"unsafe"
 
@@ -56,6 +57,7 @@ const (
 	stepPdeathsig
 	stepProcPropagation
 	stepProcMount
+	stepTime
 )
 
 // child holds everything that the child reads or writes after the fork. The
@@ -102,14 +104,20 @@ type child struct {
 	// until the parent wrote the maps of its user namespace, or -1.
 	syncR, syncW int
 	syncBuf      [1]byte
-	none, slash  *byte
-	root         *byte
-	lastCap      int
-	capHdr       unix.CapUserHeader
-	capData      [2]unix.CapUserData
+	// keep holds the descriptors that a child that waits needs, in order.
+	keep        []int
+	none, slash *byte
+	root        *byte
+	lastCap     int
+	capHdr      unix.CapUserHeader
+	capData     [2]unix.CapUserData
 
 	// procDir is MountProc of ns, and procName is "proc", or nil.
 	procDir, procName *byte
+	// timeFile is the file of the offsets of a new time namespace, and
+	// timeText what the child writes to it, or nil.
+	timeFile *byte
+	timeText []byte
 }
 
 // start starts the child with clone, and waits on the error pipe until the
@@ -133,7 +141,12 @@ func start(path string, argv []string, attr *Attr) (*Process, error) {
 	if c.syncW >= 0 {
 		// The child waits until the maps hold. Without them it would
 		// run as the overflow ID.
-		err := writeMaps(pid, c.ns)
+		var err error
+		if c.ns.Outer != nil {
+			err = giveMaps(pid, attr)
+		} else {
+			err = writeMaps(pid, c.ns)
+		}
 		if err == nil {
 			_, err = syscall.Write(c.syncW, []byte{0})
 		}
@@ -142,6 +155,10 @@ func start(path string, argv []string, attr *Attr) (*Process, error) {
 			_ = syscall.Close(rd)
 			_ = syscall.Kill(pid, syscall.SIGKILL)
 			reap(pid)
+			var ne *NSError
+			if errors.As(err, &ne) {
+				return nil, ne
+			}
 			return nil, &NSError{Step: NSMaps, Err: err}
 		}
 	}
@@ -240,6 +257,10 @@ func newChild(path string, argv []string, attr *Attr) (*child, error) {
 		if ns.KeepCaps {
 			c.lastCap = lastCap()
 		}
+		if len(ns.TimeOffsets) > 0 {
+			c.timeFile, _ = syscall.BytePtrFromString("/proc/self/timens_offsets")
+			c.timeText = timeOffsetsText(ns.TimeOffsets)
+		}
 	}
 	return c, nil
 }
@@ -275,7 +296,7 @@ func (c *child) fork() (int, int, error) {
 	var flags uintptr
 	if c.ns != nil {
 		flags = c.ns.Clone
-		if len(c.ns.UIDMap) > 0 || len(c.ns.GIDMap) > 0 {
+		if len(c.ns.UIDMap) > 0 || len(c.ns.GIDMap) > 0 || c.ns.Outer != nil {
 			var sp [2]int
 			if err := syscall.Pipe2(sp[:], syscall.O_CLOEXEC); err != nil {
 				_ = syscall.Close(p[0])
@@ -283,6 +304,11 @@ func (c *child) fork() (int, int, error) {
 				return 0, 0, fmt.Errorf("making the pipe of the maps: %w", err)
 			}
 			c.syncR, c.syncW = sp[0], sp[1]
+			c.keep = append([]int{c.pipe, c.syncR}, c.fds...)
+			if c.foreground {
+				c.keep = append(c.keep, c.tty)
+			}
+			slices.Sort(c.keep)
 		}
 	}
 	all := sigset{^uint32(0), ^uint32(0)}
@@ -330,6 +356,7 @@ func (c *child) fork() (int, int, error) {
 // held stays held. It ends in execve, or in fail.
 func (c *child) run() {
 	if c.syncR >= 0 {
+		c.closeOthers()
 		// The parent writes one byte when the maps hold, and ends the
 		// child when they do not.
 		n, _, e := syscall.RawSyscall(syscall.SYS_READ, uintptr(c.syncR), uintptr(unsafe.Pointer(&c.syncBuf[0])), 1)
@@ -358,6 +385,9 @@ func (c *child) run() {
 		}
 	}
 	if c.ns != nil {
+		if c.root == nil {
+			c.chdir()
+		}
 		c.enter()
 	}
 	c.setDescriptors()
@@ -366,10 +396,8 @@ func (c *child) run() {
 			c.fail(stepCtty, e)
 		}
 	}
-	if c.dir != nil {
-		if _, _, e := syscall.RawSyscall(syscall.SYS_CHDIR, uintptr(unsafe.Pointer(c.dir)), 0, 0); e != 0 {
-			c.fail(stepDir, e)
-		}
+	if c.ns == nil {
+		c.chdir()
 	}
 	c.resetHandlers()
 	_, _, _ = syscall.RawSyscall6(syscall.SYS_RT_SIGPROCMASK, unix.SIG_SETMASK, uintptr(unsafe.Pointer(&c.mask)), 0, sigsetSize, 0, 0)
@@ -380,6 +408,25 @@ func (c *child) run() {
 	c.fail(stepExec, e)
 }
 
+// closeOthers closes every descriptor of hail that the child does not need, before
+// the child waits for its maps. Close-on-exec comes too late for a child that
+// waits. The program that writes the maps would see no end of a pipe of hail, and
+// the child itself no end of the pipe on which it waits when hail dies. Linux has
+// close_range from 5.9. With an older kernel the descriptors stay open.
+func (c *child) closeOthers() {
+	low := 0
+	for _, fd := range c.keep {
+		if fd < low {
+			continue
+		}
+		if fd > low {
+			_, _, _ = syscall.RawSyscall(unix.SYS_CLOSE_RANGE, uintptr(low), uintptr(fd-1), 0)
+		}
+		low = fd + 1
+	}
+	_, _, _ = syscall.RawSyscall(unix.SYS_CLOSE_RANGE, uintptr(low), ^uintptr(0), 0)
+}
+
 // enter takes the namespaces of c.ns, and sets what the child sets inside
 // them, in the order of unshare of util-linux.
 func (c *child) enter() {
@@ -388,6 +435,9 @@ func (c *child) enter() {
 		if _, _, e := syscall.RawSyscall(unix.SYS_UNSHARE, ns.Unshare, 0, 0); e != 0 {
 			c.fail(stepUnshare, e)
 		}
+	}
+	if c.timeFile != nil {
+		c.writeTime()
 	}
 	prop := ns.Propagation
 	if prop == 0 && ns.Unshare&unix.CLONE_NEWNS != 0 {
@@ -402,6 +452,7 @@ func (c *child) enter() {
 		if _, _, e := syscall.RawSyscall(unix.SYS_CHROOT, uintptr(unsafe.Pointer(c.root)), 0, 0); e != 0 {
 			c.fail(stepRoot, e)
 		}
+		c.chdir()
 	}
 	if c.procDir != nil {
 		// The change of the propagation of the root changed that of a
@@ -447,6 +498,31 @@ func (c *child) enter() {
 			c.fail(stepPdeathsig, e)
 		}
 	}
+}
+
+// chdir changes the directory of the child. With namespaces, the child does
+// it before it takes other IDs, which can have no right to the directory.
+func (c *child) chdir() {
+	if c.dir == nil {
+		return
+	}
+	if _, _, e := syscall.RawSyscall(syscall.SYS_CHDIR, uintptr(unsafe.Pointer(c.dir)), 0, 0); e != 0 {
+		c.fail(stepDir, e)
+	}
+}
+
+// writeTime writes the offsets of the clocks of the new time namespace of
+// the child, before execve enters it.
+func (c *child) writeTime() {
+	at := unix.AT_FDCWD
+	fd, _, e := syscall.RawSyscall6(syscall.SYS_OPENAT, uintptr(at), uintptr(unsafe.Pointer(c.timeFile)), syscall.O_WRONLY|syscall.O_CLOEXEC, 0, 0, 0)
+	if e != 0 {
+		c.fail(stepTime, e)
+	}
+	if _, _, e := syscall.RawSyscall(syscall.SYS_WRITE, fd, uintptr(unsafe.Pointer(&c.timeText[0])), uintptr(len(c.timeText))); e != 0 {
+		c.fail(stepTime, e)
+	}
+	_, _, _ = syscall.RawSyscall(syscall.SYS_CLOSE, fd, 0, 0)
 }
 
 // setDescriptors gives the child the descriptors of fds, in two passes.
@@ -588,6 +664,8 @@ func (c *child) err(path, dir string, s step, e syscall.Errno) error {
 		return &NSError{Step: NSProcPropagation, Err: e}
 	case stepProcMount:
 		return &NSError{Step: NSProcMount, Err: e}
+	case stepTime:
+		return &NSError{Step: NSTime, Err: e}
 	}
 	return fmt.Errorf("starting the child: unknown step %d: %w", s, e)
 }
@@ -652,48 +730,4 @@ func wait4(pid, options int) (int, syscall.WaitStatus, error) {
 // old when old is not nil.
 func sigprocmask(how int, set, old *sigset) {
 	_, _, _ = syscall.RawSyscall6(syscall.SYS_RT_SIGPROCMASK, uintptr(how), uintptr(unsafe.Pointer(set)), uintptr(unsafe.Pointer(old)), sigsetSize, 0, 0)
-}
-
-// writeMaps writes the maps of the user namespace of ns for the child pid,
-// and denies setgroups(2) first unless ns allows it.
-func writeMaps(pid int, ns *Namespaces) error {
-	dir := fmt.Sprintf("/proc/%d/", pid)
-	if len(ns.UIDMap) > 0 {
-		if err := writeProc(dir+"uid_map", mapText(ns.UIDMap)); err != nil {
-			return err
-		}
-	}
-	if len(ns.GIDMap) > 0 {
-		if !ns.Setgroups {
-			if err := writeProc(dir+"setgroups", "deny"); err != nil && !errors.Is(err, syscall.ENOENT) {
-				return err
-			}
-		}
-		if err := writeProc(dir+"gid_map", mapText(ns.GIDMap)); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// mapText writes the map m as uid_map takes it.
-func mapText(m []IDMap) string {
-	var s string
-	for _, r := range m {
-		s += fmt.Sprintf("%d %d %d\n", r.Inner, r.Outer, r.Count)
-	}
-	return s
-}
-
-// writeProc writes data to the file of /proc at path in one write.
-func writeProc(path, data string) error {
-	fd, err := syscall.Open(path, syscall.O_WRONLY|syscall.O_CLOEXEC, 0)
-	if err != nil {
-		return err
-	}
-	_, err = syscall.Write(fd, []byte(data))
-	if cerr := syscall.Close(fd); err == nil {
-		err = cerr
-	}
-	return err
 }

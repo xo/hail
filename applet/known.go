@@ -74,6 +74,7 @@ var known = map[string]Info{
 	"fgrep":         {Program: "GNU grep", Release: "3.12", Line: "fgrep (GNU grep) 3.12", Job: JobStdin},
 	"file":          {Program: "file", Release: "5.48", Commit: "30349adc", Line: "file-5.48"},
 	"find":          {Program: "GNU findutils", Release: "4.11.0", Line: "find (GNU findutils) 4.11.0"},
+	"findmnt":       {Program: "util-linux", Release: "2.42.4", Line: "findmnt from util-linux 2.42.4"},
 	"flock":         {Program: "util-linux", Release: "2.42.4", Line: "flock from util-linux 2.42.4"},
 	"fmt":           {Program: "GNU coreutils", Release: "9.13", Line: "fmt (GNU coreutils) 9.13", Job: JobStdin},
 	"fold":          {Program: "GNU coreutils", Release: "9.13", Line: "fold (GNU coreutils) 9.13", Job: JobStdin},

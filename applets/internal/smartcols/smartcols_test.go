@@ -3,6 +3,7 @@ package smartcols
 import (
 	"bufio"
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -156,5 +157,23 @@ func TestEscapes(t *testing.T) {
 	}
 	if got := JSONString("\b\f\n\r\t\x01\\"); got != `"\b\f\n\r\t\u0001\\"` {
 		t.Errorf("JSONString: got %q", got)
+	}
+}
+
+// TestArray checks a column whose values are lists.
+func TestArray(t *testing.T) {
+	tab := &Table{
+		Name: "things", Columns: []Column{{Name: "A", Kind: Array}},
+		Rows: []*Row{{Cells: []string{"one\nt\"wo"}}, {Cells: []string{""}}},
+	}
+	for _, form := range []JSONForm{Pretty, Compact} {
+		var got map[string][]map[string][]string
+		s := write(func(w *bufio.Writer) { tab.WriteJSON(w, form) })
+		if err := json.Unmarshal([]byte(s), &got); err != nil {
+			t.Fatalf("form %d: %v in %s", form, err, s)
+		}
+		if list := got["things"]; len(list) != 2 || !slices.Equal(list[0]["a"], []string{"one", `t"wo`}) || len(list[1]["a"]) != 0 {
+			t.Errorf("form %d: got %s", form, s)
+		}
 	}
 }

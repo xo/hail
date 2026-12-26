@@ -5,6 +5,8 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
+
+	"github.com/xo/hail/internal/sigdie"
 )
 
 // This file holds what an applet needs that goes on as a process of its
@@ -47,6 +49,19 @@ func (inv *Invocation) WatchSignals(sigs ...syscall.Signal) (ch <-chan os.Signal
 	}
 	signal.Notify(c, list...)
 	return c, func() { signal.Stop(c) }
+}
+
+// Unignored returns the signals of sigs that the process does not ignore. A
+// wrapper watches only these, so that its program still ignores the others,
+// as the programs of a list that ends with & do.
+func (inv *Invocation) Unignored(sigs ...syscall.Signal) []syscall.Signal {
+	var out []syscall.Signal
+	for _, s := range sigs {
+		if !sigdie.Ignored(s) {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 // GuardMemory keeps the memory of the process from other processes of the

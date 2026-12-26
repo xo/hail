@@ -151,19 +151,16 @@ func TestNamespaces(t *testing.T) {
 		{[]string{"-rm", "sh", "-c", "awk '$5 == \"/\"' /proc/self/mountinfo | grep -c 'shared:\\|master:'"}, "0\n"},
 		{[]string{"-rpf", "--mount-proc", "--propagation", "slave", "-S", "0", "id", "-u"}, "0\n"},
 		{[]string{"-rpf", "--mount-proc", "-S", "5", "id", "-u"}, "unshare: setuid() failed: Invalid argument\n"},
-	}
-	if runtime.Compiler == "tinygo" {
-		tests = append(tests, struct {
-			args []string
-			want string
-		}{[]string{"-rp", "--mount-proc", "true"}, "unshare: mount /proc failed: Operation not permitted\n"})
-	} else {
-		// After unshare(CLONE_NEWPID), the runtime of Go in the starter
-		// cannot start a thread, so a build by Go refuses this.
-		st, out := realRun(t, Unshare, "unshare", "-rp", "--mount-proc", "true")
-		if want := "unshare: --mount-proc is not supported by this build of unshare\n"; st != 1 || out != want {
-			t.Errorf("-rp --mount-proc: got %d, %q; want 1, %q", st, out, want)
-		}
+		{[]string{"-rp", "--mount-proc", "true"}, "unshare: mount /proc failed: Operation not permitted\n"},
+		// The user is not root in the namespace, so the starter must keep
+		// its capabilities until it mounted proc, and the program has none.
+		{[]string{"-cpf", "--mount-proc", "sh", "-c", "echo $$; grep -c 'Cap[IPEA].*: *\t*0*$' /proc/self/status"}, "1\n4\n"},
+		{[]string{"-rm", "--propagation", "slave", "--keep-caps", "sh", "-c", "grep -c 'CapAmb:.*[1-9a-f]' /proc/self/status"}, "1\n"},
+		{[]string{"-U", "--setgroups", "deny", "cat", "/proc/self/setgroups"}, "deny\n"},
+		{[]string{"--map-users", "0:0:0", "cat", "/proc/self/setgroups"}, "allow\n"},
+		{[]string{"-rT", "--boottime", "70", "--monotonic", "-1", "--boottime", "50", "sh", "-c", "awk '{print $1, $2, $3}' /proc/self/timens_offsets"}, "monotonic -1 0\nboottime 50 0\n"},
+		{[]string{"-rTp", "--boottime", "50", "sh", "-c", "sh -c 'echo $$; grep -c \"boottime *50 *0\" /proc/self/timens_offsets; true'; true"}, "1\n1\n"},
+		{[]string{"-rT", "--boottime", "100000000000", "true"}, "unshare: failed to write to /proc/self/timens_offsets: Numerical result out of range\n"},
 	}
 	for _, test := range tests {
 		args := append([]string{"unshare"}, test.args...)
