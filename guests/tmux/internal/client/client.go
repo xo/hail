@@ -68,6 +68,9 @@ type client struct {
 	peer   *proto.Peer
 	events chan any
 	files  map[int32]*file
+	// writers holds the writer of the standard output and of the standard error,
+	// by the number of the stream.
+	writers [3]*writer
 	// console is nil when the server has the terminal. A test gives its own one
 	// in ownConsole.
 	console    *consoleState

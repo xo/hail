@@ -1,9 +1,11 @@
 package client
 
 import (
+	"bytes"
 	"errors"
 	"io"
 	"os"
+	"runtime"
 	"sync"
 	"syscall"
 
@@ -46,12 +48,24 @@ type fileWritten struct {
 }
 
 // writer writes to a file in a goroutine of its own, so that a full pipe does
-// not stop the client.
+// not stop the client. The standard output and the standard error share one
+// writer when they are the same file, so that their data keeps its order, as in
+// tmux.
 type writer struct {
 	mu   sync.Mutex
 	cond *sync.Cond
-	data []byte
+	data []chunk
 	end  bool
+
+	// files is how many open files use the writer. Only the client uses it.
+	files int
+}
+
+// chunk is data that waits for its file.
+type chunk struct {
+	file *file
+	dst  *os.File
+	data []byte
 }
 
 func newWriter() *writer {
@@ -60,10 +74,10 @@ func newWriter() *writer {
 	return w
 }
 
-func (w *writer) add(b []byte) {
+func (w *writer) add(c chunk) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	w.data = append(w.data, b...)
+	w.data = append(w.data, c)
 	w.cond.Signal()
 }
 
@@ -75,15 +89,71 @@ func (w *writer) stop() {
 }
 
 // next waits for data. It returns nothing at the end.
-func (w *writer) next() []byte {
+func (w *writer) next() []chunk {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	for len(w.data) == 0 && !w.end {
 		w.cond.Wait()
 	}
-	b := w.data
+	c := w.data
 	w.data = nil
-	return b
+	return c
+}
+
+// run writes the data in its order until the writer stops, and sends an event
+// for each part. After an error, it drops the rest of the data of that file.
+func (w *writer) run(events chan<- any) {
+	failed := make(map[*file]bool)
+	for chunks := w.next(); len(chunks) > 0; chunks = w.next() {
+		for _, c := range chunks {
+			if failed[c.file] {
+				continue
+			}
+			_, err := c.dst.Write(c.data)
+			failed[c.file] = err != nil
+			events <- fileWritten{c.file, len(c.data), err}
+		}
+	}
+}
+
+// writerFor returns the writer of a file that the client opened for fd, which
+// is -1 for a file that is not a standard stream. Two streams of one file share
+// a writer.
+func (c *client) writerFor(fd int32) *writer {
+	if fd == 2 && sameFile(c.Stdout, c.Stderr) {
+		fd = 1
+	}
+	if fd != -1 {
+		if w := c.writers[fd]; w != nil && w.files > 0 {
+			w.files++
+			return w
+		}
+	}
+	w := newWriter()
+	w.files = 1
+	if fd != -1 {
+		c.writers[fd] = w
+	}
+	go w.run(c.events)
+	return w
+}
+
+// sameFile says whether two files are the same one. Windows gives no identity
+// for a console, and a process has only one.
+func sameFile(a, b *os.File) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	x, err := a.Stat()
+	if err != nil {
+		return false
+	}
+	y, err := b.Stat()
+	if err != nil {
+		return false
+	}
+	console := runtime.GOOS == "windows" && x.Mode()&y.Mode()&os.ModeCharDevice != 0
+	return console || os.SameFile(x, y)
 }
 
 // use returns the standard stream want for a file of the server. The server
@@ -228,20 +298,7 @@ func (c *client) writeOpen(data []byte) error {
 	if err != nil {
 		return nil //nolint:nilerr // the server has the error
 	}
-	f.out = newWriter()
-	go func(dst *os.File) {
-		for {
-			b := f.out.next()
-			if len(b) == 0 {
-				return
-			}
-			_, err := dst.Write(b)
-			c.events <- fileWritten{f, len(b), err}
-			if err != nil {
-				return
-			}
-		}
-	}(f.f)
+	f.out = c.writerFor(o.FD)
 	return nil
 }
 
@@ -256,7 +313,7 @@ func (c *client) write(data []byte) error {
 	}
 	if f.out != nil && f.err == nil && len(b) > 0 {
 		f.left += len(b)
-		f.out.add(b)
+		f.out.add(chunk{f, f.f, bytes.Clone(b)})
 	}
 	return nil
 }
@@ -279,7 +336,9 @@ func (c *client) writeClose(data []byte) error {
 
 func (c *client) writeDone(f *file) {
 	if f.out != nil {
-		f.out.stop()
+		if f.out.files--; f.out.files == 0 {
+			f.out.stop()
+		}
 	}
 	if err := f.close(); err != nil && f.err == nil {
 		f.err = err
