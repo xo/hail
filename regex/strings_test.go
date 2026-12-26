@@ -36,11 +36,11 @@ func TestMatchStrings(t *testing.T) {
 					b.WriteString(parts[rng.Intn(len(parts))])
 				}
 				s := b.String()
-				want := re.Find(s) != nil
-				if got := re.Match(s); got != want {
+				want := known(re.Find(s)) != nil
+				if got := known(re.Match(s)); got != want {
 					t.Errorf("%q with flags %d in %q: Match gives %v, Find %v", list, flags, s, got, want)
 				}
-				if got := re.MatchBytes([]byte(s)); got != want {
+				if got := known(re.MatchBytes([]byte(s))); got != want {
 					t.Errorf("%q with flags %d in %q: MatchBytes gives %v, Find %v", list, flags, s, got, want)
 				}
 			}
@@ -68,11 +68,11 @@ func TestMatchWord(t *testing.T) {
 					b.WriteString(parts[rng.Intn(len(parts))])
 				}
 				s := b.String()
-				want := re.Find(s) != nil
-				if got := re.Match(s); got != want {
+				want := known(re.Find(s)) != nil
+				if got := known(re.Match(s)); got != want {
 					t.Errorf("%q with flags %d in %q: Match gives %v, Find %v", expr, flags, s, got, want)
 				}
-				if got := re.MatchBytes([]byte(s)); got != want {
+				if got := known(re.MatchBytes([]byte(s))); got != want {
 					t.Errorf("%q with flags %d in %q: MatchBytes gives %v, Find %v", expr, flags, s, got, want)
 				}
 			}

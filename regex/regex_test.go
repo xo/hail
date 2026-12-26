@@ -8,6 +8,14 @@ import (
 	"testing"
 )
 
+// known returns v. A test that uses it never passes the limit of steps.
+func known[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
 // TestMatch checks matches against what glibc gives.
 func TestMatch(t *testing.T) {
 	for _, tt := range []struct {
@@ -81,7 +89,7 @@ func TestMatch(t *testing.T) {
 			t.Errorf("%q: %v", tt.expr, err)
 			continue
 		}
-		got := re.Find(tt.text)
+		got := known(re.Find(tt.text))
 		if !reflect.DeepEqual(got, tt.want) {
 			t.Errorf("%q %b on %q: %v, want %v", tt.expr, tt.flags, tt.text, got, tt.want)
 		}
@@ -144,15 +152,15 @@ func TestFindAll(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := re.FindAll("a a ba a", -1); len(got) != 3 {
+	if got := known(re.FindAll("a a ba a", -1)); len(got) != 3 {
 		t.Errorf("Word: %v", got)
 	}
 	re, _ = Compile("^a", 0)
-	if got := re.FindAll("aaa", -1); len(got) != 1 {
+	if got := known(re.FindAll("aaa", -1)); len(got) != 1 {
 		t.Errorf("^a: %v", got)
 	}
 	re, _ = Compile(`x*`, 0)
-	if got := re.FindAll("axb", -1); len(got) != 3 {
+	if got := known(re.FindAll("axb", -1)); len(got) != 3 {
 		t.Errorf("x*: %v", got)
 	}
 }
@@ -179,19 +187,19 @@ func TestCompileAll(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := re.Find("xbb"), []int{1, 3, -1, -1, 1, 2}; !reflect.DeepEqual(got, want) {
+	if got, want := known(re.Find("xbb")), []int{1, 3, -1, -1, 1, 2}; !reflect.DeepEqual(got, want) {
 		t.Errorf("back reference of the second expression: %v, want %v", got, want)
 	}
 	re, _ = CompileAll([]string{"on", "ne"}, 0)
-	if got, want := re.FindAll("one", -1), [][]int{{0, 2}}; !reflect.DeepEqual(got, want) {
+	if got, want := known(re.FindAll("one", -1)), [][]int{{0, 2}}; !reflect.DeepEqual(got, want) {
 		t.Errorf("two expressions: %v, want %v", got, want)
 	}
 	re, _ = CompileAll(nil, 0)
-	if re.Match("") || re.Match("a") {
+	if known(re.Match("")) || known(re.Match("a")) {
 		t.Error("no expression matches")
 	}
 	re, _ = CompileAll([]string{"a.b", `\(`}, Fixed|ICase)
-	if !re.Match("XA.B") || re.Match("axb") || !re.Match(`x\(`) || re.Match("(") {
+	if !known(re.Match("XA.B")) || known(re.Match("axb")) || !known(re.Match(`x\(`)) || known(re.Match("(")) {
 		t.Error("fixed strings")
 	}
 }
@@ -223,7 +231,7 @@ func TestNewlineAnchor(t *testing.T) {
 					b.WriteString(chars[rng.Intn(len(chars))])
 				}
 				s := b.String()
-				got, want := slow.FindAll(s, -1), fast.FindAll(s, -1)
+				got, want := known(slow.FindAll(s, -1)), known(fast.FindAll(s, -1))
 				if len(got) != len(want) {
 					t.Errorf("%q on %q: backtracking %v, regexp %v", e, s, got, want)
 					continue
@@ -271,7 +279,7 @@ func TestNotNewline(t *testing.T) {
 				t.Fatalf("%q: %v", test.expr, err)
 			}
 			for _, re := range []*Regexp{fast, slow} {
-				if got := re.Match(test.s); got != want {
+				if got := known(re.Match(test.s)); got != want {
 					t.Errorf("%q with the flags %#x on %q: got %v, want %v", test.expr, flags, test.s, got, want)
 				}
 			}
@@ -327,7 +335,7 @@ func TestSedSyntax(t *testing.T) {
 			t.Errorf("%q with the flags %#x: %v", test.expr, test.flags, err)
 			continue
 		}
-		loc := re.Find(test.s)
+		loc := known(re.Find(test.s))
 		if loc == nil || test.s[loc[0]:loc[1]] != test.want {
 			t.Errorf("%q with the flags %#x on %q: got %v, want %q", test.expr, test.flags, test.s, loc, test.want)
 		}
@@ -358,11 +366,11 @@ func TestMatchLiteral(t *testing.T) {
 					b.WriteString(parts[rng.Intn(len(parts))])
 				}
 				s := b.String()
-				want := re.Find(s) != nil
-				if got := re.Match(s); got != want {
+				want := known(re.Find(s)) != nil
+				if got := known(re.Match(s)); got != want {
 					t.Errorf("%q with flags %d in %q: Match gives %v, Find %v", expr, flags, s, got, want)
 				}
-				if got := re.MatchBytes([]byte(s)); got != want {
+				if got := known(re.MatchBytes([]byte(s))); got != want {
 					t.Errorf("%q with flags %d in %q: MatchBytes gives %v, Find %v", expr, flags, s, got, want)
 				}
 			}

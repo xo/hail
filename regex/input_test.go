@@ -59,8 +59,8 @@ func TestFindIn(t *testing.T) {
 			for range 5 {
 				start := rng.Intn(len(s) + 1)
 				end := start + rng.Intn(len(s)-start+1)
-				want := shift(re.Find(s[start:end]), start)
-				if got := re.FindIn(in, start, end); !reflect.DeepEqual(got, want) {
+				want := shift(known(re.Find(s[start:end])), start)
+				if got := known(re.FindIn(in, start, end)); !reflect.DeepEqual(got, want) {
 					t.Errorf("%q in %q[%d:%d]: got %v, want %v", e.expr, s, start, end, got, want)
 				}
 			}
@@ -89,7 +89,7 @@ func TestFindInTime(t *testing.T) {
 				begin := time.Now()
 				in := re.Prepare(s)
 				for p := len(s) - 1; p >= 0; p-- {
-					if m := re.FindIn(in, p, len(s)); m != nil {
+					if m := known(re.FindIn(in, p, len(s))); m != nil {
 						t.Fatalf("%q on %s: match %v", expr, name, m)
 					}
 					if p%1024 == 0 && time.Since(begin) > limit {
@@ -111,11 +111,11 @@ func TestFindInOutside(t *testing.T) {
 		}
 		in := re.Prepare("ab cd")
 		for _, p := range [][2]int{{6, 5}, {3, 2}, {-1, 2}, {2, 9}} {
-			if m := re.FindIn(in, p[0], p[1]); m != nil {
+			if m := known(re.FindIn(in, p[0], p[1])); m != nil {
 				t.Errorf("%q: FindIn(%d, %d) = %v, want nil", expr, p[0], p[1], m)
 			}
 		}
-		if m := re.FindIn(in, 5, 5); expr != `x` && m == nil {
+		if m := known(re.FindIn(in, 5, 5)); expr != `x` && m == nil {
 			t.Errorf("%q: FindIn(5, 5) found no empty match at the end", expr)
 		}
 	}
@@ -165,7 +165,7 @@ func TestMatchAt(t *testing.T) {
 			for range 5 {
 				start := rng.Intn(len(s) + 1)
 				end := start + rng.Intn(len(s)-start+1)
-				got, want := re.MatchAt(fast, start, end), re.MatchAt(slow, start, end)
+				got, want := known(re.MatchAt(fast, start, end)), known(re.MatchAt(slow, start, end))
 				if !reflect.DeepEqual(got, want) {
 					t.Errorf("%q in %q at %d to %d: got %v, want %v", e.expr, s, start, end, got, want)
 				}
@@ -221,7 +221,7 @@ func TestStartBytes(t *testing.T) {
 			s := b.String()
 			in := re.Prepare(s)
 			for p := range len(s) {
-				if m := re.MatchAt(in, p, len(s)); m != nil && m[1] > p && !set[s[p]] {
+				if m := known(re.MatchAt(in, p, len(s))); m != nil && m[1] > p && !set[s[p]] {
 					t.Errorf("%q in %q at %d: match %v starts with a byte outside the set", e.expr, s, p, m)
 				}
 			}
@@ -256,7 +256,7 @@ func TestEmacsSyntax(t *testing.T) {
 			t.Errorf("%q: %v", c.expr, err)
 			continue
 		}
-		if got := re.MatchAt(re.Prepare(c.text), 0, len(c.text)); !reflect.DeepEqual(got, c.want) {
+		if got := known(re.MatchAt(re.Prepare(c.text), 0, len(c.text))); !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%q on %q: got %v, want %v", c.expr, c.text, got, c.want)
 		}
 	}

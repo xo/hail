@@ -82,15 +82,22 @@ type Regexp struct {
 	flags    Flags
 	ngroups  int
 	warnings []string
+	// limit is the limit of Limit, or 0.
+	limit int
 	// re is the expression of the package regexp, or nil when the
 	// expression runs only on the backtracking matcher. src is its text.
 	re  *regexp.Regexp
 	src string
 	// prog is the program of the backtracking matcher. It also matches a
 	// text that is not valid UTF-8 in a locale of UTF-8, where the package
-	// regexp would take each bad byte as U+FFFD.
-	prog     []inst
-	backrefs bool
+	// regexp would take each bad byte as U+FFFD. back takes its place for an
+	// expression with a back reference, and prog is nil then.
+	prog []inst
+	back *backref
+	// must holds texts that each match holds, in lower case with the flag
+	// ICase. It is nil when none is known, and for an expression that the
+	// package regexp matches.
+	must []string
 	// none is true when the expression matches nothing.
 	none bool
 	// lit is the text of an expression that is only a string of ASCII
@@ -142,6 +149,7 @@ func Compile(expr string, flags Flags) (*Regexp, error) {
 func CompileAll(exprs []string, flags Flags) (*Regexp, error) {
 	re := &Regexp{flags: flags}
 	var alts []*node
+	backrefs := false
 	for _, expr := range exprs {
 		n, p, err := parse(expr, flags)
 		if err != nil {
@@ -153,7 +161,7 @@ func CompileAll(exprs []string, flags Flags) (*Regexp, error) {
 		alts = append(alts, n)
 		re.ngroups += p.ngroups
 		re.warnings = append(re.warnings, p.warnings...)
-		re.backrefs = re.backrefs || p.backrefs
+		backrefs = backrefs || p.backrefs
 	}
 	var root *node
 	switch len(alts) {
@@ -204,6 +212,18 @@ func CompileAll(exprs []string, flags Flags) (*Regexp, error) {
 	var set [256]bool
 	if nullable, any := firstBytes(root, flags, &set); !nullable && !any {
 		re.starts = &set
+	}
+	if needsBacktrack(root) {
+		groups := make([]*node, re.ngroups+1)
+		findGroups(root, groups)
+		re.must = mustHold(root, flags, groups)
+		if backrefs {
+			if programSize(root) >= maxProg {
+				return nil, errESpace
+			}
+			re.back = newBackref(root, flags, groups)
+			return re, nil
+		}
 	}
 	c := &compiler{}
 	c.emit(root, flags)
@@ -329,55 +349,77 @@ func (re *Regexp) NumSubexp() int {
 	return re.ngroups
 }
 
+// Limit changes the most steps of each later search from DefaultMaxSteps to
+// steps, as [Options.MaxSteps] counts them. It must not run while a search
+// runs. A program that cannot wait for a slow search calls it.
+func (re *Regexp) Limit(steps int) {
+	re.limit = steps
+}
+
 // Warnings returns the warnings that GNU grep gives for the expression,
 // such as "stray \ before x".
 func (re *Regexp) Warnings() []string {
 	return re.warnings
 }
 
-// Match reports whether the text s holds a match.
-func (re *Regexp) Match(s string) bool {
+// Match reports whether the text s holds a match. The error is ErrLimit when
+// it stopped before it knew, which only an expression with a back reference
+// can do.
+func (re *Regexp) Match(s string) (bool, error) {
 	if re.isWordLit && litWorks(re, s) {
 		if m, ok := wordLitMatch(re, s); ok {
-			return m
+			return m, nil
 		}
 	}
 	if re.strs != nil && litWorks(re, s) {
-		return stringsMatch(re.strs, s)
+		return stringsMatch(re.strs, s), nil
 	}
 	if re.texts != nil && litWorks(re, s) {
-		return textMatch(re.texts, s)
+		return textMatch(re.texts, s), nil
 	}
 	if re.isLit && litWorks(re, s) {
-		return indexLit(s, re.lit, re.flags&ICase != 0) >= 0
+		return indexLit(s, re.lit, re.flags&ICase != 0) >= 0, nil
 	}
 	if re.re != nil && !re.none && (re.flags&UTF8 != 0 && utf8.ValidString(s) || isASCII(s)) {
-		return re.re.MatchString(s)
+		return re.re.MatchString(s), nil
 	}
-	return re.Find(s) != nil
+	return match(re, s)
 }
 
 // MatchBytes reports whether the text b holds a match, as Match does for
 // string(b). It does not copy b when it can avoid it.
-func (re *Regexp) MatchBytes(b []byte) bool {
+func (re *Regexp) MatchBytes(b []byte) (bool, error) {
 	if re.isWordLit && litWorks(re, b) {
 		if m, ok := wordLitMatch(re, b); ok {
-			return m
+			return m, nil
 		}
 	}
 	if re.strs != nil && litWorks(re, b) {
-		return stringsMatch(re.strs, b)
+		return stringsMatch(re.strs, b), nil
 	}
 	if re.texts != nil && litWorks(re, b) {
-		return textMatch(re.texts, b)
+		return textMatch(re.texts, b), nil
 	}
 	if re.isLit && litWorks(re, b) {
-		return indexLit(b, re.lit, re.flags&ICase != 0) >= 0
+		return indexLit(b, re.lit, re.flags&ICase != 0) >= 0, nil
 	}
 	if re.re != nil && !re.none && (re.flags&UTF8 != 0 && utf8.Valid(b) || isASCII(b)) {
-		return re.re.Match(b)
+		return re.re.Match(b), nil
 	}
-	return re.Find(string(b)) != nil
+	return match(re, b)
+}
+
+// match reports whether s holds a match, for an expression or a text that the
+// package regexp and the matchers of strings do not take.
+func match[T string | []byte](re *Regexp, s T) (bool, error) {
+	if re.none || lacks(re, s) {
+		return false, nil
+	}
+	text := string(s)
+	if re.re != nil && (re.flags&UTF8 == 0 || utf8.ValidString(text)) {
+		return findAllRegexp(re.re, text, 1, re.flags&UTF8 != 0) != nil, nil
+	}
+	return re.newScan(newText(text, re.flags&UTF8 != 0)).matches()
 }
 
 // litWorks reports whether the expression, a string of ASCII characters,
@@ -546,30 +588,37 @@ func equalFoldASCII[T string | []byte](s T, lit string) bool {
 
 // Find returns the leftmost longest match in s, as pairs of byte offsets:
 // the match, and then each group, with -1 for a group that did not take
-// part. It returns nil when s holds no match.
-func (re *Regexp) Find(s string) []int {
-	m := re.FindAll(s, 1)
+// part. It returns nil when s holds no match. The error is ErrLimit when it
+// stopped before it knew, which only an expression with a back reference can
+// do.
+func (re *Regexp) Find(s string) ([]int, error) {
+	m, err := re.FindAll(s, 1)
 	if m == nil {
-		return nil
+		return nil, err
 	}
-	return m[0]
+	return m[0], nil
 }
 
 // FindAll returns the matches in s, one after another, as Find gives each,
 // up to n of them, or all when n is negative. An empty match just after
-// another match is left out.
-func (re *Regexp) FindAll(s string, n int) [][]int {
-	if re.none {
-		return nil
+// another match is left out. An error is that of Find, and no match comes
+// with it.
+func (re *Regexp) FindAll(s string, n int) ([][]int, error) {
+	if re.none || lacks(re, s) {
+		return nil, nil
 	}
 	if re.re != nil && (re.flags&UTF8 == 0 || utf8.ValidString(s)) {
-		return findAllRegexp(re.re, s, n, re.flags&UTF8 != 0)
+		return findAllRegexp(re.re, s, n, re.flags&UTF8 != 0), nil
 	}
 	t := newText(s, re.flags&UTF8 != 0)
+	sc := re.newScan(t)
 	var out [][]int
 	prevEnd := -1
 	for pos := 0; pos <= len(t.runes) && (n < 0 || len(out) < n); {
-		m := re.search(t, pos, &budget{})
+		m, err := sc.find(pos, 0)
+		if err != nil {
+			return nil, err
+		}
 		if m == nil {
 			break
 		}
@@ -585,7 +634,7 @@ func (re *Regexp) FindAll(s string, n int) [][]int {
 			pos = m[1] + 1
 		}
 	}
-	return out
+	return out, nil
 }
 
 // findAllRegexp is FindAll through the expression r of the package regexp.
@@ -792,8 +841,10 @@ func (re *Regexp) translateClass(b *strings.Builder, cc *charClass) {
 // characters, and the byte offset of each.
 type text struct {
 	runes []rune
-	off   []int
-	utf8  bool
+	// off is nil when each character is one byte, and raw is the text then.
+	off  []int
+	raw  string
+	utf8 bool
 	// notBOL and notEOL are the options of the search.
 	notBOL, notEOL bool
 }
@@ -801,13 +852,15 @@ type text struct {
 // newText splits s into characters.
 func newText(s string, isUTF8 bool) *text {
 	t := &text{utf8: isUTF8}
+	if !isUTF8 || isASCII(s) {
+		t.raw, t.runes = s, make([]rune, len(s))
+		for i := range t.runes {
+			t.runes[i] = rune(s[i])
+		}
+		return t
+	}
 	for i := 0; i < len(s); {
 		t.off = append(t.off, i)
-		if !isUTF8 {
-			t.runes = append(t.runes, rune(s[i]))
-			i++
-			continue
-		}
 		r, n := utf8.DecodeRuneInString(s[i:])
 		if r == utf8.RuneError && n == 1 {
 			r = rune(s[i]) | invalidByte
@@ -819,8 +872,23 @@ func newText(s string, isUTF8 bool) *text {
 	return t
 }
 
+// part returns the characters from lo to hi as a text of their own. Its
+// offsets are those in t, less the offset of lo when t has no offsets.
+func (t *text) part(lo, hi int) (part *text, shift int) {
+	part = &text{runes: t.runes[lo:hi], utf8: t.utf8}
+	if t.off == nil {
+		part.raw = t.raw[lo:hi]
+		return part, lo
+	}
+	part.off = t.off[lo : hi+1]
+	return part, 0
+}
+
 // offsets turns a match in characters into byte offsets.
 func (t *text) offsets(m []int) []int {
+	if t.off == nil {
+		return m
+	}
 	out := make([]int, len(m))
 	for i, v := range m {
 		if v < 0 {

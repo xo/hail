@@ -27,12 +27,13 @@ type Input struct {
 // atState holds what MatchAt needs to match the expression re. first and
 // next are expressions of the package regexp, anchored at the start of
 // the text: first matches re, and next matches one character before re.
-// v and slots are for the backtracking matcher.
+// scan is for the matchers of this package, in the text up to the character
+// hi.
 type atState struct {
 	re          *Regexp
 	first, next *regexp.Regexp
-	v           *visits
-	slots       []int
+	scan        *scan
+	hi          int
 }
 
 // Prepare prepares the text s for searches by re with FindIn. An Input
@@ -57,30 +58,30 @@ func (re *Regexp) Prepare(s string) *Input {
 // that ^ matches at start and $ at end, and with the flag Anchored a match
 // starts at start. A part that is not inside the text, or that ends before
 // it starts, holds no match, as re_search of glibc finds none for a negative
-// length.
-func (re *Regexp) FindIn(in *Input, start, end int) []int {
+// length. The error is that of Find.
+func (re *Regexp) FindIn(in *Input, start, end int) ([]int, error) {
 	if re.none || start < 0 || end > len(in.s) || start > end {
-		return nil
+		return nil, nil
 	}
 	part := in.s[start:end]
 	isUTF8 := re.flags&UTF8 != 0
 	if isUTF8 != in.utf8 || isUTF8 && !(in.boundary(start) && in.boundary(end)) {
 		// The characters of the part differ from those of the whole
 		// text. A start inside a character of UTF-8 is rare.
-		return shift(re.Find(part), start)
+		m, err := re.Find(part)
+		return shift(m, start), err
 	}
 	if re.re != nil && (!isUTF8 || in.valid(start, end)) {
 		r := &partReader{s: part, utf8: isUTF8}
-		return shift(re.re.FindReaderSubmatchIndex(r), start)
+		return shift(re.re.FindReaderSubmatchIndex(r), start), nil
 	}
 	t := in.chars()
-	lo, hi := t.index(start), t.index(end)
-	view := &text{runes: t.runes[lo:hi], off: t.off[lo : hi+1], utf8: t.utf8}
-	m := re.search(view, 0, &budget{})
+	view, k := t.part(t.index(start), t.index(end))
+	m, err := re.newScan(view).find(0, 0)
 	if m == nil {
-		return nil
+		return nil, err
 	}
-	return view.offsets(m)
+	return shift(view.offsets(m), k), nil
 }
 
 // MatchAt returns the longest match that starts at start in the text
@@ -88,12 +89,12 @@ func (re *Regexp) FindIn(in *Input, start, end int) []int {
 // start counts for the tests at start, such as \< and \b, and ^ with
 // the flag NewlineAnchor. A start inside a character of UTF-8 holds no
 // match. The expression must not have the flag Anchored, and in must come
-// from an expression with the same flag UTF8.
-func (re *Regexp) MatchAt(in *Input, start, end int) []int {
+// from an expression with the same flag UTF8. The error is that of Find.
+func (re *Regexp) MatchAt(in *Input, start, end int) ([]int, error) {
 	isUTF8 := re.flags&UTF8 != 0
 	if re.none || start < 0 || end > len(in.s) || start > end || isUTF8 != in.utf8 ||
 		isUTF8 && !(in.boundary(start) && in.boundary(end)) {
-		return nil
+		return nil, nil
 	}
 	st := in.at
 	if st == nil || st.re != re {
@@ -131,34 +132,20 @@ func (re *Regexp) MatchAt(in *Input, start, end int) []int {
 			if m != nil {
 				m[0] = start
 			}
-			return m
+			return m, nil
 		}
 	}
 	t := in.chars()
 	lo, hi := t.index(start), t.index(end)
-	view := &text{runes: t.runes[:hi], off: t.off[:hi+1], utf8: t.utf8}
-	nslots := 2 * (re.ngroups + 1)
-	if st.slots == nil {
-		loops := 0
-		for _, in := range re.prog {
-			if (in.op == iProgress || in.op == iCheck) && in.n+1 > loops {
-				loops = in.n + 1
-			}
-		}
-		st.slots = make([]int, nslots+loops)
-		if !re.backrefs {
-			st.v = &visits{nprog: len(re.prog)}
-		}
+	if st.scan == nil || st.hi != hi {
+		view, _ := t.part(0, hi)
+		st.scan, st.hi = re.newScan(view), hi
 	}
-	for i := range st.slots {
-		st.slots[i] = -1
-	}
-	st.v.reset()
-	m := re.run(view, lo, st.slots, nslots, st.v, &budget{left: maxSteps})
+	m, err := st.scan.findAt(lo)
 	if m == nil {
-		return nil
+		return nil, err
 	}
-	return view.offsets(m)
+	return st.scan.t.offsets(m), nil
 }
 
 // shift adds k to each offset of m that is not -1.
@@ -202,7 +189,7 @@ func (in *Input) chars() *text {
 // index returns the index of the character at the byte offset i, which is
 // at the start of a character or at the end of the text.
 func (t *text) index(i int) int {
-	if !t.utf8 {
+	if t.off == nil {
 		return i
 	}
 	return sort.SearchInts(t.off, i)

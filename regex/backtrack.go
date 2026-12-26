@@ -21,6 +21,19 @@ const (
 	iProgress               // record the place in progress slot n
 	iCheck                  // fail when the place is the one in progress slot n
 	iMatch                  // the end of a match
+
+	// The instructions of a backref and of a filter only.
+	iRun  // from min to max characters that one takes, the most first
+	iStar // any number of characters that one takes
+	iAll  // any character, and a byte that is not UTF-8
+)
+
+// The things that can follow an iRun.
+const (
+	lookNone    = iota // anything
+	lookChar           // the character lookR
+	lookGroup          // the text of group n
+	lookClosing        // the text of group n, which ends where the run ends
 )
 
 // inst is an instruction of the backtracking matcher.
@@ -33,18 +46,157 @@ type inst struct {
 	assert op
 	icase  bool
 	utf8   bool
+
+	// single is the kind of the characters of an iRun, an iStar, or an
+	// instruction for one character: iChar, iAny, iClass or iAll. min and
+	// max are the counts of an iRun, with no limit for max -1. look says
+	// what follows it.
+	single   instOp
+	min, max int
+	look     int
+	lookR    rune
+	// ascii holds the answers of a class for ASCII, or is nil.
+	ascii *[utf8.RuneSelf]bool
+}
+
+// one reports whether the instruction, which takes characters, takes r.
+func (in *inst) one(r rune) bool {
+	switch in.single {
+	case iChar:
+		return matchChar(in, r)
+	case iAny:
+		return r < invalidByte
+	case iClass:
+		if in.ascii != nil && r < utf8.RuneSelf {
+			return in.ascii[r]
+		}
+		return in.class.match(r, in.icase, in.utf8)
+	}
+	return true
 }
 
 // compiler turns a parsed expression into a program.
 type compiler struct {
 	prog  []inst
 	loops int
+
+	// runs asks for iRun, as the matcher of back references takes it, and
+	// for the answers of each class for ASCII, which tables holds.
+	runs   bool
+	tables map[*charClass]*[utf8.RuneSelf]bool
+
+	// relax asks for a filter. groups holds the groups by their number.
+	// at gets the index of each instruction that the same expression has
+	// without relax. copying is the depth inside a copy of a group, and
+	// copied counts the instructions of the copies.
+	relax   bool
+	groups  []*node
+	at      []int32
+	copying int
+	copied  int
 }
 
 // add adds the instruction i and returns its index.
 func (c *compiler) add(i inst) int {
+	c.note()
+	return c.put(i)
+}
+
+// note records in at that the next instruction stands for one of the
+// program without relax.
+func (c *compiler) note() {
+	if c.relax && c.copying == 0 {
+		c.at = append(c.at, int32(len(c.prog)))
+	}
+}
+
+// put adds the instruction i, which stands for no instruction of its own.
+func (c *compiler) put(i inst) int {
+	if c.copying > 0 {
+		c.copied++
+	}
 	c.prog = append(c.prog, i)
 	return len(c.prog) - 1
+}
+
+// empty adds the instruction i, which takes no character. A filter leaves it
+// out.
+func (c *compiler) empty(i inst) {
+	if c.relax {
+		c.note()
+		return
+	}
+	c.add(i)
+}
+
+// char returns the instruction for the expression n of one character, or
+// false when n is another expression.
+func (c *compiler) char(n *node, flags Flags) (inst, bool) {
+	in := inst{icase: flags&ICase != 0, utf8: flags&UTF8 != 0}
+	switch n.op {
+	case opLit:
+		in.op, in.r = iChar, n.r
+	case opAny:
+		in.op = iAny
+	case opClass:
+		in.op, in.class = iClass, n.class
+		if c.runs {
+			in.ascii = c.tables[n.class]
+			if in.ascii == nil {
+				in.ascii = new([utf8.RuneSelf]bool)
+				for r := range in.ascii {
+					in.ascii[r] = n.class.match(rune(r), in.icase, in.utf8)
+				}
+				c.tables[n.class] = in.ascii
+			}
+		}
+	default:
+		return inst{}, false
+	}
+	in.single = in.op
+	return in, true
+}
+
+// run adds the program of a repetition of the character in, from low to high
+// times, with no limit for high -1.
+func (c *compiler) run(in inst, low, high int) {
+	if !c.relax {
+		in.op, in.min, in.max = iRun, low, high
+		c.add(in)
+		return
+	}
+	c.note()
+	for range min(low, maxRunCopy) {
+		c.put(in)
+	}
+	if high < 0 || high-low > maxRunCopy || low > maxRunCopy {
+		in.op = iStar
+		c.put(in)
+		return
+	}
+	end := len(c.prog) + 2*(high-low)
+	for range high - low {
+		split := c.put(inst{op: iSplit, y: end})
+		c.prog[split].x = split + 1
+		c.put(in)
+	}
+}
+
+// reference adds the program of a back reference to the group n. A filter
+// gets a copy of the group, or any text when the copies grow too long.
+func (c *compiler) reference(n int, flags Flags) {
+	if !c.relax {
+		c.add(inst{op: iBackref, n: n})
+		return
+	}
+	c.note()
+	if c.copied > maxFilterCopy {
+		c.put(inst{op: iStar, single: iAll})
+		return
+	}
+	c.copying++
+	c.emit(c.groups[n].subs[0], flags)
+	c.copying--
 }
 
 // emit adds the program of the expression n.
@@ -52,19 +204,16 @@ func (c *compiler) emit(n *node, flags Flags) {
 	if len(c.prog) > maxProg {
 		return
 	}
-	icase, isUTF8 := flags&ICase != 0, flags&UTF8 != 0
+	if in, ok := c.char(n, flags); ok {
+		c.add(in)
+		return
+	}
 	switch n.op {
 	case opEmpty:
-	case opLit:
-		c.add(inst{op: iChar, r: n.r, icase: icase, utf8: isUTF8})
-	case opAny:
-		c.add(inst{op: iAny})
-	case opClass:
-		c.add(inst{op: iClass, class: n.class, icase: icase, utf8: isUTF8})
 	case opGroup:
-		c.add(inst{op: iSave, n: 2 * n.n})
+		c.empty(inst{op: iSave, n: 2 * n.n})
 		c.emit(n.subs[0], flags)
-		c.add(inst{op: iSave, n: 2*n.n + 1})
+		c.empty(inst{op: iSave, n: 2*n.n + 1})
 	case opConcat:
 		for _, s := range n.subs {
 			c.emit(s, flags)
@@ -86,6 +235,12 @@ func (c *compiler) emit(n *node, flags Flags) {
 			c.prog[j].x = len(c.prog)
 		}
 	case opRepeat:
+		if c.runs && n.max != 0 {
+			if in, ok := c.char(n.subs[0], flags); ok {
+				c.run(in, n.min, n.max)
+				return
+			}
+		}
 		for i := 0; i < n.min; i++ {
 			c.emit(n.subs[0], flags)
 		}
@@ -94,9 +249,9 @@ func (c *compiler) emit(n *node, flags Flags) {
 			c.loops++
 			top := c.add(inst{op: iSplit})
 			c.prog[top].x = len(c.prog)
-			c.add(inst{op: iProgress, n: slot})
+			c.empty(inst{op: iProgress, n: slot})
 			c.emit(n.subs[0], flags)
-			c.add(inst{op: iCheck, n: slot})
+			c.empty(inst{op: iCheck, n: slot})
 			c.add(inst{op: iJmp, x: top})
 			c.prog[top].y = len(c.prog)
 			return
@@ -112,8 +267,12 @@ func (c *compiler) emit(n *node, flags Flags) {
 			c.prog[s].y = len(c.prog)
 		}
 	case opBackref:
-		c.add(inst{op: iBackref, n: n.n})
+		c.reference(n.n, flags)
 	default:
+		if c.copying > 0 {
+			// The text of a group matches again without the assertions.
+			return
+		}
 		o := n.op
 		if flags&NewlineAnchor != 0 {
 			switch o {
@@ -135,74 +294,30 @@ type job struct {
 	n       int
 }
 
-// maxSteps bounds the work with back references, which can take time that
-// grows without bound. Search takes at most this many steps, unless its
-// options say otherwise. Any other search takes them at each start of a
-// match, and goes on to the next start with what it found.
-const maxSteps = 50_000_000
-
-// search finds the leftmost longest match in t at pos or after it, and
-// returns the match and the groups as indices of characters. It returns nil
-// when it passes the limit of b for the whole search.
-func (re *Regexp) search(t *text, pos int, b *budget) []int {
-	nslots := 2 * (re.ngroups + 1)
-	loops := 0
-	for _, in := range re.prog {
-		if (in.op == iProgress || in.op == iCheck) && in.n+1 > loops {
-			loops = in.n + 1
-		}
-	}
-	var v *visits
-	if !re.backrefs {
-		v = &visits{nprog: len(re.prog)}
-	}
-	slots := make([]int, nslots+loops)
-	for start := pos; start <= len(t.runes); start++ {
-		if start > 0 && re.flags&(Anchored|Line) != 0 {
-			// The expression matches only at the start of the text.
-			break
-		}
-		for i := range slots {
-			slots[i] = -1
-		}
-		v.reset()
-		if !b.whole {
-			b.left = maxSteps
-		}
-		best := re.run(t, start, slots, nslots, v, b)
-		if b.whole && b.passed {
-			return nil
-		}
-		if best != nil {
-			return best
-		}
-	}
-	return nil
-}
-
 // visits records the pairs of an instruction and a place that a run of
 // the backtracking matcher tried, so that it tries no pair twice. The
 // record grows with the places that the run reaches, so that a short run
 // in a long text takes little time.
 type visits struct {
 	nprog int
-	bits  []uint32
+	// base is the place that the record starts at.
+	base int
+	bits []uint32
 	// used is the number of words of bits that the run set.
 	used int
 }
 
-// reset clears the record for a run at another start.
-func (v *visits) reset() {
-	if v != nil {
-		clear(v.bits[:v.used])
-		v.used = 0
-	}
+// reset clears the record for a run at base or after it.
+func (v *visits) reset(base int) {
+	clear(v.bits[:v.used])
+	v.used = 0
+	v.base = base
 }
 
-// visit records the instruction pc at the place pos, counted from the
-// start of the run, and reports whether the run tried it before.
+// visit records the instruction pc at the place pos, and reports whether
+// the run tried it before.
 func (v *visits) visit(pc, pos int) bool {
-	k := pos*v.nprog + pc
+	k := (pos-v.base)*v.nprog + pc
 	w := k / 32
 	if w >= len(v.bits) {
 		v.bits = append(v.bits, make([]uint32, max(w+1-len(v.bits), len(v.bits)))...)
@@ -218,9 +333,10 @@ func (v *visits) visit(pc, pos int) bool {
 }
 
 // run tries every way to match at start, and returns the longest match,
-// with the first groups found for that length. It stops when b is used up,
-// with the longest match so far.
-func (re *Regexp) run(t *text, start int, slots []int, nslots int, v *visits, b *budget) []int {
+// with the first groups found for that length. The expression has no back
+// reference, so it tries each instruction at each place once. With any, it
+// returns the first match that it finds.
+func (re *Regexp) run(t *text, start int, slots []int, nslots int, v *visits, any bool) []int {
 	var best []int
 	stack := []job{{pc: 0, pos: start}}
 	for len(stack) > 0 {
@@ -233,14 +349,7 @@ func (re *Regexp) run(t *text, start int, slots []int, nslots int, v *visits, b 
 		pc, pos := j.pc, j.pos
 	thread:
 		for {
-			if !b.none {
-				if b.left <= 0 {
-					b.passed = true
-					return best
-				}
-				b.left--
-			}
-			if v != nil && v.visit(pc, pos-start) {
+			if v.visit(pc, pos) {
 				break
 			}
 			in := &re.prog[pc]
@@ -285,33 +394,12 @@ func (re *Regexp) run(t *text, start int, slots []int, nslots int, v *visits, b 
 					break thread
 				}
 				pc++
-			case iBackref:
-				s, e := slots[2*in.n], slots[2*in.n+1]
-				if s < 0 || e < 0 {
-					break thread
-				}
-				n := e - s
-				if pos+n > len(t.runes) {
-					break thread
-				}
-				if b.whole {
-					// The text of a group can be long, so each
-					// character of it is a step.
-					b.left -= n
-				}
-				for k := 0; k < n; k++ {
-					a, b := t.runes[s+k], t.runes[pos+k]
-					if a != b && !(re.flags&ICase != 0 && foldEqual(a, b)) {
-						break thread
-					}
-				}
-				pc, pos = pc+1, pos+n
 			case iMatch:
 				if best == nil || pos > best[1] {
 					best = make([]int, nslots)
 					copy(best, slots[:nslots])
 					best[0], best[1] = start, pos
-					if pos == len(t.runes) {
+					if pos == len(t.runes) || any {
 						return best
 					}
 				}
