@@ -1,11 +1,11 @@
 // The guest needs a process of its own, which the browser does not give, and
-// github.com/xo/tmux starts its programs with the package os, which starts none
-// under TinyGo (D94).
+// tmux starts its programs with the package os, which starts none under TinyGo
+// (D111).
 
 //go:build !tinygo && !js && !wasip1
 
-// Package tmux is the guest tmux of hail (D94). It runs
-// github.com/xo/tmux, a port of tmux to pure Go.
+// Package tmux is the guest tmux of hail (D96), a port of tmux, the terminal
+// multiplexer, to pure Go. docs/TMUX.md holds the design.
 //
 // The guest always runs as a copy of hail with the name tmux (D52), so it
 // takes its environment, its directory and its files from the process. The
@@ -23,7 +23,6 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/vfs"
-	"github.com/xo/tmux"
 )
 
 // Tmux is the guest tmux.
@@ -41,7 +40,7 @@ func run(_ context.Context, inv *applet.Invocation) applet.Result {
 	if err != nil {
 		dir = ""
 	}
-	p := tmux.Program{
+	p := Program{
 		Args:   arguments(inv.Args, inv.Self),
 		Stdin:  os.Stdin,
 		Stdout: os.Stdout,

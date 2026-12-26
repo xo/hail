@@ -1,64 +1,67 @@
-# The design
+# tmux
 
-This document describes the design of the port.
+`guests/tmux` is a port of tmux, the terminal multiplexer, to pure Go (D96, D97).
+This document holds its design, and what ran on each system.
+[TMUX-UPSTREAM.md](TMUX-UPSTREAM.md) says how to follow a change of tmux, and
+[BACKLOG.md](BACKLOG.md) holds the open work (W266 to W285).
+
+A path such as `internal/server` is in the folder `guests/tmux`.
 
 ## Packages
 
 | Path | What it holds |
 | --- | --- |
-| `.` | the entry point for hail and for `cmd/tmux` (D106) |
-| `cmd/tmux` | the program |
-| `guests/tmux/internal/cerr` | gives the numbers and the texts of errors as C has them, because tmux prints them and sends the numbers between its processes |
-| `guests/tmux/internal/char` | holds the characters of tmux: what one cell shows, how many columns it takes and which characters share a cell |
-| `guests/tmux/internal/char/tmuxtest` | builds a test program that calls functions of C tmux, for the packages that port them (D108) |
-| `guests/tmux/internal/client` | is the client of tmux: the process that the user starts |
-| `guests/tmux/internal/cmd/cmap` | lists the parts of the C code that changed, with the Go files to look at (D100) |
-| `guests/tmux/internal/cmd/ledger` | adds the new commits of C tmux to the ledger in guests/tmux/docs/upstream/tmux.tsv (D101) |
-| `guests/tmux/internal/cmd/regress` | runs the regression scripts of C tmux against a tmux (D104) |
-| `guests/tmux/internal/cmdlang` | is the command language of tmux: its words and its grammar, the table of the commands, and their arguments |
-| `guests/tmux/internal/colour` | holds the colours and the attributes of a cell, and their names in the options of tmux |
-| `guests/tmux/internal/environ` | has the environments of tmux: sets of variables that a server keeps for itself, for a session and for a client |
-| `guests/tmux/internal/feature` | holds the features of a terminal that no database of terminals names well |
-| `guests/tmux/internal/flags` | holds the flags of a client that the client and the server exchange (D103) |
-| `guests/tmux/internal/fnmatch` | matches a text with a pattern of the shell, as fnmatch(3) of glibc does in a locale of UTF-8 (D108) |
-| `guests/tmux/internal/format` | expands the formats of tmux, such as #{?window_active,*,}#{=5:window_name} |
-| `guests/tmux/internal/formatdraw` | draws a text with styles, which a format gives, on a screen |
-| `guests/tmux/internal/fuzzy` | matches a pattern with a text as tmux does in its lists, which is close to fzf |
-| `guests/tmux/internal/grid` | holds what a pane shows and its history |
-| `guests/tmux/internal/image` | holds the images that programs put in a pane, and draws them on the terminal of a client: as Kitty graphics, as SIXEL, or as text |
-| `guests/tmux/internal/imsg` | reads and writes the frames of imsg, which a client and a server of tmux exchange over a Unix socket (D103) |
-| `guests/tmux/internal/input` | reads the output of the programs in the panes |
-| `guests/tmux/internal/json` | reads and writes the part of JSON that tmux uses |
-| `guests/tmux/internal/key` | has the keys of tmux: their codes, their names, and the bytes that a program in a pane gets for each of them |
-| `guests/tmux/internal/key/reftest` | compiles a C program with the code of C tmux, so that a test can ask one function of the reference (D108) |
-| `guests/tmux/internal/layout` | holds the tree of the panes of one window: how a pane is split, resized, closed, floated and tiled, the preset layouts, and the text that keeps a layout |
-| `guests/tmux/internal/logfile` | writes the log that the flag -v of tmux asks for |
-| `guests/tmux/internal/options` | holds the options of tmux: the table that describes them, and the sets of values of a server, a session, a window and a pane |
-| `guests/tmux/internal/oracletest` | gives a test the answers of the C libraries that C tmux uses (D108) |
-| `guests/tmux/internal/proto` | holds the messages that a client and a server of tmux exchange (D103) |
-| `guests/tmux/internal/pty` | runs a program in a pseudo-terminal, on Unix and on Windows |
-| `guests/tmux/internal/screen` | holds the screens of tmux and writes to them |
-| `guests/tmux/internal/server` | is the server of tmux |
-| `guests/tmux/internal/strftime` | writes a time as strftime(3) of glibc does in the locale C (D108) |
-| `guests/tmux/internal/style` | holds the styles of tmux: the colours and attributes of a text, and where a status line puts it |
-| `guests/tmux/internal/systemd` | gives a server the socket that systemd opened, and gives each pane a scope of its own (D112) |
-| `guests/tmux/internal/term` | reads and sets the modes of the terminal that the user looks at |
-| `guests/tmux/internal/termcap` | reads from the database of terminals what a client of tmux tells its server (D103, D109) |
-| `guests/tmux/internal/tty` | drives the terminal of a client: it knows what the terminal can do, reads its keys and draws on it |
-| `guests/tmux/internal/utempter` | puts a pane in the list of the users who are logged in (D112) |
-| `guests/tmux/internal/width` | gives the number of columns that a character takes, as C tmux built with utf8proc does (D108) |
+| `.` | the guest, its command line, and the start of the server |
+| `internal/cerr` | gives the numbers and the texts of errors as C has them, because tmux prints them and sends the numbers between its processes |
+| `internal/char` | holds the characters of tmux: what one cell shows, how many columns it takes and which characters share a cell |
+| `internal/char/tmuxtest` | builds a test program that calls functions of C tmux, for the packages that port them (D108) |
+| `internal/client` | is the client of tmux: the process that the user starts |
+| `internal/cmd/cmap` | lists the parts of the C code that changed, with the Go files to look at (D100) |
+| `internal/cmd/ledger` | adds the new commits of C tmux to the ledger in guests/tmux/docs/upstream/tmux.tsv (D101) |
+| `internal/cmd/regress` | runs the regression scripts of C tmux against a tmux (D104) |
+| `internal/cmdlang` | is the command language of tmux: its words and its grammar, the table of the commands, and their arguments |
+| `internal/colour` | holds the colours and the attributes of a cell, and their names in the options of tmux |
+| `internal/environ` | has the environments of tmux: sets of variables that a server keeps for itself, for a session and for a client |
+| `internal/feature` | holds the features of a terminal that no database of terminals names well |
+| `internal/flags` | holds the flags of a client that the client and the server exchange (D103) |
+| `internal/fnmatch` | matches a text with a pattern of the shell, as fnmatch(3) of glibc does in a locale of UTF-8 (D108) |
+| `internal/format` | expands the formats of tmux, such as #{?window_active,*,}#{=5:window_name} |
+| `internal/formatdraw` | draws a text with styles, which a format gives, on a screen |
+| `internal/fuzzy` | matches a pattern with a text as tmux does in its lists, which is close to fzf |
+| `internal/grid` | holds what a pane shows and its history |
+| `internal/image` | holds the images that programs put in a pane, and draws them on the terminal of a client: as Kitty graphics, as SIXEL, or as text |
+| `internal/imsg` | reads and writes the frames of imsg, which a client and a server of tmux exchange over a Unix socket (D103) |
+| `internal/input` | reads the output of the programs in the panes |
+| `internal/json` | reads and writes the part of JSON that tmux uses |
+| `internal/key` | has the keys of tmux: their codes, their names, and the bytes that a program in a pane gets for each of them |
+| `internal/key/reftest` | compiles a C program with the code of C tmux, so that a test can ask one function of the reference (D108) |
+| `internal/layout` | holds the tree of the panes of one window: how a pane is split, resized, closed, floated and tiled, the preset layouts, and the text that keeps a layout |
+| `internal/logfile` | writes the log that the flag -v of tmux asks for |
+| `internal/options` | holds the options of tmux: the table that describes them, and the sets of values of a server, a session, a window and a pane |
+| `internal/oracletest` | gives a test the answers of the C libraries that C tmux uses (D108) |
+| `internal/proto` | holds the messages that a client and a server of tmux exchange (D103) |
+| `internal/pty` | runs a program in a pseudo-terminal, on Unix and on Windows |
+| `internal/screen` | holds the screens of tmux and writes to them |
+| `internal/server` | is the server of tmux |
+| `internal/strftime` | writes a time as strftime(3) of glibc does in the locale C (D108) |
+| `internal/style` | holds the styles of tmux: the colours and attributes of a text, and where a status line puts it |
+| `internal/systemd` | gives a server the socket that systemd opened, and gives each pane a scope of its own (D112) |
+| `internal/term` | reads and sets the modes of the terminal that the user looks at |
+| `internal/termcap` | reads from the database of terminals what a client of tmux tells its server (D103, D109) |
+| `internal/tty` | drives the terminal of a client: it knows what the terminal can do, reads its keys and draws on it |
+| `internal/utempter` | puts a pane in the list of the users who are logged in (D112) |
+| `internal/width` | gives the number of columns that a character takes, as C tmux built with utf8proc does (D108) |
 
 The port has a structure of its own (D100). A part that does not need the state
 of the server is a package of its own.
 
 `xo/terminfo` reads the database of terminals (D109). A test compares it with
-ncurses for the capabilities that `tty-term.c` names. `guests/tmux/internal/termcap` also
+ncurses for the capabilities that `tty-term.c` names. `internal/termcap` also
 holds the capabilities of about 30 terminals, from ncurses. The client takes
 them only when no database has the terminal, as on Windows, FreeBSD and NetBSD.
 A change that `xo/terminfo` needs goes to that repository.
 
-`guests/tmux/internal/pty` calls nothing of tmux. The hail session said on 2026-12-26 that
-hail has no such package, so it can later serve hail too.
+`internal/pty` calls nothing of tmux, so another part of hail can use it.
 
 ## The event loop
 
@@ -83,8 +86,8 @@ the order can reach a user. It keeps the order of the lists and trees of C.
 ## Memory
 
 A cell of the screen is a value with no pointer, as in `grid.c`, so that the
-garbage collector does not walk the history. [TMUX-PLAN.md](TMUX-PLAN.md) has the
-measurement.
+garbage collector does not walk the history. "Memory" below has
+the measurement.
 
 ## Processes
 
@@ -107,7 +110,7 @@ test covers that.
 
 ## What a pseudo-terminal does on each system
 
-The throwaway programs of 2026-12-26 showed these facts ([TMUX-PLAN.md](TMUX-PLAN.md)).
+The throwaway programs of 2026-12-26 showed these facts ("What was proved first").
 
 On Unix:
 
@@ -147,7 +150,7 @@ Some behavior cannot be the same everywhere (D97).
 | Windows | A process has no session and no process group of Unix | Closing a pane ends the processes in it in another way |
 | Windows | No `/bin/sh`, and `SHELL` is often not set | hail or the first `sh` on `PATH` runs a command, and a pane opens PowerShell (D110) |
 | Windows | File modes do not protect the socket | The server sets the access list of the folder. The default lets other users write |
-| macOS, BSDs | Each system opens a pseudo-terminal in its own way, and ends its output with another error | `guests/tmux/internal/pty` hides it |
+| macOS, BSDs | Each system opens a pseudo-terminal in its own way, and ends its output with another error | `internal/pty` hides it |
 
 A client in control mode can have a named pipe as its input. On macOS, neither
 kqueue nor `poll` tells that the last writer closed it. On OpenBSD, kqueue
@@ -179,3 +182,107 @@ The output of a pane, an image, a paste and a peer on the socket are input
 that the port does not trust. Each parser has a limit of memory, and a fuzz
 test. C tmux has 11 targets of a fuzzer in `fuzz/`, and the port fuzzes the
 same parts.
+
+## The state of the reference
+
+On 2026-12-26, all 416 scripts passed with C tmux at the base, in one run of
+`internal/cmd/regress` with 8 scripts at once, on Arch Linux on amd64. No
+other system was tested.
+
+## The state of the port
+
+These runs were on 2026-12-26. "All" means the 416 scripts. The runs on the
+BSDs and on macOS found faults, and the scripts that failed for them ran again
+with the corrected build.
+
+| System | Result |
+| --- | --- |
+| Arch Linux, amd64 | All pass in one run with the race detector. All Go tests pass |
+| macOS 15, amd64 | 414 pass. The Go tests of `pty`, `client`, `server`, `term` and `imsg` pass |
+| FreeBSD 14.5, amd64 | 404 pass |
+| OpenBSD 8.0, amd64 | 406 pass |
+| NetBSD 11.1, amd64 | 412 pass |
+| Windows 11, amd64 | The scripts cannot run. The Go tests of the parts pass, and one of them attaches a client, types, resizes, detaches and attaches again |
+
+C tmux of the base commit ran on each of these systems too, with the scripts
+that failed. They fail with it in the same way, but for `client-sigint-epipe`,
+which the paragraphs below explain. These are the reasons:
+
+- macOS: `image-kitty-dimensions` and `image-resize-width-recovery` stop
+  waiting before the terminal took the whole image.
+- FreeBSD: `printf` of the shell has no `\e`, the shell does not export a
+  variable that stands before a function, `timeout` waits for the server, and
+  `tic` cannot read its input from `-`. `input-malformed` runs out of time.
+- OpenBSD: a script that opens 120 windows needs more than the 62
+  pseudo-terminals. The shell does not read two scripts, `base64` is missing,
+  and `head` and `printf` differ. `image-kitty-dimensions` passes when it gets
+  260 seconds. `image-movepane-drag-noflash` fails under load, in 2 of 36 runs
+  with each program.
+- NetBSD: `printf` and `tic` differ, and `input-malformed` runs out of time.
+
+`client-sigint-epipe` failed under load on two systems. On NetBSD the cause is
+the system: a program that opens a named pipe to write can wait for ever when
+the reader closes at once. A shell without tmux shows it. On OpenBSD the cause
+was a fault of the port. The server held the input of a control client for up
+to 200 ms after its end, so the next client of the same pipe lost its input.
+After the correction, 42 of 42 runs under load passed there. The scripts of
+control mode and of clients ran again on macOS and on the three BSDs with the
+corrected build.
+
+The scripts need Python and Perl, which the virtual machines do not have. For
+these runs, both came from a folder of their own, without a change to the
+machine.
+
+## What was proved first
+
+Throwaway programs answered these questions on 2026-12-26, before any code of
+the port. They are not in this repository.
+
+| Question | Where it ran | Answer |
+| --- | --- | --- |
+| Does a session in ConPTY survive its clients, in Go alone? | Windows 11, build 26300, over SSH | Yes. 15 of 15 checks passed |
+| Does a child get a pseudo-terminal in pure Go, and do its end and the end of its output arrive? | Linux, macOS 15.7, FreeBSD 14.5, NetBSD 11.1, OpenBSD 8.0, all amd64 | Yes, on each one |
+| Can a Go server serve a client of C tmux? | Linux | Yes. It drew, took keys and a new size, and detached |
+| Is the package `regexp` of Go enough? | Linux, against glibc | No (D113) |
+| Does the history cost more memory than in C? | Linux | No, with cells that hold no pointer |
+
+The session on Windows kept its child and its state after a detach, a killed
+client, a closed terminal, and the end of the SSH login that started it. Two
+sizes, UTF-8, Ctrl-C, the exit status and the last output of the child all
+arrived. Nobody tested whether another user can connect. A folder that Windows
+made with its default access let every user who is logged in write to the
+socket, so the server must set the access itself.
+
+### Regular expressions
+
+100,000 random extended expressions and 35 chosen ones ran against glibc. In
+some groups of 500, the C program passed its limit of time or memory, so 80,500
+of the random ones count.
+
+| | `regexp.CompilePOSIX` of Go | `regex` of hail |
+| --- | ---: | ---: |
+| Random, another whole match | 2,057 | 279 |
+| Random, only a group inside differs | 854 | 856 |
+| Chosen, another answer | 24 of 35 | 0 of 35 |
+
+Go refuses `\w`, `\s`, `\b` and backward references, and reads `\<` and `\>` as
+ordinary characters. People use these in a search of copy mode.
+
+### Memory
+
+50,000 lines of 80 cells took 30 MB in Go with cells of 5 bytes, and one full
+collection took 3 ms. The same cells with a string in each took 180 MB. C tmux
+used 28 MB for 45,077 lines.
+
+### The C library
+
+On 2026-12-26, tests on Linux compared the port with the libraries that C tmux
+uses. The tests stay in the repository.
+
+| Part | Reference | Compared | Differences |
+| --- | --- | ---: | ---: |
+| `internal/fnmatch` | glibc 2.44 | 200,030 pairs of a pattern and a text, most of them random | 0 |
+| `internal/strftime` | glibc 2.44 | 160,000 random formats and times, in 4 time zones | 0 |
+| `internal/width` | utf8proc 2.12.0 | every character | 0 |
+| `internal/termcap` | ncurses 6.6 | the capabilities of 2,899 terminals | 0 |
+| `Printf` of `xo/terminfo` v1.3.2 | ncurses 6.6 | 15,768 strings with two numbers | 0 |

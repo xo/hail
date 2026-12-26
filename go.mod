@@ -31,7 +31,6 @@ require (
 	github.com/xo/ox/yaml v0.2.0
 	github.com/xo/rline v0.19.4
 	github.com/xo/terminfo v1.3.2
-	github.com/xo/tmux v0.1.0
 	github.com/xo/transit v0.14.0
 	github.com/xo/transit/grammars/bash v0.14.0
 	github.com/xo/transit/styles v0.14.0

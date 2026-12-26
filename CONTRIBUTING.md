@@ -1269,6 +1269,56 @@ W88 holds the sizes of 2026-12-09. "Where the bytes of a build go" in
 [docs/DESIGN.md](docs/DESIGN.md) holds the sizes of hail of 2026-12-25, and
 tells what makes a build larger.
 
+## Running the scripts of tmux
+
+The regression scripts of C tmux are the gate of the guest `tmux` (D104). They need
+Linux or another Unix system, and the programs that the scripts call, such as
+Python 3 and Perl. Six of them need a `/bin/sh` with `\e` in its `printf`, such as
+bash. The workflow `tmux.yml` runs them in CI. Run these commands in the root of
+the repository:
+
+```bash
+guests/tmux/test/regress/fetch.sh /var/tmp/tmux-c
+mkdir -p build && go build -o build/hail . && ln -f build/hail build/tmux
+HAIL_TASKS=4096 HAIL_MEMORY=12G contrib/contain.sh go run ./guests/tmux/internal/cmd/regress \
+  -tmux build/tmux -tree /var/tmp/tmux-c -expected guests/tmux/test/regress/expected.tsv \
+  -logs /var/tmp/tmux-logs -j 8 -timeout 4m
+```
+
+`-run` takes a regular expression and runs only the scripts that match. `-part
+2/4` runs the second of four parts. A script takes up to two minutes, with C tmux
+too. For a build with `-race`, set `GORACE="atexit_sleep_ms=0"`. Without it, the
+race detector waits a second at each end of a process, and scripts run out of time.
+When upstream adds a script, add a row to `guests/tmux/test/regress/expected.tsv`.
+
+### Building C tmux
+
+The tests that compare the port with C tmux skip without a build of it. To build it,
+you need the checkout that [docs/TMUX-UPSTREAM.md](docs/TMUX-UPSTREAM.md) describes,
+git, autoconf, automake, pkg-config, bison, a C compiler, and the headers of
+libevent, ncurses, utf8proc and libpng:
+
+```bash
+guests/tmux/test/oracle/build.sh
+```
+
+To run the scripts against C tmux itself, run this command in `guests/tmux`:
+
+```bash
+../../contrib/contain.sh go run ./internal/cmd/regress -reference -j 8
+```
+
+### A test that deletes files
+
+Run a new test that deletes files in a `/tmp` of its own the first time:
+
+```bash
+unshare --map-root-user --mount sh -c 'mount -t tmpfs tmpfs /tmp && go test ./guests/tmux/internal/cmd/regress'
+```
+
+On 2026-12-26 a test of tmux deleted the `/tmp` of its user, because a cleanup read
+a variable that had changed.
+
 ## Running the tests of turtle
 
 charmbracelet/turtle is a set of Unix programs in Go. `internal/turtle` runs

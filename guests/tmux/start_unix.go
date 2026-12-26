@@ -1,4 +1,4 @@
-//go:build unix && !wasip2
+//go:build unix && !tinygo && !wasip2
 
 package tmux
 

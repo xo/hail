@@ -1,3 +1,5 @@
+//go:build !tinygo && !js && !wasip1
+
 package tmux_test
 
 import (

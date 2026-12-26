@@ -4,7 +4,7 @@ Status: Decided.
 
 C tmux can be built with systemd and with utempter. The maintainer decided on
 2026-12-26 that the port has both from its first server, which is phase 2 of
-`docs/TMUX-PLAN.md`.
+`docs/TMUX.md`.
 
 - With systemd, the server takes a socket that systemd opened, and each pane
   gets a scope of its own.

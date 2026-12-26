@@ -1,6 +1,6 @@
 # D94. tmux is a guest on the port in pure Go
 
-Status: Decided.
+Status: Decided. Superseded by D96.
 
 The maintainer decided on 2026-12-26 that hail has `tmux`, from
 `github.com/xo/tmux`. That module is a port of tmux to pure Go. W266 holds the

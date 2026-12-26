@@ -1,13 +1,13 @@
 # D113. tmux imports the regular expressions of hail
 
-Status: Decided. Amends D106.
+Status: Decided. Amends D106. Amended by D96.
 
 The maintainer decided on 2026-12-26 that tmux uses the package
 `github.com/xo/hail/regex`. It is the one part of hail that tmux imports. D106
 still holds for everything else.
 
 C tmux takes regular expressions from the C library. The package `regexp` of Go
-reads another language, and `regex` follows glibc. `docs/TMUX-PLAN.md` has the
+reads another language, and `regex` follows glibc. `docs/TMUX.md` has the
 comparison.
 
 hail did three things for this on 2026-12-26, and tmux imports `regex/v0.1.0`:

@@ -1,6 +1,6 @@
 # D109. The port keeps to the dependencies of tmux
 
-Status: Decided.
+Status: Decided. Amended by D96.
 
 The maintainer decided on 2026-12-26:
 

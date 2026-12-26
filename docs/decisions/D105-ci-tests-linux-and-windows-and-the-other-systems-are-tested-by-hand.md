@@ -1,6 +1,6 @@
 # D105. CI tests Linux and Windows, and the other systems are tested by hand
 
-Status: Decided.
+Status: Decided. Amended by D96.
 
 The maintainer asked on 2026-12-26 that tmux is tested as hail is. This
 follows D17 and D75:

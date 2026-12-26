@@ -1,6 +1,6 @@
 # D106. tmux gives hail an entry point and does not import hail
 
-Status: Decided. Amended by D113.
+Status: Decided. Amended by D96 and D113.
 
 The maintainer accepted this on 2026-12-26.
 

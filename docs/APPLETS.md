@@ -3353,8 +3353,8 @@ build has a limit of size for now.
 
 ### tmux
 
-D94 holds the rules. The applet `tmux` runs `github.com/xo/tmux`, a port of tmux
-to pure Go, which follows the version `next-3.9`. It has the commands, the keys,
+D96 holds the rules. The applet `tmux` is a port of tmux to pure Go in
+`guests/tmux`, which follows the version `next-3.9`. It has the commands, the keys,
 the options and the files of tmux. It builds with Go only, and stays out of the
 browser build. This tag leaves it out of a build:
 
@@ -3374,8 +3374,7 @@ pane, give tmux the path of hail:
 tmux set-option -g default-shell /usr/local/bin/hail
 ```
 
-On Windows a new pane opens hail, unless `SHELL` holds a path of Windows. The file
-`docs/DESIGN.md` of `xo/tmux` lists what differs on each system.
+On Windows a new pane opens hail, unless `SHELL` holds a path of Windows. [TMUX.md](TMUX.md) lists what differs on each system.
 
 ### Python and Perl
 

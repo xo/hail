@@ -5373,8 +5373,8 @@ the reader of `/etc/services`. These parts are for later:
 
 ## W266. The guest tmux: Done
 
-D94 holds the rules, and "tmux" in [APPLETS.md](APPLETS.md) says how hail runs
-it. `go.mod` names v0.1.0 of `xo/tmux`.
+D96 holds the rules, and "tmux" in [APPLETS.md](APPLETS.md) says how hail runs
+it. W269 to W283 are the items of the port from its time in `xo/tmux`.
 
 ## W267. The licenses in a release: Done
 
@@ -5405,7 +5405,7 @@ for the ledger and the tool for the regression scripts.
 
 ## W270. Run the throwaway programs of phase 1: Done
 
-[TMUX-PLAN.md](TMUX-PLAN.md) has the results. One question is left: a second user on
+[TMUX.md](TMUX.md) has the results. One question is left: a second user on
 Windows must not reach the socket. That needs a second account in the virtual
 machine, so ask the hail session first.
 
@@ -5505,5 +5505,21 @@ commit.
 
 ## W283. Run the scripts in full on the BSDs: Done
 
-All 416 scripts ran on the three BSDs on 2026-12-26. [TMUX-PLAN.md](TMUX-PLAN.md) has the
+All 416 scripts ran on the three BSDs on 2026-12-26. [TMUX.md](TMUX.md) has the
 results. One fault of the port came out of them, and it is corrected.
+
+## W284. Move the port of tmux into hail: Done
+
+D96 moves the code, the history, the decisions and the backlog of `xo/tmux` into
+hail. The guest and the port are one package.
+
+## W285. Make the guest tmux like the other guests
+
+The port came from a repository of its own, so it has its own form of things that
+hail has. Bring it to the form of `guests/python` and `guests/perl`:
+
+- Take the arguments, the environment, the directory and the files from
+  `applet.Invocation`, and put code that two guests share in `guests/internal`.
+- Use the packages of hail for the width of a character, for `strftime` and for
+  `fnmatch`, when the answers of the tests stay the same.
+- Test the guest from the shell, as `python_test.go` in the root does.

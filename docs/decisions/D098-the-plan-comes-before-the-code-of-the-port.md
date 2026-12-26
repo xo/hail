@@ -10,7 +10,7 @@ other rules.
 
 No code of the port is written before a maintainer accepts the decisions that
 it needs. The maintainer accepted D99 to D103 and D106 on 2026-12-26, so phase 1
-can start. An open question at the end of `docs/TMUX-PLAN.md` still stops the code
+can start. An open question at the end of `docs/TMUX.md` still stops the code
 that depends on it. The tools that check the port are not code of the port: the build of
 C tmux, `guests/tmux/internal/cmd/regress` and `guests/tmux/internal/cmd/ledger`. A throwaway program
 that answers a question of the plan is not code of the port either, and it is

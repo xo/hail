@@ -27,8 +27,8 @@ every other agent read the same rules. Edit this file, not that one.
 | The plan, and the questions open for the maintainers | [docs/PLAN.md](docs/PLAN.md) |
 | Planned work, and how to cite it | [docs/BACKLOG.md](docs/BACKLOG.md) |
 | The plan for applets: the commands that hail runs in its own process | [docs/APPLETS.md](docs/APPLETS.md) |
-| The design of the port of tmux in `guests/tmux` | [docs/TMUX.md](docs/TMUX.md) |
-| The plan of the port of tmux, and what ran on each system | [docs/TMUX-PLAN.md](docs/TMUX-PLAN.md) |
+| The design of the port of tmux in `guests/tmux`, and what ran on each system | [docs/TMUX.md](docs/TMUX.md) |
+| Running the scripts of tmux, and building C tmux | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Following a change of tmux in the port | [docs/TMUX-UPSTREAM.md](docs/TMUX-UPSTREAM.md) |
 | hail nano, the small editor that replaces GNU nano | [docs/EDITOR.md](docs/EDITOR.md) |
 | Why something is the way it is | [docs/decisions/README.md](docs/decisions/README.md) |
@@ -142,11 +142,15 @@ of `docs/PLAN.md`. Ask the maintainers.
     of turtle, only in a container. `internal/cmd/appletvet` checks
     the applets for the rules of D49 and D56 (W81). Run it after a change
     under `applet` or `applets`. `internal/cmd/licenses` writes the file
-    `LICENSE` of a release (W267). None of these fourteen is part of hail, and
-    rules 4, 12 and 14 do not apply to them.
+    `LICENSE` of a release (W267). In `guests/tmux/internal/cmd`, `regress` runs
+    the scripts of tmux, `ledger` lists the new commits of tmux, and `cmap` the
+    parts of its C code that changed (D101, D104). None of these seventeen is
+    part of hail, and rules 4, 12 and 14 do not apply to them.
 14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
     TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the
     spawner of D24. Code outside `proc` never imports `os/exec`.
+    `guests/tmux` is the one exception to this rule and to rule 12. It always
+    runs in a process of its own (D96).
 15. Run a build of hail only inside limits of processes and memory. A shell
     can start copies of itself without end, through `"$BASH"` in a script,
     and on 2026-11-28 a build of hail did this during a run of the YAML cases
