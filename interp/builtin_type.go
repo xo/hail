@@ -116,7 +116,29 @@ func (s *Shell) describe(b *strings.Builder, name string, o describeOpts) bool {
 		}
 		found = true
 	}
+	if s.appletFirst(name) != nil {
+		if s.describeApplet(b, name, o) {
+			return true
+		}
+		found = true
+	}
 	return s.describeFiles(b, name, o) || found
+}
+
+// describeApplet writes the applet name to b for describe, when hailapplets
+// runs it before a file on PATH (D118). It reports whether describe stops
+// there, as describeBuiltin does. The applet has no file, so type -p prints
+// nothing for it.
+func (s *Shell) describeApplet(b *strings.Builder, name string, o describeOpts) bool {
+	switch o.mode {
+	case describeLong:
+		b.WriteString(name + " is an applet of hail\n")
+	case describeKind:
+		b.WriteString("applet\n")
+	case describeShort:
+		b.WriteString(name + "\n")
+	}
+	return !o.all
 }
 
 // describeBuiltin writes the builtin name to b for describe. It reports

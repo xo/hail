@@ -252,9 +252,10 @@ func builtinExec(s *Shell, args []string) (int, error) {
 		return 1, nil
 	}
 	path, err := s.lookPath(rest[0])
-	if err != nil && errors.Is(err, errNotFound) && s.appletFallback() && s.appletFor(rest[0]) != nil && s.self != "" && proc.CanStart {
-		// No file has the name, and a copy of hail named after the applet
-		// replaces the shell (D48).
+	fallback := err != nil && errors.Is(err, errNotFound) && s.appletFallback() && s.appletFor(rest[0]) != nil
+	if (fallback || s.appletFirst(rest[0]) != nil) && s.self != "" && proc.CanStart {
+		// No file has the name (D48), or hailapplets is on (D118). A copy of
+		// hail named after the applet replaces the shell.
 		path, err = s.self, nil
 	}
 	// bash runs a command with a "/" by its full path (full_pathname), and

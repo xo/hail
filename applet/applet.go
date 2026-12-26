@@ -29,6 +29,9 @@ type Command struct {
 	// Run runs the applet. It returns when the applet ends, and every
 	// goroutine that it started has ended.
 	Run func(ctx context.Context, inv *Invocation) Result
+	// Lacking is true for a name that the build lists and cannot run, such
+	// as curl in a build by TinyGo. Run only says so.
+	Lacking bool
 }
 
 // Result is how an applet ended: with a status, or by a signal.

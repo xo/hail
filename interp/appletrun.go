@@ -48,8 +48,34 @@ func (s *Shell) appletFallback() bool {
 	return s.opts.shopt["applet_fallback"] && (!s.opts.restricted || !proc.CanStart)
 }
 
+// appletFirst returns the applet that runs for the command name in place of a
+// program on PATH, or nil. hailapplets asks for it (D118). A restricted shell
+// runs only what PATH holds, and an applet that the build cannot run leaves
+// the name to PATH.
+func (s *Shell) appletFirst(name string) *applet.Command {
+	if !s.appletsFirst() {
+		return nil
+	}
+	return firstApplet(s.finder(), name)
+}
+
+// appletsFirst reports whether hailapplets is on and counts.
+func (s *Shell) appletsFirst() bool {
+	return s.opts.shopt["hailapplets"] && (!s.opts.restricted || !proc.CanStart)
+}
+
+// firstApplet returns the applet of f that the name runs before the search of
+// PATH, or nil.
+func firstApplet(f *appletFinder, name string) *applet.Command {
+	if cmd := f.forName(name); cmd != nil && !cmd.Lacking {
+		return cmd
+	}
+	return nil
+}
+
 // runNoFile runs the applet cmd for the command args, whose name the search
-// of PATH did not find, as applet_fallback asks. The applet runs in the
+// of PATH did not find, as applet_fallback asks, or whose name PATH does not
+// decide, as hailapplets asks. The applet runs in the
 // shell, or as a copy of hail with the name of the applet (D48).
 func (s *Shell) runNoFile(cmd *applet.Command, args []string) error {
 	if s.appletInShellAs(cmd.Name) {
@@ -74,6 +100,7 @@ func (s *Shell) wrapperRunner() applet.Runner {
 		finder:   s.finder(),
 		inShell:  s.appletInShell(),
 		fallback: s.appletFallback(),
+		first:    s.appletsFirst(),
 		self:     s.self,
 	}
 }
@@ -93,9 +120,11 @@ type appletRunner struct {
 	proc   *applet.ProcessRunner
 	finder *appletFinder
 	// inShell is true when an applet runs in the shell, and not as a copy
-	// of hail. fallback is applet_fallback, and self the path of hail.
+	// of hail. fallback is applet_fallback, first is hailapplets, and self
+	// the path of hail.
 	inShell  bool
 	fallback bool
+	first    bool
 	self     string
 }
 
@@ -109,7 +138,7 @@ func (r *appletRunner) Run(ctx context.Context, inv *applet.Invocation, argv []s
 				// (D52).
 				return runHere(ctx, cmd, inv, argv, r), nil
 			case !found:
-				// No file has the name. A copy of hail runs the applet.
+				// No file runs the applet. A copy of hail does.
 				return r.proc.Run(ctx, inv, append([]string{r.self, appletOption + cmd.Name}, argv[1:]...))
 			}
 		}
@@ -139,8 +168,14 @@ const appletOption = "--applet="
 
 // applet returns the applet that the program name runs, or nil when the
 // program is not an applet that the shell runs. found is false when no
-// file has the name and applet_fallback runs the applet.
+// file runs the applet: applet_fallback runs it for a name that no file has,
+// and hailapplets for any name.
 func (r *appletRunner) applet(inv *applet.Invocation, name string) (cmd *applet.Command, found bool) {
+	if r.first {
+		if cmd := firstApplet(r.finder, name); cmd != nil {
+			return cmd, false
+		}
+	}
 	path, err := inv.LookPath(name)
 	if err != nil {
 		if r.fallback && errors.Is(err, fs.ErrNotExist) && !strings.Contains(name, "/") {

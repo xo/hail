@@ -283,6 +283,9 @@ func (s *Shell) runExternal(args []string) error {
 	if s.restrictedCommand(name) {
 		return nil
 	}
+	if cmd := s.appletFirst(name); cmd != nil {
+		return s.runNoFile(cmd, args)
+	}
 	path, err := s.lookPathIn(name, std)
 	if err != nil && errors.Is(err, errNotFound) && s.appletFallback() {
 		// No file has the name, and an applet of this build runs (D48).

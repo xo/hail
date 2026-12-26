@@ -187,7 +187,7 @@ func TestAppletByName(t *testing.T) {
 			}
 			continue
 		}
-		for _, name := range []string{"applet_fallback", "applet_process", "hailz"} {
+		for _, name := range []string{"applet_fallback", "applet_process", "hailapplets", "hailz"} {
 			if got, want := strings.Contains(stdout, name), tt.want != ""; got != want {
 				t.Errorf("%q lists %s: %v, want %v", tt.argv, name, got, want)
 			}

@@ -16,7 +16,7 @@ import (
 // fakeHail makes a stand-in for the binary of hail in dir: a copy of the
 // program true, which prints nothing and ends with status 0 when it runs
 // as a program. bin gets the links appletprobe, env and other to it, and a
-// copy of it named copy. The test binary is not the stand-in, so that no
+// copy of it named copy, and one named lacking. The test binary is not the stand-in, so that no
 // file that runs as a program starts the tests again.
 func fakeHail(t *testing.T) (dir, bin, hail string) {
 	t.Helper()
@@ -44,15 +44,17 @@ func fakeHail(t *testing.T) (dir, bin, hail string) {
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(bin, "copy"), data, 0o755); err != nil {
-		t.Fatal(err)
+	for _, name := range []string{"copy", "lacking"} {
+		if err := os.WriteFile(filepath.Join(bin, name), data, 0o755); err != nil {
+			t.Fatal(err)
+		}
 	}
 	return dir, bin, hail
 }
 
 // runDispatch runs script in a shell whose binary is the file hail, with
-// PATH set to bin, and the applets appletprobe, copy and env. copy is the
-// name of a file that is not hail. With copies, every applet runs as a
+// PATH set to bin, and the applets appletprobe, copy, env and lacking, which
+// the build cannot run. copy is the name of a file that is not hail. With copies, every applet runs as a
 // copy of hail, as in a shell of root.
 func runDispatch(t *testing.T, dir, bin, hail, script string, copies bool) result {
 	t.Helper()
@@ -79,6 +81,8 @@ func runDispatch(t *testing.T, dir, bin, hail, script string, copies bool) resul
 				return appletProbe
 			case "env":
 				return env.Env
+			case "lacking":
+				return &applet.Command{Name: name, Run: appletProbe.Run, Lacking: true}
 			}
 			return nil
 		},
@@ -126,6 +130,18 @@ func TestAppletDispatch(t *testing.T) {
 		// on.
 		{"fallback off", "PATH=/nonexistent; appletprobe; echo $?", "127\n", "bash: line 1: appletprobe: command not found\n", false},
 		{"fallback on", "PATH=/nonexistent; shopt -s applet_fallback; appletprobe; echo $?", "3\n", probe, false},
+		// With hailapplets, the applet copy runs in place of the program
+		// copy (D118), and a path, a function and shopt -u still give what
+		// they name. A name without an applet runs its program.
+		{"first", "copy; echo $?; shopt -s hailapplets; copy; echo $?; other; echo $?; bin/copy; echo $?; shopt -u hailapplets; copy; echo $?", "0\n3\n0\n0\n0\n", probe, false},
+		{"first, after hash", "hash copy; shopt -s hailapplets; copy; echo $?", "3\n", probe, false},
+		{"first, command -p", "shopt -s hailapplets; command -p copy; echo $?", "3\n", probe, false},
+		{"first, function", "copy() { echo function; }; shopt -s hailapplets; copy; command copy; echo $?", "function\n3\n", probe, false},
+		{"first, wrapper", "shopt -s hailapplets; env copy; echo $?; env other; echo $?", "3\n0\n", probe, false},
+		{"first, restricted", "shopt -s hailapplets; set -r; copy; echo $?", "0\n", "", false},
+		{"first, lacking", "shopt -s hailapplets; lacking; echo $?", "0\n", "", false},
+		{"first, type", "shopt -s hailapplets; type copy; type -t copy; type -p copy; type -P copy; command -v copy; command -V copy; type -a copy",
+			"copy is an applet of hail\napplet\n" + bin + "/copy\ncopy\ncopy is an applet of hail\ncopy is an applet of hail\ncopy is " + bin + "/copy\n", "", false},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

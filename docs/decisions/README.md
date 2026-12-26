@@ -70,7 +70,7 @@ number means a decision of hail.
 | [D45](D045-ci-pins-tinygo-0-45-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.45.0, and the go line follows it | Decided. Supersedes D16 |
 | [D46](D046-a-coprocess-ends-for-its-variables-after-1-ms.md) | A coprocess ends for its variables after 1 ms | Decided |
 | [D47](D047-the-applets-of-hail-are-the-simple-commands-whose-answers-can-match-gnu.md) | The applets of hail are the simple commands whose answers can match GNU | Proposed. Amended by D84 for the scope of patch and by D90 for the systems other than Linux |
-| [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Proposed. Amended by D76 for the name hail, and by D79 for making the links |
+| [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Proposed. Amended by D76 for the name hail, by D79 for making the links, and by D118 for the option hailapplets |
 | [D49](D049-an-applet-takes-its-whole-world-from-its-invocation.md) | An applet takes its whole world from its invocation | Proposed |
 | [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed. Amended by D76 for the tags and the module of the guests. Amended by D78 for a build by TinyGo, and by D80 for the browser build. Amended by D95 for the folder of the standalone binaries |
 | [D51](D051-gnu-on-linux-amd64-is-the-reference-for-every-applet-through-golden-files.md) | GNU on Linux amd64 is the reference for every applet, through golden files | Proposed. Amended by D58 for hail nano, by D73 for dmesg on two BSD systems, by D81 for wget, by D82 for ar, cpio and more on a terminal, and on 2026-12-11 for commands that GNU does not have |
@@ -91,7 +91,7 @@ number means a decision of hail.
 | [D73](D073-dmesg-on-freebsd-and-dragonfly-bsd-hides-the-messages-of-programs.md) | dmesg on FreeBSD and DragonFly BSD hides the messages of programs | Decided. Amends D51 for dmesg on these two systems only |
 | [D74](D074-on-windows-uname-names-git-bash-and-hail-has-cygpath.md) | On Windows, uname names Git Bash, and hail has cygpath | Decided |
 | [D75](D075-the-tests-on-macos-start-by-hand.md) | The tests on macOS start by hand | Decided. Amends D17 and D30 |
-| [D76](D076-a-build-holds-every-applet-and-the-name-hail-runs-them.md) | A build holds every applet, and the name hail runs them | Decided. Amends D48, D50, D52 and D65. Amended by D78 for a build by TinyGo |
+| [D76](D076-a-build-holds-every-applet-and-the-name-hail-runs-them.md) | A build holds every applet, and the name hail runs them | Decided. Amends D48, D50, D52 and D65. Amended by D78 for a build by TinyGo, and by D118 |
 | [D77](D077-bc-is-an-applet-written-for-hail.md) | bc is an applet written for hail | Decided. Amends rule 2 of D47 for this applet only |
 | [D78](D078-a-build-by-tinygo-has-no-curl-and-no-wget.md) | A build by TinyGo has no curl and no wget | Decided. Amends D50, D64 and D76 for a build by TinyGo. Amended by D80 for the browser build. Amended by D89 for the builds that lack an applet |
 | [D79](D079-hail-lists-its-applets-and-makes-and-removes-their-links.md) | hail lists its applets, and makes and removes their links | Decided. Amends D48 for the way that the links reach the disk |
@@ -131,3 +131,4 @@ number means a decision of hail.
 | [D114](D114-tmux-reads-its-command-line-with-ox.md) | tmux reads its command line with ox | Decided |
 | [D115](D115-a-client-on-windows-is-an-xterm-256color-by-default.md) | A client on Windows is an xterm-256color by default | Decided |
 | [D116](D116-hail-keeps-its-history-and-its-state-in-the-state-directory.md) | hail keeps its history and its state in the state directory | Decided |
+| [D118](D118-the-option-hailapplets-runs-an-applet-before-a-program-on-path.md) | The option hailapplets runs an applet before a program on PATH | Decided. Amends D48 and D76 |

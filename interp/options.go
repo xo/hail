@@ -77,8 +77,9 @@ var shoptNames = []string{
 // has (D48). shopt lists them under the name hail only, so that under bash,
 // sh and rbash it lists what bash lists (D76).
 // applet_fallback runs an applet for a name that PATH does not find, and
-// applet_process runs each applet as a copy of hail.
-var appletShopts = []string{"applet_fallback", "applet_process"}
+// applet_process runs each applet as a copy of hail. hailapplets runs an
+// applet before a program of its name on PATH (D118).
+var appletShopts = []string{"applet_fallback", "applet_process", "hailapplets"}
 
 // hailShopts lists the other options of shopt that only hail has. Every
 // build takes them by name, and shopt lists them where it lists

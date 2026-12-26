@@ -5573,3 +5573,8 @@ Two faults of `z` went with it:
 - On Windows, hail knows no owner of a file, so `z` left its own data file alone and did
   nothing. It now refuses a file only when it knows that another user owns it.
 - `help z` wrote its text on one line.
+
+## W297. An option that runs the applets before the programs on PATH: Done
+
+Done on 2026-12-27, as the maintainer asked. `shopt -s hailapplets` turns it on. D118
+holds the rules, and what the option does not reach.

@@ -28,7 +28,8 @@ func addLacking(name string) {
 		build = runtime.GOOS + "/" + runtime.GOARCH
 	}
 	add(&applet.Command{
-		Name: name,
+		Name:    name,
+		Lacking: true,
 		Run: func(_ context.Context, inv *applet.Invocation) applet.Result {
 			_, _ = fmt.Fprintf(inv.Stderr, "hail: %s: command not available in %s build\n", name, build)
 			return applet.Exit(lackingStatus)
