@@ -33,6 +33,7 @@ import (
 
 	python "github.com/goccy/go-python"
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/guests/internal/host"
 	"github.com/xo/hail/vfs"
 )
 
@@ -67,11 +68,10 @@ arg ...: arguments passed to program in sys.argv[1:]
 // run runs the python command line of inv in this process, which is a copy
 // of hail that holds only the guest.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
-	name := inv.ShortName()
-	if !inv.Whole {
-		fmt.Fprintf(inv.Stderr, "%s: runs only as a process of its own\n", name)
-		return applet.Exit(126)
+	if res, refused := host.Refuse(inv); refused {
+		return res
 	}
+	name := inv.ShortName()
 	c, err := parseArgs(inv.Args)
 	if err != nil {
 		fmt.Fprintf(inv.Stderr, "%v\n"+usage+"Try `python -h' for more information.\n", err, name)
@@ -169,8 +169,8 @@ func runProgram(ctx context.Context, p *python.Python, inv *applet.Invocation, c
 	if err := runPrelude(ctx, p, inv); err != nil {
 		return err
 	}
-	if exe := executable(inv); exe != "" {
-		if err := sys.SetAttr(ctx, "executable", python.ValueOf(exe)); err != nil {
+	if exe := host.Executable(inv); exe != "" {
+		if err := sys.SetAttr(ctx, "executable", python.ValueOf(shellPath(exe))); err != nil {
 			return err
 		}
 	}
@@ -400,24 +400,6 @@ func runModule(ctx context.Context, p *python.Python, mod string) error {
 	}
 	_, err = runpy.CallMethod(ctx, "_run_module_as_main", python.ValueOf(mod), python.ValueOf(true))
 	return err
-}
-
-// executable returns the path that runs this guest again, for
-// sys.executable, or "" when no path does. A link named after the guest
-// runs it. hail --applet=python3 has no such path.
-func executable(inv *applet.Invocation) string {
-	if !inv.Direct || len(inv.Args) == 0 {
-		return ""
-	}
-	exe := inv.Args[0]
-	if !strings.Contains(exe, "/") {
-		path, err := inv.LookPath(exe)
-		if err != nil {
-			return ""
-		}
-		exe = path
-	}
-	return shellPath(inv.Abs(exe))
 }
 
 // shellPath returns the path p in the form of the shell, as in /c/x for C:/x

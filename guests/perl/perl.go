@@ -94,11 +94,10 @@ var versionProgram = []string{
 // run runs the perl command line of inv in this process, which is a copy
 // of hail that holds only the guest.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
-	name := inv.ShortName()
-	if !inv.Whole {
-		fmt.Fprintf(inv.Stderr, "%s: runs only as a process of its own\n", name)
-		return applet.Exit(126)
+	if res, refused := host.Refuse(inv); refused {
+		return res
 	}
+	name := inv.ShortName()
 	c, err := parseSwitches(inv.Args[1:], inv.Env.Get)
 	if err != nil {
 		fmt.Fprintf(inv.Stderr, "%v.\n", err)
@@ -230,29 +229,11 @@ func setUp(ctx context.Context, p *goperl.Perl, inv *applet.Invocation) error {
 		return err
 	}
 	exe := goperl.Value(goperl.Undef())
-	if path := executable(inv); path != "" {
+	if path := host.Executable(inv); path != "" {
 		exe = goperl.ValueOf(path)
 	}
 	_, err = routine.CallScalar(ctx, goperl.ValueOf(inv.Dir), exe)
 	return err
-}
-
-// executable returns the path that runs this guest again, for $^X, or ""
-// when no path does. A link named perl runs it. hail --applet=perl has no
-// such path.
-func executable(inv *applet.Invocation) string {
-	if !inv.Direct || len(inv.Args) == 0 {
-		return ""
-	}
-	exe := inv.Args[0]
-	if !strings.Contains(exe, "/") {
-		path, err := inv.LookPath(exe)
-		if err != nil {
-			return ""
-		}
-		exe = path
-	}
-	return inv.Abs(exe)
 }
 
 // end returns the result of a run that ended with status and err. A signal

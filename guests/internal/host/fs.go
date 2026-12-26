@@ -1,7 +1,9 @@
 //go:build !tinygo && !js && !wasip1
 
-// Package host gives the guests python and perl of hail (D65) the files and
-// the time zone of a system that their modules do not know.
+// Package host holds what the guests of hail share (D52): the end of a guest
+// that is not a process of its own, and the path that runs a guest again. It also
+// gives python and perl (D65) the files and the time zone of a system that their
+// modules do not know.
 //
 // The interpreters name a path as Unix does. On Windows, the modules open
 // such a path on the current drive, so /c/x is C:\c\x there. The shell gives
