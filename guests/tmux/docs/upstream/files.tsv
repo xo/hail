@@ -137,7 +137,7 @@ status.c	internal/server/message.go internal/server/prompthost.go internal/serve
 style.c	internal/style/style.go
 tmux-image.h	internal/image/
 tmux-protocol.h	internal/proto/ internal/proto/type.go
-tmux.c	path.go program.go start_unix.go start_windows.go
+tmux.c	args.go path.go start_unix.go start_windows.go tmux.go
 tmux.h	internal/feature/feature.go internal/flags/flags.go internal/grid/cell.go internal/grid/line.go internal/key/key.go internal/key/mouse.go internal/screen/mode.go internal/screen/output.go internal/server/client.go internal/server/pane.go internal/server/server.go internal/server/session.go internal/server/window.go internal/termcap/table.go internal/tty/caps.go internal/tty/tty.go
 tty-acs.c	internal/screen/border.go internal/tty/acs.go
 tty-draw.c	internal/tty/line.go

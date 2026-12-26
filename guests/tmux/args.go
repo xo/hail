@@ -4,123 +4,22 @@ package tmux
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/xo/ox"
 
-	"github.com/xo/hail/guests/tmux/internal/client"
-	"github.com/xo/hail/guests/tmux/internal/cmdlang"
-	"github.com/xo/hail/guests/tmux/internal/environ"
 	"github.com/xo/hail/guests/tmux/internal/feature"
 	"github.com/xo/hail/guests/tmux/internal/flags"
-	"github.com/xo/hail/guests/tmux/internal/logfile"
 	"github.com/xo/hail/guests/tmux/internal/server"
-	"github.com/xo/hail/guests/tmux/internal/systemd"
 )
 
-// serverWord is the first argument of a process that is a server. Only
-// startServer gives it.
-const serverWord = "\x01server"
-
-// Program is one start of tmux. It reads nothing of the process around it but
-// its user, its limits and its signals.
-type Program struct {
-	// Args are the name of the program and its arguments.
-	Args []string
-	// Stdin, Stdout and Stderr are the files of the program. Run can close
-	// them.
-	Stdin, Stdout, Stderr *os.File
-	// Dir is the directory of the program, as an absolute path.
-	Dir string
-	// Env is the environment, as NAME=VALUE.
-	Env []string
-	// Self is the command that starts this program again: its path, and any
-	// arguments before those of tmux. The server is such a second process.
-	Self []string
-}
-
-// setup is what the arguments and the environment say.
-type setup struct {
-	*Program
-	env          *environ.Env
-	home         string
-	flags        uint64
-	features     feature.Set
-	shellCommand string
-	socketPath   string
-	config       []string
-	configQuiet  bool
-	logLevel     int
-}
-
-// Run runs the program and returns its exit status. It never ends the process.
-func (p *Program) Run() int {
-	if len(p.Args) > 1 && p.Args[1] == serverWord {
-		return p.runServer()
-	}
-	s := &setup{Program: p, env: new(environ.Env), configQuiet: true}
-	for _, v := range p.Env {
-		s.env.Put(v, 0)
-	}
-	s.home = homeDir(s.getenv)
-	cwd := p.workingDir(s.getenv("PWD"))
-	if cwd != "" {
-		s.env.Set("PWD", 0, cwd)
-	}
-	s.config = s.expandPaths(configPaths)
-
-	args, status, ok := s.parse()
-	if !ok {
-		return status
-	}
-	s.setUTF8()
-	if cwd == "" {
-		if cwd = s.home; cwd == "" {
-			cwd = "/"
-		}
-	}
-	if s.shellCommand != "" || len(args) == 0 || startsServer(args) {
-		s.flags |= flags.StartServer
-	}
-	log := logfile.New(s.logLevel, p.Dir)
-	log.Open("client")
-	defer log.Close()
-	fd, err := systemd.SocketFD(os.Getpid(), s.getenv)
-	if err != nil {
-		s.errorf("%v\n", err)
-		return 1
-	}
-	return client.Run(client.Config{
-		Args: args, ShellCommand: s.shellCommand, Flags: s.flags, Features: int32(s.features), SocketPath: s.socketPath,
-		Stdin: p.Stdin, Stdout: p.Stdout, Stderr: p.Stderr, Dir: cwd, Env: p.Env, Log: log,
-		StartServer: s.startServer, Activated: fd != 0,
-	})
-}
-
-func (p *Program) errorf(format string, args ...any) { _, _ = fmt.Fprintf(p.Stderr, format, args...) }
-
-func (s *setup) getenv(name string) string {
-	e, _ := s.env.Find(name)
-	return e.Value
-}
-
-// name returns the name of the program for its messages.
-func (p *Program) name() string {
-	if len(p.Args) == 0 {
-		return "tmux"
-	}
-	return filepath.Base(p.Args[0])
-}
-
-func (p *Program) usage(status int) int {
-	w := p.Stdout
+// usage writes how tmux is called, and returns status.
+func (p *program) usage(status int) int {
+	w := p.stdout
 	if status != 0 {
-		w = p.Stderr
+		w = p.stderr
 	}
 	_, _ = fmt.Fprintf(w, "usage: %s [-2CDhlNuVv] [-c shell-command] [-f file] [-L socket-name]\n"+
 		"            [-S socket-path] [-T features] [command [flags]]\n", p.name())
@@ -132,14 +31,14 @@ var errStop = errors.New("the program ends")
 
 // parse reads the flags, and returns the arguments after them. When ok is
 // false, the program ends with status.
-func (s *setup) parse() (args []string, status int, ok bool) {
-	if len(s.Args) > 0 && strings.HasPrefix(s.Args[0], "-") {
+func (s *setup) parse(ctx context.Context) (args []string, status int, ok bool) {
+	if len(s.args) > 0 && strings.HasPrefix(s.args[0], "-") {
 		s.flags |= flags.Login
 	}
 	o := &commandLine{setup: s}
-	err := ox.RunError(context.Background(),
-		ox.Usage(s.name(), "the terminal multiplexer"), ox.Getopt(), ox.StopAtArg(), ox.Args(s.Args[min(len(s.Args), 1):]...),
-		ox.Pipe(s.Stdin, s.Stdout, s.Stderr), o.flags(), ox.Exec(func(_ context.Context, a []string) error {
+	err := ox.RunError(ctx,
+		ox.Usage(s.name(), "the terminal multiplexer"), ox.Getopt(), ox.StopAtArg(), ox.Args(s.args[min(len(s.args), 1):]...),
+		ox.Pipe(s.stdin, s.stdout, s.stderr), o.flags(), ox.Exec(func(_ context.Context, a []string) error {
 			args = a
 			return nil
 		}))
@@ -237,7 +136,7 @@ func (o *commandLine) flags() *ox.FlagSet {
 	}, ox.Short("U"), ox.ShortOnly())
 	letter("verbose", "v", "write a log", func() { o.logLevel++ })
 	return fs.Hook("version", "show the version and exit", func(*ox.Context) error {
-		_, _ = fmt.Fprintf(o.Stdout, "tmux %s\n", server.Version)
+		_, _ = fmt.Fprintf(o.stdout, "tmux %s\n", server.Version)
 		return errStop
 	}, ox.Short("V"), ox.ShortOnly())
 }
@@ -257,37 +156,3 @@ func (s *setup) setUTF8() {
 		}
 	}
 }
-
-// startsServer reports whether a command can start a server. A command that is
-// wrong starts none, and the server that runs says what is wrong.
-func startsServer(args []string) bool {
-	list, err := new(cmdlang.Parser).Arguments(nil, cmdlang.StringValues(args))
-	return err == nil && list.AnyHave(cmdlang.StartServer)
-}
-
-// serverConfig returns what a new server needs from this process.
-func (s *setup) serverConfig() server.Config {
-	return server.Config{
-		SocketPath: s.socketPath, Flags: s.flags, LogLevel: s.logLevel, LogDir: s.Dir,
-		ConfigFiles: s.config, ConfigQuiet: s.configQuiet, Dir: s.getenv("PWD"), Home: s.home,
-		Shell: s.defaultShell(), Name: s.name(), Self: s.Self, Env: s.env.Environ(),
-	}
-}
-
-// runServer is the process that startServer starts. The configuration arrives
-// on the standard input.
-func (p *Program) runServer() int {
-	var cfg server.Config
-	if err := json.NewDecoder(p.Stdin).Decode(&cfg); err != nil {
-		p.errorf("%s: reading the configuration of the server: %v\n", p.name(), err)
-		return 1
-	}
-	_ = p.Stdin.Close()
-	if err := p.adopt(&cfg); err != nil {
-		p.errorf("%s: %v\n", p.name(), err)
-		return 1
-	}
-	return server.Run(cfg)
-}
-
-var errNoSelf = errors.New("the program does not say how to start it again")

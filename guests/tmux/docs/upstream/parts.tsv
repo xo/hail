@@ -3355,7 +3355,7 @@ tmux.c	socket_path	fedd7321d9f0
 tmux.c	ptm_fd	bf16d6aa303b	
 tmux.c	shell_command	4e6d27d4b8f4	
 tmux.c	__asan_default_options()	e6075d55a378	
-tmux.c	usage()	a0579ff0634d	program.go
+tmux.c	usage()	a0579ff0634d	args.go
 tmux.c	getshell()	3b557776cbf0	
 tmux.c	checkshell()	a2f7b8e701f8	
 tmux.c	areshell()	2c28bbd6ae03	
@@ -3372,7 +3372,7 @@ tmux.c	sig2name()	0b02e451d077
 tmux.c	find_cwd()	bce2cb766947	
 tmux.c	find_home()	0d69b518fe11	
 tmux.c	getversion()	114d0618d6bd	
-tmux.c	main()	3c123074d062	program.go
+tmux.c	main()	3c123074d062	tmux.go
 tmux.c	(includes and conditions)	991550b4413a	
 tmux.h	#define TMUX_H	a8046bc5de68	
 tmux.h	#define TMUX_CONF	fd62a5dad07d	

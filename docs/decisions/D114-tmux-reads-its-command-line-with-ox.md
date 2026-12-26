@@ -5,7 +5,7 @@ Status: Decided.
 The maintainer decided on 2026-12-26 that tmux uses `github.com/xo/ox` to read
 its command line, as hail and other projects of `xo` do.
 
-This holds for the flags of the program, such as `-L` and `-f`. `program.go`
+This holds for the flags of the program, such as `-L` and `-f`. `args.go`
 defines them. The flags must act as in C tmux, so ox reads them with the rules
 of getopt and stops at the first argument. The errors and the usage keep the
 text of tmux.

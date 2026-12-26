@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/vfs"
 )
 
 // TestMain runs the guest in a copy of the test binary, as hail does: under
@@ -54,24 +55,49 @@ func TestArguments(t *testing.T) {
 	}
 }
 
-func TestEnvironment(t *testing.T) {
+// TestWithShell gives the variable SHELL the program that the guest needs on
+// Windows.
+func TestWithShell(t *testing.T) {
 	const hail = `C:\bin\hail.exe`
 	for _, test := range []struct {
-		name, goos, hail string
-		env, want        []string
+		name, hail string
+		env, want  []string
 	}{
-		{"Unix", "linux", "/bin/hail", []string{"A=1"}, []string{"A=1"}},
-		{"Windows without SHELL", "windows", hail, []string{"A=1"}, []string{"A=1", "SHELL=" + hail}},
-		{"Windows with a program", "windows", hail, []string{`SHELL=C:\Git\bash.exe`}, []string{`SHELL=C:\Git\bash.exe`}},
-		{"Windows with a path of the shell", "windows", hail, []string{"Shell=/bin/bash", "A=1"}, []string{"A=1", "SHELL=" + hail}},
-		{"Windows with an empty SHELL", "windows", hail, []string{"SHELL="}, []string{"SHELL=" + hail}},
-		{"Windows without hail", "windows", "", []string{"A=1"}, []string{"A=1"}},
+		{"no SHELL", hail, []string{"A=1"}, []string{"A=1", "SHELL=" + hail}},
+		{"a program", hail, []string{`SHELL=C:\Git\bash.exe`}, []string{`SHELL=C:\Git\bash.exe`}},
+		{"a path of the shell", hail, []string{"Shell=/bin/bash", "A=1"}, []string{"A=1", "SHELL=" + hail}},
+		{"an empty SHELL", hail, []string{"SHELL="}, []string{"SHELL=" + hail}},
+		{"no hail", "", []string{"A=1"}, []string{"A=1"}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			if got := environment(test.goos, test.env, test.hail); !slices.Equal(got, test.want) {
-				t.Errorf("environment = %q, want %q", got, test.want)
+			if got := withShell(test.env, test.hail); !slices.Equal(got, test.want) {
+				t.Errorf("withShell = %q, want %q", got, test.want)
 			}
 		})
+	}
+}
+
+// TestNative turns the environment of the shell on Windows back into that of
+// Windows.
+func TestNative(t *testing.T) {
+	const temp = `C:\Users\me\AppData\Local\Temp`
+	m := vfs.MSYS{Root: `C:\hail`, Mounts: []vfs.Mount{{Path: "/tmp", Native: temp}}}
+	dir, env := native(m, "/c/work", []string{
+		"PATH=/c/bin:/d/Tools", "HOME=/c/Users/me", "TEMP=/tmp", "TMP=/tmp/x", "SHELL=/bin/bash",
+		"LOCALAPPDATA=" + `C:\Users\me\AppData\Local`, "A=/c/x", "=C:=C:\\work", "EMPTY=",
+	})
+	if want := `C:\work`; dir != want {
+		t.Errorf("the directory is %q, want %q", dir, want)
+	}
+	want := []string{
+		`PATH=C:\bin;D:\Tools`, `HOME=C:\Users\me`, "TEMP=" + temp, "TMP=" + temp + `\x`, "SHELL=/bin/bash",
+		"LOCALAPPDATA=" + `C:\Users\me\AppData\Local`, "A=/c/x", "=C:=C:\\work", "EMPTY=",
+	}
+	if !slices.Equal(env, want) {
+		t.Errorf("the environment is\n%q, want\n%q", env, want)
+	}
+	if dir, _ := native(m, `//server/share`, nil); dir != `\\server\share` {
+		t.Errorf("the directory is %q", dir)
 	}
 }
 
@@ -80,6 +106,17 @@ func TestOnlyAsProcess(t *testing.T) {
 	res := run(context.Background(), &applet.Invocation{Args: []string{"tmux"}, Stderr: &stderr})
 	if want := "tmux: runs only as a process of its own\n"; res.Status != 126 || stderr.String() != want {
 		t.Errorf("status %d, message %q, want 126 and %q", res.Status, stderr.String(), want)
+	}
+}
+
+// TestOnlyFiles checks that the guest refuses a stream that is not a file,
+// because the client passes its streams to the server.
+func TestOnlyFiles(t *testing.T) {
+	var stderr bytes.Buffer
+	inv := &applet.Invocation{Args: []string{"tmux"}, Whole: true, Stdin: os.Stdin, Stdout: os.Stdout, Stderr: &stderr}
+	res := run(context.Background(), inv)
+	if want := "tmux: descriptor 2 is not a file\n"; res.Status != 1 || stderr.String() != want {
+		t.Errorf("status %d, message %q, want 1 and %q", res.Status, stderr.String(), want)
 	}
 }
 

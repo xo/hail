@@ -39,7 +39,7 @@ func (s *setup) socketDirs() []string {
 
 // privateDir returns the folder of this user in base, and makes it. Its access
 // list lets no other user in, because Windows ignores the mode of a socket.
-func privateDir(base string) (string, error) {
+func (s *setup) privateDir(base string) (string, error) {
 	user, err := windows.GetCurrentProcessToken().GetTokenUser()
 	if err != nil {
 		return "", fmt.Errorf("couldn't read the user (%w)", err)
@@ -105,11 +105,11 @@ func onlyFor(sd *windows.SECURITY_DESCRIPTOR, user *windows.SID) bool {
 	return true
 }
 
-func homeDir(getenv func(string) string) string {
-	if home := getenv("HOME"); filepath.IsAbs(home) {
+func (s *setup) homeDir() string {
+	if home := s.getenv("HOME"); filepath.IsAbs(home) {
 		return home
 	}
-	return getenv("USERPROFILE")
+	return s.getenv("USERPROFILE")
 }
 
 // defaultShell returns the shell of a new pane (D110).
@@ -133,15 +133,15 @@ func (s *setup) defaultShell() string {
 func (s *setup) startServer(lock *os.File) (*imsg.Conn, error) {
 	cfg := s.serverConfig()
 	if s.flags&flags.NoFork != 0 {
-		cfg.Lock, cfg.Stderr = lock, s.Stderr
+		cfg.Lock, cfg.Stderr = lock, s.stderr
 		return nil, &client.ServedError{Status: server.Run(cfg)}
 	}
-	if len(s.Self) == 0 {
+	if len(s.inv.Self) == 0 {
 		return nil, errNoSelf
 	}
 	// Windows has no pair of connected sockets. So the server connects to a
 	// socket of this client, which is in the same private folder.
-	path := s.socketPath + "." + strconv.Itoa(os.Getpid())
+	path := s.socketPath + "." + strconv.Itoa(s.inv.PID())
 	_ = os.Remove(path)
 	l, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
 	if err != nil {
@@ -182,10 +182,10 @@ func (s *setup) spawn(data []byte) (*os.File, error) {
 		return nil, fmt.Errorf("making a pipe for the server: %w", err)
 	}
 	defer func() { _ = theirs.Close() }()
-	argv := append(append([]string{}, s.Self[1:]...), serverWord, "("+s.socketPath+")")
+	argv := append(append([]string{}, s.inv.Self[1:]...), serverWord, "("+s.socketPath+")")
 	start := func(more uint32) error {
-		cmd := exec.Command(s.Self[0], argv...)
-		cmd.Stdin, cmd.Stdout, cmd.Dir, cmd.Env = r, theirs, s.Dir, append([]string{}, s.Env...)
+		cmd := exec.Command(s.inv.Self[0], argv...)
+		cmd.Stdin, cmd.Stdout, cmd.Dir, cmd.Env = r, theirs, s.dir, append([]string{}, s.vars...)
 		cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.DETACHED_PROCESS | windows.CREATE_NEW_PROCESS_GROUP | more}
 		if err := cmd.Start(); err != nil {
 			return err //nolint:wrapcheck // the caller adds the rest
@@ -210,8 +210,8 @@ func (s *setup) spawn(data []byte) (*os.File, error) {
 }
 
 // adopt connects to the client that started this process.
-func (p *Program) adopt(cfg *server.Config) error {
-	cfg.Stderr, cfg.Lock = io.Discard, p.Stdout
+func (p *program) adopt(cfg *server.Config) error {
+	cfg.Stderr, cfg.Lock = io.Discard, p.stdout
 	conn, err := net.DialUnix("unix", nil, &net.UnixAddr{Name: cfg.ClientSocket, Net: "unix"})
 	if err != nil {
 		return fmt.Errorf("connecting to the client: %w", err)

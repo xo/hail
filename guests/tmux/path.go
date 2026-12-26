@@ -68,7 +68,7 @@ func (s *setup) socketFor(label string, hasLabel bool) (string, error) {
 	if base == "" {
 		return "", errors.New("no suitable socket path")
 	}
-	dir, err := privateDir(base)
+	dir, err := s.privateDir(base)
 	if err != nil {
 		return "", err
 	}
@@ -78,11 +78,11 @@ func (s *setup) socketFor(label string, hasLabel bool) (string, error) {
 // workingDir returns the directory of the program. It is $PWD when that names
 // the same directory, so that a link keeps its name. It is empty when the
 // directory is gone.
-func (p *Program) workingDir(pwd string) string {
-	if p.Dir == "" {
+func (p *program) workingDir(pwd string) string {
+	if p.dir == "" {
 		return ""
 	}
-	here, err := os.Stat(p.Dir)
+	here, err := os.Stat(p.dir)
 	if err != nil {
 		return ""
 	}
@@ -91,5 +91,5 @@ func (p *Program) workingDir(pwd string) string {
 			return pwd
 		}
 	}
-	return p.Dir
+	return p.dir
 }

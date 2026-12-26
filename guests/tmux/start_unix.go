@@ -3,18 +3,16 @@
 package tmux
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
 	"os"
-	"strconv"
-	"strings"
 	"syscall"
 
 	"golang.org/x/sys/unix"
 
+	"github.com/xo/hail/applet"
 	"github.com/xo/hail/guests/tmux/internal/cerr"
 	"github.com/xo/hail/guests/tmux/internal/client"
 	"github.com/xo/hail/guests/tmux/internal/flags"
@@ -36,8 +34,12 @@ const configPaths = "/etc/tmux.conf:~/.tmux.conf:$XDG_CONFIG_HOME/tmux/tmux.conf
 func (s *setup) socketDirs() []string { return s.expandPaths("$TMUX_TMPDIR:/tmp/") }
 
 // privateDir returns the folder of this user in base, and makes it.
-func privateDir(base string) (string, error) {
-	uid := os.Getuid()
+func (s *setup) privateDir(base string) (string, error) {
+	ids, err := s.inv.Host.Users.IDs()
+	if err != nil {
+		return "", fmt.Errorf("couldn't read the user (%s)", cerr.Text(err))
+	}
+	uid := ids.UID
 	dir := fmt.Sprintf("%s/tmux-%d", base, uid)
 	if err := os.Mkdir(dir, 0o700); err != nil && !errors.Is(err, os.ErrExist) {
 		return "", fmt.Errorf("couldn't create directory %s (%s)", dir, cerr.Text(err))
@@ -55,36 +57,34 @@ func privateDir(base string) (string, error) {
 	return dir, nil
 }
 
-// passwd returns a field of this user in the list of users. macOS keeps most
-// users elsewhere, and then it returns an empty string.
-func passwd(field int) string {
-	f, err := os.Open("/etc/passwd")
+// user returns the entry of this user in the list of users, or an empty one.
+func (s *setup) user() applet.User {
+	users := s.inv.Host.Users
+	ids, err := users.IDs()
 	if err != nil {
-		return ""
+		return applet.User{}
 	}
-	defer func() { _ = f.Close() }()
-	uid := strconv.Itoa(os.Getuid())
-	for in := bufio.NewScanner(f); in.Scan(); {
-		if fields := strings.Split(in.Text(), ":"); len(fields) == 7 && fields[2] == uid {
-			return fields[field]
-		}
+	u, err := users.LookupUser("", ids.UID, true)
+	if err != nil {
+		return applet.User{}
 	}
-	return ""
+	return u
 }
 
-func homeDir(getenv func(string) string) string {
-	if home := getenv("HOME"); home != "" {
+func (s *setup) homeDir() string {
+	if home := s.getenv("HOME"); home != "" {
 		return home
 	}
-	return passwd(5)
+	return s.user().Home
 }
 
 // defaultShell returns the shell of a new pane.
 func (s *setup) defaultShell() string {
-	for _, shell := range []string{s.getenv("SHELL"), passwd(6)} {
-		if server.CheckShell(shell, s.name()) {
-			return shell
-		}
+	if shell := s.getenv("SHELL"); server.CheckShell(shell, s.name()) {
+		return shell
+	}
+	if shell := s.user().Shell; server.CheckShell(shell, s.name()) {
+		return shell
 	}
 	return "/bin/sh"
 }
@@ -95,13 +95,13 @@ func (s *setup) startServer(lock *os.File) (*imsg.Conn, error) {
 	cfg := s.serverConfig()
 	if s.flags&flags.NoFork != 0 {
 		// systemd can have passed the socket, which is in the way of nothing.
-		cfg.Lock, cfg.Stderr = lock, s.Stderr
-		if err := adoptSocket(&cfg, s.getenv); err != nil {
+		cfg.Lock, cfg.Stderr = lock, s.stderr
+		if err := s.adoptSocket(&cfg); err != nil {
 			return nil, err
 		}
 		return nil, &client.ServedError{Status: server.Run(cfg)}
 	}
-	if len(s.Self) == 0 {
+	if len(s.inv.Self) == 0 {
 		return nil, errNoSelf
 	}
 	cfg.Locked = lock != nil
@@ -155,10 +155,10 @@ func (s *setup) spawn(data []byte, conn, lock *os.File) error {
 		files = append(files, lock)
 	}
 	// The title of the process in a list of processes, as C tmux sets it.
-	argv := append([]string{s.name()}, s.Self[1:]...)
+	argv := append([]string{s.name()}, s.inv.Self[1:]...)
 	argv = append(argv, serverWord, "("+s.socketPath+")")
-	p, err := os.StartProcess(s.Self[0], argv, &os.ProcAttr{
-		Dir: s.Dir, Env: append([]string{}, s.Env...), Files: files, Sys: &syscall.SysProcAttr{Setsid: true},
+	p, err := os.StartProcess(s.inv.Self[0], argv, &os.ProcAttr{
+		Dir: s.dir, Env: append([]string{}, s.vars...), Files: files, Sys: &syscall.SysProcAttr{Setsid: true},
 	})
 	if err != nil {
 		return fmt.Errorf("starting the server: %w", err)
@@ -173,8 +173,8 @@ func (s *setup) spawn(data []byte, conn, lock *os.File) error {
 }
 
 // adopt takes the descriptors that spawn gave this process.
-func (p *Program) adopt(cfg *server.Config) error {
-	cfg.Stderr = p.Stderr
+func (p *program) adopt(cfg *server.Config) error {
+	cfg.Stderr = p.stderr
 	f := os.NewFile(clientFD, "client")
 	conn, err := net.FileConn(f)
 	_ = f.Close()
@@ -193,8 +193,8 @@ func (p *Program) adopt(cfg *server.Config) error {
 	return nil
 }
 
-func adoptSocket(cfg *server.Config, getenv func(string) string) error {
-	fd, err := systemd.SocketFD(os.Getpid(), getenv)
+func (s *setup) adoptSocket(cfg *server.Config) error {
+	fd, err := systemd.SocketFD(s.inv.PID(), s.getenv)
 	if err != nil || fd == 0 {
 		return err //nolint:wrapcheck // its text says all
 	}
