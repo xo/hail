@@ -85,38 +85,55 @@ func Start(ctx context.Context, sock applet.Sockets, port int) (*Server, error) 
 		return nil, err
 	}
 	// The port must be free four times, so another program can take one of
-	// them. Try again then.
-	for range 20 {
-		if err = s.listen(ctx, sock, port); err == nil {
+	// them. Try again then. Windows also reserves ranges of ports for TCP or
+	// for UDP alone, and gives the free ports of TCP in order, so every try
+	// can end in a range of UDP. Every second try asks UDP for the port.
+	for i := range 20 {
+		if err = s.listen(ctx, sock, port, i%2 == 1); err == nil {
 			return s, nil
 		}
 	}
 	return nil, err
 }
 
-// listen opens the four sockets on one port.
-func (s *Server) listen(ctx context.Context, sock applet.Sockets, want int) error {
+// listen opens the four sockets on one port. When want is 0, the first socket
+// chooses the port, which is one of UDP when udpFirst is true.
+func (s *Server) listen(ctx context.Context, sock applet.Sockets, want int, udpFirst bool) error {
 	ctx, cancel := context.WithCancel(ctx)
 	var pcs []net.PacketConn
 	var ls []net.Listener
 	port := strconv.Itoa(want)
-	for i, host := range []string{"127.0.0.1", "::1"} {
-		family := []string{"4", "6"}[i]
+	tcp := func(host, family string) (net.Addr, error) {
 		l, err := sock.Listen(ctx, "tcp"+family, net.JoinHostPort(host, port))
 		if err != nil {
-			cancel()
-			return err
+			return nil, err
 		}
-		if _, port, err = net.SplitHostPort(l.Addr().String()); err != nil {
-			cancel()
-			return err
-		}
+		ls = append(ls, l)
+		return l.Addr(), nil
+	}
+	udp := func(host, family string) (net.Addr, error) {
 		pc, err := sock.ListenPacket(ctx, "udp"+family, net.JoinHostPort(host, port))
 		if err != nil {
-			cancel()
-			return err
+			return nil, err
 		}
-		ls, pcs = append(ls, l), append(pcs, pc)
+		pcs = append(pcs, pc)
+		return pc.LocalAddr(), nil
+	}
+	open := []func(host, family string) (net.Addr, error){tcp, udp}
+	if udpFirst {
+		slices.Reverse(open)
+	}
+	for i, host := range []string{"127.0.0.1", "::1"} {
+		for _, f := range open {
+			addr, err := f(host, []string{"4", "6"}[i])
+			if err == nil {
+				_, port, err = net.SplitHostPort(addr.String())
+			}
+			if err != nil {
+				cancel()
+				return err
+			}
+		}
 	}
 	s.Port, _ = strconv.Atoi(port)
 	for i := range ls {
