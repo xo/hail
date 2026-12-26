@@ -198,6 +198,14 @@ var members = map[string]memberPolicy{
 			"CanonicalHeaderKey", "StatusText", "ParseHTTPVersion"),
 		other: "network",
 	},
+	// dig, drill and nslookup read the messages of DNS with this module
+	// (D89), and send them over a connection that the part Sockets of the
+	// host opened. The clients and the servers of the module open their own
+	// connections, and its reader of zone files opens files.
+	"codeberg.org/miekg/dns": {
+		allow: set("New", "RRToType"),
+		other: "network",
+	},
 	"github.com/xo/ox": {
 		deny: map[string]string{
 			"Run":                       "process",
@@ -364,6 +372,10 @@ var allowImports = set(
 	// are not used.
 	"github.com/andybalholm/brotli",
 	"golang.org/x/crypto/blake2b",
+	// the data of the records of DNS and the buffers of the module, for dig,
+	// drill and nslookup, read on 2026-12-26. They only compute.
+	"codeberg.org/miekg/dns/rdata", "codeberg.org/miekg/dns/pkg/pool",
+	"crypto/subtle",
 	// the list of public suffixes, for the cookies of curl, read on
 	// 2026-12-25. It only looks up a name in a table of the build.
 	"golang.org/x/net/publicsuffix",

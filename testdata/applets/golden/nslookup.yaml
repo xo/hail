@@ -1,0 +1,26 @@
+# The answers of nslookup 9.20.32 to the cases in testdata/applets/nslookup.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: nslookup 9.20.32
+cases:
+- name: the version
+  stdout: |
+    nslookup 9.20.32
+  stderr: ""
+  status: 0
+- name: a name with an empty label
+  stdout: ""
+  stderr: "nslookup: 'a..b' is not a legal name (empty label)\n"
+  status: 10
+- name: no input
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 1
+- name: a bad option without a name
+  stdout: "*** Invalid option: bogus\n\n"
+  stderr: ""
+  status: 1
+- name: bad numbers
+  stdout: "invalid port 'x': not a valid number\ninvalid timeout 'x': not a valid number\ninvalid tries 'x': not a valid number\ninvalid ndots 'x': not a valid number\n\n"
+  stderr: ""
+  status: 1

@@ -63,6 +63,9 @@ type Host struct {
 	Sockets Sockets
 	// Pinger sends echo requests of ICMP, for ping and mtr.
 	Pinger Pinger
+	// NameServers gives the servers of DNS of the system. It is nil where
+	// /etc/resolv.conf names them.
+	NameServers NameServers
 	// Fetch sends requests of HTTP through the browser, for curl and wget.
 	// It is nil outside the browser build (D80).
 	Fetch Fetcher

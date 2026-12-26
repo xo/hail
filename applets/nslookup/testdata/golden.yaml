@@ -1,0 +1,2975 @@
+- run: nslookup -port=PORT example.test 127.0.0.1
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT host.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT www.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    www.example.test	canonical name = host.example.test.
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT example.test localhost
+  stdout: |+
+    Server:		localhost
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT nx.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find nx.example.test: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT 192.0.2.1
+  stdout: |+
+    1.2.0.192.in-addr.arpa	name = host.example.test.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT 192.0.2.250
+  stdout: |+
+    ** server can't find 250.2.0.192.in-addr.arpa: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT 2001:db8::1
+  stdout: |+
+    ** server can't find 1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT -type=mx example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test	mail exchanger = 10 mail.example.test.
+    example.test	mail exchanger = 20 backup.example.test.
+    
+    Authoritative answers can be found from:
+    mail.example.test	internet address = 192.0.2.25
+
+  status: 0
+- run: nslookup -port=PORT -type=ns example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test	nameserver = ns1.example.test.
+    example.test	nameserver = ns2.example.test.
+    
+    Authoritative answers can be found from:
+    ns1.example.test	internet address = 192.0.2.53
+    ns2.example.test	internet address = 192.0.2.54
+
+  status: 0
+- run: nslookup -port=PORT -type=soa example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test
+    	origin = ns1.example.test
+    	mail addr = host\.master.example.test
+    	serial = 2026122601
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -type=txt example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test	text = "v=spf1 -all"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -type=any example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test
+    	origin = ns1.example.test
+    	mail addr = host\.master.example.test
+    	serial = 2026122601
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    example.test	nameserver = ns1.example.test.
+    example.test	nameserver = ns2.example.test.
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+    example.test	mail exchanger = 10 mail.example.test.
+    example.test	mail exchanger = 20 backup.example.test.
+    example.test	text = "v=spf1 -all"
+    
+    Authoritative answers can be found from:
+    ns1.example.test	internet address = 192.0.2.53
+    ns2.example.test	internet address = 192.0.2.54
+    mail.example.test	internet address = 192.0.2.25
+
+  status: 0
+- run: nslookup -port=PORT -type=ptr 192.0.2.1
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    1.2.0.192.in-addr.arpa	name = host.example.test.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -type=mx 192.0.2.1
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    1.2.0.192.in-addr.arpa	name = host.example.test.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -type=any 192.0.2.1
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    1.2.0.192.in-addr.arpa	name = host.example.test.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -type=ptr example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    *** Can't find example.test: No answer
+    
+    Authoritative answers can be found from:
+    example.test
+    	origin = ns1.example.test
+    	mail addr = host\.master.example.test
+    	serial = 2026122601
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+
+  status: 0
+- run: nslookup -port=PORT -type=ptr 1.2.0.192.in-addr.arpa
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    1.2.0.192.in-addr.arpa	name = host.example.test.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -type=cname www.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    www.example.test	canonical name = host.example.test.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -type=bogus example.test
+  stdout: |+
+    unknown query type: bogus
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT -type=mx nx.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find nx.example.test: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT -type=mx www.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    www.example.test	canonical name = host.example.test.
+    
+    Authoritative answers can be found from:
+    example.test
+    	origin = ns1.example.test
+    	mail addr = host\.master.example.test
+    	serial = 2026122601
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+
+  status: 0
+- run: nslookup -port=PORT -type=mx host.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    *** Can't find host.example.test: No answer
+    
+    Authoritative answers can be found from:
+    example.test
+    	origin = ns1.example.test
+    	mail addr = host\.master.example.test
+    	serial = 2026122601
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+
+  status: 0
+- run: nslookup -port=PORT -type=aaaa host.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -type=axfr axfr.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    axfr.test
+    	origin = ns1.test
+    	mail addr = admin.test
+    	serial = 3
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    axfr.test	nameserver = ns1.test.
+    Name:	a.axfr.test
+    Address: 192.0.2.1
+    
+    Authoritative answers can be found from:
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    b.axfr.test	text = "two words"
+    axfr.test
+    	origin = ns1.test
+    	mail addr = admin.test
+    	serial = 3
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -type=axfr example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find example.test: REFUSED
+    ; Transfer failed.
+
+  status: 1
+- run: nslookup -port=PORT -query=mx example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test	mail exchanger = 10 mail.example.test.
+    example.test	mail exchanger = 20 backup.example.test.
+    
+    Authoritative answers can be found from:
+    mail.example.test	internet address = 192.0.2.25
+
+  status: 0
+- run: nslookup -port=PORT -q=mx example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test	mail exchanger = 10 mail.example.test.
+    example.test	mail exchanger = 20 backup.example.test.
+    
+    Authoritative answers can be found from:
+    mail.example.test	internet address = 192.0.2.25
+
+  status: 0
+- run: nslookup -port=PORT -ty=mx example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test	mail exchanger = 10 mail.example.test.
+    example.test	mail exchanger = 20 backup.example.test.
+    
+    Authoritative answers can be found from:
+    mail.example.test	internet address = 192.0.2.25
+
+  status: 0
+- run: nslookup -port=PORT -class=ch example.test
+  stdout: |+
+    ;; Got bad packet: FORMERR
+    46 bytes
+    ID ID 81 80 00 01 00 01 00 00 00 00 07 65 78 61          ID...........exa
+    6d 70 6c 65 04 74 65 73 74 00 00 01 00 03 c0 0c          mple.test.......
+    00 01 00 01 00 00 01 2c 00 04 c0 00 02 0a                .......,......
+
+  status: 1
+- run: nslookup -port=PORT -class=bogus example.test
+  stdout: |+
+    unknown query class: bogus
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT -class=any example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT -class=ANY -type=ANY example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test
+    	origin = ns1.example.test
+    	mail addr = host\.master.example.test
+    	serial = 2026122601
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    example.test	nameserver = ns1.example.test.
+    example.test	nameserver = ns2.example.test.
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+    example.test	mail exchanger = 10 mail.example.test.
+    example.test	mail exchanger = 20 backup.example.test.
+    example.test	text = "v=spf1 -all"
+    
+    Authoritative answers can be found from:
+    ns1.example.test	internet address = 192.0.2.53
+    ns2.example.test	internet address = 192.0.2.54
+    mail.example.test	internet address = 192.0.2.25
+
+  status: 0
+- run: nslookup -port=PORT -class=chaos -type=txt version.bind
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    version.bind	text = "test server"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -debug example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ------------
+        QUESTIONS:
+    	example.test, type = A, class = IN
+        ANSWERS:
+        ->  example.test
+    	internet address = 192.0.2.10
+    	ttl = 300
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    ------------
+        QUESTIONS:
+    	example.test, type = AAAA, class = IN
+        ANSWERS:
+        ->  example.test
+    	has AAAA address 2001:db8::10
+    	ttl = 300
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT -debug www.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ------------
+        QUESTIONS:
+    	www.example.test, type = A, class = IN
+        ANSWERS:
+        ->  www.example.test
+    	canonical name = host.example.test.
+    	ttl = 300
+        ->  host.example.test
+    	internet address = 192.0.2.1
+    	ttl = 120
+        ->  host.example.test
+    	internet address = 192.0.2.2
+    	ttl = 120
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    Non-authoritative answer:
+    www.example.test	canonical name = host.example.test.
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    ------------
+        QUESTIONS:
+    	host.example.test, type = AAAA, class = IN
+        ANSWERS:
+        ->  host.example.test
+    	has AAAA address 2001:db8:0:1::1
+    	ttl = 120
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -debug -type=mx example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ------------
+        QUESTIONS:
+    	example.test, type = MX, class = IN
+        ANSWERS:
+        ->  example.test
+    	mail exchanger = 10 mail.example.test.
+    	ttl = 600
+        ->  example.test
+    	mail exchanger = 20 backup.example.test.
+    	ttl = 600
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+        ->  mail.example.test
+    	internet address = 192.0.2.25
+    	ttl = 3600
+    ------------
+    Non-authoritative answer:
+    example.test	mail exchanger = 10 mail.example.test.
+    example.test	mail exchanger = 20 backup.example.test.
+    
+    Authoritative answers can be found from:
+    mail.example.test	internet address = 192.0.2.25
+
+  status: 0
+- run: nslookup -port=PORT -debug -type=soa example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ------------
+        QUESTIONS:
+    	example.test, type = SOA, class = IN
+        ANSWERS:
+        ->  example.test
+    	origin = ns1.example.test
+    	mail addr = host\.master.example.test
+    	serial = 2026122601
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    	ttl = 3600
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    Non-authoritative answer:
+    example.test
+    	origin = ns1.example.test
+    	mail addr = host\.master.example.test
+    	serial = 2026122601
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -debug nx.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ------------
+        QUESTIONS:
+    	nx.example.test, type = A, class = IN
+        ANSWERS:
+        AUTHORITY RECORDS:
+        ->  example.test
+    	origin = ns1.example.test
+    	mail addr = host\.master.example.test
+    	serial = 2026122601
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    	ttl = 3600
+        ADDITIONAL RECORDS:
+    ------------
+    ** server can't find nx.example.test: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT -debug -type=txt txt.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ------------
+        QUESTIONS:
+    	txt.types.test, type = TXT, class = IN
+        ANSWERS:
+        ->  txt.types.test
+    	text = "a b" "semi;colon" "quote\"back\\slash" "\001\200\195" ""
+    	ttl = 60
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    Non-authoritative answer:
+    txt.types.test	text = "a b" "semi;colon" "quote\"back\\slash" "\001\200\195" ""
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -debug 192.0.2.1
+  stdout: |+
+    ------------
+        QUESTIONS:
+    	1.2.0.192.in-addr.arpa, type = PTR, class = IN
+        ANSWERS:
+        ->  1.2.0.192.in-addr.arpa
+    	name = host.example.test.
+    	ttl = 3600
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    1.2.0.192.in-addr.arpa	name = host.example.test.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -debug trunc.odd.test
+  stdout: |+
+    ;; Truncated, retrying in TCP mode.
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ------------
+        QUESTIONS:
+    	trunc.odd.test, type = A, class = IN
+        ANSWERS:
+        ->  trunc.odd.test
+    	internet address = 192.0.2.99
+    	ttl = 60
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    Non-authoritative answer:
+    Name:	trunc.odd.test
+    Address: 192.0.2.99
+    ------------
+        QUESTIONS:
+    	trunc.odd.test, type = AAAA, class = IN
+        ANSWERS:
+        ->  trunc.odd.test
+    	internet address = 192.0.2.99
+    	ttl = 60
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    Name:	trunc.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT -debug refused.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ------------
+        QUESTIONS:
+    	refused.odd.test, type = A, class = IN
+        ANSWERS:
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    ** server can't find refused.odd.test: REFUSED
+
+  status: 1
+- run: nslookup -port=PORT -debug flags.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ------------
+        QUESTIONS:
+    	flags.odd.test, type = A, class = IN
+        ANSWERS:
+        ->  flags.odd.test
+    	internet address = 192.0.2.99
+    	ttl = 60
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    Name:	flags.odd.test
+    Address: 192.0.2.99
+    ------------
+        QUESTIONS:
+    	flags.odd.test, type = AAAA, class = IN
+        ANSWERS:
+        ->  flags.odd.test
+    	internet address = 192.0.2.99
+    	ttl = 60
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    Name:	flags.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT -vc host.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -timeout=2 host.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -retry=1 host.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -norecurse host.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -nosearch host
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find host: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT -domain=example.test host
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -domain=example.test nx
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find nx: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT -domain=example.test nx.
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find nx: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT -domain=example.test nx.nx
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find nx.nx: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT -domain=example.test -ndots=2 a.host
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find a.host: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT -domain=example.test -debug nx
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ------------
+        QUESTIONS:
+    	nx.example.test, type = A, class = IN
+        ANSWERS:
+        AUTHORITY RECORDS:
+        ->  example.test
+    	origin = ns1.example.test
+    	mail addr = host\.master.example.test
+    	serial = 2026122601
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    	ttl = 3600
+        ADDITIONAL RECORDS:
+    ------------
+    ** server can't find nx.example.test: NXDOMAIN
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ------------
+        QUESTIONS:
+    	nx, type = A, class = IN
+        ANSWERS:
+        AUTHORITY RECORDS:
+        ->  .
+    	origin = a.root.test
+    	mail addr = admin.test
+    	serial = 2026122600
+    	refresh = 1800
+    	retry = 900
+    	expire = 604800
+    	minimum = 86400
+    	ttl = 86400
+        ADDITIONAL RECORDS:
+    ------------
+    ** server can't find nx: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT -domain=a..b host
+  stdout: ""
+  stderr: |
+    nslookup: 'a..b' is not in legal name syntax (empty label)
+  status: 1
+- run: nslookup -port=PORT -do=example.test host
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -search host
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find host: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT -bogus host.example.test
+  stdout: |+
+    *** Invalid option: bogus
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -d host.example.test
+  stdout: |+
+    *** Invalid option: d
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -fail refused.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find refused.odd.test: REFUSED
+
+  status: 1
+- run: nslookup -port=PORT -nofail refused.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find refused.odd.test: REFUSED
+
+  status: 1
+- run: nslookup -port=PORT -port=x host.example.test
+  stdout: |+
+    invalid port 'x': not a valid number
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -port=99999 host.example.test
+  stdout: |+
+    invalid port '99999': out of range
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -timeout=-1 host.example.test
+  stdout: |+
+    invalid timeout '-1': not a valid number
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -silent -sil host.example.test
+  stdout: |+
+    *** Invalid option: silent
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -novc -nodebug -nod2 -notcp host.example.test
+  stdout: |+
+    *** Invalid option: notcp
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -t=mx -ndots=x example.test
+  stdout: |+
+    invalid timeout 'mx': not a valid number
+    invalid ndots 'x': not a valid number
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT -Type=MX -QUERYTYPE=ns -querytype=ns example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test	nameserver = ns1.example.test.
+    example.test	nameserver = ns2.example.test.
+    
+    Authoritative answers can be found from:
+    ns1.example.test	internet address = 192.0.2.53
+    ns2.example.test	internet address = 192.0.2.54
+
+  status: 0
+- run: nslookup -port=PORT -cl=in -class= host.example.test
+  stdout: |+
+    unknown query class: 
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT -version
+  stdout: |
+    nslookup 9.20.32
+  status: 0
+- run: nslookup -port=PORT host.example.test nx.invalid
+  stdout: ""
+  stderr: |
+    nslookup: couldn't get address for 'nx.invalid': failure
+  status: 1
+- run: nslookup -port=PORT a..b
+  stdout: ""
+  stderr: |
+    nslookup: 'a..b' is not a legal name (empty label)
+  status: 10
+- run: nslookup -port=PORT -type=mx a..b
+  stdout: ""
+  stderr: |
+    nslookup: 'a..b' is not a legal name (empty label)
+  status: 10
+- run: "nslookup -port=PORT example.test 127.0.0.1#53"
+  stdout: ""
+  stderr: |
+    nslookup: couldn't get address for '127.0.0.1#53': not found
+  status: 1
+- run: nslookup -port=PORT -all host.example.test
+  stdout: |+
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = A       	class = IN
+      srchlist = 
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT ''
+  stdout: ""
+  stderr: |
+    nslookup: '' is not a legal name (unexpected end of input)
+  status: 10
+- run: "nslookup -port=PORT - 127.0.0.1"
+  stdout: "\n"
+  status: 1
+- run: nslookup -port=PORT bücher.example.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	xn--bcher-kva.example.test
+    Address: 192.0.2.7
+
+  status: 0
+- run: nslookup -port=PORT .
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    *** Can't find .: No answer
+
+  status: 0
+- run: nslookup -port=PORT -type=ns .
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    .	nameserver = localhost.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -h
+  stdout: |+
+    *** Invalid option: h
+
+  status: 1
+- run: nslookup -port=PORT -type=mx -debug
+  stdout: "\n"
+  status: 1
+- run: nslookup -port=PORT aaaa.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	aaaa.types.test
+    Address: ::ffff:1.2.3.4
+    Name:	aaaa.types.test
+    Address: ::1
+    Name:	aaaa.types.test
+    Address: 2001:db8::1:0:0:1
+    Name:	aaaa.types.test
+    Address: ::1.2.3.4
+    Name:	aaaa.types.test
+    Address: 1:0:2:3:4:5:6:7
+
+  status: 0
+- run: nslookup -port=PORT txt.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    *** Can't find txt.types.test: No answer
+
+  status: 0
+- run: nslookup -port=PORT -type=a aaaa.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    *** Can't find aaaa.types.test: No answer
+
+  status: 0
+- run: nslookup -port=PORT alias.signed.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    alias.signed.test	canonical name = www.signed.test.
+    Name:	www.signed.test
+    Address: 192.0.2.80
+    Name:	www.signed.test
+    Address: 192.0.2.81
+
+  status: 0
+- run: nslookup -port=PORT -type=mx flags.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Name:	flags.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT host.example.test 127.0.0.1 extra
+  stdout: ""
+  stderr: |
+    USAGE
+  status: 1
+- run: nslookup -port=PORT refused.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find refused.odd.test: REFUSED
+
+  status: 1
+- run: nslookup -port=PORT servfail.odd.test
+  stdout: |+
+    ;; Got SERVFAIL reply from 127.0.0.1
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find servfail.odd.test: SERVFAIL
+
+  status: 1
+- run: nslookup -port=PORT empty.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    *** Can't find empty.odd.test: No answer
+
+  status: 0
+- run: nslookup -port=PORT trunc.odd.test
+  stdout: |+
+    ;; Truncated, retrying in TCP mode.
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	trunc.odd.test
+    Address: 192.0.2.99
+    Name:	trunc.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT garbage.odd.test
+  stdout: |+
+    ;; Got bad packet: unexpected end of input
+    48 bytes
+    ID ID 81 80 00 01 00 01 00 00 00 00 07 67 61 72          ID...........gar
+    62 61 67 65 03 6f 64 64 04 74 65 73 74 00 00 01          bage.odd.test...
+    00 01 c0 0c 00 01 00 01 00 00 00 3c 00 04 c0 00          ...........<....
+
+  status: 1
+- run: nslookup -port=PORT badid.odd.test
+  stdout: |+
+    ;; Warning: ID mismatch: expected ID ID, got ID
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	badid.odd.test
+    Address: 192.0.2.99
+    ;; Warning: ID mismatch: expected ID ID, got ID
+    Name:	badid.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT badq.odd.test
+  stdout: |+
+    ;; ;; Question section mismatch: got evil.test/A/IN
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	badq.odd.test
+    Address: 192.0.2.99
+    ;; ;; Question section mismatch: got evil.test/A/IN
+    Name:	badq.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT noquestion.odd.test
+  stdout: |+
+    ;; missing question section
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	noquestion.odd.test
+    Address: 192.0.2.99
+    ;; missing question section
+    Name:	noquestion.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT norecurse.odd.test
+  stdout: |+
+    ;; Got recursion not available from 127.0.0.1
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	norecurse.odd.test
+    Address: 192.0.2.99
+    ;; Got recursion not available from 127.0.0.1
+    Name:	norecurse.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT query.odd.test
+  stdout: |+
+    ;; Warning: query response not set
+    ;; Got recursion not available from 127.0.0.1
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    ;; Warning: query response not set
+    ;; Got recursion not available from 127.0.0.1
+    *** Can't find query.odd.test: No answer
+
+  status: 0
+- run: nslookup -port=PORT extra.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	extra.odd.test
+    Address: 192.0.2.99
+    Name:	extra.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT loop.odd.test
+  stdout: |+
+    ;; Got bad packet: bad compression pointer
+    47 bytes
+    ID ID 81 80 00 01 00 01 00 00 00 00 04 6c 6f 6f          ID...........loo
+    70 03 6f 64 64 04 74 65 73 74 00 00 01 00 01 c0          p.odd.test......
+    1f 00 01 00 01 00 00 00 3c 00 04 c0 00 02 63             ........<.....c
+
+  status: 1
+- run: nslookup -port=PORT badrdata.odd.test
+  stdout: |+
+    ;; Got bad packet: unexpected end of input
+    50 bytes
+    ID ID 81 80 00 01 00 01 00 00 00 00 08 62 61 64          ID...........bad
+    72 64 61 74 61 03 6f 64 64 04 74 65 73 74 00 00          rdata.odd.test..
+    01 00 01 c0 0c 00 01 00 01 00 00 00 3c 00 03 01          ............<...
+    02 03                                                    ..
+
+  status: 1
+- run: nslookup -port=PORT big.odd.test
+  stdout: |+
+    ;; Truncated, retrying in TCP mode.
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    big.odd.test	text = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+  status: 0
+- run: nslookup -port=PORT formerr.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find formerr.odd.test: FORMERR
+
+  status: 1
+- run: nslookup -port=PORT notimp.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find notimp.odd.test: NOTIMP
+
+  status: 1
+- run: nslookup -port=PORT rcode11.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find rcode11.odd.test: RESERVED11
+
+  status: 1
+- run: nslookup -port=PORT noedns.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	noedns.odd.test
+    Address: 192.0.2.99
+    Name:	noedns.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT badvers.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	badvers.odd.test
+    Address: 192.0.2.99
+    Name:	badvers.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT ede.odd.test
+  stdout: |+
+    ;; Got SERVFAIL reply from 127.0.0.1
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find ede.odd.test: SERVFAIL
+
+  status: 1
+- run: nslookup -port=PORT flags.odd.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Name:	flags.odd.test
+    Address: 192.0.2.99
+    Name:	flags.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT -vc timeout.odd.test
+  stdout: |+
+    ;; communications error to 127.0.0.1#PORT: end of file
+    ;; communications error to 127.0.0.1#PORT: end of file
+    ;; communications error to 127.0.0.1#PORT: end of file
+    ;; no servers could be reached
+
+  status: 1
+- run: nslookup -port=PORT -vc garbage.odd.test
+  stdout: |+
+    ;; Got bad packet: unexpected end of input
+    48 bytes
+    ID ID 81 80 00 01 00 01 00 00 00 00 07 67 61 72          ID...........gar
+    62 61 67 65 03 6f 64 64 04 74 65 73 74 00 00 01          bage.odd.test...
+    00 01 c0 0c 00 01 00 01 00 00 00 3c 00 04 c0 00          ...........<....
+
+  status: 1
+- run: nslookup -port=PORT -timeout=1 -retry=1 timeout.odd.test
+  stdout: |+
+    ;; communications error to 127.0.0.1#PORT: timed out
+    ;; no servers could be reached
+
+  status: 1
+- run: nslookup -port=PORT -vc short.odd.test
+  stdout: |+
+    ;; ERROR: short (< header size) message
+
+  status: 1
+- run: nslookup -port=PORT -port=1 -timeout=1 -retry=1 host.example.test
+  stdout: |+
+    ;; communications error to 127.0.0.1#1: connection refused
+    ;; no servers could be reached
+
+  status: 1
+- run: nslookup -port=PORT host
+  input: "\"\" \"search one.test example.test two.test\\nnameserver 127.0.0.1\\n\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT nx
+  input: "\"\" \"search one.test example.test two.test\\nnameserver 127.0.0.1\\n\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find nx: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT -all nx
+  input: "\"\" \"search one.test example.test two.test\\nnameserver 127.0.0.1\\n\""
+  stdout: |+
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = A       	class = IN
+      srchlist = one.test/example.test/two.test
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find nx: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT host
+  input: "\"\" \"nameserver bogus\\n\""
+  stdout: ""
+  stderr: |
+    nslookup: parse of /etc/resolv.conf failed
+  status: 1
+- run: nslookup -port=PORT host
+  input: "\"\" \"nameserver 127.0.0.1\\nsearch a..b example.test\\n\""
+  stdout: ""
+  stderr: |
+    nslookup: 'a..b' is not in legal name syntax (empty label)
+  status: 1
+- run: nslookup -port=PORT -all host
+  input: "\"\" \"domain example.test\\noptions ndots:3 timeout:1 attempts:2\\nnameserver 127.0.0.1\\nnameserver ::1\\nnameserver 192.0.2.77\\n\""
+  stdout: |+
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    Default server: ::1
+    Address: ::1#PORT
+    Default server: 192.0.2.77
+    Address: 192.0.2.77#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 1		retry = 2	port = PORT	ndots = 3
+      querytype = A       	class = IN
+      srchlist = example.test
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 0
+- run: nslookup -port=PORT timeout.odd.test
+  input: "\"\" \"domain example.test\\noptions ndots:3 timeout:1 attempts:2\\nnameserver 127.0.0.1\\nnameserver ::1\\n\""
+  stdout: |+
+    ;; communications error to 127.0.0.1#PORT: timed out
+    ;; communications error to 127.0.0.1#PORT: timed out
+    ;; communications error to ::1#PORT: timed out
+    ;; no servers could be reached
+
+  status: 1
+- run: nslookup -port=PORT servfail.odd.test
+  input: "\"\" \"nameserver 127.0.0.1\\nnameserver ::1\\n\""
+  stdout: |+
+    ;; Got SERVFAIL reply from 127.0.0.1, trying next server
+    ;; Got SERVFAIL reply from ::1
+    Server:		::1
+    Address:	::1#PORT
+    
+    ** server can't find servfail.odd.test: SERVFAIL
+
+  status: 1
+- run: nslookup -port=PORT norecurse.odd.test
+  input: "\"\" \"nameserver 127.0.0.1\\nnameserver ::1\\n\""
+  stdout: |+
+    ;; Got recursion not available from 127.0.0.1, trying next server
+    ;; Got recursion not available from ::1
+    Server:		::1
+    Address:	::1#PORT
+    
+    Non-authoritative answer:
+    Name:	norecurse.odd.test
+    Address: 192.0.2.99
+    ;; Got recursion not available from 127.0.0.1, trying next server
+    ;; Got recursion not available from ::1
+    Name:	norecurse.odd.test
+    Address: 192.0.2.99
+
+  status: 0
+- run: nslookup -port=PORT refused.odd.test
+  input: "\"\" \"nameserver 127.0.0.1\\nnameserver ::1\\n\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find refused.odd.test: REFUSED
+
+  status: 1
+- run: nslookup -port=PORT -debug servfail.odd.test
+  input: "\"\" \"nameserver 127.0.0.1\\nnameserver ::1\\n\""
+  stdout: |+
+    ;; Got SERVFAIL reply from 127.0.0.1, trying next server
+    ;; Got SERVFAIL reply from ::1
+    Server:		::1
+    Address:	::1#PORT
+    
+    ------------
+        QUESTIONS:
+    	servfail.odd.test, type = A, class = IN
+        ANSWERS:
+        AUTHORITY RECORDS:
+        ADDITIONAL RECORDS:
+    ------------
+    ** server can't find servfail.odd.test: SERVFAIL
+
+  status: 1
+- run: nslookup -port=PORT -all example.test
+  input: "\"\" \"# nothing\\n\""
+  stdout: |+
+    Default server: ::1
+    Address: ::1#PORT
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = A       	class = IN
+      srchlist = 
+    Server:		::1
+    Address:	::1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=NSEC3 0p9mhaveqvm6t7vbl5lop2u3t2rp3tom.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    0p9mhaveqvm6t7vbl5lop2u3t2rp3tom.types.test	rdata_50 = 1 1 12 AABBCCDD 2T7B4G4VSA5SMI47K61MV5BV1A22BOJR NS SOA MX RRSIG DNSKEY NSEC3PARAM
+    0p9mhaveqvm6t7vbl5lop2u3t2rp3tom.types.test	rdata_50 = 1 0 0 - 2T7B4G4VSA5SMI47K61MV5BV1A22BOJR
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=aaaa aaaa.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	aaaa.types.test
+    Address: ::ffff:1.2.3.4
+    Name:	aaaa.types.test
+    Address: ::1
+    Name:	aaaa.types.test
+    Address: 2001:db8::1:0:0:1
+    Name:	aaaa.types.test
+    Address: ::1.2.3.4
+    Name:	aaaa.types.test
+    Address: 1:0:2:3:4:5:6:7
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=afsdb afsdb.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    afsdb.types.test	afsdb = 1 a.b.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=apl apl.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    apl.types.test	rdata_42 = 1:192.168.32.0/21 !1:192.168.38.0/28 2:2001:db8::/32 1:0.0.0.0/0
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=avc avc.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    avc.types.test	rdata_258 = "app-name:WOLFGANG|app-class:OAM"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=caa caa.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    caa.types.test	rdata_257 = 0 issue "ca.example.net; policy=ev"
+    caa.types.test	rdata_257 = 128 tbs "Unknown"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=cdnskey cdnskey.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    cdnskey.types.test	rdata_60 = 0 3 0 AA==
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=cds cds.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    cds.types.test	rdata_59 = 0 0 0 00
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=cert cert.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    cert.types.test	cert = PGP 0 0 AQIDBAUGBwg=
+    cert.types.test	cert = PKIX 12345 RSASHA256 AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkq KywtLi8wMTIzNDU2Nzg5Og==
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=csync csync.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    csync.types.test	rdata_62 = 66 3 A NS AAAA
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=dhcid dhcid.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    dhcid.types.test	rdata_49 = AAIBY2/AuCccgoJbsaxcQc9TUapptP69lOjxfNuVAA2kjEA=
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=dlv dlv.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    dlv.types.test	rdata_32769 = 60485 5 1 2BB183AF5F22588179A53B0A98631FAD1A292118
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=dname dname.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    dname.types.test	dname = a.b.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=dnskey dnskey.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    dnskey.types.test	rdata_48 = 256 3 5 AQPSKmynfzW4kyBv015MUG2DeIQ3Cbl+BBZH4b/0PY1kxkmvHjcZc8no kfzj31GajIQKY+5CptLr3buXA10hWqTkF7H6RfoRqXQeogmMHfpftf6z Mv1LyBUgia7za6ZEzOJBOztyvhjL742iU/TpPSEDhm2SNKLijfUppn1U aNvv4w==
+    dnskey.types.test	rdata_48 = 257 3 13 mdsswUyr3DPW132mOi8V9xESWE8jTo0dxCjjnopKl+GqJxpVXckHAeF+ KkxLbxILfDLUT0rAK9iUzy1L53eKGQ==
+    dnskey.types.test	rdata_48 = 385 3 15 l02Woi0iS8Aa25FQkUd9RMzZHJpBoRQwAQEX1SxZJA4=
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=ds ds.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    ds.types.test	rdata_43 = 60485 5 1 2BB183AF5F22588179A53B0A98631FAD1A292118
+    ds.types.test	rdata_43 = 60485 13 2 2BB183AF5F22588179A53B0A98631FAD1A2921182BB183AF5F225881 79A53B0A
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=eui48 eui48.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    eui48.types.test	rdata_108 = 00-00-5e-00-53-2a
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=eui64 eui64.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    eui64.types.test	rdata_109 = 00-00-5e-ef-10-00-00-2a
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=gpos gpos.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    gpos.types.test	gpos = "-22.6882" "116.8652" "250.0"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=hinfo hinfo.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    hinfo.types.test	hinfo = "Intel \"x\"" "Linux"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=hip hip.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    hip.types.test	rdata_55 = 2 200100107B1A74DF365639CC39F1D578 AwEAAbdxyhNuSutc5EMzxTs9LBPCIkOFH8cIvM4p9+LrV4e19WzK00+CI6zBCQTdtWsuxKbWIy87UOoJTwkUs7lBu+Upr1gsNrut79ryra+bSRGQb1slImA8YVJyuIDsj7kwzG7jnERNqnWxZ48AWkskmdHaVDP4BcelrTI3rMXdXF5D rvs.example.test.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=https https.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    https.types.test	rdata_65 = 1 . alpn="h3,h2" ipv4hint=192.0.2.1 ipv6hint=2001:db8::1
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=ipseckey ipseckey.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    ipseckey.types.test	rdata_45 = 10 1 2 192.0.2.38 AQNRU3mG7TVTO2BkR47usntb102uFJtugbo6BSGvgqt4AQ==
+    ipseckey.types.test	rdata_45 = 10 0 2 . AQNRU3mG7TVTO2BkR47usntb102uFJtugbo6BSGvgqt4AQ==
+    ipseckey.types.test	rdata_45 = 10 3 2 gw.example.test. AQNRU3mG7TVTO2BkR47usntb102uFJtugbo6BSGvgqt4AQ==
+    ipseckey.types.test	rdata_45 = 10 2 2 2001:db8::1 AQNRU3mG7TVTO2BkR47usntb102uFJtugbo6BSGvgqt4AQ==
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=isdn isdn.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    isdn.types.test	isdn address = "150862028003217" "004"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=key key.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    key.types.test	key = 256 3 8 AwEAAcw5QLr0IjC0wKbGoBPQv4qmeqHy9mvL5qGQTuaG5TSrNqEAR6b/
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=kx kx.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    kx.types.test	kx = 10 a.b.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=l32 l32.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    l32.types.test	rdata_105 = 10 10.1.2.0
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=l64 l64.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    l64.types.test	rdata_106 = 10 2001:db8:1140:1000
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=loc loc.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    loc.types.test	loc = 52 22 23.000 N 4 53 32.000 E -2.00m 0.00m 10000m 10m
+    loc.types.test	loc = 0 0 0.500 S 179 59 59.999 W 100000.55m 1m 1m 1m
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=lp lp.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    lp.types.test	rdata_107 = 10 l64.example.test.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=mb mb.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    mb.types.test	mb = a.b.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=minfo minfo.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    minfo.types.test	minfo = a.b. c.d.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=naptr naptr.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    naptr.types.test	naptr = 100 50 "s" "SIP+D2U" "" _sip._udp.example.test.
+    naptr.types.test	naptr = 100 10 "u" "E2U+sip" "!^.*$!sip:x@y.z!" .
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=nid nid.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    nid.types.test	rdata_104 = 10 14:4fff:ff20:ee64
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=nsec3param nsec3param.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    nsec3param.types.test	rdata_51 = 1 0 12 AABBCCDD
+    nsec3param.types.test	rdata_51 = 1 0 0 -
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=nsec nsec.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    nsec.types.test	rdata_47 = host.example.test. A MX RRSIG NSEC CAA TYPE1234
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=ns ns.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    ns.types.test	nameserver = a.b.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=openpgpkey openpgpkey.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    openpgpkey.types.test	rdata_61 = AQPSKmynfzW4kyBv015MUG2DeIQ3Cbl+BBZH4b/0PY1kxkmvHjcZc8no kfzj31GajIQKY+5CptLr3buXA10hWqTkF7H6RfoRqXQeogmM
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=ptr ptr.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    ptr.types.test	name = a.b.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=px px.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    px.types.test	px = 10 a.b. c.d.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=resinfo resinfo.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    resinfo.types.test	rdata_261 = "qnamemin" "exterr=15-17"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=rp rp.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    rp.types.test	rp = a.b. c.d.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=rrsig rrsig.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    rrsig.types.test	rdata_46 = A 8 3 86400 20260322173103 20260220173103 2642 example.test. oJB1W6WNGv+ldvQ3WDG0MQkg5IEhjRip8WTrPYGv07h108dUKGMeDPKi jVCHX3DDKdfb+v6oB9wfuh3DTJXUAfI/M0zmO/zz8bW0Rznl8O3tGNaz PwQKkRN20XPXV6nwwfoXmJQbsLNrLfkGJ5D6fwFm8nN+6pBzeDQfsS3A p3o=
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=rt rt.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    rt.types.test	rt = 2 a.b.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=smimea smimea.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    smimea.types.test	rdata_53 = 3 0 0 0C72AC70B745AC19998811B131D662C9AC69DBDBE7CB23E5B514B566 64C5D3D60C72AC70B745AC19998811B131D662C9AC69DBDBE7CB23E5 B514B56664C5D3D6
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=soa soa.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    soa.types.test
+    	origin = ns.test
+    	mail addr = admin.test
+    	serial = 4294967295
+    	refresh = 90061
+    	retry = 3600
+    	expire = 2419200
+    	minimum = 0
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=spf spf.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    spf.types.test	rdata_99 = "v=spf1 -all"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=srv srv.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    srv.types.test	service = 10 60 5060 sip.example.test.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=sshfp sshfp.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    sshfp.types.test	rdata_44 = 4 2 2BB183AF5F22588179A53B0A98631FAD1A2921182BB183AF5F225881 79A53B0A
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=svcb svcb.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    svcb.types.test	rdata_64 = 0 alias.example.test.
+    svcb.types.test	rdata_64 = 16 . mandatory=alpn alpn="h2,h3-19" no-default-alpn port=8443 ipv4hint=192.0.2.1,192.0.2.2 ech=AAEC ipv6hint=2001:db8::1 key7="/dns-query{?dns}"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=talink talink.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    talink.types.test	rdata_58 = a.b. c.d.
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=ta ta.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    ta.types.test	rdata_32768 = 60485 5 1 2BB183AF5F22588179A53B0A98631FAD1A292118
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=tlsa tlsa.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    tlsa.types.test	rdata_52 = 3 1 1 0C72AC70B745AC19998811B131D662C9AC69DBDBE7CB23E5B514B566 64C5D3D6
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=txt txt.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    txt.types.test	text = "a b" "semi;colon" "quote\"back\\slash" "\001\200\195" ""
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=TYPE1234 unknown.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    unknown.types.test	rdata_1234 = \# 3 ABCDEF
+    unknown.types.test	rdata_1234 = \# 40 000102030405060708090A0B0C0D0E0F101112131415161718191A1B 1C1D1E1F2021222324252627
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=uri uri.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    uri.types.test	rdata_256 = 10 1 "ftp://ftp1.example.test/public"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=x25 x25.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    x25.types.test	x25 address = "311061700956"
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT -vc -type=zonemd zonemd.types.test
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    zonemd.types.test	rdata_63 = 2018031900 1 1 C68090D90A7AED716BC459F9340E3D7C1370D4D24B7E2FC3A1DDC0B9 A87153B9A9713B3C9AE5CC27777F98B8E730044C
+    
+    Authoritative answers can be found from:
+
+  status: 0
+- run: nslookup -port=PORT
+  input: "\"example.test\\nexit\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT
+  input: "\"example.test\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT
+  input: "\"example.test\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT
+  input: "\"nx.example.test\\nexample.test\\nexit\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find nx.example.test: NXDOMAIN
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"server\\nserver 127.0.0.1\\nserver localhost\\nserver nx.invalid\\nexample.test\\nexit\\n\" \"\""
+  stdout: |
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    Default server: localhost
+    Address: 127.0.0.1#PORT
+  stderr: |
+    nslookup: couldn't get address for 'nx.invalid': failure
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"lserver 127.0.0.1\\nlserver\\nexample.test 127.0.0.1\\nserver\\nexit now\\n\" \"\""
+  stdout: |+
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+
+  status: 0
+- run: nslookup -port=PORT
+  input: "\"example.test localhost\\nserver\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+
+  status: 0
+- run: nslookup -port=PORT
+  input: "\"set type=mx\\nexample.test\\nset type\\nset\\nset type=\\nset q=ns\\nexample.test\\nset all\\nexit\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test	mail exchanger = 10 mail.example.test.
+    example.test	mail exchanger = 20 backup.example.test.
+    
+    Authoritative answers can be found from:
+    mail.example.test	internet address = 192.0.2.25
+    *** Invalid option: type
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find set: NXDOMAIN
+    unknown query type: 
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test	nameserver = ns1.example.test.
+    example.test	nameserver = ns2.example.test.
+    
+    Authoritative answers can be found from:
+    ns1.example.test	internet address = 192.0.2.53
+    ns2.example.test	internet address = 192.0.2.54
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = ns      	class = IN
+      srchlist = 
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"set debug\\nset nodebug\\nset nod2\\nset vc\\nset novc\\nset recurse\\nset norecurse\\nset search\\nset nosearch\\nset defname\\nset nodefname\\nset class=ch\\nset cl=in\\nset domain=example.test\\nset srchlist=a/b\\nset timeout=3\\nset retry=2\\nset port=5\\nset ignoretc\\nset root=x\\nset all\\nexit\\n\" \"\""
+  stdout: |+
+    *** Invalid option: srchlist=a/b
+    *** Invalid option: ignoretc
+    *** Invalid option: root=x
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#5
+    
+    Set options:
+      novc			nodebug		nod2
+      search		norecurse
+      timeout = 3		retry = 2	port = 5	ndots = 1
+      querytype = A       	class = in
+      srchlist = example.test
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"set bogus\\nset port=x\\nset timeout=x\\nset retry=x\\nset ndots=2\\nset no\\nset all\\n\" \"\""
+  stdout: |+
+    *** Invalid option: bogus
+    invalid port 'x': not a valid number
+    invalid timeout 'x': not a valid number
+    invalid tries 'x': not a valid number
+    *** Invalid option: no
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 2
+      querytype = A       	class = IN
+      srchlist = 
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"help\\n?\\nview x\\nfinger a\\nls example.test\\nroot\\n>x\\nexit\\n\" \"\""
+  stdout: |+
+    The 'help' command is not yet implemented.
+    The '?' command is not yet implemented.
+    The 'view' command is not implemented.
+    The 'finger' command is not implemented.
+    The 'ls' command is not implemented.
+    The 'root' command is not implemented.
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find >x: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"\\n\\n   \\n  example.test  \\nexit\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT
+  input: "\"set all extra\\nexample.test 127.0.0.1 extra\\nSET TYPE=mx\\nSet type=MX\\nexample.test\\nEXIT\\n\" \"\""
+  stdout: |+
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = A       	class = IN
+      srchlist = 
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test	mail exchanger = 10 mail.example.test.
+    example.test	mail exchanger = 20 backup.example.test.
+    
+    Authoritative answers can be found from:
+    mail.example.test	internet address = 192.0.2.25
+
+  status: 0
+- run: nslookup -port=PORT
+  input: "\"set domain=example.test\\nhost\\nset nosearch\\nhost\\nset search\\nset ndots=0\\nset fail\\nset nofail\\nset all\\nhost.example.test.\\nexit\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find host: NXDOMAIN
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 0
+      querytype = A       	class = IN
+      srchlist = example.test
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	host.example.test
+    Address: 192.0.2.1
+    Name:	host.example.test
+    Address: 192.0.2.2
+    Name:	host.example.test
+    Address: 2001:db8:0:1::1
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"192.0.2.1\\n-type=mx\\n127.0.0.1\\n::1\\nexit\\n\" \"\""
+  stdout: |+
+    1.2.0.192.in-addr.arpa	name = host.example.test.
+    
+    Authoritative answers can be found from:
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find -type=mx: NXDOMAIN
+    ** server can't find 1.0.0.127.in-addr.arpa: NXDOMAIN
+    ** server can't find 1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"a..b\\nexample.test\\nexit\\n\" \"\""
+  stdout: ""
+  stderr: |
+    nslookup: 'a..b' is not a legal name (empty label)
+  status: 10
+- run: nslookup -port=PORT
+  input: "\"set type=soa\\nnx.example.test\\nset type=any\\nsigned.test\\nexit\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find nx.example.test: NXDOMAIN
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    signed.test
+    	origin = ns1.test
+    	mail addr = admin.test
+    	serial = 7
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    signed.test	nameserver = ns1.test.
+    signed.test	rdata_48 = 257 3 15 7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E=
+    signed.test	rdata_43 = 8433 15 2 6C12DC8AC312B100964AB14CB919F765C9A094DCE89CF21FD670459E 8A7642ED
+    
+    Authoritative answers can be found from:
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"server 127.0.0.1#5\\n\" \"\""
+  stdout: ""
+  stderr: |
+    nslookup: couldn't get address for '127.0.0.1#5': not found
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"set type=mx\\n192.0.2.1\\nset type=a\\n192.0.2.1\\nexample.test\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    1.2.0.192.in-addr.arpa	name = host.example.test.
+    
+    Authoritative answers can be found from:
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    1.2.0.192.in-addr.arpa	name = host.example.test.
+    
+    Authoritative answers can be found from:
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+
+  status: 0
+- run: nslookup -port=PORT
+  input: "\"set domain=\\nset all\\nset domain=one.test\\nset domain=example.test\\nset all\\n\" \"\""
+  stdout: |+
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = A       	class = IN
+      srchlist = 
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = A       	class = IN
+      srchlist = example.test
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"set vc\\nset debug\\nset nosearch\\nset all\\n\" \"\""
+  stdout: |+
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      vc			debug		nod2
+      nosearch		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = A       	class = IN
+      srchlist = 
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"example.test 127.0.0.1 > never\\nls -d x > y\\nset port=0x35\\nset timeout=99999999999\\nset timeout=65536\\nset retry=0\\nset ndots=300\\nset ndots=16\\nset all\\nexample.test\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+    The 'ls' command is not implemented.
+    invalid port '0x35': not a valid number
+    invalid timeout '99999999999': out of range
+    invalid ndots '300': out of range
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 65536		retry = 0	port = PORT	ndots = 16
+      querytype = A       	class = IN
+      srchlist = 
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: nslookup -port=PORT
+  input: "\"set type=a\\nset class=in\\nset type=TYPE28\\nset all\\nset type=type999\\nset all\\nset class=CLASS3\\nset all\\n\" \"\""
+  stdout: |+
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = TYPE28  	class = in
+      srchlist = 
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = type999 	class = in
+      srchlist = 
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = type999 	class = CLASS3
+      srchlist = 
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"exitx\\nexample.test\\\\n\\nset\\ttype=mx\\nset type = mx\\nset type=mx foo\\nset all\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find exitx: NXDOMAIN
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find example.testn: NXDOMAIN
+    *** Invalid option: type
+    Default server: 127.0.0.1
+    Address: 127.0.0.1#PORT
+    
+    Set options:
+      novc			nodebug		nod2
+      search		recurse
+      timeout = 0		retry = 3	port = PORT	ndots = 1
+      querytype = mx      	class = IN
+      srchlist = 
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"\\\"example.test\\\"\\n#x\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find \"example.test\": NXDOMAIN
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find #x: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"refused.odd.test\\nservfail.odd.test\\nexample.test\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find refused.odd.test: REFUSED
+    ;; Got SERVFAIL reply from 127.0.0.1
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find servfail.odd.test: SERVFAIL
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"garbage.odd.test\\n\" \"\""
+  stdout: |+
+    ;; Got bad packet: unexpected end of input
+    48 bytes
+    ID ID 81 80 00 01 00 01 00 00 00 00 07 67 61 72          ID...........gar
+    62 61 67 65 03 6f 64 64 04 74 65 73 74 00 00 01          bage.odd.test...
+    00 01 c0 0c 00 01 00 01 00 00 00 3c 00 04 c0 00          ...........<....
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"set type=axfr\\naxfr.test\\nexample.test\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    axfr.test
+    	origin = ns1.test
+    	mail addr = admin.test
+    	serial = 3
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    axfr.test	nameserver = ns1.test.
+    Name:	a.axfr.test
+    Address: 192.0.2.1
+    
+    Authoritative answers can be found from:
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    b.axfr.test	text = "two words"
+    axfr.test
+    	origin = ns1.test
+    	mail addr = admin.test
+    	serial = 3
+    	refresh = 7200
+    	retry = 3600
+    	expire = 1209600
+    	minimum = 300
+    
+    Authoritative answers can be found from:
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find example.test: REFUSED
+    ; Transfer failed.
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"quit\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    ** server can't find quit: NXDOMAIN
+
+  status: 1
+- run: nslookup -port=PORT
+  input: "\"empty.odd.test\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    *** Can't find empty.odd.test: No answer
+
+  status: 0
+- run: "nslookup -port=PORT - 127.0.0.1"
+  input: "\"example.test\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    Name:	example.test
+    Address: 192.0.2.10
+    Name:	example.test
+    Address: 2001:db8::10
+
+  status: 0
+- run: "nslookup -port=PORT - localhost"
+  input: "\"server\\nexit\\n\" \"\""
+  stdout: |+
+    Default server: localhost
+    Address: 127.0.0.1#PORT
+
+  status: 1
+- run: nslookup -port=PORT -type=mx
+  input: "\"example.test\\n\" \"\""
+  stdout: |+
+    Server:		127.0.0.1
+    Address:	127.0.0.1#PORT
+    
+    Non-authoritative answer:
+    example.test	mail exchanger = 10 mail.example.test.
+    example.test	mail exchanger = 20 backup.example.test.
+    
+    Authoritative answers can be found from:
+    mail.example.test	internet address = 192.0.2.25
+
+  status: 0
+- run: "nslookup -port=PORT - nx.invalid"
+  input: "\"set all\\n\" \"\""
+  stdout: ""
+  stderr: |
+    nslookup: couldn't get address for 'nx.invalid': failure
+  status: 1

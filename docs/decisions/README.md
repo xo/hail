@@ -93,7 +93,7 @@ number means a decision of hail.
 | [D75](D075-the-tests-on-macos-start-by-hand.md) | The tests on macOS start by hand | Decided. Amends D17 and D30 |
 | [D76](D076-a-build-holds-every-applet-and-the-name-hail-runs-them.md) | A build holds every applet, and the name hail runs them | Decided. Amends D48, D50, D52 and D65. Amended by D78 for a build by TinyGo |
 | [D77](D077-bc-is-an-applet-written-for-hail.md) | bc is an applet written for hail | Decided. Amends rule 2 of D47 for this applet only |
-| [D78](D078-a-build-by-tinygo-has-no-curl-and-no-wget.md) | A build by TinyGo has no curl and no wget | Decided. Amends D50, D64 and D76 for a build by TinyGo. Amended by D80 for the browser build |
+| [D78](D078-a-build-by-tinygo-has-no-curl-and-no-wget.md) | A build by TinyGo has no curl and no wget | Decided. Amends D50, D64 and D76 for a build by TinyGo. Amended by D80 for the browser build. Amended by D89 for the builds that lack an applet |
 | [D79](D079-hail-lists-its-applets-and-makes-and-removes-their-links.md) | hail lists its applets, and makes and removes their links | Decided. Amends D48 for the way that the links reach the disk |
 | [D80](D080-curl-and-wget-use-the-function-fetch-in-the-browser-build.md) | curl and wget use the function fetch in the browser build | Decided. Amends D50, D64 and D78 for the browser build |
 | [D81](D081-wget-keeps-its-secrets-from-another-origin.md) | wget keeps its secrets from another origin | Decided. Amends D51 for wget only |
@@ -104,4 +104,5 @@ number means a decision of hail.
 | [D86](D086-the-package-regex-is-a-module-of-its-own.md) | The package regex is a module of its own | Decided |
 | [D87](D087-whois-asks-iana-for-the-server.md) | whois asks IANA for the server | Decided |
 | [D88](D088-mtr-is-an-applet-that-sends-icmp-only.md) | mtr is an applet that sends ICMP only | Decided |
+| [D89](D089-dig-drill-and-nslookup-read-dns-with-the-module-dns-of-miekg.md) | dig, drill and nslookup read DNS with the module dns of miekg | Decided. Amends D78 for the builds that lack an applet |
 | [D90](D090-an-applet-runs-on-every-system-where-the-work-is-straightforward.md) | An applet runs on every system where the work is straightforward | Decided. Amends D47 for the systems other than Linux |

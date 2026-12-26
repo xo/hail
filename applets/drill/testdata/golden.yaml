@@ -1,0 +1,2712 @@
+- run: drill -p PORT example.test @S mx
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	MX
+    
+    ;; ANSWER SECTION:
+    example.test.	600	IN	MX	10 mail.example.test.
+    example.test.	600	IN	MX	20 backup.example.test.
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    mail.example.test.	3600	IN	A	192.0.2.25
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 90
+  status: 0
+- run: drill -p PORT mx example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	MX
+    
+    ;; ANSWER SECTION:
+    example.test.	600	IN	MX	10 mail.example.test.
+    example.test.	600	IN	MX	20 backup.example.test.
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    mail.example.test.	3600	IN	A	192.0.2.25
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 90
+  status: 0
+- run: drill -p PORT example.test @S mx ch
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1 
+    ;; QUESTION SECTION:
+    ;; example.test.	CH	MX
+    
+    ;; ANSWER SECTION:
+    example.test.	600	IN	MX	10 mail.example.test.
+    example.test.	600	IN	MX	20 backup.example.test.
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    mail.example.test.	3600	IN	A	192.0.2.25
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 90
+  status: 0
+- run: drill -p PORT example.test @S bogus
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NXDOMAIN, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; bogus.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 79
+  status: 0
+- run: drill -p PORT example.test @S a.test
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NXDOMAIN, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; a.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    test.	86400	IN	SOA	ns1.test. admin.test. 1 3600 900 604800 300
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 74
+  status: 0
+- run: drill -p PORT example.test @S TYPE1
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT . @S soa
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; .	IN	SOA
+    
+    ;; ANSWER SECTION:
+    .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 73
+  status: 0
+- run: drill -p PORT a..b @S
+  stdout: ""
+  stderr: |
+    Error: error in making qname
+  status: 1
+- run: drill -p PORT example.test @nx.invalid
+  stdout: ""
+  stderr: |
+    Error: could not find any address for the name: `nx.invalid'
+  status: 1
+- run: drill -p PORT example.test @localhost -Q
+  stdout: |
+    192.0.2.10
+  status: 0
+- run: drill -p PORT -Q example.test @S mx
+  stdout: |
+    10 mail.example.test.
+    20 backup.example.test.
+  status: 0
+- run: drill -p PORT -Q nx.example.test @S mx
+  stdout: ""
+  status: 0
+- run: drill -p PORT -V 5 example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: rd ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 0
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT -V 1 example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT -V x example.test @S
+  stdout: ""
+  stderr: |
+    -V expects an number as an argument.
+  status: 1
+- run: drill -p PORT -4 example.test @S -Q
+  stdout: |
+    192.0.2.10
+  status: 0
+- run: drill -p PORT -6 example.test @S -Q
+  stdout: ""
+  stderr: |
+    Error: error sending query: No (valid) nameservers defined in the resolver
+  status: 1
+- run: drill -p PORT -6 example.test @::1 -Q
+  stdout: |
+    192.0.2.10
+  status: 0
+- run: drill -p PORT -4 example.test @::1 -Q
+  stdout: ""
+  stderr: |
+    Error: error sending query: No (valid) nameservers defined in the resolver
+  status: 1
+- run: drill -p PORT -u example.test @S -Q
+  stdout: |
+    192.0.2.10
+  status: 0
+- run: drill -p PORT -t example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT -b 4096 example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 57
+  status: 0
+- run: drill -p PORT -b 0 example.test @S
+  stdout: ""
+  stderr: |
+    Error: <bufsize> could not be converted
+  status: 1
+- run: drill -p PORT -b x example.test @S
+  stdout: ""
+  stderr: |
+    Error: <bufsize> could not be converted
+  status: 1
+- run: drill -p PORT -b 99999 example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 57
+  status: 0
+- run: drill -p PORT -D www.signed.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; www.signed.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    www.signed.test.	300	IN	A	192.0.2.80
+    www.signed.test.	300	IN	A	192.0.2.81
+    www.signed.test.	300	IN	RRSIG	A 15 3 300 20370101000000 20200101000000 8433 signed.test. MArJsffd9l8rB9I1Zw4zaUq0QZhkQZXLzTM7xijKHGmvV/b0oJTQ2g6s5vRdGRtF6AYA0P5MK0rQ9WyzXvOCBw==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 183
+  status: 0
+- run: drill -p PORT -D example.test @S -b 600
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 57
+  status: 0
+- run: drill -p PORT -o CD example.test @S -V5
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: rd cd ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 0
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd cd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT -o rd example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT -o rdAA example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT -o XX example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT -s dnskey dnskey.types.test @S
+  stdout: |+
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; dnskey.types.test.	IN	DNSKEY
+    
+    ;; ANSWER SECTION:
+    dnskey.types.test.	60	IN	DNSKEY	256 3 5 AQPSKmynfzW4kyBv015MUG2DeIQ3Cbl+BBZH4b/0PY1kxkmvHjcZc8nokfzj31GajIQKY+5CptLr3buXA10hWqTkF7H6RfoRqXQeogmMHfpftf6zMv1LyBUgia7za6ZEzOJBOztyvhjL742iU/TpPSEDhm2SNKLijfUppn1UaNvv4w== ;{id = 2642 (zsk), size = 1024b}
+    dnskey.types.test.	60	IN	DNSKEY	257 3 13 mdsswUyr3DPW132mOi8V9xESWE8jTo0dxCjjnopKl+GqJxpVXckHAeF+KkxLbxILfDLUT0rAK9iUzy1L53eKGQ== ;{id = 2371 (ksk), size = 256b}
+    dnskey.types.test.	60	IN	DNSKEY	385 3 15 l02Woi0iS8Aa25FQkUd9RMzZHJpBoRQwAQEX1SxZJA4= ;{id = 3741 (ksk), size = 256b}
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 309
+    ;
+    ; equivalent DS records for key 2642:
+    ; sha1: dnskey.types.test.	60	IN	DS	2642 5 1 da43129c57e0ca24e226116ceafa5602c8ef5291
+    ; sha256: dnskey.types.test.	60	IN	DS	2642 5 2 85e245ce6d8fcd616ab3eb5d2bdf893dac8879fd84301ee457325f7fec932315
+    ;
+    ; equivalent DS records for key 2371:
+    ; sha1: dnskey.types.test.	60	IN	DS	2371 13 1 d0fbb15f69ac325d23e16cbb9dbbc4267ddcdb95
+    ; sha256: dnskey.types.test.	60	IN	DS	2371 13 2 af2feb6e5cb06f0903b6ce4a92e115ebc2f523fc3202244559355d6eb142fad2
+    ;
+    ; equivalent DS records for key 3741:
+    ; sha1: dnskey.types.test.	60	IN	DS	3741 15 1 8e6a042c6079b5fb505a9f237e8fd99a7fbbbea4
+    ; sha256: dnskey.types.test.	60	IN	DS	3741 15 2 e5feb670938a57b4b967c298e07e938583dc1f373d78b1ea4444f2b6fad6141a
+
+  status: 0
+- run: drill -p PORT -s www.example.test @S
+  stdout: |+
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; www.example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    www.example.test.	300	IN	CNAME	host.example.test.
+    host.example.test.	120	IN	A	192.0.2.1
+    host.example.test.	120	IN	A	192.0.2.2
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 85
+
+  status: 0
+- run: drill -p PORT -s -Q dnskey signed.test @S
+  stdout: |
+    257 3 15 7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E= ;{id = 8433 (ksk), size = 256b}
+  status: 0
+- run: drill -p PORT -x ::1 @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NXDOMAIN, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; 1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa.	IN	PTR
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 146
+  status: 0
+- run: drill -p PORT -x 192.0.2.1 @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; 1.2.0.192.in-addr.arpa.	IN	PTR
+    
+    ;; ANSWER SECTION:
+    1.2.0.192.in-addr.arpa.	3600	IN	PTR	host.example.test.
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 77
+  status: 0
+- run: drill -p PORT -x bogus @S
+  stdout: ""
+  stderr: |+
+    Error: Syntax error: cannot parse IPv4 address
+
+  status: 1
+- run: drill -p PORT -x 1:2 @S
+  stdout: ""
+  stderr: |+
+    Error: Syntax error: cannot parse IPv6 address
+
+  status: 1
+- run: drill -p PORT -x @S
+  stdout: ""
+  stderr: |+
+    Error: Syntax error: cannot parse IPv4 address
+
+  status: 1
+- run: drill -p PORT -x 192.0.2.1 @S mx
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; 1.2.0.192.in-addr.arpa.	IN	MX
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 96
+  status: 0
+- run: drill -p PORT +nsid example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: ; udp: 1232
+    ; NSID: 6e 73 31 2e 74 65 73 74 (ns1.test)
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 69
+  status: 0
+- run: drill -p PORT +short example.test @S
+  stdout: ""
+  stderr: |
+    Error: Unsupported argument after '+'
+  status: 1
+- run: drill -p PORT +nsid=1 example.test @S
+  stdout: ""
+  stderr: |
+    Error: Unsupported argument after '+'
+  status: 1
+- run: drill -p PORT -I bogus example.test @S -Q
+  stdout: ""
+  stderr: |
+    -I must be a valid IP[v6] address.
+  status: 1
+- run: drill -p PORT -I 192.0.2.1 example.test @S -Q
+  stdout: ""
+  stderr: |
+    Error: error sending query: Error creating socket
+  status: 1
+- run: drill -p PORT -w none/x example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  stderr: |
+    Error: Unable to open none/x for writing
+  status: 1
+- run: drill -p PORT -i answer.hex
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT -i answer.hex example.test
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT -i garbage.hex
+  stdout: ""
+  stderr: |
+    Error parsing hex file: header section incomplete
+  status: 0
+- run: drill -p PORT -i cut.hex
+  stdout: ""
+  stderr: |
+    Error parsing hex file: answer section incomplete
+  status: 0
+- run: drill -p PORT -i none
+  stdout: ""
+  stderr: |
+    Unable to open file for reading: No such file or directory
+    Error parsing hex file: General LDNS error
+  status: 0
+- run: drill -p PORT -f query.hex @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	MX
+    
+    ;; ANSWER SECTION:
+    example.test.	600	IN	MX	10 mail.example.test.
+    example.test.	600	IN	MX	20 backup.example.test.
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    mail.example.test.	3600	IN	A	192.0.2.25
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 90
+  status: 0
+- run: drill -p PORT -f garbage.hex @S
+  stdout: ""
+  stderr: |
+    Error: The query section MUST contain exactly one question
+  status: 1
+- run: drill -p PORT -c none example.test
+  stdout: ""
+  stderr: |
+    Warning: Could not create a resolver structure: Could not open the files (none)
+    Try drill @localhost if you have a resolver running on your machine.
+  status: 1
+- run: drill -p PORT -c conf host
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NXDOMAIN, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; host.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 78
+  status: 0
+- run: drill -p PORT -c badconf example.test
+  stdout: ""
+  stderr: |
+    Warning: Could not create a resolver structure: Syntax error, could not parse the RR (badconf)
+    Try drill @localhost if you have a resolver running on your machine.
+  status: 1
+- run: drill -p PORT -c noconf host
+  stdout: ""
+  stderr: |
+    Error: error sending query: No (valid) nameservers defined in the resolver
+  status: 1
+- run: drill -p PORT -z example.test @S -Q
+  stdout: |
+    192.0.2.10
+  status: 0
+- run: drill -p PORT -p abc example.test @S
+  stdout: ""
+  stderr: |
+    Error: <port> could not be converted
+  status: 1
+- run: drill -p PORT -Z
+  stdout: ""
+  stderr: |
+    drill: invalid option -- 'Z'
+    Unknown argument: -?, use -h to see usage
+  status: 1
+- run: drill -p PORT -p
+  stdout: ""
+  stderr: |
+    drill: option requires an argument -- 'p'
+    Unknown argument: -?, use -h to see usage
+  status: 1
+- run: drill -p PORT -k none www.signed.test @S
+  stdout: ""
+  stderr: |
+    Error opening none: No such file or directory
+    Error: Could not parse the key file none: General LDNS error
+  status: 1
+- run: drill -p PORT axfr.test axfr @S
+  stdout: |
+    axfr.test.	3600	IN	SOA	ns1.test. admin.test. 3 7200 3600 1209600 300
+    axfr.test.	3600	IN	NS	ns1.test.
+    a.axfr.test.	300	IN	A	192.0.2.1
+    b.axfr.test.	300	IN	TXT	"two words"
+    axfr.test.	3600	IN	SOA	ns1.test. admin.test. 3 7200 3600 1209600 300
+  status: 0
+- run: drill -p PORT example.test axfr @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: REFUSED, id: ID
+    ;; flags: qr ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	AXFR
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 30
+  stderr: |
+    AXFR failed.
+  status: 0
+- run: drill -p PORT ixfr axfr.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 6, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; axfr.test.	IN	IXFR
+    
+    ;; ANSWER SECTION:
+    axfr.test.	3600	IN	SOA	ns1.test. admin.test. 3 7200 3600 1209600 300
+    axfr.test.	3600	IN	SOA	ns1.test. admin.test. 2 7200 3600 1209600 300
+    old.axfr.test.	300	IN	A	192.0.2.1
+    axfr.test.	3600	IN	SOA	ns1.test. admin.test. 3 7200 3600 1209600 300
+    new.axfr.test.	300	IN	A	192.0.2.2
+    axfr.test.	3600	IN	SOA	ns1.test. admin.test. 3 7200 3600 1209600 300
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 255
+  status: 0
+- run: drill -p PORT @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; .	IN	NS
+    
+    ;; ANSWER SECTION:
+    .	518400	IN	NS	localhost.
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 39
+  status: 0
+- run: drill -p PORT mx @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; .	IN	NS
+    
+    ;; ANSWER SECTION:
+    .	518400	IN	NS	localhost.
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 39
+  status: 0
+- run: drill -p PORT ch @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; .	CH	NS
+    
+    ;; ANSWER SECTION:
+    .	518400	IN	NS	localhost.
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 39
+  status: 0
+- run: drill -p PORT example.test
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: "drill -p PORT -- example.test @S -Q"
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NXDOMAIN, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; -Q.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 76
+  status: 0
+- run: drill -p PORT -Qt example.test @S
+  stdout: |
+    192.0.2.10
+  status: 0
+- run: drill -p PORT example.test @
+  stdout: ""
+  stderr: |
+    Warning: No nameserver given
+  status: 1
+- run: drill -p PORT example.test '' @S
+  stdout: ""
+  stderr: |
+    Error: error in making qname
+  status: 1
+- run: drill -p PORT TYPE65280 example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	TYPE65280
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    example.test.	3600	IN	SOA	ns1.example.test. host\.master.example.test. 2026122601 7200 3600 1209600 300
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 94
+  status: 0
+- run: drill -p PORT type1234 unknown.types.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; unknown.types.test.	IN	TYPE1234
+    
+    ;; ANSWER SECTION:
+    unknown.types.test.	60	IN	TYPE1234	\# 3 abcdef
+    unknown.types.test.	60	IN	TYPE1234	\# 40 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 103
+  status: 0
+- run: drill -p PORT CLASS3 example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	CH	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT EXAMPLE.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; EXAMPLE.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 54
+  status: 0
+- run: drill -p PORT a a @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NXDOMAIN, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; a.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 75
+  status: 0
+- run: drill -p PORT bücher.example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NXDOMAIN, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; b\195\188cher.example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    example.test.	3600	IN	SOA	ns1.example.test. host\.master.example.test. 2026122601 7200 3600 1209600 300
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 102
+  status: 0
+- run: drill -p PORT any example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 8, AUTHORITY: 0, ADDITIONAL: 3 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	ANY
+    
+    ;; ANSWER SECTION:
+    example.test.	3600	IN	SOA	ns1.example.test. host\.master.example.test. 2026122601 7200 3600 1209600 300
+    example.test.	3600	IN	NS	ns1.example.test.
+    example.test.	3600	IN	NS	ns2.example.test.
+    example.test.	300	IN	A	192.0.2.10
+    example.test.	300	IN	AAAA	2001:db8::10
+    example.test.	600	IN	MX	10 mail.example.test.
+    example.test.	600	IN	MX	20 backup.example.test.
+    example.test.	60	IN	TXT	"v=spf1 -all"
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    ns1.example.test.	3600	IN	A	192.0.2.53
+    ns2.example.test.	3600	IN	A	192.0.2.54
+    mail.example.test.	3600	IN	A	192.0.2.25
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 286
+  status: 0
+- run: drill -p PORT example.test @S @::1
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: ::1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT host @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NXDOMAIN, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; host.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 78
+  status: 0
+- run: drill -p PORT -d example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; .	IN	NS
+    
+    ;; ANSWER SECTION:
+    .	518400	IN	NS	localhost.
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 39
+  status: 0
+- run: drill -p PORT www.example.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; www.example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    www.example.test.	300	IN	CNAME	host.example.test.
+    host.example.test.	120	IN	A	192.0.2.1
+    host.example.test.	120	IN	A	192.0.2.2
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 85
+  status: 0
+- run: drill -p PORT 'names.odd.test' @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; names.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    names.odd.test.	60	IN	CNAME	a\.b.\027[2J.@\;$"\\\(\)\032\195\169.test.
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 70
+  status: 0
+- run: drill -p PORT refused.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: REFUSED, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; refused.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 34
+  status: 0
+- run: drill -p PORT servfail.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: SERVFAIL, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; servfail.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 35
+  status: 0
+- run: drill -p PORT notimp.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOTIMPL, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; notimp.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 33
+  status: 0
+- run: drill -p PORT formerr.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: FORMERR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; formerr.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 34
+  status: 0
+- run: drill -p PORT rcode11.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: ?? (11), id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; rcode11.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 34
+  status: 0
+- run: drill -p PORT noedns.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; noedns.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    noedns.odd.test.	60	IN	A	192.0.2.99
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 49
+  status: 0
+- run: drill -p PORT badvers.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; badvers.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    badvers.odd.test.	60	IN	A	192.0.2.99
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 50
+  status: 0
+- run: drill -p PORT badcookie.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; badcookie.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    badcookie.odd.test.	60	IN	A	192.0.2.99
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 52
+  status: 0
+- run: drill -p PORT ede.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: SERVFAIL, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; ede.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 30
+  status: 0
+- run: drill -p PORT trunc.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr tc rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; trunc.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 32
+    
+    ;; WARNING: The answer packet was truncated; you might want to
+    ;; query again with TCP (-t argument), or EDNS0 (-b for buffer size)
+  status: 0
+- run: drill -p PORT norecurse.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; norecurse.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    norecurse.odd.test.	60	IN	A	192.0.2.99
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 52
+  status: 0
+- run: drill -p PORT flags.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr aa rd cd ra ad ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; flags.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    flags.odd.test.	60	IN	A	192.0.2.99
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 48
+  status: 0
+- run: drill -p PORT empty.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; empty.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 32
+  status: 0
+- run: drill -p PORT badid.odd.test @S
+  stdout: ""
+  stderr: |
+    Error: error sending query: Response ID did not match the query ID
+  status: 1
+- run: drill -p PORT badq.odd.test @S
+  stdout: ""
+  stderr: |
+    Error: error sending query: The question in the response did not match the query
+  status: 1
+- run: drill -p PORT garbage.odd.test @S
+  stdout: ""
+  stderr: |
+    Error: error sending query: answer section incomplete
+  status: 1
+- run: drill -p PORT short.odd.test @S
+  stdout: ""
+  stderr: |
+    Error: error sending query: header section incomplete
+  status: 1
+- run: drill -p PORT extra.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; extra.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    extra.odd.test.	60	IN	A	192.0.2.99
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 53
+  status: 0
+- run: drill -p PORT loop.odd.test @S
+  stdout: ""
+  stderr: |
+    Error: error sending query: Invalid compression pointer
+  status: 1
+- run: drill -p PORT badrdata.odd.test @S
+  stdout: ""
+  stderr: |
+    Error: error sending query: answer section incomplete
+  status: 1
+- run: drill -p PORT noquestion.odd.test @S
+  stdout: ""
+  stderr: |
+    Error: error sending query: The query section MUST contain exactly one question
+  status: 1
+- run: drill -p PORT query.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: rd ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; query.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 32
+  status: 0
+- run: drill -p PORT big.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr tc rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; big.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    big.odd.test.	60	IN	TXT	"part"
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 47
+    
+    ;; WARNING: The answer packet was truncated; you might want to
+    ;; query again with TCP (-t argument), or EDNS0 (-b for buffer size)
+  status: 0
+- run: drill -p PORT -a trunc.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; trunc.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    trunc.odd.test.	60	IN	A	192.0.2.99
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 59
+  status: 0
+- run: drill -p PORT -t trunc.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; trunc.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    trunc.odd.test.	60	IN	A	192.0.2.99
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 48
+  status: 0
+- run: drill -p PORT -D badvers.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; badvers.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    badvers.odd.test.	60	IN	A	192.0.2.99
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 61
+  status: 0
+- run: drill -p PORT -D ede.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: SERVFAIL, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; ede.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ; EDE: 6 (DNSSEC Bogus): 6e 6f 20 1b 5b 33 31 6d 76 61 6c 69 64 20 6b 65 79 (no \027[31mvalid key)
+    ; EDE: 22 (No Reachable Authority)
+    ; OPT=65001: 61 62 01
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 77
+  status: 0
+- run: drill -p PORT options.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; options.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    options.odd.test.	60	IN	A	192.0.2.99
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: ; udp: 1232
+    ; Long-Lived Query:v1 LLQ-REFRESH NO-ERROR id 700000000000000 lease-life 3600
+    ; Update Lease:lease 3600
+    ; NSID: 61 20 62 1b ff (a b)
+    ; DNSSEC Algorithm Understood (DAU): RSASHA256 ECDSAP256SHA256 ED25519
+    ; DS Hash Understood (DHU): SHA1 SHA256
+    ; NSEC3 Hash Understood (N3U): SHA1
+    ; CLIENT SUBNET: 192.0.2.0/24 scope /16
+    ; CLIENT SUBNET: 2001:db8:1::/48 scope /0
+    ; EXPIRE:malformed expire  00 01 51 80
+    ; EXPIRE:
+    ; COOKIE: 61 62 63 64 65 66 67 68
+    ; KEEPALIVE:timeout value in units of 100ms 100
+    ; KEEPALIVE:no timeout value (only valid for client option)
+    ; PADDING:  00 00 00
+    ; PADDING: 
+    ; CHAIN: \007example\004test\000
+    ; KEY TAG:  20326 20326
+    ; EDE: 18 (Prohibited)
+    ; EDE: ff ff: 6f 64 64 (odd)
+    ; OPT=18: 02 65 72 02 6e 73 04 74 65 73 74 00
+    ; OPT=19: 02 00 00 00 00 01
+    ; CLIENT-TAG: 00 01
+    ; OPT=65534: 21
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 266
+  status: 0
+- run: drill -p PORT extrcode.odd.test @S
+  stdout: |
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; extrcode.odd.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: ; ext-rcode: 16 ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 46
+  status: 0
+- run: drill -p PORT -t timeout.odd.test @S
+  stdout: ""
+  stderr: |
+    Error: error sending query: Could not send or receive, because of network error
+  status: 1
+- run: drill -p PORT -t garbage.odd.test @S
+  stdout: ""
+  stderr: |
+    Error: error sending query: answer section incomplete
+  status: 1
+- run: drill -p PORT -T -r hints www.trace.test
+  stdout: |
+    .	518400	IN	NS	localhost.
+    test.	172800	IN	NS	localhost.
+    trace.test.	86400	IN	NS	localhost.
+    www.trace.test.	300	IN	A	192.0.2.77
+  status: 0
+- run: drill -p PORT -T -r hints nx.trace.test
+  stdout: |
+    .	518400	IN	NS	localhost.
+    test.	172800	IN	NS	localhost.
+    trace.test.	86400	IN	NS	localhost.
+    trace.test.	300	IN	SOA	ns1.test. admin.test. 1 2 3 4 5
+  status: 0
+- run: drill -p PORT -T -r hints -Q www.trace.test
+  stdout: ""
+  status: 0
+- run: drill -p PORT -T -r hints www.trace.test mx
+  stdout: |
+    .	518400	IN	NS	localhost.
+    test.	172800	IN	NS	localhost.
+    trace.test.	86400	IN	NS	localhost.
+    www.trace.test.	300	IN	A	192.0.2.77
+  status: 0
+- run: drill -p PORT -T -r hints www.example.test
+  stdout: |
+    .	518400	IN	NS	localhost.
+    www.example.test.	300	IN	CNAME	host.example.test.
+    host.example.test.	120	IN	A	192.0.2.1
+    host.example.test.	120	IN	A	192.0.2.2
+  status: 0
+- run: drill -p PORT -T -r hints -4 example.test mx
+  stdout: |
+    .	518400	IN	NS	localhost.
+    example.test.	600	IN	MX	10 mail.example.test.
+    example.test.	600	IN	MX	20 backup.example.test.
+  status: 0
+- run: drill -p PORT -T -r hints refused.odd.test
+  stdout: |
+    .	518400	IN	NS	localhost.
+  status: 0
+- run: drill -p PORT -T -r hints -x 192.0.2.1
+  stdout: |
+    .	518400	IN	NS	localhost.
+    1.2.0.192.in-addr.arpa.	3600	IN	PTR	host.example.test.
+  status: 0
+- run: drill -p PORT -T -r hints -d trace.test www.trace.test
+  stdout: |
+    .	518400	IN	NS	localhost.
+    test.	172800	IN	NS	localhost.
+    trace.test.	86400	IN	NS	localhost.
+    www.trace.test.	300	IN	A	192.0.2.77
+  status: 0
+- run: drill -p PORT -T -r hints . soa
+  stdout: |
+    .	518400	IN	NS	localhost.
+    .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+  status: 0
+- run: drill -p PORT -T -r none www.trace.test
+  stdout: ""
+  stderr: |
+    Unable to open none for reading: No such file or directory
+    Unable to read root hints file none, aborting
+  status: 1
+- run: drill -p PORT -k root.key . soa
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; .	IN	SOA
+    
+    ;; ANSWER SECTION:
+    .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    .	86400	IN	RRSIG	SOA 15 0 86400 20370101000000 20200101000000 60795 . AXc+XdU4NULUOwiPhPDaAAgfJojN8dWuicErRh8twk7eNmvC3kPR1cxbdRdJ2LTa6ugUSzhGrCul+I7OLeViAg==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 178
+    ; .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    ; VALIDATED by id = 60795, owner = .
+  status: 0
+- run: drill -p PORT -k root.ds . soa
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; .	IN	SOA
+    
+    ;; ANSWER SECTION:
+    .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    .	86400	IN	RRSIG	SOA 15 0 86400 20370101000000 20200101000000 60795 . AXc+XdU4NULUOwiPhPDaAAgfJojN8dWuicErRh8twk7eNmvC3kPR1cxbdRdJ2LTa6ugUSzhGrCul+I7OLeViAg==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 178
+    ; .	86400	IN	SOA	a.root.test. admin.test. 2026122600 1800 900 604800 86400
+    ; No keys with the keytag and algorithm from the RRSIG found for id = 0, owner = .
+  status: 33
+- run: drill -p PORT -k signed.key www.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; www.signed.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    www.signed.test.	300	IN	A	192.0.2.80
+    www.signed.test.	300	IN	A	192.0.2.81
+    www.signed.test.	300	IN	RRSIG	A 15 3 300 20370101000000 20200101000000 8433 signed.test. MArJsffd9l8rB9I1Zw4zaUq0QZhkQZXLzTM7xijKHGmvV/b0oJTQ2g6s5vRdGRtF6AYA0P5MK0rQ9WyzXvOCBw==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 183
+    ; www.signed.test.	300	IN	A	192.0.2.80
+    www.signed.test.	300	IN	A	192.0.2.81
+    ; VALIDATED by id = 8433, owner = signed.test.
+  status: 0
+- run: drill -p PORT -k signed.key bogus.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; bogus.signed.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    bogus.signed.test.	300	IN	A	192.0.2.82
+    bogus.signed.test.	300	IN	RRSIG	A 15 3 300 20370101000000 20200101000000 8433 signed.test. +HJpojpUQhMBxgD+Yiy89ygiz7Tt/FkVHtfcOBCW6ds89Kr++xSndeF4EvbegHzguOFuya2BcHEyn/klsnRTAg==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 169
+    ; bogus.signed.test.	300	IN	A	192.0.2.82
+    ; Bogus DNSSEC signature for id = 8433, owner = signed.test.
+  status: 35
+- run: drill -p PORT -k signed.key expired.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; expired.signed.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    expired.signed.test.	300	IN	A	192.0.2.83
+    expired.signed.test.	300	IN	RRSIG	A 15 3 300 20210101000000 20200101000000 8433 signed.test. lQe9pw2xArnFruMaKK+h2v9pIqfRyKabbgug/6RO1nANcaA+nhSOEvvgSO/VWeDzKmPYtgtp/xOHPybCPx17Ag==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 171
+    ; expired.signed.test.	300	IN	A	192.0.2.83
+    ; DNSSEC signature has expired for id = 8433, owner = signed.test.
+  status: 36
+- run: drill -p PORT -k signed.key nx.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NXDOMAIN, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 2, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; nx.signed.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    signed.test.	3600	IN	SOA	ns1.test. admin.test. 7 7200 3600 1209600 300
+    signed.test.	3600	IN	RRSIG	SOA 15 2 3600 20370101000000 20200101000000 8433 signed.test. z5IRRILH/vo9+pd/JP6fEzA2I2N38Bd5LLzewwr4ldgdbEOE6f9adCpeSN8aSndodCHELqkxRopdsK21kBgDCg==
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 200
+    ; Bad data; RR for name and type not found or failed to verify, and denial of existence failed.
+  status: 28
+- run: drill -p PORT -k signed.key www.signed.test mx
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 0, AUTHORITY: 2, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; www.signed.test.	IN	MX
+    
+    ;; ANSWER SECTION:
+    
+    ;; AUTHORITY SECTION:
+    signed.test.	3600	IN	SOA	ns1.test. admin.test. 7 7200 3600 1209600 300
+    signed.test.	3600	IN	RRSIG	SOA 15 2 3600 20370101000000 20200101000000 8433 signed.test. z5IRRILH/vo9+pd/JP6fEzA2I2N38Bd5LLzewwr4ldgdbEOE6f9adCpeSN8aSndodCHELqkxRopdsK21kBgDCg==
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 201
+    ; Bad data; RR for name and type not found or failed to verify, and denial of existence failed.
+  status: 28
+- run: drill -p PORT -k signed.key alias.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 5, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; alias.signed.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    alias.signed.test.	300	IN	CNAME	www.signed.test.
+    alias.signed.test.	300	IN	RRSIG	CNAME 15 3 300 20370101000000 20200101000000 8433 signed.test. 3xlHVz6RfogDCYyte2u+gjKLhPUAFuKQzA0f/EFMFjoR6BcBjTjHG7nw9vLrbVQZm6KpGViSjMsDIEccFA17Aw==
+    www.signed.test.	300	IN	A	192.0.2.80
+    www.signed.test.	300	IN	A	192.0.2.81
+    www.signed.test.	300	IN	RRSIG	A 15 3 300 20370101000000 20200101000000 8433 signed.test. MArJsffd9l8rB9I1Zw4zaUq0QZhkQZXLzTM7xijKHGmvV/b0oJTQ2g6s5vRdGRtF6AYA0P5MK0rQ9WyzXvOCBw==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 310
+    ; Bad data; RR for name and type not found or failed to verify, and denial of existence failed.
+  status: 28
+- run: drill -p PORT -k signed.key example.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 57
+    ; example.test.	300	IN	A	192.0.2.10
+    Bad data; RR for name and type not found or failed to verify, and denial of existence failed.
+  status: 28
+- run: drill -p PORT -k signed.key signed.test ns
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; signed.test.	IN	NS
+    
+    ;; ANSWER SECTION:
+    signed.test.	3600	IN	NS	ns1.test.
+    signed.test.	3600	IN	RRSIG	NS 15 2 3600 20370101000000 20200101000000 8433 signed.test. 12yoNbnB0k1CLOTUxtxraJVFcUhMUF3HNuqTalTUEtB+9jMoApqXCmReLfLyQ9Xjfv5NXjtbtqv4nsR6lNpyAQ==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 165
+    ; signed.test.	3600	IN	NS	ns1.test.
+    ; VALIDATED by id = 8433, owner = signed.test.
+  status: 0
+- run: drill -p PORT -Q -k signed.key www.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    192.0.2.80
+    192.0.2.81
+    A 15 3 300 20370101000000 20200101000000 8433 signed.test. MArJsffd9l8rB9I1Zw4zaUq0QZhkQZXLzTM7xijKHGmvV/b0oJTQ2g6s5vRdGRtF6AYA0P5MK0rQ9WyzXvOCBw==
+  status: 0
+- run: drill -p PORT -Q -k signed.key bogus.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    192.0.2.82
+    A 15 3 300 20370101000000 20200101000000 8433 signed.test. +HJpojpUQhMBxgD+Yiy89ygiz7Tt/FkVHtfcOBCW6ds89Kr++xSndeF4EvbegHzguOFuya2BcHEyn/klsnRTAg==
+  status: 35
+- run: drill -p PORT -Q -k signed.key example.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    192.0.2.10
+  status: 28
+- run: drill -p PORT -k root.key -k signed.key www.signed.test -Q
+  stdout: |
+    ;; Number of trusted keys: 2
+    192.0.2.80
+    192.0.2.81
+    A 15 3 300 20370101000000 20200101000000 8433 signed.test. MArJsffd9l8rB9I1Zw4zaUq0QZhkQZXLzTM7xijKHGmvV/b0oJTQ2g6s5vRdGRtF6AYA0P5MK0rQ9WyzXvOCBw==
+  status: 0
+- run: drill -p PORT -k two.key www.signed.test
+  stdout: |
+    ;; Number of trusted keys: 2
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; www.signed.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    www.signed.test.	300	IN	A	192.0.2.80
+    www.signed.test.	300	IN	A	192.0.2.81
+    www.signed.test.	300	IN	RRSIG	A 15 3 300 20370101000000 20200101000000 8433 signed.test. MArJsffd9l8rB9I1Zw4zaUq0QZhkQZXLzTM7xijKHGmvV/b0oJTQ2g6s5vRdGRtF6AYA0P5MK0rQ9WyzXvOCBw==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 183
+    ; www.signed.test.	300	IN	A	192.0.2.80
+    www.signed.test.	300	IN	A	192.0.2.81
+    ; VALIDATED by id = 8433, owner = other.test.
+  status: 0
+- run: drill -p PORT -k two.key example.test
+  stdout: |
+    ;; Number of trusted keys: 2
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; example.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    example.test.	300	IN	A	192.0.2.10
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 57
+    ; example.test.	300	IN	A	192.0.2.10
+    Bad data; RR for name and type not found or failed to verify, and denial of existence failed.
+  status: 28
+- run: drill -p PORT -k other.key www.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; www.signed.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    www.signed.test.	300	IN	A	192.0.2.80
+    www.signed.test.	300	IN	A	192.0.2.81
+    www.signed.test.	300	IN	RRSIG	A 15 3 300 20370101000000 20200101000000 8433 signed.test. MArJsffd9l8rB9I1Zw4zaUq0QZhkQZXLzTM7xijKHGmvV/b0oJTQ2g6s5vRdGRtF6AYA0P5MK0rQ9WyzXvOCBw==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 183
+    ; www.signed.test.	300	IN	A	192.0.2.80
+    www.signed.test.	300	IN	A	192.0.2.81
+    ; No keys with the keytag and algorithm from the RRSIG found for id = 2371, owner = other.test.
+  status: 33
+- run: drill -p PORT -k root.key -k other.key www.signed.test
+  stdout: |
+    ;; Number of trusted keys: 2
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 3, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; www.signed.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    www.signed.test.	300	IN	A	192.0.2.80
+    www.signed.test.	300	IN	A	192.0.2.81
+    www.signed.test.	300	IN	RRSIG	A 15 3 300 20370101000000 20200101000000 8433 signed.test. MArJsffd9l8rB9I1Zw4zaUq0QZhkQZXLzTM7xijKHGmvV/b0oJTQ2g6s5vRdGRtF6AYA0P5MK0rQ9WyzXvOCBw==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 183
+    ; www.signed.test.	300	IN	A	192.0.2.80
+    www.signed.test.	300	IN	A	192.0.2.81
+    ; No keys with the keytag and algorithm from the RRSIG found for id = 60795, owner = .
+    ; No keys with the keytag and algorithm from the RRSIG found for id = 2371, owner = other.test.
+  status: 33
+- run: drill -p PORT -k root.key . dnskey
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; .	IN	DNSKEY
+    
+    ;; ANSWER SECTION:
+    .	3600	IN	DNSKEY	257 3 15 iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w= ;{id = 60795 (ksk), size = 256b}
+    .	3600	IN	RRSIG	DNSKEY 15 0 3600 20370101000000 20200101000000 60795 . 1pxxXGvIvIk43t93QToD1F3ToK3brdnH1LmjA2lDaI3Fvv7z8AcEgEpJ6JxR66gCST7+z4Pe0c4/+8bvE9XOBA==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 169
+    ; .	3600	IN	DNSKEY	257 3 15 iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w= ;{id = 60795 (ksk), size = 256b}
+    ; VALIDATED by id = 60795, owner = .
+  status: 0
+- run: drill -p PORT -k two.key bogus.signed.test
+  stdout: |
+    ;; Number of trusted keys: 2
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; bogus.signed.test.	IN	A
+    
+    ;; ANSWER SECTION:
+    bogus.signed.test.	300	IN	A	192.0.2.82
+    bogus.signed.test.	300	IN	RRSIG	A 15 3 300 20370101000000 20200101000000 8433 signed.test. +HJpojpUQhMBxgD+Yiy89ygiz7Tt/FkVHtfcOBCW6ds89Kr++xSndeF4EvbegHzguOFuya2BcHEyn/klsnRTAg==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 169
+    ; bogus.signed.test.	300	IN	A	192.0.2.82
+    ; Bogus DNSSEC signature for id = 2371, owner = other.test.
+    ; Bogus DNSSEC signature for id = 8433, owner = signed.test.
+  status: 35
+- run: drill -p PORT -k empty.key www.signed.test
+  stdout: ""
+  stderr: |
+    Error: Could not parse the key file empty.key: General LDNS error
+  status: 1
+- run: drill -p PORT -k signed.key axfr.test axfr
+  stdout: |
+    ;; Number of trusted keys: 1
+    axfr.test.	3600	IN	SOA	ns1.test. admin.test. 3 7200 3600 1209600 300
+    axfr.test.	3600	IN	NS	ns1.test.
+    a.axfr.test.	300	IN	A	192.0.2.1
+    b.axfr.test.	300	IN	TXT	"two words"
+    axfr.test.	3600	IN	SOA	ns1.test. admin.test. 3 7200 3600 1209600 300
+  status: 0
+- run: drill -p PORT -k signed.key -s signed.test dnskey
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; ->>HEADER<<- opcode: QUERY, rcode: NOERROR, id: ID
+    ;; flags: qr rd ra ; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 0 
+    ;; QUESTION SECTION:
+    ;; signed.test.	IN	DNSKEY
+    
+    ;; ANSWER SECTION:
+    signed.test.	3600	IN	DNSKEY	257 3 15 7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E= ;{id = 8433 (ksk), size = 256b}
+    signed.test.	3600	IN	RRSIG	DNSKEY 15 2 3600 20370101000000 20200101000000 8433 signed.test. 1wtJt2YkiSMUPb4nADL9dPRYtLzjU95DL+9keMvStnV9jHzTDFVTmVTjmfbXsIY4UMOVqaltjMFoGeEoQM0hBQ==
+    
+    ;; AUTHORITY SECTION:
+    
+    ;; ADDITIONAL SECTION:
+    
+    ;; Query time: N msec
+    ;; EDNS: version 0; flags: do ; udp: 1232
+    ;; SERVER: 127.0.0.1
+    ;; WHEN: TIME
+    ;; MSG SIZE  rcvd: 195
+    ;
+    ; equivalent DS records for key 8433:
+    ; sha1: signed.test.	3600	IN	DS	8433 15 1 e5947c061940bc8a61b7442c06bb914b37aba2b6
+    ; sha256: signed.test.	3600	IN	DS	8433 15 2 6c12dc8ac312b100964ab14cb919f765c9a094dce89cf21fd670459e8a7642ed
+    
+    ; signed.test.	3600	IN	DNSKEY	257 3 15 7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E= ;{id = 8433 (ksk), size = 256b}
+    ; VALIDATED by id = 8433, owner = signed.test.
+  status: 0
+- run: drill -p PORT -k signed.key -T -r hints www.trace.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Domain: .
+    ;; Signature ok but no chain to a trusted key or ds record
+    [S] . 3600 IN DNSKEY 257 3 15 ;{id = 60795 (ksk), size = 256b}
+    Checking if signing key is trusted:
+    New key: .	3600	IN	DNSKEY	257 3 15 iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w= ;{id = 60795 (ksk), size = 256b}
+    	Trusted key: signed.test.	3600	IN	DNSKEY	257 3 15 7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E= ;{id = 8433 (ksk), size = 256b}
+    [S] test. 3600 IN DS 40119 15 2 4afb7596b34c1ddef10a54b23e65d46703c5057bcc1616a33475eb0017d0b34a 
+    [B] ;; Error verifying denial of existence for name test.NS: No DNSSEC signature(s)
+  status: 1
+- run: drill -p PORT -S -k root.key www.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: www.signed.test. A
+    
+    
+    DNSSEC Trust tree:
+    www.signed.test. (A)
+    |---signed.test. (DNSKEY keytag: 8433 alg: 15 flags: 257)
+        |---signed.test. (DS keytag: 8433 digest type: 2)
+            |---test. (DNSKEY keytag: 40119 alg: 15 flags: 257)
+                |---test. (DS keytag: 40119 digest type: 2)
+                    |---. (DNSKEY keytag: 60795 alg: 15 flags: 257)
+    ;; Chase successful
+  status: 0
+- run: drill -p PORT -S -k root.ds www.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: www.signed.test. A
+    
+    
+    DNSSEC Trust tree:
+    www.signed.test. (A)
+    |---signed.test. (DNSKEY keytag: 8433 alg: 15 flags: 257)
+        |---signed.test. (DS keytag: 8433 digest type: 2)
+            |---test. (DNSKEY keytag: 40119 alg: 15 flags: 257)
+                |---test. (DS keytag: 40119 digest type: 2)
+                    |---. (DNSKEY keytag: 60795 alg: 15 flags: 257)
+    ;; Chase successful
+  status: 0
+- run: drill -p PORT -S -k signed.key www.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: www.signed.test. A
+    
+    
+    DNSSEC Trust tree:
+    www.signed.test. (A)
+    |---signed.test. (DNSKEY keytag: 8433 alg: 15 flags: 257)
+        |---signed.test. (DS keytag: 8433 digest type: 2)
+            |---test. (DNSKEY keytag: 40119 alg: 15 flags: 257)
+                |---test. (DS keytag: 40119 digest type: 2)
+                    |---. (DNSKEY keytag: 60795 alg: 15 flags: 257)
+    ;; Chase successful
+  status: 0
+- run: drill -p PORT -S -k root.key bogus.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: bogus.signed.test. A
+    
+    
+    DNSSEC Trust tree:
+    bogus.signed.test. (A)
+    |---Bogus DNSSEC signature:
+    bogus.signed.test.	300	IN	RRSIG	A 15 3 300 20370101000000 20200101000000 8433 signed.test. +HJpojpUQhMBxgD+Yiy89ygiz7Tt/FkVHtfcOBCW6ds89Kr++xSndeF4EvbegHzguOFuya2BcHEyn/klsnRTAg==
+    For RRset:
+    bogus.signed.test.	300	IN	A	192.0.2.82
+    With key:
+    signed.test.	3600	IN	DNSKEY	257 3 15 7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E= ;{id = 8433 (ksk), size = 256b}
+    |---signed.test. (DNSKEY keytag: 8433 alg: 15 flags: 257)
+        |---signed.test. (DS keytag: 8433 digest type: 2)
+            |---test. (DNSKEY keytag: 40119 alg: 15 flags: 257)
+                |---test. (DS keytag: 40119 digest type: 2)
+                    |---. (DNSKEY keytag: 60795 alg: 15 flags: 257)
+    No trusted keys found in tree: first error was: Bogus DNSSEC signature
+    ;; Chase failed.
+  status: 35
+- run: drill -p PORT -S -k root.key expired.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: expired.signed.test. A
+    
+    
+    DNSSEC Trust tree:
+    expired.signed.test. (A)
+    |---DNSSEC signature has expired:
+    expired.signed.test.	300	IN	RRSIG	A 15 3 300 20210101000000 20200101000000 8433 signed.test. lQe9pw2xArnFruMaKK+h2v9pIqfRyKabbgug/6RO1nANcaA+nhSOEvvgSO/VWeDzKmPYtgtp/xOHPybCPx17Ag==
+    For RRset:
+    expired.signed.test.	300	IN	A	192.0.2.83
+    With key:
+    signed.test.	3600	IN	DNSKEY	257 3 15 7UkoxijRwsbq6QM4kFmVYSlZJzpcY/k2NsFGFKyHN9E= ;{id = 8433 (ksk), size = 256b}
+    |---signed.test. (DNSKEY keytag: 8433 alg: 15 flags: 257)
+        |---signed.test. (DS keytag: 8433 digest type: 2)
+            |---test. (DNSKEY keytag: 40119 alg: 15 flags: 257)
+                |---test. (DS keytag: 40119 digest type: 2)
+                    |---. (DNSKEY keytag: 60795 alg: 15 flags: 257)
+    No trusted keys found in tree: first error was: DNSSEC signature has expired
+    ;; Chase failed.
+  status: 36
+- run: drill -p PORT -S -k root.key alias.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: alias.signed.test. A
+    
+    
+    DNSSEC Trust tree:
+    alias.signed.test. (CNAME)
+    |---signed.test. (DNSKEY keytag: 8433 alg: 15 flags: 257)
+        |---signed.test. (DS keytag: 8433 digest type: 2)
+            |---test. (DNSKEY keytag: 40119 alg: 15 flags: 257)
+                |---test. (DS keytag: 40119 digest type: 2)
+                    |---. (DNSKEY keytag: 60795 alg: 15 flags: 257)
+    ;; Chase successful
+  status: 0
+- run: drill -p PORT -S -k root.key nx.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: nx.signed.test. A
+    
+    
+    DNSSEC Trust tree:
+    nx.signed.test. (A)
+    No trusted keys found in tree: first error was: No DNSSEC public key(s)
+    ;; Chase failed.
+  status: 29
+- run: drill -p PORT -S -k root.key www.signed.test mx
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: www.signed.test. MX
+    
+    
+    DNSSEC Trust tree:
+    www.signed.test. (MX)
+    No trusted keys found in tree: first error was: No DNSSEC public key(s)
+    ;; Chase failed.
+  status: 29
+- run: drill -p PORT -S -Q -k root.key www.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+  status: 0
+- run: drill -p PORT -S -Q -k root.key bogus.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+  status: 35
+- run: drill -p PORT -S -k other.key www.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: www.signed.test. A
+    
+    
+    DNSSEC Trust tree:
+    www.signed.test. (A)
+    |---signed.test. (DNSKEY keytag: 8433 alg: 15 flags: 257)
+        |---signed.test. (DS keytag: 8433 digest type: 2)
+            |---test. (DNSKEY keytag: 40119 alg: 15 flags: 257)
+                |---test. (DS keytag: 40119 digest type: 2)
+                    |---. (DNSKEY keytag: 60795 alg: 15 flags: 257)
+    No trusted keys found in tree: first error was: No DNSSEC public key(s)
+    ;; Chase failed.
+  status: 29
+- run: drill -p PORT -S -k root.key example.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: example.test. A
+    
+    
+    DNSSEC Trust tree:
+    <no data>
+    No trusted keys found in tree: first error was: No DNSSEC public key(s)
+    ;; Chase failed.
+  status: 29
+- run: drill -p PORT -S -k root.key example.test mx
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: example.test. MX
+    
+    
+    DNSSEC Trust tree:
+    <no data>
+    No trusted keys found in tree: first error was: No DNSSEC public key(s)
+    ;; Chase failed.
+  status: 29
+- run: drill -p PORT -S -k root.key nx.example.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: nx.example.test. A
+    
+    
+    DNSSEC Trust tree:
+    <no data>
+    No trusted keys found in tree: first error was: No DNSSEC public key(s)
+    ;; Chase failed.
+  status: 29
+- run: drill -p PORT -S -k root.key signed.test dnskey
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: signed.test. DNSKEY
+    
+    
+    DNSSEC Trust tree:
+    signed.test. (DNSKEY)
+    |---signed.test. (DS keytag: 8433 digest type: 2)
+        |---test. (DNSKEY keytag: 40119 alg: 15 flags: 257)
+            |---test. (DS keytag: 40119 digest type: 2)
+                |---. (DNSKEY keytag: 60795 alg: 15 flags: 257)
+    ;; Chase successful
+  status: 0
+- run: drill -p PORT -S -k root.key signed.test ds
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: signed.test. DS
+    
+    
+    DNSSEC Trust tree:
+    signed.test. (DS)
+    |---test. (DNSKEY keytag: 40119 alg: 15 flags: 257)
+        |---test. (DS keytag: 40119 digest type: 2)
+            |---. (DNSKEY keytag: 60795 alg: 15 flags: 257)
+    ;; Chase successful
+  status: 0
+- run: drill -p PORT -S -k root.key . soa
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: . SOA
+    
+    
+    DNSSEC Trust tree:
+    . (SOA)
+    |---. (DNSKEY keytag: 60795 alg: 15 flags: 257)
+    ;; Chase successful
+  status: 0
+- run: drill -p PORT -S -k root.key . dnskey
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: . DNSKEY
+    
+    
+    DNSSEC Trust tree:
+    . (DNSKEY)
+    ;; Chase successful
+  status: 0
+- run: drill -p PORT -S -k root.key refused.odd.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: refused.odd.test. A
+    
+    
+    DNSSEC Trust tree:
+    <no data>
+    No trusted keys found in tree: first error was: No DNSSEC public key(s)
+    ;; Chase failed.
+  status: 29
+- run: drill -p PORT -S -k root.key badrdata.odd.test
+  stdout: |
+    ;; Number of trusted keys: 1
+  stderr: |
+    Error: error sending query: answer section incomplete
+  status: 1
+- run: drill -p PORT -S -t -k root.key www.signed.test
+  stdout: |
+    ;; Number of trusted keys: 1
+    ;; Chasing: www.signed.test. A
+    
+    
+    DNSSEC Trust tree:
+    www.signed.test. (A)
+    |---signed.test. (DNSKEY keytag: 8433 alg: 15 flags: 257)
+        |---signed.test. (DS keytag: 8433 digest type: 2)
+            |---test. (DNSKEY keytag: 40119 alg: 15 flags: 257)
+                |---test. (DS keytag: 40119 digest type: 2)
+                    |---. (DNSKEY keytag: 60795 alg: 15 flags: 257)
+    ;; Chase successful
+  status: 0
+- run: drill -p PORT -t @S -Q 0p9mhaveqvm6t7vbl5lop2u3t2rp3tom.types.test NSEC3
+  stdout: |
+    1 1 12 aabbccdd  2t7b4g4vsa5smi47k61mv5bv1a22bojr NS SOA MX RRSIG DNSKEY NSEC3PARAM 
+    1 0 0 -  2t7b4g4vsa5smi47k61mv5bv1a22bojr
+  status: 0
+- run: drill -p PORT -t @S -Q aaaa.types.test aaaa
+  stdout: |
+    ::ffff:1.2.3.4
+    ::1
+    2001:db8::1:0:0:1
+    ::1.2.3.4
+    1:0:2:3:4:5:6:7
+  status: 0
+- run: drill -p PORT -t @S -Q afsdb.types.test afsdb
+  stdout: |
+    1 a.b.
+  status: 0
+- run: drill -p PORT -t @S -Q apl.types.test apl
+  stdout: |
+    1:192.168.32.0/21 !1:192.168.38.0/28 2:2001:0db8:0000:0000:0000:0000:0000:0000/32 1:0.0.0.0/0 
+  status: 0
+- run: drill -p PORT -t @S -Q avc.types.test avc
+  stdout: ""
+  status: 0
+- run: drill -p PORT -t @S -Q caa.types.test caa
+  stdout: |
+    0 issue "ca.example.net; policy=ev"
+    128 tbs "Unknown"
+  status: 0
+- run: drill -p PORT -t @S -Q cdnskey.types.test cdnskey
+  stdout: |
+    0 3 0 AA==
+  status: 0
+- run: drill -p PORT -t @S -Q cds.types.test cds
+  stdout: |
+    0 0 0 00
+  status: 0
+- run: drill -p PORT -t @S -Q cert.types.test cert
+  stdout: |
+    PGP 0 0 AQIDBAUGBwg=
+    PKIX 12345 8 AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Og==
+  status: 0
+- run: drill -p PORT -t @S -Q csync.types.test csync
+  stdout: |
+    66 3 A NS AAAA 
+  status: 0
+- run: drill -p PORT -t @S -Q dhcid.types.test dhcid
+  stdout: |
+    AAIBY2/AuCccgoJbsaxcQc9TUapptP69lOjxfNuVAA2kjEA=
+  status: 0
+- run: drill -p PORT -t @S -Q dlv.types.test dlv
+  stdout: |
+    60485 5 1 2bb183af5f22588179a53b0a98631fad1a292118
+  status: 0
+- run: drill -p PORT -t @S -Q dname.types.test dname
+  stdout: |
+    a.b.
+  status: 0
+- run: drill -p PORT -t @S -Q dnskey.types.test dnskey
+  stdout: |
+    256 3 5 AQPSKmynfzW4kyBv015MUG2DeIQ3Cbl+BBZH4b/0PY1kxkmvHjcZc8nokfzj31GajIQKY+5CptLr3buXA10hWqTkF7H6RfoRqXQeogmMHfpftf6zMv1LyBUgia7za6ZEzOJBOztyvhjL742iU/TpPSEDhm2SNKLijfUppn1UaNvv4w== ;{id = 2642 (zsk), size = 1024b}
+    257 3 13 mdsswUyr3DPW132mOi8V9xESWE8jTo0dxCjjnopKl+GqJxpVXckHAeF+KkxLbxILfDLUT0rAK9iUzy1L53eKGQ== ;{id = 2371 (ksk), size = 256b}
+    385 3 15 l02Woi0iS8Aa25FQkUd9RMzZHJpBoRQwAQEX1SxZJA4= ;{id = 3741 (ksk), size = 256b}
+  status: 0
+- run: drill -p PORT -t @S -Q ds.types.test ds
+  stdout: |
+    60485 5 1 2bb183af5f22588179a53b0a98631fad1a292118
+    60485 13 2 2bb183af5f22588179a53b0a98631fad1a2921182bb183af5f22588179a53b0a
+  status: 0
+- run: drill -p PORT -t @S -Q eui48.types.test eui48
+  stdout: |
+    00-00-5e-00-53-2a
+  status: 0
+- run: drill -p PORT -t @S -Q eui64.types.test eui64
+  stdout: |
+    00-00-5e-ef-10-00-00-2a
+  status: 0
+- run: drill -p PORT -t @S -Q gpos.types.test gpos
+  stdout: |
+    -22.6882 116.8652 250.0
+  status: 0
+- run: drill -p PORT -t @S -Q hinfo.types.test hinfo
+  stdout: |
+    "Intel \"x\"" "Linux"
+  status: 0
+- run: drill -p PORT -t @S -Q hip.types.test hip
+  stdout: |
+    2 200100107b1a74df365639cc39f1d578 AwEAAbdxyhNuSutc5EMzxTs9LBPCIkOFH8cIvM4p9+LrV4e19WzK00+CI6zBCQTdtWsuxKbWIy87UOoJTwkUs7lBu+Upr1gsNrut79ryra+bSRGQb1slImA8YVJyuIDsj7kwzG7jnERNqnWxZ48AWkskmdHaVDP4BcelrTI3rMXdXF5D rvs.example.test.
+  status: 0
+- run: drill -p PORT -t @S -Q https.types.test https
+  stdout: |
+    1 . alpn=h3,h2 ipv4hint=192.0.2.1 ipv6hint=2001:db8::1
+  status: 0
+- run: drill -p PORT -t @S -Q ipseckey.types.test ipseckey
+  stdout: |
+    10 1 2 192.0.2.38 AQNRU3mG7TVTO2BkR47usntb102uFJtugbo6BSGvgqt4AQ==
+    10 0 2 . AQNRU3mG7TVTO2BkR47usntb102uFJtugbo6BSGvgqt4AQ==
+    10 3 2 gw.example.test. AQNRU3mG7TVTO2BkR47usntb102uFJtugbo6BSGvgqt4AQ==
+    10 2 2 2001:db8::1 AQNRU3mG7TVTO2BkR47usntb102uFJtugbo6BSGvgqt4AQ==
+  status: 0
+- run: drill -p PORT -t @S -Q isdn.types.test isdn
+  stdout: |
+    "150862028003217" "004"
+  status: 0
+- run: drill -p PORT -t @S -Q key.types.test key
+  stdout: |
+    256 3 8 AwEAAcw5QLr0IjC0wKbGoBPQv4qmeqHy9mvL5qGQTuaG5TSrNqEAR6b/
+  status: 0
+- run: drill -p PORT -t @S -Q kx.types.test kx
+  stdout: |
+    10 a.b.
+  status: 0
+- run: drill -p PORT -t @S -Q l32.types.test l32
+  stdout: |
+    10 10.1.2.0
+  status: 0
+- run: drill -p PORT -t @S -Q l64.types.test l64
+  stdout: |
+    10 2001:0db8:1140:1000
+  status: 0
+- run: drill -p PORT -t @S -Q loc.types.test loc
+  stdout: |
+    52 22 23.000 N 04 53 32.000 E -2m 0.00m 10000m 10m
+    00 00 0.500 S 179 59 59.999 W 100000.55m 1m 1m 1m
+  status: 0
+- run: drill -p PORT -t @S -Q lp.types.test lp
+  stdout: |
+    10 l64.example.test.
+  status: 0
+- run: drill -p PORT -t @S -Q mb.types.test mb
+  stdout: |
+    a.b.
+  status: 0
+- run: drill -p PORT -t @S -Q minfo.types.test minfo
+  stdout: |
+    a.b. c.d.
+  status: 0
+- run: drill -p PORT -t @S -Q naptr.types.test naptr
+  stdout: |
+    100 50 "s" "SIP+D2U" "" _sip._udp.example.test.
+    100 10 "u" "E2U+sip" "!^.*$!sip:x@y.z!" .
+  status: 0
+- run: drill -p PORT -t @S -Q nid.types.test nid
+  stdout: |
+    10 0014:4fff:ff20:ee64
+  status: 0
+- run: drill -p PORT -t @S -Q nsec3param.types.test nsec3param
+  stdout: |
+    1 0 12 aabbccdd 
+    1 0 0 - 
+  status: 0
+- run: drill -p PORT -t @S -Q nsec.types.test nsec
+  stdout: |
+    host.example.test. A MX RRSIG NSEC CAA TYPE1234 
+  status: 0
+- run: drill -p PORT -t @S -Q ns.types.test ns
+  stdout: |
+    a.b.
+  status: 0
+- run: drill -p PORT -t @S -Q openpgpkey.types.test openpgpkey
+  stdout: |
+    AQPSKmynfzW4kyBv015MUG2DeIQ3Cbl+BBZH4b/0PY1kxkmvHjcZc8nokfzj31GajIQKY+5CptLr3buXA10hWqTkF7H6RfoRqXQeogmM
+  status: 0
+- run: drill -p PORT -t @S -Q ptr.types.test ptr
+  stdout: |
+    a.b.
+  status: 0
+- run: drill -p PORT -t @S -Q px.types.test px
+  stdout: |
+    10 a.b. c.d.
+  status: 0
+- run: drill -p PORT -t @S -Q resinfo.types.test resinfo
+  stdout: |
+    qnamemin exterr=15-17
+  status: 0
+- run: drill -p PORT -t @S -Q rp.types.test rp
+  stdout: |
+    a.b. c.d.
+  status: 0
+- run: drill -p PORT -t @S -Q rrsig.types.test rrsig
+  stdout: |
+    A 8 3 86400 20260322173103 20260220173103 2642 example.test. oJB1W6WNGv+ldvQ3WDG0MQkg5IEhjRip8WTrPYGv07h108dUKGMeDPKijVCHX3DDKdfb+v6oB9wfuh3DTJXUAfI/M0zmO/zz8bW0Rznl8O3tGNazPwQKkRN20XPXV6nwwfoXmJQbsLNrLfkGJ5D6fwFm8nN+6pBzeDQfsS3Ap3o=
+  status: 0
+- run: drill -p PORT -t @S -Q rt.types.test rt
+  stdout: |
+    2 a.b.
+  status: 0
+- run: drill -p PORT -t @S -Q smimea.types.test smimea
+  stdout: |
+    3 0 0 0c72ac70b745ac19998811b131d662c9ac69dbdbe7cb23e5b514b56664c5d3d60c72ac70b745ac19998811b131d662c9ac69dbdbe7cb23e5b514b56664c5d3d6
+  status: 0
+- run: drill -p PORT -t @S -Q soa.types.test soa
+  stdout: |
+    ns.test. admin.test. 4294967295 90061 3600 2419200 0
+  status: 0
+- run: drill -p PORT -t @S -Q spf.types.test spf
+  stdout: |
+    "v=spf1 -all"
+  status: 0
+- run: drill -p PORT -t @S -Q srv.types.test srv
+  stdout: |
+    10 60 5060 sip.example.test.
+  status: 0
+- run: drill -p PORT -t @S -Q sshfp.types.test sshfp
+  stdout: |
+    4 2 2bb183af5f22588179a53b0a98631fad1a2921182bb183af5f22588179a53b0a
+  status: 0
+- run: drill -p PORT -t @S -Q svcb.types.test svcb
+  stdout: |
+    0 alias.example.test.
+    16 . mandatory=alpn alpn=h2,h3-19 no-default-alpn port=8443 ipv4hint=192.0.2.1,192.0.2.2 ech=AAEC ipv6hint=2001:db8::1 dohpath=/dns-query{?dns}
+  status: 0
+- run: drill -p PORT -t @S -Q talink.types.test talink
+  stdout: |
+    a.b. c.d.
+  status: 0
+- run: drill -p PORT -t @S -Q ta.types.test ta
+  stdout: ""
+  status: 0
+- run: drill -p PORT -t @S -Q tlsa.types.test tlsa
+  stdout: |
+    3 1 1 0c72ac70b745ac19998811b131d662c9ac69dbdbe7cb23e5b514b56664c5d3d6
+  status: 0
+- run: drill -p PORT -t @S -Q txt.types.test txt
+  stdout: |
+    "a b" "semi;colon" "quote\"back\\slash" "\001\200\195" ""
+  status: 0
+- run: drill -p PORT -t @S -Q unknown.types.test TYPE1234
+  stdout: |
+    \# 3 abcdef
+    \# 40 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627
+  status: 0
+- run: drill -p PORT -t @S -Q uri.types.test uri
+  stdout: |
+    10 1 "ftp://ftp1.example.test/public"
+  status: 0
+- run: drill -p PORT -t @S -Q x25.types.test x25
+  stdout: |
+    "311061700956"
+  status: 0
+- run: drill -p PORT -t @S -Q zonemd.types.test zonemd
+  stdout: |
+    2018031900 1 1 c68090d90a7aed716bc459f9340e3d7c1370d4d24b7e2fc3a1ddc0b9a87153b9a9713b3c9ae5cc27777f98b8e730044c
+  status: 0

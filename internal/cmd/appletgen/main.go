@@ -8,7 +8,8 @@
 //   - applets/all/<name>_js.go, one file for each name that the browser
 //     build lists and cannot run, which adds a command that fails (W139).
 //   - applets/all/<name>_tinygo.go, the same for each name that a build by
-//     TinyGo lists and does not hold outside a browser (D78, D80).
+//     TinyGo lists and does not hold outside a browser (D78, D80). The file
+//     holds for wasip1 too, for a name that no build for WASI holds (D89).
 //   - applets/cmd/<name>/main.go, the standalone binary of each applet that
 //     has a package under applets/.
 //
@@ -110,6 +111,9 @@ type row struct {
 	// TinyGo is false for an applet that a build by TinyGo does not hold
 	// outside a browser, such as curl, which needs TLS (D78, D80).
 	TinyGo *bool `yaml:"tinygo"`
+	// Wasip1 is false for an applet that no build for WASI holds, such as
+	// dig, whose module does not build there (D89).
+	Wasip1 *bool `yaml:"wasip1"`
 	// Windows is true for a command that a build has by default only on
 	// Windows, such as cygpath. Its own tag adds it on every system.
 	Windows bool `yaml:"windows"`
@@ -132,6 +136,12 @@ func (r row) browserLacks() bool {
 // and does not run it outside a browser (D78, D80). A guest builds with Go only (D52).
 func (r row) tinygoLacks() bool {
 	return r.Guest || r.TinyGo != nil && !*r.TinyGo
+}
+
+// wasip1Lacks reports whether a build for WASI lists the name of the row r
+// and does not run it (D89).
+func (r row) wasip1Lacks() bool {
+	return r.Wasip1 != nil && !*r.Wasip1
 }
 
 // shells are the names that start a shell, which are never applets (D48).
@@ -415,6 +425,12 @@ func versionLine(r row, ref reference) string {
 		// curl adds the system, its libraries and their releases, which
 		// the manifest does not pin.
 		return fmt.Sprintf("curl %s", ref.Release)
+	case r.Name == "dig":
+		return fmt.Sprintf("DiG %s", ref.Release)
+	case r.Reference == "bind" || r.Reference == "ldns":
+		// nslookup -version and drill -v name the program and the release.
+		// drill adds the release of its library.
+		return fmt.Sprintf("%s %s", r.Name, ref.Release)
 	case r.Reference == "brotli" || r.Reference == "lzip":
 		// each names itself and its release alone
 		return fmt.Sprintf("%s %s", ref.Program, ref.Release)
@@ -462,7 +478,8 @@ func init() {
 // (W139), and only a build for Windows has an applet for Windows by
 // default. A guest needs a process of its own and the packages of Go that
 // TinyGo lacks (D52, D65). A build by TinyGo leaves out an applet that needs
-// TLS (D78), but not in a browser, which speaks TLS itself (D80).
+// TLS (D78), but not in a browser, which speaks TLS itself (D80). A build
+// for WASI leaves out an applet whose module does not build there (D89).
 func constraint(r row, tag string) string {
 	byDefault := "!no_applets"
 	if r.Windows {
@@ -481,6 +498,9 @@ func constraint(r row, tag string) string {
 		line += " && !tinygo"
 	default:
 		line += " && (!tinygo || js)"
+	}
+	if r.wasip1Lacks() {
+		line += " && !wasip1"
 	}
 	if r.Bits64 {
 		line += " && !386 && !arm && !mips && !mipsle"
@@ -509,7 +529,11 @@ func init() {
 // the applet (D80), or the file of lackFile for a name that it lacks.
 func tinygoLackFile(r row) string {
 	tag := Tag(r.Name)
-	line := fmt.Sprintf("tinygo && (!no_applets || %s) && !no_%s && !js", tag, tag)
+	build := "tinygo"
+	if r.wasip1Lacks() {
+		build = "(tinygo || wasip1)"
+	}
+	line := fmt.Sprintf(build+" && (!no_applets || %s) && !no_%s && !js", tag, tag)
 	return header + fmt.Sprintf(`//go:build %s
 
 package all
@@ -521,10 +545,14 @@ func init() {
 }
 
 // cmdFile returns applets/cmd/<name>/main.go for the row r. TinyGo finds no
-// file to build for an applet that needs TLS (D78).
+// file to build for an applet that needs TLS (D78), and no compiler finds one
+// for a system that lacks the applet (D89).
 func cmdFile(r row) string {
 	build := ""
-	if r.tinygoLacks() {
+	switch {
+	case r.wasip1Lacks():
+		build = "//go:build !tinygo && !js && !wasip1\n\n"
+	case r.tinygoLacks():
 		build = "//go:build !tinygo\n\n"
 	}
 	return header + build + fmt.Sprintf(`// Command %s is the applet %s of hail as a binary of its own (D54).

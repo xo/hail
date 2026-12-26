@@ -291,7 +291,8 @@ CGO_ENABLED=0 go build -tags no_applets .
 On Linux on amd64, a build without symbols is 90 MB with every applet, 34 MB
 without Python and Perl, and 12 MB with none. TinyGo and the browser build
 have no Python and no Perl. A build by TinyGo has `curl` and `wget` only in the
-browser. There they reach the sites that allow it.
+browser. There they reach the sites that allow it. A build by TinyGo and the
+browser build have no `dig`, no `drill` and no `nslookup`.
 [applets/manifest.yaml](applets/manifest.yaml) lists the applets.
 
 ### Jumping to a directory with z

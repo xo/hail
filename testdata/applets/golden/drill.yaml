@@ -1,0 +1,49 @@
+# The answers of drill 1.9.2 to the cases in testdata/applets/drill.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: drill 1.9.2
+cases:
+- name: a bad port
+  stdout: ""
+  stderr: "Error: <port> could not be converted\n"
+  status: 1
+- name: a bad size
+  stdout: ""
+  stderr: "Error: <bufsize> could not be converted\n"
+  status: 1
+- name: a bad address for -x
+  stdout: ""
+  stderr: "Error: Syntax error: cannot parse IPv4 address\n\n"
+  status: 1
+- name: a bad address of the source
+  stdout: ""
+  stderr: |
+    -I must be a valid IP[v6] address.
+  status: 1
+- name: a name with an empty label
+  stdout: ""
+  stderr: "Error: error in making qname\n"
+  status: 1
+- name: an option without its value
+  stdout: ""
+  stderr: "drill: option requires an argument -- 'p'\nUnknown argument: -?, use -h to see usage\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "drill: invalid option -- 'Z'\nUnknown argument: -?, use -h to see usage\n"
+  status: 1
+- name: an unknown plus option
+  stdout: ""
+  stderr: "Error: Unsupported argument after '+'\n"
+  status: 1
+- name: a file of servers that is not there
+  stdout: ""
+  stderr: "Warning: Could not create a resolver structure: Could not open the files (none)\nTry drill @localhost if you have a resolver running on your machine.\n"
+  status: 1
+- name: a file of keys that is not there
+  stdout: ""
+  stderr: "Error opening none: No such file or directory\nError: Could not parse the key file none: General LDNS error\n"
+  status: 1
+- name: a file of a message that is not there
+  stdout: ""
+  stderr: "Unable to open file for reading: No such file or directory\nError parsing hex file: General LDNS error\n"
+  status: 0

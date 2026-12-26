@@ -892,6 +892,33 @@ of their own, and never `~/.ssh`.
 - Under TinyGo, add `-no-debug` for `applets/ssh` and `applets/sshd`, and give
   the build of one package ten minutes (W223).
 
+### Testing dig, drill and nslookup
+
+Most cases of these three applets need a server of DNS. So they are not in
+`testdata/applets`. Each applet has them in `testdata/cases.yaml` of its package,
+with the answers of its reference in `testdata/golden.yaml`. The test starts the
+server of `applets/internal/dnsclient/dnstest` on free ports of 127.0.0.1 and ::1
+and runs the applet. No test reaches the internet.
+
+- In the field `run`, `@S` is the server on 127.0.0.1 and `PORT` is its port.
+- The harness masks the ID, the times and the ports.
+- `differs` gives the reason for a difference from the reference. `want` holds
+  the output of the applet, or `old` and `new` hold the changed text.
+- `files` holds the files of a case, such as a list of servers.
+
+To record the answers after a change to the cases or to the server, install
+BIND 9.20.32 and ldns 1.9.2, and run this for one package at a time on Linux:
+
+```bash
+contrib/contain.sh timeout 500 go test ./applets/dig -run TestGolden -record
+```
+
+nslookup of BIND loses lines of its input on a busy host. The recorder runs such a
+case ten times and keeps the longest answer.
+
+A build by TinyGo does not hold these packages (D89), so their tests run under Go
+only.
+
 ### A case on a terminal
 
 The standard input, output and error of a case are pipes. A case that

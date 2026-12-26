@@ -5214,6 +5214,33 @@ off. These parts are open:
 - A service for `-y` and `-z` that puts each field in a string of its own, in
   place of the character `|`. The resolver of Go joins these strings.
 
+## W258. The applets dig and drill: Done
+
+`dig` follows BIND 9.20.32, and `drill` follows ldns 1.9.2. Both use the engine
+`applets/internal/dnsclient` on the module of D89. "dig, drill and nslookup" of
+[APPLETS.md](APPLETS.md) lists what is in and what is out. These parts are
+left:
+
+- `~/.digrc`. A maintainer decides whether `dig` reads it.
+- TSIG, which is `-k` and `-y` of `dig` and `-y` of `drill`.
+- HTTP/2 for `dig +https`. The applet speaks HTTP/1.1, which a server can refuse.
+- The proof that a name does not exist, for `drill -S`.
+
+The tests ran on Linux, macOS 15, Windows 11, FreeBSD, NetBSD and OpenBSD on
+2026-12-26. They found two faults that `dig` shared with other applets:
+
+- On macOS, a certificate of an unknown authority counted as wrong in another
+  way, for `curl` and `wget` too. Go gives that fault as a text there.
+- On Windows, a question to a port that no program reads waited until its time
+  was over. Go turns the report of Windows off, and `Dial` turns it on again, for
+  `nc -u` too.
+
+## W259. The applet nslookup: Done
+
+`nslookup` follows BIND 9.20.32, with arguments and with its own prompt, on the
+engine of W258. It has no history and no completion, as the program of BIND.
+The tests ran on the same systems as those of `dig`.
+
 ## W260. The next applets, in tiers
 
 The maintainer chose these commands on 2026-12-26, after `whois`, `ping`, `mtr`,

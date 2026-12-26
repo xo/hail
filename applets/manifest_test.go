@@ -65,6 +65,9 @@ type row struct {
 	// TinyGo is false for an applet that a build by TinyGo lists and does
 	// not hold outside a browser, such as curl (D78, D80).
 	TinyGo *bool `yaml:"tinygo"`
+	// Wasip1 is false for an applet that a build for WASI lists and does not
+	// hold, such as dig (D89).
+	Wasip1 *bool `yaml:"wasip1"`
 	// Windows is true for a command that a build has by default only on
 	// Windows, such as cygpath.
 	Windows bool `yaml:"windows"`
@@ -152,6 +155,9 @@ func TestTheManifestIsConsistent(t *testing.T) {
 		}
 		if r.TinyGo != nil && (*r.TinyGo || r.Package == "" || r.Guest) {
 			t.Errorf("%s: tinygo can only be false, on a row with a package that is not a guest", r.Name)
+		}
+		if r.Wasip1 != nil && (*r.Wasip1 || r.TinyGo == nil || r.Browser == nil) {
+			t.Errorf("%s: wasip1 can only be false, on a row whose fields tinygo and browser are false", r.Name)
 		}
 		for _, l := range r.Lists {
 			if !slices.Contains(lists, l) && l != other {

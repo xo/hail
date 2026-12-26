@@ -34,11 +34,12 @@ func SystemHost() Host {
 		IPC:      systemIPC{},
 		// NetConfig speaks rtnetlink on Linux, and reads the routing
 		// socket on macOS and the BSD systems.
-		NetConfig: systemNetConfig{},
-		Resolver:  systemSockets{},
-		Sockets:   systemSockets{},
-		Pinger:    systemPinger{},
-		Fetch:     systemFetcher(),
+		NetConfig:   systemNetConfig{},
+		NameServers: systemNameServers(),
+		Resolver:    systemSockets{},
+		Sockets:     systemSockets{},
+		Pinger:      systemPinger{},
+		Fetch:       systemFetcher(),
 	}
 }
 

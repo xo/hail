@@ -11,6 +11,7 @@ godebug (
 )
 
 require (
+	codeberg.org/miekg/dns v0.6.158
 	github.com/andybalholm/brotli v1.3.0
 	github.com/goccy/go-perl v0.4.0
 	github.com/goccy/go-python v0.4.0

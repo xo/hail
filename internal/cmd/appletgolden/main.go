@@ -261,6 +261,11 @@ func referenceLine(name string) (string, error) {
 	case "ping", "ping6":
 		// ping of iputils takes only -V.
 		flag = "-V"
+	case "dig", "drill":
+		// dig takes --version as a name, and drill takes only short flags.
+		flag = "-v"
+	case "nslookup":
+		flag = "-version"
 	case "clear", "reset":
 		// The programs of ncurses take only -V.
 		flag = "-V"
@@ -290,6 +295,10 @@ func referenceLine(name string) (string, error) {
 		if i := strings.LastIndex(first, "."); len(first)-i == len(".20251230") {
 			first = first[:i]
 		}
+	case "drill":
+		// "drill version 1.9.2 (ldns version 1.9.2)"
+		first, _, _ = strings.Cut(first, " (")
+		first = strings.Replace(first, " version ", " ", 1)
 	case "unzip", "zipinfo":
 		// "UnZip 6.00 of 20 April 2009, by Info-ZIP.  Maintained by ..."
 		if i := strings.Index(first, ".  "); i >= 0 {

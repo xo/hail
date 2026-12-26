@@ -1,0 +1,23 @@
+# The cases of the applet dig (D51, W258). internal/cmd/appletgolden records
+# the answers of dig of BIND to them in golden/dig.yaml. No case
+# here reaches a server. The cases with a server are in
+# applets/dig/testdata/cases.yaml.
+cases:
+  - name: the version
+    args: [dig, "-v"]
+  - name: a bad port
+    args: [dig, "-p", "x", "a.test"]
+  - name: a port that is too large
+    args: [dig, "-p", "65536", "a.test"]
+  - name: a name with an empty label
+    args: [dig, "@127.0.0.1", "a..b"]
+  - name: a label that is too long
+    args: [dig, "@127.0.0.1", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+  - name: a bad address of the source
+    args: [dig, "-b", "x", "@127.0.0.1", "a.test"]
+  - name: a bad address for -x
+    args: [dig, "@127.0.0.1", "-x", "a..b"]
+  - name: a batch file that is not there
+    args: [dig, "-f", "none"]
+  - name: a bad subnet
+    args: [dig, "+subnet=x", "@127.0.0.1", "a.test"]

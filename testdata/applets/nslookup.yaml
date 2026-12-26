@@ -1,0 +1,15 @@
+# The cases of the applet nslookup (D51, W259). internal/cmd/appletgolden records
+# the answers of nslookup of BIND to them in golden/nslookup.yaml. No case
+# here reaches a server. The cases with a server are in
+# applets/nslookup/testdata/cases.yaml.
+cases:
+  - name: the version
+    args: [nslookup, "-version"]
+  - name: a name with an empty label
+    args: [nslookup, "a..b", "127.0.0.1"]
+  - name: no input
+    args: [nslookup, "-", "127.0.0.1"]
+  - name: a bad option without a name
+    args: [nslookup, "-bogus", "-", "127.0.0.1"]
+  - name: bad numbers
+    args: [nslookup, "-port=x", "-timeout=x", "-retry=x", "-ndots=x", "-", "127.0.0.1"]

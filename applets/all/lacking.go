@@ -1,4 +1,4 @@
-//go:build js || tinygo
+//go:build js || tinygo || wasip1
 
 package all
 
@@ -20,10 +20,11 @@ const lackingStatus = 126
 // js/wasm build", or "TinyGo build" outside a browser, and ends with
 // lackingStatus (W142). The generated files <name>_js.go and
 // <name>_tinygo.go call it, for the rows of applets/manifest.yaml whose
-// field browser or tinygo is false, and for the guests under TinyGo.
+// field browser, tinygo or wasip1 is false, and for the guests under TinyGo.
+// A build for wasip1 by Go names itself wasip1/wasm (D89).
 func addLacking(name string) {
 	build := "TinyGo"
-	if runtime.GOOS == "js" {
+	if runtime.GOOS == "js" || runtime.Compiler != "tinygo" {
 		build = runtime.GOOS + "/" + runtime.GOARCH
 	}
 	add(&applet.Command{

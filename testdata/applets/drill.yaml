@@ -1,0 +1,27 @@
+# The cases of the applet drill (D51, W258). internal/cmd/appletgolden records
+# the answers of drill of ldns to them in golden/drill.yaml. No case
+# here reaches a server. The cases with a server are in
+# applets/drill/testdata/cases.yaml.
+cases:
+  - name: a bad port
+    args: [drill, "-p", "x", "a.test"]
+  - name: a bad size
+    args: [drill, "-b", "x", "a.test"]
+  - name: a bad address for -x
+    args: [drill, "@127.0.0.1", "-x", "x"]
+  - name: a bad address of the source
+    args: [drill, "-I", "x", "a.test"]
+  - name: a name with an empty label
+    args: [drill, "@127.0.0.1", "a..b"]
+  - name: an option without its value
+    args: [drill, "-p"]
+  - name: an unknown option
+    args: [drill, "-Z"]
+  - name: an unknown plus option
+    args: [drill, "+short", "a.test"]
+  - name: a file of servers that is not there
+    args: [drill, "-c", "none", "a.test"]
+  - name: a file of keys that is not there
+    args: [drill, "-k", "none", "@127.0.0.1", "a.test"]
+  - name: a file of a message that is not there
+    args: [drill, "-i", "none"]

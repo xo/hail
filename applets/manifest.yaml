@@ -42,6 +42,11 @@
 # name fails there (D78). In the browser build the browser speaks TLS, and
 # both compilers build the applet (D80).
 #
+# The field wasip1 is false for an applet whose module builds neither with
+# TinyGo nor for the browser and WASI, such as dig (D89). Such a row has the
+# fields browser and tinygo too. A build for WASI lists the name, and the name
+# fails there.
+#
 # The field guest is true for a program that runs only as a copy of hail,
 # such as perl (D52). Its package is a folder under guests/, and it has no
 # binary of its own. The field bits64 is true for a command that no target
@@ -72,7 +77,7 @@ references:
     arch: bc
   bind:
     program: BIND
-    release: "9.20.31"
+    release: "9.20.32"
     license: MPL2
     arch: bind
   binutils:
@@ -193,6 +198,11 @@ references:
     release: "34.4"
     license: LGPL-2.1-or-later GPL-2.0-or-later
     arch: kmod
+  ldns:
+    program: ldns
+    release: "1.9.2"
+    license: BSD
+    arch: ldns
   less:
     program: less
     release: "710"
@@ -906,6 +916,16 @@ applets:
     package: diff
     suites: [diffutils, busybox, toybox]
     reason: The same edits are not the same output. The choice among equal edits follows GNU diffutils.
+  - name: dig
+    lists: [other]
+    tier: "3"
+    job: always
+    browser: false
+    tinygo: false
+    wasip1: false
+    reference: bind
+    package: dig
+    reason: "The maintainer decided on 2026-12-26 that dig is an applet on the module codeberg.org/miekg/dns (D89, W258). The module does not build with TinyGo, for js and for wasip1."
   - name: dir
     lists: [coreutils]
     tier: "3"
@@ -962,6 +982,16 @@ applets:
     lists: [busybox]
     tier: Out
     reason: Package managers and mail tools.
+  - name: drill
+    lists: [other]
+    tier: "3"
+    job: always
+    browser: false
+    tinygo: false
+    wasip1: false
+    reference: ldns
+    package: drill
+    reason: "The maintainer decided on 2026-12-26 that drill is an applet on the engine of dig (D89, W258). It follows drill of ldns."
   - name: du
     lists: [coreutils, busybox]
     tier: "2"
@@ -2032,9 +2062,14 @@ applets:
     reason: "setns fails in a process with more than one thread, and Go has no setns between the fork and execve (D57). W260, tier C."
   - name: nslookup
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    job: always
+    browser: false
+    tinygo: false
+    wasip1: false
     reference: bind
-    reason: "Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51)."
+    package: nslookup
+    reason: "The maintainer decided on 2026-12-26 that nslookup is an applet on the engine of dig (D89, W259). It follows nslookup of BIND, with arguments and with its own prompt."
   - name: ntpd
     lists: [busybox]
     tier: Out

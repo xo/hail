@@ -1,6 +1,6 @@
 # D78. A build by TinyGo has no curl and no wget
 
-Status: Decided. Amends D50, D64 and D76 for a build by TinyGo. Amended by D80 for the browser build.
+Status: Decided. Amends D50, D64 and D76 for a build by TinyGo. Amended by D80 for the browser build. Amended by D89 for the builds that lack an applet.
 
 The maintainer decided on 2026-12-25 that hail waits for a TinyGo that has TLS
 on a host. Until then, a build by TinyGo does not hold an applet that needs

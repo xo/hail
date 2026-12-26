@@ -154,9 +154,11 @@ compressors of W202 to W206, the programs of SSH (W207 to W209) and
 `cygpath` (D74). The same day the maintainer added `shasum` and `gzcat` to
 the list `other`, because scripts for macOS use them (W231), and moved `bc`
 from out to tier 3 (D77, W233).
-On 2026-12-26 the maintainer added `btop`, `nmap`, `ss`, `lscpu`, `lsmem` and
-`lsns` to the list `other`, and took 12 names out. W260 gives the order of the
-names that stay for later.
+On 2026-12-26 the maintainer added `dig` and `drill` to the list `other`, and
+moved `nslookup` from later to tier 3 (D89, W258, W259).
+The same day the maintainer added `btop`, `nmap`, `ss`, `lscpu`, `lsmem` and
+`lsns` to that list, and took 12 names out. W260 gives the order of the names
+that stay for later.
 `applets/manifest_test.go`
 fails on a name of either release with no row, when the variables
 `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
@@ -271,7 +273,7 @@ of coreutils are not repeated.
 | `ip`, `ipaddr`, `iplink`, `iproute`, `iprule` | 3 | Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`. On macOS and the BSD systems it reads the routing socket, and shows these four without changes (W148). |
 | `wget`, `nc` | 3 | Each reaches the network through the parts `Resolver` and `Sockets` of the host (D49). `wget` follows GNU Wget, and `nc` follows openbsd-netcat, which Arch Linux installs (D51). "wget" and "nc" below list what each does (W157). |
 | `ping`, `ping6` | 3 | Each reaches the network through the part `Pinger` of the host, which needs no root on Linux, macOS and Windows. They follow iputils (D51). "ping" below lists what is off (W256). |
-| `nslookup` | Later | It has its own output format and a network to test against. |
+| `nslookup` | 3 | It follows nslookup of BIND, on the engine of `dig` and `drill`. "dig, drill and nslookup" below lists what each does (D89, W259). |
 | `netstat` | Later | The program of net-tools. It shares the reader of sockets with `ss` (W260, tier A). |
 | `ifconfig`, `route`, `arp`, `nameif`, `iptunnel` | Out | The older tools of net-tools, which iproute2 replaced. hail has `ip`. The maintainer took them out on 2026-12-26. |
 | `uuencode`, `uudecode` | 2 | The maintainer moved them to later on 2026-12-06, and asked for them on 2026-12-19 (W152). They follow GNU sharutils 4.15.2: the forms of uuencode and of base64, the mode in the header, and the messages of AutoOpts. "uuencode and uudecode" below lists what differs. |
@@ -2006,6 +2008,76 @@ key `y` or `z`, `mtr` asks for nothing (D88). `TestInfoKeys` and
   of TinyGo on Linux asks the first server of `/etc/resolv.conf` over UDP
   only. On a system with no such part, `-y` and `-z` fail with a message.
 
+### dig, drill and nslookup
+
+`dig` and `nslookup` follow BIND 9.20.32, and `drill` follows ldns 1.9.2. The
+three share the engine `applets/internal/dnsclient`, on the module
+`codeberg.org/miekg/dns` (D89, W258, W259). The output, the messages and the
+exit statuses are those of the references. The help is in the words of hail
+(D53).
+
+The engine sends a question over UDP, and asks again over TCP when the answer
+says that it is cut. Each question has an ID from `crypto/rand` and a port of its
+own. An answer counts only when it comes from the asked server, with the same ID
+and the same question. The engine bounds the size of a message, the pointers of a
+name, the number of messages of a transfer, and each wait. The output holds
+no control character of an answer.
+
+**Where the servers come from.** On Linux, macOS and the BSD systems, the
+engine reads `/etc/resolv.conf`. macOS writes this file for the servers of its
+first network, and leaves out the servers that it uses for one domain only, such
+as those of a VPN. Windows has no such file. There the part
+`NameServers` of the host asks `GetAdaptersAddresses` for the servers of the
+adapters that are up. The engine takes no search domains from Windows. If the
+system names no server, the applets ask the host itself, as the references do.
+
+| System | dig, drill and nslookup |
+| --- | --- |
+| Linux | In a build by Go. Tested against the references. |
+| macOS, Windows, FreeBSD, NetBSD, OpenBSD | In a build by Go. The tests and a question to the server of the system ran there on 2026-12-26, on amd64. |
+| Linux with TinyGo, the browser, WASI | Left out, because the module does not build there (D89). The name gives an error and the status 126. |
+
+**dig** has the query options of BIND, and these are out or differ:
+
+- It does not read `~/.digrc`.
+- `-k` and `-y`, which sign a question with TSIG, give an error. So do
+  `+proxy`, `+proxy-plain` and a certificate of the client for `+tls`.
+- `+https` speaks HTTP/1.1. BIND speaks HTTP/2 only.
+- `+tls` and `+https` check the certificate as in BIND, only with `+tls-ca`.
+  Without a file, `+tls-ca` trusts the authorities that `curl` of hail trusts
+  (D83).
+- A name in Punycode stays in ASCII. BIND with libidn2 shows it in the
+  script of the language on a terminal.
+- An option `+u...` that BIND does not know and passes over is an error.
+- The line of statistics of a transfer with IXFR counts the records. BIND
+  writes 1.
+- `+nssearch` works with one server too, where BIND says that it reached none.
+
+**drill** has `-T`, `-S` and `-D`, and these are out or differ:
+
+- `-S` checks the signatures from the record up to a key of `-k`. It does not
+  prove that a name does not exist, and does not check the proof of a wildcard.
+- `-T` with `-k` gives an error that names `-S`, and `-T` together with `-S` is
+  an error. `-y` is an error.
+- It passes over an answer with another ID or another question. drill of ldns
+  takes it.
+- `-S` names the key that made the signature. drill of ldns names the first
+  key of the file.
+- `-S` stops after 64 checks and 512 lines.
+
+**nslookup** has the form with arguments and the form with commands, and these
+differ:
+
+- `example.test 127.0.0.1` as a command asks that server for this name. BIND
+  ignores the server there, against its manual page.
+- An answer that nslookup cannot read, or a transfer, does not end the form
+  with commands. BIND ends there.
+- `set d2` has no effect. `set type=ixfr` is an error.
+
+A server of the tests on 127.0.0.1 and ::1 gives every answer.
+`applets/internal/dnsclient/dnstest` holds that server, its zones and its broken
+answers. CONTRIBUTING.md says how to record the answers of the references.
+
 ### The programs of SSH
 
 `ssh`, `sshd`, `scp`, `sftp`, `sftp-server`, `ssh-keygen`, `ssh-agent` and
@@ -2526,6 +2598,9 @@ type Host struct {
 
 	Resolver Resolver // the addresses of names, for nc and wget
 	Sockets  Sockets  // connections, listeners and datagrams, for nc and wget
+	// NameServers gives the servers of DNS on Windows, for dig, drill and
+	// nslookup. It is nil where /etc/resolv.conf names them.
+	NameServers NameServers
 	Fetch    Fetcher  // the requests of a browser, for curl and wget, nil outside one
 
 	Params Params // the parameters of the kernel, for sysctl outside Linux
@@ -2788,7 +2863,9 @@ cannot run. The name keeps its link in `/usr/bin`, so a user who types
 field too, such as `uptime`, `w` and `mount`. Its tag adds only the command
 that fails. A row with `tinygo: false`, such as `curl`, does the same for a
 build by TinyGo, in `applets/all/<name>_tinygo.go` (D78). Its tags leave out
-the browser build, where TinyGo builds the applet too (D80). Each guest has
+the browser build, where TinyGo builds the applet too (D80). A row with
+`wasip1: false`, such as `dig`, has the other two fields too. The file for
+TinyGo then holds for WASI with both compilers (D89). Each guest has
 such a file for every build by TinyGo. The generator joins the tools of rule 13 of AGENTS.md, and rules 4, 12 and
 14 do not apply to it.
 
