@@ -128,6 +128,11 @@ func (l *Line) Peek(x int) (p Packed, extended, ok bool) {
 	return p, false, true
 }
 
+// EntryFlags returns the flags in the short form of the cell at x, which the line
+// holds. For a cell with a long form, they are from the time that it got one, as
+// in C, and say what the cell was then.
+func (l *Line) EntryFlags(x int) CellFlags { return CellFlags(l.cells[x].flags) }
+
 // cell returns the cell at x, which the line holds.
 func (l *Line) cell(t *char.Table, x int) Cell {
 	p, extended, _ := l.Peek(x)

@@ -432,9 +432,7 @@ func TestCopyModeAgreesWithC(t *testing.T) {
 
 // randomHostStep returns a step that the user of the mode did not ask for.
 func randomHostStep(r *rand.Rand) copyStep {
-	// A line can go over an old one. The place of a tab that is gone still counts
-	// as a tab for an expression in C, so the lines here have none.
-	lines := slices.DeleteFunc(strings.Split(copyText, "\n"), func(l string) bool { return strings.Contains(l, "\t") })
+	lines := strings.Split(copyText, "\n")
 	some := func(n int) string {
 		var out strings.Builder
 		for range 1 + r.IntN(n) {
@@ -475,6 +473,19 @@ func TestCopyModeChangesAgreeWithC(t *testing.T) {
 			compareCopy(t, copyTestWidth, copyTestHeight, copyText, steps)
 		})
 	}
+}
+
+// TestSearchOverTabAgreesWithC looks for characters that replaced a tab, the
+// rest of a wide character, or a tab that replaced one of those.
+func TestSearchOverTabAgreesWithC(t *testing.T) {
+	t.Parallel()
+	const text = "a\tb\r\x1b[Cxyz\r\n\u65e5\u672c\rxyz\r\n\u65e5\u672c\u8a9e and\r\tb\r\n"
+	var steps []copyStep
+	for _, expr := range []string{"x", "y", "yz", "a.b", "a[^x]", "[[:space:]]b", "\u8a9e?b", "axyz"} {
+		steps = append(steps, copyStep{1, "history-top", nil}, copyStep{1, "search-forward", []string{expr}},
+			copyStep{1, "history-bottom", nil}, copyStep{1, "search-backward", []string{expr}})
+	}
+	compareCopy(t, 30, 8, text, steps)
 }
 
 // copyTestSeeds returns the first seed, their number and the number of steps.

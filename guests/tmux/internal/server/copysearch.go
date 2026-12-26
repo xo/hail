@@ -270,21 +270,24 @@ func (n *needle) find(text string, inside bool) []int {
 }
 
 // cellText returns the text of a cell for an expression. It is empty for the
-// columns after the first of a wide character. In C, a character that replaced a
-// tab still counts as a tab here, because the short form of its cell keeps the
-// flag. The grid does not show that flag, so the character counts as itself.
+// columns after the first of a wide character. As in C, a cell with a long form
+// counts as what it was when it got that form. A character that replaced a tab
+// is still a tab, and a tab that replaced such a character has no text.
 func cellText(g *grid.Grid, l *grid.Line, x, y int) string {
 	p, extended, ok := l.Peek(x)
-	switch {
-	case !ok:
+	if !ok {
 		return " "
-	case p.Flags&grid.FlagPadding != 0:
+	}
+	switch flags := l.EntryFlags(x); {
+	case flags&grid.FlagPadding != 0:
 		return ""
-	case p.Flags&grid.FlagTab != 0:
-		return "\t"
 	case !extended:
 		b, _ := p.Char.Byte()
 		return string([]byte{b})
+	case flags&grid.FlagTab != 0:
+		return "\t"
+	case p.Flags&grid.FlagTab != 0:
+		return ""
 	}
 	c := g.Cell(x, y)
 	return c.Data.String()

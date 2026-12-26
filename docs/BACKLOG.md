@@ -5505,6 +5505,10 @@ base. Nobody reported them to tmux. A maintainer decides whether to.
   outside of the window when the cursor of a floating pane is above it. An
   example is `new-pane -x 40% -Y -2` with a window of 40 by 12 and a terminal of 20
   by 15. It then does not draw some changes. The port shows the top of the window.
+- A character that replaced a tab still counts as a tab in a search with a
+  regular expression, and a character that replaced the second half of a wide one
+  counts as nothing. The search does not find such a character. The port does the
+  same, because W281 follows C.
 - customize-mode with its preview in a pane of 12 rows or less draws a list
   that is higher than its screen.
 
