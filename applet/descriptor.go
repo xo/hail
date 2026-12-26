@@ -10,7 +10,7 @@ type Descriptors interface {
 }
 
 // RawDescriptor is a descriptor of the process that the applet does not
-// own. It gives only its number, and never closes it.
+// own. It gives its number, reads and writes, and never closes it.
 type RawDescriptor int
 
 // Fd returns the number of the descriptor.

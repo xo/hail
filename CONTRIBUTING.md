@@ -1091,6 +1091,30 @@ mounts of the host:
 unshare --map-root-user --mount go run ./internal/cmd/appletgolden mount umount
 ```
 
+### Testing gpgv against GnuPG
+
+The applet `gpgv` decides what a script trusts. So its tests in `applets/gpgv` compare
+it with gpgv of GnuPG 2.4.9 on many broken and hostile files. The package
+`applets/internal/pgp/pgptest` makes the keys and the signatures. The files in
+`applets/gpgv/testdata` come from gpg of the same release, and those in
+`testdata/debian` from Debian. No test needs the network.
+
+`TestReference` compares the answers on each file of `pgptest`. A case where hail is
+stricter is in the table `differs`, with its reason. Three more tests change good files,
+and fail when hail trusts something that the reference does not. `TestRandom` makes
+random changes, `TestSubpackets` adds each type of subpacket, and `TestFlippedBit`
+changes each bit of some files. The last one only runs when `HAIL_GPGV_RUNS` is set.
+Run them for longer after a change of the applet or of `applets/internal/pgp`, with a new
+seed. `TestRandom` writes each file that fails into `TMPDIR`:
+
+```bash
+HAIL_GPGV_RUNS=60000 HAIL_GPGV_SEED=7 contrib/contain.sh timeout 900 \
+	go test ./applets/gpgv -run 'TestRandom|TestSubpackets|TestFlippedBit' -v -timeout 890s
+```
+
+They skip when the gpgv on `PATH` is not of that release. The readers have the fuzz
+targets `FuzzPackets`, `FuzzArmor`, `FuzzRing` and `FuzzKeybox`.
+
 ### A case on a terminal
 
 The standard input, output and error of a case are pipes. A case that

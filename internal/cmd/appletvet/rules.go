@@ -394,6 +394,10 @@ var allowImports = set(
 	// the list of public suffixes, for the cookies of curl, read on
 	// 2026-12-25. It only looks up a name in a table of the build.
 	"golang.org/x/net/publicsuffix",
+	// the old algorithms of OpenPGP, for gpgv, read on 2026-12-27. They only
+	// compute. RIPEMD-160 has no Clone, so package pgp copies its state with
+	// reflect.
+	"crypto/dsa", "golang.org/x/crypto/ripemd160", "reflect",
 	// the names of IDN in the form of ASCII, for whois, read on 2026-12-26.
 	// It computes with tables of the build.
 	"golang.org/x/net/idna",

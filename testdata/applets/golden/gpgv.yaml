@@ -1,0 +1,728 @@
+# The answers of gpgv (GnuPG) 2.4.9 to the cases in testdata/applets/gpgv.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: gpgv (GnuPG) 2.4.9
+cases:
+- name: the default keyring trustedkeys.gpg
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: the default keyring in GNUPGHOME
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: the default keyring in HOME
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: --homedir comes before GNUPGHOME
+  stdout: "[GNUPG:] ERROR add_keyblock_resource 33554433\n[GNUPG:] NEWSIG\n[GNUPG:] ERROR keydb_search 33554445\n[GNUPG:] ERROR keydb_search 33554445\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: unknown type of key resource 'trustedkeys.kbx'\ngpgv: keyblock resource '/w/./a/trustedkeys.kbx': General error\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: no keyring
+  stdout: "[GNUPG:] ERROR add_keyblock_resource 33554433\n[GNUPG:] NEWSIG\n[GNUPG:] ERROR keydb_search 33554445\n[GNUPG:] ERROR keydb_search 33554445\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: unknown type of key resource 'trustedkeys.kbx'\ngpgv: keyblock resource '/w/trustedkeys.kbx': General error\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: a keyring without a slash is in the home folder
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: a keyring without a slash is not in the working folder
+  stdout: "[GNUPG:] ERROR add_keyblock_resource 33587281\n[GNUPG:] NEWSIG\n[GNUPG:] ERROR keydb_search 33554445\n[GNUPG:] ERROR keydb_search 33554445\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: keyblock resource '/w/h/ring': No such file or directory\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: a keyring that is not there
+  stdout: "[GNUPG:] ERROR add_keyblock_resource 33587281\n[GNUPG:] NEWSIG\n[GNUPG:] ERROR keydb_search 33554445\n[GNUPG:] ERROR keydb_search 33554445\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: keyblock resource './none': No such file or directory\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: two keyrings, and the first is not there
+  stdout: "[GNUPG:] ERROR add_keyblock_resource 33587281\n[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: keyblock resource './none': No such file or directory\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 2
+- name: a keyring takes the place of the default one
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: a keyring with the prefix gnupg-ring
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: a keyring after a tilde
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: no status lines
+  stdout: ""
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: --quiet
+  stdout: ""
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: --verbose
+  stdout: ""
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: binary signature, digest algorithm SHA512, key algorithm ed25519\n"
+  status: 0
+- name: an abbreviation of an option
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: an ambiguous abbreviation
+  stdout: ""
+  stderr: "gpgv: option \"--ver\" is ambiguous\n"
+  status: 2
+- name: an unknown option
+  stdout: ""
+  stderr: "gpgv: invalid option \"--none\"\n"
+  status: 2
+- name: an unknown short option
+  stdout: ""
+  stderr: "gpgv: invalid option \"-x\"\n"
+  status: 2
+- name: an option without its argument
+  stdout: ""
+  stderr: "gpgv: missing argument for option \"--keyring\"\n"
+  status: 2
+- name: an option after the operands
+  stdout: ""
+  stderr: "gpgv: can't open signed data '--status-fd=1'\ngpgv: can't hash datafile: No such file or directory\n"
+  status: 2
+- name: two dashes
+  stdout: ""
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: --status-fd 2
+  stdout: ""
+  stderr: "[GNUPG:] NEWSIG\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\ngpgv: Good signature from \"Test <test@example.test>\"\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  status: 0
+- name: a wrong descriptor for the status
+  stdout: ""
+  stderr: "gpgv: Fatal: status-fd is invalid: Bad file descriptor\n"
+  status: 2
+- name: --logger-fd 1
+  stdout: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  stderr: ""
+  status: 0
+- name: the data from the standard input
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: the signature from the standard input
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: the signature from the standard input without operands
+  stdout: ""
+  stderr: "gpgv: no signed data\ngpgv: can't hash datafile: No data\n"
+  status: 2
+- name: the data in two files
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: the data in two files in the wrong order
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: data that is not there
+  stdout: ""
+  stderr: "gpgv: can't open signed data 'none'\ngpgv: can't hash datafile: No such file or directory\n"
+  status: 2
+- name: a signature that is not there
+  stdout: ""
+  stderr: "gpgv: can't open 'none': No such file or directory\ngpgv: verify signatures failed: No such file or directory\n"
+  status: 2
+- name: --weak-digest of the signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Note: signatures using the SHA512 algorithm are rejected\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: --weak-digest in small letters
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Note: signatures using the SHA512 algorithm are rejected\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: --weak-digest of another hash
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: an unknown weak digest
+  stdout: ""
+  stderr: "gpgv: unknown weak digest 'none'\n"
+  status: 2
+- name: --assert-pubkey-algo with the algorithm
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] ASSERT_PUBKEY_ALGO 37A0C45650E70B6D2F81153021D5330BD55E5D95 1 ed25519\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: asserted signer '37A0C45650E70B6D2F81153021D5330BD55E5D95' with algo ed25519\n"
+  status: 0
+- name: --assert-pubkey-algo with another algorithm
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] ASSERT_PUBKEY_ALGO 37A0C45650E70B6D2F81153021D5330BD55E5D95 0 ed25519\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: denied signer '37A0C45650E70B6D2F81153021D5330BD55E5D95' with algo ed25519\n"
+  status: 1
+- name: --output of a signed message
+  stdout: "[GNUPG:] PLAINTEXT 62 1579046400 name\n[GNUPG:] PLAINTEXT_LENGTH 12\n[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+  files:
+  - path: out
+    data: |
+      hello
+      world
+    mode: "644"
+  - path: ring
+    data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+    mode: "644"
+  - path: sig
+    data64: xA0DAAoWIdUzC9VeXZUByxZiBG5hbWVeHlYAaGVsbG8Kd29ybGQKwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+    mode: "644"
+- name: "-o - of a signed message"
+  stdout: |
+    hello
+    world
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: --output of a cleartext message
+  stdout: ""
+  stderr: "gpgv: Signature made Wed Jan 15 12:00:00 2020 UTC\ngpgv:                using EDDSA key 9950336AB6AE904BC982A5DBA1A524BB427752B4\ngpgv:                issuer \"ed@example.test\"\ngpgv: Good signature from \"Ed Test <ed@example.test>\"\n"
+  status: 0
+  files:
+  - path: out
+    data: "hello\nworld\n- dash\n\nend\n"
+    mode: "644"
+  - path: ring
+    data64: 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
+    mode: "644"
+  - path: sig
+    data: "-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA512\n\nhello\nworld  \n- - dash\n\nend\n\n-----BEGIN PGP SIGNATURE-----\n\niIYEARYKAC4WIQSZUDNqtq6QS8mCpduhpSS7QndStAUCXh7+wBAcZWRAZXhhbXBs\nZS50ZXN0AAoJEKGlJLtCd1K0cxUA/1+Yk5N3MtGaaE0bUoncSihtZzXx0j2izTDw\n6DGkA6XoAP4rev52YUZVez0m9OWjnLc8HIgi5D6to89wdJYtbhH0Aw==\n=vRrn\n-----END PGP SIGNATURE-----\n"
+    mode: "644"
+- name: --output with a detached signature
+  stdout: ""
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+  files:
+  - path: msg
+    data: |
+      hello
+      world
+    mode: "644"
+  - path: ring
+    data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+    mode: "644"
+  - path: sig
+    data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+    mode: "644"
+- name: a keybox
+  stdout: "[GNUPG:] NEWSIG sub@example.test\n[GNUPG:] KEYEXPIRED 1583064000\n[GNUPG:] KEY_CONSIDERED 7A0E38C4CFCC6F204C8B4F167900AE63AA28CF3F 0\n[GNUPG:] SIG_ID jqY0Y37cuMFvkpxCEQJHpqsLvTI 2020-01-15 1579089600\n[GNUPG:] GOODSIG FF2A7CEF6A81427E Sub Test <sub@example.test>\n[GNUPG:] VALIDSIG 71F08EC2449E146BA40EB6E4FF2A7CEF6A81427E 2020-01-15 1579089600 0 4 0 22 10 00 7A0E38C4CFCC6F204C8B4F167900AE63AA28CF3F\n"
+  stderr: "gpgv: Signature made Wed Jan 15 12:00:00 2020 UTC\ngpgv:                using EDDSA key 71F08EC2449E146BA40EB6E4FF2A7CEF6A81427E\ngpgv:                issuer \"sub@example.test\"\ngpgv: Good signature from \"Sub Test <sub@example.test>\"\n"
+  status: 0
+- name: good signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: changed data
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: changed signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: no key
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: key with no user ID
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: key with no signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: self signature with MD5
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Note: signatures using the MD5 algorithm are rejected\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: key with flags 0
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: key that authenticates
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: self signature is older than the key
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: public key 21D5330BD55E5D95 is 10 seconds newer than the signature\ngpgv: public key 21D5330BD55E5D95 is 10 seconds newer than the signature\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: self signature with no time
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: public key 21D5330BD55E5D95 is 18262 days newer than the signature\ngpgv: public key 21D5330BD55E5D95 is 18262 days newer than the signature\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: self signature has expired
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: newer self signature takes the right to sign
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: only user ID is revoked
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: expired key and a signature before
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] KEYEXPIRED 1579564800\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] EXPKEYSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: expired key and a signature after
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] KEYEXPIRED 1577923200\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] EXPKEYSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: revoked key and an older revocation
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] REVKEYSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: bad revocation
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: revoked by its designated revoker
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 75D4AE5D3ACB1E635BE3A32D1D44D6310C28F093 0\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] REVKEYSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: subkey without a back signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] ERRSIG 9ADA0B6F0104D887 22 10 00 1579046400 1 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: WARNING: signing subkey 9ADA0B6F0104D887 is not cross-certified\ngpgv: please see https://gnupg.org/faq/subkey-cross-certify.html for more information\ngpgv: Can't check signature: General error\n"
+  status: 2
+- name: subkey with a bad back signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] ERRSIG 9ADA0B6F0104D887 22 10 00 1579046400 1 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: WARNING: signing subkey 9ADA0B6F0104D887 has an invalid cross-certification\ngpgv: Can't check signature: General error\n"
+  status: 2
+- name: subkey with a back signature of the wrong type
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] ERRSIG 9ADA0B6F0104D887 22 10 00 1579046400 1 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: WARNING: signing subkey 9ADA0B6F0104D887 is not cross-certified\ngpgv: please see https://gnupg.org/faq/subkey-cross-certify.html for more information\ngpgv: Can't check signature: General error\n"
+  status: 2
+- name: subkey with a back signature with MD5
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] ERRSIG 9ADA0B6F0104D887 22 10 00 1579046400 1 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: Note: signatures using the MD5 algorithm are rejected\ngpgv: WARNING: signing subkey 9ADA0B6F0104D887 has an invalid cross-certification\ngpgv: Can't check signature: General error\n"
+  status: 2
+- name: subkey without flags
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID dQVJ3J6ZnpvGQlwQJSG0m3bDUuk 2020-01-15 1579046400\n[GNUPG:] GOODSIG 9ADA0B6F0104D887 Test <test@example.test>\n[GNUPG:] VALIDSIG 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: subkey bound by another key
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 3\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 3\n[GNUPG:] ERRSIG 9ADA0B6F0104D887 22 10 00 1579046400 9 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\n[GNUPG:] NO_PUBKEY 9ADA0B6F0104D887\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: subkey of an expired key
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEYEXPIRED 1579564800\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] KEYEXPIRED 1579564800\n[GNUPG:] SIG_ID dQVJ3J6ZnpvGQlwQJSG0m3bDUuk 2020-01-15 1579046400\n[GNUPG:] EXPKEYSIG 9ADA0B6F0104D887 Test <test@example.test>\n[GNUPG:] VALIDSIG 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: revoked subkey
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID dQVJ3J6ZnpvGQlwQJSG0m3bDUuk 2020-01-15 1579046400\n[GNUPG:] REVKEYSIG 9ADA0B6F0104D887 Test <test@example.test>\n[GNUPG:] VALIDSIG 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: revoked subkey with a newer binding
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID dQVJ3J6ZnpvGQlwQJSG0m3bDUuk 2020-01-15 1579046400\n[GNUPG:] REVKEYSIG 9ADA0B6F0104D887 Test <test@example.test>\n[GNUPG:] VALIDSIG 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: signature of the primary key beside a revoked subkey
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: signature is older than the key
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1577750400 39 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Tue Dec 31 00:00:00 2019 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: public key 21D5330BD55E5D95 is 1 day newer than the signature\ngpgv: Can't check signature: Time conflict\n"
+  status: 2
+- name: signature has no time
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 0 39 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Thu Jan  1 00:00:00 1970 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: public key 21D5330BD55E5D95 is 18262 days newer than the signature\ngpgv: Can't check signature: Time conflict\n"
+  status: 2
+- name: signature expires late
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID HlNV2EVxf0ChZFmLJoqdX6vkR8E 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 3994965504 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: Signature expires Sun Aug  5 00:38:24 2096 UTC\n"
+  status: 0
+- name: time is not hashed
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 0 39 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Thu Jan  1 00:00:00 1970 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: public key 21D5330BD55E5D95 is 18262 days newer than the signature\ngpgv: Can't check signature: Time conflict\n"
+  status: 2
+- name: critical subpacket 5
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID 1nXU7/JgXtBt84DUcrFpXi4U3DY 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: subpacket of type 5 too short\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 2
+- name: critical subpacket 11
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID wCyYukjwL8LEFXwDM17wUGdi5ko 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: critical subpacket 22
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID No93L5MriKcARQlOGnFHLoiDEK0 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: critical subpacket 27
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID pcRhU6ALpnWLawHw2BMd3tg4wR4 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: critical subpacket 32
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID Ms3G7g1lhymRbjb/TfOWtv25ODA 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: critical subpacket 39
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: assuming bad signature from key 21D5330BD55E5D95 due to an unknown critical bit\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: critical notation preferred-email-encoding
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID 6o30ZbNITVOpjKe6lAPQkI/DFF0 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] NOTATION_NAME preferred-email-encoding@pgp.com\n[GNUPG:] NOTATION_FLAGS 1 1\n[GNUPG:] NOTATION_DATA pgpmime\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: signer
+  stdout: "[GNUPG:] NEWSIG x@example.test\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID 6+o2ybHKhmnO6GjMkj+W4Xzn1eI 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv:                issuer \"x@example.test\"\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: issuer only by its hashed ID
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID c4tqcJbEi1lTxUxKGCqSUqvQwNs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 21D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: ID of another key
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID kAgNvcxHVLYQlsATZMW3bWxfCsM 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: hash SHA-256
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID PnhgB0+X3lQ9th3bK5YU8rov9rw 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 8 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: signature of the type 64
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 40 1579046400 32 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: standalone signature of class 0x40\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: Invalid signature class\n"
+  status: 2
+- name: text signature on two carriage returns
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: good and bad
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: good and expired
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID CXMtsRiP+oxVtsDF8sOyoz8feak 2020-01-15 1579046400\n[GNUPG:] EXPSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 1579132800 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Expired signature from \"Test <test@example.test>\"\ngpgv: Signature expired Thu Jan 16 00:00:00 2020 UTC\n"
+  status: 1
+- name: expired and good
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID CXMtsRiP+oxVtsDF8sOyoz8feak 2020-01-15 1579046400\n[GNUPG:] EXPSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 1579132800 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Expired signature from \"Test <test@example.test>\"\ngpgv: Signature expired Thu Jan 16 00:00:00 2020 UTC\n"
+  status: 1
+- name: expired and no key
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID CXMtsRiP+oxVtsDF8sOyoz8feak 2020-01-15 1579046400\n[GNUPG:] EXPSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 1579132800 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Expired signature from \"Test <test@example.test>\"\ngpgv: Signature expired Thu Jan 16 00:00:00 2020 UTC\n"
+  status: 1
+- name: good and MD5
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 1 00 1579046400 5 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Note: signatures using the MD5 algorithm are rejected\ngpgv: Can't check signature: Invalid digest algorithm\n"
+  status: 2
+- name: good and marker
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: message
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: message in the old order of two
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NEWSIG\n[GNUPG:] ERRSIG 1D44D6310C28F093 22 10 00 1579046400 9 75D4AE5D3ACB1E635BE3A32D1D44D6310C28F093\n[GNUPG:] NO_PUBKEY 1D44D6310C28F093\n"
+  stderr: "gpgv: old style (PGP 2.x) signature\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 75D4AE5D3ACB1E635BE3A32D1D44D6310C28F093\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: message without a signature
+  stdout: "[GNUPG:] NODATA 4\n"
+  stderr: "gpgv: no signature found\ngpgv: the signature could not be verified.\nPlease remember that the signature file (.sig or .asc)\nshould be the first file given on the command line.\n"
+  status: 2
+- name: message with a signature too few
+  stdout: ""
+  stderr: "gpgv: number of one-pass packets does not match number of signature packets\ngpgv: can't handle this ambiguous signature data\n"
+  status: 2
+- name: message with the ID of another key
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: message in packets of the compression 0
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: message with data in parts
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: encrypted message
+  stdout: "[GNUPG:] UNEXPECTED 0\n"
+  stderr: "gpgv: verify signatures failed: Unexpected error\n"
+  status: 2
+- name: armor
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: armor with text before
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: armor with headers
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: armor without a checksum
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: armor with an empty line inside
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: armor of the kind public key
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: armor in two blocks
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NEWSIG\n[GNUPG:] ERRSIG 1D44D6310C28F093 22 10 00 1579046400 9 75D4AE5D3ACB1E635BE3A32D1D44D6310C28F093\n[GNUPG:] NO_PUBKEY 1D44D6310C28F093\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 75D4AE5D3ACB1E635BE3A32D1D44D6310C28F093\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: armor in two blocks, bad first
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: armor with spaces at the ends
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: message in armor
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: cleartext
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: cleartext with changed text
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: cleartext with white space at a start
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: cleartext with a line less
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: cleartext with a line more
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: cleartext with text after
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: cleartext with the header of another hash
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 01 1579046400 1 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: WARNING: signature digest conflict in message\ngpgv: Can't check signature: General error\n"
+  status: 2
+- name: cleartext with two lines of hashes
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: cleartext with a line of spaces for the empty line
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: cleartext with an escape too much
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: cleartext with text in the armor of the signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two cleartext messages
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] ERROR proc_pkt.plaintext 89_BAD_DATA\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: WARNING: multiple plaintexts seen\ngpgv: handle plaintext failed: Unexpected error\n"
+  status: 2
+- name: two cleartext messages, bad second
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] ERROR proc_pkt.plaintext 89_BAD_DATA\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: WARNING: multiple plaintexts seen\ngpgv: handle plaintext failed: Unexpected error\n"
+  status: 2
+- name: two cleartext messages with text between
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] ERROR proc_pkt.plaintext 89_BAD_DATA\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: WARNING: multiple plaintexts seen\ngpgv: handle plaintext failed: Unexpected error\n"
+  status: 2
+- name: cleartext with a last empty line
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID jX+cap8CduinprX+PpDR6+8c2zA 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: cleartext with a NUL
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID oL2grh2KMsQzEzczV4BBnjY8cjw 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: cleartext with SHA-1
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID yRPfmc4r/dL/QKBDcW30wjQa5qE 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 2 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: keyring of garbage
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: [don't know]: invalid packet (ctb=67)\ngpgv: keydb_search failed: Invalid packet\ngpgv: [don't know]: invalid packet (ctb=67)\ngpgv: keydb_search failed: Invalid packet\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: two copies of a key, first without the right
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two copies of a key, second without the right
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two copies of a key, second revoked
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two copies of a key, first without a signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two keys
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: direct signature without flags
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: direct signature with an expiry, older
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] KEYEXPIRED 1577923200\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] EXPKEYSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two direct signatures, last without the right
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: two user IDs, newer without the right
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: two user IDs, primary without the right
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv:                 aka \"Second <second@example.test>\"\n"
+  status: 0
+- name: two user IDs, only primary has the right
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: two user IDs, newer with an expiry
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] KEYEXPIRED 1577923200\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] EXPKEYSIG 21D5330BD55E5D95 Second <second@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Second <second@example.test>\"\ngpgv:                 aka \"Test <test@example.test>\"\n"
+  status: 0
+- name: two user IDs, primary with an expiry
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] KEYEXPIRED 1577923200\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] EXPKEYSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv:                 aka \"Second <second@example.test>\"\n"
+  status: 0
+- name: two user IDs of the same time
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Second <second@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Second <second@example.test>\"\ngpgv:                 aka \"Test <test@example.test>\"\n"
+  status: 0
+- name: two user IDs of the same time, first without the right
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: two self signatures of the same time, first without the right
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: newer self signature is bad
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: older self signature after one that has expired
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: newest user ID is revoked and has no right
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: user ID with a revocation of the same time
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Second <second@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Second <second@example.test>\"\n"
+  status: 0
+- name: self signature of the type 18
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two bindings, older without the right
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID dQVJ3J6ZnpvGQlwQJSG0m3bDUuk 2020-01-15 1579046400\n[GNUPG:] GOODSIG 9ADA0B6F0104D887 Test <test@example.test>\n[GNUPG:] VALIDSIG 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two bindings, older without a back signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID dQVJ3J6ZnpvGQlwQJSG0m3bDUuk 2020-01-15 1579046400\n[GNUPG:] GOODSIG 9ADA0B6F0104D887 Test <test@example.test>\n[GNUPG:] VALIDSIG 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: subkey with its revocation before the binding
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID dQVJ3J6ZnpvGQlwQJSG0m3bDUuk 2020-01-15 1579046400\n[GNUPG:] REVKEYSIG 9ADA0B6F0104D887 Test <test@example.test>\n[GNUPG:] VALIDSIG 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two back signatures, first is bad
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] ERRSIG 9ADA0B6F0104D887 22 10 00 1579046400 1 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: WARNING: signing subkey 9ADA0B6F0104D887 has an invalid cross-certification\ngpgv: Can't check signature: General error\n"
+  status: 2
+- name: subkey is a copy of the primary key
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: subkey that another key claims without a back signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 75D4AE5D3ACB1E635BE3A32D1D44D6310C28F093 0\n[GNUPG:] ERRSIG 9ADA0B6F0104D887 22 10 00 1579046400 1 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 69A6D21D35CA7D591FF6081E9ADA0B6F0104D887\ngpgv: WARNING: signing subkey 9ADA0B6F0104D887 is not cross-certified\ngpgv: please see https://gnupg.org/faq/subkey-cross-certify.html for more information\ngpgv: Can't check signature: General error\n"
+  status: 2
+- name: self signature of the future takes the right
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: text message
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID AeRmm/yOALD61/hp832VRfbLKJ4 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two times of the signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID SkMYLEAhVd7nNNLh2iKDNauSnvQ 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two expiries of the signature
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID 9uTL5sZzTzjH39teYIU4x7LfBvc 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two flags of the key, first signs
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: two expiries of the key
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: empty flags
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 1\n[GNUPG:] ERRSIG 21D5330BD55E5D95 22 10 00 1579046400 9 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NO_PUBKEY 21D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Can't check signature: No public key\n"
+  status: 2
+- name: two notations and a policy
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID jkWISRL8YkdMT4tmyyWfs837pEI 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] POLICY_URL p\n[GNUPG:] NOTATION_NAME b@x\n[GNUPG:] NOTATION_FLAGS 0 1\n[GNUPG:] NOTATION_DATA yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n[GNUPG:] NOTATION_DATA yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n[GNUPG:] NOTATION_DATA yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n[GNUPG:] NOTATION_DATA yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n[GNUPG:] NOTATION_NAME a@x\n[GNUPG:] NOTATION_FLAGS 0 1\n[GNUPG:] NOTATION_DATA 1\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: notation that is not hashed
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID VEil5C9JcHa8gWzKBS02u1M/igs 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 00 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: cleartext of raw spaces in the hash line
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: cleartext with a comma
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: signature block after a cleartext
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] BADSIG 21D5330BD55E5D95 Test <test@example.test>\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: BAD signature from \"Test <test@example.test>\"\n"
+  status: 1
+- name: cleartext with two signature blocks
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0
+- name: cleartext with two signature blocks and text
+  stdout: "[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n[GNUPG:] NEWSIG\n[GNUPG:] KEY_CONSIDERED 37A0C45650E70B6D2F81153021D5330BD55E5D95 0\n[GNUPG:] SIG_ID WLTtybAD5bLyuxxkgDRn5REdpOU 2020-01-15 1579046400\n[GNUPG:] GOODSIG 21D5330BD55E5D95 Test <test@example.test>\n[GNUPG:] VALIDSIG 37A0C45650E70B6D2F81153021D5330BD55E5D95 2020-01-15 1579046400 0 4 0 22 10 01 37A0C45650E70B6D2F81153021D5330BD55E5D95\n"
+  stderr: "gpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\ngpgv: Signature made Wed Jan 15 00:00:00 2020 UTC\ngpgv:                using EDDSA key 37A0C45650E70B6D2F81153021D5330BD55E5D95\ngpgv: Good signature from \"Test <test@example.test>\"\n"
+  status: 0

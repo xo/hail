@@ -1,0 +1,1835 @@
+# The cases of the applet gpgv (D51, W290). internal/cmd/appletgolden records
+# the answers of gpgv of GnuPG in golden/gpgv.yaml. The first cases check the
+# options, with files that the gpg of the same release made. The package
+# applets/internal/pgp/pgptest made the keys and the signatures of the other
+# cases, and applets/gpgv/reference_test.go compares all cases of that
+# package with gpgv. Each case names the keyring with a slash, or a home
+# folder of its own, so that no keyring of the host counts.
+#
+# No case holds --help, --warranty or --version, because the texts of GnuPG
+# are under the GPL (D53).
+cases:
+  - name: "the default keyring trustedkeys.gpg"
+    args: [gpgv, "--homedir", ".", "--status-fd", "1", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: trustedkeys.gpg
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "the default keyring in GNUPGHOME"
+    args: [gpgv, "--status-fd", "1", "sig", "msg"]
+    env: [TZ=UTC, GNUPGHOME=/w/home]
+    notree: true
+    files:
+      - path: home
+        dir: true
+      - path: home/trustedkeys.gpg
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "the default keyring in HOME"
+    args: [gpgv, "--status-fd", "1", "sig", "msg"]
+    env: [TZ=UTC, HOME=/w]
+    notree: true
+    files:
+      - path: .gnupg
+        dir: true
+      - path: .gnupg/trustedkeys.gpg
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "--homedir comes before GNUPGHOME"
+    args: [gpgv, "--homedir", "./a", "--status-fd", "1", "sig", "msg"]
+    env: [TZ=UTC, GNUPGHOME=/w/home]
+    notree: true
+    files:
+      - path: home
+        dir: true
+      - path: home/trustedkeys.gpg
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "no keyring"
+    args: [gpgv, "--homedir", ".", "--status-fd", "1", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "a keyring without a slash is in the home folder"
+    args: [gpgv, "--homedir", "h", "--status-fd", "1", "--keyring", "k", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: h
+        dir: true
+      - path: h/k
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "a keyring without a slash is not in the working folder"
+    args: [gpgv, "--homedir", "h", "--status-fd", "1", "--keyring", "ring", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: h
+        dir: true
+      - path: h/x
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "a keyring that is not there"
+    args: [gpgv, "--homedir", ".", "--status-fd", "1", "--keyring", "./none", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "two keyrings, and the first is not there"
+    args: [gpgv, "--homedir", ".", "--status-fd", "1", "--keyring", "./none", "--keyring", "./ring", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "a keyring takes the place of the default one"
+    args: [gpgv, "--homedir", ".", "--status-fd", "1", "--keyring", "./empty", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: trustedkeys.gpg
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: empty
+        data: ""
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "a keyring with the prefix gnupg-ring"
+    args: [gpgv, "--homedir", ".", "--status-fd", "1", "--keyring", "gnupg-ring:./ring", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "a keyring after a tilde"
+    args: [gpgv, "--homedir", ".", "--status-fd", "1", "--keyring", "~/ring", "sig", "msg"]
+    env: [TZ=UTC, HOME=/w]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "no status lines"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "--quiet"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--quiet", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "--verbose"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--verbose", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "an abbreviation of an option"
+    args: [gpgv, "--homed=.", "--keyr=./ring", "--status-f=1", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "an ambiguous abbreviation"
+    args: [gpgv, "--ver", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "an unknown option"
+    args: [gpgv, "--none", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "an unknown short option"
+    args: [gpgv, "-x", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "an option without its argument"
+    args: [gpgv, "--keyring"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "an option after the operands"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "sig", "msg", "--status-fd=1"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "two dashes"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "--status-fd 2"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "2", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "a wrong descriptor for the status"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "77", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "--logger-fd 1"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--logger-fd", "1", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "the data from the standard input"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "sig", "-"]
+    env: [TZ=UTC]
+    stdin64: aGVsbG8Kd29ybGQK
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+  - name: "the signature from the standard input"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "-", "msg"]
+    env: [TZ=UTC]
+    stdin64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "the signature from the standard input without operands"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1"]
+    env: [TZ=UTC]
+    stdin64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+  - name: "the data in two files"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "sig", "a", "b"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: a
+        data64: aGVsbG8K
+      - path: b
+        data64: d29ybGQK
+  - name: "the data in two files in the wrong order"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "sig", "b", "a"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: a
+        data64: aGVsbG8K
+      - path: b
+        data64: d29ybGQK
+  - name: "data that is not there"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "sig", "none"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+  - name: "a signature that is not there"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "none", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "--weak-digest of the signature"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "--weak-digest", "SHA512", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "--weak-digest in small letters"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "--weak-digest", "sha512", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "--weak-digest of another hash"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "--weak-digest", "SHA1", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "an unknown weak digest"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--weak-digest", "none", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "--assert-pubkey-algo with the algorithm"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "--assert-pubkey-algo", "ed25519", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "--assert-pubkey-algo with another algorithm"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "--assert-pubkey-algo", ">=rsa3072", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "--output of a signed message"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--status-fd", "1", "--output", "out", "sig"]
+    env: [TZ=UTC]
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: xA0DAAoWIdUzC9VeXZUByxZiBG5hbWVeHlYAaGVsbG8Kd29ybGQKwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+  - name: "-o - of a signed message"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "-o", "-", "sig"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: xA0DAAoWIdUzC9VeXZUByxZiBG5hbWVeHlYAaGVsbG8Kd29ybGQKwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+  - name: "--output of a cleartext message"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--output", "out", "sig"]
+    env: [TZ=UTC]
+    files:
+      - path: ring
+        data64: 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
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCndvcmxkICAKLSAtIGRhc2gKCmVuZAoKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCmlJWUVBUllLQUM0V0lRU1pVRE5xdHE2UVM4bUNwZHVocFNTN1FuZFN0QVVDWGg3K3dCQWNaV1JBWlhoaGJYQnMKWlM1MFpYTjBBQW9KRUtHbEpMdENkMUswY3hVQS8xK1lrNU4zTXRHYWFFMGJVb25jU2lodFp6WHgwajJpelREdwo2REdrQTZYb0FQNHJldjUyWVVaVmV6MG05T1dqbkxjOEhJZ2k1RDZ0bzg5d2RKWXRiaEgwQXc9PQo9dlJybgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0K
+  - name: "--output with a detached signature"
+    args: [gpgv, "--homedir", ".", "--keyring", "./ring", "--output", "out", "sig", "msg"]
+    env: [TZ=UTC]
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQK
+  - name: "a keybox"
+    args: [gpgv, "--homedir", ".", "--keyring", "./k.kbx", "--status-fd", "1", "sig", "msg"]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: k.kbx
+        data64: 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
+      - path: sig
+        data64: iIcEABYKAC8WIQRx8I7CRJ4Ua6QOtuT/KnzvaoFCfgUCXh7+wBEcc3ViQGV4YW1wbGUudGVzdAAKCRD/KnzvaoFCfiawAQC+vDz+2TX0R+33ZVdBY3YvLIsG155Xiu9UTMRDXpeEygEAgDqi8wvCR8wiFaAu9xHH1JzJ8xn/lbvmPFIF1PqYAQk=
+      - path: msg
+        data64: aGVsbG8Kd29ybGQgIAotIGRhc2gKCmVuZAo=
+  - name: "good signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "changed data"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld!\n"
+  - name: "changed signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP0bGJgdUqy+vr9yINjPwEqWBNJgqESNk/s0uHxgRFD21QEAtNDGq6s5tOdwY0ESLTPCOUW0GFIo7PFndygMlM4F1wM=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "no key"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAcDj5gCh1icip6x1kvrrLXdhZL+0e+XlSLCmgUw3u+wTNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEddSuXTrLHmNb46MtHUTWMQwo8JMFAl4L4QACGwMACgkQHUTWMQwo8JPqKAEA6YpQaDFSfEHAlGV6eW44WUwGrcgMgz1BFMK0lsokkT4A/0h+bEWlkV/ChxvniX5GgAoHnJexO9RSFO2mS9QqWR0G
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "key with no user ID"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYY=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "key with no signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0Pg==
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "self signature with MD5"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWAQAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZUA5gD/UZ1EjotHWE5BW6bHWTfjFUk3rX+Lw6TGIRuZZgqdaVkA/R4DS35/nhxowJogKrS/jzfEsg18KPZgzXqF5B5672EB
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "key with flags 0"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwAACgkQIdUzC9VeXZX6WgD+KAorGYwKIrJzJUmXkYYldycTj9SI8GlqsU8C1ogz7pQBALY25j4pnMJm2gjr9oBUS6s37/q/5GwmjrG6NgJwOZsP
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "key that authenticates"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGyAACgkQIdUzC9VeXZXRcQD9HhgY8kPU4o3eU9/5lIIemxQvDznZ+RQrb1Awu8SyNjYA/R2bP7nWkmKYbqLUIPazrcy00KD0twzGQoG0OHY4hdwC
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "self signature is older than the key"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4PYCGwMACgkQIdUzC9VeXZU/YwEA6LQ6ZW1xCZckO/DWcXvBnfFpAfhGYA6o4C0WcX3C91kA/jx72Kem/ztjrAQbdSD1iyM5D8l3ujYqiEE36OoRW38B
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "self signature with no time"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJyBBMWCgAaFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUCGwMACgkQIdUzC9VeXZXJmwD9GtnFS0TDWrL4GMoYMe14BA3hdTXdcVM9AeeTt5aRTQAA/iwKuLXmvuvgUdjU6A1UJ+CfoMW45N4Shj55qSE0bRcH
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "self signature has expired"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ+BBMWCgAmFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMFAwABUYAACgkQIdUzC9VeXZX5VgEA1Dt8jdw34nMZoXdFAtzKuGLpOOycGyTIxu1wNB2WFoABAMqBzUEJM+zFo93lKtzeveS5TROEJKB+rZ7CzmJq+0IM
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "newer self signature takes the right to sign"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEwngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXg0ygAIbAQAKCRAh1TML1V5dlRI9AP97eBjm4y8tuXMM2Zl/3d+ei3XG5JVaKzUMXv7lZ4HIzQD8CaDvtM/s1BCmFY96wh2G05In93JVp6thhltwT+zlMws=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "only user ID is revoked"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEwnUEMBYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXg0ygAAKCRAh1TML1V5dleh4AP48qSDrt+UZB1QS06a8wxInIMlECyPVoA/dmvAkL4DlOQD/Us2eK50dS/m/QiAo1ay0jk2TpzlkgBZW7IbUdLUnBwU=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "expired key and a signature before"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ+BBMWCgAmFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMFCQAaXgAACgkQIdUzC9VeXZUowgEAjWBk+FCZX2P2kN6RhZWxSKqLVW0xOUlS6Jskx72PqQsBAJINvC3TvxyuKGizxbjRDUplzA3iG/dahPMXA5ixMkMK
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "expired key and a signature after"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ+BBMWCgAmFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMFCQABUYAACgkQIdUzC9VeXZVsaQEAm6AplWLycfRHq3+zlH6CvPvoaUChyv+FRF2LBIfj33oBAPnltl2fTKhwtJWRVEq3nyEpKh5V3Uu+b91rFcgPyBoN
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "revoked key and an older revocation"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbCfAQgFgoAJBYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeDTKABh0CdGV4dAAKCRAh1TML1V5dlZE8AP0SPHy9FN4P18EWnsW10pxWSg8IYgDbQtK28K1FRttXZQEA8bLypxVMk+UNNt7blKVu5kq09SDhSAs3NZAceQYSJw3NGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "bad revocation"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbCdQQgFgoAHRYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeDTKAAAoJECHVMwvVXl2Vzq4BAN7ERD818CPzOPZxo229cJ/l9S4zZwAjLLKgIDil2UILAQCScgzQUt15fYlGwlMTtGyS2yWt38UQ25OVoAIeEkeUDs0YVGVzdCA8dGVzdEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAwAKCRAh1TML1V5dlUyAAQC0E2RmZRdMoD2KUlgX7Hg9tCgL0YZNuIwZMQIeBctGLgD/WeCQz2zToCpu9AADkEtRSjOkFfitqiMOOejJ9paB8wQ=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "revoked by its designated revoker"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbCjQQfFgoANRYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeC+EAFwyAFnXUrl06yx5jW+OjLR1E1jEMKPCTAAoJECHVMwvVXl2VQ+oBALWTZWU2R2mOYZKHeTOylHLrjXpYefeSmvMkszAIiNF4AP4s0XSdEEJLluNxUjUYwe94/Ed4Lix3DijzO1VMgabsBcJ1BCAWCgAdFiEEddSuXTrLHmNb46MtHUTWMQwo8JMFAl4NMoAACgkQHUTWMQwo8JNakgEAuZUn9hmvwLpY2E/A1y4KbnpqntvxDSd1DgiwEXN7r+kA+gM7m9TJwYOHv1ct7C/Q7m5DEvfflTBylyXiIoaGpmMEzRhUZXN0IDx0ZXN0QGV4YW1wbGUudGVzdD7CeAQTFgoAIBYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeC+EAAhsDAAoJECHVMwvVXl2VTIABALQTZGZlF0ygPYpSWBfseD20KAvRhk24jBkxAh4Fy0YuAP9Z4JDPbNOgKm70AAOQS1FKM6QV+K2qIw456Mn2loHzBMYzBF4L4QAWCSsGAQQB2kcPAQEHQHA4+YAodYnIqesdZL66y13YWS/tHvl5UiwpoFMN7vsEzRpPdGhlciA8b3RoZXJAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEddSuXTrLHmNb46MtHUTWMQwo8JMFAl4L4QACGwMACgkQHUTWMQwo8JPAGwEA2MgASkb/JppuQNCeootdxc12/Bn+wg0q4PUXNatMRYYA/2l2qmfHkKgj7yApDL2WCNHBXpWnHeObM3yOv2CtPCcL
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "subkey without a back signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwEACgkQIdUzC9VeXZX8OgEAnukRQDyjN5Mz8DLlqdg39HyUgH5mgIPSxSTsadqSMjQA/i2DgKC7YPWjhgQfcSt4js00uFJ01TWY1UVxLKvQxFIOzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCeAQYFgoAIBYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeC+EAAhsCAAoJECHVMwvVXl2VieQBAIoo7bL2ARvrVZ8YlFkNlscfdHTR4moRbhsj5Z1g+88NAP0ZJsIwTvN68APy3j55cjlLIjFywTdbXxkMA/wuo4u4Aw==
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "subkey with a bad back signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwEACgkQIdUzC9VeXZX8OgEAnukRQDyjN5Mz8DLlqdg39HyUgH5mgIPSxSTsadqSMjQA/i2DgKC7YPWjhgQfcSt4js00uFJ01TWY1UVxLKvQxFIOzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwC8EGBYKAJcWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAnYgBBkWCgAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2IdHNwEAlCGV6fn511qvpRYBF/DrXtYpDLhaJUFGYeALmGyRuo8A+gMzKuHT4Z377icuDf/UOXghxOyWXxUsmebcXdcnSOYJAAoJECHVMwvVXl2VnOQA/RCZ1ba17t5wVNR5yffJ6/tJ0mP+En07v/cbi+BMeO3ZAQCHSrf8o1UFCB0iP4IsNRy+NeG1g2fZYXQ3+9Tl7z/7AQ==
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "subkey with a back signature of the wrong type"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwEACgkQIdUzC9VeXZX8OgEAnukRQDyjN5Mz8DLlqdg39HyUgH5mgIPSxSTsadqSMjQA/i2DgKC7YPWjhgQfcSt4js00uFJ01TWY1UVxLKvQxFIOzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwC8EGBYKAJcWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAnYgBBgWCgAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2IcMMwD/ehvqRVNk204ksGWGh/mIUX7RITpyo1Qf2BvHP9kTmyYBAJHdFlqSaCE5NtOrGnkvUqC6rvMWeMIZuUfqu+qfm/UIAAoJECHVMwvVXl2VjrIBAOv+A96EdhJdFOCX0a1Z3C1WC9mRmS5t8mp8sk8NJXY1AQDQ2JKYfQ+QKt7Bw8uCIPyEw2B8TnzJracyP87KEBN+AQ==
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "subkey with a back signature with MD5"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwEACgkQIdUzC9VeXZX8OgEAnukRQDyjN5Mz8DLlqdg39HyUgH5mgIPSxSTsadqSMjQA/i2DgKC7YPWjhgQfcSt4js00uFJ01TWY1UVxLKvQxFIOzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwC4EGBYKAJYWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAnUgBBkWAQAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2Ich1AD2JYh8sCfr2Usp6N2ClkCg65jlmvMhsr2qU28Rwn8+bAEAxWU7Emf8+kvoXiZZ4rYnrEyWrgUHuUeGCSqxijb2GggACgkQIdUzC9VeXZV1zQD/ZwBGVe0phHqjDjf3mcilhR4T7f9hZ5B1K1StCC3ftUYBAIEDh28GsYx1hT1o+NhCncryGYTiMXGYCknWN32JYcsN
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "subkey without flags"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwEACgkQIdUzC9VeXZX8OgEAnukRQDyjN5Mz8DLlqdg39HyUgH5mgIPSxSTsadqSMjQA/i2DgKC7YPWjhgQfcSt4js00uFJ01TWY1UVxLKvQxFIOzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwCwEGBYKAJQWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAHYgBBkWCgAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2IdHNwEA1yUEbDlTo1tYhsDU4E/MorOdNKowuGASCyzHsY62FOgBAJCqk5BGWwOnznin7iRqqyFMhdiUF0ol2jnbdjBEJ4kFAAoJECHVMwvVXl2VX7cBAPiuFCM25HQhYiNexDC07VUDesCd4XAE8y9bVYQeM4t5AQC1szZa47sdlEVCgs8tRT+kunBvFhZi90uRQLBZlXnuDQ==
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "subkey bound by another key"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwEACgkQIdUzC9VeXZX8OgEAnukRQDyjN5Mz8DLlqdg39HyUgH5mgIPSxSTsadqSMjQA/i2DgKC7YPWjhgQfcSt4js00uFJ01TWY1UVxLKvQxFIOzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwC8EGBYKAJcWIQR11K5dOsseY1vjoy0dRNYxDCjwkwUCXgvhAAIbAnYgBBkWCgAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2IdHNwEA1yUEbDlTo1tYhsDU4E/MorOdNKowuGASCyzHsY62FOgBAJCqk5BGWwOnznin7iRqqyFMhdiUF0ol2jnbdjBEJ4kFAAoJEB1E1jEMKPCTY9YBAPmHqIyX7I+wUBqnI3+JKRF3ZcSTGSCkMs6TTIz+bAP7AQDK2iS73OycQMYwLSftFihoIEeCEAT24spFGasQ96VIBA==
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "subkey of an expired key"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ+BBMWCgAmFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMFCQAaXgAACgkQIdUzC9VeXZUowgEAjWBk+FCZX2P2kN6RhZWxSKqLVW0xOUlS6Jskx72PqQsBAJINvC3TvxyuKGizxbjRDUplzA3iG/dahPMXA5ixMkMKzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwC8EGBYKAJcWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAnYgBBkWCgAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2IdHNwEA1yUEbDlTo1tYhsDU4E/MorOdNKowuGASCyzHsY62FOgBAJCqk5BGWwOnznin7iRqqyFMhdiUF0ol2jnbdjBEJ4kFAAoJECHVMwvVXl2VcgsBAKsMShrUlbmgAMdTLZOYZX7cM8MScLBJzvMB9bUA6+D0AQCrAe3WpYjw0cKWm9FO5TaRyskrPPs5v2KrJI1k8n4NBA==
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "revoked subkey"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwC8EGBYKAJcWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAnYgBBkWCgAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2IdHNwEA1yUEbDlTo1tYhsDU4E/MorOdNKowuGASCyzHsY62FOgBAJCqk5BGWwOnznin7iRqqyFMhdiUF0ol2jnbdjBEJ4kFAAoJECHVMwvVXl2VcgsBAKsMShrUlbmgAMdTLZOYZX7cM8MScLBJzvMB9bUA6+D0AQCrAe3WpYjw0cKWm9FO5TaRyskrPPs5v2KrJI1k8n4NBMJ1BCgWCgAdFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4NMoAACgkQIdUzC9VeXZXEugEA26XWxIS0PgWeboAguLbtkncCH8zv3zVh97HFXrn7UJsBAMmzgEeCzusdN/3lc98U26IuEkPAhakc8SZjKghXkIED
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "revoked subkey with a newer binding"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwC8EGBYKAJcWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAnYgBBkWCgAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2IdHNwEA1yUEbDlTo1tYhsDU4E/MorOdNKowuGASCyzHsY62FOgBAJCqk5BGWwOnznin7iRqqyFMhdiUF0ol2jnbdjBEJ4kFAAoJECHVMwvVXl2VcgsBAKsMShrUlbmgAMdTLZOYZX7cM8MScLBJzvMB9bUA6+D0AQCrAe3WpYjw0cKWm9FO5TaRyskrPPs5v2KrJI1k8n4NBMJ1BCgWCgAdFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4NMoAACgkQIdUzC9VeXZXEugEA26XWxIS0PgWeboAguLbtkncCH8zv3zVh97HFXrn7UJsBAMmzgEeCzusdN/3lc98U26IuEkPAhakc8SZjKghXkIEDwsAvBBgWCgCXFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4OhAACGwJ2IAQZFgoAHRYhBGmm0h01yn1ZH/YIHpraC28BBNiHBQJeDoQAAAoJEJraC28BBNiH0pMBAOxzUKy6UgV54AHY2ePnYka8mHmKoxfT2yQo3we5K32PAP9/5v4XagV8UmhXCZpDEuFuV60J45Byl737835z7sfOAAAKCRAh1TML1V5dlQAhAP9RRGA96YfNn5svXcN5AfDDM+nbZw8njVpvxzzlN9QMMwD8Cc/Z3kfntYOD16aFI0y+PUbEGbaz2Fue70cF2Oxoxgs=
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "signature of the primary key beside a revoked subkey"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwC8EGBYKAJcWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAnYgBBkWCgAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2IdHNwEA1yUEbDlTo1tYhsDU4E/MorOdNKowuGASCyzHsY62FOgBAJCqk5BGWwOnznin7iRqqyFMhdiUF0ol2jnbdjBEJ4kFAAoJECHVMwvVXl2VcgsBAKsMShrUlbmgAMdTLZOYZX7cM8MScLBJzvMB9bUA6+D0AQCrAe3WpYjw0cKWm9FO5TaRyskrPPs5v2KrJI1k8n4NBMJ1BCgWCgAdFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4NMoAACgkQIdUzC9VeXZXEugEA26XWxIS0PgWeboAguLbtkncCH8zv3zVh97HFXrn7UJsBAMmzgEeCzusdN/3lc98U26IuEkPAhakc8SZjKghXkIED
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "signature is older than the key"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgqPgAAKCRAh1TML1V5dlZc/AP9+lECz0aU2EwZy5Mc/PEhSCIWKDDSKkyT6R3xrYapPKwD/Xp5/FKKTNSc9JUnU1Aqcn1E6wB8elg1cfsTQ/COEsgA=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "signature has no time"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wm8EABYKABcWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQAKCRAh1TML1V5dlSI2AP0X5vbzDDsiN7IvkV8qQoiYfQ2r8AE+3yGWR5yGTfw5DwEA087Jxfl17OF1V9XRbiUpuRc3kyWD3OMnVx+D61uC3w0=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "signature expires late"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnsEABYKACMWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAUDkAAAAAAKCRAh1TML1V5dlZhnAQDjT6iuZdbxorfBe6qD9hRd38fOZe/Fm3M2o4JxT7/McQEA1+qRiOWRSL6stZkebpm2HZ6kBhLGvMuHS/WjCY3YIwo=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "time is not hashed"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKABcWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQAQCRAh1TML1V5dlQUCXh5WACI2AP0X5vbzDDsiN7IvkV8qQoiYfQ2r8AE+3yGWR5yGTfw5DwEA087Jxfl17OF1V9XRbiUpuRc3kyWD3OMnVx+D61uC3w0=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "critical subpacket 5"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wngEABYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAKFAQAKCRAh1TML1V5dlZzQAQDIxltYK5Mfl524Lui2lC/MNdb0wOxkusXQvBhhDcr5cAD+IrJXoxVlIQ0xBwKMzTLhBnYXk4lUxRR8QPT6vrUtsQc=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "critical subpacket 11"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wngEABYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAKLAQAKCRAh1TML1V5dlUQVAP9fnYNUOk15Icn/JWW4MvGaFvexe+wi/qTac/wIjBcr9QD/WArRoBFxHSUZY7Agx6LWUaI8dmUWonMU4JemVvPeDAU=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "critical subpacket 22"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wngEABYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAKWAQAKCRAh1TML1V5dlR7mAQC2r/rG8HKcLerou8fqUQNsu0Dn9HpFqX+NEOJtB1GwcwD/atTYo58MnOk+9cCLlOTGZry1pQ+KKeB3midGffokewk=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "critical subpacket 27"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wngEABYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAKbAQAKCRAh1TML1V5dld2WAQDXjaKhIBwhxoHzvgaQg+zhOiM9SJKXkG1qF1ASUtWPUQD/f3/CPJNVzihqqEctsR10UbURSIMtKGIjM23lfIpJLAM=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "critical subpacket 32"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wsAsBAAWCgCUFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4eVgB2oAQZFgoAHRYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeC+EAAAoJECHVMwvVXl2Vo1cBAIPFInWHpp2yvuz+XuucrxLoJ82T8ko07uAVhQpNp/szAQDrg7Az8MiDtFstInY6JujQcDibGhqjrzMLcj8FTTF6BwAKCRAh1TML1V5dleX4AP9FSJ9RE/CK58FHNDChx6Qop4lF6CsB8sspiTU93uWl4wD8C8ctVE3S0ovDDpo7DwNZfOw/oldsXbWiKCbn/AxUsw4=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "critical subpacket 39"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wngEABYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAKnAQAKCRAh1TML1V5dlWuGAQCiRg7DRGmzp1gPnz8XChcQXYX/WLuRmRLidZyN7z1snQEA5ENuntIXP7lx+w21TbtLnoILysWLu6rzDuvN2IRDEgo=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "critical notation preferred-email-encoding"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wqYEABYKAE4WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WADCUgAAAAAAgAAdwcmVmZXJyZWQtZW1haWwtZW5jb2RpbmdAcGdwLmNvbXBncG1pbWUACgkQIdUzC9VeXZW9ggD/Wd35fV+QrAnBNM8eyXS6obs0X5GkQqcZj6MNw4sk0m0BAMa+WcSDnJ9oWXK/NIuZa1qLNZwgHc66JC7kx0+6KpEB
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "signer"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wowEABYKADQWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WABYcYSBiJQo8eEBleGFtcGxlLnRlc3Q+AAoJECHVMwvVXl2VJIoBAMsOyruRDdcHf4z9NKNeHA1OZ7d4PubAtM/HAC5nHJmIAQCJ0hL56F92J7GWvNFCyxbTZH4nGF3vlEnQknCgRpiaCg==
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "issuer only by its hashed ID"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wl4EABYKABAFAl4eVgAJECHVMwvVXl2VAADE4QD/Zv8wwnG79nE+PjER5Kg9JjyUfhlo3VIhgWaKp5xBX8IA/31cCk1Piz3QUhruoMbaHhXffggnYiReA865EpjoniAH
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "ID of another key"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0FAl4eVgAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQAKCRAdRNYxDCjwk67NAP40Rquk+mXW2+pRPzYeK44XzxAuT9sg7mmAMSLaddG/6wEAzc81GtAwZOIl2dyYD7xM5rbKdsI4RvzxmGZc26uhIQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "hash SHA-256"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYIAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dleq6APsEluxX+MVssGUG+g8iaXfZGq2pjfFvBD2jJFV46Z3x3wEAlO2VmZ5re6FhWlDCAvjNXnTvhN3Oqyph5h2Ph24z9wU=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "signature of the type 64"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEQBYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dlTZYAQCoKT3SyQOcUK4FzJba3tYt4D3SaREw67ILxYAvOf9LRwEAyaz65peNGY+GHb0uQPRX1DWLOZP+2b0OM17/3MH/dw4=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "text signature on two carriage returns"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEARYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dlXoGAP9OwjBm/9YYRs6QofN0ZiuzEwT6nwuiT4kulCJ6FNs+PwD/XatrQREvc0R7LR6qfE31tFwlb4lmkl6xwvR4BRV0Pwg=
+      - path: msg
+        data64: YQ0NCmI=
+  - name: "good and bad"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09ALCdQQAFgoAHRYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeHlYAAAoJECHVMwvVXl2V0VoA/RsYmB1SrL6+v3Ig2M/ASpYE0mCoRI2T+zS4fGBEUPbVAQC00Marqzm053BjQRItM8I5RbQYUijs8Wd3KAyUzgXXAw==
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "good and expired"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09ALCewQAFgoAIxYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeHlYABQMAAVGAAAoJECHVMwvVXl2V9GIBAIFSY/5C5uob0uW94kWB2sUYIH3Fudqa3LpYUuCqqweNAQDx+5EuDFGsH8Po61bj5VRPqSQxnk7narnRQWRi+K7UBw==
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "expired and good"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnsEABYKACMWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAUDAAFRgAAKCRAh1TML1V5dlfRiAQCBUmP+QubqG9LlveJFgdrFGCB9xbnamty6WFLgqqsHjQEA8fuRLgxRrB/D6OtW4+VUT6kkMZ5O52q50UFkYviu1AfCdQQAFgoAHRYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeHlYAAAoJECHVMwvVXl2V0VoA/1XOFBzpogWI6MCzJ08ZDsersCsz6yTcz7ZFKPZbJCoRAQDd7+bgea3sbL+9b1VyUqVkrALa5/Fi0WDi9gr8B3T0Ag==
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "expired and no key"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnsEABYKACMWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAUDAAFRgAAKCRAh1TML1V5dlfRiAQCBUmP+QubqG9LlveJFgdrFGCB9xbnamty6WFLgqqsHjQEA8fuRLgxRrB/D6OtW4+VUT6kkMZ5O52q50UFkYviu1AfCdQQAFgoAHRYhBHXUrl06yx5jW+OjLR1E1jEMKPCTBQJeHlYAAAoJEB1E1jEMKPCTQDkA/0sy5PzspD0nFa+VIMyi512WCcgz8Z5lHtWST1hqk85OAPoCojoBD7qRxZj2Rh/ztlgC/3aBQvNzC2xaraluwncABA==
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "good and MD5"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09ALCdQQAFgEAHRYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeHlYAAAoJECHVMwvVXl2V8p0BAKe4VK61TLlmSQwpnJuR1Inr1ETCB9w3WRD2xWBp6i5DAQDyke0DQP7C6bqie2GdEiSB5VJOYRMj1Q8J05MbjLSWBQ==
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "good and marker"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09ALKA1BHUA==
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "message"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: xA0DAAoWIdUzC9VeXZUByxZiBG5hbWVeHlYAaGVsbG8Kd29ybGQKwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+  - name: "message in the old order of two"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09ALCdQQAFgoAHRYhBHXUrl06yx5jW+OjLR1E1jEMKPCTBQJeHlYAAAoJEB1E1jEMKPCTQDkA/0sy5PzspD0nFa+VIMyi512WCcgz8Z5lHtWST1hqk85OAPoCojoBD7qRxZj2Rh/ztlgC/3aBQvNzC2xaraluwncABMsWYgRuYW1lXh5WAGhlbGxvCndvcmxkCg==
+  - name: "message without a signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: xA0DAAoWIdUzC9VeXZUByxZiBG5hbWVeHlYAaGVsbG8Kd29ybGQK
+  - name: "message with a signature too few"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: xA0DAAoWIdUzC9VeXZUAxA0DAAoWIdUzC9VeXZUByxZiBG5hbWVeHlYAaGVsbG8Kd29ybGQKwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+  - name: "message with the ID of another key"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: xA0DAAoWHUTWMQwo8JMByxZiBG5hbWVeHlYAaGVsbG8Kd29ybGQKwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+  - name: "message in packets of the compression 0"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: yKIAyJ8AxA0DAAoWIdUzC9VeXZUByxZiBG5hbWVeHlYAaGVsbG8Kd29ybGQKwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+  - name: "message with data in parts"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: xA0DAAoWIdUzC9VeXZUBy+NiAAAAAABoZQpsbG8Kd29ybGQKwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+  - name: "encrypted message"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: 0ikBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+  - name: "armor"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data: "-----BEGIN PGP SIGNATURE-----\n\nwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5d\nldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/\nvW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=\n=n1TO\n-----END PGP SIGNATURE-----\n"
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "armor with text before"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data: "text\nmore\n-----BEGIN PGP SIGNATURE-----\n\nwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5d\nldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/\nvW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=\n=n1TO\n-----END PGP SIGNATURE-----\n"
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "armor with headers"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data: "-----BEGIN PGP SIGNATURE-----\nVersion: x\nComment: y\n\nwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5d\nldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/\nvW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=\n=n1TO\n-----END PGP SIGNATURE-----\n"
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "armor without a checksum"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data: "-----BEGIN PGP SIGNATURE-----\n\nwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5d\nldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/\nvW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=\n-----END PGP SIGNATURE-----\n"
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "armor with an empty line inside"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data: "-----BEGIN PGP SIGNATURE-----\n\nwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5d\nldFaAP9VzhQc6aIFiOjAsydP\n\nGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/\nvW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=\n=n1TO\n-----END PGP SIGNATURE-----\n"
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "armor of the kind public key"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data: "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5d\nldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/\nvW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=\n=n1TO\n-----END PGP PUBLIC KEY BLOCK-----\n"
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "armor in two blocks"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data: "-----BEGIN PGP SIGNATURE-----\n\nwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5d\nldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/\nvW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=\n=n1TO\n-----END PGP SIGNATURE-----\n-----BEGIN PGP SIGNATURE-----\n\nwnUEABYKAB0WIQR11K5dOsseY1vjoy0dRNYxDCjwkwUCXh5WAAAKCRAdRNYxDCjw\nk0A5AP9LMuT87KQ9JxWvlSDMouddlgnIM/GeZR7Vkk9YapPOTgD6AqI6AQ+6kcWY\n9kYf87ZYAv92gULzcwtsWq2pbsJ3AAQ=\n=aS5s\n-----END PGP SIGNATURE-----\n"
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "armor in two blocks, bad first"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data: "-----BEGIN PGP SIGNATURE-----\n\nwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5d\nldFaAP0bGJgdUqy+vr9yINjPwEqWBNJgqESNk/s0uHxgRFD21QEAtNDGq6s5tOdw\nY0ESLTPCOUW0GFIo7PFndygMlM4F1wM=\n=TnuH\n-----END PGP SIGNATURE-----\n-----BEGIN PGP SIGNATURE-----\n\nwnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5d\nldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/\nvW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=\n=n1TO\n-----END PGP SIGNATURE-----\n"
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "armor with spaces at the ends"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0gCQogCQp3blVFQUJZS0FCMFdJUVEzb01SV1VPY0xiUytCRlRBaDFUTUwxVjVkbFFVQ1hoNVdBQUFLQ1JBaDFUTUwxVjVkIAkKbGRGYUFQOVZ6aFFjNmFJRmlPakFzeWRQR1E3SHE3QXJNK3NrM00rMlJTajJXeVFxRVFFQTNlL200SG10N0d5LyAJCnZXOVZjbEtsWkt3QzJ1ZnhZdEZnNHZZSy9BZDA5QUk9IAkKPW4xVE8gCQotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0gCQo=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "message in armor"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data: "-----BEGIN PGP MESSAGE-----\n\nxA0DAAoWIdUzC9VeXZUByxZiBG5hbWVeHlYAaGVsbG8Kd29ybGQKwnUEABYKAB0W\nIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc\n6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC\n2ufxYtFg4vYK/Ad09AI=\n=H5Rk\n-----END PGP MESSAGE-----\n"
+  - name: "cleartext"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0K
+  - name: "cleartext with changed text"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhhbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0K
+  - name: "cleartext with white space at a start"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCiBoZWxsbwotIC0gZGFzaAotIC0tLS0teAotIEZyb20gbWUKdHJhaWxpbmcgCQoKZW5kCi0tLS0tQkVHSU4gUEdQIFNJR05BVFVSRS0tLS0tCgp3blVFQVJZS0FCMFdJUVEzb01SV1VPY0xiUytCRlRBaDFUTUwxVjVkbFFVQ1hoNVdBQUFLQ1JBaDFUTUwxVjVkCmxURGxBUUNzeG1DcFNDRmtRV2kyMnY1ZThwdGRnSGdxU0QwRGs5a0h2Y3o1WmFFdEl3RUFpSjVYRTZiOGZMQUIKN1l1eSsvcVdrMjcvUE5TYmc4RjYyY05NM25qdTdRaz0KPVJlUk4KLS0tLS1FTkQgUEdQIFNJR05BVFVSRS0tLS0tCg==
+  - name: "cleartext with a line less"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCmVuZAotLS0tLUJFR0lOIFBHUCBTSUdOQVRVUkUtLS0tLQoKd25VRUFSWUtBQjBXSVFRM29NUldVT2NMYlMrQkZUQWgxVE1MMVY1ZGxRVUNYaDVXQUFBS0NSQWgxVE1MMVY1ZApsVERsQVFDc3htQ3BTQ0ZrUVdpMjJ2NWU4cHRkZ0hncVNEMERrOWtIdmN6NVphRXRJd0VBaUo1WEU2YjhmTEFCCjdZdXkrL3FXazI3L1BOU2JnOEY2MmNOTTNuanU3UWs9Cj1SZVJOCi0tLS0tRU5EIFBHUCBTSUdOQVRVUkUtLS0tLQo=
+  - name: "cleartext with a line more"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKCi0tLS0tQkVHSU4gUEdQIFNJR05BVFVSRS0tLS0tCgp3blVFQVJZS0FCMFdJUVEzb01SV1VPY0xiUytCRlRBaDFUTUwxVjVkbFFVQ1hoNVdBQUFLQ1JBaDFUTUwxVjVkCmxURGxBUUNzeG1DcFNDRmtRV2kyMnY1ZThwdGRnSGdxU0QwRGs5a0h2Y3o1WmFFdEl3RUFpSjVYRTZiOGZMQUIKN1l1eSsvcVdrMjcvUE5TYmc4RjYyY05NM25qdTdRaz0KPVJlUk4KLS0tLS1FTkQgUEdQIFNJR05BVFVSRS0tLS0tCg==
+  - name: "cleartext with text after"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0KZXZpbCB0ZXh0Cg==
+  - name: "cleartext with the header of another hash"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEEyNTYKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0K
+  - name: "cleartext with two lines of hashes"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEEyNTYKSGFzaDogU0hBNTEyCgpoZWxsbwotIC0gZGFzaAotIC0tLS0teAotIEZyb20gbWUKdHJhaWxpbmcgCQoKZW5kCi0tLS0tQkVHSU4gUEdQIFNJR05BVFVSRS0tLS0tCgp3blVFQVJZS0FCMFdJUVEzb01SV1VPY0xiUytCRlRBaDFUTUwxVjVkbFFVQ1hoNVdBQUFLQ1JBaDFUTUwxVjVkCmxURGxBUUNzeG1DcFNDRmtRV2kyMnY1ZThwdGRnSGdxU0QwRGs5a0h2Y3o1WmFFdEl3RUFpSjVYRTZiOGZMQUIKN1l1eSsvcVdrMjcvUE5TYmc4RjYyY05NM25qdTdRaz0KPVJlUk4KLS0tLS1FTkQgUEdQIFNJR05BVFVSRS0tLS0tCg==
+  - name: "cleartext with a line of spaces for the empty line"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKIAkKaGVsbG8KLSAtIGRhc2gKLSAtLS0tLXgKLSBGcm9tIG1lCnRyYWlsaW5nIAkKCmVuZAotLS0tLUJFR0lOIFBHUCBTSUdOQVRVUkUtLS0tLQoKd25VRUFSWUtBQjBXSVFRM29NUldVT2NMYlMrQkZUQWgxVE1MMVY1ZGxRVUNYaDVXQUFBS0NSQWgxVE1MMVY1ZApsVERsQVFDc3htQ3BTQ0ZrUVdpMjJ2NWU4cHRkZ0hncVNEMERrOWtIdmN6NVphRXRJd0VBaUo1WEU2YjhmTEFCCjdZdXkrL3FXazI3L1BOU2JnOEY2MmNOTTNuanU3UWs9Cj1SZVJOCi0tLS0tRU5EIFBHUCBTSUdOQVRVUkUtLS0tLQo=
+  - name: "cleartext with an escape too much"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCi0gaGVsbG8KLSAtIGRhc2gKLSAtLS0tLXgKLSBGcm9tIG1lCnRyYWlsaW5nIAkKCmVuZAotLS0tLUJFR0lOIFBHUCBTSUdOQVRVUkUtLS0tLQoKd25VRUFSWUtBQjBXSVFRM29NUldVT2NMYlMrQkZUQWgxVE1MMVY1ZGxRVUNYaDVXQUFBS0NSQWgxVE1MMVY1ZApsVERsQVFDc3htQ3BTQ0ZrUVdpMjJ2NWU4cHRkZ0hncVNEMERrOWtIdmN6NVphRXRJd0VBaUo1WEU2YjhmTEFCCjdZdXkrL3FXazI3L1BOU2JnOEY2MmNOTTNuanU3UWs9Cj1SZVJOCi0tLS0tRU5EIFBHUCBTSUdOQVRVUkUtLS0tLQo=
+  - name: "cleartext with text in the armor of the signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KQ29tbWVudDogeAoKd25VRUFSWUtBQjBXSVFRM29NUldVT2NMYlMrQkZUQWgxVE1MMVY1ZGxRVUNYaDVXQUFBS0NSQWgxVE1MMVY1ZApsVERsQVFDc3htQ3BTQ0ZrUVdpMjJ2NWU4cHRkZ0hncVNEMERrOWtIdmN6NVphRXRJd0VBaUo1WEU2YjhmTEFCCjdZdXkrL3FXazI3L1BOU2JnOEY2MmNOTTNuanU3UWs9Cj1SZVJOCi0tLS0tRU5EIFBHUCBTSUdOQVRVUkUtLS0tLQo=
+  - name: "two cleartext messages"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0KLS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0K
+  - name: "two cleartext messages, bad second"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0KLS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhhbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0K
+  - name: "two cleartext messages with text between"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0KZXZpbCB0ZXh0Ci0tLS0tQkVHSU4gUEdQIFNJR05FRCBNRVNTQUdFLS0tLS0KSGFzaDogU0hBNTEyCgpoZWxsbwotIC0gZGFzaAotIC0tLS0teAotIEZyb20gbWUKdHJhaWxpbmcgCQoKZW5kCi0tLS0tQkVHSU4gUEdQIFNJR05BVFVSRS0tLS0tCgp3blVFQVJZS0FCMFdJUVEzb01SV1VPY0xiUytCRlRBaDFUTUwxVjVkbFFVQ1hoNVdBQUFLQ1JBaDFUTUwxVjVkCmxURGxBUUNzeG1DcFNDRmtRV2kyMnY1ZThwdGRnSGdxU0QwRGs5a0h2Y3o1WmFFdEl3RUFpSjVYRTZiOGZMQUIKN1l1eSsvcVdrMjcvUE5TYmc4RjYyY05NM25qdTdRaz0KPVJlUk4KLS0tLS1FTkQgUEdQIFNJR05BVFVSRS0tLS0tCg==
+  - name: "cleartext with a last empty line"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data: "-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA512\n\na\n\n-----BEGIN PGP SIGNATURE-----\n\nwnUEARYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5d\nlZdfAQCgjo4uDgJxpTLIJ/BIVjLsKv6IUO9QSZrkzYiD/YphxwEAjG9GtU8IYLPj\nR2bzn2bOnosHyAFQ86dVmWW65PHU9AY=\n=Z9HD\n-----END PGP SIGNATURE-----\n"
+  - name: "cleartext with a NUL"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmEAYgotLS0tLUJFR0lOIFBHUCBTSUdOQVRVUkUtLS0tLQoKd25VRUFSWUtBQjBXSVFRM29NUldVT2NMYlMrQkZUQWgxVE1MMVY1ZGxRVUNYaDVXQUFBS0NSQWgxVE1MMVY1ZApsVzNNQVBzRTVRNEhCbnBhWUpldEM1ZGdUVU5uQ3JXYi9ZdW9oUFBoYVEzYjVPcUsxd0Q4Q3c4MURjbWcrZ29zCkVjb2hBelB4d3BaQnk5RHFhcHI5MFpPcWdQTm1kUUU9Cj00V1BSCi0tLS0tRU5EIFBHUCBTSUdOQVRVUkUtLS0tLQo=
+  - name: "cleartext with SHA-1"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data: "-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA1\n\na\n-----BEGIN PGP SIGNATURE-----\n\nwnUEARYCAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5d\nlafmAQCpOlyFlxzsAgX4llzJhI84CFOpq+NWTsD5LAXal2+OwAD+KKQp4LYOs9kG\ngaAUTZBB/ok6rhHnlQ2XYeQrSqU4RwM=\n=img5\n-----END PGP SIGNATURE-----\n"
+  - name: "keyring of garbage"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data: "garbage that is not a keyring"
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two copies of a key, first without the right"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwEACgkQIdUzC9VeXZX8OgEAnukRQDyjN5Mz8DLlqdg39HyUgH5mgIPSxSTsadqSMjQA/i2DgKC7YPWjhgQfcSt4js00uFJ01TWY1UVxLKvQxFIOxjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two copies of a key, second without the right"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMExjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwEACgkQIdUzC9VeXZX8OgEAnukRQDyjN5Mz8DLlqdg39HyUgH5mgIPSxSTsadqSMjQA/i2DgKC7YPWjhgQfcSt4js00uFJ01TWY1UVxLKvQxFIO
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two copies of a key, second revoked"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMExjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbCdQQgFgoAHRYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeDTKAAAoJECHVMwvVXl2Vzq4BAPqS7xv13PTfqb4mTBf7rRZwe+1x03Ay0pAKLpbWEcE2AP4zE6oSVeIXF9djgbO5NRAyrzj2SmSJOX6cCT6xHTPIAc0YVGVzdCA8dGVzdEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAwAKCRAh1TML1V5dlUyAAQC0E2RmZRdMoD2KUlgX7Hg9tCgL0YZNuIwZMQIeBctGLgD/WeCQz2zToCpu9AADkEtRSjOkFfitqiMOOejJ9paB8wQ=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two copies of a key, first without a signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbGMwReC+EAFgkrBgEEAdpHDwEBB0BiRGY7oFM+d2Y8BsuhrCpIT0CdHZKKgeAr2aIphE4Jhs0YVGVzdCA8dGVzdEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAwAKCRAh1TML1V5dlUyAAQC0E2RmZRdMoD2KUlgX7Hg9tCgL0YZNuIwZMQIeBctGLgD/WeCQz2zToCpu9AADkEtRSjOkFfitqiMOOejJ9paB8wQ=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two keys"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAcDj5gCh1icip6x1kvrrLXdhZL+0e+XlSLCmgUw3u+wTNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEddSuXTrLHmNb46MtHUTWMQwo8JMFAl4L4QACGwMACgkQHUTWMQwo8JPqKAEA6YpQaDFSfEHAlGV6eW44WUwGrcgMgz1BFMK0lsokkT4A/0h+bEWlkV/ChxvniX5GgAoHnJexO9RSFO2mS9QqWR0GxjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "direct signature without flags"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbCdQQfFgoAHRYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeDTKAAAoJECHVMwvVXl2VUggA/jDICzbi3NURX1yCSUYdvvijygZAFEjAr2KYddQvnI9nAP49qTQmCcT2qZk+n9c4yUKWe0N21PcqAz7J5HIG1wX/Dc0YVGVzdCA8dGVzdEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAQAKCRAh1TML1V5dlfw6AQCe6RFAPKM3kzPwMuWp2Df0fJSAfmaAg9LFJOxp2pIyNAD+LYOAoLtg9aOGBB9xK3iOzTS4UnTVNZjVRXEsq9DEUg4=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "direct signature with an expiry, older"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbCfgQfFgoAJhYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeC+EAAhsDBQkAAVGAAAoJECHVMwvVXl2VxvIBAJ1UQsIR5Smu6ZrEGAWy3HE1CZrJHF8DMycWmTvygp5LAP9nxFQmVr/KNU0oSYBT6PAEXoaex6ZQ7sVH+cE5IciqDM0YVGVzdCA8dGVzdEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXg0ygAIbAwAKCRAh1TML1V5dlRDvAQCFh9bbHlqphBC6VafkykuIvYP4c9MIQvwyzzy5+kJcgQEArX/mV3Mjn8XH2ncBGByHBS2QDFDMAZClqNjJx6TPdgM=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two direct signatures, last without the right"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbCeAQfFgoAIBYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeC+EAAhsDAAoJECHVMwvVXl2VrXwBAMIJ/jYeDdk5VbUAcj/Z3AQfDaJLCBHUwidTSqQ1BjqFAP97LUUW4oL4dDFTBEmiZcMW2zCE8X4zBQCdEIIDDPLODMJ4BB8WCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4NMoACGwEACgkQIdUzC9VeXZX83QD9EHck3qPpJn6y9IsIAnukR0ogEfYJrYqOcMvzJElhAAMBAMKBvCaCpCT1W5+ccfx9KSJQJxvvbMnMEH4HtFaumo8K
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two user IDs, newer without the right"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzRxTZWNvbmQgPHNlY29uZEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXg0ygAIbAQAKCRAh1TML1V5dlVUuAP49UjOUSmJxix5Fmw1tT93c8wHcfJi+7UmsqZFEz8IoBgEAnMN7x/SF7/Eba2/+3vk3G9MnbWLnzebAdDL5OvF5+Qk=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two user IDs, primary without the right"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ7BBMWCgAjFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwECGQEACgkQIdUzC9VeXZVT/wD/TuFz+f5ns+f6G+hxJo7zXas/qg6LZ5bC9XwdF6SV+YoBANY4iH3CX4555UHt8obucJGpCClG2QAxXJPMEb4HsM0PzRxTZWNvbmQgPHNlY29uZEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXg0ygAIbAwAKCRAh1TML1V5dlThHAQDQgLYUmVfhIOOzeCR1t9t8ald7PPpK9cEawxTsP00PxgD7BCtER+FYsO/426QVShosU7ZlcolgPCvHbqkwxsE3dwI=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two user IDs, only primary has the right"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ7BBMWCgAjFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMCGQEACgkQIdUzC9VeXZUzNgD9HXOB6cGtElts/vZSVhZdZ0Jv88lB5aRmkw6JxN/gm8YBAJH9HWlGaoyRr6iub4bbLa+a0KbOyPBKBrded07f3eYLzRxTZWNvbmQgPHNlY29uZEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXg0ygAIbAQAKCRAh1TML1V5dlVUuAP49UjOUSmJxix5Fmw1tT93c8wHcfJi+7UmsqZFEz8IoBgEAnMN7x/SF7/Eba2/+3vk3G9MnbWLnzebAdDL5OvF5+Qk=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two user IDs, newer with an expiry"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzRxTZWNvbmQgPHNlY29uZEBleGFtcGxlLnRlc3Q+wn4EExYKACYWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXg0ygAIbAwUJAAFRgAAKCRAh1TML1V5dlXlcAP4z5YY6QesMEjE7d3eqqXcB9ClGqERX49xNzmv/I9L8DgEAgoFfq6H85pCYxhFgMpEzdS0XiqxbWr8IEdH9T0U4aQY=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two user IDs, primary with an expiry"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsKBBBMWCgApFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMCGQEFCQABUYAACgkQIdUzC9VeXZW3HgD/ThUyGbo2z0Uv+bTMPyRRGXAIQ2y0UC38SuC5KZFKm6wBAPRnwPC2Rh6DPvRp28DSjet7EhSQNrRjikP3yXvbBdoBzRxTZWNvbmQgPHNlY29uZEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXg0ygAIbAwAKCRAh1TML1V5dlThHAQDQgLYUmVfhIOOzeCR1t9t8ald7PPpK9cEawxTsP00PxgD7BCtER+FYsO/426QVShosU7ZlcolgPCvHbqkwxsE3dwI=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two user IDs of the same time"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzRxTZWNvbmQgPHNlY29uZEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAwAKCRAh1TML1V5dlVoNAP0UnPPObi7YFt5gNQAAfLugnfQhPJI38B5A/SAEhaKUAAD9EHZZeLPO5ZFOnT+0v5E4QfbUENiQHRjMIDYSWSHyRAA=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two user IDs of the same time, first without the right"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwEACgkQIdUzC9VeXZX8OgEAnukRQDyjN5Mz8DLlqdg39HyUgH5mgIPSxSTsadqSMjQA/i2DgKC7YPWjhgQfcSt4js00uFJ01TWY1UVxLKvQxFIOzRxTZWNvbmQgPHNlY29uZEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAwAKCRAh1TML1V5dlVoNAP0UnPPObi7YFt5gNQAAfLugnfQhPJI38B5A/SAEhaKUAAD9EHZZeLPO5ZFOnT+0v5E4QfbUENiQHRjMIDYSWSHyRAA=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two self signatures of the same time, first without the right"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwEACgkQIdUzC9VeXZX8OgEAnukRQDyjN5Mz8DLlqdg39HyUgH5mgIPSxSTsadqSMjQA/i2DgKC7YPWjhgQfcSt4js00uFJ01TWY1UVxLKvQxFIOwngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAwAKCRAh1TML1V5dlUyAAQC0E2RmZRdMoD2KUlgX7Hg9tCgL0YZNuIwZMQIeBctGLgD/WeCQz2zToCpu9AADkEtRSjOkFfitqiMOOejJ9paB8wQ=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "newer self signature is bad"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEwngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXg0ygAIbAQAKCRAh1TML1V5dlRI9AP95HSNAkCjmsiy1Izzxn6hSttbCpsGx8umvg4tBeTMMsAEA2x3eBTgOArXl95Jcx1FFwxoT2qtXFd35skmHik+4Ogc=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "older self signature after one that has expired"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEwn4EExYKACYWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXg0ygAIbAQUDAAFRgAAKCRAh1TML1V5dlbZ+AQDWrj4lyJUAXAtv4clV/4j0NiNeAXiTITxKQH8O6FQsbQD9Gz4Tg07cko3L7Tg7cehTIlJyys0o2fr720Orfvn8wgA=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "newest user ID is revoked and has no right"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzRxTZWNvbmQgPHNlY29uZEBleGFtcGxlLnRlc3Q+wngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXg0ygAIbAQAKCRAh1TML1V5dlVUuAP49UjOUSmJxix5Fmw1tT93c8wHcfJi+7UmsqZFEz8IoBgEAnMN7x/SF7/Eba2/+3vk3G9MnbWLnzebAdDL5OvF5+QnCdQQwFgoAHRYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeDoQAAAoJECHVMwvVXl2VrpkA/0zdH6eDvQPilUSdFAQ3hFrJtEnses0Qjz5sSt/GXYvTAP9KF0hAh4QurNy4iyqLu5Gc/KHSyT0Hf6WHD6q2q2vOCg==
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "user ID with a revocation of the same time"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEwnUEMBYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAAKCRAh1TML1V5dlR7zAQClFOf3IH+SxB1QvpbRBwFg1sGpUc3DGRrmprNJFo0VDgD6ArC5hNzheYghkkEgObCwNhDGQ6dXF6jtHHAA6O8I6QLNHFNlY29uZCA8c2Vjb25kQGV4YW1wbGUudGVzdD7CeAQTFgoAIBYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeC+EAAhsDAAoJECHVMwvVXl2VWg0A/RSc885uLtgW3mA1AAB8u6Cd9CE8kjfwHkD9IASFopQAAP0Qdll4s87lkU6dP7S/kThB9tQQ2JAdGMwgNhJZIfJEAA==
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "self signature of the type 18"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBIWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZUkfwD/eu7zDlyzyVMsH3pDr556INUhQkknjBg7ntQoWzLiDPIBANZg9PnjrAi/sFc75q0WQJMOjF6AEa/dQQ5ppLvTrnsC
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two bindings, older without the right"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwC8EGBYKAJcWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbDHYgBBkWCgAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2IdHNwEA1yUEbDlTo1tYhsDU4E/MorOdNKowuGASCyzHsY62FOgBAJCqk5BGWwOnznin7iRqqyFMhdiUF0ol2jnbdjBEJ4kFAAoJECHVMwvVXl2V2NQA/j8Nd65uu3TapQgIkXFJwjSQDsNlnqq3EPZjEMWNwyzKAQDAO5/Y/WE26ypgpHlDrG8ibnc7zAvXecG6DBxJDo8DDcLALwQYFgoAlxYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeDTKAAhsCdiAEGRYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXg0ygAAKCRCa2gtvAQTYh35tAQC01/gol/JdMNhKgTGxHEge37uxQdJhNergWFr85J+cOwEA4MqeGPFttQQB+ggvg4RrqT4A/FET93HEWXmZAAWr+gAACgkQIdUzC9VeXZUSsAEA2Uin5BK4ZAD+wK3lwLV1mA8W+NYLdbmDIl6DwvjLMLQBAK0nNQyfEINVLg+EPAuaE8gEr0vGPRk9LK945EEL1dwB
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two bindings, older without a back signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCeAQYFgoAIBYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeC+EAAhsCAAoJECHVMwvVXl2VieQBAIoo7bL2ARvrVZ8YlFkNlscfdHTR4moRbhsj5Z1g+88NAP0ZJsIwTvN68APy3j55cjlLIjFywTdbXxkMA/wuo4u4A8LALwQYFgoAlxYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeDTKAAhsCdiAEGRYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXg0ygAAKCRCa2gtvAQTYh35tAQC01/gol/JdMNhKgTGxHEge37uxQdJhNergWFr85J+cOwEA4MqeGPFttQQB+ggvg4RrqT4A/FET93HEWXmZAAWr+gAACgkQIdUzC9VeXZUSsAEA2Uin5BK4ZAD+wK3lwLV1mA8W+NYLdbmDIl6DwvjLMLQBAK0nNQyfEINVLg+EPAuaE8gEr0vGPRk9LK945EEL1dwB
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "subkey with its revocation before the binding"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCdQQoFgoAHRYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeDTKAAAoJECHVMwvVXl2VxLoBANul1sSEtD4Fnm6AILi27ZJ3Ah/M7981YfexxV65+1CbAQDJs4BHgs7rHTf95XPfFNuiLhJDwIWpHPEmYyoIV5CBA8LALwQYFgoAlxYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeC+EAAhsCdiAEGRYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXgvhAAAKCRCa2gtvAQTYh0c3AQDXJQRsOVOjW1iGwNTgT8yis500qjC4YBILLMexjrYU6AEAkKqTkEZbA6fOeKfuJGqrIUyF2JQXSiXaOdt2MEQniQUACgkQIdUzC9VeXZVyCwEAqwxKGtSVuaAAx1Mtk5hlftwzwxJwsEnO8wH1tQDr4PQBAKsB7daliPDRwpab0U7lNpHKySs8+zm/YqskjWTyfg0E
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two back signatures, first is bad"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwKYEGBYKAQ4WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAnYgBBkWCgAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2IdHNwEAlCGV6fn511qvpRYBF/DrXtYpDLhaJUFGYeALmGyRuo8A+gMzKuHT4Z377icuDf/UOXghxOyWXxUsmebcXdcnSOYJdiAEGRYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXgvhAAAKCRCa2gtvAQTYh0c3AQDXJQRsOVOjW1iGwNTgT8yis500qjC4YBILLMexjrYU6AEAkKqTkEZbA6fOeKfuJGqrIUyF2JQXSiXaOdt2MEQniQUACgkQIdUzC9VeXZUeWgD/dSTpXkYfhHhz2SFR2/g4Z/EWnVQp26AFkYRV+CilHjsBAOCf8SfA5PjUcmTZ1Z6jJFMTy0tI/CI4/brhkJblkoUE
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "subkey is a copy of the primary key"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbCwC8EGBYKAJcWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAnYgBBkWCgAdFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QAACgkQIdUzC9VeXZUNIAEAmmUVFDgVgOuLcPrl8aTn8ODj41IsdZmZ2YgnfHGocagA/ilJVoGadZweJPMA0ArvzTWy5zSAZ6unD+MZDfCqw8oLAAoJECHVMwvVXl2VQ80A/RNjiKJSCOrAIjaOg88pevO9h6cot5B1EonHaEK+CTd7AQDRjHSBMKmKc5nLSdlBNRpx52vaLSfSSb9t9Uo9GcNeAA==
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "subkey that another key claims without a back signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAcDj5gCh1icip6x1kvrrLXdhZL+0e+XlSLCmgUw3u+wTNGk90aGVyIDxvdGhlckBleGFtcGxlLnRlc3Q+wngEExYKACAWIQR11K5dOsseY1vjoy0dRNYxDCjwkwUCXgvhAAIbAwAKCRAdRNYxDCjwk8AbAQDYyABKRv8mmm5A0J6ii13FzXb8Gf7CDSrg9Rc1q0xFhgD/aXaqZ8eQqCPvICkMvZYI0cFelacd45szfI6/YK08JwvOMwReC+EAFgkrBgEEAdpHDwEBB0DSYBkcwclcOYoG9zJWV342HCKAXbPAJPVwJgvLBMicQMJ4BBgWCgAgFiEEddSuXTrLHmNb46MtHUTWMQwo8JMFAl4L4QACGwIACgkQHUTWMQwo8JN76gEA/Jlxg7K2kkfDwCuD57wNc08+DpjKFZ/szxprOdpS//IA/1rni5LHkbAF66uR9pTBvHJvzTj5SqWg9dJbuDRtrD8OxjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEzjMEXgvhABYJKwYBBAHaRw8BAQdA0mAZHMHJXDmKBvcyVld+NhwigF2zwCT1cCYLywTInEDCwC8EGBYKAJcWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXgvhAAIbAnYgBBkWCgAdFiEEaabSHTXKfVkf9ggemtoLbwEE2IcFAl4L4QAACgkQmtoLbwEE2IdHNwEA1yUEbDlTo1tYhsDU4E/MorOdNKowuGASCyzHsY62FOgBAJCqk5BGWwOnznin7iRqqyFMhdiUF0ol2jnbdjBEJ4kFAAoJECHVMwvVXl2VcgsBAKsMShrUlbmgAMdTLZOYZX7cM8MScLBJzvMB9bUA6+D0AQCrAe3WpYjw0cKWm9FO5TaRyskrPPs5v2KrJI1k8n4NBA==
+      - path: sig
+        data64: wnUEABYKAB0WIQRpptIdNcp9WR/2CB6a2gtvAQTYhwUCXh5WAAAKCRCa2gtvAQTYh+5RAQDNL/QMxgBRRjE6VPPxM+DJBgU9Y+YrbxgsOn2UqLuIfgD+Jd6PqOHSsujISAEzpRI7BfOjr4SxdCgpK+knt3TfBQY=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "self signature of the future takes the right"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfMEwngEExYKACAWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUC7msoAAIbAQAKCRAh1TML1V5dlfvbAQDIaoEFnN+Mp5/WGLPmSNssSSQSuHvHkNujnq2syXMngwEAo4cYQ6sUTmi0EZy4lJ9obAhe/5l0kAjAUuwAG2M11Q8=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "text message"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: xA0DAQoWIdUzC9VeXZUBywx0AAAAAABhDQpiDQrCdQQBFgoAHRYhBDegxFZQ5wttL4EVMCHVMwvVXl2VBQJeHlYAAAoJECHVMwvVXl2VNSkA/0yadQlZEPigobzN7UqDNdo5mINQQsuc0Tpnv42Q8yx5AQCw8Qr8XGYf4CLh69i6LQRwMWbjgcFNLOCO0jnR7WbQBQ==
+  - name: "two times of the signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wnsEABYKACMWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAUCXh+ngAAKCRAh1TML1V5dleF9AQCPgphfSEqIC9ueiK/PGr3XKR8OBzWB8elKDDV39fpNnAEA/SI9LmqjmPYPtSjMGlYhUs1vZYIiCDar9LmYgQLjAAc=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two expiries of the signature"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: woEEABYKACkWIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAUDAAAAAAUDAAFRgAAKCRAh1TML1V5dlbzeAP9+UwpNcIpYvPrANg401S/i3r1N3bqLVAeQGFDjRdGyqgD9EdKaXwFy9ilafpibD5tYGSjNqOSBXdPwhdyD2h/fCgI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two flags of the key, first signs"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ7BBMWCgAjFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMCGwEACgkQIdUzC9VeXZUnCgD/TeKvTgFAnYlgy1sFVLiwt4hBFfl0oXSe1jtxDU0yNrQA/06NquVpEZlFxkhQ1xXkl33+X96I+Og7I2w7lrg4ZtgE
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two expiries of the key"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsKEBBMWCgAsFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMFCQAAAAAFCQABUYAACgkQIdUzC9VeXZV4rgD/VHkxoyZYHOnmOx14DZtStud3Eyq1UZR8Y8XtiGLKwckBAOJfadkaDFEtT3dQABDjFDr5B9pE7vVxgCqO62smXtQJ
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "empty flags"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ3BBMWCgAfFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QABGwAKCRAh1TML1V5dlVE+AP0UyiLZJZwgjBEN3/76zUQa551hrsfqGXsJ2sfPIaFqTwEA9WIC9iumvpcjDw47gD6s0GTSPqAV/4orZKJ9Na2FZA4=
+      - path: sig
+        data64: wnUEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAKCRAh1TML1V5dldFaAP9VzhQc6aIFiOjAsydPGQ7Hq7ArM+sk3M+2RSj2WyQqEQEA3e/m4Hmt7Gy/vW9VclKlZKwC2ufxYtFg4vYK/Ad09AI=
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "two notations and a policy"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: wsCcBAAWCgEEFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4eVgANFIAAAAAAAwABYUB4MQIacMAUFIAAAAAAAwDIYkB4eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkACgkQIdUzC9VeXZWsqwEAtsfi/yHr5asmiOkiCKU5Cno/C6zTpRRDkwf7F6mXzTkA/0AcJH0M7Q1a+8OkzI8w93byo5I+i6oT1Qx4bk9rFtkB
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "notation that is not hashed"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig, msg]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: woYEABYKAB0WIQQ3oMRWUOcLbS+BFTAh1TML1V5dlQUCXh5WAAAbCRAh1TML1V5dlQ0UgAAAAAADAAFhQHgxAhpw0VoA/1XOFBzpogWI6MCzJ08ZDsersCsz6yTcz7ZFKPZbJCoRAQDd7+bgea3sbL+9b1VyUqVkrALa5/Fi0WDi9gr8B3T0Ag==
+      - path: msg
+        data: "hello\nworld\n"
+  - name: "cleartext of raw spaces in the hash line"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiAgIFNIQTUxMiAgCgpoZWxsbwotIC0gZGFzaAotIC0tLS0teAotIEZyb20gbWUKdHJhaWxpbmcgCQoKZW5kCi0tLS0tQkVHSU4gUEdQIFNJR05BVFVSRS0tLS0tCgp3blVFQVJZS0FCMFdJUVEzb01SV1VPY0xiUytCRlRBaDFUTUwxVjVkbFFVQ1hoNVdBQUFLQ1JBaDFUTUwxVjVkCmxURGxBUUNzeG1DcFNDRmtRV2kyMnY1ZThwdGRnSGdxU0QwRGs5a0h2Y3o1WmFFdEl3RUFpSjVYRTZiOGZMQUIKN1l1eSsvcVdrMjcvUE5TYmc4RjYyY05NM25qdTdRaz0KPVJlUk4KLS0tLS1FTkQgUEdQIFNJR05BVFVSRS0tLS0tCg==
+  - name: "cleartext with a comma"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIsCgpoZWxsbwotIC0gZGFzaAotIC0tLS0teAotIEZyb20gbWUKdHJhaWxpbmcgCQoKZW5kCi0tLS0tQkVHSU4gUEdQIFNJR05BVFVSRS0tLS0tCgp3blVFQVJZS0FCMFdJUVEzb01SV1VPY0xiUytCRlRBaDFUTUwxVjVkbFFVQ1hoNVdBQUFLQ1JBaDFUTUwxVjVkCmxURGxBUUNzeG1DcFNDRmtRV2kyMnY1ZThwdGRnSGdxU0QwRGs5a0h2Y3o1WmFFdEl3RUFpSjVYRTZiOGZMQUIKN1l1eSsvcVdrMjcvUE5TYmc4RjYyY05NM25qdTdRaz0KPVJlUk4KLS0tLS1FTkQgUEdQIFNJR05BVFVSRS0tLS0tCg==
+  - name: "signature block after a cleartext"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0KLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBQllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbGRGYUFQOVZ6aFFjNmFJRmlPakFzeWRQR1E3SHE3QXJNK3NrM00rMlJTajJXeVFxRVFFQTNlL200SG10N0d5Lwp2VzlWY2xLbFpLd0MydWZ4WXRGZzR2WUsvQWQwOUFJPQo9bjFUTwotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0K
+  - name: "cleartext with two signature blocks"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0KLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0K
+  - name: "cleartext with two signature blocks and text"
+    args: [gpgv, --homedir, ., --status-fd, "1", --keyring, ./ring, sig]
+    env: [TZ=UTC]
+    notree: true
+    files:
+      - path: ring
+        data64: xjMEXgvhABYJKwYBBAHaRw8BAQdAYkRmO6BTPndmPAbLoawqSE9AnR2SioHgK9miKYROCYbNGFRlc3QgPHRlc3RAZXhhbXBsZS50ZXN0PsJ4BBMWCgAgFiEEN6DEVlDnC20vgRUwIdUzC9VeXZUFAl4L4QACGwMACgkQIdUzC9VeXZVMgAEAtBNkZmUXTKA9ilJYF+x4PbQoC9GGTbiMGTECHgXLRi4A/1ngkM9s06AqbvQAA5BLUUozpBX4raojDjnoyfaWgfME
+      - path: sig
+        data64: LS0tLS1CRUdJTiBQR1AgU0lHTkVEIE1FU1NBR0UtLS0tLQpIYXNoOiBTSEE1MTIKCmhlbGxvCi0gLSBkYXNoCi0gLS0tLS14Ci0gRnJvbSBtZQp0cmFpbGluZyAJCgplbmQKLS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCnduVUVBUllLQUIwV0lRUTNvTVJXVU9jTGJTK0JGVEFoMVRNTDFWNWRsUVVDWGg1V0FBQUtDUkFoMVRNTDFWNWQKbFREbEFRQ3N4bUNwU0NGa1FXaTIydjVlOHB0ZGdIZ3FTRDBEazlrSHZjejVaYUV0SXdFQWlKNVhFNmI4ZkxBQgo3WXV5Ky9xV2syNy9QTlNiZzhGNjJjTk0zbmp1N1FrPQo9UmVSTgotLS0tLUVORCBQR1AgU0lHTkFUVVJFLS0tLS0KdGV4dAotLS0tLUJFR0lOIFBHUCBTSUdOQVRVUkUtLS0tLQoKd25VRUFSWUtBQjBXSVFRM29NUldVT2NMYlMrQkZUQWgxVE1MMVY1ZGxRVUNYaDVXQUFBS0NSQWgxVE1MMVY1ZApsVERsQVFDc3htQ3BTQ0ZrUVdpMjJ2NWU4cHRkZ0hncVNEMERrOWtIdmN6NVphRXRJd0VBaUo1WEU2YjhmTEFCCjdZdXkrL3FXazI3L1BOU2JnOEY2MmNOTTNuanU3UWs9Cj1SZVJOCi0tLS0tRU5EIFBHUCBTSUdOQVRVUkUtLS0tLQo=

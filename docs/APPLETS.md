@@ -166,6 +166,7 @@ On 2026-12-27 `lsof` (W286), `lsns` and `lsmem` (W287), `lspci`, `lsusb` and
 `lsscsi` (W288), `mount` and `umount` (W289), and `findmnt` (W294) followed.
 On 2026-12-27 the maintainer added `git` to that list, as a thin command line over
 a library (D124, W295).
+On 2026-12-27 the list `other` got `gpgv` (W290).
 `applets/manifest_test.go` fails on a name of either release with no row, when
 the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
 sources.
@@ -348,7 +349,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211, W231, W260, W262 to W264, W294 and W295 add:
+that W203 to W211, W231, W260, W262 to W264, W290, W294 and W295 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -370,6 +371,7 @@ that W203 to W211, W231, W260, W262 to W264, W294 and W295 add:
 | `findmnt` | 3 | It reads `/proc/self/mountinfo` or an fstab, and has the formats of libsmartcols. "findmnt" below says what is off (W294). |
 | `lscpu` | 3 | It reads `/proc/cpuinfo` and `/sys`, and has the formats of libsmartcols. "lscpu" below says what is off (W263). |
 | `ss` | 3 | The sockets of the system, with the format of iproute2. "ss and netstat" below lists what each system has (W262). |
+| `gpgv` | 3 | It checks OpenPGP signatures against a keyring, for `debootstrap` and for scripts that check a download. "gpgv" below lists what differs (W290, D117). |
 | `git` | 3 | The part of Git that fetches a project and checks it out, on the library go-git. "git" below lists what is in (W295, D124). |
 | `lsmem` | 3 | The blocks of memory of Linux, in the formats of libsmartcols. "lsns and lsmem" below says what differs (W287). |
 | `lsns` | 3 | The namespaces of Linux, as a list, a tree or JSON. "lsns and lsmem" below says what differs (W287). |
@@ -2361,6 +2363,61 @@ These parts differ from the reference:
 
 The browser build has no `whois`, because a browser gives a program no sockets.
 
+### gpgv
+
+`gpgv` follows gpgv of GnuPG 2.4.9 (W290). It checks a detached signature, a signed
+message and a cleartext message, in armor or as packets. A keyring is a series of
+packets or a keybox, the format of `trustedkeys.kbx`. The applet has RSA, DSA, ECDSA on
+the curves of NIST and Ed25519, and the hashes SHA-1, SHA-2 and RIPEMD-160. It works
+on every system and in the browser. hail reads OpenPGP itself (D117).
+
+The messages, the lines of `--status-fd` and the exit statuses are those of gpgv. Three
+of them can surprise a caller:
+
+- A signature by a key that has expired or that its owner revoked ends with the
+  status 0. Only the lines `EXPKEYSIG` and `REVKEYSIG` say it. A script must read the
+  status lines, as `debootstrap` and `apt` do.
+- With a good signature and one whose key is not in the keyring, both are reported, and
+  the status is 2.
+- A signature with SHA-1 is good. Give `--weak-digest SHA1` to refuse it.
+
+The tests know two cases where hail takes a signature that gpgv refuses. The algorithm
+Ed25519 of RFC 9580 is one, because GnuPG 2.4 does not have it. The other is a message in
+bzip2 with a fault that the bzip2 of Go does not see. The signature covers the text that
+comes out, so the text is still what the key signed. hail refuses more than gpgv:
+
+- A file with a fault at any place holds no good signature. gpgv repairs some faults of
+  armor, and still checks the signatures before a fault. In hail, armor needs the
+  empty line after its headers and its last line, and a checksum that is there must be
+  right.
+- A detached signature is a file of signatures only, and a signed message holds nothing
+  but its data and signatures. gpgv skips some other packets.
+- A keybox with a wrong checksum is an error. gpgv does not look at it.
+- A keyring is only for keys. One that also holds data or a secret key, or a key that
+  cannot be read, ends the search.
+- A revocation counts at any place of the key, with MD5 too, and with a subpacket that
+  hail does not know. When hail does not know the hash of a revocation, it does not use
+  the key.
+- A newer self signature that has expired gives no rights to a key.
+- hail does not use a key with a signature that names this key and another one as its
+  maker.
+- A key with bytes after its numbers is not used, and a number in a key must have the
+  right length in bits.
+
+These parts are not there:
+
+- The Brainpool curves, secp256k1, Ed448, and the keys of the version 5. A signature by
+  such a key is an error. The other keys of the keyring still work.
+- The home folder of GnuPG in the registry of Windows.
+- `--help` prints the help of hail (D53).
+
+A text of a file that reaches a terminal has its control characters as escapes (D82).
+In a status line, an escape such as `%0A` also stands for a byte that is not UTF-8 and
+for a character that ends a line, such as U+2028. gpgv lets these through. The time of a
+message has the form of the locale C. The limits are 1,000 signatures and 4 MB of them in
+a file, 4 compressed packets inside each other, and 5,000 signatures and 16 MB in one
+key.
+
 ### ping
 
 `ping` and `ping6` follow iputils 20250605 (W256). `ping6` is `ping -6`, as
@@ -4225,6 +4282,8 @@ When the tests run:
   lzip come from the documents of the format and from runs of the program,
   because those programs are under the GPL. The code of 7-Zip in C++ is
   under the LGPL and was not read.
+- `gpgv` comes from RFC 4880, RFC 9580, the manual of GnuPG and runs of gpgv. GnuPG is
+  under the GPL, and its code was not read (W290).
 - `applets/zip/zipinfo.go` follows the texts of Info-ZIP, and names the
   license in `applets/zip/LICENSE.infozip` (W205).
 

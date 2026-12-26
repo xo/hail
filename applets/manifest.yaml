@@ -169,6 +169,11 @@ references:
     release: "2.98.0"
     license: GPL-2.0-only
     arch: git
+  gnupg:
+    program: GnuPG
+    release: "2.4.9"
+    license: GPL-3.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND MIT
+    arch: gnupg
   grep:
     program: GNU grep
     release: "3.12"
@@ -1318,6 +1323,13 @@ applets:
     reference: icdiff
     package: icdiff
     reason: "The maintainer asked for icdiff on 2026-12-11. The script git-icdiff of the same release runs git difftool with icdiff, the options of icdiff.options and a pager. It runs git and the pager as programs (W133)."
+  - name: gpgv
+    lists: [other]
+    tier: "3"
+    reference: gnupg
+    package: gpgv
+    job: stdin
+    reason: "It checks OpenPGP signatures against a keyring of trusted keys, for `debootstrap` and for scripts that check a download. It has a reader of OpenPGP of its own, on the cryptography of Go (D117). \"gpgv\" below lists what differs from GnuPG (W290)."
   - name: grep
     lists: [busybox]
     tier: "3"

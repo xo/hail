@@ -85,6 +85,7 @@ var known = map[string]Info{
 	"getopt":        {Program: "util-linux", Release: "2.42.4", Line: "getopt from util-linux 2.42.4"},
 	"git":           {Program: "Git", Release: "2.98.0", Line: "", Job: JobAlways, Process: true},
 	"git-icdiff":    {Program: "icdiff", Release: "2.0.10", Line: "icdiff version 2.0.10"},
+	"gpgv":          {Program: "GnuPG", Release: "2.4.9", Line: "", Job: JobStdin},
 	"grep":          {Program: "GNU grep", Release: "3.12", Line: "grep (GNU grep) 3.12", Job: JobStdin},
 	"groups":        {Program: "GNU coreutils", Release: "9.13", Line: "groups (GNU coreutils) 9.13"},
 	"gunzip":        {Program: "GNU gzip", Release: "1.15", Line: "gunzip (gzip) 1.15", Job: JobStdin},

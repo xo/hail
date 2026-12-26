@@ -5743,6 +5743,30 @@ Left for later:
 - `TestRealMount` does the same for macOS and the BSD systems, and did not run yet.
 - `X-mount.subdir`, `X-mount.idmap`, `-N` and the file `/run/mount/utab`.
 
+## W290. The applet gpgv: Done
+
+`gpgv` checks OpenPGP signatures against a keyring of trusted keys, for
+`debootstrap` and for scripts that check a download. It follows gpgv of GnuPG
+2.4.9, with its messages, its status lines and its exit statuses. "gpgv" in
+[APPLETS.md](APPLETS.md) says what differs, and D117 says why hail reads OpenPGP
+itself.
+
+- `applets/internal/pgp` reads packets, armor, keyrings and keyboxes, and checks
+  a signature. `applets/internal/pgp/pgptest` makes the keys and the signatures
+  of the tests.
+- `applet.RawDescriptor` can read and write, for `--status-fd` and `-&N`.
+- On 2026-12-27 `debootstrap` of Debian trixie ran to its end with this applet. The files
+  were those of a run with gpgv, except for three logs and the cache of ldconfig, which
+  differ in every run. With a keyring that lacks the key of the archive, `debootstrap`
+  stopped with the status 1 before it fetched a package.
+
+Left for later:
+
+- Keys on the Brainpool curves and on secp256k1, and Ed448, which the packages
+  of Go do not have (D117).
+- Keys and signatures of the version 6 of RFC 9580, which GnuPG 2.4 does not
+  have.
+
 ## W291. Report the jobs around PROMPT_COMMAND when bash does: Done
 
 With `PROMPT_COMMAND='sleep 0.3'`, bash reports a job that ended meanwhile before
