@@ -1156,7 +1156,9 @@ func TestInteractiveBash(t *testing.T) {
 // group of a pipeline in the foreground ends a stage that runs a function,
 // as it ends the subshell of that stage in bash. The keeper of the job gets
 // the signal and gives it to the stage, and the stage waits for it after
-// the program ends. bash 5.3 prints status=143 143.
+// the program ends. bash 5.3 prints status=143 143. The function waits until
+// the other stage runs, because a stage that starts after the signal ends with
+// status 0.
 func TestGroupSignalReachesStage(t *testing.T) {
 	self, err := os.Executable()
 	if err != nil {
@@ -1167,8 +1169,8 @@ func TestGroupSignalReachesStage(t *testing.T) {
 		argv0: "bash",
 		args:  []string{"--norc"},
 		steps: []step{
-			{send: "f() { sh -c 'kill 0'; echo not-reached; }" + keyEnter, expect: "test$ "},
-			{send: "f | cat; echo \"status=${PIPESTATUS[*]}\"" + keyEnter, expect: "test$ "},
+			{send: "f() { for ((i = 0; i < 200; i++)); do [ -e up ] && break; sleep 0.05; done; sh -c 'kill 0'; echo not-reached; }" + keyEnter, expect: "test$ "},
+			{send: "f | sh -c ': > up; exec cat'; echo \"status=${PIPESTATUS[*]}\"" + keyEnter, expect: "test$ "},
 		},
 	}
 	rec, err := record(self, t.TempDir(), s)

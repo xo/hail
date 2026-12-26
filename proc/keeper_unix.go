@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 )
 
 // keptSignals are the signals that a keeper catches and sends to hail. A
@@ -17,6 +18,14 @@ var keptSignals = []os.Signal{
 	syscall.SIGHUP, syscall.SIGINT, syscall.SIGQUIT, syscall.SIGUSR1,
 	syscall.SIGUSR2, syscall.SIGPIPE, syscall.SIGALRM, syscall.SIGTERM,
 }
+
+const (
+	// ownSignal is the signal that a keeper sends itself for a flush. No
+	// program sends it to end or to stop a job.
+	ownSignal = syscall.SIGWINCH
+	// ownPause is the time between the two that it sends.
+	ownPause = 50 * time.Microsecond
+)
 
 // startKeeper starts the keeper with a pipe for its signals on descriptor
 // 3, and the pipe that it reads on descriptor 4.
@@ -80,6 +89,8 @@ func runKeeper() {
 	in := os.NewFile(4, "control")
 	ch := make(chan os.Signal, 16)
 	signal.Notify(ch, keptSignals...)
+	own := make(chan os.Signal, 1)
+	signal.Notify(own, ownSignal)
 	if _, err := out.Write([]byte{0}); err != nil {
 		os.Exit(0)
 	}
@@ -91,6 +102,18 @@ func runKeeper() {
 			}
 			if b[0] != keeperFlush {
 				continue
+			}
+			// A signal can wait in the system while this goroutine runs.
+			// The system delivers one that the keeper sends itself after
+			// it. A thread can also have taken a signal and not run its
+			// handler yet, so the second one follows after a pause.
+			for i := range 2 {
+				if i > 0 {
+					time.Sleep(ownPause)
+				}
+				if syscall.Kill(os.Getpid(), ownSignal) == nil {
+					<-own
+				}
 			}
 			// signal.Stop returns after os/signal sent each signal that
 			// the runtime took to its channels, ch too. The mark then

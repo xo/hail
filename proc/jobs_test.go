@@ -16,7 +16,10 @@ import (
 // TestWaitChange stops a child, makes it go on, and expects WaitChange to
 // report each change and then the end.
 func TestWaitChange(t *testing.T) {
-	c := startChild(t, sh, []string{"sh", "-c", "kill -STOP $$; exit 3"}, nil)
+	// The child ends only after the test closes w. The system forgets that a
+	// child continued once the child ends.
+	r, w := pipe(t)
+	c := startChild(t, sh, []string{"sh", "-c", "kill -STOP $$; read -r x; exit 3"}, &Attr{Files: []*os.File{r, nil, nil}})
 	st, err := c.p.WaitChange()
 	if err != nil || !st.Stopped || st.Signal != syscall.SIGSTOP || st.Exited() {
 		t.Fatalf("WaitChange = %v, %v, want a stop by SIGSTOP", st, err)
@@ -28,6 +31,7 @@ func TestWaitChange(t *testing.T) {
 	if err != nil || !st.Continued {
 		t.Fatalf("WaitChange = %v, %v, want a continue", st, err)
 	}
+	_ = w.Close()
 	st, err = c.p.WaitChange()
 	if err != nil || !st.Exited() || st.Code != 3 {
 		t.Fatalf("WaitChange = %v, %v, want exit status 3", st, err)
