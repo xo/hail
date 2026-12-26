@@ -7,6 +7,7 @@ import (
 	"slices"
 	"syscall"
 
+	"github.com/xo/hail/internal/ownexe"
 	"github.com/xo/hail/internal/sigdie"
 	"github.com/xo/hail/vfs"
 )
@@ -35,7 +36,7 @@ func runMain(cmd *Command, args []string, direct bool, self []string) {
 	inv := Process(cmd)
 	inv.Args = args
 	inv.Direct = direct
-	if exe, err := os.Executable(); err == nil {
+	if exe, err := ownexe.Path(); err == nil {
 		inv.Self = append([]string{exe}, self...)
 	}
 	ctx, cancel := context.WithCancelCause(context.Background())

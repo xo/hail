@@ -9,6 +9,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/env"
+	"github.com/xo/hail/internal/ownexe"
 	"github.com/xo/hail/interp"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/rline"
@@ -84,7 +85,7 @@ func osHost() *host {
 		configDir: env.Dir,
 		signals:   true,
 	}
-	if exe, err := os.Executable(); err == nil {
+	if exe, err := ownexe.Path(); err == nil {
 		h.exe = exe
 	}
 	return h

@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/xo/hail/internal/ownexe"
 	"github.com/xo/hail/vfs"
 )
 
@@ -82,7 +83,7 @@ func linkCommand(args []string, dir string, change func(l *linker, names []strin
 // program, because a package manager such as Homebrew keeps that path when
 // it replaces the program. Otherwise it is the path that the system gives.
 func ownPath(arg0 string) (string, error) {
-	exe, err := os.Executable()
+	exe, err := ownexe.Path()
 	if err != nil {
 		return "", err
 	}
