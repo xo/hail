@@ -37,6 +37,7 @@ func SystemHost() Host {
 		NetConfig: systemNetConfig{},
 		Resolver:  systemSockets{},
 		Sockets:   systemSockets{},
+		Pinger:    systemPinger{},
 		Fetch:     systemFetcher(),
 	}
 }

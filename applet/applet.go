@@ -112,6 +112,11 @@ type Invocation struct {
 	// which the system stops itself.
 	Gate Gate
 
+	// Catcher gives the applet the signals that it catches, when it runs
+	// in the process of the shell. It is nil for a whole process, which
+	// gets its signals from the system.
+	Catcher SignalCatcher
+
 	// cancel ends the context of an applet that runs as a whole process,
 	// with a signal as the cause, or is nil. A session of the terminal
 	// calls it on SIGINT, SIGQUIT and SIGTERM.

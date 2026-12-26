@@ -152,11 +152,22 @@ func (s *Shell) waitApplet(done <-chan struct{}, ctl *appletControl) {
 		hub = true
 	}
 	var bound <-chan time.Time
+	var caught []caughtSignal
+	defer func() { s.afterCaught(caught) }()
+	interrupted := false
 	for {
 		if bound == nil {
-			n := s.appletSignal(qs)
-			if n == 0 && s.appletInterrupted() {
-				n = sigINT
+			n, q := s.appletSignal(qs)
+			for n != 0 && ctl.deliver(n) {
+				// The applet catches the signal, and goes on.
+				q.drop(n)
+				caught = append(caught, caughtSignal{n: n, q: q})
+				n, q = s.appletSignal(qs)
+			}
+			if n == 0 && !interrupted && s.appletInterrupted() {
+				if interrupted = ctl.deliver(sigINT); !interrupted {
+					n = sigINT
+				}
 			}
 			if n != 0 {
 				ctl.cancel(&applet.SignalCause{Signal: syscall.Signal(n)})
@@ -177,6 +188,25 @@ func (s *Shell) waitApplet(done <-chan struct{}, ctl *appletControl) {
 			// goroutine.
 			s.waitTop(done)
 			return
+		}
+	}
+}
+
+// caughtSignal is a signal n of the queue q that an applet caught.
+type caughtSignal struct {
+	n int
+	q *sigQueue
+}
+
+// afterCaught puts each signal of caught that has a trap back in its queue,
+// after the applet that caught it ended. bash runs the trap then. A signal
+// without a trap changes nothing more: bash goes on after a program that did
+// not die of SIGINT.
+func (s *Shell) afterCaught(caught []caughtSignal) {
+	for _, c := range caught {
+		t := s.traps[c.n]
+		if t != nil && t.action != "" && (!t.inherited || c.q == s.fam.top) {
+			c.q.push(c.n)
 		}
 	}
 }
@@ -214,11 +244,11 @@ func (s *Shell) appletQueues() []*sigQueue {
 }
 
 // appletSignal returns a signal of the queues qs that ends an applet of s,
-// or 0. SIGINT and SIGQUIT end it unless s ignores them, as the terminal
-// sends them to the whole group of the foreground. Another signal of the
-// queue of a subshell ends the applet when it ends the subshell, as it
-// ends the program of a subshell in bash.
-func (s *Shell) appletSignal(qs []*sigQueue) int {
+// and its queue, or 0. SIGINT and SIGQUIT end it unless s ignores them, as
+// the terminal sends them to the whole group of the foreground. Another
+// signal of the queue of a subshell ends the applet when it ends the
+// subshell, as it ends the program of a subshell in bash.
+func (s *Shell) appletSignal(qs []*sigQueue) (int, *sigQueue) {
 	for i, q := range qs {
 		for _, n := range q.peek() {
 			if t := s.traps[n]; (t != nil && t.action == "") || s.ignoresInt(n) {
@@ -226,13 +256,13 @@ func (s *Shell) appletSignal(qs []*sigQueue) int {
 			}
 			switch {
 			case n == sigINT || n == sigQUIT:
-				return n
+				return n, q
 			case i == 0 && !s.isTop() && s.endsAtOnce(n):
-				return n
+				return n, q
 			}
 		}
 	}
-	return 0
+	return 0, nil
 }
 
 // runAppletHere runs the applet cmd with the invocation inv and the

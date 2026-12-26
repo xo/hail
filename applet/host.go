@@ -61,6 +61,8 @@ type Host struct {
 	// Sockets opens connections, listeners and sockets of datagrams, for
 	// nc and wget.
 	Sockets Sockets
+	// Pinger sends echo requests of ICMP, for ping and mtr.
+	Pinger Pinger
 	// Fetch sends requests of HTTP through the browser, for curl and wget.
 	// It is nil outside the browser build (D80).
 	Fetch Fetcher

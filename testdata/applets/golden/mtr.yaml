@@ -1,0 +1,72 @@
+# The answers of mtr 0.96 to the cases in testdata/applets/mtr.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: mtr 0.96
+cases:
+- name: an interval of zero
+  stdout: ""
+  stderr: "mtr: wait time must be positive\n"
+  status: 1
+- name: an interval that is no number
+  stdout: ""
+  stderr: "mtr: invalid argument: 'x'\n"
+  status: 1
+- name: a negative time for the last answers
+  stdout: ""
+  stderr: "mtr: wait time must be positive\n"
+  status: 1
+- name: a count that is no number
+  stdout: ""
+  stderr: "mtr: invalid argument: 'x'\n"
+  status: 1
+- name: a first router that is no number
+  stdout: ""
+  stderr: "mtr: invalid argument: 'x'\n"
+  status: 1
+- name: a first router after the last one
+  stdout: ""
+  stderr: "mtr: firstTTL(5) cannot be larger than maxTTL(3). \n"
+  status: 1
+- name: a size that is no number
+  stdout: ""
+  stderr: "mtr: invalid argument: 'x'\n"
+  status: 1
+- name: an unknown field
+  stdout: ""
+  stderr: "mtr: Unknown field identifier: Q\n"
+  status: 1
+- name: too many fields
+  stdout: ""
+  stderr: "mtr: Too many fields: LSNABWVGJMXILSNABWVGJMXI\n"
+  status: 1
+- name: a mode of the screen that is not there
+  stdout: ""
+  stderr: "mtr: value out of range (0 - 3): 9\n"
+  status: 1
+- name: a field of the owner that is not there
+  stdout: ""
+  stderr: "mtr: value 5 out of range (0 - 4)\n"
+  status: 1
+- name: a negative field of the owner
+  stdout: ""
+  stderr: "mtr: value -1 out of range (0 - 4)\n"
+  status: 1
+- name: a field of the owner that is no number
+  stdout: ""
+  stderr: "mtr: invalid argument: 'x'\n"
+  status: 1
+- name: an address of IPv6 with -4
+  stdout: ""
+  stderr: "mtr: Failed to resolve host: ::1: Address family for hostname not supported\n"
+  status: 1
+- name: an address of IPv4 with -6
+  stdout: ""
+  stderr: "mtr: Failed to resolve host: 127.0.0.1: Address family for hostname not supported\n"
+  status: 1
+- name: a source that is no address
+  stdout: ""
+  stderr: "mtr: invalid local address\n"
+  status: 1
+- name: a file that is not there
+  stdout: ""
+  stderr: "mtr: open nosuch: No such file or directory\n"
+  status: 1

@@ -320,6 +320,11 @@ func versionLine(r row, ref reference) string {
 			return fmt.Sprintf("zgrep (gzip) %s", ref.Release)
 		}
 		return fmt.Sprintf("%s (gzip) %s", r.Name, ref.Release)
+	case r.Reference == "iputils":
+		// ping6 is a link to ping, and names itself ping too
+		return fmt.Sprintf("ping from iputils %s", ref.Release)
+	case r.Reference == "mtr":
+		return fmt.Sprintf("mtr %s", ref.Release)
 	case r.Reference == "openssh":
 		// the programs of OpenSSH have no --version, and ssh -V prints
 		// this name and the release of OpenSSL

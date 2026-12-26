@@ -270,7 +270,8 @@ of coreutils are not repeated.
 | `setsid`, `chrt`, `taskset`, `ionice`, `setarch`, `linux32`, `linux64` | Wrapper | Each sets an attribute of a process for the program that it runs. |
 | `ip`, `ipaddr`, `iplink`, `iproute`, `iprule` | 3 | Netlink in pure Go, and the output and `-json` of iproute2. It starts with `ip addr`, `ip link`, `ip route` and `ip neigh`. On macOS and the BSD systems it reads the routing socket, and shows these four without changes (W148). |
 | `wget`, `nc` | 3 | Each reaches the network through the parts `Resolver` and `Sockets` of the host (D49). `wget` follows GNU Wget, and `nc` follows openbsd-netcat, which Arch Linux installs (D51). "wget" and "nc" below list what each does (W157). |
-| `ping`, `ping6`, `nslookup` | Later | Each has its own output format and a network to test against. `ping` follows iputils (D51). |
+| `ping`, `ping6` | 3 | Each reaches the network through the part `Pinger` of the host, which needs no root on Linux, macOS and Windows. They follow iputils (D51). "ping" below lists what is off (W256). |
+| `nslookup` | Later | It has its own output format and a network to test against. |
 | `netstat` | Later | The program of net-tools. It shares the reader of sockets with `ss` (W260, tier A). |
 | `ifconfig`, `route`, `arp`, `nameif`, `iptunnel` | Out | The older tools of net-tools, which iproute2 replaced. hail has `ip`. The maintainer took them out on 2026-12-26. |
 | `uuencode`, `uudecode` | 2 | The maintainer moved them to later on 2026-12-06, and asked for them on 2026-12-19 (W152). They follow GNU sharutils 4.15.2: the forms of uuencode and of base64, the mode in the header, and the messages of AutoOpts. "uuencode and uudecode" below lists what differs. |
@@ -308,6 +309,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `lzopcat`, `unlzop` | Later | Each needs a format that Go does not have, as for `lzop` (W260, tier C). |
 | `xzcat` | 2 | `xz -dc` of the applet `xz` (W121, W156). |
 | `pstree` | 2 | The tree of processes, drawn with the characters of the terminal, as psmisc does (W155). |
+| `mtr` | 3 | It shows the routers on the way to a host, with the part `Pinger` of the host. The maintainer asked for it on 2026-12-26 (D88). "mtr" below lists what is off (W257). |
 | `netcat` | 3 | The same program as `nc`, which follows openbsd-netcat (D51, W157). |
 | `rfkill` | Out | Radio devices. The maintainer took it out on 2026-12-26. |
 | `tc` | Out | Traffic control of iproute2, a large language of options. The maintainer took it out on 2026-12-26. |
@@ -1869,6 +1871,141 @@ These parts differ from the reference:
 
 The browser build has no `whois`, because a browser gives a program no sockets.
 
+### ping
+
+`ping` and `ping6` follow iputils 20250605 (W256). `ping6` is `ping -6`, as
+iputils installs it. The part `Pinger` of `Host` opens one socket for one
+destination. It sends an echo request with a time to live, and gives back
+each answer: a reply, or a message of a router with its address.
+
+| System | How `Pinger` sends | Root |
+| --- | --- | --- |
+| Linux | A socket of datagrams for ICMP, with the queue of errors (`IP_RECVERR`). When `net.ipv4.ping_group_range` does not hold the group of the user, a raw socket | Only for the raw socket |
+| macOS | A socket of datagrams for ICMP | No |
+| Windows | `IcmpSendEcho2Ex` and `Icmp6SendEcho2` | No |
+| FreeBSD, NetBSD, OpenBSD, DragonFly BSD | A raw socket | Yes |
+| The browser, WASI and other systems | It fails with `errors.ErrUnsupported` | |
+
+The `ping` of the BSD systems is setuid root. hail is never setuid root, so
+its `ping` says there that only root can send ICMP.
+
+The tests of `ping` and `mtr` ran on Linux, macOS 15, Windows 11, FreeBSD, NetBSD
+and OpenBSD on 2026-12-26, on the BSD systems as root too (W256). NetBSD, OpenBSD and
+DragonFly BSD have no option for the flag "don't fragment" of IPv4, so
+`-M do` and `-M probe` fail there with a message.
+
+- The flags that are in: `-3`, `-4`, `-6`, `-a`, `-A`, `-b`, `-B`, `-c`,
+  `-C`, `-d`, `-D`, `-e`, `-f`, `-h`, `-H`, `-i`, `-I`, `-l`, `-L`, `-M`,
+  `-n`, `-O`, `-p`, `-q`, `-Q`, `-s`, `-t`, `-U`, `-v`, `-V`, `-w` and
+  `-W`. `-B`, `-C`, `-d` and `-U` change nothing.
+- The flags that are out: `-F`, `-m`, `-N`, `-r`, `-R`, `-S` and `-T`.
+  These are the flow label, the mark, the queries of node information, the
+  direct route, the record of the route, the size of the buffer, and the
+  times of the routers. Each fails with the message `ping: -X is not in
+  hail` and the status 2.
+- `ping` takes one destination. iputils takes a list of routers before it,
+  for the source route, which the Internet does not carry.
+- A normal user has the limits of iputils: 2 ms between two requests, one
+  second for a broadcast address, and 3 requests at once for `-l`.
+- SIGINT ends `ping` with its statistics, and SIGQUIT writes a short line.
+  Both work in the process of the shell too: "Signals, pipes and job
+  control" below says how.
+- A name that DNS gives goes through `SafeName`, so it sends no control
+  character to the terminal (D82).
+- On a raw socket, `ping` counts a redirect and a source quench as an error,
+  as iputils does on a socket of datagrams.
+- Outside Linux, the time of an answer is the time when `ping` read it. On
+  Linux, it is the time when the kernel got it. Windows measures it itself.
+
+The tests in `applets/ping` run whole commands on a network in memory with a
+clock of its own, `applettest.PingNet`. They also run the `ping` of iputils
+and the applet against 127.0.0.1 and ::1, and compare the output without the
+times.
+
+### mtr
+
+`mtr` follows mtr 0.96 (W257, D88). It sends an echo request of ICMP for each
+time to live, and shows each router that answers, with its loss and its
+times. It uses the part `Pinger` that "ping" above describes, so it needs
+root on the BSD systems only.
+
+- The forms of the output are the screen, and the reports of `-r`, `-w`,
+  `--json`, `--xml`, `--csv`, `--raw` and `--split`. Each report has the
+  format of the reference.
+- The other flags that are in: `-4`, `-6`, `-a`, `-b`, `-B`, `-c`, `-E`,
+  `-f`, `-F`, `-G`, `-i`, `-I`, `-m`, `-n`, `-o`, `-Q`, `-s`, `-t`, `-U` and
+  `--displaymode`, and the variable `MTR_OPTIONS`. `-L`, `-P` and `-Z` change
+  nothing, because ICMP has no port and one socket sends every request.
+- `-z`, `-y`, `--ipinfo_provider4` and `--ipinfo_provider6` show the owner of
+  each address, as "The owner of an address" below describes.
+- The flags that are out: `-u`, `-T`, `-S`, `-e` and `-M`. These are the
+  probes of UDP, TCP and SCTP, the labels of MPLS, and the mark of a packet
+  (D88). Each fails with the message `mtr: --udp is not in hail`, or that of
+  its own name, and the status 1.
+- The keys of the screen: `h`, `q`, `p` and the space bar, `r`, `d`, `j`, `o`,
+  `n`, `a`, `c`, `y`, `z`, `+`, `-`, `i`, `f`, `m`, `s`, `b` and `Q`. `a` shows
+  the names with their addresses, which the reference has as a flag only. The
+  keys `e`, `t` and `u` belong to the flags that are out. Backspace and Escape
+  work in a question.
+- The screen does not count a request that can still get its answer as
+  lost. The reports count each request with no answer at the end.
+- `--raw` writes the address of a new router once. The reference writes it
+  twice.
+- An empty line in a file of `-F` is no host. The reference reports an error
+  for it.
+- On Linux, a socket of datagrams gives no message for a packet that lost a
+  part on the way (type 11, code 1). The reference uses a raw socket, and
+  shows it.
+- A name of a router goes through `SafeName`, so it sends no control
+  character to the terminal (D82).
+- In an interactive hail with `shopt -u applet_process`, no applet can set
+  the mode of the terminal, so the screen of `mtr` fails as that of `nano`
+  does.
+
+The tests in `applets/mtr` run each report and the screen on
+`applettest.PingNet`, and compare the reports for 127.0.0.1 and ::1 with the
+`mtr` of the system.
+
+#### The owner of an address
+
+`-z` shows the number of the network (AS) of each router. `-y N` shows the
+field N: 0 for that number, 1 for the prefix, 2 for the country, 3 for the
+registry, and 4 for the date of the prefix. The key `z` shows and hides the
+number, and the key `y` goes to the next field.
+
+`mtr` gets a field from a record TXT in DNS. So it sends the address of each
+router to the DNS service of the company Team Cymru, through the DNS server of
+the system. The zones are `origin.asn.cymru.com` for IPv4 and
+`origin6.asn.cymru.com` for IPv6. `--ipinfo_provider4` and
+`--ipinfo_provider6` name other zones. Without `-y` or `-z`, and before the
+key `y` or `z`, `mtr` asks for nothing (D88). `TestInfoKeys` and
+`TestInfoReports` check this.
+
+- `-r`, `-w` and the screen show each field. `--json` and `--csv` show the
+  field 0 only. `--xml`, `--raw` and `--split` show none, and then `mtr` asks
+  for nothing. The reference does the same.
+- `mtr` asks once for each address of IPv4, and once for the first 64 bits of
+  an address of IPv6. It sends no other bit of that address. At most eight
+  questions run at the same time, and each one has ten seconds. The requests
+  and the screen do not wait for them. The reference stops its screen until
+  an answer comes.
+- `mtr` asks for private and reserved addresses too, as the reference does.
+  For a router that gave no answer, the reference asks for `0.0.0.0`, and
+  hail asks for nothing.
+- A field that is not there shows as `???`. The reference shows the first
+  field in its place. The strings of one record are one text for hail, and
+  the reference reads the first string only. So a service that gives each
+  field in a string of its own shows `???`.
+- A field has at most 31 characters. Its control characters become escapes,
+  so they do not reach the terminal (D82).
+- The key `z` or `y` can hide the field again. In the reference, the number
+  of the network stays without the letters `AS`.
+- A report writes each further address of a router once, with its field. The
+  reference writes such an address twice.
+- `applet.Host` gives the records through the part `TXTResolver`. The build
+  of TinyGo on Linux asks the first server of `/etc/resolv.conf` over UDP
+  only. On a system with no such part, `-y` and `-z` fail with a message.
+
 ### The programs of SSH
 
 `ssh`, `sshd`, `scp`, `sftp`, `sftp-server`, `ssh-keygen`, `ssh-agent` and
@@ -2301,6 +2438,10 @@ other goroutines use.
   unblocks the descriptors that only the applet holds, so that a blocked
   read returns. The status is 128 plus the number of the signal, and the
   shell reports the signal as it reports it for a program.
+- An applet can catch SIGINT and SIGQUIT through `inv.CatchSignals`, as
+  `ping` does. Its context then goes on. After the applet ends, the shell
+  runs its own trap for the signal, and goes on without one, as bash does
+  after a program that did not die of SIGINT.
 - A job of an applet gets a keeper when a job of a program gets one (D29).
   The keeper gives the job a real process ID and a process group, and passes
   each signal on to hail.
@@ -2380,7 +2521,8 @@ type Host struct {
 	Users  Users  // the users and groups, by name and number
 	System System // uname, the host name, the number of processors
 	Procs  Procs  // the processes, for ps, pgrep and kill
-	Net    Net    // netlink, the routing socket and sockets, for ip and ping
+	Net    Net    // netlink and the routing socket, for ip
+	Pinger Pinger // the echo requests of ICMP and their answers, for ping and mtr
 
 	Resolver Resolver // the addresses of names, for nc and wget
 	Sockets  Sockets  // connections, listeners and datagrams, for nc and wget

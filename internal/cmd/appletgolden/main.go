@@ -258,6 +258,9 @@ func referenceLine(name string) (string, error) {
 		// netcat of Debian has no --version. -h prints its version
 		// first, on the standard error.
 		flag = "-h"
+	case "ping", "ping6":
+		// ping of iputils takes only -V.
+		flag = "-V"
 	case "clear", "reset":
 		// The programs of ncurses take only -V.
 		flag = "-V"

@@ -1,0 +1,120 @@
+# The answers of ping from iputils 20250605 to the cases in testdata/applets/ping.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ping from iputils 20250605
+cases:
+- name: no destination
+  stdout: ""
+  stderr: "ping: usage error: Destination address required\n"
+  status: 2
+- name: a count that is no number
+  stdout: ""
+  stderr: "ping: invalid argument: 'x'\n"
+  status: 1
+- name: a count with a letter after it
+  stdout: ""
+  stderr: "ping: invalid argument: '1x'\n"
+  status: 1
+- name: a count of zero
+  stdout: ""
+  stderr: "ping: invalid argument: '0': out of range: 1 <= value <= 9223372036854775807\n"
+  status: 1
+- name: a count that is too large
+  stdout: ""
+  stderr: "ping: invalid argument: '99999999999999999999': Numerical result out of range\n"
+  status: 1
+- name: an empty count
+  stdout: ""
+  stderr: "ping: invalid argument: ''\n"
+  status: 1
+- name: a negative interval
+  stdout: ""
+  stderr: "ping: bad timing interval: -1\n"
+  status: 2
+- name: an interval that is too long
+  stdout: ""
+  stderr: "ping: bad timing interval: 99999999999\n"
+  status: 2
+- name: an interval that is no number
+  stdout: ""
+  stderr: "ping: option argument contains garbage: ,5\nping: this will become fatal error in the future\nping: bad timing interval: -1,5\n"
+  status: 2
+- name: a size that is no number
+  stdout: ""
+  stderr: "ping: invalid argument: 'x'\n"
+  status: 1
+- name: a negative size
+  stdout: ""
+  stderr: "ping: invalid argument: '-1': out of range: 0 <= value <= 2147483647\n"
+  status: 1
+- name: a time to live that is too large
+  stdout: ""
+  stderr: "ping: invalid argument: '256': out of range: 0 <= value <= 255\n"
+  status: 1
+- name: a time to live that is no number
+  stdout: ""
+  stderr: "ping: invalid argument: 'x'\n"
+  status: 1
+- name: a deadline that is no number
+  stdout: ""
+  stderr: "ping: invalid argument: 'x'\n"
+  status: 1
+- name: a negative wait
+  stdout: ""
+  stderr: "ping: bad linger time: -1\n"
+  status: 2
+- name: a wait that is too long
+  stdout: ""
+  stderr: "ping: bad linger time: 9999999\n"
+  status: 2
+- name: a wrong rule for large packets
+  stdout: ""
+  stderr: "ping: invalid -M argument: x\n"
+  status: 2
+- name: a type of service that is no number
+  stdout: ""
+  stderr: "ping: bad TOS value: zz\n"
+  status: 2
+- name: a type of service that is too large
+  stdout: ""
+  stderr: "ping: the decimal value of TOS bits must be in range 0-255: 256\n"
+  status: 2
+- name: a pattern that is not in base 16
+  stdout: ""
+  stderr: "ping: patterns must be specified as hex digits: xyz\n"
+  status: 2
+- name: too many requests at once
+  stdout: ""
+  stderr: "ping: invalid argument: '65537': out of range: 1 <= value <= 65536\n"
+  status: 1
+- name: no requests at once
+  stdout: ""
+  stderr: "ping: invalid argument: '0': out of range: 1 <= value <= 65536\n"
+  status: 1
+- name: both families
+  stdout: ""
+  stderr: "ping: only one -4 or -6 option may be specified\n"
+  status: 2
+- name: both families in one word
+  stdout: ""
+  stderr: "ping: only one -4 or -6 option may be specified\n"
+  status: 2
+- name: an address of IPv6 with -4
+  stdout: ""
+  stderr: "ping: ::1: Address family for hostname not supported\n"
+  status: 2
+- name: an address of IPv4 with -6
+  stdout: ""
+  stderr: "ping: 127.0.0.1: Address family for hostname not supported\n"
+  status: 2
+- name: an empty destination
+  stdout: ""
+  stderr: "ping: : Name or service not known\n"
+  status: 2
+- name: a destination with a space
+  stdout: ""
+  stderr: "ping: a b: Name or service not known\n"
+  status: 2
+- name: the first bad flag counts
+  stdout: ""
+  stderr: "ping: invalid argument: 'x'\n"
+  status: 1

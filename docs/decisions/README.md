@@ -103,4 +103,5 @@ number means a decision of hail.
 | [D85](D085-a-pushed-tag-publishes-the-release.md) | A pushed tag publishes the release | Decided. Amends D61 for the draft release |
 | [D86](D086-the-package-regex-is-a-module-of-its-own.md) | The package regex is a module of its own | Decided |
 | [D87](D087-whois-asks-iana-for-the-server.md) | whois asks IANA for the server | Decided |
+| [D88](D088-mtr-is-an-applet-that-sends-icmp-only.md) | mtr is an applet that sends ICMP only | Decided |
 | [D90](D090-an-applet-runs-on-every-system-where-the-work-is-straightforward.md) | An applet runs on every system where the work is straightforward | Decided. Amends D47 for the systems other than Linux |

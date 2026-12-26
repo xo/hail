@@ -10,6 +10,9 @@ package interp
 import (
 	"context"
 	"io/fs"
+	"os"
+	"slices"
+	"sync"
 	"syscall"
 	"time"
 
@@ -46,6 +49,12 @@ type appletControl struct {
 	waker *waker
 	done  chan struct{}
 	ended chan struct{}
+
+	catchMu sync.Mutex
+	// catches holds the signals that the applet catches, and catch the
+	// channel that gets them. catch is nil when it catches none.
+	catches []syscall.Signal
+	catch   chan os.Signal
 }
 
 // newAppletControl returns the control of a run of the applet of inv, and
@@ -59,6 +68,7 @@ func (s *Shell) newAppletControl(inv *applet.Invocation) *appletControl {
 	if w, err := newWaker(); err == nil {
 		c.waker = w
 	}
+	inv.Catcher = c
 	for _, f := range []any{inv.Stdin, inv.Stdout, inv.Stderr} {
 		if st := streamOf(f); st != nil {
 			st.ctl = c
@@ -128,6 +138,39 @@ func (c *appletControl) close() {
 	if c.waker != nil {
 		c.waker.close()
 	}
+}
+
+// Catch makes the signals sigs reach the applet through the channel that it
+// returns, and not end its context, until the applet calls stop.
+func (c *appletControl) Catch(sigs ...syscall.Signal) (<-chan os.Signal, func()) {
+	ch := make(chan os.Signal, 8)
+	c.catchMu.Lock()
+	defer c.catchMu.Unlock()
+	c.catches, c.catch = sigs, ch
+	return ch, func() {
+		c.catchMu.Lock()
+		defer c.catchMu.Unlock()
+		if c.catch == ch {
+			c.catches, c.catch = nil, nil
+		}
+	}
+}
+
+// deliver gives the signal n to the applet, when it catches n. It reports
+// whether it does.
+func (c *appletControl) deliver(n int) bool {
+	c.catchMu.Lock()
+	defer c.catchMu.Unlock()
+	sig := syscall.Signal(n)
+	if c.catch == nil || !slices.Contains(c.catches, sig) {
+		return false
+	}
+	select {
+	case c.catch <- sig:
+	default:
+		// The applet has eight signals that it did not take yet.
+	}
+	return true
 }
 
 // signal returns the signal that ended the context, or 0.

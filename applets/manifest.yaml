@@ -228,6 +228,11 @@ references:
     release: "0.70"
     license: GPL
     arch: moreutils
+  mtr:
+    program: mtr
+    release: "0.96"
+    license: GPL-2.0-only
+    arch: mtr
   ncompress:
     program: ncompress
     release: "5.0"
@@ -1912,6 +1917,14 @@ applets:
     lists: [busybox]
     tier: Out
     reason: They write disks or change the root of the system.
+  - name: mtr
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: mtr
+    package: mtr
+    job: always
+    reason: "The maintainer asked for `mtr` on 2026-12-26 (D88). It sends ICMP through the part Pinger of the host, as `ping` does. \"mtr\" below lists the flags that are in (W257)."
   - name: mv
     lists: [coreutils, busybox]
     tier: "3"
@@ -2107,14 +2120,20 @@ applets:
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: ping
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: iputils
-    reason: "Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51)."
+    package: ping
+    job: always
+    reason: "`ping` follows iputils (D51). It sends ICMP through the part Pinger of the host, with no root on Linux, macOS and Windows. \"ping\" below lists the flags that are in (W256)."
   - name: ping6
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: iputils
-    reason: "Each has its own output format and a network to test against. `nc` has two incompatible families, and follows openbsd-netcat, which Arch Linux installs. `ping` follows iputils (D51)."
+    package: ping
+    job: always
+    reason: "The same program as `ping`, for IPv6 only, as iputils runs under that name (D51, W256)."
   - name: pinky
     lists: [coreutils]
     tier: "2"

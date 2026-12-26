@@ -141,6 +141,28 @@ var hail = &policy{
 				"because its package net has no sockets of Unix, no local address and no CloseWrite",
 		},
 		{
+			pkg: "github.com/xo/hail/applet",
+			files: []string{
+				"icmp_unix.go", "icmp_linux.go", "icmp_bsd.go", "icmp_darwin.go", "icmp_windows.go",
+			},
+			rules: []string{"network", "system", "clock", "state", "import"},
+			reason: "the sockets of ICMP are the part of Host that sends the requests of ping and mtr (D49, W256), which a test replaces with its clock. " +
+				"The part measures the time from a request to its answer, and waits for an answer in poll. " +
+				"It takes syscall.ForkLock while it opens a socket, as os/exec needs",
+		},
+		{
+			pkg:    "github.com/xo/hail/applet",
+			files:  []string{"icmp_windows.go"},
+			rules:  []string{"unsafe"},
+			reason: "the functions of iphlpapi that send an echo request take pointers, and golang.org/x/sys/windows has no wrapper for them",
+		},
+		{
+			pkg:    "github.com/xo/hail/applet",
+			files:  []string{"names_net.go", "names_tinygo_linux.go"},
+			rules:  []string{"network", "clock"},
+			reason: "the names of addresses are an optional part of the Resolver of Host (D49, W256)",
+		},
+		{
 			pkg:   "github.com/xo/hail/applet",
 			files: []string{"fetch_js.go"},
 			rules: []string{"import"},

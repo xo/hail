@@ -30,6 +30,26 @@ func init() {
 		}
 		panic("in Run")
 	}}
+	// ping catches SIGINT and SIGQUIT, as the applet does, and needs no
+	// network. It writes a line for each one, and SIGINT ends it with the
+	// status 0.
+	testApplets["ping"] = &applet.Command{Name: "ping", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
+		signals, stop := inv.CatchSignals(applet.SIGINT, applet.SIGQUIT)
+		defer stop()
+		fmt.Fprintln(inv.Stdout, "ready")
+		for range 5 {
+			select {
+			case <-ctx.Done():
+				return applet.Exit(9)
+			case sig := <-signals:
+				fmt.Fprintf(inv.Stdout, "caught=%d\n", sig)
+				if sig == applet.SIGINT {
+					return applet.Exit(0)
+				}
+			}
+		}
+		return applet.Exit(8)
+	}}
 	// hostid and tac print the count of the other processes in the
 	// session of hail, which are the keepers that it started. The
 	// manifest runs tac as a job when its standard input is a terminal,
@@ -215,6 +235,46 @@ func TestAppletJobSignals(t *testing.T) {
 	for _, want := range jobSignalWants {
 		if !strings.Contains(string(rec.raw), want) {
 			t.Errorf("the output of bash lacks %q:\n%q", want, rec.raw)
+		}
+	}
+}
+
+// TestAppletCatchesSignals makes sure that an applet in the process of the
+// shell can catch SIGINT and SIGQUIT, as ping does, and that the shell goes
+// on after it, as bash does after a program that did not die of SIGINT. A
+// trap of the shell runs after the applet ends.
+func TestAppletCatchesSignals(t *testing.T) {
+	self, dir := appletLinks(t, "ping")
+	s := session{
+		name: "applet-catches-signals",
+		args: []string{"-i", "+O", "applet_process"},
+		env:  []string{"PATH=" + dir + ":/usr/bin:/bin", withApplets + "=1"},
+		steps: []step{
+			{send: "ping" + keyEnter, expect: "ready"},
+			{send: "\x1c", expect: "caught=3"},
+			{send: "\x1c", expect: "caught=3"},
+			{send: keyCtrlC, expect: "caught=2"},
+			{send: "echo st=$?" + keyEnter, expect: "st=0"},
+			{send: "exit" + keyEnter, expect: ended},
+		},
+	}
+	rec, err := record(self, t.TempDir(), s)
+	if err != nil {
+		t.Fatalf("recording hail: %v\nraw output: %q", err, rawOf(rec))
+	}
+	if n := strings.Count(string(rec.raw), "caught=3"); n != 2 {
+		t.Errorf("the applet caught SIGQUIT %d times, want 2:\n%q", n, rec.raw)
+	}
+
+	env := []string{"LC_ALL=C", "PATH=" + dir + ":/usr/bin:/bin", asHail + "=1", withApplets + "=1"}
+	const kill = "(/usr/bin/sleep 0.3; kill -QUIT $$; /usr/bin/sleep 0.3; kill -INT $$) & "
+	for script, want := range map[string]string{
+		kill + "ping; echo st=$?":                          "ready\ncaught=3\ncaught=2\nst=0\n",
+		"trap 'echo trap' INT; " + kill + "ping; echo end": "ready\ncaught=3\ncaught=2\ntrap\nend\n",
+	} {
+		stdout, stderr, st := runProgram(t, 30*time.Second, self, env, "hail", "-c", script)
+		if stdout != want || stderr != "" || st.Code != 0 {
+			t.Errorf("%s: hail printed %q, %q, %d, want %q", script, stdout, stderr, st.Code, want)
 		}
 	}
 }

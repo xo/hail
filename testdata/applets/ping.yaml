@@ -1,0 +1,63 @@
+# The cases of ping, which follows iputils. Each one ends before ping sends a
+# request, because the times of an answer change from run to run. The tests of
+# applets/ping compare the answers of this host with ping of the system, and
+# check whole runs on a network in memory (W256).
+cases:
+  - name: no destination
+    args: [ping]
+  - name: a count that is no number
+    args: [ping, -c, x, 127.0.0.1]
+  - name: a count with a letter after it
+    args: [ping, -c, 1x, 127.0.0.1]
+  - name: a count of zero
+    args: [ping, -c, "0", 127.0.0.1]
+  - name: a count that is too large
+    args: [ping, -c, "99999999999999999999", 127.0.0.1]
+  - name: an empty count
+    args: [ping, -c, "", 127.0.0.1]
+  - name: a negative interval
+    args: [ping, -i, "-1", 127.0.0.1]
+  - name: an interval that is too long
+    args: [ping, -i, "99999999999", 127.0.0.1]
+  - name: an interval that is no number
+    args: [ping, -i, "-1,5", 127.0.0.1]
+  - name: a size that is no number
+    args: [ping, -s, x, 127.0.0.1]
+  - name: a negative size
+    args: [ping, -s, "-1", 127.0.0.1]
+  - name: a time to live that is too large
+    args: [ping, -t, "256", 127.0.0.1]
+  - name: a time to live that is no number
+    args: [ping, -t, x, 127.0.0.1]
+  - name: a deadline that is no number
+    args: [ping, -w, x, 127.0.0.1]
+  - name: a negative wait
+    args: [ping, -W, "-1", 127.0.0.1]
+  - name: a wait that is too long
+    args: [ping, -W, "9999999", 127.0.0.1]
+  - name: a wrong rule for large packets
+    args: [ping, -M, x, 127.0.0.1]
+  - name: a type of service that is no number
+    args: [ping, -Q, zz, 127.0.0.1]
+  - name: a type of service that is too large
+    args: [ping, -Q, "256", 127.0.0.1]
+  - name: a pattern that is not in base 16
+    args: [ping, -p, xyz, 127.0.0.1]
+  - name: too many requests at once
+    args: [ping, -l, "65537", 127.0.0.1]
+  - name: no requests at once
+    args: [ping, -l, "0", 127.0.0.1]
+  - name: both families
+    args: [ping, "-4", "-6", 127.0.0.1]
+  - name: both families in one word
+    args: [ping, -64, 127.0.0.1]
+  - name: an address of IPv6 with -4
+    args: [ping, "-4", "::1"]
+  - name: an address of IPv4 with -6
+    args: [ping, "-6", 127.0.0.1]
+  - name: an empty destination
+    args: [ping, ""]
+  - name: a destination with a space
+    args: [ping, a b]
+  - name: the first bad flag counts
+    args: [ping, -c, x, -s, y, 127.0.0.1]

@@ -5184,6 +5184,36 @@ Left for later:
   terminal. RFC 3912 gives no way to learn the character set.
 - The registries below a second label, such as `uk.com`, need `-h`.
 
+## W256. The applets ping and ping6: Done
+
+`ping` and `ping6` follow iputils 20250605. "ping" in
+[APPLETS.md](APPLETS.md) says what is off. The new part `Pinger` of
+`applet.Host` sends echo requests of ICMP with a time to live and gives back
+the answers, with no root on Linux, macOS and Windows. `mtr` uses it too
+(W257).
+
+- An applet can catch SIGINT and SIGQUIT, through `Invocation.CatchSignals`.
+  In the process of the shell, `interp` gives it the signals.
+- `applettest.PingNet` is a network in memory with a clock of its own.
+- The tests ran on Linux, macOS 15, Windows 11, FreeBSD, NetBSD and OpenBSD on
+  2026-12-26. On the BSD systems, they ran as a normal user and as root.
+- Open: the flags `-F`, `-m`, `-N`, `-r`, `-R`, `-S` and `-T`, and more than
+  one destination.
+
+## W257. The applet mtr
+
+`mtr` follows mtr 0.96 (D88). "mtr" in [APPLETS.md](APPLETS.md) says what is
+off. These parts are open:
+
+- The probes of UDP and TCP (`-u`, `-T`, `-P`, `-L`). On Linux, `IP_RECVERR`
+  gives the messages of the routers to a normal socket of UDP, with no root.
+  A TCP probe needs a new socket for each request. macOS and the BSD systems
+  give these messages to a raw socket only.
+- The labels of MPLS (`-e`). They are in the extensions of a message of ICMP
+  (RFC 4884, RFC 4950), which `Pinger` gives back only in part.
+- A service for `-y` and `-z` that puts each field in a string of its own, in
+  place of the character `|`. The resolver of Go joins these strings.
+
 ## W260. The next applets, in tiers
 
 The maintainer chose these commands on 2026-12-26, after `whois`, `ping`, `mtr`,

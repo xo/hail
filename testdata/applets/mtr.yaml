@@ -1,0 +1,39 @@
+# The cases of mtr. Each one ends before mtr sends a request, because the
+# times of an answer change from run to run. The tests of applets/mtr compare
+# the reports for this host with mtr of the system, and check whole runs on a
+# network in memory (W257).
+cases:
+  - name: an interval of zero
+    args: [mtr, -i, "0", 127.0.0.1]
+  - name: an interval that is no number
+    args: [mtr, -i, x, 127.0.0.1]
+  - name: a negative time for the last answers
+    args: [mtr, -G, "-1", 127.0.0.1]
+  - name: a count that is no number
+    args: [mtr, -c, x, 127.0.0.1]
+  - name: a first router that is no number
+    args: [mtr, -f, x, 127.0.0.1]
+  - name: a first router after the last one
+    args: [mtr, -r, -f, "5", -m, "3", 127.0.0.1]
+  - name: a size that is no number
+    args: [mtr, -s, x, 127.0.0.1]
+  - name: an unknown field
+    args: [mtr, -o, LQ, 127.0.0.1]
+  - name: too many fields
+    args: [mtr, -o, LSNABWVGJMXILSNABWVGJMXI, 127.0.0.1]
+  - name: a mode of the screen that is not there
+    args: [mtr, --displaymode, "9", 127.0.0.1]
+  - name: a field of the owner that is not there
+    args: [mtr, -y, "5", 127.0.0.1]
+  - name: a negative field of the owner
+    args: [mtr, -y, "-1", 127.0.0.1]
+  - name: a field of the owner that is no number
+    args: [mtr, -y, x, 127.0.0.1]
+  - name: an address of IPv6 with -4
+    args: [mtr, -r, "-4", "::1"]
+  - name: an address of IPv4 with -6
+    args: [mtr, -r, "-6", 127.0.0.1]
+  - name: a source that is no address
+    args: [mtr, -r, -a, x, 127.0.0.1]
+  - name: a file that is not there
+    args: [mtr, -r, -F, nosuch]
