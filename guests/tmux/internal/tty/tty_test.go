@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/xo/hail/guests/tmux/internal/grid"
 	"github.com/xo/hail/guests/tmux/internal/screen"
 )
 
@@ -186,5 +187,23 @@ func TestViewAboveTheWindow(t *testing.T) {
 	d.t.UpdateView(Window{SX: 100, SY: 12, Cursor: &Point{X: 4, Y: -1}}, 1, 0)
 	if want := (View{X: 0, Y: 0, SX: 80, SY: 23, Bigger: true}); d.t.View != want {
 		t.Errorf("got %+v, want %+v", d.t.View, want)
+	}
+}
+
+// A border has no link, and no table of links. The link of the cell before it
+// ends there.
+func TestLinkEndsAtABorder(t *testing.T) {
+	t.Parallel()
+	d := newDriver(1)
+	d.openXterm("Hls=<%p1%s,%p2%s>")
+	links := grid.NewLinkPool().NewLinks()
+	c, border := grid.DefaultCell(), grid.DefaultCell()
+	c.Link = links.Put("http://a", "")
+	style := DefaultStyle()
+	d.t.DrawCell(&c, &Style{Style: style.Style, Links: links})
+	d.t.out = nil
+	d.t.DrawCell(&border, &style)
+	if got := string(d.t.out); !strings.HasPrefix(got, "<,>") {
+		t.Errorf("got %q", got)
 	}
 }

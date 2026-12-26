@@ -220,7 +220,9 @@ func (t *TTY) setLink(n uint32, links *grid.Links) {
 		return
 	}
 	t.cell.Link = n
-	if links == nil {
+	// C tmux also does nothing for text without a link that has no table, such
+	// as a border. The border is then a part of the link before it.
+	if links == nil && n != 0 {
 		return
 	}
 	var l grid.Link
