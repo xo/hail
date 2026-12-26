@@ -183,7 +183,9 @@ func TestAttach(t *testing.T) {
 	})
 	attach := func(args ...string) *testTerminal {
 		return startTerminal(t, pty.Command{
-			Path: path, Args: append(append([]string{"tmux"}, flags...), args...), Dir: dir, Env: env, Size: pty.Size{Cols: 80, Rows: 24},
+			// OpenBSD finds a program only by the name that started it, and has a
+			// tmux of its own, so the name is the whole path.
+			Path: path, Args: append(append([]string{path}, flags...), args...), Dir: dir, Env: env, Size: pty.Size{Cols: 80, Rows: 24},
 		})
 	}
 	is := func(want string) func(int, string) bool {

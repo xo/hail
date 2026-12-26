@@ -150,6 +150,7 @@ Some behavior cannot be the same everywhere (D97).
 | Windows | A process has no session and no process group of Unix | Closing a pane ends the processes in it in another way |
 | Windows | No `/bin/sh`, and `SHELL` is often not set | hail or the first `sh` on `PATH` runs a command, and a pane opens PowerShell (D110) |
 | Windows | File modes do not protect the socket | The server sets the access list of the folder. The default lets other users write |
+| OpenBSD | A program cannot ask the system for its own path, and `/usr/bin/tmux` is the tmux of the system | The client finds its program by the name that started it. A name that leads to another tmux starts the server of that one |
 | macOS, BSDs | Each system opens a pseudo-terminal in its own way, and ends its output with another error | `internal/pty` hides it |
 
 A client in control mode can have a named pipe as its input. On macOS, neither
