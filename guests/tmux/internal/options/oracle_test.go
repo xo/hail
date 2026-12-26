@@ -74,7 +74,9 @@ func newTrees() *trees {
 		Chars:      charTable{char.NewTable()},
 		CheckShell: func(path string) bool { return path == "/bin/sh" },
 	})
-	g.Server.remove(g.Server.Local("utmp"))
+	if o := g.Server.Local("utmp"); o != nil { // Windows has none
+		g.Server.remove(o)
+	}
 	t.globals = g
 	window := g.Window.NewChild()
 	t.list = [6]*Set{g.Server, g.Session, g.Window, g.Session.NewChild(), window, window.NewChild()}
