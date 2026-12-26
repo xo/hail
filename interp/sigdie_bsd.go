@@ -1,4 +1,4 @@
-//go:build darwin || freebsd || netbsd
+//go:build darwin || freebsd || netbsd || openbsd
 
 package interp
 
@@ -10,8 +10,8 @@ import (
 	"github.com/xo/hail/internal/sigdie"
 )
 
-// die ends hail with the signal n. It gives n its default action with a raw
-// system call (sigdie.Default), because the runtime of Go keeps its own handler
+// die ends hail with the signal n. It gives n its default action
+// (sigdie.Default), because the runtime of Go keeps its own handler
 // on most signals, and then sends n to hail.
 func (h *sigHub) die(n int) {
 	sigdie.Default(n)

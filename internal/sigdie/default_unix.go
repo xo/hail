@@ -1,4 +1,4 @@
-//go:build unix && !linux && !darwin && !freebsd && !netbsd
+//go:build unix && !linux && !darwin && !freebsd && !netbsd && !(openbsd && (amd64 || arm64 || riscv64))
 
 package sigdie
 
