@@ -78,6 +78,8 @@ of `docs/PLAN.md`. Ask the maintainers.
    exceptions are a hail started under the name `bash` or `sh`, which reads
    the startup files that bash reads under that name, and not `config.yaml`.
    The name `rbash` reads what `bash` reads (D39). D19 holds every rule.
+   In the same way, only those three names read or write `~/.bash_history`.
+   hail keeps its own history and state in the state directory (D116).
 4. Do not call `os.Chdir`, `os.Setenv`, `os.Unsetenv`, `syscall.Umask` or
    `dup2` after start-up. The directory, the environment, the umask and the
    file descriptors are fields of the shell state (D7). A child that needs a

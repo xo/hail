@@ -130,9 +130,10 @@ func Prelude() string {
 	return "cd \"$W\" || exit\nexport HOME=\"$W/home\"\nshopt -s expand_aliases\n"
 }
 
-// Env returns the environment of a run in the folder dir.
+// Env returns the environment of a run in the folder dir. _Z_DATA names the
+// default of z.sh, because the builtin z has another one (D116).
 func Env(dir string) []string {
-	return []string{"PATH=/usr/local/bin:/usr/bin:/bin", "LC_ALL=C", "W=" + dir, "HOME=" + dir + "/home"}
+	return []string{"PATH=/usr/local/bin:/usr/bin:/bin", "LC_ALL=C", "W=" + dir, "HOME=" + dir + "/home", "_Z_DATA=" + dir + "/home/.z"}
 }
 
 // Result reads the answer of the run of c in the folder dir, with its

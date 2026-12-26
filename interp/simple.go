@@ -852,7 +852,7 @@ func (s *Shell) runBuiltin(name string, args []string, arrays []*syntax.Assignme
 		if g := s.gnuTexts(); g != nil {
 			text = g.builtinHelp(name)
 		} else if t, ok := s.helpTopics()[name]; ok {
-			text = name + ": " + t.synopsis + "\n    " + t.short + "\n"
+			text = t.text(name)
 		}
 		// bash does not check the write of the help, and reports no
 		// error of it.

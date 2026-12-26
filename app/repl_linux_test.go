@@ -102,7 +102,7 @@ func sessions() []session {
 				{send: "exit" + keyEnter, expect: ended},
 			},
 			check: func(home string) error {
-				return wantFile(filepath.Join(home, ".bash_history"), "echo one\necho two\necho two\nhistory\nexit\n")
+				return wantFile(filepath.Join(home, ".local/state/hail/history"), "echo one\necho two\necho two\nhistory\nexit\n")
 			},
 		},
 		{
@@ -122,7 +122,7 @@ func sessions() []session {
 		{
 			name:  "history-file",
 			about: "the shell reads HISTFILE when it starts, and Up walks it",
-			files: map[string]string{".bash_history": "echo from-file\n"},
+			files: map[string]string{".local/state/hail/history": "echo from-file\n", ".bash_history": "echo from-bash\n"},
 			steps: []step{
 				{send: keyUp, expect: "from-file"},
 				{send: keyEnter, expect: "test$ "},

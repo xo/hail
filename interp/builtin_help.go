@@ -17,7 +17,14 @@ import (
 // helpTopic is the help of one builtin.
 type helpTopic struct {
 	synopsis string
-	short    string
+	// short says what the builtin does. The short text of a loadable builtin
+	// has more lines, and help -d writes the first one.
+	short string
+}
+
+// text returns what help writes for the builtin name with the topic t.
+func (t helpTopic) text(name string) string {
+	return name + ": " + t.synopsis + "\n    " + strings.ReplaceAll(t.short, "\n", "\n    ") + "\n"
 }
 
 // helpTopics holds the help of each builtin of hail.
@@ -119,11 +126,12 @@ func builtinHelp(s *Shell, args []string) (int, error) {
 			t := topics[name]
 			switch {
 			case flags['d']:
-				b.WriteString(name + " - " + t.short + "\n")
+				first, _, _ := strings.Cut(t.short, "\n")
+				b.WriteString(name + " - " + first + "\n")
 			case flags['s']:
 				b.WriteString(name + ": " + t.synopsis + "\n")
 			default:
-				b.WriteString(name + ": " + t.synopsis + "\n    " + t.short + "\n")
+				b.WriteString(t.text(name))
 			}
 		}
 	}
@@ -148,7 +156,7 @@ func (s *Shell) helpTopics() map[string]helpTopic {
 	topics := maps.Clone(helpTopics)
 	for _, name := range names {
 		l := loadables[name]
-		topics[name] = helpTopic{synopsis: l.synopsis, short: strings.Join(l.doc, " ")}
+		topics[name] = helpTopic{synopsis: l.synopsis, short: strings.Join(l.doc, "\n")}
 	}
 	return topics
 }

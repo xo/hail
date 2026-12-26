@@ -24,9 +24,12 @@
 #  ll: ls -l
 
 # The history: HISTFILE, HISTSIZE, HISTFILESIZE, HISTCONTROL and
-# HISTIGNORE. A list is joined with ":".
+# HISTIGNORE. A list is joined with ":". Without file, the history is in the
+# file hail/history of the state directory. On macOS that directory is
+# ~/Library/Application Support, on Windows %LOCALAPPDATA%, and on the other
+# systems $XDG_STATE_HOME or ~/.local/state.
 #history:
-#  file: ~/.bash_history
+#  file: ~/.local/state/hail/history
 #  size: 500
 #  file_size: 500
 #  control: []
@@ -46,7 +49,8 @@
 #    - '"\C-o": "> output"'
 
 # z jumps to a directory that you use often, as z.sh does. true turns on
-# the option hailz of shopt.
+# the option hailz of shopt. Its list is in the file hail/z of the same
+# state directory.
 #z: false
 
 # The bash scripts to run after the settings, in order. A relative path is

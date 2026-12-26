@@ -117,7 +117,9 @@ type Config struct {
 	// AsHail is true for a shell that runs under the name hail, and false
 	// under bash, sh and rbash. With Applets, it starts the shell with
 	// applet_fallback on, so that an applet runs for a name that PATH does
-	// not find, and shopt lists the options that only hail has (D76).
+	// not find, and shopt lists the options that only hail has (D76). It also
+	// keeps the history in the state directory, and not in ~/.bash_history
+	// (D116).
 	AsHail bool
 	// Binary is the binary of hail, which the main function opens at
 	// start-up. The shell holds it open, so that no other file takes its
@@ -205,6 +207,8 @@ type Shell struct {
 	fallbackDefault bool
 	// bashHelp is Config.BashHelp.
 	bashHelp bool
+	// asHail is Config.AsHail.
+	asHail bool
 	// noErrExit counts the contexts where set -e does not apply, such as
 	// the condition of if.
 	noErrExit int
@@ -501,6 +505,7 @@ func New(cfg Config) *Shell {
 		hash:          make(map[string]*hashEntry),
 		ns:            cfg.Namespace,
 		commandString: cfg.CommandString,
+		asHail:        cfg.AsHail,
 		hist:          newHistory(),
 		comp:          newCompletions(),
 		keys:          newKeymaps(),

@@ -8,6 +8,9 @@ package interp
 // _z of z.sh under bash. z.sh is under the WTFPL, and no line of it is here.
 // zawk.go holds the rules of awk that z.sh depends on.
 //
+// Without _Z_DATA, the data file is hail/z in the state directory of the
+// user, and not ~/.z as in z.sh (D116). statedir.go finds it.
+//
 // The builtin is off until shopt -s hailz turns it on, because bash has no
 // builtin of that name. z: true in config.yaml turns on hailz (EnableZ).
 // enable -f also turns on the builtin, as for the other loadable builtins
@@ -73,10 +76,7 @@ func (s *Shell) zChanged(on bool) {
 	}
 	s.loaded["z"] = true
 	s.zRecords = true
-	data := s.zVar("_Z_DATA")
-	if data == "" {
-		data = s.zVar("HOME") + "/.z"
-	}
+	data, _ := s.zData()
 	if s.unaryTest(syntax.UnaryPredicateFileExistsAndIsDir, data) {
 		_, _ = s.writeOut("z", "ERROR: z.sh's datafile ("+data+") is a directory.\n")
 	}
@@ -117,8 +117,12 @@ func (s *Shell) now() time.Time {
 // zRun is one run of the builtin z.
 type zRun struct {
 	s *Shell
-	// data is the path of the data file, after one symbolic link.
+	// data is the path of the data file, after one symbolic link. It is
+	// empty when _Z_DATA and the home directory are both unset.
 	data string
+	// dir is the directory to make before a write of the data file, or ""
+	// when _Z_DATA names the file.
+	dir string
 	// utf8 is true in a locale of UTF-8, in which gawk reads characters
 	// and not bytes.
 	utf8 bool
@@ -143,11 +147,7 @@ func builtinZ(s *Shell, args []string) (int, error) {
 // run runs z with the arguments args, args[0] being its name.
 func (z *zRun) run(args []string) (int, error) {
 	s := z.s
-	z.data = s.zVar("_Z_DATA")
-	if z.data == "" {
-		home, _ := s.vars.get("HOME")
-		z.data = home + "/.z"
-	}
+	z.data, z.dir = s.zData()
 	if s.unaryTest(syntax.UnaryPredicateFileExistsAndIsSymlink, z.data) {
 		// z.sh reads the link with readlink, and takes its text.
 		fsys, name, err := s.resolve(z.data)
@@ -161,7 +161,7 @@ func (z *zRun) run(args []string) (int, error) {
 		z.data = strings.TrimRight(target, "\n")
 	}
 	if s.zVar("_Z_OWNER") == "" && s.unaryTest(syntax.UnaryPredicateFileExistsAndIsRegularFile, z.data) &&
-		!s.unaryTest(syntax.UnaryPredicateFileExistsAndOwnedByEffectiveUserID, z.data) {
+		s.foreignFile(z.data) {
 		// z.sh does not touch a data file of another user, unless
 		// _Z_OWNER names the owner.
 		return 0, nil
@@ -295,6 +295,13 @@ func (z *zRun) add(dir string) {
 				return
 			}
 		}
+	}
+	if z.data == "" {
+		return
+	}
+	if z.dir != "" {
+		// A directory that cannot be made gives the message of writeTemp.
+		s.makeStateDir(z.dir)
 	}
 	random, _ := s.getVar("RANDOM")
 	temp := z.data + "." + random

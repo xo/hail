@@ -195,6 +195,21 @@ func runZCase(t *testing.T, c zcase.Case) zcase.Answer {
 	return a
 }
 
+// TestHelpZ checks that help writes the text of z in lines, as bash does for a
+// loadable builtin, and that help -d writes the first line of it.
+func TestHelpZ(t *testing.T) {
+	var out bytes.Buffer
+	sh := New(Config{Name: "bash", Env: []string{"HOME=/nonexistent", "PATH=/nonexistent"}, Dir: t.TempDir(), Stdin: strings.NewReader(""), Stdout: &out, Stderr: &out})
+	defer sh.close()
+	sh.EnableZ()
+	sh.RunString("help -d z; help z")
+	const want = "z - Change to the directory that best matches args.\n" +
+		"z: z [-cehlrtx] args\n    Change to the directory that best matches args.\n    \n    z ranks the directories"
+	if got := out.String(); !strings.HasPrefix(got, want) || !strings.HasSuffix(got, "\n      -x  remove the working directory from the data file\n") {
+		t.Errorf("help gives\n%s\nand must start with\n%s", got, want)
+	}
+}
+
 // TestShoptHailz checks that shopt -s hailz turns on the builtin z, its
 // completion and the record of the working directory, and that shopt -u
 // hailz turns them off (W143).
@@ -203,10 +218,11 @@ func TestShoptHailz(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	data := filepath.Join(dir, "state", "hail", "z")
 	var stdout, stderr bytes.Buffer
 	sh := New(Config{
 		Name:   "bash",
-		Env:    []string{"HOME=" + dir, "PATH=/nonexistent"},
+		Env:    []string{"HOME=" + dir, "PATH=/nonexistent", "XDG_STATE_HOME=" + filepath.Join(dir, "state")},
 		Dir:    dir,
 		Stdin:  strings.NewReader(""),
 		Stdout: &stdout,
@@ -234,8 +250,8 @@ complete=1
 	if stderr.Len() != 0 {
 		t.Errorf("stderr: %q", stderr.String())
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".z")); err == nil {
-		t.Errorf("a shell that is not interactive wrote %s", filepath.Join(dir, ".z"))
+	if _, err := os.Stat(data); err == nil {
+		t.Errorf("a shell that is not interactive wrote %s", data)
 	}
 	// z.sh records no directory that is $HOME.
 	if err := os.Mkdir(filepath.Join(dir, "sub"), 0o755); err != nil {
@@ -245,17 +261,17 @@ complete=1
 	if sh.BeforePrompt() {
 		t.Fatal("the shell ended")
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".z")); err != nil {
+	if _, err := os.Stat(data); err != nil {
 		t.Errorf("with hailz on, the prompt recorded no directory: %v", err)
 	}
 	sh.RunString("shopt -u hailz\n")
-	if err := os.Remove(filepath.Join(dir, ".z")); err != nil {
+	if err := os.Remove(data); err != nil {
 		t.Fatal(err)
 	}
 	if sh.BeforePrompt() {
 		t.Fatal("the shell ended")
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".z")); err == nil {
+	if _, err := os.Stat(data); err == nil {
 		t.Errorf("with hailz off, the prompt recorded a directory")
 	}
 }

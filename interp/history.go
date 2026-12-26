@@ -23,6 +23,7 @@ package interp
 import (
 	"errors"
 	"io"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -255,8 +256,8 @@ func (s *Shell) startHistory() {
 	}
 	s.hist.started = true
 	if _, ok := s.vars.get("HISTFILE"); !ok && s.vars.lookup("HISTFILE") == nil {
-		if home, ok := s.vars.get("HOME"); ok {
-			s.setVar("HISTFILE", strings.TrimSuffix(home, "/")+"/.bash_history")
+		if name := s.defaultHistFile(); name != "" {
+			s.setVar("HISTFILE", name)
 		}
 	}
 	if _, ok := s.vars.get("HISTSIZE"); !ok {
@@ -863,8 +864,12 @@ func (s *Shell) openHistFile(name string, flag int) (vfs.File, error) {
 	return s.createFile(fsys, n, flag, 0o600&^s.umask)
 }
 
-// writeHistData writes text to the history file name, opened with flag.
+// writeHistData writes text to the history file name, opened with flag. It
+// makes the state directory of hail for the default file (D116).
 func (s *Shell) writeHistData(name string, flag int, text string) error {
+	if flag&vfs.O_CREATE != 0 && s.asHail && name == s.defaultHistFile() {
+		s.makeStateDir(filepath.Dir(name))
+	}
 	f, err := s.openHistFile(name, flag)
 	if err != nil {
 		return err

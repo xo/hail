@@ -33,6 +33,7 @@ func (s *Shell) initApplets(cfg Config) {
 // options of a new shell that is not interactive.
 func (s *Shell) shareApplets(p *Shell) {
 	s.applets, s.binary, s.appletCopies, s.fallbackDefault = p.applets, p.binary, p.appletCopies, p.fallbackDefault
+	s.asHail = p.asHail
 	if s.applets != nil {
 		s.opts.applets, s.opts.listHail = true, p.opts.listHail
 		s.opts.shopt["applet_fallback"] = s.fallbackDefault

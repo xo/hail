@@ -3383,7 +3383,7 @@ builtin of hail in Go, which runs no script and changes the directory as
 `cd` does (D7). The builtin `z` in `interp/builtin_z.go` follows z.sh of
 rupa/z at commit d37a763, which `applets/manifest.yaml` pins (D51):
 `--add`, `--complete`, `-c`, `-e`, `-h`, `-l`, `-r`, `-t` and `-x`, the
-data file `~/.z`, `_Z_DATA`, `_Z_MAX_SCORE`, `_Z_EXCLUDE_DIRS`, `_Z_OWNER`,
+data file `~/.z` (D116 moved it), `_Z_DATA`, `_Z_MAX_SCORE`, `_Z_EXCLUDE_DIRS`, `_Z_OWNER`,
 the aging of the ranks and the matching rules. `interp/zawk.go` holds the
 rules of awk that z.sh depends on.
 
@@ -5562,3 +5562,14 @@ hail has. It now has the form of `guests/python` and `guests/perl`:
 
 No test ran on Windows, macOS or the BSDs after this change. The code passes
 `go vet` for each of them.
+
+## W296. Keep the history and the data file of z in the state directory: Done
+
+Done on 2026-12-27, as the maintainer asked. D116 holds the rule. The history of hail
+was `~/.bash_history` before, and the data file of `z` was `~/.z`.
+
+Two faults of `z` went with it:
+
+- On Windows, hail knows no owner of a file, so `z` left its own data file alone and did
+  nothing. It now refuses a file only when it knows that another user owns it.
+- `help z` wrote its text on one line.

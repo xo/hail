@@ -58,7 +58,7 @@ system.
 
 - **bash 5.3**: hail runs bash scripts with the output, the errors and the exit
   status of GNU bash 5.3. On 84 of the 86 test files of GNU bash, it gives the
-  answers of bash ([compatibility](https://hail.xoxo.sh/compare/bash/)).
+  answers of bash ([compatibility](https://hail.xoxo.sh/project/compatibility/)).
 - **A shell for the terminal**: colors as you type in 168 styles, Tab completion
   that works with bash-completion, history search, emacs and vi keys, your
   inputrc, and job control
@@ -67,6 +67,9 @@ system.
   without MSYS or Cygwin.
 - **More than 280 commands inside**: a script can use `ls`, `grep`, `tar`, `curl`,
   `jq` or `python3` on a machine that has none of them.
+- **Jump to a directory**: `z foo` goes to the directory that matches `foo` and
+  that you use most. It works as z.sh does, and is off by default
+  ([guide](https://hail.xoxo.sh/guides/z/)).
 - **One configuration file**: `config.yaml` sets the prompt, aliases, colors and
   keys of the interactive shell. A script does not read it, so it behaves the same
   on every machine
