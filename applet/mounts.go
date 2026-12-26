@@ -6,8 +6,8 @@ import (
 	"github.com/xo/hail/vfs"
 )
 
-// Mounts reads the table of the file systems that are mounted, for df and
-// lsblk.
+// Mounts reads the table of the file systems that are mounted, for df, lsblk,
+// mount, umount and mountpoint.
 type Mounts interface {
 	// Mounts returns the mounts, in the order of the system.
 	Mounts() ([]MountPoint, error)
@@ -27,6 +27,10 @@ type MountPoint struct {
 	Remote bool
 	// ReadOnly is true for a file system that nobody can write.
 	ReadOnly bool
+	// Options holds the options that the system names, such as nosuid, with
+	// a comma between them. The option ro is not among them, because
+	// ReadOnly holds it.
+	Options string
 	// Size is the size in bytes, or 0 when the table does not give it.
 	Size uint64
 }

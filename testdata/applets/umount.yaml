@@ -1,0 +1,35 @@
+# The cases of the applet umount (D51). internal/cmd/appletgolden records the
+# answers of umount of util-linux to them in golden/umount.yaml. The tool runs
+# on a host, so no case here can take a mount away. The tests in applets/mount
+# run real mounts in new namespaces.
+#
+# Record the answers in a new user and mount namespace too, as in
+# "unshare --map-root-user --mount go run ./internal/cmd/appletgolden umount", so
+# that a wrong case cannot reach the host.
+cases:
+  - name: no operand
+    args: [umount]
+  - name: only options
+    args: [umount, -v, -l]
+  - name: an unknown option
+    args: [umount, --bogus]
+  - name: all with an operand
+    args: [umount, -a, /nonexistent/hail-target]
+  - name: a tree and all
+    args: [umount, -R, -a]
+  - name: all and a tree
+    args: [umount, --all, --recursive]
+  - name: a tree and read-only
+    args: [umount, -R, -r, /nonexistent/hail-target]
+  - name: a tree and types
+    args: [umount, -R, -t, x, /nonexistent/hail-target]
+  - name: all targets and all
+    args: [umount, -A, -a]
+  - name: a short form of the options with f
+    args: [umount, --f]
+  - name: a short form of the options with n
+    args: [umount, --n]
+  - name: a short form of the options with r
+    args: [umount, --r]
+  - name: a filter without a value
+    args: [umount, -O]

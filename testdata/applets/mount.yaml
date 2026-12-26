@@ -1,0 +1,57 @@
+# The cases of the applet mount (D51). internal/cmd/appletgolden records the
+# answers of mount of util-linux to them in golden/mount.yaml. The tool runs
+# on a host, so no case here can change a mount or shows the mounts of the
+# host. The tests in applets/mount run real mounts in new namespaces.
+#
+# Record the answers in a new user and mount namespace too, as in
+# "unshare --map-root-user --mount go run ./internal/cmd/appletgolden mount", so
+# that a wrong case cannot reach the host.
+cases:
+  - name: an unknown option
+    args: [mount, --bogus]
+  - name: an unknown short option
+    args: [mount, -Z]
+  - name: three operands
+    args: [mount, a, b, c]
+  - name: a source and two operands
+    args: [mount, --source, x, y, z]
+  - name: a bind mount without operands
+    args: [mount, --bind]
+  - name: a change of the propagation without a target
+    args: [mount, --make-private]
+  - name: an option without operands
+    args: [mount, -r]
+  - name: options without operands
+    args: [mount, -o, ro]
+  - name: all with a bind mount
+    args: [mount, -a, --bind]
+  - name: a bind mount and a move
+    args: [mount, --bind, --move, a, b]
+  - name: a recursive bind mount and a bind mount
+    args: [mount, -R, -B, a, b]
+  - name: a label and a UUID
+    args: [mount, -L, x, -U, y, a]
+  - name: a source and a label
+    args: [mount, --source, x, --label, y, a]
+  - name: a mode for the options that does not exist
+    args: [mount, --options-mode=bad, a]
+  - name: a source for the options that does not exist
+    args: [mount, "--options-source=mtab,bad", a]
+  - name: a short form of the options with m
+    args: [mount, --m]
+  - name: a short form of the options with make-r
+    args: [mount, --make-r]
+  - name: a short form of the options with o
+    args: [mount, --o]
+  - name: a short form of the options with t
+    args: [mount, --t]
+  - name: a type without a value
+    args: [mount, -t]
+  - name: a target without a value
+    args: [mount, --target]
+  - name: a value for an option without one
+    args: [mount, --all=x]
+  - name: a target that the fstab does not have
+    args: [mount, /nonexistent/hail-target]
+  - name: a source that the fstab does not have
+    args: [mount, --source, /nonexistent/hail-source]

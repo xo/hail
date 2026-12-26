@@ -169,6 +169,8 @@ func RunWith(cmd *applet.Command, c *Case, runner applet.Runner) (*Answer, error
 	inv.Host.Mounts, inv.Host.Blocks, inv.Host.Params = nil, nil, nil
 	// The zone comes from TZ or the files of the case.
 	inv.Host.Zone = nil
+	// A case never changes the mounts of the host.
+	inv.Host.Mounter = nil
 	if t := c.Terminal; t != nil {
 		// Each descriptor on the terminal writes to one buffer, and only
 		// those descriptors are the terminal. A read of the terminal gives

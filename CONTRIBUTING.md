@@ -1033,6 +1033,36 @@ To compare 1000 random command lines, which takes about a minute and a half:
 contrib/contain.sh timeout 300 go test ./applets/lsof -run TestReference -random 1000 -seed 1
 ```
 
+### Testing mount and umount
+
+No test can change the mounts of the host. `TestNamespace` starts the binary of the
+tests again in a new user, mount and PID namespace, makes real mounts there, and
+compares the applets with `mount`, `umount` and `mountpoint` of util-linux 2.42.4.
+It is a part of each run on Linux. It skips where the host gives no namespaces to a
+user, and it skips the comparison where the programs on `PATH` are others.
+
+```sh
+contrib/contain.sh go test -v -run TestNamespace ./applets/mount
+```
+
+Two tests need root, and run only with `HAIL_TEST_MOUNT=1`. Use them in a VM only.
+On Linux, `TestLoopDevice` mounts a file through a loop device, and needs
+`mkfs.ext4`. On macOS and the BSD systems, `TestRealMount` mounts a file system in
+memory on the system itself, and takes it away:
+
+```sh
+GOOS=freebsd go test -c -o /var/tmp/mount.test ./applets/mount
+# in the VM, as root
+HAIL_TEST_MOUNT=1 ./mount.test -test.v -test.run TestReal
+```
+
+Record the golden files in namespaces too, so that a wrong case cannot reach the
+mounts of the host:
+
+```sh
+unshare --map-root-user --mount go run ./internal/cmd/appletgolden mount umount
+```
+
 ### A case on a terminal
 
 The standard input, output and error of a case are pipes. A case that

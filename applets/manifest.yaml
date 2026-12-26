@@ -1956,11 +1956,12 @@ applets:
     reason: "A pager that reads its keys from the terminal. The maintainer decided on 2026-12-09 that the pagers are applets (W126)."
   - name: mount
     lists: [busybox]
-    tier: Later
+    tier: "3"
     browser: false
     reference: util-linux
+    package: mount
     suites: [util-linux, busybox, toybox]
-    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks (W260, tier C)."
+    reason: "The list of the mounts, `/etc/fstab`, bind mounts, the propagation, loop devices, a remount and the programs `/sbin/mount.TYPE`, with the calls of Linux that build a mount from an open file. debootstrap needs it (W289)."
   - name: mountpoint
     lists: [busybox]
     tier: "2"
@@ -3126,10 +3127,12 @@ applets:
     reason: "The start and the end of the system, and its first process."
   - name: umount
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: util-linux
+    package: mount
     suites: [util-linux]
-    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks (W260, tier C)."
+    reason: "The reverse of `mount`, for one mount, for a tree of mounts, or for all of them, with the programs `/sbin/umount.TYPE` (W289)."
   - name: uname
     lists: [coreutils, busybox]
     tier: "1"

@@ -1,0 +1,100 @@
+# The answers of mount from util-linux 2.42.4 (libmount 2.42.4: btrfs, verity, namespaces, idmapping, fd-based-mount, statmount, statx, fanotify, udev, assert, debug) to the cases in testdata/applets/mount.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "mount from util-linux 2.42.4 (libmount 2.42.4: btrfs, verity, namespaces, idmapping, fd-based-mount, statmount, statx, fanotify, udev, assert, debug)"
+cases:
+- name: an unknown option
+  stdout: ""
+  stderr: "mount: unrecognized option '--bogus'\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: an unknown short option
+  stdout: ""
+  stderr: "mount: invalid option -- 'Z'\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: three operands
+  stdout: ""
+  stderr: "mount: bad usage\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a source and two operands
+  stdout: ""
+  stderr: "mount: bad usage\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a bind mount without operands
+  stdout: ""
+  stderr: "mount: bad usage\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a change of the propagation without a target
+  stdout: ""
+  stderr: "mount: bad usage\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: an option without operands
+  stdout: ""
+  stderr: "mount: bad usage\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: options without operands
+  stdout: ""
+  stderr: "mount: bad usage\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: all with a bind mount
+  stdout: ""
+  stderr: "mount: bad usage\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a bind mount and a move
+  stdout: ""
+  stderr: "mount: options --bind and --move cannot be combined\n"
+  status: 1
+- name: a recursive bind mount and a bind mount
+  stdout: ""
+  stderr: "mount: options --rbind and --bind cannot be combined\n"
+  status: 1
+- name: a label and a UUID
+  stdout: ""
+  stderr: "mount: options --label and --uuid cannot be combined\n"
+  status: 1
+- name: a source and a label
+  stdout: ""
+  stderr: "mount: options --source and --label cannot be combined\n"
+  status: 1
+- name: a mode for the options that does not exist
+  stdout: ""
+  stderr: "mount: bad usage\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a source for the options that does not exist
+  stdout: ""
+  stderr: "mount: bad usage\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a short form of the options with m
+  stdout: ""
+  stderr: "mount: option '--m' is ambiguous; possibilities: '--move' '--make-shared' '--make-slave' '--make-private' '--make-unbindable' '--make-rshared' '--make-rslave' '--make-rprivate' '--make-runbindable' '--map-groups' '--map-users' '--mkdir'\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a short form of the options with make-r
+  stdout: ""
+  stderr: "mount: option '--make-r' is ambiguous; possibilities: '--make-rshared' '--make-rslave' '--make-rprivate' '--make-runbindable'\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a short form of the options with o
+  stdout: ""
+  stderr: "mount: option '--o' is ambiguous; possibilities: '--options' '--onlyonce' '--options-mode' '--options-source' '--options-source-force'\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a short form of the options with t
+  stdout: ""
+  stderr: "mount: option '--t' is ambiguous; possibilities: '--test-opts' '--types' '--target' '--target-prefix'\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a type without a value
+  stdout: ""
+  stderr: "mount: option requires an argument -- 't'\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a target without a value
+  stdout: ""
+  stderr: "mount: option '--target' requires an argument\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a value for an option without one
+  stdout: ""
+  stderr: "mount: option '--all' doesn't allow an argument\nTry 'mount --help' for more information.\n"
+  status: 1
+- name: a target that the fstab does not have
+  stdout: ""
+  stderr: "mount: /nonexistent/hail-target: can't find in /etc/fstab.\n"
+  status: 1
+- name: a source that the fstab does not have
+  stdout: ""
+  stderr: "mount: /nonexistent/hail-source: can't find mount source /nonexistent/hail-source in /etc/fstab.\n"
+  status: 1

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/mounts"
 )
 
 // This file shows the devices of a system without /sys, from the part Blocks
@@ -20,12 +21,9 @@ func (r *reader) readHost() error {
 	if err != nil {
 		return err
 	}
-	if m := r.inv.Host.Mounts; m != nil {
-		if points, err := m.Mounts(); err == nil {
-			for _, p := range points {
-				r.mounts = append(r.mounts, mount{root: "/", target: p.Target, source: p.Source, fstype: p.Type})
-			}
-		}
+	if r.inv.Host.Mounts != nil {
+		// Without the table, each device is shown as not mounted.
+		r.mounts, _ = mounts.Read(r.inv)
 	}
 	r.mountsRead = true
 	r.files = make(map[string]string)
@@ -42,8 +40,8 @@ func (r *reader) readHost() error {
 		d.props = hostProps(b)
 		if d.props.fsType == "" {
 			for _, m := range r.mounts {
-				if d.isSource(m.source) {
-					d.props.fsType = m.fstype
+				if d.isSource(m.Source) {
+					d.props.fsType = m.Type
 				}
 			}
 		}

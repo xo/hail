@@ -280,7 +280,8 @@ of coreutils are not repeated.
 | `netstat` | 3 | The program of net-tools, on every system. It shares the reader of sockets with `ss`. "ss and netstat" below lists what each system has (W262). |
 | `ifconfig`, `route`, `arp`, `nameif`, `iptunnel` | Out | The older tools of net-tools, which iproute2 replaced. hail has `ip`. The maintainer took them out on 2026-12-26. |
 | `uuencode`, `uudecode` | 2 | The maintainer moved them to later on 2026-12-06, and asked for them on 2026-12-19 (W152). They follow GNU sharutils 4.15.2: the forms of uuencode and of base64, the mode in the header, and the messages of AutoOpts. "uuencode and uudecode" below lists what differs. |
-| `blkid`, `findfs`, `losetup`, `mount`, `umount` | Later | `mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks (W260, tier C). |
+| `mount`, `umount` | 3 | They follow util-linux 2.42.4: the options, `fstab`, the helpers of a type, loop devices and the messages. "mount and umount" below says what each system has and what is off (W289). |
+| `blkid`, `findfs`, `losetup` | Later | `losetup` is a few system calls. `blkid` probes superblocks (W260, tier C). |
 | `lsblk` | 3 | It reads `/sys` and `/proc/self/mountinfo`, and has many columns and the formats of libsmartcols. "pstree and lsblk" below says what is off (W155). Outside Linux it is partial (W211). |
 | `init`, `linuxrc`, `runlevel`, `getty`, `login`, `su`, `sulogin`, `passwd`, `chpasswd`, `cryptpw`, `mkpasswd`, `adduser`, `addgroup`, `deluser`, `delgroup` | Out | Login, users and the first process. A fault there locks a system. |
 | `crond`, `crontab`, `syslogd`, `klogd`, `logread`, `httpd`, `ftpd`, `telnetd`, `tftpd`, `dnsd`, `inetd`, `tcpsvd`, `udpsvd`, `udhcpc`, `udhcpd`, `dhcprelay`, `dumpleases`, `zcip`, `fakeidentd`, `lpd`, `acpid`, `inotifyd`, `watchdog`, `ifplugd` | Out | Daemons. They run once, for a long time, so the shell saves nothing. |
@@ -1850,6 +1851,60 @@ The applets differ from the reference in these points:
   at the NUL.
 - A line of a dump can have 33 MiB at most.
 
+### mount and umount
+
+`mount` and `umount` follow util-linux 2.42.4 (W289). One package holds both. The
+part `Mounter` of the host makes the calls. `applets/internal/mounts` reads the
+table of mounts for them, and for `df`, `lsblk` and `mountpoint`.
+
+`mountpoint` asks this table too (W292). A bind mount on the same file system has
+the device of its parent folder, so the numbers of the devices do not show it. The
+applet looks at the devices only where there is no table.
+
+| System | What the applets do |
+| --- | --- |
+| Linux | All that is below. They use the calls of Linux 5.12, such as `fsopen` and `mount_setattr`, and `mount(2)` where the kernel does not have them. |
+| macOS, NetBSD, OpenBSD, DragonFly BSD | The list, and `umount`. `mount` runs the program `/sbin/mount_TYPE` of the system. |
+| FreeBSD | As above. Where the system has no program for the type, `mount` calls `nmount(2)`. |
+| Windows | The list, with the drives of `df`. Each other use gives a message and the status 1. |
+| The browser | Nothing. The commands say that this build does not have them. |
+
+macOS and the BSD systems have no propagation, no loop devices and no move of a
+mount, and `mount` says so. `--bind` works on FreeBSD, NetBSD and DragonFly BSD,
+through their null file system. An option that starts with `-`, such as
+`-o -s=32m`, becomes a flag of the program of the type, as in `mount` of these
+systems. The list has the form of util-linux on every system.
+
+The applets take the symbolic links out of a path one time. The call then refuses
+a link in that path, so nobody can change the place between the two steps. They
+look for the helper of a type, `mount.TYPE` or `umount.TYPE`, only in `/sbin`,
+`/usr/sbin`, `/sbin/fs.d` and `/sbin/fs`, and never on `PATH`.
+
+hail is never installed with the set-user-ID bit. So the options `user`, `users`,
+`owner` and `group` of an `fstab` give a normal user no right. They mean only
+`noexec`, `nosuid` and `nodev`, as they do for root.
+
+The applets differ from util-linux in these points:
+
+- No message shows the value of an option, because it can be a password.
+- They do not write `/run/mount/utab`. An option that only `mount` knows, such as
+  `x-systemd.automount` or `uhelper=udisks2`, does not show in the list later. The
+  applets read the file, so they know what `mount` of util-linux wrote there.
+- `LABEL=`, `UUID=`, `PARTLABEL=`, `PARTUUID=` and `ID=` need the links of udev in
+  `/dev/disk`. Without udev, `mount` does not find the device.
+- Without `-t`, `mount` knows the common file systems by their first bytes: ext2,
+  ext3, ext4, xfs, btrfs, squashfs, erofs, f2fs, exfat, ntfs, vfat, jfs, hfsplus,
+  apfs, romfs, cramfs, iso9660 and udf. For another one it tries each type of
+  `/etc/filesystems` and `/proc/filesystems`.
+- `-N`, `--map-users`, `--map-groups`, `X-mount.subdir` and `X-mount.idmap` give an
+  error. The contexts of SELinux go to the kernel as they are, and the options of
+  dm-verity do not work.
+- `-F` has no effect. `mount -a` mounts one file system after the other.
+- A special device that does not exist gives that message where util-linux says
+  `permission denied`, for a user without rights.
+- `umount -r` of a busy file system writes `remounted read-only` with `-v`.
+  util-linux writes `unmounted`, although the mount is still there.
+
 ### last and lastb
 
 `last` and `lastb` follow util-linux 2.42.4 (W264). The package
@@ -2697,17 +2752,19 @@ in memory after the applet clears it.
 
 ### The system commands outside Linux
 
-`uname`, `arch`, `hostid`, `df`, `sysctl`, `dmesg`, `setarch` and `lsblk`
-run on Linux, macOS, Windows and the BSD systems (W211). Linux keeps its
+`uname`, `arch`, `hostid`, `df`, `sysctl`, `dmesg`, `setarch`, `lsblk`,
+`mount`, `umount` and `mountpoint` run on Linux, macOS, Windows and the BSD
+systems (W211, W289). Linux keeps its
 files in `/proc` and `/sys`. Elsewhere three parts of `applet.Host` serve
-the applets: `Params` for `sysctl`, `Mounts` for `df` and `lsblk`, and
-`Blocks` for `lsblk`. Each part is nil on Linux. The flags and the form of
+the applets: `Params` for `sysctl`, `Mounts` for `df`, `lsblk`, `mount`,
+`umount` and `mountpoint`, and `Blocks` for `lsblk`. Each part is nil on Linux. The flags and the form of
 the output stay those of the reference on Linux (D51), and the facts come
 from the system. W212 holds the results on the real systems.
 
 | Applet | FreeBSD | NetBSD | OpenBSD | DragonFly BSD | macOS | Windows |
 | --- | --- | --- | --- | --- | --- | --- |
-| `uname`, `arch`, `df` | yes | yes | yes | yes | yes | yes |
+| `uname`, `arch`, `df`, `mountpoint` | yes | yes | yes | yes | yes | yes |
+| `mount`, `umount` | yes | yes | yes | yes | yes | the list |
 | `hostid` | `kern.hostid` | `kern.hostid` | `kern.hostid` | `kern.hostid` | `kern.hostid` | from `MachineGuid` |
 | `sysctl` | read and set | read and set | reads a fixed table of names | read and set | read and set | no |
 | `dmesg` | yes, with `-a` | yes | yes, without `-C` | yes, with `-a` | as root, without `-C` | no |
@@ -3103,7 +3160,8 @@ type Host struct {
 	Fetch    Fetcher  // the requests of a browser, for curl and wget, nil outside one
 
 	Params Params // the parameters of the kernel, for sysctl outside Linux
-	Mounts Mounts // the table of mounts, for df and lsblk outside Linux
+	Mounts Mounts // the table of mounts, for df, lsblk, mount and mountpoint outside Linux
+	Mounter Mounter // the calls that mount and unmount, for mount and umount
 	Blocks Blocks // the block devices, for lsblk outside Linux
 	Logins Logins // the log of logins, for last on macOS
 	// Counters gives the counters of the disks and of the network
@@ -3367,7 +3425,7 @@ same tags, which adds a command of that name that fails. It writes
 status 126 (W142), which bash gives to a command that it finds and
 cannot run. The name keeps its link in `/usr/bin`, so a user who types
 `ps aux` learns why it fails. A row of tier "Later" or "Out" can have the
-field too, such as `uptime`, `w` and `mount`. Its tag adds only the command
+field too, such as `uptime`, `w` and `losetup`. Its tag adds only the command
 that fails. A row with `tinygo: false`, such as `curl`, does the same for a
 build by TinyGo, in `applets/all/<name>_tinygo.go` (D78). Its tags leave out
 the browser build, where TinyGo builds the applet too (D80). A row with

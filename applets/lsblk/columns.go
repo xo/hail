@@ -268,7 +268,7 @@ func (w *writer) value(d, parent *device, id int) string {
 		list, _ := d.mountsOf()
 		roots := make([]string, 0, len(list))
 		for _, m := range list {
-			roots = append(roots, m.root)
+			roots = append(roots, m.Root)
 		}
 		return strings.Join(roots, "\n")
 	case "FSAVAIL", "FSSIZE", "FSUSED", "FSUSE%":

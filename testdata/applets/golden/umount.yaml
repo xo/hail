@@ -1,0 +1,56 @@
+# The answers of umount from util-linux 2.42.4 (libmount 2.42.4: btrfs, verity, namespaces, idmapping, fd-based-mount, statmount, statx, fanotify, udev, assert, debug) to the cases in testdata/applets/umount.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "umount from util-linux 2.42.4 (libmount 2.42.4: btrfs, verity, namespaces, idmapping, fd-based-mount, statmount, statx, fanotify, udev, assert, debug)"
+cases:
+- name: no operand
+  stdout: ""
+  stderr: "umount: bad usage\nTry 'umount --help' for more information.\n"
+  status: 1
+- name: only options
+  stdout: ""
+  stderr: "umount: bad usage\nTry 'umount --help' for more information.\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "umount: unrecognized option '--bogus'\nTry 'umount --help' for more information.\n"
+  status: 1
+- name: all with an operand
+  stdout: ""
+  stderr: "umount: unexpected number of arguments\nTry 'umount --help' for more information.\n"
+  status: 1
+- name: a tree and all
+  stdout: ""
+  stderr: "umount: options --recursive and --all cannot be combined\n"
+  status: 1
+- name: all and a tree
+  stdout: ""
+  stderr: "umount: options --all and --recursive cannot be combined\n"
+  status: 1
+- name: a tree and read-only
+  stdout: ""
+  stderr: "umount: options --recursive and --read-only cannot be combined\n"
+  status: 1
+- name: a tree and types
+  stdout: ""
+  stderr: "umount: options --recursive and --types cannot be combined\n"
+  status: 1
+- name: all targets and all
+  stdout: ""
+  stderr: "umount: options --all-targets and --all cannot be combined\n"
+  status: 1
+- name: a short form of the options with f
+  stdout: ""
+  stderr: "umount: option '--f' is ambiguous; possibilities: '--fake' '--force'\nTry 'umount --help' for more information.\n"
+  status: 1
+- name: a short form of the options with n
+  stdout: ""
+  stderr: "umount: option '--n' is ambiguous; possibilities: '--no-canonicalize' '--no-mtab' '--namespace'\nTry 'umount --help' for more information.\n"
+  status: 1
+- name: a short form of the options with r
+  stdout: ""
+  stderr: "umount: option '--r' is ambiguous; possibilities: '--read-only' '--recursive'\nTry 'umount --help' for more information.\n"
+  status: 1
+- name: a filter without a value
+  stdout: ""
+  stderr: "umount: option requires an argument -- 'O'\nTry 'umount --help' for more information.\n"
+  status: 1

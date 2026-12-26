@@ -230,6 +230,13 @@ var hail = &policy{
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",
+			files: []string{"mounter_bsd.go", "mounter_freebsd.go", "mounter_linux.go", "mounter_other.go", "mountflags_darwin.go", "mountflags_dragonfly.go", "mountflags_freebsd.go", "mountflags_netbsd.go", "mountflags_openbsd.go"},
+			rules: []string{"system", "process", "import", "unsafe", "clock"},
+			reason: "these files are the part Mounter of Host (W289), which a test replaces. They make the calls that mount, unmount and set up a loop device. " +
+				"The calls fsconfig and nmount take pointers that golang.org/x/sys/unix has no wrapper for, and a loop device that another process took needs a short wait",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
 			files: []string{"acts_unix.go", "sched_linux.go", "privs_linux.go"},
 			rules: []string{"privilege"},
 			reason: "the system parts of renice, chrt, taskset and setpriv change the priority or the policy of the process that the user names, " +

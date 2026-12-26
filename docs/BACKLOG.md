@@ -5695,6 +5695,26 @@ Left for later:
 - `lsblk` still has its own writer of tables. It can move to `smartcols`, and then
   fit its columns to the terminal.
 
+## W289. The applets mount and umount: Done
+
+`mount` and `umount` follow util-linux 2.42.4. "mount and umount" in
+[APPLETS.md](APPLETS.md) says what each system has and what differs. With them,
+`debootstrap` needs neither program from the host.
+
+- `applet.Host` has the new part `Mounter`, which makes the calls.
+- `applets/internal/mounts` reads the table of mounts for `df`, `lsblk`, `mount`,
+  `umount` and `mountpoint`. `df` and `lsblk` had a reader each before.
+- `TestNamespace` in `applets/mount` makes real mounts in new namespaces, and
+  compares the applets with util-linux there. It has the forms that `pacstrap` and
+  `arch-chroot` use, with the options after the operands.
+
+Left for later:
+
+- Loop devices and real disks need root. `TestLoopDevice` runs only as root with
+  `HAIL_TEST_MOUNT=1`, and did not run yet. The other tests use a host in memory.
+- `TestRealMount` does the same for macOS and the BSD systems, and did not run yet.
+- `X-mount.subdir`, `X-mount.idmap`, `-N` and the file `/run/mount/utab`.
+
 ## W291. Report the jobs around PROMPT_COMMAND when bash does: Done
 
 With `PROMPT_COMMAND='sleep 0.3'`, bash reports a job that ended meanwhile before
@@ -5721,6 +5741,14 @@ Two differences stay:
   `rline` reads all lines of a command, and the notice comes when the command runs.
 - In an interactive bash, `wait` with a process ID or a job reports the end of that
   job. hail reports nothing.
+
+## W292. mountpoint does not see a bind mount: Done
+
+`mountpoint` compared the device of a folder with the device of its parent. A bind
+mount on the same file system, and a file that another file is mounted on, were no
+mount points for it. `genfstab` of arch-install-scripts failed because of this. The
+applet now asks the table of mounts, with the reader of `mount`. It keeps the old
+rule for a system without a table.
 
 ## W296. Keep the history and the data file of z in the state directory: Done
 

@@ -29,6 +29,7 @@ func SystemHost() Host {
 		Kernel:   systemKernel{},
 		Params:   hostParams(),
 		Mounts:   hostMounts(),
+		Mounter:  hostMounter(),
 		Blocks:   hostBlocks(),
 		Counters: hostCounters(),
 		CPUs:     hostCPUs{},

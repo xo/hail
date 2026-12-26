@@ -42,9 +42,11 @@ type Host struct {
 	// Params reads and sets the parameters of the kernel by name, for
 	// sysctl. It is nil on Linux, which has /proc/sys.
 	Params Params
-	// Mounts reads the table of mounts, for df and lsblk. It is nil on
-	// Linux, which has /proc/self/mountinfo.
+	// Mounts reads the table of mounts, for df, lsblk, mount, umount and
+	// mountpoint. It is nil on Linux, which has /proc/self/mountinfo.
 	Mounts Mounts
+	// Mounter mounts and unmounts file systems, for mount and umount.
+	Mounter Mounter
 	// Blocks lists the block devices, for lsblk. It is nil on Linux, which
 	// has /sys/block.
 	Blocks Blocks

@@ -61,16 +61,6 @@ func TestColumns(t *testing.T) {
 	}
 }
 
-func TestMountinfo(t *testing.T) {
-	list := parseMountinfo([]byte(mountinfo))
-	if len(list) != 4 || list[3].target != "/mnt x" || list[3].source != "host:/x" || list[1].dev != 0x2f {
-		t.Errorf("parseMountinfo = %+v", list)
-	}
-	if !strings.Contains(fmt.Sprint(list[0]), "proc") {
-		t.Errorf("parseMountinfo = %+v", list)
-	}
-}
-
 // TestBlockSizeEnv tests the block sizes that DF_BLOCK_SIZE and BLOCK_SIZE
 // give, as GNU df 9.12 takes them: human-readable, si and their
 // abbreviations, and DF_BLOCK_SIZE before BLOCK_SIZE.

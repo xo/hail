@@ -18,6 +18,7 @@ func mountPoint(st *unix.Statfs_t) MountPoint {
 		Type:     unix.ByteSliceToString(st.F_fstypename[:]),
 		Remote:   uint64(st.F_flags)&unix.MNT_LOCAL == 0,
 		ReadOnly: uint64(st.F_flags)&unix.MNT_RDONLY != 0,
+		Options:  mountOptions(uint64(st.F_flags)),
 		Size:     st.F_blocks * uint64(st.F_bsize),
 	}
 }

@@ -4,6 +4,7 @@ package applet
 
 import (
 	"fmt"
+	"strings"
 
 	"golang.org/x/sys/unix"
 )
@@ -30,6 +31,35 @@ func (systemMounts) Mounts() ([]MountPoint, error) {
 		mounts = append(mounts, mountPoint(&list[i]))
 	}
 	return mounts, nil
+}
+
+// mountOptions returns the names of the options in the flags of a mount, in
+// the words of mount(8) of the system.
+func mountOptions(flags uint64) string {
+	var list []string
+	for _, o := range append(mountFlags[:], mountFlagsOfSystem[:]...) {
+		if flags&o.flag != 0 {
+			list = append(list, o.name)
+		}
+	}
+	return strings.Join(list, ",")
+}
+
+// mountFlag is a flag of a mount with its name.
+type mountFlag struct {
+	flag uint64
+	name string
+}
+
+// mountFlags holds the flags that all the systems have.
+var mountFlags = [...]mountFlag{
+	{unix.MNT_ASYNC, "async"},
+	{unix.MNT_SYNCHRONOUS, "sync"},
+	{unix.MNT_NOEXEC, "noexec"},
+	{unix.MNT_NOSUID, "nosuid"},
+	{unix.MNT_NOATIME, "noatime"},
+	{unix.MNT_LOCAL, "local"},
+	{unix.MNT_QUOTA, "quota"},
 }
 
 // growMounts reads the table of the mounts with call, which fills buf and

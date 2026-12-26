@@ -7,11 +7,9 @@ package df
 
 import (
 	"bufio"
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"path"
 	"strconv"
@@ -19,6 +17,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/blocks"
+	"github.com/xo/hail/applets/internal/mounts"
 	"github.com/xo/hail/applets/realpath"
 	"github.com/xo/hail/applets/stat"
 	"github.com/xo/hail/vfs"
@@ -330,92 +329,14 @@ func (l *lister) wanted(m mount) bool {
 
 // mounts reads the table of mounts. It returns nil when there is none.
 func (l *lister) mounts() []mount {
-	if h := l.inv.Host.Mounts; h != nil {
-		if points, err := h.Mounts(); err == nil {
-			list := make([]mount, 0, len(points))
-			for _, p := range points {
-				list = append(list, mount{source: p.Source, target: p.Target, fstype: p.Type, remote: p.Remote})
-			}
-			return list
-		}
-	}
-	if data, err := l.read("/proc/self/mountinfo"); err == nil {
-		return parseMountinfo(data)
-	}
-	if data, err := l.read("/proc/self/mounts"); err == nil {
-		return parseMounts(data)
-	}
-	return nil
-}
-
-// read reads the file p, up to 16 MiB.
-func (l *lister) read(p string) ([]byte, error) {
-	f, err := l.inv.Open(p)
+	entries, err := mounts.Read(l.inv)
 	if err != nil {
-		return nil, err
+		return nil
 	}
-	defer f.Close()
-	return io.ReadAll(io.LimitReader(f, 1<<24))
-}
-
-// unescape reads the octal escapes of a field of the table of mounts, such
-// as \040 for a space.
-func unescape(s string) string {
-	if !strings.Contains(s, `\`) {
-		return s
-	}
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		if s[i] == '\\' && i+3 < len(s) {
-			if v, err := strconv.ParseUint(s[i+1:i+4], 8, 8); err == nil {
-				b.WriteByte(byte(v))
-				i += 3
-				continue
-			}
-		}
-		b.WriteByte(s[i])
-	}
-	return b.String()
-}
-
-// parseMountinfo reads the lines of /proc/self/mountinfo.
-func parseMountinfo(data []byte) []mount {
-	var list []mount
-	for _, line := range bytes.Split(data, []byte("\n")) {
-		f := strings.Fields(string(line))
-		sep := -1
-		for i, v := range f {
-			if v == "-" && i >= 6 {
-				sep = i
-				break
-			}
-		}
-		if sep < 0 || sep+2 >= len(f) {
-			continue
-		}
-		m := mount{target: unescape(f[4]), fstype: f[sep+1], source: unescape(f[sep+2])}
-		if maj, min, ok := strings.Cut(f[2], ":"); ok {
-			a, err1 := strconv.ParseUint(maj, 10, 32)
-			b, err2 := strconv.ParseUint(min, 10, 32)
-			if err1 == nil && err2 == nil {
-				m.dev = a<<8&0xfff00 | a<<32&^0xfffffffffff | b&0xff | b<<12&^0xfffff
-				m.hasDev = true
-			}
-		}
-		list = append(list, m)
-	}
-	return list
-}
-
-// parseMounts reads the lines of /proc/self/mounts.
-func parseMounts(data []byte) []mount {
-	var list []mount
-	for _, line := range bytes.Split(data, []byte("\n")) {
-		f := strings.Fields(string(line))
-		if len(f) < 3 {
-			continue
-		}
-		list = append(list, mount{source: unescape(f[0]), target: unescape(f[1]), fstype: f[2]})
+	list := make([]mount, 0, len(entries))
+	for i := range entries {
+		e := &entries[i]
+		list = append(list, mount{source: e.Source, target: e.Target, fstype: e.Type, dev: e.Dev(), hasDev: e.HasDev, remote: e.Remote})
 	}
 	return list
 }

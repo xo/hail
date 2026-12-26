@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/mounts"
 	"github.com/xo/hail/vfs"
 )
 
@@ -26,7 +27,7 @@ type reader struct {
 	// devs holds the whole devices, by their names in the kernel.
 	devs map[string]*device
 	// mounts and swaps hold the mounts and the swaps, once read.
-	mounts     []mount
+	mounts     []mounts.Entry
 	swaps      []string
 	mountsRead bool
 	// hostDevs holds the devices of the part Blocks of the host, and files
@@ -57,15 +58,6 @@ type device struct {
 	// and below is true for a device of the host that is on another.
 	host  *applet.BlockDevice
 	below bool
-}
-
-// mount is a line of mountinfo.
-type mount struct {
-	maj, min     uint64
-	root, target string
-	source       string
-	// fstype is the type of the file system, for a mount of the host.
-	fstype string
 }
 
 // newReader returns a reader for the flags o.
@@ -404,48 +396,20 @@ func (r *reader) readMounts() {
 	}
 	r.mountsRead = true
 	if b, err := r.readFile("/proc/self/mountinfo"); err == nil {
-		for _, line := range strings.Split(string(b), "\n") {
-			f := strings.Fields(line)
-			sep := slices.Index(f, "-")
-			if sep < 6 || sep+2 >= len(f) {
-				continue
-			}
-			maj, min, _ := parseDevno(f[2])
-			r.mounts = append(r.mounts, mount{maj: maj, min: min, root: unescape(f[3]), target: unescape(f[4]), source: unescape(f[sep+2])})
-		}
+		r.mounts = mounts.ParseMountinfo(string(b))
 	}
 	if b, err := r.readFile("/proc/swaps"); err == nil {
 		for i, line := range strings.Split(string(b), "\n") {
 			if f := strings.Fields(line); i > 0 && len(f) > 0 {
-				r.swaps = append(r.swaps, unescape(f[0]))
+				r.swaps = append(r.swaps, mounts.Unescape(f[0]))
 			}
 		}
 	}
-}
-
-// unescape reads the octal escapes of a field of mountinfo, such as \040
-// for a space.
-func unescape(s string) string {
-	if !strings.Contains(s, `\`) {
-		return s
-	}
-	var b strings.Builder
-	for i := 0; i < len(s); i++ {
-		if s[i] == '\\' && i+3 < len(s) {
-			if v, err := strconv.ParseUint(s[i+1:i+4], 8, 8); err == nil {
-				b.WriteByte(byte(v))
-				i += 3
-				continue
-			}
-		}
-		b.WriteByte(s[i])
-	}
-	return b.String()
 }
 
 // mountsOf returns the mounts of d, the last of mountinfo first, as
 // libmount finds them by number or by the path of the device.
-func (d *device) mountsOf() (list []mount, swap bool) {
+func (d *device) mountsOf() (list []mounts.Entry, swap bool) {
 	d.r.readMounts()
 	p := d.path()
 	for _, s := range d.r.swaps {
@@ -455,7 +419,7 @@ func (d *device) mountsOf() (list []mount, swap bool) {
 	}
 	for i := len(d.r.mounts) - 1; i >= 0; i-- {
 		m := d.r.mounts[i]
-		if d.host != nil && d.isSource(m.source) || d.host == nil && (m.maj == d.maj && m.min == d.min || m.source == p) {
+		if d.host != nil && d.isSource(m.Source) || d.host == nil && (m.Major == d.maj && m.Minor == d.min || m.Source == p) {
 			list = append(list, m)
 		}
 	}
@@ -470,7 +434,7 @@ func (d *device) mountpoints() []string {
 		out = append(out, "[SWAP]")
 	}
 	for _, m := range list {
-		out = append(out, m.target)
+		out = append(out, m.Target)
 	}
 	return out
 }
@@ -483,12 +447,12 @@ func (d *device) mountpoint() string {
 		return "[SWAP]"
 	}
 	for _, m := range list {
-		if m.root == "/" {
-			return m.target
+		if m.Root == "/" {
+			return m.Target
 		}
 	}
 	if len(list) > 0 {
-		return list[0].target
+		return list[0].Target
 	}
 	return ""
 }
