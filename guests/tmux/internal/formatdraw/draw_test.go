@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/xo/hail/guests/tmux/internal/char"
-	"github.com/xo/hail/guests/tmux/internal/char/tmuxtest"
 	"github.com/xo/hail/guests/tmux/internal/colour"
 	"github.com/xo/hail/guests/tmux/internal/grid"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
@@ -86,7 +85,7 @@ func randomText(r *rand.Rand, lines bool) string {
 
 func TestDrawAgreesWithC(t *testing.T) {
 	t.Parallel()
-	bin := tmuxtest.Build(t, "format")
+	bin := oracletest.BuildTmux(t, "format")
 	r := rand.New(rand.NewPCG(7, 8))
 	count := 20000
 	if testing.Short() {

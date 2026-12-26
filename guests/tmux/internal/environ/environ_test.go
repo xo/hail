@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xo/hail/guests/tmux/internal/key/reftest"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
@@ -164,7 +163,7 @@ func (p *pair) answer() string {
 
 func TestEnvAgreesWithC(t *testing.T) {
 	t.Parallel()
-	bin := reftest.Build(t, "key")
+	bin := oracletest.BuildTmux(t, "key")
 	r := rand.New(rand.NewPCG(1, 2))
 	lines := make([]string, 20000)
 	got := make([]string, len(lines))

@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/xo/hail/guests/tmux/internal/char"
-	"github.com/xo/hail/guests/tmux/internal/char/tmuxtest"
 	"github.com/xo/hail/guests/tmux/internal/colour"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
@@ -513,7 +512,7 @@ func (d *driver) link(i int) {
 
 func TestOperationsAgreeWithC(t *testing.T) {
 	t.Parallel()
-	bin := tmuxtest.Build(t, "grid")
+	bin := oracletest.BuildTmux(t, "grid")
 	const steps = 30000
 	total := 0
 	for seed := range uint64(4) {

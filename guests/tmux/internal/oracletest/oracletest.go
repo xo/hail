@@ -1,5 +1,5 @@
-// Package oracletest gives a test the answers of the C libraries that C tmux
-// uses (D108).
+// Package oracletest gives a test the answers of the reference: of C tmux, and
+// of the C libraries that it uses (D108).
 package oracletest
 
 import (
@@ -25,7 +25,7 @@ func Build(t testing.TB, name string, args ...string) string {
 		t.Skip("no C compiler on PATH")
 	}
 	bin := filepath.Join(t.TempDir(), name)
-	src := filepath.Join("..", "..", "test", "oracle", name+".c")
+	src := filepath.Join(root, "test", "oracle", name+".c")
 	out, err := exec.Command("cc", append([]string{"-O1", "-o", bin, src}, args...)...).CombinedOutput()
 	if err != nil {
 		t.Skipf("building %s: %v\n%s", src, err, out)

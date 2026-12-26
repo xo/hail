@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"github.com/xo/hail/guests/tmux/internal/char"
-	"github.com/xo/hail/guests/tmux/internal/char/tmuxtest"
 	"github.com/xo/hail/guests/tmux/internal/colour"
 	"github.com/xo/hail/guests/tmux/internal/grid"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
@@ -19,7 +18,7 @@ import (
 // the cell that was there before.
 func TestPrintAgreesWithC(t *testing.T) {
 	t.Parallel()
-	bin := tmuxtest.Build(t, "screen")
+	bin := oracletest.BuildTmux(t, "screen")
 	var lines, got []string
 	for seed := range uint64(12) {
 		d := newDriver(rand.NewPCG(seed, 2), -1)

@@ -18,6 +18,7 @@ import (
 	"golang.org/x/sys/unix"
 
 	"github.com/xo/hail/guests/tmux/internal/imsg"
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 	"github.com/xo/hail/guests/tmux/internal/pty"
 )
 
@@ -27,14 +28,7 @@ import (
 // oracle returns the path of C tmux.
 func oracle(t *testing.T) string {
 	t.Helper()
-	path, err := filepath.Abs(filepath.Join("..", "..", "test", ".oracle", "current", "tmux"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(path); err != nil {
-		t.Skipf("no C tmux in %s. Build it with test/oracle/build.sh", path)
-	}
-	return path
+	return oracletest.Program(t)
 }
 
 var env = []string{"TERM=xterm-256color", "PATH=/usr/bin:/bin", "LC_ALL=C.UTF-8", "SHELL=/bin/sh"}

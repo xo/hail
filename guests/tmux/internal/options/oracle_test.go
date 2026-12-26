@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"iter"
 	"math/rand/v2"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
@@ -16,7 +15,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/xo/hail/guests/tmux/internal/char"
-	"github.com/xo/hail/guests/tmux/internal/char/tmuxtest"
 	"github.com/xo/hail/guests/tmux/internal/cmdlang"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
@@ -262,7 +260,7 @@ func (s *session) style(tree int, name string) {
 
 func (s *session) compare(t *testing.T) {
 	t.Helper()
-	bin := tmuxtest.Build(t, "options")
+	bin := oracletest.BuildTmux(t, "options")
 	bad := 0
 	for i, want := range oracletest.Ask(t, bin, nil, s.lines) {
 		if s.got[i] != want {
@@ -276,7 +274,7 @@ func (s *session) compare(t *testing.T) {
 
 func TestTableAgreesWithC(t *testing.T) {
 	t.Parallel()
-	bin := tmuxtest.Build(t, "options")
+	bin := oracletest.BuildTmux(t, "options")
 	answers := oracletest.Ask(t, bin, nil, []string{"table", "names"})
 	want := strings.Split(strings.TrimSuffix(answers[0], "; "), "; ")
 	definitions := slices.Collect(shared())
@@ -577,13 +575,7 @@ func show(s *Set, scope Scope, hooks bool) []string {
 
 func TestDefaultsAgreeWithAServer(t *testing.T) {
 	t.Parallel()
-	tmux, err := filepath.Abs(filepath.Join("..", "..", "test", ".oracle", "current", "tmux"))
-	if err != nil {
-		t.Fatalf("finding the reference: %v", err)
-	}
-	if _, err := os.Stat(tmux); err != nil {
-		t.Skipf("no reference, test/oracle/build.sh makes it: %v", err)
-	}
+	tmux := oracletest.Program(t)
 	socket := filepath.Join(t.TempDir(), "s")
 	run := func(args ...string) string {
 		t.Helper()

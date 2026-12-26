@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/xo/hail/guests/tmux/internal/char"
-	"github.com/xo/hail/guests/tmux/internal/char/tmuxtest"
 	"github.com/xo/hail/guests/tmux/internal/colour"
 	"github.com/xo/hail/guests/tmux/internal/feature"
 	"github.com/xo/hail/guests/tmux/internal/grid"
@@ -274,7 +273,7 @@ func (d *driver) open(s setup) {
 // compare asks the program the questions.
 func (d *driver) compare(t *testing.T) {
 	t.Helper()
-	got := oracletest.Ask(t, tmuxtest.Build(t, "tty"), nil, d.questions)
+	got := oracletest.Ask(t, oracletest.BuildTmux(t, "tty"), nil, d.questions)
 	bad := 0
 	for i, want := range got {
 		if want == d.answers[i] {

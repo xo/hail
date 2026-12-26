@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/guests/tmux/internal/format"
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 	"github.com/xo/hail/guests/tmux/internal/pty"
 )
 
@@ -186,13 +187,7 @@ var changing = regexp.MustCompile( //nolint:gochecknoglobals // as above
 // C tmux. No client is attached.
 func TestFormats(t *testing.T) {
 	t.Parallel()
-	oracle, err := filepath.Abs(filepath.Join("..", "..", "test", ".oracle", "current", "tmux"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(oracle); err != nil {
-		t.Skip("C tmux is not built, see test/oracle/build.sh")
-	}
+	oracle := oracletest.Program(t)
 	both := [2]*oneTmux{newTmux(t, oracle), newTmux(t, build(t))}
 	for _, o := range both {
 		for _, args := range setUp {

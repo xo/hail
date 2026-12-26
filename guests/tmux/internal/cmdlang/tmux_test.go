@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
 // reference is a server of the reference.
@@ -20,7 +22,7 @@ type reference struct {
 // the limits of contrib/contain.sh. The end of the test stops it.
 func startReference(t *testing.T) *reference {
 	t.Helper()
-	bin := filepath.Join(referenceDir(t), "tmux")
+	bin := oracletest.Program(t)
 	if _, err := exec.LookPath("bash"); err != nil {
 		t.Skip("no bash on PATH")
 	}
@@ -143,7 +145,7 @@ func TestTheProgramOfTheReference(t *testing.T) {
 
 // configurations compares the output of source-file -n -v.
 func (r *reference) configurations() {
-	files, err := filepath.Glob(filepath.Join(referenceDir(r.t), "regress", "conf", "*.conf"))
+	files, err := filepath.Glob(filepath.Join(oracletest.Dir(r.t), "regress", "conf", "*.conf"))
 	if err != nil {
 		r.t.Fatal(err)
 	}

@@ -11,7 +11,6 @@ import (
 	_ "time/tzdata"
 
 	"github.com/xo/hail/guests/tmux/internal/char"
-	"github.com/xo/hail/guests/tmux/internal/char/tmuxtest"
 	"github.com/xo/hail/guests/tmux/internal/environ"
 	"github.com/xo/hail/guests/tmux/internal/options"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
@@ -246,7 +245,7 @@ func unhex(t *testing.T, s string) string {
 
 func TestFormatsAgreeWithC(t *testing.T) {
 	t.Parallel()
-	bin := tmuxtest.Build(t, "format")
+	bin := oracletest.BuildTmux(t, "format")
 	w := newWorld(t)
 
 	lines := make([]string, 0, 100000)
@@ -379,7 +378,7 @@ func fixedFormats() []string {
 // TestTrimAgreesWithC compares the functions that measure and trim.
 func TestTrimAgreesWithC(t *testing.T) {
 	t.Parallel()
-	bin := tmuxtest.Build(t, "format")
+	bin := oracletest.BuildTmux(t, "format")
 	r := maker{rand.New(rand.NewPCG(3, 4))}
 	parts := []string{
 		"#", "##", "###", "#[", "##[", "]", "a", "bc", "中", "é", "e\u0301", "👍", "🏽", "\u200d", "👩", "🇩", "🇪", "\ufe0f", "❤", "\x01", "\x7f", "\xff", "\xe4\xb8", "한", "ᄒ", "ᅡ",

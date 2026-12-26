@@ -11,7 +11,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xo/hail/guests/tmux/internal/char/tmuxtest"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
@@ -318,7 +317,7 @@ func story(seed uint64) []string {
 }
 
 func TestAgainstOracle(t *testing.T) {
-	bin := tmuxtest.Build(t, "input")
+	bin := oracletest.BuildTmux(t, "input")
 	const batch = 200
 	bytes, operations, failed := 0, 0, 0
 	for n := 0; n < *runs && failed < 5; n += batch {
@@ -379,8 +378,8 @@ func expand(s string) string {
 // TestRegressInputs gives the texts of the regression scripts of tmux to both
 // parsers: each text with an escape in it, and the files that the scripts show.
 func TestRegressInputs(t *testing.T) {
-	bin := tmuxtest.Build(t, "input")
-	dir := filepath.Join("..", "..", "test", ".oracle", "current", "regress")
+	bin := oracletest.BuildTmux(t, "input")
+	dir := filepath.Join(oracletest.Dir(t), "regress")
 	files, err := os.ReadDir(dir)
 	if err != nil {
 		t.Skipf("no regression scripts: %v", err)
@@ -425,7 +424,7 @@ func TestRegressInputs(t *testing.T) {
 // TestEdges gives both parsers what random output seldom has: the limits, and
 // states that need several sequences.
 func TestEdges(t *testing.T) {
-	bin := tmuxtest.Build(t, "input")
+	bin := oracletest.BuildTmux(t, "input")
 	const esc = "\x1b"
 	var status strings.Builder
 	for n := range 7 {

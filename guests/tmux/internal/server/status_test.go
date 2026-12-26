@@ -15,6 +15,7 @@ import (
 
 	"github.com/xo/hail/guests/tmux/internal/grid"
 	"github.com/xo/hail/guests/tmux/internal/key"
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 	"github.com/xo/hail/guests/tmux/internal/screen"
 )
 
@@ -204,13 +205,7 @@ type oracle struct {
 
 func newOracle(t *testing.T) *oracle {
 	t.Helper()
-	bin, err := filepath.Abs("../../test/.oracle/current/tmux")
-	if err == nil {
-		_, err = os.Stat(bin)
-	}
-	if err != nil {
-		t.Skip("no C tmux")
-	}
+	bin := oracletest.Program(t)
 	dir, err := os.MkdirTemp("", "tmux-status") //nolint:usetesting // the path of a socket has to be short
 	if err != nil {
 		t.Fatal(err)

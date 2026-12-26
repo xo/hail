@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
 // out is the step of a scenario in which the program of a pane writes a text.
@@ -65,13 +67,7 @@ var scenarios = map[string][][]string{ //nolint:gochecknoglobals // a table of a
 // of an outer C tmux, and compares what the two panes show.
 func TestTerminal(t *testing.T) {
 	t.Parallel()
-	oracle, err := filepath.Abs(filepath.Join("..", "..", "test", ".oracle", "current", "tmux"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(oracle); err != nil {
-		t.Skip("C tmux is not built, see test/oracle/build.sh")
-	}
+	oracle := oracletest.Program(t)
 	port := build(t)
 	for name, steps := range scenarios {
 		t.Run(name, func(t *testing.T) {

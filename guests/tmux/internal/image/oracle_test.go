@@ -16,7 +16,6 @@ import (
 	"time"
 
 	"github.com/xo/hail/guests/tmux/internal/char"
-	"github.com/xo/hail/guests/tmux/internal/char/tmuxtest"
 	"github.com/xo/hail/guests/tmux/internal/colour"
 	"github.com/xo/hail/guests/tmux/internal/grid"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
@@ -508,7 +507,7 @@ func compareExcept(t *testing.T, bin string, lines []string, normalize bool, exc
 
 func build(t *testing.T) string {
 	t.Helper()
-	return tmuxtest.Build(t, "image")
+	return oracletest.BuildTmux(t, "image")
 }
 
 // answered counts the answers for which f is true, so that a test shows that it

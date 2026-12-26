@@ -18,6 +18,7 @@ import (
 	"github.com/xo/hail/guests/tmux/internal/environ"
 	"github.com/xo/hail/guests/tmux/internal/grid"
 	"github.com/xo/hail/guests/tmux/internal/key"
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
 const (
@@ -270,13 +271,7 @@ type referenceTmux struct {
 // newReferenceTmux starts C tmux with a program that writes text.
 func newReferenceTmux(t *testing.T, width, height int, text string) *referenceTmux {
 	t.Helper()
-	bin, err := filepath.Abs(filepath.Join("..", "..", "test", ".oracle", "current", "tmux"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(bin); err != nil {
-		t.Skipf("no reference, test/oracle/build.sh makes it: %v", err)
-	}
+	bin := oracletest.Program(t)
 	l := &referenceTmux{bin: bin, dir: t.TempDir()}
 	if err := os.WriteFile(filepath.Join(l.dir, "text"), []byte(text), 0o600); err != nil {
 		t.Fatal(err)

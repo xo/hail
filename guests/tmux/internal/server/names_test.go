@@ -11,21 +11,8 @@ import (
 	"testing"
 
 	"github.com/xo/hail/guests/tmux/internal/feature"
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
-
-// referenceDir is the folder with the source and the program of C tmux. It
-// skips the test when they are not there.
-func referenceDir(t *testing.T) string {
-	t.Helper()
-	dir, err := filepath.Abs(filepath.Join("..", "..", "test", ".oracle", "current"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(filepath.Join(dir, "tmux")); err != nil {
-		t.Skip("C tmux is not built, see test/oracle/build.sh")
-	}
-	return dir
-}
 
 // sourceNames returns what the first group of a pattern finds in the text of a
 // C file between start and end.
@@ -76,7 +63,7 @@ func TestVariables(t *testing.T) {
 	if !slices.IsSorted(names) {
 		t.Error("the variables are not in the order of their names")
 	}
-	file := filepath.Join(referenceDir(t), "format.c")
+	file := filepath.Join(oracletest.Dir(t), "format.c")
 	compareNames(t, "variable", names, sourceNames(t, file, "format_table[] = {", "\n};", `\{ "(\w+)",`))
 }
 
@@ -87,7 +74,7 @@ func TestCopyCommandNames(t *testing.T) {
 	for _, c := range copyCommands {
 		names = append(names, c.name)
 	}
-	file := filepath.Join(referenceDir(t), "window-copy.c")
+	file := filepath.Join(oracletest.Dir(t), "window-copy.c")
 	compareNames(t, "command", names, sourceNames(t, file, "window_copy_cmd_table[] = {", "\n};", `\.command = "([^"]+)"`))
 }
 
@@ -98,7 +85,7 @@ func TestFeatureNames(t *testing.T) {
 	for _, f := range feature.Set(-1).All() {
 		names = append(names, f.Name)
 	}
-	file := filepath.Join(referenceDir(t), "tty-features.c")
+	file := filepath.Join(oracletest.Dir(t), "tty-features.c")
 	compareNames(t, "feature", names, sourceNames(t, file, "", "", `struct tty_feature tty_feature_\w+ = \{\s*"(\w+)"`))
 }
 
@@ -106,7 +93,7 @@ func TestFeatureNames(t *testing.T) {
 // one command, one mode or one event. The port must name each of them.
 func TestAddedVariables(t *testing.T) {
 	t.Parallel()
-	files, err := filepath.Glob(filepath.Join(referenceDir(t), "*.c"))
+	files, err := filepath.Glob(filepath.Join(oracletest.Dir(t), "*.c"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -148,7 +135,7 @@ var onlyHere = regexp.MustCompile(`(?m)^utmp on\n`) //nolint:gochecknoglobals //
 // the options and the hooks, each with what tmux says about it.
 func TestNames(t *testing.T) {
 	t.Parallel()
-	reference, port := filepath.Join(referenceDir(t), "tmux"), build(t)
+	reference, port := oracletest.Program(t), build(t)
 	for _, test := range []struct {
 		name string
 		env  []string

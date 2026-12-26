@@ -14,7 +14,6 @@ A path such as `internal/server` is in the folder `guests/tmux`.
 | `.` | the guest, its command line, and the start of the server |
 | `internal/cerr` | gives the numbers and the texts of errors as C has them, because tmux prints them and sends the numbers between its processes |
 | `internal/char` | holds the characters of tmux: what one cell shows, how many columns it takes and which characters share a cell |
-| `internal/char/tmuxtest` | builds a test program that calls functions of C tmux, for the packages that port them (D108) |
 | `internal/client` | is the client of tmux: the process that the user starts |
 | `internal/cmd/cmap` | lists the parts of the C code that changed, with the Go files to look at (D100) |
 | `internal/cmd/ledger` | adds the new commits of C tmux to the ledger in guests/tmux/docs/upstream/tmux.tsv (D101) |
@@ -34,11 +33,10 @@ A path such as `internal/server` is in the folder `guests/tmux`.
 | `internal/input` | reads the output of the programs in the panes |
 | `internal/json` | reads and writes the part of JSON that tmux uses |
 | `internal/key` | has the keys of tmux: their codes, their names, and the bytes that a program in a pane gets for each of them |
-| `internal/key/reftest` | compiles a C program with the code of C tmux, so that a test can ask one function of the reference (D108) |
 | `internal/layout` | holds the tree of the panes of one window: how a pane is split, resized, closed, floated and tiled, the preset layouts, and the text that keeps a layout |
 | `internal/logfile` | writes the log that the flag -v of tmux asks for |
 | `internal/options` | holds the options of tmux: the table that describes them, and the sets of values of a server, a session, a window and a pane |
-| `internal/oracletest` | gives a test the answers of the C libraries that C tmux uses (D108) |
+| `internal/oracletest` | gives a test the answers of C tmux and of the C libraries that it uses (D108) |
 | `internal/proto` | holds the messages that a client and a server of tmux exchange (D103) |
 | `internal/pty` | runs a program in a pseudo-terminal, on Unix and on Windows |
 | `internal/screen` | holds the screens of tmux and writes to them |

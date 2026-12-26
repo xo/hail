@@ -15,6 +15,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
 // stateFormat shows what the commands for windows and panes change.
@@ -96,13 +98,7 @@ func (p *program) state() string {
 // and compares the output, the panes and the events after each.
 func TestCommandsOracle(t *testing.T) {
 	t.Parallel()
-	reference, err := filepath.Abs(filepath.Join("..", "..", "test", ".oracle", "current", "tmux"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(reference); err != nil {
-		t.Skipf("no reference, test/oracle/build.sh makes it: %v", err)
-	}
+	reference := oracletest.Program(t)
 	ours := filepath.Join(t.TempDir(), "tmux")
 	if out, err := exec.CommandContext(t.Context(), "go", "build", "-o", ours, "../../../../cmd/tmux").CombinedOutput(); err != nil {
 		t.Fatalf("building tmux: %v\n%s", err, out)

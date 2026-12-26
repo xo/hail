@@ -12,6 +12,7 @@ import (
 
 	"github.com/xo/hail/guests/tmux/internal/colour"
 	"github.com/xo/hail/guests/tmux/internal/grid"
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
 func TestInheritance(t *testing.T) {
@@ -182,9 +183,9 @@ func TestArrays(t *testing.T) {
 // one in a later version of C tmux makes the test fail.
 func TestEffectsAgreeWithC(t *testing.T) {
 	t.Parallel()
-	source, err := os.ReadFile(filepath.Join("..", "..", "test", ".oracle", "current", "options.c"))
+	source, err := os.ReadFile(filepath.Join(oracletest.Dir(t), "options.c"))
 	if err != nil {
-		t.Skipf("no reference, test/oracle/build.sh makes it: %v", err)
+		t.Fatal(err)
 	}
 	_, body, _ := strings.Cut(string(source), "\noptions_push_changes(")
 	body, _, _ = strings.Cut(body, "\n}\n")

@@ -11,7 +11,6 @@ import (
 	"time"
 
 	"github.com/xo/hail/guests/tmux/internal/char"
-	"github.com/xo/hail/guests/tmux/internal/char/tmuxtest"
 	"github.com/xo/hail/guests/tmux/internal/colour"
 	"github.com/xo/hail/guests/tmux/internal/grid"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
@@ -866,7 +865,7 @@ func runs() (seeds, steps int) {
 
 func TestScreensAgreeWithC(t *testing.T) {
 	t.Parallel()
-	bin := tmuxtest.Build(t, "screen")
+	bin := oracletest.BuildTmux(t, "screen")
 	seeds, steps := runs()
 	first, _ := strconv.Atoi(os.Getenv("SCREEN_FIRST"))
 	bad, total := 0, 0

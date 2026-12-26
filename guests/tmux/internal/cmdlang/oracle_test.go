@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -288,44 +287,6 @@ func (h *host) numbers(f []string) {
 	add(ParsePercentage(f[0], lowest, highest, current, h.expand))
 }
 
-// referenceDir returns the folder of the reference, or skips the test.
-func referenceDir(t testing.TB) string {
-	t.Helper()
-	dir, err := filepath.EvalSymlinks(filepath.Join("..", "..", "test", ".oracle", "current"))
-	if err != nil {
-		t.Skip("no reference. test/oracle/build.sh builds it")
-	}
-	if dir, err = filepath.Abs(dir); err != nil {
-		t.Fatal(err)
-	}
-	return dir
-}
-
-// buildOracle links test/oracle/cmdlang.c with the reference.
-func buildOracle(t testing.TB) string {
-	t.Helper()
-	dir := referenceDir(t)
-	if _, err := exec.LookPath("make"); err != nil {
-		t.Skip("no make on PATH")
-	}
-	ask := func(vars string) []string {
-		out, err := exec.Command("make", "-s", "-C", dir, "--no-print-directory",
-			"--eval=cmdlang-print: ; @printf '%s\\n' "+vars, "cmdlang-print").Output()
-		if err != nil {
-			t.Skipf("asking the Makefile of the reference: %v", err)
-		}
-		return strings.Split(strings.TrimSpace(string(out)), "\n")
-	}
-	args := append(ask("$(DEFS) $(CPPFLAGS) $(AM_CPPFLAGS)"), "-iquote", dir, "-w", "-Wl,-z,muldefs")
-	for _, o := range ask("$(tmux_OBJECTS) $(tmux_LDADD) $(LDADD) $(LIBS)") {
-		if strings.HasSuffix(o, ".o") {
-			o = filepath.Join(dir, o)
-		}
-		args = append(args, o)
-	}
-	return oracletest.Build(t, "cmdlang", args...)
-}
-
 // compare asks both sides, and reports the first few differences.
 func compare(t *testing.T, bin string, questions []question) {
 	t.Helper()
@@ -521,7 +482,7 @@ func (g generator) mutate(s string) string {
 
 func TestTheParserAgreesWithTheReference(t *testing.T) {
 	t.Parallel()
-	bin := buildOracle(t)
+	bin := oracletest.BuildTmux(t, "cmdlang")
 	g := generator{rand.New(rand.NewPCG(1, 2))}
 	flags := func() ParseFlags {
 		if g.IntN(2) == 0 {
@@ -600,7 +561,7 @@ func TestTheParserAgreesWithTheReference(t *testing.T) {
 // TestTheLimitsAgreeWithTheReference compares texts that are near a limit.
 func TestTheLimitsAgreeWithTheReference(t *testing.T) {
 	t.Parallel()
-	bin := buildOracle(t)
+	bin := oracletest.BuildTmux(t, "cmdlang")
 	var questions []question
 	add := func(s string) {
 		questions = append(questions, parseQuestion("file", 0, s), parseQuestion("buffer", ParseOnly, s))
@@ -651,8 +612,8 @@ func TestTheLimitsAgreeWithTheReference(t *testing.T) {
 // regression scripts.
 func TestTheConfigurationsAgreeWithTheReference(t *testing.T) {
 	t.Parallel()
-	dir := referenceDir(t)
-	bin := buildOracle(t)
+	dir := oracletest.Dir(t)
+	bin := oracletest.BuildTmux(t, "cmdlang")
 	files, err := filepath.Glob(filepath.Join(dir, "regress", "conf", "*.conf"))
 	if err != nil {
 		t.Fatal(err)
@@ -681,7 +642,7 @@ func TestTheConfigurationsAgreeWithTheReference(t *testing.T) {
 
 func TestTheRestAgreesWithTheReference(t *testing.T) {
 	t.Parallel()
-	bin := buildOracle(t)
+	bin := oracletest.BuildTmux(t, "cmdlang")
 	g := generator{rand.New(rand.NewPCG(5, 6))}
 	noNUL := func(s string) string { return strings.ReplaceAll(s, "\x00", "") }
 
@@ -788,7 +749,7 @@ func TestTheRestAgreesWithTheReference(t *testing.T) {
 
 func TestTheTableAgreesWithTheReference(t *testing.T) {
 	t.Parallel()
-	bin := buildOracle(t)
+	bin := oracletest.BuildTmux(t, "cmdlang")
 	var b strings.Builder
 	n := 0
 	for e := range Entries() {

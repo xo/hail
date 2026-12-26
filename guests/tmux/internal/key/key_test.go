@@ -8,7 +8,6 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/xo/hail/guests/tmux/internal/key/reftest"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
 	"github.com/xo/hail/guests/tmux/internal/width"
 )
@@ -215,7 +214,7 @@ func TestTheNumbersAgreeWithC(t *testing.T) {
 	for _, n := range numbers {
 		b.WriteString(strconv.FormatUint(n, 16) + " ")
 	}
-	ask(t, reftest.Build(t, "key"), []string{"const"}, func(int) string { return b.String() })
+	ask(t, oracletest.BuildTmux(t, "key"), []string{"const"}, func(int) string { return b.String() })
 }
 
 // keyNames returns the names of the tables, and names that are almost right.
@@ -283,7 +282,7 @@ func TestParseAgreesWithC(t *testing.T) {
 		}
 	}
 	chars := newTable()
-	ask(t, reftest.Build(t, "key"), lines, func(i int) string {
+	ask(t, oracletest.BuildTmux(t, "key"), lines, func(i int) string {
 		return strconv.FormatUint(uint64(Parse(all[i], chars)), 16)
 	})
 }
@@ -324,7 +323,7 @@ func TestTextAgreesWithC(t *testing.T) {
 		lines[i] = fmt.Sprintf("text %d %x", i%2, uint64(c))
 	}
 	chars := newTable()
-	ask(t, reftest.Build(t, "key"), lines, func(i int) string {
+	ask(t, oracletest.BuildTmux(t, "key"), lines, func(i int) string {
 		return oracletest.Hex(all[i].Text(chars, i%2 == 1))
 	})
 }
@@ -375,7 +374,7 @@ func TestAppendAgreesWithC(t *testing.T) {
 		lines[i] = fmt.Sprintf("input %x %d %x %x", uint32(q.mode), q.o.Extended, uint64(q.o.Backspace), uint64(q.c))
 	}
 	chars := newTable()
-	ask(t, reftest.Build(t, "key"), lines, func(i int) string {
+	ask(t, oracletest.BuildTmux(t, "key"), lines, func(i int) string {
 		out, ok := Append(nil, all[i].c, all[i].mode, all[i].o, chars)
 		return result(out, ok, "-1", "0")
 	})
@@ -416,7 +415,7 @@ func TestAppendMouseAgreesWithC(t *testing.T) {
 		q.mode = Mode(r.Uint32()) & (AllMouseModes | ModeMouseSGR | ModeMouseUTF8)
 		lines[i] = fmt.Sprintf("mouse %x %d %d %d %d %d %d", uint32(q.mode), q.m.B, q.m.LastB, q.m.SGRType, q.m.SGRB, q.x, q.y)
 	}
-	ask(t, reftest.Build(t, "key"), lines, func(i int) string {
+	ask(t, oracletest.BuildTmux(t, "key"), lines, func(i int) string {
 		out, ok := AppendMouse(nil, &all[i].m, all[i].x, all[i].y, all[i].mode)
 		return result(out, ok, "0", "1")
 	})

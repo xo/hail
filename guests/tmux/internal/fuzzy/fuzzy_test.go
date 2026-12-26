@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/xo/hail/guests/tmux/internal/key/reftest"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
@@ -104,7 +103,7 @@ func TestALongMatchStops(t *testing.T) {
 
 func TestMatchAgreesWithC(t *testing.T) {
 	t.Parallel()
-	bin := reftest.Build(t, "fuzzy")
+	bin := oracletest.BuildTmux(t, "fuzzy")
 	r := rand.New(rand.NewPCG(1, 2))
 	texts := []string{"a", "a", "b", "b", "c", "A", "B", "ab", "abc", " ", "-", "_", "/", ".", ":", "é", "É", "世", "界", "\u0301", "😀", "🇩",
 		"#", "##", "###", "#[", "##[", "]", "}", "\x01", "\x7f", "\xff", "\xe4\xb8", "\xc3", "!", "$", "^", "'", "|",

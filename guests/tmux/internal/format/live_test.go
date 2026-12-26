@@ -18,6 +18,7 @@ import (
 	"github.com/xo/hail/guests/tmux/internal/environ"
 	"github.com/xo/hail/guests/tmux/internal/fnmatch"
 	"github.com/xo/hail/guests/tmux/internal/options"
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
 // The model of a server for the loops. A test fills it from a C tmux.
@@ -210,13 +211,7 @@ type liveTmux struct {
 
 func newLiveTmux(t *testing.T) *liveTmux {
 	t.Helper()
-	bin, err := filepath.Abs(filepath.Join("..", "..", "test", ".oracle", "current", "tmux"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(bin); err != nil {
-		t.Skipf("no reference, test/oracle/build.sh makes it: %v", err)
-	}
+	bin := oracletest.Program(t)
 	dir := t.TempDir()
 	l := &liveTmux{
 		t:    t,

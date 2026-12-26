@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xo/hail/guests/tmux/internal/char/tmuxtest"
 	"github.com/xo/hail/guests/tmux/internal/colour"
 	"github.com/xo/hail/guests/tmux/internal/grid"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
@@ -57,7 +56,7 @@ func words() []string {
 
 func TestStylesAgreeWithC(t *testing.T) {
 	t.Parallel()
-	bin := tmuxtest.Build(t, "style")
+	bin := oracletest.BuildTmux(t, "style")
 	r := rand.New(rand.NewPCG(1, 2))
 	var lines, got []string
 	parse := func(base grid.Cell, texts ...string) {

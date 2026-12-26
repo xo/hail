@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xo/hail/guests/tmux/internal/char/tmuxtest"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
@@ -16,7 +15,7 @@ type question struct{ line, got string }
 
 func compare(t *testing.T, list []question) {
 	t.Helper()
-	bin := tmuxtest.Build(t, "char")
+	bin := oracletest.BuildTmux(t, "char")
 	lines := make([]string, len(list))
 	for i := range list {
 		lines[i] = list[i].line

@@ -16,6 +16,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
 var (
@@ -43,13 +45,7 @@ type client struct {
 // startOracle starts C tmux with a socket of its own (D103).
 func startOracle(t *testing.T) *client {
 	t.Helper()
-	tmux, err := filepath.Abs(filepath.Join("..", "..", "test", ".oracle", "current", "tmux"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(tmux); err != nil {
-		t.Skipf("no C tmux in %s. Build it with test/oracle/build.sh", tmux)
-	}
+	tmux := oracletest.Program(t)
 	dir, err := os.MkdirTemp("", "layout") //nolint:usetesting // t.TempDir is too long for a socket on macOS
 	if err != nil {
 		t.Fatal(err)

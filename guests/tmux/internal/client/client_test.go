@@ -16,6 +16,7 @@ import (
 
 	"github.com/xo/hail/guests/tmux/internal/flags"
 	"github.com/xo/hail/guests/tmux/internal/imsg"
+	"github.com/xo/hail/guests/tmux/internal/oracletest"
 	"github.com/xo/hail/guests/tmux/internal/pty"
 )
 
@@ -52,13 +53,7 @@ type server struct{ tmux, sock string }
 
 func startServer(t *testing.T) server {
 	t.Helper()
-	tmux, err := filepath.Abs(filepath.Join("..", "..", "test", ".oracle", "current", "tmux"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(tmux); err != nil {
-		t.Skipf("no C tmux in %s. Build it with test/oracle/build.sh", tmux)
-	}
+	tmux := oracletest.Program(t)
 	dir, err := os.MkdirTemp("", "client") //nolint:usetesting // t.TempDir is too long for a socket on macOS
 	if err != nil {
 		t.Fatal(err)

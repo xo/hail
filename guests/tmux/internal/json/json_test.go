@@ -7,7 +7,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/xo/hail/guests/tmux/internal/key/reftest"
 	"github.com/xo/hail/guests/tmux/internal/oracletest"
 )
 
@@ -167,7 +166,7 @@ func answer(n *Node, err error) string {
 
 func TestParseAgreesWithC(t *testing.T) {
 	t.Parallel()
-	bin := reftest.Build(t, "jsonread")
+	bin := oracletest.BuildTmux(t, "jsonread")
 	r := rand.New(rand.NewPCG(1, 2))
 	all := make([]string, 0, 160000)
 	for _, s := range samples {
@@ -227,7 +226,7 @@ func TestParseAgreesWithC(t *testing.T) {
 
 func TestFindAgreesWithC(t *testing.T) {
 	t.Parallel()
-	bin := reftest.Build(t, "jsonread")
+	bin := oracletest.BuildTmux(t, "jsonread")
 	const input = `{"s":"x\n","n":-5,"b":true,"o":{"k":1},"a":[{"k":1}],"%s\"":false}`
 	n, err := Parse(input)
 	if err != nil {
