@@ -1,0 +1,30 @@
+╭─┐¹cpu┌┐menu┌┐preset *┌─────────────────────┐12:00:12┌───────────────────────────────┐- 2000ms +┌─╮
+│         ╭─┐options┌────────────────────────────────────────────────────────────────────╮3.0 GHz┌╮│
+│         │ [general]  2cpu  3mem  4net  5proc                                           │■■■  40%││
+│         │                                │                                             │        ││
+│         │ color theme                    │ Use colors of 24 bits when the terminal has │        ││
+│         │   Default                      │ them.                                       │        ││
+│         │ theme background               │                                             │        ││
+│         │   true                         │ False uses the 256 colors.                  │.75 0.25││
+│ up 2d 02│ truecolor                      │                                             │────────╯│
+╰─────────│ ← true →                       │                                             │─────────╯
+╭─┐²mem┌──│ force tty                      │                                             │ lazy →┌─╮
+│ Total:  │   false                        │                                             │   Cpu%  │
+├─Used:───│ disable presets                │                                             │⣤⣤ 45.0  │
+│         │   Off                          │                                             │⣀⣀ 22.5  │
+├─Availabl│ presets                        │                                             │⣀⣀  7.5  │
+│         │   cpu:1:default,proc:0:default │                                             │⣀⣀  3.0  │
+├─Cached:─│ vim keys                       │                                             │⣀⣀  0.5  │
+│         │   false                        │                                             │⣀⣀  0.2  │
+├─Free:───│ disable mouse                  │                                             │⣀⣀  0.0  │
+│         │   false                        │                                             │⣀⣀  0.0  │
+╰─────────│ rounded corners                │                                             │⣀⣀  0.0  │
+╭─┐³net┌──│   true                         │                                             │⣀⣀  0.0  │
+│200K     │ terminal sync                  │                                             │         │
+│         │   true                         │                                             │         │
+│         │ graph symbol                   │                                             │         │
+│         │   braille                      │                                             │         │
+│         │ shown boxes                    │                                             │         │
+│         │   cpu mem net proc             │ ← → change                                  │         │
+│200K     ╰─┘3/17└───────────────────────────────────────────────────────────────────────╯         │
+╰───────────────────────────────────────────╯╰─┘↑ select ↓└┘info ↵└┘terminate└┘kill└────────┘0/10└─╯

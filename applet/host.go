@@ -48,6 +48,10 @@ type Host struct {
 	// Blocks lists the block devices, for lsblk. It is nil on Linux, which
 	// has /sys/block.
 	Blocks Blocks
+	// Counters reads the counters of the disks and of the network
+	// interfaces, and what the machine says about its processors, for
+	// btop.
+	Counters Counters
 	// Privs reads the privileges of the process, for setpriv.
 	Privs Privileges
 	// IPC removes the objects of System V IPC and POSIX message queues,

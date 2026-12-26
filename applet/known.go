@@ -19,6 +19,7 @@ var known = map[string]Info{
 	"basenc":        {Program: "GNU coreutils", Release: "9.13", Line: "basenc (GNU coreutils) 9.13", Job: JobStdin},
 	"bc":            {Program: "GNU bc", Release: "1.08.2", Line: "bc 1.08.2", Job: JobStdin},
 	"brotli":        {Program: "brotli", Release: "1.2.1", Line: "brotli 1.2.1", Job: JobStdin},
+	"btop":          {Program: "btop", Release: "1.4.8", Line: "", Job: JobAlways},
 	"bunzip2":       {Program: "bzip2", Release: "1.0.8", Line: "", Job: JobStdin},
 	"bzcat":         {Program: "bzip2", Release: "1.0.8", Line: "", Job: JobStdin},
 	"bzcmp":         {Program: "bzip2", Release: "1.0.8", Line: "bzcmp (bzip2) 1.0.8", Job: JobStdin},

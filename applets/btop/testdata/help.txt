@@ -1,0 +1,30 @@
+╭─┐¹cpu┌┐me╭─┐help┌─────────────────────────────────────────────────────────────────────╮2000ms +┌─╮
+│          │ Mouse 1      Press a word in a border, choose a process.                   │┐3.0 GHz┌╮│
+│          │ Wheel        Move a list.                                                  │■■■■  40%││
+│          │ Esc, m       Open the menu, or close it.                                   │         ││
+│          │ F1, ?, h     Show the keys.                                                │         ││
+│          │ F2, o        Show the options.                                             │         ││
+│          │ 1 2 3 4      Show or hide cpu, mem, net and proc.                          │         ││
+│          │ p, P         Go to the next preset, or to the last one.                    │0.75 0.25││
+│ up 2d 02:│ +, -         Make the time of the update 100 ms longer or shorter.         │─────────╯│
+╰──────────│ Ctrl-R       Read btop.conf again.                                         │──────────╯
+╭─┐²mem┌───│ Ctrl-Z       Stop btop. The command fg of the shell goes on.               │u lazy →┌─╮
+│ Total:   │ q, Ctrl-C    End btop.                                                     │    Cpu%  │
+├─Used:────│ d            Show or hide the disks.                                       │⣤⣤⣤ 45.0  │
+│          │ i            Show large graphs of the disks.                               │⣀⣀⣀ 22.5  │
+├─Available│ b, n         Show the network interface before or after this one.          │⣀⣀⣀  7.5  │
+│          │ z            Count the totals of the network from now, or from the start.  │⣀⣀⣀  3.0  │
+├─Cached:──│ a            Fit the graphs of the network to what they show.              │⣀⣀⣀  0.5  │
+│          │ y            Give both graphs of the network the same top.                 │⣀⣀⣀  0.2  │
+├─Free:────│ Up, Down     Choose a process.                                             │⣀⣀⣀  0.0  │
+│          │ PgUp, PgDn   Move the list by a page.                                      │⣀⣀⣀  0.0  │
+╰──────────│ Home, End    Go to the start or the end of the list.                       │⣀⣀⣀  0.0  │
+╭─┐³net┌───│ Left, Right  Choose the column that sorts.                                 │⣀⣀⣀  0.0  │
+│200K      │ Enter        Show the details of the process, or hide them.                │          │
+│          │ f, /         Type a filter. After ! it is a regular expression.            │          │
+│          │ Delete       Clear the filter.                                             │          │
+│          │ c            Count the use of a process in parts of one processor.         │          │
+│          │ r            Turn the order around.                                        │          │
+│          │ e            Show the processes as a tree.                                 │          │
+│200K      │ Space        Open or close a branch of the tree.                           │          │
+╰──────────╰─┘↑ ↓ 1/10└─────────────────────────────────────────────────────────────────╯───┘0/10└─╯

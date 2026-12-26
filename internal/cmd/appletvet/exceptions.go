@@ -215,6 +215,27 @@ var hail = &policy{
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",
+			files: []string{"btopstat_freebsd.go", "btopstat_sysctl.go", "btopstat_windows.go"},
+			rules: []string{"system", "process", "import"},
+			reason: "the part Counters of Host (D49, D91) reads the disks, the interfaces, the processors and the battery " +
+				"for btop, and a test replaces it",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"btopstat_windows.go"},
+			rules: []string{"network"},
+			reason: "the part Counters of Host gives the addresses of the interfaces of Windows with their counters (D91). " +
+				"It opens no connection",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"btopstat_darwin.go", "btopstat_windows.go"},
+			rules: []string{"unsafe"},
+			reason: "host_processor_info of macOS, and GetIfTable2Ex and GetSystemPowerStatus of Windows, give memory of C (D91). " +
+				"btopstat_darwin.go calls libSystem in the way of procs_darwin.go",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
 			files: []string{"blocks_darwin.go", "blocks_netbsd.go", "kernlog_darwin.go", "params_call.go", "params_netbsd.go"},
 			rules: []string{"unsafe"},
 			reason: "the system calls sysctl(3) by number, proc_info and the ioctls of the disks take pointers, " +

@@ -1,0 +1,190 @@
+# The answers of btop 1.4.8 to the cases in testdata/applets/btop.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: btop 1.4.8
+cases:
+- name: an unknown short flag
+  stdout: |
+    [1;31merror:[0m Unknown argument '[33m-x[0m'
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: an unknown long flag
+  stdout: |
+    [1;31merror:[0m Unknown argument '[33m--nosuch[0m'
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: an operand
+  stdout: |
+    [1;31merror:[0m Unknown argument '[33mfoo[0m'
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: two short flags in one argument
+  stdout: |
+    [1;31merror:[0m Unknown argument '[33m-lt[0m'
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: a value with an equals sign
+  stdout: |
+    [1;31merror:[0m Unknown argument '[33m--update=300[0m'
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: the first error counts
+  stdout: |
+    [1;31merror:[0m Unknown argument '[33m-x[0m'
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: a preset without a number
+  stdout: |
+    [1;31merror:[0m Preset requires an argument
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: a preset that is no number
+  stdout: |
+    [1;31merror:[0m Preset must be a positive number
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: a preset below zero
+  stdout: ""
+  stderr: "\x1b[0;31mWarning: \x1b[0mCould not determine config path: Make sure `$XDG_CONFIG_HOME` or `$HOME` is set\n\x1b[0;31mWarning: \x1b[0mLogging is disabled, config changes are not persistent\n\x1b[1;91mERROR: \x1b[1;97mNo UTF-8 locale detected!\nUse --force-utf argument to force start if you're sure your terminal can handle it.\x1b[0m\n"
+  status: 1
+- name: an empty preset
+  stdout: |
+    [1;31merror:[0m Preset must be a positive number
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: a preset that is too large for a number
+  stdout: "\x1b[1;31merror:\x1b[0m Preset argument is out of range: 99999999999999999999\n\n\x1b[1;4mUsage:\x1b[0m \x1b[1mbtop\x1b[0m [OPTIONS]\n\nFor more information, try '\x1b[1m--help\x1b[0m'\n"
+  stderr: ""
+  status: 1
+- name: an update without a number
+  stdout: |
+    [1;31merror:[0m Update requires an argument
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: an update that is no number
+  stdout: |
+    [1;31merror:[0m Update must be a positive number
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: an update that is too large for a number
+  stdout: "\x1b[1;31merror:\x1b[0m Update argument is out of range: 5000000000000\n\n\x1b[1;4mUsage:\x1b[0m \x1b[1mbtop\x1b[0m [OPTIONS]\n\nFor more information, try '\x1b[1m--help\x1b[0m'\n"
+  stderr: ""
+  status: 1
+- name: a filter without a text
+  stdout: |
+    [1;31merror:[0m Filter requires an argument
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: a file of options without a name
+  stdout: |
+    [1;31merror:[0m Config requires an argument
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: a file of options that is a folder
+  stdout: |
+    [1;31merror:[0m Config file can't be a directory
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: a folder of themes without a name
+  stdout: |
+    [1;31merror:[0m Themes directory requires an argument
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: a folder of themes that is not there
+  stdout: |
+    [1;31merror:[0m Themes directory does not exist or is not a directory
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: -t twice
+  stdout: |
+    [1;31merror:[0m tty mode can't be set twice
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: -t and --no-tty
+  stdout: |
+    [1;31merror:[0m tty mode can't be set twice
+    
+    [1;4mUsage:[0m [1mbtop[0m [OPTIONS]
+    
+    For more information, try '[1m--help[0m'
+  stderr: ""
+  status: 1
+- name: no terminal
+  stdout: ""
+  stderr: "\x1b[0;31mWarning: \x1b[0mCould not determine config path: Make sure `$XDG_CONFIG_HOME` or `$HOME` is set\n\x1b[0;31mWarning: \x1b[0mLogging is disabled, config changes are not persistent\n\x1b[1;91mERROR: \x1b[1;97mNo tty detected!\nbtop++ needs an interactive shell to run.\x1b[0m\n"
+  status: 1
+- name: no terminal, with flags
+  stdout: ""
+  stderr: "\x1b[0;31mWarning: \x1b[0mCould not determine config path: Make sure `$XDG_CONFIG_HOME` or `$HOME` is set\n\x1b[0;31mWarning: \x1b[0mLogging is disabled, config changes are not persistent\n\x1b[1;91mERROR: \x1b[1;97mNo tty detected!\nbtop++ needs an interactive shell to run.\x1b[0m\n"
+  status: 1
+- name: the C locale
+  stdout: ""
+  stderr: "\x1b[0;31mWarning: \x1b[0mCould not determine config path: Make sure `$XDG_CONFIG_HOME` or `$HOME` is set\n\x1b[0;31mWarning: \x1b[0mLogging is disabled, config changes are not persistent\n\x1b[1;91mERROR: \x1b[1;97mNo UTF-8 locale detected!\nUse --force-utf argument to force start if you're sure your terminal can handle it.\x1b[0m\n"
+  status: 1

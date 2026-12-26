@@ -290,6 +290,9 @@ func referenceLine(name string) (string, error) {
 	first, _, _ := strings.Cut(string(out), "\n")
 	first = strings.TrimSpace(first)
 	switch name {
+	case "btop":
+		// "btop version: 1.4.8", with the release in bold.
+		first = strings.NewReplacer("\x1b[1m", "", "\x1b[0m", "", " version:", "").Replace(first)
 	case "clear", "reset":
 		// "ncurses 6.6.20251230" names the date of the last patch.
 		if i := strings.LastIndex(first, "."); len(first)-i == len(".20251230") {

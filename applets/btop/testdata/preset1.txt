@@ -1,0 +1,30 @@
+╭─┐⁴proc┌┐filter┌───────────────────────────────────┐pause┌┐per-core┌┐reverse┌┐tree┌┐← cpu lazy →┌─╮
+│    Pid: Program:         Command:                            Threads: User:     MemB       Cpu%  │
+│     513 cc1              /usr/lib/cc1 -O2 main.c                   1  ann       234M ⣤⣤⣤⣤⣤ 45.0  │
+│     514 cc1              /usr/lib/cc1 -O2 util.c                   1  ann       195M ⣀⣀⣀⣀⣀ 22.5  │
+│    1200 web content      /opt/browser --type=content --chann      42  ann       1.5G ⣀⣀⣀⣀⣀  7.5  │
+│     900 postgres         /usr/bin/postgres -D /var/lib/data        8  postgres  586M ⣀⣀⣀⣀⣀  3.0  │
+│     512 make             make -j4 all                              1  ann        12M ⣀⣀⣀⣀⣀  0.5  │
+│      17 kworker/0:1      kworker/0:1                               1  root        0B ⣀⣀⣀⣀⣀  0.2  │
+│       1 init             /sbin/init                                1  root      7.8M ⣀⣀⣀⣀⣀  0.0  │
+│       2 kthreadd         kthreadd                                  1  root        0B ⣀⣀⣀⣀⣀  0.0  │
+│     300 sshd             sshd: /usr/bin/sshd -D                    1  root      5.9M ⣀⣀⣀⣀⣀  0.0  │
+│     410 bash             -bash                                     1  ann       4.7M ⣀⣀⣀⣀⣀  0.0  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+╰─┘↑ select ↓└┘info ↵└┘terminate└┘kill└┘signals└┘Nice└┘Follow└──────────────────────────────┘0/10└─╯
+╭──────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ up 2d 02:00                                              ╭─┐Example Core X9┌───────────┐3.0 GHz┌╮│
+│                                                          │CPU ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  40%││
+│                                                    ⢠⣤⣤⣤⣤⣤│C0  ⣀⣀⣀⣀⣰⣷⣾⣶⣷⣾  90%                   ││
+│                                                    ⢸⣿⣿⣿⣿⣿│C1  ⣀⣀⣀⣀⣠⣤⣤⣤⣤⣤  46%                   ││
+│                                                    ⢸⣿⣿⣿⣿⣿│C2  ⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀  20%                   ││
+│                                                    ⠘⠛⠛⠛⠛⠛│C3  ⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀   3%                   ││
+│                                                          │              Load avg: 1.50 0.75 0.25││
+│                                                          ╰──────────────────────────────────────╯│
+╰─┘¹cpu└┘menu└┘preset 1└─────────────────────┘12:00:12└───────────────────────────────┘- 2000ms +└─╯

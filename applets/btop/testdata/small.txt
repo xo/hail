@@ -1,0 +1,20 @@
+
+
+
+
+
+
+
+                  Terminal size too small:
+                   Width = 60 Height = 20
+
+                   Needed for the boxes:
+                   Width = 80 Height = 24
+
+
+
+
+
+
+
+

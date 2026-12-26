@@ -1,0 +1,12 @@
+
+
+
+                      No boxes shown!
+
+                 Press 1, 2, 3 or 4 to show
+                   cpu, mem, net or proc.
+
+              Esc shows the menu, and q quits.
+
+
+

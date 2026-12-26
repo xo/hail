@@ -1,0 +1,57 @@
+# The cases of btop. Each one ends before btop opens the terminal, because a
+# frame shows the state of the host. The tests of applets/btop compare whole
+# frames of a system in memory with the files in its testdata, and check the
+# options and the keys (W261).
+cases:
+  - name: an unknown short flag
+    args: [btop, -x]
+  - name: an unknown long flag
+    args: [btop, --nosuch]
+  - name: an operand
+    args: [btop, foo]
+  - name: two short flags in one argument
+    args: [btop, -lt]
+  - name: a value with an equals sign
+    args: [btop, --update=300]
+  - name: the first error counts
+    args: [btop, -x, -V]
+  - name: a preset without a number
+    args: [btop, -p]
+  - name: a preset that is no number
+    args: [btop, --preset, x]
+  - name: a preset below zero
+    skipos: {windows: "Windows has no variables of a locale, and its console takes UTF-8"}
+    args: [btop, -p, "-1"]
+  - name: an empty preset
+    args: [btop, -p, ""]
+  - name: a preset that is too large for a number
+    args: [btop, -p, "99999999999999999999"]
+  - name: an update without a number
+    args: [btop, --update]
+  - name: an update that is no number
+    args: [btop, -u, x]
+  - name: an update that is too large for a number
+    args: [btop, -u, "5000000000000"]
+  - name: a filter without a text
+    args: [btop, -f]
+  - name: a file of options without a name
+    args: [btop, --config]
+  - name: a file of options that is a folder
+    args: [btop, -c, .]
+  - name: a folder of themes without a name
+    args: [btop, --themes-dir]
+  - name: a folder of themes that is not there
+    args: [btop, --themes-dir, nosuch]
+  - name: -t twice
+    args: [btop, -t, --tty]
+  - name: -t and --no-tty
+    args: [btop, -t, --no-tty]
+  - name: no terminal
+    args: [btop]
+    env: ["LC_ALL=", "LANG=C.UTF-8"]
+  - name: no terminal, with flags
+    args: [btop, -l, -d, --force-utf, -u, "50", -p, "12", -f, x]
+    env: ["LC_ALL=", "LANG=C.UTF-8"]
+  - name: the C locale
+    skipos: {windows: "Windows has no variables of a locale, and its console takes UTF-8"}
+    args: [btop, -p, "-1", -u, "-5"]

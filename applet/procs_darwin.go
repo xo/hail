@@ -314,7 +314,7 @@ func (darwinSource) system() (procSystem, error) {
 	if b, err = hostStatistics(hostCPULoad, macCPUSize); err != nil {
 		return s, err
 	}
-	s.total = decodeCPULoad(b)
+	s.total, s.cpus = decodeCPULoad(b), darwinCores()
 	return s, nil
 }
 

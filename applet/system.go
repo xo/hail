@@ -30,6 +30,7 @@ func SystemHost() Host {
 		Params:   hostParams(),
 		Mounts:   hostMounts(),
 		Blocks:   hostBlocks(),
+		Counters: hostCounters(),
 		Privs:    systemPrivs{},
 		IPC:      systemIPC{},
 		// NetConfig speaks rtnetlink on Linux, and reads the routing

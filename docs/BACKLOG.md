@@ -5280,6 +5280,22 @@ The maintainer took these commands out on the same day: `ifconfig`, `route`,
 `arp`, `nameif`, `iptunnel`, `tc`, `rfkill`, `wall`, `add-shell`, `remove-shell`,
 `script` and `scriptreplay`.
 
+## W261. The applet btop: Done
+
+`btop` follows btop 1.4.8 (D91). "btop" in [APPLETS.md](APPLETS.md) says what is
+in, what is off, and what each system gives. The new part `Counters` of
+`applet.Host` gives the counters of the disks and of the network interfaces, and
+the state of the machine. `iostat` and `mpstat` need a part of the same numbers.
+
+These parts are open:
+
+- GPUs, and the power that the processors use.
+- The counters of the disks, the temperatures and the battery of macOS. They
+  need calls to the framework IOKit without cgo.
+- The temperatures on NetBSD and OpenBSD, which `envsys` and `hw.sensors` hold.
+- The choice of a battery on a machine with two, with the option
+  `selected_battery`.
+
 ## W264. The applets getfattr, setfattr, last and lastb: Done
 
 `getfattr` and `setfattr` follow attr 2.6.0, and `last` and `lastb` follow

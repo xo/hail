@@ -593,9 +593,12 @@ applets:
     reason: "It runs github.com/andybalholm/brotli, a pure Go port of the library of brotli. The compressed bytes can differ from those of brotli, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of brotli. It has no dictionary (-D)."
   - name: btop
     lists: [other]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: btop
-    reason: "A monitor of the system that draws the whole terminal (W260, tier A)."
+    package: btop
+    job: always
+    reason: "The maintainer asked for `btop` on 2026-12-26 (D90). It draws the processors, the memory, the disks, the network and the processes on the whole terminal, and reads the options and the themes of btop. \"btop\" below lists what is in (W261, D91)."
   - name: bunzip2
     lists: [busybox]
     tier: "2"

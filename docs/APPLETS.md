@@ -158,8 +158,8 @@ On 2026-12-26 the maintainer added `dig` and `drill` to the list `other`, and
 moved `nslookup` from later to tier 3 (D89, W258, W259).
 The same day the maintainer added `btop`, `nmap`, `ss`, `lscpu`, `lsmem` and
 `lsns` to that list, and took 12 names out. W260 gives the order of the names
-that stay for later. `getfattr`, `setfattr` and `last` moved from later to tier
-2 that day, with `lastb`, the second name of `last` (W264).
+that stay for later. The first tier of W260 came into hail that day too: `btop`
+(D91, W261), and `getfattr`, `setfattr`, `last` and `lastb` (W264).
 `applets/manifest_test.go`
 fails on a name of either release with no row, when the variables
 `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
@@ -358,7 +358,8 @@ that W203 to W211, W231, W260 and W264 add:
 | `gzcat` | 2 | The name of `zcat` on macOS and the BSD systems. "Compressors" below says what differs there (W231). |
 | `shasum` | 1 | The program of the Perl module Digest::SHA, on the digests and the check of `sha256sum`. "shasum" below says what differs (W231). |
 | `lastb` | 2 | `last` on the logins that failed, in `/var/log/btmp` of Linux (W264). |
-| `btop`, `nmap`, `ss`, `lscpu` | Later | Tier A of W260, which comes next. |
+| `btop` | 3 | It draws the state of the system on the whole terminal. The maintainer asked for it on 2026-12-26. "btop" below says what is in (W261, D91). |
+| `nmap`, `ss`, `lscpu` | Later | Tier A of W260, which comes next. |
 | `lsmem`, `lsns` | Later | Tier B of W260. |
 
 ### patch
@@ -1698,7 +1699,7 @@ manual pages. Both reach the attributes through the interface `Xattrs` of
 | System | What the applets reach |
 | --- | --- |
 | Linux | Every namespace that the kernel gives to the user. |
-| macOS | Names without a namespace, such as `com.apple.quarantine`. `getfattr` without `-m` shows all of them, because the default pattern `^user\.` would hide them. |
+| macOS | Names without a namespace, such as `com.apple.quarantine`. `getfattr` without `-m` shows all of them, because the default pattern `^user\.` would hide them. The maintainer decided this on 2026-12-26. |
 | FreeBSD, NetBSD | The namespaces `user` and `system`. A device, a FIFO or a socket gives an error, and so does a link itself with `-h`. |
 | OpenBSD | Nothing. The system has no extended attributes, and the applets say so and end with status 1. |
 | Windows, the browser | Nothing. Windows has no close match, and the applets say so and end with status 1. |
@@ -2151,6 +2152,71 @@ A server of the tests on 127.0.0.1 and ::1 gives every answer.
 `applets/internal/dnsclient/dnstest` holds that server, its zones and its broken
 answers. CONTRIBUTING.md says how to record the answers of the references.
 
+### btop
+
+`btop` follows btop 1.4.8 (W261, D91). It shows the processors, the memory, the
+disks, the network and the processes on the whole terminal, and draws again at
+each update. The code and the first theme are written for hail.
+
+What is in:
+
+- The boxes `cpu`, `mem` with the disks, `net` and `proc`, in the places of the
+  reference. The options for the places work, and so do the presets.
+- Graphs of braille, of blocks and of the characters of a simple console.
+- The flags of the manual page: `-c`, `-d`, `-f`, `-l`, `-p`, `-t`, `--no-tty`,
+  `-u`, `--force-utf`, `--themes-dir`, `--default-config`, `-h` and `-V`. As in
+  the reference, an error of the flags goes to the standard output.
+- The keys of the reference, also those of `vim_keys`, and the mouse. In the
+  tree, `Space`, `C` and `E` open and close branches.
+- The list of the processes, with 8 orders, a filter, a regular expression after
+  `!`, the tree, a pause, and the details of one process.
+- The menus for the help, the options, the signals and the nice value. The keys
+  `t` and `k` ask first, and the first answer is no.
+- Themes from `~/.config/btop/themes`, from `--themes-dir`, and from the folders
+  `share/btop/themes` of an installed btop. A terminal with 256 or 16 colors gets
+  the nearest color.
+
+`btop` reads `~/.config/btop/btop.conf`. As the reference does, it writes the file
+at the end when an option changed or when there was no file. The option
+`save_config_on_exit` stops this. A file that is right stays as it is, and a file
+that `btop` cannot read is not written. An option of a later release stays in the
+file.
+
+What is off:
+
+- GPUs. The options for them stay in the file and do nothing. The same holds for
+  `show_cpu_watts`, `proc_info_smaps`, `selected_battery` and `log_level`. hail
+  writes no log.
+- Remote file systems and those of FUSE do not show, because one that does not
+  answer stops the program. `ntfs-3g` and other local drivers show.
+- The reads and writes of a pool of ZFS.
+- The large letters in the menu, and the help with one column for each word of the
+  reference. The texts are those of hail.
+
+What each system gives:
+
+| System | What is missing |
+| --- | --- |
+| Linux | Only what the list above names. The temperatures come from `/sys/class/hwmon` or from the thermal zones, and the battery from `/sys/class/power_supply`. |
+| macOS | The reads and writes of the disks, the temperatures and the battery. Only the framework IOKit gives them. A processor of Apple gives no speed. |
+| Windows | The temperatures and the load average. The disks are the drives with a letter. |
+| FreeBSD | A temperature needs the driver `coretemp` or `amdtemp`, or a thermal zone of ACPI. |
+| NetBSD, OpenBSD | The temperatures and the battery. |
+| DragonFly BSD | hail cannot read the processes there, so `btop` fails with a message. |
+
+`btop` leaves out a part that the system does not give. It shows no zero in its
+place.
+
+A frame sends only the cells that changed. At one update in each second, in a
+terminal of 120 columns and 40 rows with about 400 processes, `btop` of hail
+used 1.8 percent of one processor and sent 11 kB each second. btop used
+1.3 percent and sent 23 kB (2026-12-26, Linux on amd64).
+
+The tests in `applets/btop` draw a system in memory at several sizes and compare
+whole frames. They also run the applet on `applettest.Console` with a clock that
+the test moves, and make sure that the terminal gets its state back after `q`, a
+signal, a hang up, a stop and a panic. `TestHost` reads the system that runs it.
+
 ### The programs of SSH
 
 `ssh`, `sshd`, `scp`, `sftp`, `sftp-server`, `ssh-keygen`, `ssh-agent` and
@@ -2368,7 +2434,7 @@ sockets or the open files. Each system has more limits:
 | FreeBSD | 64-bit builds only. |
 | NetBSD | `fuser` sees the working folder, the program and the maps of a process, and no other open files. `pmap -x` shows no resident pages. |
 | OpenBSD | `fuser` sees only the working folder of a process. `killall` cannot find a process by the path of its program, and says so. `pidof` compares such a path with the first argument only. `pmap` needs root, and shows a map of a file as `[ anon ]` and no resident pages. Only root sees the working folder and the environment of another user. |
-| macOS | The times, sizes and files of a process show only to its user and to root. There is one line for all processors. |
+| macOS | The times, sizes and files of a process show only to its user and to root. |
 | Windows | The user of a process shows only when Windows lets hail read it, and is `?` otherwise. Without elevation, that is the processes of the user. The load is 0. Most signals end the process, and STOP and CONT fail. `fuser -m` does not find every open file. |
 
 On Windows, a nice value becomes a priority class: -20 is real time, -19 to
@@ -2680,6 +2746,9 @@ type Host struct {
 	Mounts Mounts // the table of mounts, for df and lsblk outside Linux
 	Blocks Blocks // the block devices, for lsblk outside Linux
 	Logins Logins // the log of logins, for last on macOS
+	// Counters gives the counters of the disks and of the network
+	// interfaces, and the state of the machine, for btop.
+	Counters Counters
 }
 ```
 

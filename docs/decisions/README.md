@@ -106,4 +106,5 @@ number means a decision of hail.
 | [D88](D088-mtr-is-an-applet-that-sends-icmp-only.md) | mtr is an applet that sends ICMP only | Decided |
 | [D89](D089-dig-drill-and-nslookup-read-dns-with-the-module-dns-of-miekg.md) | dig, drill and nslookup read DNS with the module dns of miekg | Decided. Amends D78 for the builds that lack an applet |
 | [D90](D090-an-applet-runs-on-every-system-where-the-work-is-straightforward.md) | An applet runs on every system where the work is straightforward | Decided. Amends D47 for the systems other than Linux |
+| [D91](D091-btop-is-an-applet-that-shows-the-system-without-gpus.md) | btop is an applet that shows the system without GPUs | Decided |
 | [D94](D094-tmux-is-a-guest-on-the-port-in-pure-go.md) | tmux is a guest on the port in pure Go | Decided |
