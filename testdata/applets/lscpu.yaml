@@ -46,6 +46,9 @@ cases:
   - name: an unknown column
     files: *small
     args: [lscpu, -s, root, "-e=CPU,HAIL"]
+  - name: an unknown column in a list
+    files: *small
+    args: [lscpu, -s, root, "-e=CPU,CPU,HAIL,NODE"]
   - name: a column with a comma after it
     files: *small
     args: [lscpu, -s, root, "-e=cpu,"]

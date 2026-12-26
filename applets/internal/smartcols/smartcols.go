@@ -1,6 +1,6 @@
 // Package smartcols writes tables as the library libsmartcols of util-linux
-// writes them, for lsblk and lscpu: as aligned columns, as raw lines and as
-// JSON, with the escapes of the library.
+// writes them, for lsblk, lscpu, lsmem and lsns: as aligned columns, as raw
+// lines, as pairs and as JSON, with the escapes of the library.
 package smartcols
 
 import (
@@ -126,10 +126,18 @@ type Column struct {
 	// Note is a text that a terminal can show for the heading. It is
 	// written when it is not empty, except in a raw line.
 	Note string
+	// Hint is the width that the column gets when its values are wider than
+	// its heading and narrower than Hint, or when a terminal has room.
+	Hint int
+	// Cut says that a narrow terminal cuts the values of the column.
+	Cut bool
+	// Split says that a newline in a value starts a new line in the cell.
+	Split bool
+	// Branch says that the column shows the place of a row in the tree.
+	Branch bool
 }
 
-// Row is a line of a [Table], with a value for each column. The value of the
-// first column of a row in Kids is indented by two blanks for each level.
+// Row is a line of a [Table], with a value for each column.
 type Row struct {
 	Cells []string
 	Kids  []*Row
@@ -146,7 +154,26 @@ const (
 	Lines
 )
 
-// Table is a table. Its rows have no more than a few levels.
+// TreeForm says how a table shows the place of a row in the tree.
+type TreeForm int
+
+// The forms of a tree: two blanks for each level, and only in aligned
+// columns, or lines of characters of ASCII or of UTF-8.
+const (
+	Indent TreeForm = iota
+	ASCIITree
+	UTF8Tree
+)
+
+// art holds the pieces of a tree: the branch of a row with a row of its level
+// below it, that of the last row, and the same two for a level above it.
+var art = map[TreeForm][4]string{
+	Indent:    {"  ", "  ", "  ", "  "},
+	ASCIITree: {"|-", "`-", "| ", "  "},
+	UTF8Tree:  {"├─", "└─", "│ ", "  "},
+}
+
+// Table is a table, whose rows can have rows below them.
 type Table struct {
 	// Name is the key that holds the rows in JSON.
 	Name    string
@@ -156,69 +183,124 @@ type Table struct {
 	NoHeadings bool
 	// UTF8 says that the locale is of UTF-8.
 	UTF8 bool
+	// Tree is the form of the tree.
+	Tree TreeForm
 	// Wrap, when it is not 0, is the width of the terminal, and the last
 	// column goes on in the next line where it is wider.
 	Wrap int
+	// Width, when it is not 0, is the width of the terminal, and the columns
+	// with a Hint or with Cut fit the table to it.
+	Width int
 }
 
-// line is a row with the depth of its place in the tree.
+// line is a row with its place in the tree.
 type line struct {
-	row   *Row
-	depth int
+	row *Row
+	// branch is the tree before the first line of the row, and stem that
+	// before the lines after it.
+	branch, stem string
 }
 
 // lines returns the rows of t, each before the rows below it.
 func (t *Table) lines() []line {
+	form := art[t.Tree]
 	var list []line
-	var walk func(rows []*Row, depth int)
-	walk = func(rows []*Row, depth int) {
-		for _, r := range rows {
-			list = append(list, line{r, depth})
-			walk(r.Kids, depth+1)
+	var walk func(rows []*Row, above string, top bool)
+	walk = func(rows []*Row, above string, top bool) {
+		for i, r := range rows {
+			l := line{row: r, branch: above, stem: above}
+			if !top {
+				last := i == len(rows)-1
+				l.branch += form[pick(last)]
+				l.stem += form[2+pick(last)]
+			}
+			below := l.stem
+			if len(r.Kids) > 0 {
+				l.stem += form[2]
+			}
+			list = append(list, l)
+			walk(r.Kids, below, false)
 		}
 	}
-	walk(t.Rows, 0)
+	walk(t.Rows, "", true)
 	return list
+}
+
+// pick returns 1 when b is true, and 0 otherwise.
+func pick(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// cell is an escaped value of a table, with its width.
+type cell struct {
+	text  string
+	width int
+}
+
+// cells returns the lines of l, each with a cell for every column.
+func (t *Table) cells(l line) [][]cell {
+	parts := make([][]string, len(t.Columns))
+	n := 1
+	for i, c := range t.Columns {
+		parts[i] = []string{l.row.Cells[i]}
+		if c.Split {
+			parts[i] = strings.Split(l.row.Cells[i], "\n")
+		}
+		n = max(n, len(parts[i]))
+	}
+	rows := make([][]cell, n)
+	for k := range rows {
+		rows[k] = make([]cell, len(t.Columns))
+		for i, col := range t.Columns {
+			var c cell
+			if k < len(parts[i]) {
+				c.text, c.width = Encode(parts[i][k], t.UTF8)
+			}
+			if col.Branch {
+				tree := l.branch
+				if k > 0 {
+					tree = l.stem
+				}
+				c.text = tree + c.text
+				c.width += utf8.RuneCountInString(tree)
+			}
+			rows[k][i] = c
+		}
+	}
+	return rows
 }
 
 // WriteTable writes t as aligned columns. It writes nothing for a table with
 // no rows.
 func (t *Table) WriteTable(w *bufio.Writer) {
-	type cell struct {
-		text  string
-		width int
-	}
 	list := t.lines()
-	if len(list) == 0 {
+	if len(list) == 0 || len(t.Columns) == 0 {
 		return
 	}
-	widths := make([]int, len(t.Columns))
-	rows := make([][]cell, 0, len(list)+1)
-	add := func(cells []cell) {
-		for i, c := range cells {
-			widths[i] = max(widths[i], c.width)
-		}
-		rows = append(rows, cells)
-	}
+	var rows [][]cell
+	least := make([]int, len(t.Columns))
 	if !t.NoHeadings {
 		head := make([]cell, len(t.Columns))
 		for i, c := range t.Columns {
 			head[i].text, head[i].width = Encode(c.Name, t.UTF8)
+			least[i] = head[i].width
 			head[i].text = note(head[i].text, c.Note)
 		}
-		add(head)
+		rows = append(rows, head)
 	}
+	widths := make([]int, len(t.Columns))
 	for _, l := range list {
-		cells := make([]cell, len(t.Columns))
-		for i := range cells {
-			cells[i].text, cells[i].width = Encode(l.row.Cells[i], t.UTF8)
+		for _, cells := range t.cells(l) {
+			for i, c := range cells {
+				widths[i] = max(widths[i], c.width)
+			}
+			rows = append(rows, cells)
 		}
-		if l.depth > 0 {
-			cells[0].text = strings.Repeat("  ", l.depth) + cells[0].text
-			cells[0].width += 2 * l.depth
-		}
-		add(cells)
 	}
+	t.fit(widths, least)
 	last := len(t.Columns) - 1
 	before := 0
 	for _, n := range widths[:last] {
@@ -226,6 +308,7 @@ func (t *Table) WriteTable(w *bufio.Writer) {
 	}
 	for _, cells := range rows {
 		for i, c := range cells {
+			c = c.cut(widths[i])
 			pad := strings.Repeat(" ", widths[i]-c.width)
 			switch {
 			case i == last && c.text == "":
@@ -244,6 +327,59 @@ func (t *Table) WriteTable(w *bufio.Writer) {
 		}
 		w.WriteByte('\n')
 	}
+}
+
+// fit changes widths, which holds the widths of the values, to those of the
+// columns. least holds the widths of the headings.
+func (t *Table) fit(widths, least []int) {
+	room := t.Width - len(widths) + 1
+	for i, c := range t.Columns {
+		switch {
+		case widths[i] == 0 && least[i] == 0:
+		case widths[i] <= max(1, least[i]):
+			widths[i] = max(1, least[i])
+		default:
+			widths[i] = max(widths[i], c.Hint)
+		}
+		room -= widths[i]
+	}
+	if t.Width == 0 {
+		return
+	}
+	// Each round starts at the last column and gives a column one blank.
+	for grown := true; grown && room > 0; {
+		grown = false
+		for i := len(widths) - 1; i >= 0 && room > 0; i-- {
+			if widths[i] < t.Columns[i].Hint {
+				widths[i]++
+				room--
+				grown = true
+			}
+		}
+	}
+	for i := len(widths) - 1; i >= 0 && room < 0; i-- {
+		if t.Columns[i].Cut {
+			n := min(-room, widths[i]-max(1, least[i]))
+			widths[i] -= max(n, 0)
+			room += max(n, 0)
+		}
+	}
+}
+
+// cut returns c with no more than n columns.
+func (c cell) cut(n int) cell {
+	if c.width <= n {
+		return c
+	}
+	used := 0
+	for i, r := range c.text {
+		size := max(0, width.Rune(r))
+		if used+size > n {
+			return cell{c.text[:i], used}
+		}
+		used += size
+	}
+	return cell{c.text, used}
 }
 
 // wrap writes the text s, which starts in the column before, on lines that
@@ -273,7 +409,8 @@ func note(text, note string) string {
 	return "\x1b]8;;" + note + "\x1b\\" + text + "\x1b]8;;\x1b\\"
 }
 
-// WriteRaw writes t as lines whose values have one blank between them.
+// WriteRaw writes t as lines whose values have one blank between them. A tree
+// of lines is a part of its column.
 func (t *Table) WriteRaw(w *bufio.Writer) {
 	list := t.lines()
 	if len(list) == 0 {
@@ -292,8 +429,38 @@ func (t *Table) WriteRaw(w *bufio.Writer) {
 		write(len(t.Columns), func(i int) string { return t.Columns[i].Name })
 	}
 	for _, l := range list {
-		write(len(t.Columns), func(i int) string { return l.row.Cells[i] })
+		write(len(t.Columns), func(i int) string {
+			if t.Columns[i].Branch && t.Tree != Indent {
+				return l.branch + l.row.Cells[i]
+			}
+			return l.row.Cells[i]
+		})
 	}
+}
+
+// WritePairs writes t as lines of pairs NAME="VALUE", without the tree.
+func (t *Table) WritePairs(w *bufio.Writer) {
+	for _, l := range t.lines() {
+		for i, c := range t.Columns {
+			if i > 0 {
+				w.WriteByte(' ')
+			}
+			w.WriteString(c.Name + `="` + Pair(l.row.Cells[i]) + `"`)
+		}
+		w.WriteByte('\n')
+	}
+}
+
+// FormOf returns the layout of JSON that s, the value of the variable
+// LIBSMARTCOLS_JSON, names.
+func FormOf(s string) JSONForm {
+	switch s {
+	case "compact":
+		return Compact
+	case "lines":
+		return Lines
+	}
+	return Pretty
 }
 
 // WriteJSON writes t as JSON. The names of the columns are the keys, in lower

@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// The goldens of lsblk and lscpu compare the forms with util-linux. The tests
+// The goldens of lsblk, lscpu, lsmem and lsns compare the forms with util-linux. The tests
 // here cover the escapes and the shapes that no system of those tests has.
 
 // TestSize checks the sizes with a unit against what util-linux writes.
@@ -31,7 +31,7 @@ func TestSize(t *testing.T) {
 func testTable() *Table {
 	return &Table{
 		Name:    "things",
-		Columns: []Column{{Name: "NAME"}, {Name: "N", Kind: Number, Right: true}, {Name: "ON", Kind: Bool}, {Name: "NOTE"}},
+		Columns: []Column{{Name: "NAME", Branch: true}, {Name: "N", Kind: Number, Right: true}, {Name: "ON", Kind: Bool}, {Name: "NOTE"}},
 		Rows: []*Row{
 			{Cells: []string{"a b", "10", "1", "é\x1b"}, Kids: []*Row{{Cells: []string{"c", "x", "", `"q"`}}}},
 			{Cells: []string{"d", "", "no", ""}},
@@ -62,6 +62,9 @@ func TestForms(t *testing.T) {
 		{"ASCII", func(t *Table) { t.UTF8 = false }, (*Table).WriteTable, "NAME  N ON NOTE\na b  10 1  \\xc3\\xa9\\x1b\n  c   x    \"q\"\nd       no \n"},
 		{"narrow", func(t *Table) { t.Wrap = 13 }, (*Table).WriteTable, "NAME  N ON NO\n           TE\na b  10 1  é\\\n           x1\n           b\n  c   x    \"q\n           \"\nd       no \n"},
 		{"raw", nil, (*Table).WriteRaw, "NAME N ON NOTE\na\\x20b 10 1 \\xc3\\xa9\\x1b\nc x  \"q\"\nd  no \n"},
+		{"pairs", nil, (*Table).WritePairs, "NAME=\"a b\" N=\"10\" ON=\"1\" NOTE=\"\\xc3\\xa9\\x1b\"\nNAME=\"c\" N=\"x\" ON=\"\" NOTE=\"\\x22q\\x22\"\nNAME=\"d\" N=\"\" ON=\"no\" NOTE=\"\"\n"},
+		{"a tree", func(t *Table) { t.Tree = UTF8Tree }, (*Table).WriteTable, "NAME  N ON NOTE\na b  10 1  \u00e9\\x1b\n\u2514\u2500c   x    \"q\"\nd       no \n"},
+		{"a raw tree", func(t *Table) { t.Tree = ASCIITree }, (*Table).WriteRaw, "NAME N ON NOTE\na\\x20b 10 1 \\xc3\\xa9\\x1b\n`-c x  \"q\"\nd  no \n"},
 		{"no rows", func(t *Table) { t.Rows = nil }, (*Table).WriteTable, ""},
 		{
 			"JSON lines", nil, func(t *Table, w *bufio.Writer) { t.WriteJSON(w, Lines) },
@@ -78,6 +81,53 @@ func TestForms(t *testing.T) {
 				t.Errorf("got\n%s\nwant\n%s", got, c.want)
 			}
 		})
+	}
+}
+
+// TestWidth checks how a table fits in a terminal.
+func TestWidth(t *testing.T) {
+	for _, c := range []struct {
+		width int
+		want  string
+	}{
+		{0, "ID TEXT\n 1 |-one two\n   | | three\n 2 | `-four\n 3 `-five\n"},
+		{40, "  ID TEXT\n   1 |-one two\n     | | three\n   2 | `-four\n   3 `-five\n"},
+		{13, " ID TEXT\n  1 |-one two\n    | | three\n  2 | `-four\n  3 `-five\n"},
+		{10, "ID TEXT\n 1 |-one t\n   | | thr\n 2 | `-fou\n 3 `-five\n"},
+		{2, "ID TEXT\n 1 |-on\n   | | \n 2 | `-\n 3 `-fi\n"},
+	} {
+		tab := &Table{
+			Columns: []Column{{Name: "ID", Right: true, Hint: 4}, {Name: "TEXT", Cut: true, Split: true, Branch: true}},
+			Rows: []*Row{{Cells: []string{"", ""}, Kids: []*Row{
+				{Cells: []string{"1", "one two\nthree"}, Kids: []*Row{{Cells: []string{"2", "four"}}}}, {Cells: []string{"3", "five"}},
+			}}},
+			Tree: ASCIITree, Width: c.width,
+		}
+		_, got, _ := strings.Cut(write(tab.WriteTable), "\n")
+		_, got, _ = strings.Cut(got, "\n")
+		_, want, _ := strings.Cut(c.want, "\n")
+		if got != want {
+			t.Errorf("the width %d: got\n%s\nwant\n%s", c.width, got, want)
+		}
+	}
+}
+
+// TestParseList checks the lists of columns.
+func TestParseList(t *testing.T) {
+	find := func(name string) int { return strings.Index("abc", name) }
+	for _, c := range []struct {
+		list    string
+		limit   int
+		want    int
+		unknown string
+		ok      bool
+	}{
+		{"a", 3, 1, "", true}, {"a,c,b", 3, 3, "", true}, {"a,c,b", 2, 0, "", false}, {"", 3, 0, "", false},
+		{"a,,b", 3, 0, "", false}, {",a", 3, 0, "", false}, {"a,x,b", 3, 0, "x,b", false}, {"a,b,", 3, 0, "b,", false},
+	} {
+		if ids, unknown, ok := ParseList(c.list, c.limit, find); len(ids) != c.want || unknown != c.unknown || ok != c.ok {
+			t.Errorf("%q: got %v, %q, %t", c.list, ids, unknown, ok)
+		}
 	}
 }
 

@@ -299,6 +299,44 @@ cases:
     data: |
       0-1
     mode: "644"
+- name: an unknown column in a list
+  stdout: ""
+  stderr: "lscpu: unknown column: HAIL,NODE\n"
+  status: 1
+  files:
+  - path: root
+    dir: true
+    mode: "755"
+  - path: root/proc
+    dir: true
+    mode: "755"
+  - path: root/proc/cpuinfo
+    data: "processor\t: 0\nvendor_id\t: Hail\nmodel name\t: A \\x41 model\nbogomips\t: 12.5\n"
+    mode: "644"
+  - path: root/sys
+    dir: true
+    mode: "755"
+  - path: root/sys/devices
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu
+    dir: true
+    mode: "755"
+  - path: root/sys/devices/system/cpu/online
+    data: |
+      0
+    mode: "644"
+  - path: root/sys/devices/system/cpu/possible
+    data: |
+      0-1
+    mode: "644"
+  - path: root/sys/devices/system/cpu/present
+    data: |
+      0-1
+    mode: "644"
 - name: a column with a comma after it
   stdout: ""
   stderr: "lscpu: unknown column: cpu,\n"

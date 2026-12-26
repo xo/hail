@@ -888,6 +888,16 @@ program, those tests skip.
   sh applets/lscpu/testdata/record.sh
   ```
 
+- The namespaces of a host change, so the cases of `lsns` are in
+  `applets/lsns/testdata/cases.yaml`, and `scene_test.go` holds their systems.
+  The recorder mounts the files of a system over `/proc`, and loads the library
+  `shim.c` into `lsns` 2.42.4 in place of the kernel. It needs a C compiler and a
+  user who can make namespaces:
+
+  ```bash
+  contrib/contain.sh timeout 100 go test ./applets/lsns -run TestRecord -record
+  ```
+
 `appletgolden` reads the release of the programs of OpenSSH from `ssh -V`.
 `funzip` and the scripts of bzip2 print no release, so the tool trusts the
 ones on `PATH`. Make sure that they are bzip2 1.0.8 and UnZip 6.00.

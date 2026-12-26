@@ -46,6 +46,7 @@ func SystemHost() Host {
 		Pinger:      systemPinger{},
 		Fetch:       systemFetcher(),
 		Logins:      systemLogins(),
+		Namespaces:  hostNamespaces(),
 	}
 }
 

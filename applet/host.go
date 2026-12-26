@@ -85,6 +85,9 @@ type Host struct {
 	// Logins reads the log of logins of macOS, for last. The other systems
 	// keep it in a file.
 	Logins Logins
+	// Namespaces describes the namespaces of Linux, for lsns. It is nil on
+	// the other systems.
+	Namespaces Namespaces
 }
 
 // Clock gives the time and sleeps.

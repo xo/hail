@@ -161,6 +161,7 @@ The same day the maintainer added `btop`, `nmap`, `ss`, `lscpu`, `lsmem` and
 that stay for later. The first tier of W260 came into hail that day too: `btop`
 (D91, W261), `nmap` (D93, W265), `ss` and `netstat` (W262), `lscpu`, `iostat`
 and `mpstat` (W263), and `getfattr`, `setfattr`, `last` and `lastb` (W264).
+`lsns` and `lsmem` came on 2026-12-27 (W287).
 `applets/manifest_test.go` fails on a name of either release with no row, when
 the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
 sources.
@@ -363,7 +364,8 @@ that W203 to W211, W231, W260 and W262 to W264 add:
 | `btop` | 3 | It draws the state of the system on the whole terminal. The maintainer asked for it on 2026-12-26. "btop" below says what is in (W261, D91). |
 | `lscpu` | 3 | It reads `/proc/cpuinfo` and `/sys`, and has the formats of libsmartcols. "lscpu" below says what is off (W263). |
 | `ss` | 3 | The sockets of the system, with the format of iproute2. "ss and netstat" below lists what each system has (W262). |
-| `lsmem`, `lsns` | Later | Tier B of W260. |
+| `lsmem` | 3 | The blocks of memory of Linux, in the formats of libsmartcols. "lsns and lsmem" below says what differs (W287). |
+| `lsns` | 3 | The namespaces of Linux, as a list, a tree or JSON. "lsns and lsmem" below says what differs (W287). |
 
 ### patch
 
@@ -741,6 +743,45 @@ system gives the line `Flags`.
 | macOS | The model, the counts of cores and sockets, the caches and the speeds. `-e`, `-p` and `-C` show the counts, and not which processors share a core or a cache. |
 | FreeBSD, NetBSD, OpenBSD | The same, from sysctl and CPUID. A processor of Intel with two kinds of cores shows no counts of cores and no caches. |
 | Windows | The model, and the core, the socket, the node and the caches of each processor. |
+
+### lsns and lsmem
+
+Both follow util-linux 2.42.4 (W287), and share the tables and the JSON with
+`lscpu`. They have all the columns and the options of the reference, except the
+filter `-Q` of `lsns`.
+
+`lsns` reads `/proc`. The part `Namespaces` of the host gives the owner and the
+parent of a namespace, its number for `NETNSID`, and the namespaces that only a
+socket keeps. The namespaces that only a mount keeps come from
+`/proc/self/mountinfo`. A normal user sees the processes that `/proc` shows to
+that user, as with the reference.
+
+`lsmem` reads `/sys/devices/system/memory`, and `/sys/firmware/memory` on a
+machine that can add memory.
+
+These parts differ from the reference:
+
+- `lsns -Q EXPR` is an error with status 1. An empty expression is no filter.
+- `lsns -J` writes every mount of a namespace in `nsfs`, with a comma between
+  them. The reference writes the first one and an empty line.
+- When a mount hides the file of a namespace, `lsns` leaves that namespace out.
+  The reference warns, or shows it with the type of another file.
+- `lsmem -o CONFIGURED,NODE` works on a machine that cannot add memory. The
+  reference drops the first column and then stops with an error.
+- `lsmem` says that a folder has no blocks. The reference shows the text of an
+  error that has nothing to do with it.
+- The texts of `--help` and of `lsns -H` are those of hail (D53).
+
+Neither has an answer outside Linux, so each fails there with a message and status
+1 (D90):
+
+- The other systems have no namespaces. A jail of FreeBSD is a different thing, and
+  `lsns` has no column for it.
+- The other systems do not divide the memory into blocks that can go on and off.
+  Of the three totals of `lsmem`, only the online memory has something close to it
+  there, and `free` shows that number. A summary with one line of three could pass
+  for a full answer. `lsmem --sysroot` reads a copy of the files of Linux on
+  every system.
 
 ### iostat and mpstat
 
@@ -2995,6 +3036,8 @@ type Host struct {
 	Counters Counters
 	CPUs   CPUs   // the processors, for lscpu
 	DiskIO DiskIO // the counters of the disks, for iostat
+	// Namespaces describes the namespaces of Linux, for lsns.
+	Namespaces Namespaces
 }
 ```
 

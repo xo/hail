@@ -1,0 +1,619 @@
+# The cases of the applet lsmem (D51). internal/cmd/appletgolden records the
+# answers of lsmem of util-linux to them in golden/lsmem.yaml. The memory of a
+# host differs, so each case reads a small tree of its own with --sysroot, or
+# stops before it reads one.
+cases:
+  - name: blocks of every state
+    files: &mixed
+      - {path: root, dir: true}
+      - {path: root/sys, dir: true}
+      - {path: root/sys/devices, dir: true}
+      - {path: root/sys/devices/system, dir: true}
+      - {path: root/sys/devices/system/memory, dir: true}
+      - {path: root/sys/devices/system/memory/block_size_bytes, data: "8000000\n"}
+      - {path: root/sys/devices/system/memory/memory0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory0/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory0/valid_zones, data: "none\n"}
+      - {path: root/sys/devices/system/memory/memory1, dir: true}
+      - {path: root/sys/devices/system/memory/memory1/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory1/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory1/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory1/valid_zones, data: "DMA32\n"}
+      - {path: root/sys/devices/system/memory/memory10, dir: true}
+      - {path: root/sys/devices/system/memory/memory10/node1, dir: true}
+      - {path: root/sys/devices/system/memory/memory10/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory10/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory10/valid_zones, data: "Foo\n"}
+      - {path: root/sys/devices/system/memory/memory11, dir: true}
+      - {path: root/sys/devices/system/memory/memory11/node1, dir: true}
+      - {path: root/sys/devices/system/memory/memory11/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory11/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory11/valid_zones, data: "Foo\n"}
+      - {path: root/sys/devices/system/memory/memory12, dir: true}
+      - {path: root/sys/devices/system/memory/memory12/node2, dir: true}
+      - {path: root/sys/devices/system/memory/memory12/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory12/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory12/valid_zones, data: "Foo\n"}
+      - {path: root/sys/devices/system/memory/memory2, dir: true}
+      - {path: root/sys/devices/system/memory/memory2/node1, dir: true}
+      - {path: root/sys/devices/system/memory/memory2/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory2/state, data: "offline\n"}
+      - {path: root/sys/devices/system/memory/memory2/valid_zones, data: "Normal Movable\n"}
+      - {path: root/sys/devices/system/memory/memory20, dir: true}
+      - {path: root/sys/devices/system/memory/memory20/node2, dir: true}
+      - {path: root/sys/devices/system/memory/memory20/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory20/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory20/valid_zones, data: "Normal\n"}
+      - {path: root/sys/devices/system/memory/memory21, dir: true}
+      - {path: root/sys/devices/system/memory/memory21/node2, dir: true}
+      - {path: root/sys/devices/system/memory/memory21/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory21/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory21/valid_zones, data: "Normal\n"}
+      - {path: root/sys/devices/system/memory/memory3, dir: true}
+      - {path: root/sys/devices/system/memory/memory3/node1, dir: true}
+      - {path: root/sys/devices/system/memory/memory3/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory3/state, data: "going-offline\n"}
+      - {path: root/sys/devices/system/memory/memory3/valid_zones, data: "Movable\n"}
+      - {path: root/sys/devices/system/memory/memory4, dir: true}
+      - {path: root/sys/devices/system/memory/memory4/state, data: "weird\n"}
+      - {path: root/sys/devices/system/memory/memory7x, dir: true}
+      - {path: root/sys/devices/system/memory/memory8, dir: true}
+      - {path: root/sys/devices/system/memory/memory8/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory8/state, data: "offline\n"}
+      - {path: root/sys/devices/system/memory/memory8/valid_zones, data: "Movable Normal\n"}
+      - {path: root/sys/devices/system/memory/memory9, dir: true}
+      - {path: root/sys/devices/system/memory/memory9/node1, dir: true}
+      - {path: root/sys/devices/system/memory/memory9/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory9/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory9/valid_zones, data: "Foo HighMem DMA Device\n"}
+      - {path: root/sys/devices/system/memory/memoryx, dir: true}
+      - {path: root/sys/devices/system/memory/power, dir: true}
+    notree: true
+    args: [lsmem, -s, root]
+  - name: each block
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -a]
+  - name: all the columns
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -a, --output-all]
+  - name: all the columns split the ranges
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, --output-all]
+  - name: sizes in bytes
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -b]
+  - name: no headings
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -n]
+  - name: no headings and only the sizes
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -n, "--summary=never", -o, "SIZE,NODE"]
+  - name: JSON
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -J]
+  - name: JSON with all the columns and bytes
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -J, -b, --output-all]
+  - name: pairs
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -P, --output-all]
+  - name: raw lines
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -r, --output-all]
+  - name: raw lines with a summary
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -r, -n, "--summary=always"]
+  - name: compact JSON
+    files: *mixed
+    notree: true
+    env: ["LIBSMARTCOLS_JSON=compact"]
+    args: [lsmem, -s, root, -J, -o, "RANGE,NODE,ZONES,REMOVABLE"]
+  - name: lines of JSON
+    files: *mixed
+    notree: true
+    env: ["LIBSMARTCOLS_JSON=lines"]
+    args: [lsmem, -s, root, -J]
+  - name: split by STATE
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -S, STATE, -o, "RANGE,BLOCK,STATE,REMOVABLE,NODE,ZONES"]
+  - name: split by REMOVABLE
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -S, REMOVABLE, -o, "RANGE,BLOCK,STATE,REMOVABLE,NODE,ZONES"]
+  - name: split by NODE
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -S, NODE, -o, "RANGE,BLOCK,STATE,REMOVABLE,NODE,ZONES"]
+  - name: split by ZONES
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -S, ZONES, -o, "RANGE,BLOCK,STATE,REMOVABLE,NODE,ZONES"]
+  - name: split by SIZE
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -S, SIZE, -o, "RANGE,BLOCK,STATE,REMOVABLE,NODE,ZONES"]
+  - name: split by none
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -S, none, -o, "RANGE,BLOCK,STATE,REMOVABLE,NODE,ZONES"]
+  - name: split by None
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -S, None, -o, "RANGE,BLOCK,STATE,REMOVABLE,NODE,ZONES"]
+  - name: split by configured
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -S, configured, -o, "RANGE,BLOCK,STATE,REMOVABLE,NODE,ZONES"]
+  - name: split by STATE,NODE
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -S, "STATE,NODE", -o, "RANGE,BLOCK,STATE,REMOVABLE,NODE,ZONES"]
+  - name: split by more ZONES
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -S, "+ZONES", -o, "RANGE,BLOCK,STATE,REMOVABLE,NODE,ZONES"]
+  - name: the column RANGE decides the ranges
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -o, "BLOCK,RANGE"]
+  - name: the column STATE decides the ranges
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -o, "BLOCK,STATE"]
+  - name: the column REMOVABLE decides the ranges
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -o, "BLOCK,REMOVABLE"]
+  - name: the column NODE decides the ranges
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -o, "BLOCK,NODE"]
+  - name: the column ZONES decides the ranges
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -o, "BLOCK,ZONES"]
+  - name: the column SIZE decides the ranges
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -o, "BLOCK,SIZE"]
+  - name: the column CONFIGURED decides the ranges
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -o, "BLOCK,CONFIGURED"]
+  - name: a column added
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -o, "+NODE"]
+  - name: a column twice
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -o, "node,Node"]
+  - name: the last column is empty
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -o, "NODE,ZONES", "--summary=never"]
+  - name: split by an unknown column
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -S, HAIL]
+  - name: split by an empty list
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -S, ""]
+  - name: split by none in a list
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -S, "none,STATE"]
+  - name: an unknown column
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -o, HAIL]
+  - name: an unknown column in a list
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -o, "RANGE,HAIL,SIZE"]
+  - name: a comma at the end
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -o, "RANGE,"]
+  - name: an empty list
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -o, ""]
+  - name: an empty name
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -o, "RANGE,,SIZE"]
+  - name: only a plus
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -o, "+"]
+  - name: as many columns as there can be
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -o, "NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE"]
+  - name: too many columns
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", -o, "NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE"]
+  - name: too many columns to add
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -o, "+NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE,NODE"]
+  - name: the columns of the environment
+    files: *mixed
+    notree: true
+    env: ["LSMEM_COLUMNS=block,state"]
+    args: [lsmem, -s, root, "--summary=never"]
+  - name: more columns of the environment
+    files: *mixed
+    notree: true
+    env: ["LSMEM_COLUMNS=+NODE"]
+    args: [lsmem, -s, root, "--summary=never"]
+  - name: a wrong column of the environment
+    files: *mixed
+    notree: true
+    env: ["LSMEM_COLUMNS=HAIL"]
+    args: [lsmem, -s, root]
+  - name: an empty list of the environment
+    files: *mixed
+    notree: true
+    env: ["LSMEM_COLUMNS="]
+    args: [lsmem, -s, root]
+  - name: the flag wins over the environment
+    files: *mixed
+    notree: true
+    env: ["LSMEM_COLUMNS=HAIL"]
+    args: [lsmem, -s, root, -o, BLOCK]
+  - name: the environment wins over all the columns
+    files: *mixed
+    notree: true
+    env: ["LSMEM_COLUMNS=NODE"]
+    args: [lsmem, -s, root, --output-all, "--summary=never"]
+  - name: only the summary
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, --summary]
+  - name: only the summary in bytes
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=only", -b]
+  - name: no summary
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never"]
+  - name: a summary
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=always"]
+  - name: the last summary counts
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=never", "--summary=only"]
+  - name: a summary always and only
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=always", "--summary=only", -r]
+  - name: raw lines after a summary
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=always", -r]
+  - name: raw lines and only a summary
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, -r, "--summary=only", "--summary=always"]
+  - name: a summary only and always
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=only", "--summary=always"]
+  - name: a wrong summary
+    files: *mixed
+    notree: true
+    args: [lsmem, -s, root, "--summary=maybe"]
+  - name: a machine that adds memory
+    files: &firmware
+      - {path: root, dir: true}
+      - {path: root/sys, dir: true}
+      - {path: root/sys/devices, dir: true}
+      - {path: root/sys/devices/system, dir: true}
+      - {path: root/sys/devices/system/memory, dir: true}
+      - {path: root/sys/devices/system/memory/block_size_bytes, data: "10000000\n"}
+      - {path: root/sys/devices/system/memory/memory0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory0/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory0/valid_zones, data: "Normal\n"}
+      - {path: root/sys/devices/system/memory/memory1, dir: true}
+      - {path: root/sys/devices/system/memory/memory1/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory1/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory1/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory1/valid_zones, data: "Normal\n"}
+      - {path: root/sys/devices/system/memory/memory3, dir: true}
+      - {path: root/sys/devices/system/memory/memory3/node1, dir: true}
+      - {path: root/sys/devices/system/memory/memory3/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory3/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory3/valid_zones, data: "Movable\n"}
+      - {path: root/sys/devices/system/memory/memory4, dir: true}
+      - {path: root/sys/devices/system/memory/memory4/node1, dir: true}
+      - {path: root/sys/devices/system/memory/memory4/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory4/state, data: "offline\n"}
+      - {path: root/sys/devices/system/memory/memory4/valid_zones, data: "Movable\n"}
+      - {path: root/sys/devices/system/memory/memory7, dir: true}
+      - {path: root/sys/devices/system/memory/memory7/node1, dir: true}
+      - {path: root/sys/devices/system/memory/memory7/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory7/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory7/valid_zones, data: "Normal\n"}
+      - {path: root/sys/firmware, dir: true}
+      - {path: root/sys/firmware/memory, dir: true}
+      - {path: root/sys/firmware/memory/memory0, dir: true}
+      - {path: root/sys/firmware/memory/memory0/config, data: "1\n"}
+      - {path: root/sys/firmware/memory/memory0/memmap_on_memory, data: "1\n"}
+      - {path: root/sys/firmware/memory/memory1, dir: true}
+      - {path: root/sys/firmware/memory/memory1/config, data: "1\n"}
+      - {path: root/sys/firmware/memory/memory1/memmap_on_memory, data: "0\n"}
+      - {path: root/sys/firmware/memory/memory2, dir: true}
+      - {path: root/sys/firmware/memory/memory2/config, data: "0\n"}
+      - {path: root/sys/firmware/memory/memory2/memmap_on_memory, data: "1\n"}
+      - {path: root/sys/firmware/memory/memory3, dir: true}
+      - {path: root/sys/firmware/memory/memory3/config, data: "1\n"}
+      - {path: root/sys/firmware/memory/memory3/memmap_on_memory, data: "0\n"}
+      - {path: root/sys/firmware/memory/memory4, dir: true}
+      - {path: root/sys/firmware/memory/memory4/config, data: "1\n"}
+      - {path: root/sys/firmware/memory/memory4/memmap_on_memory, data: "0\n"}
+      - {path: root/sys/firmware/memory/memory5, dir: true}
+      - {path: root/sys/firmware/memory/memory5/config, data: "0\n"}
+      - {path: root/sys/firmware/memory/memory5/memmap_on_memory, data: "0\n"}
+      - {path: root/sys/firmware/memory/memory6, dir: true}
+      - {path: root/sys/firmware/memory/memory6/config, data: "0\n"}
+      - {path: root/sys/firmware/memory/memory6/memmap_on_memory, data: "0\n"}
+      - {path: root/sys/firmware/memory/memory7, dir: true}
+      - {path: root/sys/firmware/memory/memory7/config, data: "1\n"}
+      - {path: root/sys/firmware/memory/memory7/memmap_on_memory, data: "7\n"}
+      - {path: root/sys/module, dir: true}
+      - {path: root/sys/module/memory_hotplug, dir: true}
+      - {path: root/sys/module/memory_hotplug/parameters, dir: true}
+      - {path: root/sys/module/memory_hotplug/parameters/memmap_on_memory, data: "force\n"}
+    notree: true
+    args: [lsmem, -s, root]
+  - name: all the columns of a machine that adds memory
+    files: *firmware
+    notree: true
+    args: [lsmem, -s, root, --output-all]
+  - name: JSON of a machine that adds memory
+    files: *firmware
+    notree: true
+    args: [lsmem, -s, root, -J, -a, --output-all]
+  - name: split by CONFIGURED
+    files: *firmware
+    notree: true
+    args: [lsmem, -s, root, -S, CONFIGURED, -o, "BLOCK,CONFIGURED,MEMMAP-ON-MEMORY"]
+  - name: split by MEMMAP-ON-MEMORY
+    files: *firmware
+    notree: true
+    args: [lsmem, -s, root, -S, memmap-on-memory]
+  - name: split by none on a machine that adds memory
+    files: *firmware
+    notree: true
+    args: [lsmem, -s, root, -S, none, --output-all]
+  - name: bytes of a machine that adds memory
+    files: *firmware
+    notree: true
+    args: [lsmem, -s, root, -b]
+  - name: blocks without nodes and zones
+    files: &bare
+      - {path: root, dir: true}
+      - {path: root/sys, dir: true}
+      - {path: root/sys/devices, dir: true}
+      - {path: root/sys/devices/system, dir: true}
+      - {path: root/sys/devices/system/memory, dir: true}
+      - {path: root/sys/devices/system/memory/block_size_bytes, data: "0x40000000\n"}
+      - {path: root/sys/devices/system/memory/memory0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory0/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory1, dir: true}
+      - {path: root/sys/devices/system/memory/memory1/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory1/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory2, dir: true}
+      - {path: root/sys/devices/system/memory/memory2/removable, data: "1\n"}
+      - {path: root/sys/devices/system/memory/memory2/state, data: "offline\n"}
+      - {path: root/sys/module, dir: true}
+      - {path: root/sys/module/memory_hotplug, dir: true}
+      - {path: root/sys/module/memory_hotplug/parameters, dir: true}
+      - {path: root/sys/module/memory_hotplug/parameters/memmap_on_memory, data: "Y\n"}
+    notree: true
+    args: [lsmem, -s, root, --output-all]
+  - name: no headings and empty columns
+    files: *bare
+    notree: true
+    args: [lsmem, -s, root, -n, "--summary=never", -o, "NODE,ZONES,NODE"]
+  - name: empty columns
+    files: *bare
+    notree: true
+    args: [lsmem, -s, root, -o, "ZONES,NODE,RANGE"]
+  - name: JSON without nodes
+    files: *bare
+    notree: true
+    args: [lsmem, -s, root, -J, --output-all]
+  - name: no column is left
+    files: *bare
+    notree: true
+    args: [lsmem, -s, root, -o, CONFIGURED]
+  - name: no column is left for JSON
+    files: *bare
+    notree: true
+    args: [lsmem, -s, root, -J, -o, CONFIGURED]
+  - name: a lot of memory
+    files: &big
+      - {path: root, dir: true}
+      - {path: root/sys, dir: true}
+      - {path: root/sys/devices, dir: true}
+      - {path: root/sys/devices/system, dir: true}
+      - {path: root/sys/devices/system/memory, dir: true}
+      - {path: root/sys/devices/system/memory/block_size_bytes, data: "80000000\n"}
+      - {path: root/sys/devices/system/memory/memory0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory0/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory0/valid_zones, data: "Normal\n"}
+      - {path: root/sys/devices/system/memory/memory1, dir: true}
+      - {path: root/sys/devices/system/memory/memory1/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory1/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory1/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory1/valid_zones, data: "Normal\n"}
+      - {path: root/sys/devices/system/memory/memory1048576, dir: true}
+      - {path: root/sys/devices/system/memory/memory1048576/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory1048576/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory1048576/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory1048576/valid_zones, data: "Normal\n"}
+      - {path: root/sys/devices/system/memory/memory1048577, dir: true}
+      - {path: root/sys/devices/system/memory/memory1048577/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory1048577/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory1048577/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory1048577/valid_zones, data: "Normal\n"}
+      - {path: root/sys/devices/system/memory/memory2, dir: true}
+      - {path: root/sys/devices/system/memory/memory2/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory2/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory2/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory2/valid_zones, data: "Normal\n"}
+      - {path: root/sys/devices/system/memory/memory3, dir: true}
+      - {path: root/sys/devices/system/memory/memory3/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory3/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory3/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory3/valid_zones, data: "Normal\n"}
+      - {path: root/sys/module, dir: true}
+      - {path: root/sys/module/memory_hotplug, dir: true}
+      - {path: root/sys/module/memory_hotplug/parameters, dir: true}
+      - {path: root/sys/module/memory_hotplug/parameters/memmap_on_memory, data: "N\n"}
+    notree: true
+    args: [lsmem, -s, root]
+  - name: a lot of memory in bytes
+    files: *big
+    notree: true
+    args: [lsmem, -s, root, -b, --output-all]
+  - name: a size that is no number
+    files: &odd
+      - {path: root, dir: true}
+      - {path: root/sys, dir: true}
+      - {path: root/sys/devices, dir: true}
+      - {path: root/sys/devices/system, dir: true}
+      - {path: root/sys/devices/system/memory, dir: true}
+      - {path: root/sys/devices/system/memory/block_size_bytes, data: "zz\n"}
+      - {path: root/sys/devices/system/memory/memory0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory0/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory0/valid_zones, data: "none\n"}
+      - {path: root/sys/module, dir: true}
+      - {path: root/sys/module/memory_hotplug, dir: true}
+      - {path: root/sys/module/memory_hotplug/parameters, dir: true}
+      - {path: root/sys/module/memory_hotplug/parameters/memmap_on_memory, data: "maybe\n"}
+    notree: true
+    args: [lsmem, -s, root]
+  - name: a size past the range
+    files: &toobig
+      - {path: root, dir: true}
+      - {path: root/sys, dir: true}
+      - {path: root/sys/devices, dir: true}
+      - {path: root/sys/devices/system, dir: true}
+      - {path: root/sys/devices/system/memory, dir: true}
+      - {path: root/sys/devices/system/memory/block_size_bytes, data: "10000000000000000\n"}
+      - {path: root/sys/devices/system/memory/memory0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory0/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory0/valid_zones, data: "none\n"}
+    notree: true
+    args: [lsmem, -s, root]
+  - name: no size
+    files: &nosize
+      - {path: root, dir: true}
+      - {path: root/sys, dir: true}
+      - {path: root/sys/devices, dir: true}
+      - {path: root/sys/devices/system, dir: true}
+      - {path: root/sys/devices/system/memory, dir: true}
+      - {path: root/sys/devices/system/memory/memory0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/node0, dir: true}
+      - {path: root/sys/devices/system/memory/memory0/removable, data: "0\n"}
+      - {path: root/sys/devices/system/memory/memory0/state, data: "online\n"}
+      - {path: root/sys/devices/system/memory/memory0/valid_zones, data: "none\n"}
+    notree: true
+    args: [lsmem, -s, root]
+  - name: no size and no folder
+    args: [lsmem, -s, /hail-no-such-root]
+  - name: a terminal of 200 columns
+    files: *mixed
+    notree: true
+    terminal: {stdout: true, rows: 24, cols: 200}
+    args: [lsmem, -s, root, --output-all]
+  - name: a terminal of 71 columns
+    files: *mixed
+    notree: true
+    terminal: {stdout: true, rows: 24, cols: 71}
+    args: [lsmem, -s, root, --output-all]
+  - name: a terminal of 70 columns
+    files: *mixed
+    notree: true
+    terminal: {stdout: true, rows: 24, cols: 70}
+    args: [lsmem, -s, root, --output-all]
+  - name: a terminal of 69 columns
+    files: *mixed
+    notree: true
+    terminal: {stdout: true, rows: 24, cols: 69}
+    args: [lsmem, -s, root, --output-all]
+  - name: a terminal of 30 columns
+    files: *mixed
+    notree: true
+    terminal: {stdout: true, rows: 24, cols: 30}
+    args: [lsmem, -s, root, --output-all]
+  - name: raw lines on a terminal
+    files: *mixed
+    notree: true
+    terminal: {stdout: true, rows: 24, cols: 40}
+    args: [lsmem, -s, root, -r]
+  - name: no headings on a terminal
+    files: *mixed
+    notree: true
+    terminal: {stdout: true, rows: 24, cols: 80}
+    args: [lsmem, -s, root, -n]
+  - name: the arguments -J -P
+    args: [lsmem, -J, -P]
+  - name: the arguments -P -r
+    args: [lsmem, -P, -r]
+  - name: the arguments -r -J
+    args: [lsmem, -r, -J]
+  - name: the arguments -a -S NODE
+    args: [lsmem, -a, -S, NODE]
+  - name: the arguments -S NODE -a
+    args: [lsmem, -S, NODE, -a]
+  - name: the arguments -J --summary
+    args: [lsmem, -J, --summary]
+  - name: the arguments --summary=only -r
+    args: [lsmem, "--summary=only", -r]
+  - name: the arguments x
+    args: [lsmem, x]
+  - name: the arguments -ofoo x
+    args: [lsmem, -ofoo, x]
+  - name: the arguments -z
+    args: [lsmem, -z]
+  - name: the arguments --none
+    args: [lsmem, --none]
+  - name: the arguments --s
+    args: [lsmem, --s]
+  - name: the arguments -s
+    args: [lsmem, -s]
+  - name: the arguments -o
+    args: [lsmem, -o]

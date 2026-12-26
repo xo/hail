@@ -114,7 +114,7 @@ var hail = &policy{
 			files: []string{
 				"acts_unix.go", "affinity_linux.go", "childkill_unix.go",
 				"descriptor_unix.go", "ids_unix.go", "ipc_linux.go",
-				"kernlog_linux.go", "netconfig_bsd.go", "netconfig_darwin.go",
+				"kernlog_linux.go", "namespaces_linux.go", "netconfig_bsd.go", "netconfig_darwin.go",
 				"netconfig_dragonfly.go", "netconfig_freebsd.go",
 				"netconfig_linux.go", "netconfig_media_darwin.go",
 				"netconfig_netbsd.go", "netconfig_openbsd.go", "network.go",

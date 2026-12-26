@@ -5654,6 +5654,27 @@ hail has. It now has the form of `guests/python` and `guests/perl`:
 No test ran on Windows, macOS or the BSDs after this change. The code passes
 `go vet` for each of them.
 
+## W287. The applets lsns and lsmem: Done
+
+Both are from tier B of W260, and follow util-linux 2.42.4. "lsns and lsmem" in
+[APPLETS.md](APPLETS.md) says what differs, and why neither has an answer outside
+Linux.
+
+- `applets/internal/smartcols` now draws trees, writes pairs, reads a list of
+  columns, and fits a table to a terminal. `lscpu` uses its reader of lists too. An
+  unknown name in a list of `lscpu` now gives the message of the reference, which
+  shows the rest of the list.
+- `applet.Host` has the new part `Namespaces`.
+- The tests compare both with the reference on systems that hail made up, on random
+  systems, and on real namespaces that `unshare` makes. The tests that need the
+  reference skip where it is not there.
+
+Left for later:
+
+- The filter `-Q` of `lsns`. It is a language of its own, which `lsblk` has too.
+- `lsblk` still has its own writer of tables. It can move to `smartcols`, and then
+  fit its columns to the terminal.
+
 ## W291. Report the jobs around PROMPT_COMMAND when bash does: Done
 
 With `PROMPT_COMMAND='sleep 0.3'`, bash reports a job that ended meanwhile before

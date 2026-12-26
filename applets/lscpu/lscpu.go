@@ -239,14 +239,7 @@ func (p *printer) table(t *smartcols.Table) {
 	case p.o.raw && p.o.mode != modeSummary || p.o.raw && p.o.listColumns:
 		t.WriteRaw(p.w)
 	case p.o.json:
-		form := smartcols.Pretty
-		switch p.inv.Env.Get("LIBSMARTCOLS_JSON") {
-		case "compact":
-			form = smartcols.Compact
-		case "lines":
-			form = smartcols.Lines
-		}
-		t.WriteJSON(p.w, form)
+		t.WriteJSON(p.w, smartcols.FormOf(p.inv.Env.Get("LIBSMARTCOLS_JSON")))
 	default:
 		t.WriteTable(p.w)
 	}
@@ -257,7 +250,7 @@ func (p *printer) write(m *machine) error {
 	switch p.o.mode {
 	case modeSummary:
 		t := &smartcols.Table{
-			Name: "lscpu", Columns: []smartcols.Column{{Name: "field"}, {Name: "data"}},
+			Name: "lscpu", Columns: []smartcols.Column{{Name: "field", Branch: true}, {Name: "data"}},
 			Rows: m.summary(p.o), NoHeadings: true,
 		}
 		if p.terminal && !p.o.json {
@@ -429,7 +422,7 @@ func (p *printer) columns(list []column, env string, def []int) ([]int, error) {
 		names = rest
 		cols = slices.Clip(def)
 	}
-	ids, bad, ok := parseColumns(list, names)
+	ids, bad, ok := smartcols.ParseList(names, len(names), func(name string) int { return columnID(list, name) })
 	switch {
 	case bad != "":
 		return nil, fmt.Errorf("unknown column: %s", bad)
@@ -437,29 +430,6 @@ func (p *printer) columns(list []column, env string, def []int) ([]int, error) {
 		return nil, errNoColumns
 	}
 	return append(cols, ids...), nil
-}
-
-// parseColumns reads the names of a list as string_to_idarray of util-linux
-// does. It returns the name that names no column, or false for a list that it
-// cannot read, such as one with an empty name. A ',' at the end of the list
-// joins the last name.
-func parseColumns(list []column, names string) (ids []int, bad string, ok bool) {
-	for names != "" {
-		name, rest, more := strings.Cut(names, ",")
-		if more && rest == "" {
-			name, rest = names, ""
-		}
-		if name == "" {
-			return nil, "", false
-		}
-		id := columnID(list, name)
-		if id < 0 {
-			return nil, name, false
-		}
-		ids = append(ids, id)
-		names = rest
-	}
-	return ids, "", len(ids) > 0
 }
 
 // listColumns writes the columns, their types and what they hold, for -H.
