@@ -105,7 +105,8 @@ func (s *server) notifyWindow(w *window, word, rest string) {
 			return
 		}
 		prefix := "%"
-		if !c.session.has(w) {
+		// While a group gets new links, a window still knows its old ones.
+		if c.session.links.findWindow(w) == nil {
 			prefix = "%unlinked-"
 		}
 		c.control.notify(fmt.Sprintf("%s%s @%d%s", prefix, word, w.id, rest))

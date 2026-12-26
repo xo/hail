@@ -44,3 +44,17 @@ func TestRespawnWindowResizesTwice(t *testing.T) {
 		t.Errorf("%d reflows to the width %d, want 2 to 79", n, p.width)
 	}
 }
+
+// The sessions of a group lose a window one after the other. A client whose
+// session already has its new links hears that the window is not linked.
+func TestNotesOfAGroup(t *testing.T) {
+	s, c := coreServer(t)
+	s.startNotifications()
+	coreRun(t, c, c.queue, "new-window -d -t :5 '' ; new-session -d -s group -t one")
+	ct := attachControlTest(t, c.session, c.session.current.window.active)
+	coreRun(t, c, c.queue, "kill-window -t group:5")
+	const want = "%window-close @1\n%window-add @0\n%unlinked-window-close @1\n"
+	if got := ct.finish(); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}

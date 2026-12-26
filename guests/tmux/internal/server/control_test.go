@@ -91,7 +91,13 @@ func newControlTest(t *testing.T) *controlTest {
 	ses.current = l
 	p := w.newPane(80, 24, 0)
 	p.terminal = &pty.Terminal{}
+	return attachControlTest(t, ses, p)
+}
 
+// attachControlTest adds a client in control mode to a session.
+func attachControlTest(t *testing.T, ses *session, p *pane) *controlTest {
+	t.Helper()
+	s := ses.srv
 	in, inEnd, err := os.Pipe()
 	if err != nil {
 		t.Fatal(err)
@@ -100,8 +106,8 @@ func newControlTest(t *testing.T) *controlTest {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c := &client{srv: s, name: "test", stdin: in, stdout: outEnd, flags: clientControl, session: ses}
-	c.queue = &queue{srv: s, client: c}
+	c := &client{srv: s, name: "control", stdin: in, stdout: outEnd, flags: clientControl, session: ses}
+	c.queue, c.tty = &queue{srv: s, client: c}, newClientTTY(c)
 	s.clients = append(s.clients, c)
 	c.startControl()
 	t.Cleanup(func() {
