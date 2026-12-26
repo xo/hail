@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/services"
 )
 
 // Nc is the applet nc.
@@ -66,7 +67,7 @@ type nc struct {
 	o    options
 	sock applet.Sockets
 	// services holds /etc/services, read once.
-	services []service
+	services []services.Service
 	read     bool
 }
 

@@ -314,6 +314,10 @@ func versionLine(r row, ref reference) string {
 	case r.Reference == "whois":
 		// the client of the whois package does not name itself
 		return fmt.Sprintf("Version %s.", ref.Release)
+	case r.Reference == "nmap":
+		// the license of Nmap gives no right to its name, so the applet
+		// names itself as a program of hail (D93)
+		return "nmap of hail"
 	case r.Reference == "openbsd-netcat":
 		// netcat of Debian has no --version, and -h prints this line
 		// first. Arch Linux writes the patch level with "_", and Debian

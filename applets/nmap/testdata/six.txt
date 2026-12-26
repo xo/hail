@@ -1,0 +1,9 @@
+Starting nmap of hail VERSION ( connect scan, https://github.com/xo/hail ) at 2001-09-09 01:46 +0000
+Nmap scan report for 2001:db8::1
+Host is up (0.010s latency).
+
+PORT   STATE  SERVICE
+22/tcp open   ssh
+23/tcp closed telnet
+
+Nmap done: 1 IP address (1 host up) scanned in 0.02 seconds

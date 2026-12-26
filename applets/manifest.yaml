@@ -2043,9 +2043,12 @@ applets:
     reason: "`nl -b p` and `tac -r` take a regular expression, from the package regex of W93."
   - name: nmap
     lists: [other]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: nmap
-    reason: "A scanner of ports. The data files of nmap have a license that hail cannot take (W260, tier A)."
+    package: nmap
+    job: always
+    reason: "The maintainer accepted a small scanner on 2026-12-26 (D93, W265). It takes nothing from Nmap, whose license hail cannot take, and says that it is not Nmap. \"nmap\" below lists the flags that are in."
   - name: nmeter
     lists: [busybox]
     tier: Out

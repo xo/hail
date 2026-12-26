@@ -1,0 +1,15 @@
+Starting nmap of hail VERSION ( connect scan, https://github.com/xo/hail ) at 2001-09-09 01:46 +0000
+Nmap scan report for ptr.example (192.0.2.1)
+Host is up (0.010s latency).
+Not shown: 99 closed tcp ports (conn-refused)
+PORT   STATE SERVICE
+22/tcp open  ssh
+80/tcp open  http
+
+Nmap scan report for 192.0.2.2
+Host is up (0.020s latency).
+Not shown: 99 filtered tcp ports (no-response), 1 filtered tcp port (admin-prohibited)
+PORT    STATE SERVICE
+443/tcp open  https
+
+Nmap done: 2 IP addresses (2 hosts up) scanned in 1.25 seconds

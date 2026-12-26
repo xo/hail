@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<!-- nmap of hail VERSION scan initiated Sun Sep  9 01:46:40 2001 as: nmap -r -p 1-100,443 -oX - two.example 192.0.2.2-3 -->
+<nmaprun scanner="nmap" args="nmap -r -p 1-100,443 -oX - two.example 192.0.2.2-3" start="1000000000" startstr="Sun Sep  9 01:46:40 2001" version="hail VERSION" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="101" services="1-100,443"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1000000000" endtime="1000000000"><status state="up" reason="echo-reply" reason_ttl="0"/>
+<address addr="192.0.2.1" addrtype="ipv4"/>
+<hostnames>
+<hostname name="two.example" type="user"/>
+<hostname name="ptr.example" type="PTR"/>
+</hostnames>
+<ports><extraports state="closed" count="99">
+<extrareasons reason="conn-refused" count="99" proto="tcp" ports="1-21,23-79,81-100,443"/>
+</extraports>
+<port protocol="tcp" portid="22"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="ssh" method="table" conf="3"/></port>
+<port protocol="tcp" portid="80"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="http" method="table" conf="3"/></port>
+</ports>
+<times srtt="11012" rttvar="25" to="200000"/>
+</host>
+<host starttime="1000000000" endtime="1000000001"><status state="up" reason="syn-ack" reason_ttl="0"/>
+<address addr="192.0.2.2" addrtype="ipv4"/>
+<hostnames>
+</hostnames>
+<ports><extraports state="filtered" count="100">
+<extrareasons reason="no-response" count="99" proto="tcp" ports="1-80,82-100"/>
+<extrareasons reason="admin-prohibited" count="1" proto="tcp" ports="81"/>
+</extraports>
+<port protocol="tcp" portid="443"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="https" method="table" conf="3"/></port>
+</ports>
+<times srtt="20000" rttvar="7500" to="200000"/>
+</host>
+<host starttime="1000000000" endtime="1000000000"><status state="up" reason="reset" reason_ttl="0"/>
+<address addr="192.0.2.3" addrtype="ipv4"/>
+<hostnames>
+<hostname name="bad\033[2J&lt;&amp;&quot;name" type="PTR"/>
+</hostnames>
+<ports><extraports state="closed" count="101">
+<extrareasons reason="reset" count="101" proto="tcp" ports="1-100,443"/>
+</extraports>
+</ports>
+<times srtt="5000" rttvar="0" to="200000"/>
+</host>
+<runstats><finished time="1000000001" timestr="Sun Sep  9 01:46:41 2001" summary="Nmap done at Sun Sep  9 01:46:41 2001; 3 IP addresses (3 hosts up) scanned in 1.25 seconds" elapsed="1.25" exit="success"/><hosts up="3" down="0" total="3"/>
+</runstats>
+</nmaprun>

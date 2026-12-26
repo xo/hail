@@ -1,0 +1,5 @@
+Starting nmap of hail VERSION ( connect scan, https://github.com/xo/hail ) at 2001-09-09 01:46 +0000
+Nmap scan report for ptr.example (192.0.2.1)
+Host is up (0.011s latency).
+Skipping host ptr.example (192.0.2.1) due to host timeout
+Nmap done: 1 IP address (1 host up) scanned in 1.00 seconds

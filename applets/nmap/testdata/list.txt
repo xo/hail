@@ -1,0 +1,6 @@
+Starting nmap of hail VERSION ( https://github.com/xo/hail ) at 2001-09-09 01:46 +0000
+Nmap scan report for two.example (192.0.2.1)
+Other addresses for two.example (not scanned): 2001:db8::1 192.0.2.77
+rDNS record for 192.0.2.1: ptr.example
+Nmap scan report for bad\033[2J<&"name (192.0.2.3)
+Nmap done: 2 IP addresses (0 hosts up) scanned in 0.00 seconds

@@ -10,45 +10,16 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/xo/hail/applets/internal/services"
 	"github.com/xo/hail/vfs"
 )
 
-// service is a line of /etc/services: a name, a port and a protocol.
-type service struct {
-	names []string
-	port  int
-	proto string
-}
-
 // readServices reads /etc/services once, through the files of the
 // invocation. A system without the file has no names of ports.
-func (n *nc) readServices() []service {
-	if n.read {
-		return n.services
-	}
-	n.read = true
-	f, err := n.inv.Open("/etc/services")
-	if err != nil {
-		return nil
-	}
-	defer f.Close()
-	sc := bufio.NewScanner(f)
-	for sc.Scan() {
-		line, _, _ := strings.Cut(sc.Text(), "#")
-		fields := strings.Fields(line)
-		if len(fields) < 2 {
-			continue
-		}
-		num, proto, ok := strings.Cut(fields[1], "/")
-		if !ok {
-			continue
-		}
-		p, err := strconv.Atoi(num)
-		if err != nil {
-			continue
-		}
-		names := append([]string{fields[0]}, fields[2:]...)
-		n.services = append(n.services, service{names: names, port: p, proto: proto})
+func (n *nc) readServices() []services.Service {
+	if !n.read {
+		n.read = true
+		n.services = services.Read(n.inv)
 	}
 	return n.services
 }
@@ -57,8 +28,8 @@ func (n *nc) readServices() []service {
 // of nc, or "*".
 func (n *nc) serviceName(port int) string {
 	for _, s := range n.readServices() {
-		if s.port == port && s.proto == n.proto() {
-			return s.names[0]
+		if s.Port == port && s.Proto == n.proto() {
+			return s.Names[0]
 		}
 	}
 	return "*"
@@ -67,12 +38,12 @@ func (n *nc) serviceName(port int) string {
 // servicePort returns the port of the service name for the protocol of nc.
 func (n *nc) servicePort(name string) (int, bool) {
 	for _, s := range n.readServices() {
-		if s.proto != n.proto() {
+		if s.Proto != n.proto() {
 			continue
 		}
-		for _, x := range s.names {
+		for _, x := range s.Names {
 			if x == name {
-				return s.port, true
+				return s.Port, true
 			}
 		}
 	}

@@ -919,6 +919,37 @@ case ten times and keeps the longest answer.
 A build by TinyGo does not hold these packages (D89), so their tests run under Go
 only.
 
+### Testing nmap
+
+The tests of `nmap` never scan another host. They are in `applets/nmap`, and
+`testdata/applets` has no case for `nmap`, because a file of answers would hold
+messages of Nmap (D93).
+
+- Most tests run the engine on a network and a clock in memory. The files of
+  `applets/nmap/testdata` hold each form of the output of hail. After a change to
+  a form, write them again and read the difference:
+
+  ```bash
+  go test ./applets/nmap -run TestReports -update
+  ```
+
+- `TestListeners` scans listeners of its own on 127.0.0.1 and ::1.
+- `TestReference` compares the applet with nmap 7.993, when that is on `PATH`. It
+  runs itself again through `unshare -rn`, in a network namespace that has only
+  the interface `lo`, so it needs a Linux that gives a user a namespace. The
+  arguments hold `-n`, because nmap 7.993 aborts when no server of DNS answers.
+
+The names of ports in `applets/internal/services/iana` come from the registry of
+IANA, which is under CC0. To take a newer registry, install the package
+`iana-etc` of Arch Linux, or fetch the registry in XML, and run:
+
+```bash
+go run ./internal/cmd/ianaports /usr/share/iana-etc/port-numbers.iana
+```
+
+Do not open the data files or the source of Nmap for this work, and do not make
+the list in `applets/nmap/common.go` from the output of Nmap (D93).
+
 ### A case on a terminal
 
 The standard input, output and error of a case are pipes. A case that

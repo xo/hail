@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<!-- nmap of hail VERSION scan initiated Sun Sep  9 01:46:40 2001 as: nmap -r -n -Pn -T2 -&#45;host-timeout 1s -oX - -p 1-30 192.0.2.1 -->
+<nmaprun scanner="nmap" args="nmap -r -n -Pn -T2 -&#45;host-timeout 1s -oX - -p 1-30 192.0.2.1" start="1000000000" startstr="Sun Sep  9 01:46:40 2001" version="hail VERSION" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="30" services="1-30"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<host starttime="1000000000" endtime="1000000001" timedout="true"><status state="up" reason="user-set" reason_ttl="0"/>
+<address addr="192.0.2.1" addrtype="ipv4"/>
+<hostnames>
+</hostnames>
+<times srtt="11000" rttvar="3093" to="100000"/>
+</host>
+<runstats><finished time="1000000001" timestr="Sun Sep  9 01:46:41 2001" summary="Nmap done at Sun Sep  9 01:46:41 2001; 1 IP address (1 host up) scanned in 1.00 seconds" elapsed="1.00" exit="success"/><hosts up="1" down="0" total="1"/>
+</runstats>
+</nmaprun>

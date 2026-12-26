@@ -1,0 +1,19 @@
+Starting nmap of hail VERSION ( connect scan, https://github.com/xo/hail ) at 2001-09-09 01:46 +0000
+Initiating Ping Scan at 01:46
+Scanning 192.0.2.1 [3 ports]
+Completed Ping Scan at 01:46, 0.01s elapsed (1 total hosts)
+Initiating DNS lookup of names at 01:46
+Completed DNS lookup of names at 01:46, 0.00s elapsed (1 total host)
+Initiating Connect Scan at 01:46
+Scanning ptr.example (192.0.2.1) [2 ports]
+Discovered open port 22/tcp on 192.0.2.1
+Completed Connect Scan at 01:46, 0.01s elapsed (2 total ports)
+Nmap scan report for ptr.example (192.0.2.1)
+Host is up, received echo-reply (0.010s latency).
+Scanned at 2001-09-09 01:46:40 UTC for 0s
+
+PORT   STATE  SERVICE  REASON
+22/tcp open   ssh      syn-ack
+81/tcp closed odd/name conn-refused
+
+Nmap done: 1 IP address (1 host up) scanned in 0.02 seconds

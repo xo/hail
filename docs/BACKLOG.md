@@ -5250,7 +5250,7 @@ the work, and are not the tiers of D47.
 | Tier | Commands | What the work needs |
 | --- | --- | --- |
 | A | `btop` | A screen of its own, with graphs, the mouse and the themes of btop. The numbers come from the same files as those of `top`. |
-| A | `nmap` | A design first, as below. |
+| A | `nmap` | The design in D93. |
 | A | `ss`, `netstat` | One reader of sockets for both. The two write different formats. |
 | A | `lscpu` | `/proc/cpuinfo` and `/sys/devices/system/cpu`. |
 | A | `iostat`, `mpstat` | `/proc/diskstats` and `/proc/stat`, over time, as `vmstat` reads them. |
@@ -5261,16 +5261,7 @@ the work, and are not the tiers of D47.
 | C | `nsenter` | A way to call `setns` before Go starts its threads (D57). |
 | C | `lzop`, `unlzop`, `lzopcat` | A compressor of LZO in pure Go. |
 
-A design of `nmap` must answer these questions:
-
-- Which scans go in. A scan that connects needs no rights. The others need raw
-  sockets, and so root on most systems.
-- Where the names of services come from. The data files of nmap are under the
-  license of nmap, so hail does not copy them. `/etc/services` or the list of
-  IANA can give the names.
-- What stays out. The scripts of nmap are programs in Lua, which rule 2 of D47
-  keeps out. The guess of an operating system and of a version needs the data
-  files.
+D93 holds the design of `nmap`, and W265 its work.
 
 The files of `/proc` and `/sys` are those of Linux. D90 says how far the work for
 the other systems goes. W210 and W211 hold the calls that the applets use there
@@ -5323,6 +5314,17 @@ These parts are not done:
 - Logs of big-endian machines.
 - The attributes of a link itself, and of a device, a FIFO or a socket, on
   FreeBSD and NetBSD.
+
+## W265. The applet nmap: Done
+
+D93 says what the applet does. "nmap" in [APPLETS.md](APPLETS.md) says how it
+does it and what differs from Nmap. The part `Sockets` of `applet.Host` now gives
+the limit of open files, through `Invocation.MaxSockets`. `nc` and `nmap` share
+the reader of `/etc/services`. These parts are for later:
+
+- `-sU`, with a normal socket. A closed port answers with a message of ICMP,
+  which each system limits to a few in a second, so the scan is slow.
+- `-sS`, with a raw socket and root. Windows gives no raw socket for TCP.
 
 ## W266. The guest tmux: Done
 

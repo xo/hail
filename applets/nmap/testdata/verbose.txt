@@ -1,0 +1,18 @@
+Starting nmap of hail VERSION ( connect scan, https://github.com/xo/hail ) at 2001-09-09 01:46 +0000
+Initiating Ping Scan at 01:46
+Scanning 2 hosts [3 ports/host]
+Completed Ping Scan at 01:46, 0.01s elapsed (2 total hosts)
+Initiating DNS lookup of names at 01:46
+Completed DNS lookup of names at 01:46, 0.00s elapsed (1 total host)
+Nmap scan report for 192.0.2.4 [host down]
+Initiating Connect Scan at 01:46
+Scanning bad\033[2J<&"name (192.0.2.3) [2 ports]
+Completed Connect Scan at 01:46, 0.01s elapsed (2 total ports)
+Nmap scan report for bad\033[2J<&"name (192.0.2.3)
+Host is up (0.0050s latency).
+
+PORT   STATE  SERVICE
+22/tcp closed ssh
+81/tcp closed odd/name
+
+Nmap done: 2 IP addresses (1 host up) scanned in 0.01 seconds

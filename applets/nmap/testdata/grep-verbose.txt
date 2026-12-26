@@ -1,0 +1,10 @@
+# nmap of hail VERSION scan initiated Sun Sep  9 01:46:40 2001 as: nmap -r -v -p 81,443 -oG - 192.0.2.1-4
+# Ports scanned: TCP(2;81,443) UDP(0;) SCTP(0;) PROTOCOLS(0;)
+Host: 192.0.2.4 ()	Status: Down
+Host: 192.0.2.1 (ptr.example)	Status: Up
+Host: 192.0.2.1 (ptr.example)	Ports: 81/closed/tcp//odd|name///, 443/closed/tcp//https///
+Host: 192.0.2.2 ()	Status: Up
+Host: 192.0.2.2 ()	Ports: 81/filtered/tcp//odd|name///, 443/open/tcp//https///
+Host: 192.0.2.3 (bad\033[2J<&"name)	Status: Up
+Host: 192.0.2.3 (bad\033[2J<&"name)	Ports: 81/closed/tcp//odd|name///, 443/closed/tcp//https///
+# Nmap done at Sun Sep  9 01:46:40 2001 -- 4 IP addresses (3 hosts up) scanned in 0.04 seconds

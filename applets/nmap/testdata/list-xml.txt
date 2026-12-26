@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<!-- nmap of hail VERSION scan initiated Sun Sep  9 01:46:40 2001 as: nmap -sL -oX - 192.0.2.3-4 -->
+<nmaprun scanner="nmap" args="nmap -sL -oX - 192.0.2.3-4" start="1000000000" startstr="Sun Sep  9 01:46:40 2001" version="hail VERSION" xmloutputversion="1.05">
+<verbose level="0"/>
+<debugging level="0"/>
+<host><status state="unknown" reason="user-set" reason_ttl="0"/>
+<address addr="192.0.2.3" addrtype="ipv4"/>
+<hostnames>
+<hostname name="bad\033[2J&lt;&amp;&quot;name" type="PTR"/>
+</hostnames>
+</host>
+<host><status state="unknown" reason="user-set" reason_ttl="0"/>
+<address addr="192.0.2.4" addrtype="ipv4"/>
+</host>
+<runstats><finished time="1000000000" timestr="Sun Sep  9 01:46:40 2001" summary="Nmap done at Sun Sep  9 01:46:40 2001; 2 IP addresses (0 hosts up) scanned in 0.00 seconds" elapsed="0.00" exit="success"/><hosts up="0" down="2" total="2"/>
+</runstats>
+</nmaprun>

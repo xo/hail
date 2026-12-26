@@ -1,0 +1,3 @@
+Starting nmap of hail VERSION ( connect scan, https://github.com/xo/hail ) at 2001-09-09 01:46 +0000
+Note: No host answered. A firewall can hide a host. The option -Pn scans it all the same.
+Nmap done: 4 IP addresses (0 hosts up) scanned in 3.00 seconds

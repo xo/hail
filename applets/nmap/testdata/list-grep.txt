@@ -1,0 +1,4 @@
+# nmap of hail VERSION scan initiated Sun Sep  9 01:46:40 2001 as: nmap -sL -oG - 192.0.2.3-4
+Host: 192.0.2.3 (bad\033[2J<&"name)	Status: Unknown
+Host: 192.0.2.4 ()	Status: Unknown
+# Nmap done at Sun Sep  9 01:46:40 2001 -- 2 IP addresses (0 hosts up) scanned in 0.00 seconds

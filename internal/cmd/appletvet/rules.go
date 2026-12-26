@@ -353,6 +353,9 @@ var allowImports = set(
 	"net/netip", "net/url", "path", "regexp", "regexp/syntax", "slices", "sort",
 	"strconv", "strings", "sync", "sync/atomic", "text/tabwriter",
 	"unicode", "unicode/utf16", "unicode/utf8",
+	// embed puts a file into the build, and reads no file of the system. The
+	// names of the ports of IANA are such a file (D93).
+	"embed",
 	// the packages of hail that the applets share, which follow the rules
 	// of AGENTS.md
 	"github.com/xo/hail/vfs", "github.com/xo/hail/regex",

@@ -128,7 +128,8 @@ of `docs/PLAN.md`. Ask the maintainers.
     gives each build line the tag `wasip2` where it needs it (W31). Run it
     after a change to a build line. `internal/cmd/gnutexts` writes the
     texts of the help of bash for the tag `gnubash` (D38).
-    `internal/cmd/appletgen` writes the files of the applets from
+    `internal/cmd/ianaports` writes the names of ports of `nmap` from the
+    registry of IANA (D93). `internal/cmd/appletgen` writes the files of the applets from
     `applets/manifest.yaml` (D50, D54). Run it after a change to the
     manifest. `internal/cmd/appletgolden` records the answers of the
     reference program of an applet (D51). It also runs the cases through
@@ -136,7 +137,7 @@ of `docs/PLAN.md`. Ask the maintainers.
     random runs (W87, W107). With `-turtle`, it takes the cases out of the tests
     of turtle, only in a container. `internal/cmd/appletvet` checks
     the applets for the rules of D49 and D56 (W81). Run it after a change
-    under `applet` or `applets`. None of these twelve is part of hail, and
+    under `applet` or `applets`. None of these thirteen is part of hail, and
     rules 4, 12 and 14 do not apply to them.
 14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
     TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the

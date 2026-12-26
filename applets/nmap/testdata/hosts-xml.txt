@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<!-- nmap of hail VERSION scan initiated Sun Sep  9 01:46:40 2001 as: nmap -sn -v -oX - 192.0.2.1-4 -->
+<nmaprun scanner="nmap" args="nmap -sn -v -oX - 192.0.2.1-4" start="1000000000" startstr="Sun Sep  9 01:46:40 2001" version="hail VERSION" xmloutputversion="1.05">
+<verbose level="1"/>
+<debugging level="0"/>
+<taskbegin task="Ping Scan" time="1000000000"/>
+<taskend task="Ping Scan" time="1000000000" extrainfo="4 total hosts"/>
+<taskbegin task="DNS lookup of names" time="1000000000"/>
+<taskend task="DNS lookup of names" time="1000000000" extrainfo="3 total hosts"/>
+<host><status state="up" reason="echo-reply" reason_ttl="0"/>
+<address addr="192.0.2.1" addrtype="ipv4"/>
+<hostnames>
+<hostname name="ptr.example" type="PTR"/>
+</hostnames>
+<times srtt="10000" rttvar="5000" to="200000"/>
+</host>
+<host><status state="up" reason="syn-ack" reason_ttl="0"/>
+<address addr="192.0.2.2" addrtype="ipv4"/>
+<hostnames>
+</hostnames>
+<times srtt="20000" rttvar="10000" to="200000"/>
+</host>
+<host><status state="up" reason="reset" reason_ttl="0"/>
+<address addr="192.0.2.3" addrtype="ipv4"/>
+<hostnames>
+<hostname name="bad\033[2J&lt;&amp;&quot;name" type="PTR"/>
+</hostnames>
+<times srtt="5000" rttvar="2500" to="200000"/>
+</host>
+<host><status state="down" reason="host-unreach" reason_ttl="0"/>
+<address addr="192.0.2.4" addrtype="ipv4"/>
+</host>
+<runstats><finished time="1000000000" timestr="Sun Sep  9 01:46:40 2001" summary="Nmap done at Sun Sep  9 01:46:40 2001; 4 IP addresses (3 hosts up) scanned in 0.02 seconds" elapsed="0.02" exit="success"/><hosts up="3" down="1" total="4"/>
+</runstats>
+</nmaprun>

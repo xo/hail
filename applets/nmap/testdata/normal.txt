@@ -1,0 +1,31 @@
+Starting nmap of hail VERSION ( connect scan, https://github.com/xo/hail ) at 2001-09-09 01:46 +0000
+Nmap scan report for two.example (192.0.2.1)
+Host is up (0.010s latency).
+Other addresses for two.example (not scanned): 2001:db8::1 192.0.2.77
+rDNS record for 192.0.2.1: ptr.example
+
+PORT    STATE  SERVICE
+22/tcp  open   ssh
+80/tcp  open   http
+81/tcp  closed odd/name
+443/tcp closed https
+
+Nmap scan report for 192.0.2.2
+Host is up (0.020s latency).
+
+PORT    STATE    SERVICE
+22/tcp  filtered ssh
+80/tcp  filtered http
+81/tcp  filtered odd/name
+443/tcp open     https
+
+Nmap scan report for bad\033[2J<&"name (192.0.2.3)
+Host is up (0.0050s latency).
+
+PORT    STATE  SERVICE
+22/tcp  closed ssh
+80/tcp  closed http
+81/tcp  closed odd/name
+443/tcp closed https
+
+Nmap done: 4 IP addresses (3 hosts up) scanned in 0.62 seconds

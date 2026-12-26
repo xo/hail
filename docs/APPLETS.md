@@ -159,7 +159,7 @@ moved `nslookup` from later to tier 3 (D89, W258, W259).
 The same day the maintainer added `btop`, `nmap`, `ss`, `lscpu`, `lsmem` and
 `lsns` to that list, and took 12 names out. W260 gives the order of the names
 that stay for later. The first tier of W260 came into hail that day too: `btop`
-(D91, W261), and `getfattr`, `setfattr`, `last` and `lastb` (W264).
+(D91, W261), `nmap` (D93, W265), and `getfattr`, `setfattr`, `last` and `lastb` (W264).
 `applets/manifest_test.go`
 fails on a name of either release with no row, when the variables
 `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched sources.
@@ -313,6 +313,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `xzcat` | 2 | `xz -dc` of the applet `xz` (W121, W156). |
 | `pstree` | 2 | The tree of processes, drawn with the characters of the terminal, as psmisc does (W155). |
 | `mtr` | 3 | It shows the routers on the way to a host, with the part `Pinger` of the host. The maintainer asked for it on 2026-12-26 (D88). "mtr" below lists what is off (W257). |
+| `nmap` | 3 | The small scanner of hail, which is not Nmap and takes nothing from it (D93). "nmap" below lists what is in (W265). |
 | `netcat` | 3 | The same program as `nc`, which follows openbsd-netcat (D51, W157). |
 | `rfkill` | Out | Radio devices. The maintainer took it out on 2026-12-26. |
 | `tc` | Out | Traffic control of iproute2, a large language of options. The maintainer took it out on 2026-12-26. |
@@ -359,7 +360,6 @@ that W203 to W211, W231, W260 and W264 add:
 | `shasum` | 1 | The program of the Perl module Digest::SHA, on the digests and the check of `sha256sum`. "shasum" below says what differs (W231). |
 | `lastb` | 2 | `last` on the logins that failed, in `/var/log/btmp` of Linux (W264). |
 | `btop` | 3 | It draws the state of the system on the whole terminal. The maintainer asked for it on 2026-12-26. "btop" below says what is in (W261, D91). |
-| `nmap`, `ss`, `lscpu` | Later | Tier A of W260, which comes next. |
 | `lsmem`, `lsns` | Later | Tier B of W260. |
 
 ### patch
@@ -2082,6 +2082,62 @@ key `y` or `z`, `mtr` asks for nothing (D88). `TestInfoKeys` and
   of TinyGo on Linux asks the first server of `/etc/resolv.conf` over UDP
   only. On a system with no such part, `-y` and `-z` fail with a message.
 
+### nmap
+
+`nmap` is the port scanner of hail (W265). It is not Nmap. It has no code, no data
+and no text of Nmap, and never reads a data file of Nmap (D93). It takes options of
+Nmap 7.993 by the same names, and writes the same forms of output, because scripts
+read them.
+
+It finds the hosts that are up with an echo request of ICMP and with connections
+to the ports 80 and 443. Then it connects to the ports of each host. This is the
+scan `-sT`, for root too, where Nmap takes `-sS`.
+
+- The flags that are in are those of D93: `-iL`, `--exclude`, `--excludefile`,
+  `-6`, `-n`, `-R`, `-sT`, `-sn`, `-sL`, `-Pn`, `-p`, `-F`, `--top-ports`,
+  `--exclude-ports`, `-r`, `-T0` to `-T5`, `--min-rate`, `--max-rate`,
+  `--max-retries`, `--host-timeout`, `--scan-delay`, `--max-parallelism`, `-oN`,
+  `-oG`, `-oX`, `-oA`, `--open`, `--reason`, `-v`, `-h` and `-V`.
+- Each other option of Nmap fails with a message that names it and gives the
+  reason, and the status 1. An unknown option gives the status 255.
+- The first line of each form names hail and its version. In the XML,
+  `scanner="nmap"` stays, because parsers ask for it, and `version` holds `hail`
+  and the version of hail. The XML names no stylesheet and has no `hosthint`.
+- The name of a port comes from `/etc/services`. A system without this file, such
+  as Windows, gets the names of the registry of IANA from the build. So a port can
+  have another name than Nmap gives it, such as `http-alt` for 8080.
+- Without `-p`, the scan takes the ports below 1024 that have a name, and the
+  ports of `applets/nmap/common.go` above them. That list is hail's own, and so is
+  the order of `-F` and `--top-ports`. These scans can find other ports than Nmap
+  finds. `-p-` scans the same ports in both.
+- The engine asks a silent port once more. It asks again, up to `--max-retries`,
+  only when an answer shows that the network loses packets.
+- It holds at most a quarter of the files that the process can open, and at most
+  4096 sockets. A build by TinyGo holds 64.
+- It holds 256 hosts at a time, so the size of a network does not count for the
+  memory.
+- A size of a network that is too large, such as `/33`, leaves the target out. Nmap
+  scans the one host.
+- The latency is the shortest time of an answer. Nmap shows a mean.
+- `--open` with no open port leaves a host out, as in Nmap.
+
+| System | The scan | The echo request | The names of ports |
+| --- | --- | --- | --- |
+| Linux | yes | for a user in `net.ipv4.ping_group_range`, or root | `/etc/services`, or IANA |
+| macOS | yes, but not port 0 | yes | `/etc/services` |
+| FreeBSD, NetBSD, OpenBSD | yes | root only | `/etc/services` |
+| Windows | yes. A closed port takes about two seconds | yes | IANA |
+| A browser | no applet | | |
+
+Windows tries a refused connection again by itself, for about two seconds. So the
+engine waits at least three seconds for each port there, and takes no time of an
+answer from a refused connection.
+
+A port 0 on macOS shows as `filtered`, with a warning, because the system does not
+connect to it. A name from DNS goes through `SafeName` (D82).
+
+"Testing nmap" in [CONTRIBUTING.md](../CONTRIBUTING.md) describes the tests.
+
 ### dig, drill and nslookup
 
 `dig` and `nslookup` follow BIND 9.20.32, and `drill` follows ldns 1.9.2. The
@@ -3499,6 +3555,9 @@ When the tests run:
   and Python, which are under the PSF license. `icdiff` is written from
   the behavior of icdiff, and not from its code (W133). The same holds for
   `shasum`, whose reference is under the license of Perl.
+- `nmap` takes nothing from Nmap, whose license hail cannot take (D93). Its names
+  of ports are a copy of the registry of IANA, which is under CC0 1.0, in
+  `applets/internal/services/iana` (W265).
 - The applet awk runs a copy of GoAWK, under the MIT license, in
   `applets/awk/internal/goawk` (W137, D60).
   GNU programs only give the answers to compare.

@@ -143,6 +143,7 @@ var known = map[string]Info{
 	"netcat":        {Program: "netcat-openbsd of Debian", Release: "1.239_1", Line: "OpenBSD netcat (Debian patchlevel 1.239-1)", Job: JobAlways},
 	"nice":          {Program: "GNU coreutils", Release: "9.13", Line: "nice (GNU coreutils) 9.13"},
 	"nl":            {Program: "GNU coreutils", Release: "9.13", Line: "nl (GNU coreutils) 9.13", Job: JobStdin},
+	"nmap":          {Program: "nmap", Release: "7.993", Line: "nmap of hail", Job: JobAlways},
 	"nohup":         {Program: "GNU coreutils", Release: "9.13", Line: "nohup (GNU coreutils) 9.13"},
 	"nologin":       {Program: "util-linux", Release: "2.42.4", Line: "nologin from util-linux 2.42.4"},
 	"nproc":         {Program: "GNU coreutils", Release: "9.13", Line: "nproc (GNU coreutils) 9.13"},

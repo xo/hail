@@ -1,0 +1,5 @@
+# nmap of hail VERSION scan initiated Sun Sep  9 01:46:40 2001 as: nmap -sn -oG - 192.0.2.1-4
+Host: 192.0.2.1 (ptr.example)	Status: Up
+Host: 192.0.2.2 ()	Status: Up
+Host: 192.0.2.3 (bad\033[2J<&"name)	Status: Up
+# Nmap done at Sun Sep  9 01:46:40 2001 -- 4 IP addresses (3 hosts up) scanned in 0.02 seconds

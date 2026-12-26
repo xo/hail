@@ -1,0 +1,8 @@
+Starting nmap of hail VERSION ( https://github.com/xo/hail ) at 2001-09-09 01:46 +0000
+Nmap scan report for ptr.example (192.0.2.1)
+Host is up (0.010s latency).
+Nmap scan report for 192.0.2.2
+Host is up (0.020s latency).
+Nmap scan report for bad\033[2J<&"name (192.0.2.3)
+Host is up (0.0050s latency).
+Nmap done: 4 IP addresses (3 hosts up) scanned in 0.02 seconds
