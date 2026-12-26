@@ -18,38 +18,6 @@ import (
 	"github.com/xo/hail/guests/tmux/internal/pty"
 )
 
-// TestVariables compares the names of the variables with the table of C tmux.
-func TestVariables(t *testing.T) {
-	t.Parallel()
-	table := formatVariables()
-	names := make([]string, 0, len(table))
-	for _, v := range table {
-		names = append(names, v.name)
-	}
-	if !slices.IsSorted(names) {
-		t.Error("the variables are not in the order of their names")
-	}
-	b, err := os.ReadFile(filepath.Join("..", "..", "upstream", "tmux", "format.c"))
-	if err != nil {
-		t.Skip("the source of C tmux is not here")
-	}
-	_, text, _ := strings.Cut(string(b), "format_table[] = {")
-	text, _, _ = strings.Cut(text, "\n};")
-	entries := regexp.MustCompile(`\{ "(\w+)",`).FindAllStringSubmatch(text, -1)
-	want := make([]string, 0, len(entries))
-	for _, m := range entries {
-		want = append(want, m[1])
-	}
-	if len(want) == 0 || !slices.Equal(names, want) {
-		t.Errorf("%d variables, C tmux has %d", len(names), len(want))
-		for _, name := range want {
-			if !slices.Contains(names, name) {
-				t.Errorf("%s is missing", name)
-			}
-		}
-	}
-}
-
 // TestForeground looks for a program that runs in a terminal. It needs no other
 // tmux, so it also tests the systems on which C tmux is not built.
 func TestForeground(t *testing.T) {

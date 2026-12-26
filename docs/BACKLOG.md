@@ -5422,10 +5422,14 @@ Send the same bytes, commands and sizes to C tmux and to the port, and compare
 `capture-pane -e`, the formats and the output of control mode. Split the bytes
 at random places. Make the input with a fuzzer.
 
-## W273. List everything that a user can name
+## W273. List everything that a user can name: Done
 
-Compare `list-commands`, `list-keys`, `show-options` and the names of the
-formats between the reference and the port. A script does not cover each one.
+`TestNames` in `guests/tmux/internal/server` compares `list-commands`,
+`list-keys`, `show-options` and `show-hooks` with C tmux, with and without an
+editor in the environment. The tests beside it compare the names of the formats,
+of the commands of copy mode and of the features of a terminal with the C source.
+On 2026-12-26 the option `utmp` was the only difference.
+[TMUX.md](TMUX.md) names it.
 
 ## W274. Run the regression scripts in CI: Done
 

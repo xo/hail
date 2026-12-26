@@ -202,6 +202,8 @@ The port gives another result than C tmux in these cases:
 - The bytes of compressed Kitty images differ, because Go compresses in
   another way. The image is the same.
 - `show-messages -J` prints `fd=-1` for a job.
+- The option `utmp` is on every system (D112). C tmux has it only when it was
+  built with utempter.
 - On Linux and on every other system, `pane_dead_signal` is the name that glibc
   gives. C prints the name of its own system.
 - C keeps a stale pointer when another mode covers the one that waits for an
