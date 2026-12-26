@@ -88,163 +88,9 @@ func check(t *testing.T, bin string, lines []string) {
 
 func parse(i int, s string) string { return fmt.Sprintf("parse %d %s", i, text(s)) }
 
-// source makes random output of a program.
-type source struct{ *rand.Rand }
-
-func (r source) pick(list ...string) string { return list[r.IntN(len(list))] }
-
-func (r source) number() string {
-	switch r.IntN(12) {
-	case 0:
-		return ""
-	case 1:
-		return "0"
-	case 2:
-		return r.pick("255", "256", "9999", "65536", "2147483639", "2147483640", "2147483648", "99999999999")
-	case 3:
-		return r.pick("1:2", ":", "4:3", "4:5", "4:0", "38:2:1:2:3", "38:2::1:2:3", "48:5:200", "58:2::9:8:7", "58:5:300", "1:2:3:4:5:6:7:8")
-	case 4:
-		return fmt.Sprint(r.IntN(300))
-	}
-	return fmt.Sprint(1 + r.IntN(12))
-}
-
-func (r source) numbers(most int) string {
-	list := make([]string, r.IntN(most+1))
-	for i := range list {
-		list[i] = r.number()
-	}
-	return strings.Join(list, ";")
-}
-
-func (r source) text() string {
-	switch r.IntN(8) {
-	case 0:
-		return r.pick("é", "漢字", "👍", "👩\u200d🚀", "e\u0301", "\u3000", "🇩🇪", "ㄱ", "\u200d", "❤\ufe0f", "👍🏽")
-	case 1:
-		return r.pick("\xc3", "\xf0\x9f", "\xff", "\x80", "\xe2\x82", "\xed\xa0\x80", "\xf0\x80\x80\x80")
-	case 2:
-		return strings.Repeat(r.pick("x", " ", "lqk", "漢"), 1+r.IntN(30))
-	}
-	return r.pick("a", "hello world", " ", "  ", "one two three", "tmux", "qqqxxx", "~!@#$%")
-}
-
-func (r source) end() string { return r.pick("\x1b\\", "\x1b\\", "\a", "\a", "\x18", "\x1b", "") }
-
-func (r source) colour() string {
-	return r.pick("red", "rgb:11/22/33", "#102030", "rgb:ffff/0000/8080", "?", "?", "none", "grey50", "cmy:0/1/0.5", "")
-}
-
-// modes holds every private mode that the parser knows, and a few more.
-var modes = strings.Fields("1 3 6 7 12 25 47 1000 1001 1002 1003 1004 1005 1006 1047 1049 2004 2026 2031 8 1048 5")
-
-func (r source) command() string {
-	switch r.IntN(20) {
-	case 0:
-		return r.pick("0", "2", "", "00", "4294967296") + ";" + r.pick("title", "", "#(id) x", "t\xc3\xa9", "bad\xff", "a\\b", "#{pane_id}")
-	case 1, 2:
-		s := "4"
-		for range 1 + r.IntN(3) {
-			s += ";" + r.pick("1", "2", "255", "256", "-1", "", " 3", "+4", "x", "99999999999999999999") + ";" + r.colour()
-		}
-		return s
-	case 3:
-		return "7;" + r.pick("file:///tmp", "", "/x y", "\xff", "file://h/a#(b)")
-	case 4, 5:
-		return "8;" + r.pick("", "id=a", "id=b:x=y", "id=a:id=b", "id=", "x", "id=a:id=") + r.pick(";", ";", ";", "", ":") + r.pick("", "", "http://a", "http://b;c", "\xffz")
-	case 6:
-		return "9;" + r.pick("4;", "4;", "4", "9;", "5;") + r.pick("0", "1;50", "2;100", "3;7", "4", "5;1", "1;101", "1;", "1;x", "1;0099", "", ";", "/tmp/a b", "\"/q\"", "\"", "/\xc3\xa9~_-.", "rel")
-	case 7, 8:
-		return r.pick("10", "11", "12") + ";" + r.colour()
-	case 9:
-		return "104" + r.pick("", ";", ";1", ";1;2;255", ";256", ";x", ";;", ";-1", "; 2", ";1;x;2")
-	case 10:
-		return r.pick("110", "111", "112") + r.pick("", ";", ";x")
-	case 11, 12, 13:
-		return "133;" + r.pick("A", "A;k=s", "N;aid=1;k=c;x", "P;k=i", "P;k=ss;k=s", "B", "I", "C", "D", "D;0", "D;1", "D;256", "D;-1", "D;x",
-			"D;", "D;=1", "D;1=2", "D;;3", "D;3;x=1", "D; 7", "D;+8", "D;9 ", "C;cmdline_url=ls%20-l", "C;x;cmdline_url=a%5cb", "C;cmdline_url=%", "C;cmdline_url=%00",
-			"C;cmdline_url=%2", "C;cmdline_url=%zz", "C;cmdline_url=", "C;cmdline_url=%ff", "C;cmdline_url=%23%28x", "C;cmdline=a", "Cx", "", "Z", "AA")
-	case 14, 15, 16:
-		return "52;" + r.pick("c", "", "p", "ccq", "xyz", "s0", "c;") + r.pick(";", ";", ";", "") +
-			r.pick("?", "?", "SGVsbG8=", "SGVsbG8", "SGVs bG8=", "SGVsbG9=", "QQ==", "QQ= =", "QR==", "QQ==x", "=", "", "@@@", "SGVs", " ")
-	case 17, 18:
-		return "7501;" + r.status()
-	}
-	return r.pick("999;x", "52", "4x;1", "7501;?", "133", "8", ";", "x")
-}
-
-func (r source) status() string {
-	list := make([]string, 0, 3)
-	list = append(list, "state="+r.pick("idle", "working", "done", "blocked", "blocked", "error", "clear", "bad", " idle ", ""))
-	for range r.IntN(3) {
-		list = append(list, r.pick("kind=input", "kind= x y ", "kind=", "app=vi", "app= #(x)", "app="+strings.Repeat("a", 33), "app=\xff",
-			"msg=SGVsbG8=", "msg=SGVsbG8", "msg=QUI", "msg=@", "msg=QQBC", "msg=/w==", "id=1", "id", " id =x", "other=1", "", "x", "kind="+strings.Repeat("k", 33)))
-	}
-	r.Shuffle(len(list), func(i, j int) { list[i], list[j] = list[j], list[i] })
-	return strings.Join(list, ":")
-}
-
-// sequence returns one part of the output, which can be wrong or incomplete.
-func (r source) sequence() string {
-	const esc = "\x1b"
-	switch r.IntN(26) {
-	case 0, 1, 2, 3, 4:
-		return r.text()
-	case 5, 6:
-		return r.pick("\r\n", "\n", "\t", "\t", "\b", "\r", "\v", "\f", "\a", "\x0e", "\x0f", "\x00", "\x7f", "\x18", "\x05")
-	case 7, 8, 9:
-		return esc + "[" + r.numbers(5) + "m"
-	case 10, 11, 12, 13:
-		return esc + "[" + r.numbers(2) + r.pick(strings.Split("ABCDEFGHIJKLMPSTXZ@`bbbcdfghlnrsu", "")...)
-	case 14, 15:
-		return esc + "[?" + r.pick(modes...) + r.pick("", "", ";"+r.pick(modes...)) + r.pick("h", "h", "l", "$p")
-	case 16:
-		return esc + "[" + r.pick("4", "34", "4;34", "20") + r.pick("h", "l", "$p")
-	case 17:
-		return esc + r.pick("7", "8", "=", ">", "D", "E", "H", "M", "c", "#8", "(0", "(B", ")0", ")B", "(A", "#3", "Z", "%G", "    q", "\\", "(0x\x0ey")
-	case 18, 19, 20, 21:
-		return esc + "]" + r.command() + r.end()
-	case 22:
-		return esc + "P" + r.pick("$q q", "$q", "$qm", "$q qx", "tmux;"+esc+esc+"[31m", "tmux;", "1;2qabc", "q", ":2", "0;1:q", "+qx", "$$q q", "2 3q", "?1q", "1?q",
-			"1;2147483648qz", "\x00\x18q\x00x") + r.end()
-	case 23:
-		return r.pick(esc+"_Gq=1;x", esc+"_G", esc+"_apc title", esc+"_Gab", esc+"kname", esc+"k", esc+"k\xff", esc+"k#(x) y", esc+"Xsos", esc+"^pm") + r.end()
-	case 24:
-		return esc + "[" + r.pick("?996n", "5n", "6n", ">c", ">0q", ">q", ">1c", ">4;1m", ">4;2m", ">4m", ">4n", "?1;1;0S", "?2;1;0S", "?1;3;4S", "?1;2;3;4S",
-			"2 q", "5 q", " q", "0 q", "7 q", "3J", "3;1J", "!p", "?c", "1 2m", "1<2m", "<3m", "????m", "1$$$$p", "c", "1c")
-	}
-	return esc + "[" + r.pick("14", "15", "16", "18", "19", "22;0", "22;2", "23;0", "23;2", "23;1", "22", "3;1;2;18", "3;1", "8;1;2;14", "9;1;18", "9", "1;18", "99;18", "22;0;23;0;18") + "t"
-}
-
-// mutate changes a few bytes.
-func (r source) mutate(s string) string {
-	b := []byte(s)
-	for range r.IntN(4) {
-		if len(b) == 0 {
-			break
-		}
-		i := r.IntN(len(b))
-		switch r.IntN(3) {
-		case 0:
-			b[i] = byte(r.IntN(256))
-		case 1:
-			b = append(b[:i], b[i+1:]...)
-		case 2:
-			b = append(b[:i+1], b[i:]...)
-		}
-	}
-	return string(b)
-}
-
-// empties are the fields of OSC 7501 in which an empty text differs from none
-// for C tmux. The port draws the status line one time less then.
-func empties(s string) bool {
-	return strings.Contains(s, "app") || strings.Contains(s, "msg")
-}
-
 // story makes the operations of one run.
 func story(seed uint64) []string {
-	r := source{rand.New(rand.NewPCG(seed, 7))}
+	r := oracletest.Output{Rand: rand.New(rand.NewPCG(seed, 7))}
 	lines := []string{fmt.Sprintf("new %d %d %d", 1+r.IntN(24), 1+r.IntN(8), r.IntN(3)*8)}
 	for _, o := range []struct {
 		op, name string
@@ -272,11 +118,7 @@ func story(seed uint64) []string {
 		}
 		var s strings.Builder
 		for range 1 + r.IntN(10) {
-			part := r.sequence()
-			if r.IntN(6) == 0 && !empties(part) {
-				part = r.mutate(part)
-			}
-			s.WriteString(part)
+			s.WriteString(r.Part())
 		}
 		for out := s.String(); out != ""; {
 			n := len(out)
@@ -290,17 +132,17 @@ func story(seed uint64) []string {
 		c := r.IntN(2)
 		switch r.IntN(24) {
 		case 0, 1, 2:
-			lines = append(lines, fmt.Sprintf("wait %s", r.pick("3", "5", "60", "100", "350", "499", "500", "1000", "5000")))
+			lines = append(lines, fmt.Sprintf("wait %s", r.Pick("3", "5", "60", "100", "350", "499", "500", "1000", "5000")))
 		case 3, 4, 5:
-			lines = append(lines, fmt.Sprintf("palette %d %s %s", c, r.pick("1", "2", "255", "3", "0"), r.pick("16777217", "33554433", "8", "-1", "3")))
+			lines = append(lines, fmt.Sprintf("palette %d %s %s", c, r.Pick("1", "2", "255", "3", "0"), r.Pick("16777217", "33554433", "8", "-1", "3")))
 		case 6, 7, 8:
-			lines = append(lines, fmt.Sprintf("clipboard %d %s %s", c, r.pick("0", "99"), text(r.pick("", "Hello", "\x00\xff"))))
+			lines = append(lines, fmt.Sprintf("clipboard %d %s %s", c, r.Pick("0", "99"), text(r.Pick("", "Hello", "\x00\xff"))))
 		case 9:
 			lines = append(lines, fmt.Sprintf("cancel %d", c))
 		case 10:
 			lines = append(lines, fmt.Sprintf("client %d %d %d", c, r.IntN(2), r.IntN(5)))
 		case 11:
-			lines = append(lines, fmt.Sprintf("colours %d %s %s %d", c, r.pick("-1", "33554433"), r.pick("-1", "50331647", "33554432"), r.IntN(3)))
+			lines = append(lines, fmt.Sprintf("colours %d %s %s %d", c, r.Pick("-1", "33554433"), r.Pick("-1", "50331647", "33554432"), r.IntN(3)))
 		case 12, 13:
 			lines = append(lines, fmt.Sprintf("mode %d %d", r.IntN(2), r.IntN(2)))
 		case 14:
@@ -310,7 +152,7 @@ func story(seed uint64) []string {
 		case 16:
 			lines = append(lines, fmt.Sprintf("free %d", r.IntN(3)))
 		case 17:
-			lines = append(lines, fmt.Sprintf("server %s %d", r.pick("set-clipboard", "get-clipboard"), r.IntN(3)))
+			lines = append(lines, fmt.Sprintf("server %s %d", r.Pick("set-clipboard", "get-clipboard"), r.IntN(3)))
 		}
 	}
 	return lines
