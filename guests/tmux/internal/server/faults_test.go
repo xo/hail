@@ -31,3 +31,16 @@ func TestImagePastTheLastColumn(t *testing.T) {
 	p.received([]byte(sixel))
 	p.wantCursor(0, 1)
 }
+
+// A window that starts again gives its pane its whole size, and then takes the
+// columns of the scrollbar away. The program and the hooks see both sizes.
+func TestRespawnWindowResizesTwice(t *testing.T) {
+	_, c := coreServer(t)
+	coreRun(t, c, c.queue, "set-option -w pane-scrollbars on")
+	p := c.session.current.window.active
+	before := p.base.Grid.ScrollGeneration
+	coreRun(t, c, c.queue, "respawn-window -k -E")
+	if n := p.base.Grid.ScrollGeneration - before; n != 2 || p.width != 79 {
+		t.Errorf("%d reflows to the width %d, want 2 to 79", n, p.width)
+	}
+}

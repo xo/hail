@@ -131,8 +131,9 @@ func (sp *spawn) emptyWindow() error {
 	}
 	w.unzoom(true)
 	p := w.panes[0]
-	// The pane gets the size of the window, and the window keeps the number of its
-	// last preset layout.
+	// The pane gets the size of the window, and the layout can then take columns
+	// for a scrollbar. The window keeps the number of its last preset layout.
+	p.resize(w.width, w.height)
 	w.layout.Init(p)
 	w.panes = w.panes[1:]
 	w.destroyPanes()
