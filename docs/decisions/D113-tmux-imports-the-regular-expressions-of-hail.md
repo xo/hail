@@ -10,15 +10,13 @@ C tmux takes regular expressions from the C library. The package `regexp` of Go
 reads another language, and `regex` follows glibc. `docs/TMUX-PLAN.md` has the
 comparison.
 
-hail must do three things first. Until then, no code here imports it, and
-nobody copies it:
+hail did three things for this on 2026-12-26, and tmux imports `regex/v0.1.0`:
 
-1. Make `regex` a module of its own with a tag, as `pattern` is (D40).
+1. `regex` is a module of its own with a tag, as `pattern` is (D86).
    Otherwise the import brings all of hail.
-2. Add a way to say that the text does not start a line, as REG_NOTBOL does.
-   tmux goes on with a search inside a line.
-3. Add a limit for an expression with a backward reference, because a person
-   can type a slow one. `(x+x+)+\1y` on 40 letters did not end in 5 seconds.
+2. `NotBOL` says that the text does not start a line, as REG_NOTBOL does. tmux
+   goes on with a search inside a line.
+3. `MaxSteps` is a limit for an expression with a backward reference, because a
+   person can type a slow one. Past the limit the error is `ErrLimit`.
 
-tmux needs the package in phase 4. The hail session has this list since
-2026-12-26.
+The module has a version below 1, so its functions can still change.

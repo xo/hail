@@ -12,6 +12,7 @@ import (
 	"net"
 	"os"
 	"sync"
+	"syscall"
 )
 
 const (
@@ -176,6 +177,12 @@ func (c *Conn) Write(m Message) error {
 		return fmt.Errorf("writing a frame: %w", err)
 	}
 	return nil
+}
+
+// SyscallConn gives access to the socket, for a caller that asks the system who
+// is at the other end.
+func (c *Conn) SyscallConn() (syscall.RawConn, error) {
+	return c.conn.SyscallConn() //nolint:wrapcheck // the caller asks package net
 }
 
 // Close closes the connection. A Read that waits then returns an error.

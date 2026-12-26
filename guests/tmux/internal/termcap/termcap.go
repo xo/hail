@@ -3,6 +3,7 @@
 package termcap
 
 import (
+	_ "embed" // for the terminals of the program
 	"errors"
 	"fmt"
 	"os"
@@ -23,11 +24,43 @@ var (
 // fallbackDirs are the folders that every system searches last.
 var fallbackDirs = []string{"/etc/terminfo", "/lib/terminfo", "/usr/share/terminfo", "/usr/share/misc/terminfo"}
 
+// builtin holds terminals for a system whose database does not have them, such
+// as Windows, FreeBSD and NetBSD. A line has the name of a terminal or a
+// capability after a tab, as a string of Go.
+//
+//go:embed builtin.txt
+var builtin string
+
+// readBuiltin returns the capabilities of a terminal in the program, or nil.
+func readBuiltin(name string) []string {
+	var caps []string
+	found := false
+	for line := range strings.Lines(builtin) {
+		line = strings.TrimSuffix(line, "\n")
+		quoted, isCap := strings.CutPrefix(line, "\t")
+		switch {
+		case !isCap && found:
+			return caps
+		case !isCap:
+			found = line == name
+		case found:
+			if c, err := strconv.Unquote(quoted); err == nil {
+				caps = append(caps, c)
+			}
+		}
+	}
+	return caps
+}
+
 // Read returns the capabilities of the terminal name, each as NAME=VALUE. It
 // finds the database with the variables that getenv returns, as ncurses does.
+// Without an entry there, it takes the one in the program.
 func Read(name string, getenv func(string) string) ([]string, error) {
 	ti, err := load(name, getenv)
 	if err != nil {
+		if caps := readBuiltin(name); caps != nil && errors.Is(err, ErrMissing) {
+			return caps, nil
+		}
 		return nil, err
 	}
 	if ti.Has(terminfo.GenericType) {

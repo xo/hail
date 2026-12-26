@@ -25,3 +25,6 @@ func childSize() (cols, rows int, err error) {
 }
 
 func childSystem() string { return "console" }
+
+// childStop does nothing, because a process of Windows cannot stop.
+func childStop() error { return nil }

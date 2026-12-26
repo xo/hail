@@ -143,6 +143,10 @@ func (r runner) run(ctx context.Context, script string) (result, error) {
 	cmd.Dir = r.dir
 	cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + home, "SHELL=/bin/sh",
 		"LC_CTYPE=C.UTF-8", "MallocNanoZone=0", "TEST_TMUX=" + r.tmux}
+	// A race build sleeps for 1 second at each exit unless GORACE turns it off.
+	if v, ok := os.LookupEnv("GORACE"); ok {
+		cmd.Env = append(cmd.Env, "GORACE="+v)
+	}
 	var out tail
 	cmd.Stdout, cmd.Stderr = &out, &out
 	// A server that a script leaves can hold the output open.

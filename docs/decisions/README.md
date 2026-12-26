@@ -127,3 +127,5 @@ number means a decision of hail.
 | [D111](D111-the-port-does-not-build-with-tinygo.md) | The port does not build with TinyGo | Decided |
 | [D112](D112-the-first-server-supports-systemd-and-utempter.md) | The first server supports systemd and utempter | Decided |
 | [D113](D113-tmux-imports-the-regular-expressions-of-hail.md) | tmux imports the regular expressions of hail | Decided. Amends D106 |
+| [D114](D114-tmux-reads-its-command-line-with-ox.md) | tmux reads its command line with ox | Decided |
+| [D115](D115-a-client-on-windows-is-an-xterm-256color-by-default.md) | A client on Windows is an xterm-256color by default | Decided |

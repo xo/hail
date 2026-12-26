@@ -25,6 +25,10 @@ type Command struct {
 	Env []string
 	// Size is the size of the terminal when the program starts.
 	Size Size
+	// Characters are the control characters of the terminal, in the order of
+	// Unix. When there are none, the terminal keeps those that the system
+	// gave. Windows has none.
+	Characters []byte
 	// Erase is the character that erases one character, which is VERASE of
 	// Unix. When it is 0, the terminal keeps the one that the system gave.
 	Erase byte
@@ -37,6 +41,9 @@ type Status struct {
 	// Signal is the number of the signal that ended the program, or 0.
 	Signal int
 }
+
+// Success reports whether the program ended with the status 0.
+func (s Status) Success() bool { return s == Status{} }
 
 // String returns the status as text.
 func (s Status) String() string {

@@ -113,7 +113,7 @@ func TestReadAgreesWithNcurses(t *testing.T) {
 	}
 	env := []string{"TERMINFO=", "TERMINFO_DIRS=", "HOME=/nonexistent"}
 	lines := append([]string{strings.Join(asked, " ")}, names...)
-	bad, empty := 0, 0
+	bad := 0
 	for i, a := range oracletest.Ask(t, bin, env, lines)[1:] {
 		got, err := Read(names[i], noEnv)
 		var want []string
@@ -131,11 +131,6 @@ func TestReadAgreesWithNcurses(t *testing.T) {
 				}
 				want = append(want, sortPairs(string(b)))
 			}
-		}
-		if i := slices.Index(want, "acsc="); i >= 0 && !slices.Contains(got, "acsc=") {
-			// xo/terminfo v1.3.1 reads an empty acsc as an absent one (W278).
-			want = slices.Delete(want, i, i+1)
-			empty++
 		}
 		if !errors.Is(err, wantErr) || !slices.Equal(got, want) {
 			if bad++; bad <= 10 {
@@ -156,7 +151,7 @@ func TestReadAgreesWithNcurses(t *testing.T) {
 	if bad > 0 {
 		t.Errorf("%d of %d terminals differ", bad, len(names))
 	}
-	t.Logf("compared %d terminals, %d without their empty acsc", len(names), empty)
+	t.Logf("compared %d terminals", len(names))
 }
 
 // TestParametersAgreeWithNcurses expands the capabilities with two numbers of
@@ -177,13 +172,15 @@ func TestParametersAgreeWithNcurses(t *testing.T) {
 	lines := make([]string, 1, cap(asked)+1)
 	for i, e := range entries {
 		for _, code := range capabilities {
-			q := question{filepath.Base(e), code, i % 300, (i * 7) % 130}
+			// Row 224 of an old terminal is the byte 0, which ends the string
+			// in C (terminfo D31).
+			q := question{filepath.Base(e), code, i % 224, (i * 7) % 130}
 			asked = append(asked, q)
 			lines = append(lines, fmt.Sprintf("param %s %s %d %d", q.name, q.code, q.a, q.b))
 		}
 	}
 	env := []string{"TERMINFO=", "TERMINFO_DIRS=", "HOME=/nonexistent"}
-	bad, skipped := 0, 0
+	bad := 0
 	for i, a := range oracletest.Ask(t, bin, env, lines)[1:] {
 		q := asked[i]
 		ti, err := load(q.name, noEnv)
@@ -193,10 +190,6 @@ func TestParametersAgreeWithNcurses(t *testing.T) {
 		}
 		s, ok := ti.StringCapsShort()[q.code]
 		if !ok || a == "" {
-			continue
-		}
-		if faulty(string(s)) {
-			skipped++
 			continue
 		}
 		want, _ := hex.DecodeString(a)
@@ -209,16 +202,4 @@ func TestParametersAgreeWithNcurses(t *testing.T) {
 	if bad > 0 {
 		t.Errorf("%d of %d differ", bad, len(asked))
 	}
-	t.Logf("skipped %d of %d, for W278", skipped, len(asked))
-}
-
-// faulty reports whether xo/terminfo v1.3.1 is known to expand s in another
-// way than ncurses (W278).
-func faulty(s string) bool {
-	for _, part := range []string{"%c", "%i%i", "%&%t", "%?%p1%t"} {
-		if strings.Contains(s, part) {
-			return true
-		}
-	}
-	return false
 }

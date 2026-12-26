@@ -4,9 +4,14 @@ This document holds the plan of the port and the open questions. The design is
 in [TMUX.md](TMUX.md), and the rules for following tmux are in
 [TMUX-UPSTREAM.md](TMUX-UPSTREAM.md).
 
-Phase 1 started on 2026-12-26. Its packages exist: `guests/tmux/internal/imsg`,
-`guests/tmux/internal/proto`, `guests/tmux/internal/pty`, `guests/tmux/internal/termcap`, `guests/tmux/internal/fnmatch`,
-`guests/tmux/internal/strftime` and `guests/tmux/internal/width`. There is no program yet.
+## Where the port is
+
+On 2026-12-26, all 416 regression scripts passed with the port on Arch Linux on
+amd64, in one run of a build with the race detector. No command is missing.
+"The state of the port" says what ran on each other system, and
+[BACKLOG.md](BACKLOG.md) holds what is left.
+
+Phases 1 to 6 have their code. Phase 7 has not started.
 
 ## What there is to port
 
@@ -31,6 +36,32 @@ The largest files are `window-copy.c` with 8,004 lines, `format.c` with 7,412,
 On 2026-12-26, all 416 scripts passed with C tmux at the base, in one run of
 `guests/tmux/internal/cmd/regress` with 8 scripts at once, on Arch Linux on amd64. No
 other system was tested.
+
+## The state of the port
+
+These runs were on 2026-12-26. "All" means the 416 scripts. The runs on the
+BSDs and on macOS found faults, and the scripts that failed for them ran again
+with the corrected build.
+
+| System | Result |
+| --- | --- |
+| Arch Linux, amd64 | All pass in one run with the race detector. All Go tests pass |
+| macOS 15, amd64 | All pass but 2. The Go tests of `pty`, `client`, `server`, `term` and `imsg` pass |
+| FreeBSD 14.5, amd64 | The scripts that need no Python pass, but for 11 that fail for the machine |
+| OpenBSD 8.0, amd64 | The scripts that need no Python pass, but for 7 that fail for the machine |
+| NetBSD 11.1, amd64 | The scripts that need neither Python nor Perl pass, but for 1 that fails for the machine |
+| Windows 11, amd64 | The scripts cannot run. The Go tests of the parts pass, and one of them attaches a client, types, resizes, detaches and attaches again |
+
+The two on macOS are `image-kitty-dimensions` and
+`image-resize-width-recovery`. They stop waiting before the terminal took the
+whole image (W282). C tmux of the same version did not run there.
+
+The virtual machines have no Python. A script fails for the machine when a tool
+of the system differs. On FreeBSD, `printf` of the shell has no `\e`, the shell
+does not export a variable that stands before a function, and `timeout` waits
+for the server. On OpenBSD, there are 62 pseudo-terminals for a script that
+opens 120 windows. C tmux did not run there, so nobody saw it fail the same
+scripts.
 
 ## The phases
 
@@ -108,8 +139,8 @@ uses. The tests stay in the repository.
 | `guests/tmux/internal/fnmatch` | glibc 2.44 | 200,030 pairs of a pattern and a text, most of them random | 0 |
 | `guests/tmux/internal/strftime` | glibc 2.44 | 160,000 random formats and times, in 4 time zones | 0 |
 | `guests/tmux/internal/width` | utf8proc 2.12.0 | every character | 0 |
-| `guests/tmux/internal/termcap` | ncurses 6.6 | the capabilities of 2,899 terminals | 72, only an empty `acsc` (W278) |
-| `Printf` of `xo/terminfo` v1.3.1 | ncurses 6.6 | 15,768 strings with two numbers | 529 (W278) |
+| `guests/tmux/internal/termcap` | ncurses 6.6 | the capabilities of 2,899 terminals | 0 |
+| `Printf` of `xo/terminfo` v1.3.2 | ncurses 6.6 | 15,768 strings with two numbers | 0 |
 
 ## The reviews
 
@@ -141,10 +172,10 @@ structure of our own over the names of tmux (D100), against the advice of both.
 ## Open questions
 
 An agent does not answer these. Ask a maintainer. The numbers do not repeat.
-The maintainer answered questions 1 to 10 on 2026-12-26. The answers are in D99,
-D101, D105, D109, D110, D111 and D113.
+The maintainer answered questions 1 to 11 on 2026-12-26. The answers are in D99,
+D101, D105, D109, D110, D111, D113 and D115.
 
 The answer to question 10 is that an agent corrects `xo/terminfo` in its own
 repository (W278).
 
-The next question is number 11. No question is open.
+The next question is number 12. No question is open.

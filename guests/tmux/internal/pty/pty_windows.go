@@ -30,6 +30,8 @@ type Terminal struct {
 	// ended uses memory that Windows freed.
 	mu      sync.Mutex
 	console windows.Handle
+	// ended is set when Read returned the end of the output.
+	ended bool
 }
 
 // heedCtrlC clears the state "ignore Ctrl-C", which this process can have from
@@ -163,9 +165,25 @@ func (t *Terminal) Read(b []byte) (int, error) {
 	case err == nil:
 		return n, nil
 	case errors.Is(err, io.EOF), errors.Is(err, windows.ERROR_BROKEN_PIPE):
+		t.setEnded()
 		return n, io.EOF
 	}
+	t.setEnded()
 	return n, fmt.Errorf("reading the terminal: %w", err)
+}
+
+func (t *Terminal) setEnded() {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.ended = true
+}
+
+// Pending reports whether output can still come. The console can hold output
+// after the end of the program, and it always ends it when Wait returned.
+func (t *Terminal) Pending() bool {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return !t.ended
 }
 
 // Write writes input of the program.
@@ -235,4 +253,13 @@ func (t *Terminal) closeConsole() {
 func (t *Terminal) closePipes() {
 	_ = t.in.Close()
 	_ = t.out.Close()
+}
+
+// Wait waits for the end of a program that has no terminal.
+func Wait(p *os.Process) (Status, error) {
+	st, err := p.Wait()
+	if err != nil {
+		return Status{}, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
+	}
+	return Status{Code: uint32(st.ExitCode())}, nil //nolint:gosec // the code has 32 bits
 }

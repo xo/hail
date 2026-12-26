@@ -103,6 +103,9 @@ var typeNames = map[Type]string{
 	TypeFlags: "FLAGS", TypeReadOpen: "READ_OPEN", TypeRead: "READ", TypeReadDone: "READ_DONE",
 	TypeWriteOpen: "WRITE_OPEN", TypeWrite: "WRITE", TypeWriteReady: "WRITE_READY",
 	TypeWriteClose: "WRITE_CLOSE", TypeReadCancel: "READ_CANCEL", TypeWriteDone: "WRITE_DONE",
+	TypeIdentifyConsole: "IDENTIFY_CONSOLE", TypeConsoleSize: "CONSOLE_SIZE", TypeConsoleInput: "CONSOLE_INPUT",
+	TypeConsoleWritten: "CONSOLE_WRITTEN", TypeConsoleStart: "CONSOLE_START", TypeConsoleStop: "CONSOLE_STOP",
+	TypeConsoleOutput: "CONSOLE_OUTPUT",
 }
 
 // String returns the name of the type in tmux-protocol.h, without MSG_.

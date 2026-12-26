@@ -28,10 +28,14 @@ type Peer struct {
 	// version is the version that the peer speaks. It is 0 before the first
 	// message.
 	version int
+	last    int
 }
 
 // NewPeer returns the peer at the other end of c.
 func NewPeer(c *imsg.Conn) *Peer { return &Peer{conn: c} }
+
+// Version returns the version of the last message that arrived, or 0.
+func (p *Peer) Version() int { return p.last }
 
 // Send sends a message. It does not close f, which can be nil.
 func (p *Peer) Send(t Type, data []byte, f *os.File) error {
@@ -51,6 +55,7 @@ func (p *Peer) Receive() (Message, error) {
 	}
 	m := Message{Type: Type(f.Type), Data: f.Data, File: f.File}
 	version := int(f.ID & 0xff)
+	p.last = version
 	first := p.version == 0
 	if first {
 		p.version = version

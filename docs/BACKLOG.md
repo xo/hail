@@ -5420,7 +5420,7 @@ fails when the hash at `matched` differs from the table. Both reviews asked for
 such a check. It shows a change that nobody looked at. It does not show a wrong
 port.
 
-Write it with the first code of phase 2.
+Write it before phase 7 starts.
 
 ## W272. Compare the port with the reference on the same input
 
@@ -5435,8 +5435,8 @@ formats between the reference and the port. A script does not cover each one.
 
 ## W274. Run the regression scripts in CI
 
-A job on Linux builds the reference and runs the scripts that are `pass`. It
-starts when the first script is `pass`. Ubuntu 24.04 limits the namespaces that
+A job on Linux builds the reference and runs the scripts. All of them are
+`pass`, and one run takes about 20 minutes with 8 scripts at once. Ubuntu 24.04 limits the namespaces that
 `guests/tmux/internal/cmd/regress` uses, so look at the line "private /tmp" of its output.
 
 ## W275. Test on the BSDs and on Windows in virtual machines
@@ -5456,32 +5456,17 @@ the release, as in hail. It waits until there is a program to release.
 has no `man`, and how it names the differences of
 [TMUX.md](TMUX.md).
 
-## W278. Correct the faults of `xo/terminfo` that the tests found
+## W278. Correct the faults of `xo/terminfo` that the tests found: Done
 
-`Printf` of `xo/terminfo` v1.3.1 keeps the type of each value on its stack, and
-ncurses has only numbers and strings there. So these differ:
+`Printf` of v1.3.1 kept a number, a comparison and a character apart, and
+`Decode` read an empty `acsc` as an absent one. v1.3.2 corrects both, as
+terminfo D31 says, and the tests of `guests/tmux/internal/termcap` have no exception.
 
-- `%c` writes the byte 0 for a number: `%p1%c` with 65 gives a zero byte and
-  not `A`.
-- A character such as `%' '` counts as 0 in a sum.
-- A number counts as false in `%t`, `%A`, `%O` and `%!`, and a comparison
-  counts as 0 in a sum.
-- `%i` twice adds 2, and ncurses adds 1.
+## W279. Read the database of terminals on each BSD: Partly done
 
-The strings of 529 of 15,768 tests differ, all of old terminals such as `vt52`.
-The entries of `xterm`, `screen`, `tmux` and `linux` give the same as ncurses.
-The function `faulty` in `guests/tmux/internal/termcap/termcap_test.go` skips such strings.
-
-`Decode` reads an `acsc` that is empty as one that is absent, for 72 of 2,899
-terminals, such as `amiga`. tmux then draws lines with its own characters, and
-C tmux does not. The test `TestReadAgreesWithNcurses` counts these.
-
-Remove both exceptions of the tests with the correction.
-
-The maintainer said on 2026-12-26 that an agent corrects them in `xo/terminfo`.
-The port then needs a release of it.
-
-## W279. Read the database of terminals on each BSD
+The program holds about 30 terminals from ncurses, and takes them when no
+database has the terminal. The files of the two systems are still not read, so
+a terminal that only they have is missing.
 
 Only OpenBSD 8.0 has `/usr/share/terminfo`. `xo/terminfo` does not read what
 the other two have in their base systems:
@@ -5491,5 +5476,40 @@ the other two have in their base systems:
 | FreeBSD 14.5 | `termcap` and `termcap.db` |
 | NetBSD 11.1 | `terminfo` and `terminfo.cdb` |
 
-Decide how the port reads each one. The terminals that the program holds for
-Windows can serve there too.
+Decide whether the port reads each one.
+
+## W280. Decide what to do with the faults of C tmux
+
+The tests that compare the port with C tmux found these faults of C at the
+base. Nobody reported them to tmux. A maintainer decides whether to.
+
+- Some layouts crash the server.
+- `list-keys -N` crashes after `unbind-key -a -T prefix`.
+- `move-window -r` can run without end.
+- `split-window -b -f` with a floating pane gives a wrong layout.
+- `image_grid_free_line` frees the wrong images.
+- customize-mode with its preview in a pane of 12 rows or less draws a list
+  that is higher than its screen.
+
+Each needs a small script that shows it before it is reported.
+
+## W281. Close the small gaps
+
+- The search of copy mode with a regular expression ignores the flag of a tab.
+- The x bits of the socket after `SIGUSR1` can differ from C.
+- `guests/tmux/internal/char/tmuxtest` and `guests/tmux/internal/key/reftest` do the same and can be
+  one package.
+
+## W282. Send more to a client on macOS
+
+A terminal on macOS takes about 1 KB at a time. On 2026-12-26, a client of the
+port got about 0.65 MB a second there, and one of C tmux 3.8 got 1.3 MB. The
+server goes through its loop once for each write. A goroutine that writes on its
+own, as for a pane, can be faster. The port read the output of a pane faster
+than C tmux on the same machine.
+
+## W283. Run the scripts in full on the BSDs
+
+The virtual machines have no Python, and Perl is not where the scripts look.
+About 60 scripts did not run there. To install both is a change of a machine
+that hail owns, so ask the hail session first.

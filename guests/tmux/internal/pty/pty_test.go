@@ -40,6 +40,13 @@ func child(mode string) int {
 		fmt.Println("ready")
 		time.Sleep(20 * time.Second)
 		return 9
+	case "stop":
+		if err := childStop(); err != nil {
+			fmt.Println(err)
+			return 1
+		}
+		fmt.Println("continued")
+		return 5
 	case "talk":
 		fmt.Println("ready")
 		in := bufio.NewScanner(os.Stdin)
@@ -249,4 +256,13 @@ func TestAMissingProgramIsAnError(t *testing.T) {
 	if !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("expected %v, got: %v", os.ErrNotExist, err)
 	}
+}
+
+func TestAStoppedProgramContinues(t *testing.T) {
+	t.Parallel()
+	k := run(t, "stop", nil)
+	if s := k.end(); s != (Status{Code: 5}) {
+		t.Errorf("expected exit status 5, got: %v", s)
+	}
+	k.expect("continued")
 }

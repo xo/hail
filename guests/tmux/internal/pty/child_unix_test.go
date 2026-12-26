@@ -24,6 +24,9 @@ func childSize() (cols, rows int, err error) {
 	return int(ws.Col), int(ws.Row), nil
 }
 
+// childStop stops this process, as a shell does for the command suspend.
+func childStop() error { return unix.Kill(os.Getpid(), unix.SIGSTOP) } //nolint:wrapcheck // the test prints it
+
 // childSystem says whether the child has a controlling terminal and leads a
 // session, and what its erase character is.
 func childSystem() string {
