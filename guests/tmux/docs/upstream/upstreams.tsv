@@ -1,2 +1,2 @@
 repository	url	checkout	ports	tmux	policy	base	matched
-tmux	https://github.com/tmux/tmux	upstream/tmux	the program (*.c, *.h, cmd-parse.y), the manual (tmux.1), the tests (regress/)	., internal/	port	0731f0dc0d71e412716c5e01c919610456bbb5b5	
+tmux	https://github.com/tmux/tmux	upstream/tmux	the program (*.c, *.h, cmd-parse.y), the manual (tmux.1), the tests (regress/)	., internal/	port	0731f0dc0d71e412716c5e01c919610456bbb5b5	0731f0dc0d71e412716c5e01c919610456bbb5b5

@@ -182,8 +182,8 @@ func (k *control) stop() {
 	}
 	k.stopped = true
 	k.monitors.stop()
-	k.reader.close()
-	k.writer.close()
+	k.endInput()
+	k.endOutput()
 	k.resetOffsets()
 	k.dropBlocks()
 	k.windows, k.deferred, k.input = nil, nil, nil
@@ -649,13 +649,26 @@ func (k *control) discardOutput() {
 	for _, cp := range k.panes { // the order does not show
 		k.discardPane(cp)
 	}
-	if !k.deaf {
-		k.deaf = true
-		k.reader.close()
-		// The client itself can read the rest of the input (wait-exit).
-		if k.in != nil {
-			_ = k.in.SetReadDeadline(time.Unix(1, 0)) // a file on a disk does not wait
-		}
+	k.endInput()
+}
+
+// endInput reads no more commands. The client itself can read the rest of the
+// input (wait-exit), and so can the next program that opens the same named pipe.
+func (k *control) endInput() {
+	if k == nil || k.deaf {
+		return
+	}
+	k.deaf = true
+	k.reader.close()
+	if k.in != nil {
+		_ = k.in.SetReadDeadline(time.Unix(1, 0)) // a file on a disk does not wait
+	}
+}
+
+func (k *control) endOutput() {
+	k.writer.close()
+	if k.out != nil {
+		_ = k.out.SetWriteDeadline(time.Unix(1, 0)) // as for the input
 	}
 }
 
@@ -665,10 +678,7 @@ func (k *control) discard(force bool) bool {
 	k.discardOutput()
 	if force {
 		k.dropBlocks()
-		k.writer.close()
-		if k.out != nil {
-			_ = k.out.SetWriteDeadline(time.Unix(1, 0)) // as for the input
-		}
+		k.endOutput()
 		return true
 	}
 	if k.blocks.Len() > 0 {

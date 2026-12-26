@@ -12,6 +12,7 @@ This document describes the design of the port.
 | `guests/tmux/internal/char` | holds the characters of tmux: what one cell shows, how many columns it takes and which characters share a cell |
 | `guests/tmux/internal/char/tmuxtest` | builds a test program that calls functions of C tmux, for the packages that port them (D108) |
 | `guests/tmux/internal/client` | is the client of tmux: the process that the user starts |
+| `guests/tmux/internal/cmd/cmap` | lists the parts of the C code that changed, with the Go files to look at (D100) |
 | `guests/tmux/internal/cmd/ledger` | adds the new commits of C tmux to the ledger in guests/tmux/docs/upstream/tmux.tsv (D101) |
 | `guests/tmux/internal/cmd/regress` | runs the regression scripts of C tmux against a tmux (D104) |
 | `guests/tmux/internal/cmdlang` | is the command language of tmux: its words and its grammar, the table of the commands, and their arguments |
@@ -151,7 +152,8 @@ Some behavior cannot be the same everywhere (D97).
 A client in control mode can have a named pipe as its input. On macOS, neither
 kqueue nor `poll` tells that the last writer closed it. On OpenBSD, kqueue
 refuses the end that reads. So on every system but Linux the server waits with
-`poll` for a short time and then tries to read.
+`poll` for a short time and then tries to read. The end of the client ends the wait
+at once, because the next client can open the same pipe.
 
 ## Differences from C tmux
 

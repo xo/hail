@@ -11,7 +11,8 @@ amd64, in one run of a build with the race detector. No command is missing.
 "The state of the port" says what ran on each other system, and
 [BACKLOG.md](BACKLOG.md) holds what is left.
 
-Phases 1 to 6 have their code. Phase 7 has not started.
+Phases 1 to 6 have their code. Phase 7 has its tools. On 2026-12-26 upstream had
+no commit after the base, so there is nothing to port yet.
 
 ## What there is to port
 
@@ -46,22 +47,40 @@ with the corrected build.
 | System | Result |
 | --- | --- |
 | Arch Linux, amd64 | All pass in one run with the race detector. All Go tests pass |
-| macOS 15, amd64 | All pass but 2. The Go tests of `pty`, `client`, `server`, `term` and `imsg` pass |
-| FreeBSD 14.5, amd64 | The scripts that need no Python pass, but for 11 that fail for the machine |
-| OpenBSD 8.0, amd64 | The scripts that need no Python pass, but for 7 that fail for the machine |
-| NetBSD 11.1, amd64 | The scripts that need neither Python nor Perl pass, but for 1 that fails for the machine |
+| macOS 15, amd64 | 414 pass. The Go tests of `pty`, `client`, `server`, `term` and `imsg` pass |
+| FreeBSD 14.5, amd64 | 404 pass |
+| OpenBSD 8.0, amd64 | 406 pass |
+| NetBSD 11.1, amd64 | 412 pass |
 | Windows 11, amd64 | The scripts cannot run. The Go tests of the parts pass, and one of them attaches a client, types, resizes, detaches and attaches again |
 
-The two on macOS are `image-kitty-dimensions` and
-`image-resize-width-recovery`. They stop waiting before the terminal took the
-whole image (W282). C tmux of the same version did not run there.
+C tmux of the base commit ran on each of these systems too, with the scripts
+that failed. They fail with it in the same way, but for `client-sigint-epipe`,
+which the paragraphs below explain. These are the reasons:
 
-The virtual machines have no Python. A script fails for the machine when a tool
-of the system differs. On FreeBSD, `printf` of the shell has no `\e`, the shell
-does not export a variable that stands before a function, and `timeout` waits
-for the server. On OpenBSD, there are 62 pseudo-terminals for a script that
-opens 120 windows. C tmux did not run there, so nobody saw it fail the same
-scripts.
+- macOS: `image-kitty-dimensions` and `image-resize-width-recovery` stop
+  waiting before the terminal took the whole image.
+- FreeBSD: `printf` of the shell has no `\e`, the shell does not export a
+  variable that stands before a function, `timeout` waits for the server, and
+  `tic` cannot read its input from `-`. `input-malformed` runs out of time.
+- OpenBSD: a script that opens 120 windows needs more than the 62
+  pseudo-terminals. The shell does not read two scripts, `base64` is missing,
+  and `head` and `printf` differ. `image-kitty-dimensions` passes when it gets
+  260 seconds. `image-movepane-drag-noflash` fails under load, in 2 of 36 runs
+  with each program.
+- NetBSD: `printf` and `tic` differ, and `input-malformed` runs out of time.
+
+`client-sigint-epipe` failed under load on two systems. On NetBSD the cause is
+the system: a program that opens a named pipe to write can wait for ever when
+the reader closes at once. A shell without tmux shows it. On OpenBSD the cause
+was a fault of the port. The server held the input of a control client for up
+to 200 ms after its end, so the next client of the same pipe lost its input.
+After the correction, 42 of 42 runs under load passed there. The scripts of
+control mode and of clients ran again on macOS and on the three BSDs with the
+corrected build.
+
+The scripts need Python and Perl, which the virtual machines do not have. For
+these runs, both came from a folder of their own, without a change to the
+machine.
 
 ## The phases
 

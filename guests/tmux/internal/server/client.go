@@ -634,6 +634,13 @@ func (c *client) handle(m proto.Message) error {
 		c.setSession(nil)
 		c.srv.recalculateSizes()
 		c.tty.close()
+		if c.control != nil && c.stdout != nil {
+			// The next client can use the same named pipe as soon as this one
+			// ends, so give it back before.
+			c.control.endInput()
+			_ = c.stdin.Close() // nothing was written through it
+			c.stdin = nil
+		}
 		c.send(proto.TypeExited, nil)
 	case proto.TypeWakeup, proto.TypeUnlock:
 		if c.flags&clientSuspended == 0 {

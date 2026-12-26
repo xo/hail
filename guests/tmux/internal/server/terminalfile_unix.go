@@ -114,13 +114,13 @@ func (t *terminalFile) waitWritable() {
 func (t *terminalFile) wait(until func(func(uintptr) bool) error, events int16, fn func()) {
 	ready := false
 	err := until(func(fd uintptr) bool {
-		ready = pollFile(int(fd), events, 0)
+		ready = pollFile(int(fd), events, 0, nil)
 		return ready
 	})
 	// The runtime cannot wait for each kind of terminal on each system.
 	for err != nil && !ready && !t.closed.Load() {
 		const step = 200 * time.Millisecond
-		cerr := t.raw.Control(func(fd uintptr) { ready = pollFile(int(fd), events, step) })
+		cerr := t.raw.Control(func(fd uintptr) { ready = pollFile(int(fd), events, step, nil) })
 		if cerr != nil {
 			return
 		}
@@ -135,14 +135,17 @@ func (t *terminalFile) wait(until func(func(uintptr) bool) error, events int16, 
 }
 
 // pollFile reports whether a descriptor is ready, or has an error that a read
-// or a write then tells.
-func pollFile(fd int, events int16, wait time.Duration) bool {
+// or a write then tells. The wait also ends when wake is ready. It can be nil.
+func pollFile(fd int, events int16, wait time.Duration, wake *os.File) bool {
 	list := []unix.PollFd{{Fd: int32(fd), Events: events}} //nolint:gosec // a descriptor is small
+	if wake != nil {
+		list = append(list, unix.PollFd{Fd: int32(wake.Fd()), Events: unix.POLLIN}) //nolint:gosec // as above
+	}
 	n, err := unix.Poll(list, int(wait/time.Millisecond))
 	if err != nil {
 		return !errors.Is(err, unix.EINTR)
 	}
-	return n > 0
+	return n > 0 && list[0].Revents != 0
 }
 
 // read reads what is there. again says that there is nothing.

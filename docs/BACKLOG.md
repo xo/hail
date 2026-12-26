@@ -5409,18 +5409,12 @@ for the ledger and the tool for the regression scripts.
 Windows must not reach the socket. That needs a second account in the virtual
 machine, so ask the hail session first.
 
-## W271. Map the C code to the parts of the port
+## W271. Map the C code to the parts of the port: Done
 
-The port has a structure of its own (D100), so a diff of upstream does not show
-where the Go code changes. A table in `guests/tmux/docs/upstream/` gives, for each C
-function, table and type, the part of the port that has its behavior, and a
-hash of the C code without its comments and spaces. A tool lists what changed
-between two commits of upstream, and the part of the port to look at. A test
-fails when the hash at `matched` differs from the table. Both reviews asked for
-such a check. It shows a change that nobody looked at. It does not show a wrong
-port.
-
-Write it before phase 7 starts.
+`guests/tmux/internal/cmd/cmap` keeps `guests/tmux/docs/upstream/parts.tsv`, with a hash of each
+function, table, type and macro of the C code. [TMUX-UPSTREAM.md](TMUX-UPSTREAM.md) says
+how to use it. For most parts the table knows only the Go files of the whole C
+file. When you port a change, write the one Go file into the last column.
 
 ## W272. Compare the port with the reference on the same input
 
@@ -5500,16 +5494,16 @@ Each needs a small script that shows it before it is reported.
 - `guests/tmux/internal/char/tmuxtest` and `guests/tmux/internal/key/reftest` do the same and can be
   one package.
 
-## W282. Send more to a client on macOS
+## W282. Send more to a client on macOS: Done, no change needed
 
-A terminal on macOS takes about 1 KB at a time. On 2026-12-26, a client of the
-port got about 0.65 MB a second there, and one of C tmux 3.8 got 1.3 MB. The
-server goes through its loop once for each write. A goroutine that writes on its
-own, as for a pane, can be faster. The port read the output of a pane faster
-than C tmux on the same machine.
+The port is not slower than C tmux on macOS. On 2026-12-26, a client of each
+took 2 MB of output at 2.2 to 2.5 MB a second. Text through a pane took 0.73 to
+0.75 seconds with the port, and 0.74 to 0.91 seconds with C tmux. The two
+scripts that fail there, `image-kitty-dimensions` and
+`image-resize-width-recovery`, fail in the same way with C tmux of the base
+commit.
 
-## W283. Run the scripts in full on the BSDs
+## W283. Run the scripts in full on the BSDs: Done
 
-The virtual machines have no Python, and Perl is not where the scripts look.
-About 60 scripts did not run there. To install both is a change of a machine
-that hail owns, so ask the hail session first.
+All 416 scripts ran on the three BSDs on 2026-12-26. [TMUX-PLAN.md](TMUX-PLAN.md) has the
+results. One fault of the port came out of them, and it is corrected.

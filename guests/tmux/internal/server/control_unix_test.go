@@ -50,9 +50,15 @@ func TestPolledFile(t *testing.T) {
 	}
 	go read(p)
 	time.Sleep(50 * time.Millisecond)
+	// The end of the read does not wait for the next look at the file, because
+	// another client can open the same pipe at once.
+	start := time.Now()
 	_ = p.SetReadDeadline(time.Now())
 	if err := next(); !errors.Is(err, os.ErrDeadlineExceeded) {
 		t.Errorf("a read that was ended returned %v", err)
+	}
+	if d := time.Since(start); d > 100*time.Millisecond {
+		t.Errorf("the read ended after %v", d)
 	}
 	// The client can take the mode away.
 	setMode := func(on bool) {

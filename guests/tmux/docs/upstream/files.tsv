@@ -1,0 +1,162 @@
+path	port
+alerts.c	internal/server/alert.go
+arguments.c	internal/cmdlang/args.go internal/cmdlang/escape.go
+attributes.c	internal/colour/attr.go
+cfg.c	internal/server/config.go
+client.c	internal/client/
+cmd-attach-session.c	internal/server/cmd_session.go
+cmd-bind-key.c	internal/server/cmd_keys.go
+cmd-break-pane.c	internal/server/cmd_join.go
+cmd-capture-pane.c	internal/server/cmd_capture.go
+cmd-choose-tree.c	internal/server/customize.go internal/server/mode_panes.go internal/server/mode_switch.go internal/server/treebuffers.go internal/server/treeclients.go internal/server/treewindows.go
+cmd-command-prompt.c	internal/server/cmd_prompt.go
+cmd-confirm-before.c	internal/server/cmd_prompt.go
+cmd-copy-mode.c	internal/server/copycmd.go internal/server/mode_clock.go
+cmd-detach-client.c	internal/server/cmd_client.go
+cmd-display-menu.c	internal/server/cmd_menu.go
+cmd-display-message.c	internal/server/cmd_session.go
+cmd-find-window.c	internal/server/cmd_find.go
+cmd-find.c	internal/server/cmd_find.go internal/server/target.go
+cmd-if-shell.c	internal/server/cmd_shell.go
+cmd-join-pane.c	internal/server/cmd_join.go
+cmd-kill-pane.c	internal/server/cmd_pane.go
+cmd-kill-server.c	internal/server/cmd_session.go
+cmd-kill-session.c	internal/server/cmd_window.go
+cmd-kill-window.c	internal/server/cmd_window.go
+cmd-list-buffers.c	internal/server/cmd_list.go
+cmd-list-clients.c	internal/server/cmd_list.go
+cmd-list-commands.c	internal/server/cmd_list.go
+cmd-list-keys.c	internal/server/cmd_list.go
+cmd-list-panes.c	internal/server/cmd_list.go
+cmd-list-sessions.c	internal/server/cmd_list.go
+cmd-list-windows.c	internal/server/cmd_list.go
+cmd-load-buffer.c	internal/server/cmd_buffer.go
+cmd-lock-server.c	internal/server/cmd_client.go
+cmd-move-window.c	internal/server/cmd_window.go
+cmd-new-session.c	internal/server/cmd_session.go
+cmd-new-window.c	internal/server/cmd_spawn.go
+cmd-parse.y	internal/cmdlang/grammar.go internal/cmdlang/lexer.go internal/cmdlang/parser.go
+cmd-paste-buffer.c	internal/server/cmd_buffer.go
+cmd-pipe-pane.c	internal/server/cmd_pipe.go internal/server/cmd_pipe_unix.go internal/server/cmd_pipe_windows.go
+cmd-queue.c	internal/server/queue.go
+cmd-refresh-client.c	internal/server/cmd_refresh.go
+cmd-rename-session.c	internal/server/cmd_window.go
+cmd-rename-window.c	internal/server/cmd_window.go
+cmd-resize-pane.c	internal/server/cmd_pane.go
+cmd-resize-window.c	internal/server/cmd_window.go
+cmd-respawn-pane.c	internal/server/cmd_spawn.go
+cmd-respawn-window.c	internal/server/cmd_spawn.go
+cmd-rotate-window.c	internal/layout/pane.go internal/server/cmd_window.go
+cmd-run-shell.c	internal/server/cmd_shell.go
+cmd-save-buffer.c	internal/server/cmd_buffer.go
+cmd-select-layout.c	internal/server/cmd_layout.go
+cmd-select-pane.c	internal/server/cmd_pane.go
+cmd-select-window.c	internal/server/cmd_window.go
+cmd-send-keys.c	internal/server/cmd_keys.go
+cmd-server-access.c	internal/server/access.go
+cmd-set-buffer.c	internal/server/cmd_buffer.go
+cmd-set-environment.c	internal/server/cmd_environ.go
+cmd-set-option.c	internal/server/cmd_options.go
+cmd-show-environment.c	internal/server/cmd_environ.go
+cmd-show-messages.c	internal/server/cmd_list.go
+cmd-show-options.c	internal/server/cmd_options.go
+cmd-show-prompt-history.c	internal/server/cmd_prompt.go
+cmd-source-file.c	internal/server/cmd_source.go
+cmd-split-window.c	internal/server/cmd_spawn.go
+cmd-swap-pane.c	internal/layout/pane.go internal/server/cmd_pane.go
+cmd-swap-window.c	internal/server/cmd_window.go
+cmd-switch-client.c	internal/server/cmd_client.go
+cmd-unbind-key.c	internal/server/cmd_keys.go
+cmd-wait-for.c	internal/server/waitfor.go
+cmd.c	internal/cmdlang/command.go internal/cmdlang/table.go
+colour.c	internal/colour/colour.go internal/colour/palette.go internal/colour/table.go internal/colour/x11.go
+compat.h	internal/cerr/
+compat/imsg-buffer.c	internal/imsg/
+compat/imsg.c	internal/imsg/
+compat/imsg.h	internal/imsg/
+control-notify.c	internal/server/control.go internal/server/notify.go
+control.c	internal/server/control.go internal/server/control_unix.go internal/server/control_windows.go
+environ.c	internal/environ/environ.go
+events-payload.c	internal/server/event.go
+events.c	internal/server/event.go
+file.c	internal/server/file.go
+format-draw.c	internal/format/trim.go internal/formatdraw/draw.go internal/formatdraw/lines.go
+format.c	internal/format/expand.go internal/format/expression.go internal/format/find.go internal/format/format.go internal/format/grid.go internal/format/job.go internal/format/loop.go internal/format/match.go internal/format/modifier.go internal/format/source.go internal/fuzzy/style.go internal/server/formatpane.go internal/server/formats.go internal/server/formatsource.go internal/server/formatvars.go
+fuzzy.c	internal/fuzzy/fuzzy.go
+grid-reader.c	internal/grid/output.go internal/grid/reader.go
+grid-view.c	internal/grid/images.go internal/grid/view.go
+grid.c	internal/grid/grid.go internal/grid/images.go internal/grid/line.go internal/grid/reflow.go internal/grid/string.go
+hooks.c	internal/server/hook.go
+hyperlinks.c	internal/grid/links.go
+image-decode.c	internal/image/decode.go
+image-fallback.c	internal/image/fallback.go
+image-grid.c	internal/grid/images.go internal/image/output.go internal/image/place.go
+image-kitty.c	internal/image/kittyin.go internal/image/kittyout.go
+image-sixel.c	internal/image/sixel.go internal/image/sixelout.go
+image.c	internal/image/image.go internal/server/images.go internal/server/terminalimages.go
+input-keys.c	internal/key/input.go internal/key/mouse.go
+input.c	internal/input/control.go internal/input/host.go internal/input/mode.go internal/input/osc.go internal/input/parser.go internal/input/request.go internal/input/style.go internal/input/text.go internal/server/parserhost.go
+job.c	internal/server/job.go
+json.c	internal/json/json.go
+key-bindings.c	internal/server/defaultkeys.go
+key-string.c	internal/key/name.go
+layout-custom.c	internal/layout/custom.go
+layout-set.c	internal/layout/preset.go
+layout.c	internal/layout/cell.go internal/layout/floating.go internal/layout/layout.go internal/layout/pane.go
+log.c	internal/logfile/
+menu.c	internal/server/menu.go
+mode-tree.c	internal/server/tree.go
+monitor.c	internal/server/monitor.go
+names.c	internal/server/window.go
+options-table.c	internal/options/table.go
+options.c	internal/options/options.go
+osdep-darwin.c	internal/server/foreground_darwin.go
+osdep-dragonfly.c	internal/server/foreground_other.go
+osdep-freebsd.c	internal/server/foreground_bsd.go internal/server/foreground_freebsd.go
+osdep-linux.c	internal/server/foreground_linux.go
+osdep-netbsd.c	internal/server/foreground_bsd.go internal/server/foreground_netbsd.go
+osdep-openbsd.c	internal/server/foreground_bsd.go internal/server/foreground_openbsd.go
+osdep-unknown.c	internal/server/foreground_other.go
+paste.c	internal/server/paste.go
+proc.c	internal/proto/ internal/server/peer.go internal/server/peer_unix.go internal/server/system_unix.go
+prompt-history.c	internal/server/prompthistory.go
+prompt.c	internal/server/prompt.go internal/server/promptcomplete.go internal/server/promptdraw.go
+regsub.c	internal/format/match.go
+resize.c	internal/server/resize.go
+screen-redraw.c	internal/server/damage.go internal/server/scene.go internal/server/scenedraw.go
+screen-write.c	internal/screen/box.go internal/screen/cell.go internal/screen/collect.go internal/screen/output.go internal/screen/pane.go internal/screen/text.go internal/screen/writer.go internal/server/panedraw.go internal/server/parserhost.go
+screen.c	internal/screen/mode.go internal/screen/screen.go internal/screen/selection.go
+server-acl.c	internal/server/access.go
+server-client.c	internal/server/client.go internal/server/clientkey.go internal/server/clientloop.go internal/server/clientmouse.go internal/server/message.go
+server-fn.c	internal/server/message.go internal/server/redraws.go
+server.c	internal/server/alert.go internal/server/server.go internal/server/system_unix.go
+session.c	internal/server/link.go internal/server/session.go
+sort.c	internal/server/sort.go internal/server/sortlists.go
+spawn.c	internal/server/spawn.go
+status.c	internal/server/message.go internal/server/prompthost.go internal/server/statusline.go
+style.c	internal/style/style.go
+tmux-image.h	internal/image/
+tmux-protocol.h	internal/proto/ internal/proto/type.go
+tmux.c	path.go program.go start_unix.go start_windows.go
+tmux.h	internal/feature/feature.go internal/flags/flags.go internal/grid/cell.go internal/grid/line.go internal/key/key.go internal/key/mouse.go internal/screen/mode.go internal/screen/output.go internal/server/client.go internal/server/pane.go internal/server/server.go internal/server/session.go internal/server/window.go internal/termcap/table.go internal/tty/caps.go internal/tty/tty.go
+tty-acs.c	internal/screen/border.go internal/tty/acs.go
+tty-draw.c	internal/tty/line.go
+tty-features.c	internal/tty/term.go
+tty-keys.c	internal/tty/keys.go internal/tty/keytable.go internal/tty/replies.go
+tty-term.c	internal/termcap/table.go internal/tty/caps.go internal/tty/term.go
+tty.c	internal/screen/output.go internal/server/clienttty.go internal/server/panedraw.go internal/tty/attr.go internal/tty/cursor.go internal/tty/draw.go internal/tty/tty.go
+utf8-combined.c	internal/char/combine.go internal/char/table.go
+utf8.c	internal/char/char.go internal/char/options.go internal/char/table.go internal/char/text.go
+window-border.c	internal/server/border.go
+window-buffer.c	internal/server/treebuffers.go
+window-client.c	internal/server/treeclients.go
+window-clock.c	internal/server/mode_clock.go
+window-copy.c	internal/server/copycmd.go internal/server/copycommands.go internal/server/copydraw.go internal/server/copymode.go internal/server/copymouse.go internal/server/copymove.go internal/server/copyscroll.go internal/server/copysearch.go internal/server/copyselect.go internal/server/copytext.go internal/server/pending_formats.go
+window-customize.c	internal/server/customize.go internal/server/customizekeys.go
+window-panes.c	internal/server/mode_panes.go
+window-switch.c	internal/server/mode_switch.go
+window-tree.c	internal/server/tree.go internal/server/treewindows.go
+window-visible.c	internal/server/visible.go
+window.c	internal/layout/layout.go internal/server/link.go internal/server/mode.go internal/server/pane.go internal/server/window.go
+xmalloc.c	-
+xmalloc.h	-

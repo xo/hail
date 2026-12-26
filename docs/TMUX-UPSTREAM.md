@@ -15,6 +15,8 @@ A release branch, such as the one of 3.8a, is not an upstream. Its fixes are on
 | `guests/tmux/docs/upstream/upstreams.tsv` | the repository, its checkout, the base, and `matched`, the last commit that the port matches |
 | `guests/tmux/docs/upstream/paths.tsv` | the rule for each path of upstream. The first pattern that matches wins |
 | `guests/tmux/docs/upstream/tmux.tsv` | the ledger, with one line for each commit after the base |
+| `guests/tmux/docs/upstream/files.tsv` | the Go files that have the behavior of each C file |
+| `guests/tmux/docs/upstream/parts.tsv` | each function, table, type and macro of the C code, with a hash of its code |
 
 ## The checkout
 
@@ -76,6 +78,21 @@ go test -run TestTheLedgerIsComplete .
 The tool adds lines and changes none. If upstream rewrites its history, stop
 and ask a maintainer.
 
+## The map of the C code
+
+The port has a structure of its own (D100), so a diff of upstream does not show
+where the Go code changes. This command lists the parts of the C code that
+differ from the table, with the Go files to look at:
+
+```bash
+go run ./guests/tmux/internal/cmd/cmap -to <hash>
+```
+
+A change of a comment or a space is no difference. The list shows what nobody
+looked at. An empty list does not show that the port is right. `-write` makes
+the table new for `matched`, and a test fails when the two disagree. A `-` in
+`files.tsv` means that the port needs nothing of the C file, because Go has it.
+
 ## Moving the base to 3.9
 
 The base moves once, when tmux 3.9 exists. D99 has the steps.
@@ -83,7 +100,8 @@ The base moves once, when tmux 3.9 exists. D99 has the steps.
 ## Porting a commit
 
 1. Read the change: `git -C guests/tmux/upstream/tmux show <hash>`. For a merge, add
-   `--remerge-diff`, which shows only what the merge itself changes.
+   `--remerge-diff`, which shows only what the merge itself changes. The map
+   names the Go files.
 2. Look for later commits in the ledger that fix or revert it. Port them
    together.
 3. Decide how the behavior of tmux changed, and change the Go code to match
@@ -94,7 +112,8 @@ The base moves once, when tmux 3.9 exists. D99 has the steps.
 5. Set the status to `ported`, or to `not-applicable` with the reason in the
    note. A commit cannot hold its own hash, so the column `tmux` follows in
    the next commit.
-6. Move `matched` when no earlier commit is `pending`.
+6. Move `matched` when no earlier commit is `pending`, and run
+   `go run ./guests/tmux/internal/cmd/cmap -write`.
 
 The commit message names each upstream commit, with its short hash and its
 subject.

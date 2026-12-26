@@ -8,7 +8,7 @@ import (
 	"io"
 	"os"
 	"runtime"
-	"sync/atomic"
+	"sync"
 	"time"
 
 	"golang.org/x/sys/unix"
@@ -57,24 +57,77 @@ func controlFileOf(f *os.File) controlFile {
 // it does not tell the end of one. Nor does poll there, so a read follows each
 // wait.
 type polledFile struct {
-	file                      *os.File
-	readStopped, writeStopped atomic.Bool
+	file          *os.File
+	reads, writes stopper
+}
+
+// stopper ends the waits of one direction of a file.
+type stopper struct {
+	mu      sync.Mutex
+	stopped bool
+	wake    *os.File // closing it ends the wait that goes on
+}
+
+func (s *stopper) stop() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.stopped = true
+	if s.wake != nil {
+		_ = s.wake.Close() // nothing is written to it
+		s.wake = nil
+	}
+}
+
+func (s *stopper) isStopped() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.stopped
+}
+
+// start returns a file that becomes ready with stop. It is nil when the system
+// has no more descriptors, and the wait then ends after its step.
+func (s *stopper) start() *os.File {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.stopped {
+		return nil
+	}
+	r, w, err := os.Pipe()
+	if err != nil {
+		return nil
+	}
+	s.wake = w
+	return r
+}
+
+// end closes what start made.
+func (s *stopper) end(r *os.File) {
+	if r == nil {
+		return
+	}
+	_ = r.Close() // nothing was written through it
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.wake != nil {
+		_ = s.wake.Close() // as above
+		s.wake = nil
+	}
 }
 
 // SetReadDeadline ends the reads, whatever the time is.
 func (p *polledFile) SetReadDeadline(time.Time) error {
-	p.readStopped.Store(true)
+	p.reads.stop()
 	return nil
 }
 
 // SetWriteDeadline ends the writes, whatever the time is.
 func (p *polledFile) SetWriteDeadline(time.Time) error {
-	p.writeStopped.Store(true)
+	p.writes.stop()
 	return nil
 }
 
 func (p *polledFile) Read(b []byte) (int, error) {
-	n, err := p.try(&p.readStopped, unix.POLLIN, func(fd int) (int, error) { return unix.Read(fd, b) })
+	n, err := p.try(&p.reads, unix.POLLIN, func(fd int) (int, error) { return unix.Read(fd, b) })
 	if err == nil && n == 0 && len(b) > 0 {
 		return 0, io.EOF
 	}
@@ -84,7 +137,7 @@ func (p *polledFile) Read(b []byte) (int, error) {
 func (p *polledFile) Write(b []byte) (int, error) {
 	done := 0
 	for done < len(b) {
-		n, err := p.try(&p.writeStopped, unix.POLLOUT, func(fd int) (int, error) { return unix.Write(fd, b[done:]) })
+		n, err := p.try(&p.writes, unix.POLLOUT, func(fd int) (int, error) { return unix.Write(fd, b[done:]) })
 		if err != nil {
 			return done, err
 		}
@@ -93,23 +146,25 @@ func (p *polledFile) Write(b []byte) (int, error) {
 	return done, nil
 }
 
-// try calls fn until it does not have to wait, or until stopped is set.
-func (p *polledFile) try(stopped *atomic.Bool, events int16, fn func(fd int) (int, error)) (int, error) {
+// try calls fn until it does not have to wait, or until stop.
+func (p *polledFile) try(stop *stopper, events int16, fn func(fd int) (int, error)) (int, error) {
 	const step = 200 * time.Millisecond
 	raw, err := p.file.SyscallConn()
 	if err != nil {
 		return 0, fmt.Errorf("using the descriptor: %w", err)
 	}
-	for !stopped.Load() {
+	wake := stop.start()
+	defer stop.end(wake)
+	for !stop.isStopped() {
 		n, ready := 0, false
 		var ferr error
 		err := raw.Control(func(fd uintptr) {
-			ready = pollFile(int(fd), events, step)
+			ready = pollFile(int(fd), events, step, wake)
 			// A client that ends gives the file back in its old mode, and a
 			// call could then block for ever.
 			mode, err := unix.FcntlInt(fd, unix.F_GETFL, 0)
 			blocks := err != nil || mode&unix.O_NONBLOCK == 0
-			if stopped.Load() || blocks && (!ready || events != unix.POLLIN) {
+			if stop.isStopped() || blocks && (!ready || events != unix.POLLIN) {
 				ferr = unix.EINTR
 				if ready && blocks {
 					time.Sleep(step / 20)
