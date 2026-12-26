@@ -134,7 +134,7 @@ var hail = &policy{
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",
-			files: []string{"sockets_net.go", "sockets_tinygo_linux.go"},
+			files: []string{"sockets_net.go", "sockets_tinygo_linux.go", "refused_windows.go", "refused_other.go"},
 			rules: []string{"network", "system", "import"},
 			reason: "the sockets of the system are the part of Host that looks up names and opens connections, listeners and sockets of datagrams " +
 				"for nc and wget (D49, W157). A build by TinyGo on Linux makes the system calls of the sockets itself, " +

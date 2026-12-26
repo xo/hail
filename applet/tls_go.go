@@ -8,6 +8,7 @@ import (
 	"crypto/x509"
 	"errors"
 	"net"
+	"time"
 )
 
 // TLSClient starts TLS as a client on conn. It finishes the handshake even
@@ -61,6 +62,8 @@ func (inv *Invocation) TLSClient(ctx context.Context, conn net.Conn, o TLSOption
 		if len(problems) == 0 {
 			problems = append(problems, CertUnknownIssuer)
 		}
+	case roots == nil && unknownIssuer(certs[0], inter, now):
+		problems = append(problems, CertUnknownIssuer)
 	default:
 		problems = append(problems, CertInvalid)
 	}
@@ -68,4 +71,14 @@ func (inv *Invocation) TLSClient(ctx context.Context, conn net.Conn, o TLSOption
 		problems = append(problems, CertHostname)
 	}
 	return c, problems, nil
+}
+
+// unknownIssuer reports whether the certificate cert has no fault but its
+// authority. macOS checks a certificate itself when the roots are those of the
+// system, and Go gives most of its faults as a text with no type. Without any
+// root, Go checks the rest of the chain itself.
+func unknownIssuer(cert *x509.Certificate, inter *x509.CertPool, now time.Time) bool {
+	_, err := cert.Verify(x509.VerifyOptions{Roots: x509.NewCertPool(), Intermediates: inter, CurrentTime: now})
+	var unknown x509.UnknownAuthorityError
+	return errors.As(err, &unknown)
 }

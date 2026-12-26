@@ -45,7 +45,7 @@ func (systemSockets) Dial(ctx context.Context, network, local, address string, t
 	if err != nil {
 		return nil, socketError("dial", network, address, err)
 	}
-	return watchConn(ctx, c), nil
+	return watchConn(ctx, refusedUDP(c)), nil
 }
 
 // wsaENETDOWN is the error of Windows for a dead network. Windows also gives

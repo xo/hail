@@ -16,6 +16,8 @@ import (
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/xo/hail/vfs"
 )
 
 // testCert is a certificate with its key.
@@ -106,6 +108,43 @@ func TestTLSClientChain(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 			defer cancel()
 			_, problems, err := new(Invocation).TLSClient(ctx, client, TLSOptions{ServerName: "example.com", Roots: roots})
+			if err != nil {
+				t.Fatalf("expected no error, got: %v", err)
+			}
+			if !slices.Equal(problems, test.exp) {
+				t.Errorf("expected the faults %v, got: %v", test.exp, problems)
+			}
+		})
+	}
+}
+
+// TestTLSClientSystemRoots checks the faults that TLSClient reports when the
+// system holds the authorities. macOS and Windows check the chain themselves
+// then.
+func TestTLSClientSystemRoots(t *testing.T) {
+	const day = 24 * time.Hour
+	forged := newTestCert(t, "forged", nil, -9*day, 9*day, true)
+	for _, test := range []struct {
+		name   string
+		server string
+		exp    []CertProblem
+	}{
+		{"an authority that the system does not know", "example.com", []CertProblem{CertUnknownIssuer}},
+		{"another name", "other.example", []CertProblem{CertUnknownIssuer, CertHostname}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			leaf := newTestCert(t, test.server, forged, -day, day, false)
+			client, server := net.Pipe()
+			defer client.Close()
+			defer server.Close()
+			s := tls.Server(server, &tls.Config{Certificates: []tls.Certificate{{
+				Certificate: [][]byte{leaf.cert.Raw, forged.cert.Raw}, PrivateKey: leaf.key,
+			}}})
+			go func() { _ = s.Handshake() }()
+			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+			defer cancel()
+			inv := &Invocation{Host: SystemHost(), FS: vfs.OS(), Dir: "/"}
+			_, problems, err := inv.TLSClient(ctx, client, TLSOptions{ServerName: "example.com"})
 			if err != nil {
 				t.Fatalf("expected no error, got: %v", err)
 			}

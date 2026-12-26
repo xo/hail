@@ -325,8 +325,9 @@ func treeOf(t *testing.T, dir string, before map[string]string) string {
 	return b.String()
 }
 
-// refVersion returns the first line of curl --version, of the curl on PATH.
-func refVersion(t *testing.T) string {
+// refVersion returns the first line of curl --version, of the curl on PATH,
+// and whether that curl has the public suffix list.
+func refVersion(t *testing.T) (first string, psl bool) {
 	t.Helper()
 	var stdout bytes.Buffer
 	inv := &applet.Invocation{
@@ -339,8 +340,8 @@ func refVersion(t *testing.T) string {
 	if _, err := inv.Runner.Run(ctx, inv, inv.Args); err != nil {
 		t.Fatal(err)
 	}
-	first, _, _ := strings.Cut(stdout.String(), "\n")
-	return first
+	first, rest, _ := strings.Cut(stdout.String(), "\n")
+	return first, slices.Contains(strings.Fields(rest), "PSL")
 }
 
 // TestCompare runs curl of the host and the applet against the same
@@ -351,10 +352,16 @@ func TestCompare(t *testing.T) {
 	if _, err := finder.LookPath("curl"); err != nil {
 		t.Skip("no curl on PATH")
 	}
-	if v := refVersion(t); !strings.HasPrefix(v, "curl 8.24.") {
+	v, psl := refVersion(t)
+	if !strings.HasPrefix(v, "curl 8.24.") {
 		// The answers name the release, as in User-Agent, so only the
 		// release of the reference compares (D51).
 		t.Skipf("curl on PATH is not curl 8.24, the reference: %q", v)
+	}
+	if !psl {
+		// Such a curl, as that of OpenBSD, takes a cookie for a whole
+		// suffix such as co.uk.
+		t.Skip("curl on PATH has no public suffix list, as the reference has")
 	}
 	var tlsSrv *httptest.Server
 	tlsURL := func() string { return tlsSrv.URL }
