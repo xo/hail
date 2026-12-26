@@ -192,6 +192,14 @@ func (q *sigQueue) runsProgram() bool {
 	return len(q.children) > 0
 }
 
+// runsOneOf reports whether the subshell of the queue runs one program, which
+// is its process in bash, and that program is one of pids.
+func (q *sigQueue) runsOneOf(pids []int) bool {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	return q.direct.Load() && slices.ContainsFunc(pids, func(pid int) bool { return q.children[pid] })
+}
+
 // deliver sends the signal n to the process of the queue, as kill sends it
 // to a process. A subshell that runs one program gives the signal to the
 // program, as the program is the process of the subshell in bash. Any

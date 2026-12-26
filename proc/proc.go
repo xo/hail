@@ -234,7 +234,18 @@ func (p *Process) Wait() (Status, error) {
 // and Status.Continued tell the two changes that are not an end. Windows
 // has no stops, and there WaitChange waits for the end.
 func (p *Process) WaitChange() (Status, error) {
-	return p.waitChange()
+	st, _, err := p.nextChange(true)
+	return st, err
+}
+
+// PollChange gives the next change of the child, as WaitChange does, but does
+// not wait. It returns false when the child has no change to report. The system
+// keeps only the last stop or continue that no wait took, and forgets an older
+// one. So after a stop from WaitChange, the last change that PollChange gives
+// says whether the child is still stopped. PollChange follows the rule of
+// WaitChange: one goroutine at a time.
+func (p *Process) PollChange() (Status, bool, error) {
+	return p.nextChange(false)
 }
 
 // Status is how a child ended.

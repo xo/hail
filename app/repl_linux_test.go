@@ -30,6 +30,16 @@ import (
 // update writes the golden transcripts again.
 var update = flag.Bool("update", false, "write the golden transcripts of the pseudo-terminal tests")
 
+// jobGone is a file of the home directory that defines the function gone, which
+// ends the last job, writes "one", and returns when the job surely ended. The
+// system has the process of the job until the shell knows that it ended.
+const jobGone = `gone() {
+	kill $!
+	for ((n = 0; n < 1000; n++)); do kill -0 $! 2>/dev/null || break; sleep 0.01; done
+	echo one
+}
+`
+
 // sessions are the recorded sessions.
 func sessions() []session {
 	return []session{
@@ -579,10 +589,11 @@ func sessions() []session {
 			},
 		},
 		{
-			name:  "job-stop",
-			about: "Ctrl-Z stops the program in the foreground, which becomes a job, jobs lists it, bg makes it go on, fg brings it back, and Ctrl-C ends it, as in bash",
-			argv0: "bash",
-			args:  []string{"--norc"},
+			name:     "job-stop",
+			about:    "Ctrl-Z stops the program in the foreground, which becomes a job, jobs lists it, bg makes it go on, fg brings it back, and Ctrl-C ends it, as in bash",
+			argv0:    "bash",
+			args:     []string{"--norc"},
+			hideKeys: true,
 			steps: []step{
 				{send: "sleep 30; echo after" + keyEnter, expect: ""},
 				{send: keyCtrlZ, expect: "test$ "},
@@ -595,10 +606,11 @@ func sessions() []session {
 			},
 		},
 		{
-			name:  "job-stop-loop",
-			about: "Ctrl-Z in a loop stops its program and ends the loop, and kill ends the job, which the shell reports at the next prompt",
-			argv0: "bash",
-			args:  []string{"--norc"},
+			name:     "job-stop-loop",
+			about:    "Ctrl-Z in a loop stops its program and ends the loop, and kill ends the job, which the shell reports at the next prompt",
+			argv0:    "bash",
+			args:     []string{"--norc"},
+			hideKeys: true,
 			steps: []step{
 				{send: "for i in 1 2; do sleep 30; echo i=$i; done" + keyEnter, expect: ""},
 				{send: keyCtrlZ, expect: "test$ "},
@@ -609,10 +621,11 @@ func sessions() []session {
 			},
 		},
 		{
-			name:  "job-stop-pipeline",
-			about: "Ctrl-Z stops a pipeline, and fg and Ctrl-C end it",
-			argv0: "bash",
-			args:  []string{"--norc"},
+			name:     "job-stop-pipeline",
+			about:    "Ctrl-Z stops a pipeline, and fg and Ctrl-C end it",
+			argv0:    "bash",
+			args:     []string{"--norc"},
+			hideKeys: true,
 			steps: []step{
 				{send: "sleep 30 | cat" + keyEnter, expect: ""},
 				{send: keyCtrlZ, expect: "test$ "},
@@ -642,6 +655,74 @@ func sessions() []session {
 			},
 		},
 		{
+			name:  "job-notify-fg",
+			about: "with set -b, the shell does not report the end of a job that fg waits for, as bash does not",
+			argv0: "bash",
+			args:  []string{"--norc"},
+			steps: []step{
+				{send: "set -b; { sh -c 'kill -STOP $$' & } 2>/dev/null; for ((n = 0; n < 1000; n++)); do [[ $(jobs -s) ]] && break; sleep 0.01; done" + keyEnter, expect: "test$ "},
+				{send: "fg; echo a" + keyEnter, expect: "test$ "},
+				{send: "echo next" + keyEnter, expect: "test$ "},
+			},
+		},
+		{
+			name:  "job-prompt-command",
+			about: "a job that ends while PROMPT_COMMAND runs is reported after the last command of PROMPT_COMMAND and before the prompt, and so with set -b, as in bash 5.3",
+			argv0: "bash",
+			args:  []string{"--norc"},
+			files: map[string]string{"gone": jobGone},
+			steps: []step{
+				{send: `. ./gone; PROMPT_COMMAND='$c; c='` + keyEnter, expect: "test$ "},
+				{send: "{ sleep 30 & } 2>/dev/null; c=gone" + keyEnter, expect: "test$ "},
+				{send: `PROMPT_COMMAND=('$c' '${c:+echo} two; c=')` + keyEnter, expect: "test$ "},
+				{send: "{ sleep 30 & } 2>/dev/null; c=gone" + keyEnter, expect: "test$ "},
+				{send: "set -b; { sleep 30 & } 2>/dev/null; c=gone" + keyEnter, expect: "test$ "},
+				{send: "echo next" + keyEnter, expect: "test$ "},
+			},
+		},
+		{
+			name:  "job-prompt-expand",
+			about: "a job that ends while the commands of PS0 and PS1 run is reported before the next command of the line and before the prompt, as in bash 5.3",
+			argv0: "bash",
+			args:  []string{"--norc"},
+			files: map[string]string{"gone": jobGone},
+			steps: []step{
+				// The keys hold no text of the prompt, which the test waits
+				// for.
+				{send: `. ./gone; p=$PS1; PS1='$($c)$p'; { sleep 30 & } 2>/dev/null; c=gone` + keyEnter, expect: "test$ "},
+				{send: "c=" + keyEnter, expect: "test$ "},
+				{send: `PS1=$p; PS0='$($c)'; { sleep 30 & } 2>/dev/null; c=gone` + keyEnter, expect: "test$ "},
+				{send: "c=; echo a; echo b" + keyEnter, expect: "test$ "},
+			},
+		},
+		{
+			name:  "job-list",
+			about: "a job that ends in a list is reported before the next command after a ; or a new line, in a function and in eval too, but not after &&, nor in a trap, in a file of . and in POSIX mode, as in bash 5.3",
+			argv0: "bash",
+			args:  []string{"--norc"},
+			files: map[string]string{"gone": jobGone, "file": "gone; echo a; echo b\n"},
+			steps: []step{
+				{send: `. ./gone; f() { { sleep 30 & } 2>/dev/null; gone; echo a; }` + keyEnter, expect: "test$ "},
+				{send: "f; echo b" + keyEnter, expect: "test$ "},
+				{send: "eval 'f; echo b'" + keyEnter, expect: "test$ "},
+				{send: "{ sleep 30 & } 2>/dev/null; gone && echo a && echo b" + keyEnter, expect: "test$ "},
+				{send: "{ sleep 30 & } 2>/dev/null; . ./file && echo c; echo d" + keyEnter, expect: "test$ "},
+				{send: "trap '. ./file; echo c' USR1; { sleep 30 & } 2>/dev/null; kill -USR1 $$; echo d" + keyEnter, expect: "test$ "},
+				{send: "set -o posix; { sleep 30 & } 2>/dev/null; gone; echo a" + keyEnter, expect: "test$ "},
+			},
+		},
+		{
+			name:  "job-stop-background",
+			about: "the shell writes an empty line before the notice of a job that stopped in the background, as bash does",
+			argv0: "bash",
+			args:  []string{"--norc"},
+			steps: []step{
+				// The line ends only after the job stopped.
+				{send: "{ sh -c 'kill -STOP $$' & } 2>/dev/null; for ((n = 0; n < 1000; n++)); do [[ $(jobs -s) ]] && break; sleep 0.01; done" + keyEnter, expect: "test$ "},
+				{send: "echo next" + keyEnter, expect: "test$ "},
+			},
+		},
+		{
 			name:  "job-disown",
 			about: "disown takes a job out of the table of jobs",
 			argv0: "bash",
@@ -652,10 +733,11 @@ func sessions() []session {
 			},
 		},
 		{
-			name:  "read-interrupt",
-			about: "Ctrl-C ends a read from the terminal, and the shell shows its prompt with status 130",
-			argv0: "bash",
-			args:  []string{"--norc"},
+			name:     "read-interrupt",
+			about:    "Ctrl-C ends a read from the terminal, and the shell shows its prompt with status 130",
+			argv0:    "bash",
+			args:     []string{"--norc"},
+			hideKeys: true,
 			steps: []step{
 				{send: "read x; echo unreached" + keyEnter, expect: ""},
 				{send: keyCtrlC, expect: "test$ "},

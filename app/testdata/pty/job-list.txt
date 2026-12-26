@@ -1,0 +1,156 @@
+# hail pseudo-terminal transcript
+session: job-list
+about: a job that ends in a list is reported before the next command after a ; or a new line, in a function and in eval too, but not after &&, nor in a trap, in a file of . and in POSIX mode, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: . ./gone; f() { { sleep 30 & } 2>/dev/null; gone; echo a; }<Enter>
+screen:
+|test$ . ./gone; f() { { sleep 30 & } 2>/dev/null; gone; echo a; }
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: f; echo b<Enter>
+screen:
+|test$ . ./gone; f() { { sleep 30 & } 2>/dev/null; gone; echo a; }
+|test$ f; echo b
+|[1]+  Terminated                 sleep 30
+|one
+|a
+|b
+|test$
+|(cursor at row 7, column 7)
+
+## step 3
+send: eval 'f; echo b'<Enter>
+screen:
+|test$ . ./gone; f() { { sleep 30 & } 2>/dev/null; gone; echo a; }
+|test$ f; echo b
+|[1]+  Terminated                 sleep 30
+|one
+|a
+|b
+|test$ eval 'f; echo b'
+|[1]+  Terminated                 sleep 30
+|one
+|a
+|b
+|test$
+|(cursor at row 12, column 7)
+
+## step 4
+send: { sleep 30 & } 2>/dev/null; gone && echo a && echo b<Enter>
+screen:
+|test$ . ./gone; f() { { sleep 30 & } 2>/dev/null; gone; echo a; }
+|test$ f; echo b
+|[1]+  Terminated                 sleep 30
+|one
+|a
+|b
+|test$ eval 'f; echo b'
+|[1]+  Terminated                 sleep 30
+|one
+|a
+|b
+|test$ { sleep 30 & } 2>/dev/null; gone && echo a && echo b
+|[1]+  Terminated                 sleep 30
+|one
+|a
+|b
+|test$
+|(cursor at row 17, column 7)
+
+## step 5
+send: { sleep 30 & } 2>/dev/null; . ./file && echo c; echo d<Enter>
+screen:
+|test$ . ./gone; f() { { sleep 30 & } 2>/dev/null; gone; echo a; }
+|test$ f; echo b
+|[1]+  Terminated                 sleep 30
+|one
+|a
+|b
+|test$ eval 'f; echo b'
+|[1]+  Terminated                 sleep 30
+|one
+|a
+|b
+|test$ { sleep 30 & } 2>/dev/null; gone && echo a && echo b
+|[1]+  Terminated                 sleep 30
+|one
+|a
+|b
+|test$ { sleep 30 & } 2>/dev/null; . ./file && echo c; echo d
+|one
+|a
+|b
+|c
+|[1]+  Terminated                 sleep 30
+|d
+|test$
+|(cursor at row 24, column 7)
+
+## step 6
+send: trap '. ./file; echo c' USR1; { sleep 30 & } 2>/dev/null; kill -USR1 $$; echo d<Enter>
+screen:
+|one
+|a
+|b
+|test$ { sleep 30 & } 2>/dev/null; gone && echo a && echo b
+|[1]+  Terminated                 sleep 30
+|one
+|a
+|b
+|test$ { sleep 30 & } 2>/dev/null; . ./file && echo c; echo d
+|one
+|a
+|b
+|c
+|[1]+  Terminated                 sleep 30
+|d
+|test$ trap '. ./file; echo c' USR1; { sleep 30 & } 2>/dev/null; kill -USR1 $$; e
+|cho d
+|one
+|a
+|b
+|c
+|[1]+  Terminated                 sleep 30
+|d
+|test$
+|(cursor at row 24, column 7)
+
+## step 7
+send: set -o posix; { sleep 30 & } 2>/dev/null; gone; echo a<Enter>
+screen:
+|[1]+  Terminated                 sleep 30
+|one
+|a
+|b
+|test$ { sleep 30 & } 2>/dev/null; . ./file && echo c; echo d
+|one
+|a
+|b
+|c
+|[1]+  Terminated                 sleep 30
+|d
+|test$ trap '. ./file; echo c' USR1; { sleep 30 & } 2>/dev/null; kill -USR1 $$; e
+|cho d
+|one
+|a
+|b
+|c
+|[1]+  Terminated                 sleep 30
+|d
+|test$ set -o posix; { sleep 30 & } 2>/dev/null; gone; echo a
+|one
+|a
+|[1]+  Terminated                 sleep 30
+|test$
+|(cursor at row 24, column 7)
+
+exit: signal: killed

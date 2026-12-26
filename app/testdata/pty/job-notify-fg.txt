@@ -1,0 +1,49 @@
+# hail pseudo-terminal transcript
+session: job-notify-fg
+about: with set -b, the shell does not report the end of a job that fg waits for, as bash does not
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: set -b; { sh -c 'kill -STOP $$' & } 2>/dev/null; for ((n = 0; n < 1000; n++)); do [[ $(jobs -s) ]] && break; sleep 0.01; done<Enter>
+screen:
+|test$ set -b; { sh -c 'kill -STOP $$' & } 2>/dev/null; for ((n = 0; n < 1000; n+
+|+)); do [[ $(jobs -s) ]] && break; sleep 0.01; done
+|
+|[1]+  Stopped                    sh -c 'kill -STOP $$'
+|test$
+|(cursor at row 5, column 7)
+
+## step 2
+send: fg; echo a<Enter>
+screen:
+|test$ set -b; { sh -c 'kill -STOP $$' & } 2>/dev/null; for ((n = 0; n < 1000; n+
+|+)); do [[ $(jobs -s) ]] && break; sleep 0.01; done
+|
+|[1]+  Stopped                    sh -c 'kill -STOP $$'
+|test$ fg; echo a
+|sh -c 'kill -STOP $$'
+|a
+|test$
+|(cursor at row 8, column 7)
+
+## step 3
+send: echo next<Enter>
+screen:
+|test$ set -b; { sh -c 'kill -STOP $$' & } 2>/dev/null; for ((n = 0; n < 1000; n+
+|+)); do [[ $(jobs -s) ]] && break; sleep 0.01; done
+|
+|[1]+  Stopped                    sh -c 'kill -STOP $$'
+|test$ fg; echo a
+|sh -c 'kill -STOP $$'
+|a
+|test$ echo next
+|next
+|test$
+|(cursor at row 10, column 7)
+
+exit: signal: killed

@@ -41,6 +41,9 @@ type jobControl struct {
 	// once.
 	notices atomic.Bool
 	notify  atomic.Bool
+	// quiet counts the commands that run now and print no notice: those of
+	// PROMPT_COMMAND, of a trap and of a file of the builtin . (quietly).
+	quiet atomic.Int32
 	// table is the table of jobs of the shell at the top, and out the
 	// writer of the notices that print at once.
 	table *jobTable
@@ -197,10 +200,13 @@ func (s *Shell) giveTerminal(pgid int) {
 // the editor prints the notice through Shell.AtPrompt, and draws the line
 // again below it. bash writes the notice after the line.
 func (c *jobControl) changed(j *job) {
-	if !c.notices.Load() || !c.notify.Load() || c.table == nil {
+	if !c.notices.Load() || !c.notify.Load() || c.table == nil || c.quiet.Load() > 0 {
 		return
 	}
-	if wakePrompt(c.prompt.Load()) {
+	j.mu.Lock()
+	seen := j.notified || j.inFg
+	j.mu.Unlock()
+	if seen || wakePrompt(c.prompt.Load()) {
 		return
 	}
 	c.mu.Lock()
@@ -221,6 +227,37 @@ func (c *jobControl) asyncNotices() string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.table.notices(true, true)
+}
+
+// quietly turns the notices off, and returns the function that turns them on
+// again. bash runs PROMPT_COMMAND, a trap and the file of the builtin . as a
+// shell that is not interactive, and prints a job that changed only after them.
+// In a subshell, quietly does nothing, because a subshell prints no notice.
+func (s *Shell) quietly() func() {
+	if !s.isTop() {
+		return func() {}
+	}
+	c := &s.fam.ctl
+	c.quiet.Add(1)
+	return func() { c.quiet.Add(-1) }
+}
+
+// notifyInList prints the jobs that changed between two commands of a list, as
+// an interactive bash with job control does at each ; and at each new line of
+// the list, but not at &&, || and &. In POSIX mode, bash waits for the prompt.
+func (s *Shell) notifyInList() {
+	if s.opts.interactive && s.fam.ctl.quiet.Load() == 0 && !s.opts.on("posix") {
+		s.notifyJobs()
+	}
+}
+
+// NotifyJobs prints the jobs that ended or stopped since the last notice, for a
+// shell with job control. The reader of the commands calls it after it expanded
+// PS1, and before it shows the prompt. BeforePrompt prints the jobs that changed
+// before PROMPT_COMMAND, and NotifyJobs those that changed while
+// PROMPT_COMMAND and the commands of PS1 ran, as bash does.
+func (s *Shell) NotifyJobs() {
+	s.notifyJobs()
 }
 
 // notifyJobs prints the jobs of the shell at the top that changed since
@@ -294,13 +331,19 @@ func (t *jobTable) notices(async, cr bool) string {
 			continue
 		}
 		j.mu.Lock()
-		show := !j.notified && (j.state == jobDone || j.state == jobStopped)
+		stopped := j.state == jobStopped
+		show := !j.notified && !j.inFg && (stopped || j.state == jobDone)
 		if show {
 			j.notified = true
 		}
 		j.mu.Unlock()
 		if !show {
 			continue
+		}
+		if stopped {
+			// bash ends the line that the cursor is on, for a job that
+			// stopped.
+			b.WriteByte('\n')
 		}
 		b.WriteString(t.line(j, false, false, cr))
 		if j.ended() {
@@ -448,8 +491,9 @@ func (s *Shell) stopForeground(j *job) int {
 		s.jobs.mu.Unlock()
 		_, _ = io.WriteString(s.files.writer(2), "\n"+line)
 	}
-	// A loop ends when a job of the foreground stops in it, as in bash.
-	if s.loopDepth > 0 {
+	// A loop ends when SIGTSTP, the signal of Ctrl-Z, stops a job of the
+	// foreground in it, as in bash. After another signal it goes on.
+	if sig == sigTSTP && s.loopDepth > 0 {
 		s.breakLoops = true
 	}
 	return 128 + sig
@@ -458,6 +502,11 @@ func (s *Shell) stopForeground(j *job) int {
 // waitForeground waits for the job j that runs in the foreground, until it
 // ends or stops, as fg waits. It returns the status of the job.
 func (s *Shell) waitForeground(j *job) int {
+	defer func() {
+		j.mu.Lock()
+		j.inFg = false
+		j.mu.Unlock()
+	}()
 	for {
 		if j.ended() {
 			s.takeTerminal()
@@ -540,7 +589,10 @@ func (s *Shell) signalJob(j *job, sig int) {
 	if sig == 0 || j.ended() {
 		return
 	}
-	wasStopped, _ := j.stopped()
+	if sig == sigCONT {
+		s.sendContinue(j)
+		return
+	}
 	if j.pgid != 0 {
 		j.expectRelay(sig)
 		for _, q := range j.goroutines() {
@@ -555,22 +607,35 @@ func (s *Shell) signalJob(j *job, sig int) {
 		_ = sendSignal(-j.pgid, sig)
 	} else {
 		j.signalMembers(sig)
-		if sig == sigCONT || sig == sigTERM || sig == sigHUP {
-			j.continuePrograms()
-		}
 	}
-	if wasStopped && sig == sigCONT && s.opts.on("monitor") {
-		// kill that continues a stopped job acts as bg, as kill_pid of
-		// bash does: jobs shows the job running in the background at
-		// once, before the shell sees it go on.
+	if stopped, _ := j.stopped(); stopped && (sig == sigTERM || sig == sigHUP) {
+		s.continueJob(j)
+	}
+}
+
+// sendContinue sends SIGCONT to the job j, as kill -CONT %n does. kill that
+// continues a stopped job acts as bg, as kill_pid of bash does: jobs shows the
+// job running in the background at once.
+func (s *Shell) sendContinue(j *job) {
+	j.changeMu.Lock()
+	defer j.changeMu.Unlock()
+	if stopped, _ := j.stopped(); stopped {
 		j.mu.Lock()
 		j.background = true
 		j.mu.Unlock()
 		j.setRunning()
 	}
-	if stopped, _ := j.stopped(); stopped && (sig == sigTERM || sig == sigHUP) {
-		s.continueJob(j)
+	if j.pgid == 0 {
+		j.continueMembers()
+		return
 	}
+	for _, q := range j.goroutines() {
+		q.push(sigCONT)
+	}
+	for _, q := range j.unstarted() {
+		q.push(sigCONT)
+	}
+	j.continueGroup()
 }
 
 // goroutines returns the processes of the job that run in hail and not as
@@ -606,15 +671,20 @@ func (j *job) unstarted() []*sigQueue {
 }
 
 // continueJob makes the stopped job j go on, as bg does: it sends SIGCONT
-// to its process group, or to each program of it that stopped.
+// to its process group, or to each program of it that stopped. The job runs
+// before the signal goes out, as in start_job of bash. A program can stop again
+// at once, and its waiter then records the new stop. In the other order, the
+// waiter could see the new stop while the job was still stopped, and the shell
+// would then wait for a job that never changes.
 func (s *Shell) continueJob(j *job) {
+	j.changeMu.Lock()
+	defer j.changeMu.Unlock()
+	j.setRunning()
 	if j.pgid != 0 {
-		j.expectRelay(sigCONT)
-		_ = sendSignal(-j.pgid, sigCONT)
+		j.continueGroup()
 	} else {
 		j.continuePrograms()
 	}
-	j.setRunning()
 }
 
 // signalText returns the text of the signal n that ends or stops a

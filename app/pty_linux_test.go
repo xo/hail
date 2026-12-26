@@ -84,6 +84,12 @@ type session struct {
 	// sets it, so that a slow machine does not take the screen between the
 	// two.
 	ready string
+	// hideKeys makes the terminal write no ^C and ^Z for the keys that send a
+	// signal. Linux sends the signal first, and writes the ^C after it, only
+	// if the terminal still echoes then. On a busy host, the shell can show
+	// its prompt between the two, and turn the echo off. bash 5.3 lost the ^C
+	// in 4 of 200 runs of job-stop so.
+	hideKeys bool
 	// steps are the keys to send, in order.
 	steps []step
 	// check, when it is not nil, looks at the home directory after the
@@ -160,6 +166,20 @@ func openPTY() (int, *os.File, error) {
 	return fd, os.NewFile(uintptr(ffd), name), nil
 }
 
+// clearEchoCtl makes the pseudo-terminal fd echo a control key as its byte,
+// which moves nothing on the screen, and not as ^C.
+func clearEchoCtl(fd int) error {
+	tio, err := unix.IoctlGetTermios(fd, unix.TCGETS)
+	if err != nil {
+		return fmt.Errorf("reading the modes of the pseudo-terminal: %w", err)
+	}
+	tio.Lflag &^= unix.ECHOCTL
+	if err := unix.IoctlSetTermios(fd, unix.TCSETS, tio); err != nil {
+		return fmt.Errorf("setting the modes of the pseudo-terminal: %w", err)
+	}
+	return nil
+}
+
 // record runs the test binary as hail on a pseudo-terminal, in the home
 // directory home, sends the keys of each step, and returns the screen after each one. hail runs in a
 // process group of its own, which record kills at the end, so that nothing
@@ -181,6 +201,12 @@ func record(self, home string, s session) (*recording, error) {
 		return nil, err
 	}
 	defer unix.Close(leader)
+	if s.hideKeys {
+		if err := clearEchoCtl(leader); err != nil {
+			_ = follower.Close()
+			return nil, err
+		}
+	}
 	// A fixed environment, so that nothing of the person who runs the test
 	// reaches hail: not the inputrc, not the history, not config.yaml.
 	env := append([]string{

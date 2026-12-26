@@ -17,7 +17,7 @@ func start(string, []string, *Attr) (*Process, error) {
 	return nil, ErrNotSupported
 }
 
-// waitChange fails, because no child started.
-func (p *Process) waitChange() (Status, error) {
-	return Status{}, ErrNotSupported
+// nextChange fails, because no child started.
+func (p *Process) nextChange(bool) (Status, bool, error) {
+	return Status{}, false, ErrNotSupported
 }

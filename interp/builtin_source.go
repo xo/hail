@@ -106,7 +106,9 @@ func builtinSource(s *Shell, args []string) (int, error) {
 		hidden[trapDebug] = s.traps[trapDebug]
 		s.hidden = hidden
 	}
+	loud := s.quietly()
 	status, err := s.runInput(bytes.NewReader(data), false)
+	loud()
 	s.sourceDepth--
 	s.source, s.trapTag = savedSource, savedTag
 	popFrame()

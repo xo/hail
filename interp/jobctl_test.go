@@ -5,13 +5,21 @@ package interp
 import (
 	"bytes"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 	"testing"
 )
 
 // TestJobBuiltins checks jobs, fg, bg, disown and suspend in a shell
 // without a terminal, as the YAML cases run them.
 func TestJobBuiltins(t *testing.T) {
+	// The timeout of FreeBSD starts a program with SIGTSTP ignored, and then no
+	// child stops. Go keeps no record of that. A child of a process that
+	// handles the signal has the default action again.
+	stops := make(chan os.Signal, 1)
+	signal.Notify(stops, syscall.SIGTSTP)
+	t.Cleanup(func() { signal.Stop(stops) })
 	check(t, []scriptTest{
 		{name: "jobs lists a job that runs", script: `sleep 1 & jobs; kill %1; wait`,
 			stdout: "[1]+  Running                    sleep 1 &\n"},
@@ -53,6 +61,15 @@ func TestJobBuiltins(t *testing.T) {
 		// jobs.tests of bash lists the job at once, as bg would.
 		{name: "kill -s CONT makes a stopped job run in the background", script: `set -m; sh -c 'kill -STOP $$; sleep 2' & wait %1; kill -s CONT %1; jobs; { kill -9 %1; wait; } 2>/dev/null; echo end`,
 			stdout: "[1]+  Running                    sh -c 'kill -STOP $$; sleep 2' &\nend\n"},
+		// The shell must see each stop of a job that stops again at once
+		// (W249). A shell that misses one waits without end.
+		{name: "fg sees each stop of a job", script: `set -m; sh -c 'i=0; while [ $i -lt 500 ]; do i=$((i + 1)); kill -STOP $$; done' & wait %1; n=1; while fg >/dev/null; st=$?; [ $st -gt 128 ]; do n=$((n + 1)); done; echo "$n $st"`,
+			stdout: "500 0\n"},
+		// A test has no keeper, so kill sends SIGCONT to the program itself.
+		{name: "kill -s CONT ends one stop of a job", script: `set -m; sh -c 'i=0; while [ $i -lt 500 ]; do i=$((i + 1)); kill -STOP $$; done' & wait %1; n=1; while kill -s CONT %1; wait %1; st=$?; [ $st -gt 128 ]; do n=$((n + 1)); done; echo "$n $st"`,
+			stdout: "500 0\n"},
+		{name: "SIGTSTP ends a loop, and SIGSTOP does not", script: `set -m; for i in 1 2; do sh -c 'kill -STOP $$'; echo $i; done; for i in 1 2; do sh -c 'kill -TSTP $$'; echo $i; done; echo end; kill -9 %1 %2 %3`,
+			stdout: "1\n2\nend\n"},
 		{name: "a subshell lists the jobs of its parent", script: `sleep 1 & jobs | wc -l | tr -d ' '; kill %1; wait`, stdout: "1\n"},
 	})
 }

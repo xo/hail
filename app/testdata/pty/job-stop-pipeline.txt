@@ -19,7 +19,7 @@ screen:
 send: <Ctrl-Z>
 screen:
 |test$ sleep 30 | cat
-|^Z
+|
 |[1]+  Stopped                    sleep 30 | cat
 |test$
 |(cursor at row 4, column 7)
@@ -28,7 +28,7 @@ screen:
 send: jobs<Enter>
 screen:
 |test$ sleep 30 | cat
-|^Z
+|
 |[1]+  Stopped                    sleep 30 | cat
 |test$ jobs
 |[1]+  Stopped                    sleep 30 | cat
@@ -39,7 +39,7 @@ screen:
 send: fg %1<Enter>
 screen:
 |test$ sleep 30 | cat
-|^Z
+|
 |[1]+  Stopped                    sleep 30 | cat
 |test$ jobs
 |[1]+  Stopped                    sleep 30 | cat
@@ -52,13 +52,13 @@ screen:
 send: <Ctrl-C>
 screen:
 |test$ sleep 30 | cat
-|^Z
+|
 |[1]+  Stopped                    sleep 30 | cat
 |test$ jobs
 |[1]+  Stopped                    sleep 30 | cat
 |test$ fg %1
 |sleep 30 | cat
-|^C
+|
 |test$
 |(cursor at row 9, column 7)
 

@@ -235,9 +235,12 @@ func resume(pid int) error {
 	return nil
 }
 
-// waitChange waits for the child to end through the exec.Cmd. Windows has
-// no stops.
-func (p *Process) waitChange() (Status, error) {
+// nextChange waits for the child to end through the exec.Cmd. Windows has
+// no stops, so without wait there is nothing to report.
+func (p *Process) nextChange(wait bool) (Status, bool, error) {
+	if !wait {
+		return Status{}, false, nil
+	}
 	err := p.sys.cmd.Wait()
 	children.Delete(p.Pid)
 	groupsMu.Lock()
@@ -249,7 +252,7 @@ func (p *Process) waitChange() (Status, error) {
 	_ = windows.CloseHandle(p.sys.job)
 	var exitErr *exec.ExitError
 	if err != nil && !errors.As(err, &exitErr) {
-		return Status{}, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
+		return Status{}, false, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
 	}
-	return windowsStatus(uint32(p.sys.cmd.ProcessState.ExitCode()), syscall.Signal(p.sys.killed.Load())), nil
+	return windowsStatus(uint32(p.sys.cmd.ProcessState.ExitCode()), syscall.Signal(p.sys.killed.Load())), true, nil
 }

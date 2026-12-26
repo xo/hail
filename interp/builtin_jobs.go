@@ -84,6 +84,12 @@ func builtinJobs(s *Shell, args []string) (int, error) {
 	if st, err := s.writeOut("jobs", tab.formatJobs(shown, long, pids, s.jobCR())); st != 0 || err != nil {
 		return st, err
 	}
+	if tab != s.jobs {
+		// The shell of the parent still reports its jobs, as the subshell of
+		// bash marks only its own copy of them. So a prompt that runs
+		// $(jobs) hides no notice.
+		return status, nil
+	}
 	for _, j := range shown {
 		j.mu.Lock()
 		j.notified = true
@@ -183,7 +189,7 @@ func builtinFg(s *Shell, args []string) (int, error) {
 	}
 	s.jobs.touch(j)
 	j.mu.Lock()
-	j.background = false
+	j.background, j.inFg = false, true
 	j.mu.Unlock()
 	s.giveTerminal(j.pgid)
 	if stopped, _ := j.stopped(); stopped {

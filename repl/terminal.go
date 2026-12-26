@@ -129,6 +129,7 @@ func (t *terminal) read() (string, error) {
 	// and the shell writes "exit" there. While rline waits for a key, a
 	// trap and a notice of set -b run at once (wakeAtPrompt).
 	prompt := t.sh.Prompt("PS1")
+	t.sh.NotifyJobs()
 	t.waiting.Store(true)
 	cols, rows := t.p.Size()
 	line, err := t.p.ReadLine(prompt)

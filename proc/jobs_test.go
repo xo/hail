@@ -41,6 +41,55 @@ func TestWaitChange(t *testing.T) {
 	noChildren(t)
 }
 
+// TestPollChange expects PollChange to give each change that WaitChange did not
+// take, without a wait. A shell depends on two rules of the system here: the
+// record of a continue is there when kill returns, and a new stop takes it away.
+func TestPollChange(t *testing.T) {
+	r, w := pipe(t)
+	c := startChild(t, sh, []string{"sh", "-c", "kill -STOP $$; read -r x; exit 3"}, &Attr{Files: []*os.File{r, nil, nil}})
+	kill := func(sig syscall.Signal) {
+		if err := syscall.Kill(c.p.Pid, sig); err != nil {
+			t.Fatal(err)
+		}
+	}
+	none := func(when string) {
+		if st, ok, err := c.p.PollChange(); ok || err != nil {
+			t.Fatalf("PollChange %s = %v, %t, %v, want no change", when, st, ok, err)
+		}
+	}
+	if st, err := c.p.WaitChange(); err != nil || !st.Stopped {
+		t.Fatalf("WaitChange = %v, %v, want a stop", st, err)
+	}
+	none("after the stop")
+	kill(syscall.SIGCONT)
+	if st, ok, err := c.p.PollChange(); !ok || err != nil || !st.Continued {
+		t.Fatalf("PollChange after SIGCONT = %v, %t, %v, want a continue", st, ok, err)
+	}
+	none("after the continue")
+	kill(syscall.SIGSTOP)
+	if st, err := c.p.WaitChange(); err != nil || !st.Stopped {
+		t.Fatalf("WaitChange = %v, %v, want the second stop", st, err)
+	}
+	kill(syscall.SIGCONT)
+	kill(syscall.SIGSTOP)
+	for i := 0; ; i++ {
+		st, err := c.p.WaitChange()
+		if err != nil || i > 1 {
+			t.Fatalf("WaitChange = %v, %v, want the third stop", st, err)
+		}
+		if st.Stopped {
+			break
+		}
+	}
+	none("after the third stop")
+	kill(syscall.SIGCONT)
+	_ = w.Close()
+	if st := c.wait(t); st.Code != 3 {
+		t.Errorf("Wait = %v, want exit status 3", st)
+	}
+	noChildren(t)
+}
+
 // TestWaitSkipsStops expects Wait to wait past a stop, for the end.
 func TestWaitSkipsStops(t *testing.T) {
 	c := startChild(t, sh, []string{"sh", "-c", "kill -STOP $$; exit 4"}, nil)

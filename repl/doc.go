@@ -48,7 +48,8 @@
 // Ctrl-C abandons the command list that runs. With job control, which
 // interp.Shell.SetTerminal turns on, Ctrl-Z stops the job in the
 // foreground. Before each prompt, interp.Shell.BeforePrompt prints the jobs
-// that ended or stopped.
+// that ended or stopped, and interp.Shell.NotifyJobs those that did so while
+// PROMPT_COMMAND and the commands of PS1 ran.
 //
 // While rline waits for a key, the shell runs what bash runs while readline
 // waits: the trap of a signal that readline catches, such as SIGWINCH, and

@@ -58,6 +58,9 @@ func (s *Shell) runList(l *syntax.CompoundList) error {
 		if err := s.runPending(); err != nil {
 			return err
 		}
+		if i < len(l.Items)-1 {
+			s.notifyInList()
+		}
 	}
 	return nil
 }

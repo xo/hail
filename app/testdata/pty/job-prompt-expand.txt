@@ -1,0 +1,52 @@
+# hail pseudo-terminal transcript
+session: job-prompt-expand
+about: a job that ends while the commands of PS0 and PS1 run is reported before the next command of the line and before the prompt, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: . ./gone; p=$PS1; PS1='$($c)$p'; { sleep 30 & } 2>/dev/null; c=gone<Enter>
+screen:
+|test$ . ./gone; p=$PS1; PS1='$($c)$p'; { sleep 30 & } 2>/dev/null; c=gone
+|[1]+  Terminated                 sleep 30
+|onetest$
+|(cursor at row 3, column 10)
+
+## step 2
+send: c=<Enter>
+screen:
+|test$ . ./gone; p=$PS1; PS1='$($c)$p'; { sleep 30 & } 2>/dev/null; c=gone
+|[1]+  Terminated                 sleep 30
+|onetest$ c=
+|test$
+|(cursor at row 4, column 7)
+
+## step 3
+send: PS1=$p; PS0='$($c)'; { sleep 30 & } 2>/dev/null; c=gone<Enter>
+screen:
+|test$ . ./gone; p=$PS1; PS1='$($c)$p'; { sleep 30 & } 2>/dev/null; c=gone
+|[1]+  Terminated                 sleep 30
+|onetest$ c=
+|test$ PS1=$p; PS0='$($c)'; { sleep 30 & } 2>/dev/null; c=gone
+|test$
+|(cursor at row 5, column 7)
+
+## step 4
+send: c=; echo a; echo b<Enter>
+screen:
+|test$ . ./gone; p=$PS1; PS1='$($c)$p'; { sleep 30 & } 2>/dev/null; c=gone
+|[1]+  Terminated                 sleep 30
+|onetest$ c=
+|test$ PS1=$p; PS0='$($c)'; { sleep 30 & } 2>/dev/null; c=gone
+|test$ c=; echo a; echo b
+|one[1]+  Terminated                 sleep 30
+|a
+|b
+|test$
+|(cursor at row 9, column 7)
+
+exit: signal: killed

@@ -88,9 +88,9 @@
 // # Job control
 //
 // [Process.WaitChange] reports a child that stops or goes on, as a shell
-// with job control waits for its jobs. hail waits for each child with
-// wait4 itself, and never with Wait of exec.Cmd, which does not report a
-// stop. [Attr.Setpgid] and [Attr.Foreground] give a child a process group
+// with job control waits for its jobs, and [Process.PollChange] reports a
+// change without a wait. hail waits for each child with wait4 itself, and
+// never with Wait of exec.Cmd, which does not report a stop. [Attr.Setpgid] and [Attr.Foreground] give a child a process group
 // and the terminal as it starts, and [SetForeground] gives the terminal
 // back to hail. [Attr.Setsid] starts a child in a session of its own, as a
 // test starts hail on a pseudo-terminal.

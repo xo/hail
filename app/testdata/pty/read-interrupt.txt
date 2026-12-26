@@ -19,7 +19,7 @@ screen:
 send: <Ctrl-C>
 screen:
 |test$ read x; echo unreached
-|^C
+|
 |test$
 |(cursor at row 3, column 7)
 
@@ -27,7 +27,7 @@ screen:
 send: echo $?<Enter>
 screen:
 |test$ read x; echo unreached
-|^C
+|
 |test$ echo $?
 |130
 |test$

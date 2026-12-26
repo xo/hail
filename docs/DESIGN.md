@@ -413,12 +413,20 @@ and `main`:
   never calls `Wait` of `exec.Cmd`. A job stops when one of its programs or
   its keeper stops. Its subshells stop before their next command, and go
   on with it.
+- `fg`, `bg` and `kill -s CONT` record that the job runs, and then send
+  `SIGCONT`, because a program can stop again at once. The lock `changeMu` of
+  the job covers both steps. A goroutine that waits for a process holds the same
+  lock while it records a stop, and first asks for a later change with
+  `proc.Process.PollChange`. So the shell loses no stop, and no old stop stops a
+  job that runs (W249).
 - Ctrl-Z makes the command of the foreground a job of the table, and the
   shell goes on with the next command of the line, as bash does. A loop
-  around the command ends. `jobs`, `fg`, `bg`, `disown`, `suspend`, `wait
-  -f`, the job specs and `compgen -j` follow bash. An interactive shell
-  prints the jobs that ended or stopped before each prompt, and with `set
-  -b` at once, in the formats of bash. A shell that is not interactive
+  around the command ends, but only after `SIGTSTP`. `jobs`, `fg`, `bg`,
+  `disown`, `suspend`, `wait -f`, the job specs and `compgen -j` follow bash.
+  An interactive shell
+  prints the jobs that ended or stopped before `PROMPT_COMMAND`, before the
+  prompt and after a `;` in a list (W291), and with `set -b` at once, in the
+  formats of bash. A shell that is not interactive
   prints that a signal ended a program of the foreground, as bash does.
 - `wait -n` found the jobs in a random order, because the runtime of Go
   runs the newest goroutine first. The shell now yields after it starts a

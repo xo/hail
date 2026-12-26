@@ -35,6 +35,8 @@ func (p *plain) read() (string, error) {
 	prompt := p.sh.Prompt("PS1")
 	var text strings.Builder
 	for {
+		// bash reports the jobs before PS2 too.
+		p.sh.NotifyJobs()
 		_, _ = io.WriteString(p.sh.Stderr(), stripMarks(prompt))
 		line, err := p.sh.ReadCommandLine()
 		switch {

@@ -19,7 +19,7 @@ screen:
 send: <Ctrl-Z>
 screen:
 |test$ for i in 1 2; do sleep 30; echo i=$i; done
-|^Z
+|
 |[1]+  Stopped                    sleep 30
 |test$
 |(cursor at row 4, column 7)
@@ -28,7 +28,7 @@ screen:
 send: kill %1; sleep 0.5<Enter>
 screen:
 |test$ for i in 1 2; do sleep 30; echo i=$i; done
-|^Z
+|
 |[1]+  Stopped                    sleep 30
 |test$ kill %1; sleep 0.5
 |
@@ -41,7 +41,7 @@ screen:
 send: echo next<Enter>
 screen:
 |test$ for i in 1 2; do sleep 30; echo i=$i; done
-|^Z
+|
 |[1]+  Stopped                    sleep 30
 |test$ kill %1; sleep 0.5
 |

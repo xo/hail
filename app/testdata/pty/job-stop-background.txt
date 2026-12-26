@@ -1,0 +1,33 @@
+# hail pseudo-terminal transcript
+session: job-stop-background
+about: the shell writes an empty line before the notice of a job that stopped in the background, as bash does
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: { sh -c 'kill -STOP $$' & } 2>/dev/null; for ((n = 0; n < 1000; n++)); do [[ $(jobs -s) ]] && break; sleep 0.01; done<Enter>
+screen:
+|test$ { sh -c 'kill -STOP $$' & } 2>/dev/null; for ((n = 0; n < 1000; n++)); do
+|[[ $(jobs -s) ]] && break; sleep 0.01; done
+|
+|[1]+  Stopped                    sh -c 'kill -STOP $$'
+|test$
+|(cursor at row 5, column 7)
+
+## step 2
+send: echo next<Enter>
+screen:
+|test$ { sh -c 'kill -STOP $$' & } 2>/dev/null; for ((n = 0; n < 1000; n++)); do
+|[[ $(jobs -s) ]] && break; sleep 0.01; done
+|
+|[1]+  Stopped                    sh -c 'kill -STOP $$'
+|test$ echo next
+|next
+|test$
+|(cursor at row 7, column 7)
+
+exit: signal: killed

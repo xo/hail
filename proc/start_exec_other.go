@@ -13,15 +13,18 @@ import (
 	"syscall"
 )
 
-// waitChange waits for the child to end through the exec.Cmd. The platform
-// has no stops.
-func (p *Process) waitChange() (Status, error) {
+// nextChange waits for the child to end through the exec.Cmd. The platform
+// has no stops, so without wait there is nothing to report.
+func (p *Process) nextChange(wait bool) (Status, bool, error) {
+	if !wait {
+		return Status{}, false, nil
+	}
 	err := p.sys.cmd.Wait()
 	var exitErr *exec.ExitError
 	if err != nil && !errors.As(err, &exitErr) {
-		return Status{}, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
+		return Status{}, false, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
 	}
-	return statusOf(p.sys.cmd.ProcessState), nil
+	return statusOf(p.sys.cmd.ProcessState), true, nil
 }
 
 // setFiles gives Files to cmd. A nil entry stays a nil interface, so os/exec

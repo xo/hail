@@ -450,10 +450,21 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 	copied := make(chan struct{})
 	var detached atomic.Bool
 	go func() {
+		// A program of the foreground is a job itself, and any other program
+		// can be a part of the job of its shell.
+		own := j
+		if fj != nil {
+			own = fj
+		}
 		for {
 			st, err := p.WaitChange()
 			if err != nil {
 				st = proc.Status{Code: 127}
+			} else if st.Stopped || st.Continued {
+				st = own.programChanged(p, pr, st)
+				if own != nil && st.Stopped {
+					s.fam.ctl.changed(own)
+				}
 			}
 			if err == nil && !st.Stopped && !st.Continued {
 				// SIGCHLD goes into the queue before the shell can see
@@ -472,19 +483,11 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 					fj.programEnded(pr.pid, st)
 				}
 				pr.set(st)
-			} else {
-				pr.set(st)
-				if j != nil {
-					j.programChanged(pr)
-				}
-				if fj != nil {
-					fj.programChanged(pr)
-				}
 			}
-			if err != nil || st.Stopped || st.Continued {
-				if err != nil {
-					break
-				}
+			if err != nil {
+				break
+			}
+			if st.Stopped || st.Continued {
 				continue
 			}
 			if fj != nil {
@@ -551,7 +554,7 @@ func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
 		defer s.fam.busy.add(1)
 	}
 	for {
-		stopped, sig, ended, st := pr.state()
+		stopped, ended, st := pr.state()
 		if ended {
 			// The signals that the program sent to hail reach the queue
 			// before the shell goes on, as in bash.
@@ -568,10 +571,6 @@ func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
 			return exitStatus(st), st, true
 		}
 		if stopped && fj != nil && s.jobControl() {
-			// The waiter of the program records the stop in the job after
-			// it records it in the program. Record it here too, so that the
-			// status holds the signal whichever comes first.
-			fj.setStopped(sig)
 			return s.stopForeground(fj), st, false
 		}
 		select {

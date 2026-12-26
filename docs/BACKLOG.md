@@ -5101,13 +5101,42 @@ no user IDs. `applet/users_windows.go` now reads the token of the process, and
 gives the numbers of Git Bash. "Users outside Linux" of
 [APPLETS.md](APPLETS.md) holds the rules and the limits.
 
-## W249. fg can wait without end for a job that stops again at once
+## W249. fg can wait without end for a job that stops again at once: Done
 
 The YAML case "fg notices a job it continued stopping again" starts a job that
 stops itself two times. On 2026-12-26, on a host under load, `fg` did not return
 in 1 of 24 runs of a build of 2026-12-25, and in 1 of 3 full runs of the cases
-with a later build. The case passes on an idle host. The part of the shell that
-waits for a job must not miss the second stop.
+with a later build. The case passes on an idle host.
+
+`fg`, `bg` and `kill -s CONT` sent `SIGCONT` first, and then recorded that the
+job runs. The program could stop again between the two. The goroutine that waits
+for the program then found a job that was still stopped, and recorded nothing. The
+job then counted as running, and `fg` waited for a change that never came. On
+2026-12-27, a script ran `fg` for one job up to 2000 times. Without the change,
+each of 25 runs hung, after 326 calls of `fg` in all. With it, 50 runs made
+100,000 calls, and each call returned.
+
+The shell now records the new state first, as bash does. `changeMu` of the job
+also orders each change that a process reports and each `SIGCONT` that the shell
+sends. It closes three more gaps:
+
+- The keeper of the job also reports that it went on. This report could come
+  after the next stop of the program, and the shell then sent another `SIGCONT`.
+  macOS reports it also for a keeper that never stopped. The shell now ignores a
+  continue that it caused itself. On macOS, `fg` saw 561 of 1000 stops before the
+  change, and sees all of them now.
+- An old stop could reach the job after `fg`, and `fg` then returned while the job
+  ran. The waiter now asks the system for the last change, with
+  `Process.PollChange` of `proc`.
+- Without job control, a job that `kill -s CONT` continued stayed stopped in
+  hail, and its subshell never ran its next command.
+
+The kernels of Linux, macOS, FreeBSD, NetBSD and OpenBSD all record a continue
+before `kill` returns, and forget it at the next stop. `TestPollChange` checks both
+rules, and `TestStopsAgain` runs `fg` for 1000 stops.
+
+A loop now ends only when `SIGTSTP` stops a job of the foreground in it, as in
+bash. Before, every signal that stops a program ended it.
 
 ## W250. Python shows the local time in UTC
 
@@ -5562,6 +5591,33 @@ hail has. It now has the form of `guests/python` and `guests/perl`:
 
 No test ran on Windows, macOS or the BSDs after this change. The code passes
 `go vet` for each of them.
+
+## W291. Report the jobs around PROMPT_COMMAND when bash does: Done
+
+With `PROMPT_COMMAND='sleep 0.3'`, bash reports a job that ended meanwhile before
+the next prompt. hail reported it one prompt later. bash 5.3 looks for the jobs
+that changed at these points, and hail now does the same:
+
+- Before `PROMPT_COMMAND`.
+- After the last command of `PROMPT_COMMAND` and the commands of `PS1`, and before
+  the prompt.
+- After a `;` or a new line between two commands of a list, but not after `&&`,
+  `||` or `&`, and not in POSIX mode.
+
+The commands of `PROMPT_COMMAND`, a trap and a file of `.` report nothing while they
+run, with `set -b` too. bash also ends the line before the notice of a job that
+stopped, and `$(jobs)` in a prompt no longer hides a notice. With `set -b`, hail no
+longer reports a job twice when `fg` waits for it. The sessions
+`job-prompt-command`, `job-prompt-expand`, `job-list`, `job-notify-fg` and
+`job-stop-background` of `TestInteractive` hold the answers, which equal those of
+bash.
+
+Two differences stay:
+
+- bash also reports before `PS2`. hail does so without the line editor. With it,
+  `rline` reads all lines of a command, and the notice comes when the command runs.
+- In an interactive bash, `wait` with a process ID or a job reports the end of that
+  job. hail reports nothing.
 
 ## W296. Keep the history and the data file of z in the state directory: Done
 

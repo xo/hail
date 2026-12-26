@@ -611,30 +611,39 @@ func readFull(fd int, b []byte) (int, error) {
 	return n, nil
 }
 
-// waitChange waits for the child with wait4, and tells a stop and a
-// continue apart from an end.
-func (p *Process) waitChange() (Status, error) {
-	ws, err := wait4(p.Pid, syscall.WUNTRACED|syscall.WCONTINUED)
-	if err != nil {
-		return Status{}, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
+// nextChange takes the next change of the child with wait4, and tells a stop
+// and a continue apart from an end. Without wait, it returns false when the
+// child has no change.
+func (p *Process) nextChange(wait bool) (Status, bool, error) {
+	options := syscall.WUNTRACED | syscall.WCONTINUED
+	if !wait {
+		options |= syscall.WNOHANG
 	}
-	return waitStatus(ws), nil
+	pid, ws, err := wait4(p.Pid, options)
+	switch {
+	case err != nil:
+		return Status{}, false, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
+	case pid == 0:
+		return Status{}, false, nil
+	}
+	return waitStatus(ws), true, nil
 }
 
 // reap waits for a child that failed to start, so that it does not stay a
 // zombie.
 func reap(pid int) {
-	_, _ = wait4(pid, 0)
+	_, _, _ = wait4(pid, 0)
 }
 
 // wait4 waits for a change of the child pid that the options name, and
-// tries again when a signal interrupts the wait.
-func wait4(pid, options int) (syscall.WaitStatus, error) {
+// tries again when a signal interrupts the wait. It returns the process ID that
+// wait4 gives, which is 0 for a child without a change under WNOHANG.
+func wait4(pid, options int) (int, syscall.WaitStatus, error) {
 	var ws syscall.WaitStatus
 	for {
-		_, err := syscall.Wait4(pid, &ws, options, nil)
+		got, err := syscall.Wait4(pid, &ws, options, nil)
 		if !errors.Is(err, syscall.EINTR) {
-			return ws, err
+			return got, ws, err
 		}
 	}
 }

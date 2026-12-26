@@ -10,7 +10,9 @@ package interp
 //	sh.LoadHistory()
 //	for {
 //		if sh.BeforePrompt() { break }
-//		text := read(sh.Prompt("PS1"), sh.Prompt("PS2"), sh.Incomplete)
+//		ps1 := sh.Prompt("PS1")
+//		sh.NotifyJobs()
+//		text := read(ps1, sh.Prompt("PS2"), sh.Incomplete)
 //		if sh.RunInteractive(text) { break }
 //	}
 //	os.Exit(sh.Finish())
@@ -118,7 +120,8 @@ func (s *Shell) BeforePrompt() bool {
 // promptCommand runs the commands of PROMPT_COMMAND, as BeforePrompt says.
 func (s *Shell) promptCommand() bool {
 	s.fam.interrupted.Store(false)
-	// The jobs that changed since the last prompt.
+	// The jobs that changed since the last prompt. NotifyJobs prints those
+	// that change from here on.
 	s.notifyJobs()
 	s.reapCoprocs()
 	v := s.vars.lookup("PROMPT_COMMAND")
@@ -135,6 +138,7 @@ func (s *Shell) promptCommand() bool {
 		// bash ignores an associative array.
 		return false
 	}
+	defer s.quietly()()
 	restore := s.keepStatus()
 	// Each command starts at the last line that the shell read, as in
 	// bash, which runs it at the line where its count of lines stands.

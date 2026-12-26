@@ -252,6 +252,14 @@ type job struct {
 	done    chan struct{}
 	changed chan struct{}
 
+	// changeMu orders the changes of the processes of the job and the
+	// SIGCONT that the shell sends to them. The waiter of a process holds it
+	// from the last look at the system to the new state of the job, and the
+	// shell holds it while it makes the job run and sends SIGCONT. So a stop
+	// that comes after the SIGCONT always comes after the new state too. Take
+	// it before mu.
+	changeMu sync.Mutex
+
 	mu       sync.Mutex
 	status   int
 	finished bool
@@ -270,8 +278,13 @@ type job struct {
 	nohup bool
 	// background is true for a job that runs in the background.
 	background bool
-	// keeperStopped is true while the keeper is stopped.
-	keeperStopped bool
+	// inFg is true while fg waits for the job. fg reports the change of the
+	// job itself, so set -b prints no notice of it.
+	inFg bool
+	// keeperStopped is true while the keeper is stopped, and keeperContinued
+	// after the shell sent SIGCONT to its group, until the keeper shows its
+	// next change.
+	keeperStopped, keeperContinued bool
 	// flushes holds a channel for each flush of the keeper that waits for
 	// its answer, in the order of the requests.
 	flushes []chan struct{}
@@ -300,7 +313,6 @@ type program struct {
 
 	mu      sync.Mutex
 	stopped bool
-	stopSig int
 	ended   bool
 	status  proc.Status
 }
@@ -311,9 +323,6 @@ func (p *program) set(st proc.Status) {
 	switch {
 	case st.Stopped:
 		p.stopped = true
-		if sig, ok := st.Signal.(syscall.Signal); ok {
-			p.stopSig = int(sig)
-		}
 	case st.Continued:
 		p.stopped = false
 	default:
@@ -326,12 +335,12 @@ func (p *program) set(st proc.Status) {
 	}
 }
 
-// state returns whether the program stopped and with which signal,
-// whether it ended, and its status.
-func (p *program) state() (bool, int, bool, proc.Status) {
+// state returns whether the program stopped, whether it ended, and its
+// status.
+func (p *program) state() (bool, bool, proc.Status) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	return p.stopped, p.stopSig, p.ended, p.status
+	return p.stopped, p.ended, p.status
 }
 
 // newJob returns a job of the kind kind, with the command text.
@@ -447,17 +456,74 @@ func (j *job) addProgram(p *program) {
 	j.programs[p.pid] = p
 }
 
-// programChanged records a change of the program p of the job: a stop
-// stops the job, and an end forgets the program. The job goes on only
-// through fg, bg or a keeper that goes on, which make every program go on.
-func (j *job) programChanged(p *program) {
-	stopped, sig, ended, st := p.state()
-	switch {
-	case ended:
-		j.programEnded(p.pid, st)
-	case stopped:
-		j.setStopped(sig)
+// lastChange returns the last change of the process p: st, which p reported,
+// or a change that came after it. Between the report and the lock changeMu,
+// the shell can send SIGCONT, and st is then an old stop of a process that runs.
+// Every system records that a process went on before kill returns, and forgets
+// it when the process stops again. So the last change is true for a caller that
+// holds changeMu.
+func lastChange(p *proc.Process, st proc.Status) proc.Status {
+	for st.Stopped || st.Continued {
+		next, ok, err := p.PollChange()
+		if err != nil || !ok {
+			break
+		}
+		st = next
 	}
+	return st
+}
+
+// stopSignalOf returns the number of the signal that stopped a process with
+// the status st.
+func stopSignalOf(st proc.Status) int {
+	if sig, ok := st.Signal.(syscall.Signal); ok {
+		return int(sig)
+	}
+	return sigSTOP
+}
+
+// programChanged records st, a stop or a continue that the process p of the
+// program pr reported, and returns the last change of p. When that is an end,
+// it records nothing. A stop stops the job j. The job goes on only through fg,
+// bg, kill or a keeper that goes on, which make every program go on. The job
+// changes before the program shows its stop: otherwise the shell can run fg
+// first, and the stop that fg ended would then stop the job again. j is nil for
+// a program without a job.
+func (j *job) programChanged(p *proc.Process, pr *program, st proc.Status) proc.Status {
+	if j != nil {
+		j.changeMu.Lock()
+		defer j.changeMu.Unlock()
+		st = lastChange(p, st)
+		if st.Stopped {
+			j.setStopped(stopSignalOf(st))
+		}
+	}
+	if st.Stopped || st.Continued {
+		pr.set(st)
+	}
+	return st
+}
+
+// keeperChanged records st, a change that the keeper of the job reported, and
+// returns the last change of the keeper. A stop stops the job. A continue makes
+// the job go on, unless the shell sent the SIGCONT itself: the job then runs
+// already, and a program of it can be at its next stop.
+func (j *job) keeperChanged(st proc.Status) proc.Status {
+	j.changeMu.Lock()
+	defer j.changeMu.Unlock()
+	st = lastChange(j.keeper.Process, st)
+	j.mu.Lock()
+	own := j.keeperContinued
+	j.keeperStopped, j.keeperContinued = st.Stopped, false
+	j.mu.Unlock()
+	switch {
+	case st.Stopped:
+		j.setStopped(stopSignalOf(st))
+	case st.Continued && !own:
+		j.setRunning()
+		j.continuePrograms()
+	}
+	return st
 }
 
 // programEnded forgets the program pid of the job, which ended with st, and
@@ -699,23 +765,8 @@ func (s *Shell) watchKeeper(j *job) {
 			if err != nil {
 				return
 			}
-			switch {
-			case st.Stopped:
-				j.mu.Lock()
-				j.keeperStopped = true
-				j.mu.Unlock()
-				sig := sigSTOP
-				if n, ok := st.Signal.(syscall.Signal); ok {
-					sig = int(n)
-				}
-				j.setStopped(sig)
-				s.fam.ctl.changed(j)
-			case st.Continued:
-				j.mu.Lock()
-				j.keeperStopped = false
-				j.mu.Unlock()
-				j.continuePrograms()
-				j.setRunning()
+			switch st = j.keeperChanged(st); {
+			case st.Stopped, st.Continued:
 				s.fam.ctl.changed(j)
 			default:
 				if n, ok := st.Signal.(syscall.Signal); ok && !j.ended() {
@@ -731,18 +782,59 @@ func (s *Shell) watchKeeper(j *job) {
 	}()
 }
 
-// continuePrograms sends SIGCONT to each program of the job that stopped.
-func (j *job) continuePrograms() {
-	j.mu.Lock()
-	var pids []int
-	for pid, p := range j.programs {
-		if stopped, _, _, _ := p.state(); stopped {
-			pids = append(pids, pid)
-		}
-	}
-	j.mu.Unlock()
+// continuePrograms sends SIGCONT to each program of the job that stopped, and
+// returns their process IDs. The caller holds changeMu.
+func (j *job) continuePrograms() []int {
+	pids := j.takeStops()
 	for _, pid := range pids {
 		_ = sendSignal(pid, sigCONT)
+	}
+	return pids
+}
+
+// takeStops marks each program of the job that stopped as one that runs, for a
+// caller that sends SIGCONT to it, and returns their process IDs. Without the
+// mark, a second SIGCONT could end the next stop of the program. The caller
+// holds changeMu.
+func (j *job) takeStops() []int {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	var pids []int
+	for pid, p := range j.programs {
+		p.mu.Lock()
+		if p.stopped {
+			p.stopped = false
+			pids = append(pids, pid)
+		}
+		p.mu.Unlock()
+	}
+	return pids
+}
+
+// continueGroup sends SIGCONT to the process group of the job. The caller
+// holds changeMu.
+func (j *job) continueGroup() {
+	j.mu.Lock()
+	j.keeperStopped, j.keeperContinued = false, j.keeper != nil
+	j.mu.Unlock()
+	j.takeStops()
+	j.expectRelay(sigCONT)
+	_ = sendSignal(-j.pgid, sigCONT)
+}
+
+// continueMembers sends SIGCONT to each process of a job without a process
+// group, as kill %n does, and to each program of the job that stopped. A process
+// gets it one time. The caller holds changeMu.
+func (j *job) continueMembers() {
+	pids := j.continuePrograms()
+	qs := j.processes()
+	if len(qs) == 0 && j.root != nil {
+		qs = []*sigQueue{j.root}
+	}
+	for _, q := range qs {
+		if !q.runsOneOf(pids) {
+			q.deliver(sigCONT)
+		}
 	}
 }
 

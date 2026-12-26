@@ -1,0 +1,99 @@
+# hail pseudo-terminal transcript
+session: job-prompt-command
+about: a job that ends while PROMPT_COMMAND runs is reported after the last command of PROMPT_COMMAND and before the prompt, and so with set -b, as in bash 5.3
+
+## step 0
+send: 
+screen:
+|test$
+|(cursor at row 1, column 7)
+
+## step 1
+send: . ./gone; PROMPT_COMMAND='$c; c='<Enter>
+screen:
+|test$ . ./gone; PROMPT_COMMAND='$c; c='
+|test$
+|(cursor at row 2, column 7)
+
+## step 2
+send: { sleep 30 & } 2>/dev/null; c=gone<Enter>
+screen:
+|test$ . ./gone; PROMPT_COMMAND='$c; c='
+|test$ { sleep 30 & } 2>/dev/null; c=gone
+|one
+|[1]+  Terminated                 sleep 30
+|test$
+|(cursor at row 5, column 7)
+
+## step 3
+send: PROMPT_COMMAND=('$c' '${c:+echo} two; c=')<Enter>
+screen:
+|test$ . ./gone; PROMPT_COMMAND='$c; c='
+|test$ { sleep 30 & } 2>/dev/null; c=gone
+|one
+|[1]+  Terminated                 sleep 30
+|test$ PROMPT_COMMAND=('$c' '${c:+echo} two; c=')
+|bash: two: command not found
+|test$
+|(cursor at row 7, column 7)
+
+## step 4
+send: { sleep 30 & } 2>/dev/null; c=gone<Enter>
+screen:
+|test$ . ./gone; PROMPT_COMMAND='$c; c='
+|test$ { sleep 30 & } 2>/dev/null; c=gone
+|one
+|[1]+  Terminated                 sleep 30
+|test$ PROMPT_COMMAND=('$c' '${c:+echo} two; c=')
+|bash: two: command not found
+|test$ { sleep 30 & } 2>/dev/null; c=gone
+|one
+|two
+|[1]+  Terminated                 sleep 30
+|test$
+|(cursor at row 11, column 7)
+
+## step 5
+send: set -b; { sleep 30 & } 2>/dev/null; c=gone<Enter>
+screen:
+|test$ . ./gone; PROMPT_COMMAND='$c; c='
+|test$ { sleep 30 & } 2>/dev/null; c=gone
+|one
+|[1]+  Terminated                 sleep 30
+|test$ PROMPT_COMMAND=('$c' '${c:+echo} two; c=')
+|bash: two: command not found
+|test$ { sleep 30 & } 2>/dev/null; c=gone
+|one
+|two
+|[1]+  Terminated                 sleep 30
+|test$ set -b; { sleep 30 & } 2>/dev/null; c=gone
+|one
+|two
+|[1]+  Terminated                 sleep 30
+|test$
+|(cursor at row 15, column 7)
+
+## step 6
+send: echo next<Enter>
+screen:
+|test$ . ./gone; PROMPT_COMMAND='$c; c='
+|test$ { sleep 30 & } 2>/dev/null; c=gone
+|one
+|[1]+  Terminated                 sleep 30
+|test$ PROMPT_COMMAND=('$c' '${c:+echo} two; c=')
+|bash: two: command not found
+|test$ { sleep 30 & } 2>/dev/null; c=gone
+|one
+|two
+|[1]+  Terminated                 sleep 30
+|test$ set -b; { sleep 30 & } 2>/dev/null; c=gone
+|one
+|two
+|[1]+  Terminated                 sleep 30
+|test$ echo next
+|next
+|bash: two: command not found
+|test$
+|(cursor at row 18, column 7)
+
+exit: signal: killed

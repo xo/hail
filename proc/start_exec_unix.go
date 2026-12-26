@@ -84,19 +84,26 @@ func needsIgnore(attr *Attr) bool {
 	return false
 }
 
-// waitChange waits for the child with wait4, and tells a stop and a
-// continue apart from an end. os/exec does not report a stop, so hail
-// never calls Wait of the exec.Cmd, and releases its process once the
-// child ended.
-func (p *Process) waitChange() (Status, error) {
+// nextChange takes the next change of the child with wait4, and tells a stop
+// and a continue apart from an end. Without wait, it returns false when the
+// child has no change. os/exec does not report a stop, so hail never calls Wait
+// of the exec.Cmd, and releases its process once the child ended.
+func (p *Process) nextChange(wait bool) (Status, bool, error) {
+	options := unix.WUNTRACED | waitContinued
+	if !wait {
+		options |= unix.WNOHANG
+	}
 	var ws syscall.WaitStatus
 	for {
-		_, err := syscall.Wait4(p.Pid, &ws, unix.WUNTRACED|waitContinued, nil)
+		pid, err := syscall.Wait4(p.Pid, &ws, options, nil)
 		if errors.Is(err, syscall.EINTR) {
 			continue
 		}
 		if err != nil {
-			return Status{}, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
+			return Status{}, false, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
+		}
+		if pid == 0 {
+			return Status{}, false, nil
 		}
 		break
 	}
@@ -104,5 +111,5 @@ func (p *Process) waitChange() (Status, error) {
 	if !st.Stopped && !st.Continued {
 		_ = p.sys.cmd.Process.Release()
 	}
-	return st, nil
+	return st, true, nil
 }

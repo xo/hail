@@ -210,7 +210,9 @@ func (s *Shell) runTrap(n int, action string) error {
 		num = 67
 	}
 	s.setVar("BASH_TRAPSIG", strconv.Itoa(num))
+	loud := s.quietly()
 	_, err := s.runInputAt(strings.NewReader(action), false, base)
+	loud()
 	if hadSig {
 		s.setVar("BASH_TRAPSIG", oldSig)
 	} else {
