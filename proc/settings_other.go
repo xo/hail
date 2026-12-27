@@ -2,17 +2,28 @@
 
 package proc
 
-import "errors"
+import (
+	"errors"
+	"runtime"
+)
 
-// checkSettings fails on the first setting of s, because the platform
-// has none of them.
+// hasNice reports whether start gives the child the niceness of Settings, as
+// a priority class of Windows.
+const hasNice = runtime.GOOS == "windows" && runtime.Compiler != "tinygo"
+
+// checkSettings fails on the first setting of s that the platform lacks:
+// Windows has a niceness, and no platform has another setting.
 func checkSettings(s *Settings) error {
-	if !s.changes() {
+	rest := *s
+	if hasNice {
+		rest.Nice = 0
+	}
+	if !rest.changes() {
 		return nil
 	}
 	setting := SettingRoot
 	switch {
-	case s.Nice != 0:
+	case rest.Nice != 0:
 		setting = SettingNice
 	case s.SetIOPrio:
 		setting = SettingIOPrio

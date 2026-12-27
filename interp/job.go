@@ -183,6 +183,22 @@ func (f *family) remove(j *job) {
 	}
 }
 
+// releaseKeepers ends each stopped keeper as the shell ends. A keeper that runs
+// ends by itself then, but a stopped one would stay.
+func (f *family) releaseKeepers() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, j := range f.jobs {
+		j.mu.Lock()
+		if j.keeper != nil && !j.finished && (j.keeperStopped || j.keeperStopping) {
+			j.keeperStopped, j.keeperStopping, j.keeperContinued = false, false, true
+			j.keeper.Release()
+			_ = sendSignal(j.keeper.Pid, sigCONT)
+		}
+		j.mu.Unlock()
+	}
+}
+
 // ownGroup reports whether the process of q runs in a job with a process
 // group of its own.
 func (f *family) ownGroup(q *sigQueue) bool {
@@ -285,6 +301,12 @@ type job struct {
 	// after the shell sent SIGCONT to its group, until the keeper shows its
 	// next change.
 	keeperStopped, keeperContinued bool
+	// keeperStopping is true after the shell sent SIGSTOP to the keeper
+	// (stopKeeper), until the keeper stops or the shell makes it go on.
+	keeperStopping bool
+	// keeperMoved is closed at the next change of the keeper, for stopSelf. It
+	// is nil until stopSelf asks for it.
+	keeperMoved chan struct{}
 	// flushes holds a channel for each flush of the keeper that waits for
 	// its answer, in the order of the requests.
 	flushes []chan struct{}
@@ -315,14 +337,26 @@ type program struct {
 	stopped bool
 	ended   bool
 	status  proc.Status
+	// stops counts the stops of the program. own is true after the shell sent
+	// SIGCONT to the program, until its next change.
+	stops int
+	own   bool
+	// wentOn is the time when the shell saw two stops with no SIGCONT of its
+	// own between them, until the keeper shows its copy of that signal.
+	wentOn time.Time
 }
 
 // set records the status st of the program, and tells its shell.
 func (p *program) set(st proc.Status) {
 	p.mu.Lock()
+	if st.Stopped && p.stopped && !p.own {
+		p.wentOn = time.Now()
+	}
+	p.own = false
 	switch {
 	case st.Stopped:
 		p.stopped = true
+		p.stops++
 	case st.Continued:
 		p.stopped = false
 	default:
@@ -366,7 +400,7 @@ func (j *job) end() {
 	j.wakeTable()
 	if j.keeper != nil {
 		j.keeper.Release()
-		if j.keeperStopped {
+		if j.keeperStopped || j.keeperStopping {
 			// A stopped keeper reads nothing until it goes on.
 			_ = sendSignal(j.keeper.Pid, sigCONT)
 		}
@@ -484,8 +518,8 @@ func stopSignalOf(st proc.Status) int {
 
 // programChanged records st, a stop or a continue that the process p of the
 // program pr reported, and returns the last change of p. When that is an end,
-// it records nothing. A stop stops the job j. The job goes on only through fg,
-// bg, kill or a keeper that goes on, which make every program go on. The job
+// it records nothing. A stop stops the job j. When another process makes the
+// program go on, the job goes on if nothing of it is stopped (goOn). The job
 // changes before the program shows its stop: otherwise the shell can run fg
 // first, and the stop that fg ended would then stop the job again. j is nil for
 // a program without a job.
@@ -501,44 +535,238 @@ func (j *job) programChanged(p *proc.Process, pr *program, st proc.Status) proc.
 	if st.Stopped || st.Continued {
 		pr.set(st)
 	}
+	switch {
+	case j == nil:
+	case st.Stopped:
+		j.stopKeeper()
+	case st.Continued:
+		j.goOn()
+	}
 	return st
+}
+
+// direct reports whether the job is one command. In bash, the program is then
+// the process of the job. In hail, the job has the program and its keeper, and
+// the shell stops the keeper with the program and makes it go on with it. So
+// another process sees the job stop, and can make it go on.
+func (j *job) direct() bool {
+	return j.root != nil && j.root.direct.Load()
+}
+
+// stopKeeper stops the keeper of a job of one command, whose program stopped.
+// The caller holds changeMu.
+func (j *job) stopKeeper() {
+	if j.keeper == nil || !j.direct() {
+		return
+	}
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.keeperStopped || j.keeperStopping || j.finished {
+		return
+	}
+	j.keeperStopping = true
+	_ = sendSignal(j.keeper.Pid, sigSTOP)
+}
+
+// continueKeeper sends SIGCONT to the keeper of the job when it is stopped. The
+// caller holds changeMu.
+func (j *job) continueKeeper() {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	if j.keeper == nil || !j.keeperStopped && !j.keeperStopping {
+		return
+	}
+	j.keeperStopped, j.keeperStopping, j.keeperContinued = false, false, true
+	_ = sendSignal(j.keeper.Pid, sigCONT)
+}
+
+// goOn makes the stopped job run after a part of it went on or ended, when no
+// other part of it is stopped. The caller holds changeMu.
+func (j *job) goOn() {
+	direct := j.direct()
+	j.mu.Lock()
+	stopped := j.keeperStopped && !direct
+	for _, p := range j.programs {
+		p.mu.Lock()
+		stopped = stopped || p.stopped
+		p.wentOn = time.Time{}
+		p.mu.Unlock()
+	}
+	if !stopped && j.state == jobStopped && j.table != nil && !j.inFg {
+		// A job of the foreground that stopped goes on in the background.
+		j.background = true
+	}
+	j.mu.Unlock()
+	if stopped {
+		return
+	}
+	j.setRunning()
+	if direct {
+		j.continueKeeper()
+	}
 }
 
 // keeperChanged records st, a change that the keeper of the job reported, and
 // returns the last change of the keeper. A stop stops the job. A continue makes
-// the job go on, unless the shell sent the SIGCONT itself: the job then runs
-// already, and a program of it can be at its next stop.
+// the job go on (keeperWentOn), unless the shell sent the SIGCONT itself: the job
+// then runs already, and a program of it can be at its next stop.
 func (j *job) keeperChanged(st proc.Status) proc.Status {
 	j.changeMu.Lock()
 	defer j.changeMu.Unlock()
 	st = lastChange(j.keeper.Process, st)
 	j.mu.Lock()
-	own := j.keeperContinued
+	// After the shell sent SIGCONT and then SIGSTOP, the continue can come from
+	// either side of the stop. keeperWentOn waits for the stop.
+	own := j.keeperContinued && !j.keeperStopping
 	j.keeperStopped, j.keeperContinued = st.Stopped, false
+	if st.Stopped {
+		j.keeperStopping = false
+	}
+	moved := j.keeperMoved
+	j.keeperMoved = nil
 	j.mu.Unlock()
 	switch {
 	case st.Stopped:
 		j.setStopped(stopSignalOf(st))
 	case st.Continued && !own:
-		j.setRunning()
-		j.continuePrograms()
+		j.keeperWentOn()
+	}
+	if moved != nil {
+		close(moved)
 	}
 	return st
+}
+
+const (
+	// continueWait is how long the shell waits for a program to go on by
+	// itself after its keeper went on.
+	continueWait = 10 * time.Millisecond
+	// samePause is the longest time between the reports of one SIGCONT by a
+	// program and by the keeper.
+	samePause = 100 * time.Millisecond
+	// stopWait is the longest time that stopSelf waits for the keeper to stop.
+	stopWait = time.Second
+)
+
+// keeperWentOn acts on a SIGCONT that another process sent to the stopped
+// keeper. The subshells of the job go on, and get the signal for their traps. A
+// job of one command gives the signal to its program. The caller holds changeMu.
+//
+// The other process can send SIGCONT to the group of the job. The program then
+// got the signal too, and it can be at its next stop when the shell gets here.
+// A second SIGCONT would end that stop. So the shell sends one only to a
+// program that does not go on by itself.
+func (j *job) keeperWentOn() {
+	if !j.direct() {
+		for _, q := range j.goroutines() {
+			q.push(sigCONT)
+		}
+		j.goOn()
+		return
+	}
+	j.mu.Lock()
+	var p *program
+	for _, p = range j.programs {
+	}
+	j.mu.Unlock()
+	if p == nil {
+		j.goOn()
+		return
+	}
+	p.mu.Lock()
+	stopped, stops, again := p.stopped, p.stops, time.Since(p.wentOn) < samePause
+	p.wentOn = time.Time{}
+	p.mu.Unlock()
+	switch {
+	case !stopped:
+		j.goOn()
+	case again:
+		j.stopKeeper()
+	default:
+		go j.continueLate(p, stops)
+	}
+}
+
+// continueLate sends SIGCONT to the program p, which was at its stop number
+// stops when the keeper went on, unless p goes on within continueWait or the
+// keeper stops again.
+func (j *job) continueLate(p *program, stops int) {
+	for start := time.Now(); ; time.Sleep(continueWait / 20) {
+		late := time.Since(start) >= continueWait
+		if j.continueOnce(p, stops, late) {
+			return
+		}
+	}
+}
+
+// continueOnce does one step of continueLate, and reports whether it was the
+// last one. late is true at the end of continueWait.
+func (j *job) continueOnce(p *program, stops int, late bool) bool {
+	j.changeMu.Lock()
+	defer j.changeMu.Unlock()
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.ended || !p.stopped || p.stops != stops || j.keeperStopped || j.finished {
+		return true
+	}
+	if !late {
+		return false
+	}
+	j.keeperStopping, p.own = false, true
+	_ = sendSignal(p.pid, sigCONT)
+	return true
+}
+
+// stopSelf stops the job that s runs, on the signal sig that its subshell sent
+// to itself, and waits until the job goes on. The keeper stops, as the process
+// of the subshell does in bash. Another process then sees the stop, and its
+// SIGCONT makes the keeper and the job go on. stopSelf reports false when s is
+// not the subshell of a job with a keeper.
+func (s *Shell) stopSelf(sig int) bool {
+	j := s.job
+	if j == nil || j.keeper == nil || j.root != s.pending {
+		return false
+	}
+	j.mu.Lock()
+	if j.keeperMoved == nil {
+		j.keeperMoved = make(chan struct{})
+	}
+	moved := j.keeperMoved
+	j.mu.Unlock()
+	if err := sendSignal(j.keeper.Pid, sig); err != nil {
+		return false
+	}
+	t := time.NewTimer(stopWait)
+	defer t.Stop()
+	select {
+	case <-moved:
+	case <-t.C:
+		// The system drops a SIGTSTP for an orphaned group.
+	}
+	j.pause()
+	return true
 }
 
 // programEnded forgets the program pid of the job, which ended with st, and
 // records the signal that ended it. The watcher of a program calls it
 // before the program shows its end. Otherwise the subshell that waits for
 // the program can finish the job first, and fg then finds no signal to
-// report.
+// report. SIGKILL can end a program that is stopped, and the job then goes on.
 func (j *job) programEnded(pid int, st proc.Status) {
+	j.changeMu.Lock()
+	defer j.changeMu.Unlock()
 	j.mu.Lock()
-	defer j.mu.Unlock()
 	delete(j.programs, pid)
 	if sig, ok := st.Signal.(syscall.Signal); ok {
 		j.termSig, j.core = int(sig), st.CoreDumped
 	} else {
 		j.termSig = 0
+	}
+	j.mu.Unlock()
+	if j.root != nil {
+		j.goOn()
 	}
 }
 
@@ -629,6 +857,9 @@ func (j *job) signalPid(sig int) {
 	switch qs := j.processes(); {
 	case len(qs) > 0:
 		qs[len(qs)-1].deliver(sig)
+	case j.keeper != nil && j.root != nil && !j.direct() && (sig == sigCONT || stopSignal(sig)):
+		// The keeper stops and goes on for the subshell (stopSelf).
+		_ = sendSignal(j.keeper.Pid, sig)
 	case j.root != nil:
 		j.root.deliver(sig)
 	default:
@@ -803,7 +1034,7 @@ func (j *job) takeStops() []int {
 	for pid, p := range j.programs {
 		p.mu.Lock()
 		if p.stopped {
-			p.stopped = false
+			p.stopped, p.own = false, true
 			pids = append(pids, pid)
 		}
 		p.mu.Unlock()
@@ -815,7 +1046,7 @@ func (j *job) takeStops() []int {
 // holds changeMu.
 func (j *job) continueGroup() {
 	j.mu.Lock()
-	j.keeperStopped, j.keeperContinued = false, j.keeper != nil
+	j.keeperStopped, j.keeperStopping, j.keeperContinued = false, false, j.keeper != nil
 	j.mu.Unlock()
 	j.takeStops()
 	j.expectRelay(sigCONT)
@@ -826,6 +1057,7 @@ func (j *job) continueGroup() {
 // group, as kill %n does, and to each program of the job that stopped. A process
 // gets it one time. The caller holds changeMu.
 func (j *job) continueMembers() {
+	j.continueKeeper()
 	pids := j.continuePrograms()
 	qs := j.processes()
 	if len(qs) == 0 && j.root != nil {
@@ -1129,6 +1361,7 @@ func (s *Shell) startJob(sub *Shell, j *job, direct bool, run func() error) erro
 		// The job ignores SIGINT and SIGQUIT again, whatever trap did
 		// before (childIgnores).
 		sub.sigFreed &^= sigBit(sigINT) | sigBit(sigQUIT)
+		sub.intFreed = false
 	}
 	sub.pending.direct.Store(direct)
 	sub.job = j

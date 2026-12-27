@@ -47,6 +47,7 @@ func TestMain(m *testing.M) {
 		// no_applets.
 		has := real || os.Getenv(withApplets) == "1"
 		hasApplets = func() bool { return has }
+		inherit(os.Args)
 		runApplet(os.Args)
 	}
 	// A copy of the test binary that is a starter or a keeper of hail,

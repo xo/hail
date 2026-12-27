@@ -105,7 +105,8 @@ type Attr struct {
 // fails with an [*AttrError] that wraps [errors.ErrUnsupported].
 type Settings struct {
 	// Nice adds to the niceness, as nice(2) does. The kernel keeps the
-	// result between -20 and 19.
+	// result between -20 and 19. On Windows, the result is a priority class
+	// (internal/winprio).
 	Nice int
 	// SetIOPrio gives the process the I/O priority IOPrio, as
 	// ioprio_set(2) takes it: the class in the bits from 13 up, and the
@@ -324,6 +325,7 @@ func Start(path string, argv []string, attr *Attr) (*Process, error) {
 	if err := checkEnter(attr); err != nil {
 		return nil, fmt.Errorf("starting %s: %w", path, err)
 	}
+	attr = tellIgnored(path, attr)
 	var p *Process
 	var err error
 	if needsStarter(path, argv, attr) {

@@ -160,6 +160,67 @@ func TestKillStatusAsBash(t *testing.T) {
 	})
 }
 
+// TestAsyncIntAsBash checks SIGINT in a job without job control, which ignores
+// it until trap changes it. bash 5.3.20 gave the answers. bash 5.3.0 crashed
+// (patch 5).
+func TestAsyncIntAsBash(t *testing.T) {
+	const windows = "Windows has no signals between processes"
+	checkScripts(t, []scriptFileTest{
+		{
+			name: "a reset ends the job",
+			script: "( trap - INT; kill -INT $BASHPID; echo no ) & wait $!; echo $?\n" +
+				"f() { trap - INT; kill -INT $BASHPID; echo no; }; f & wait $!; echo $?\n" +
+				"( trap '' INT; trap - INT; kill -INT $BASHPID; echo no ) & wait $!; echo $?\n" +
+				"( trap 'echo trap' INT; kill -INT $BASHPID; trap - INT; kill -INT $BASHPID; echo no ) & wait $!; echo $?\n" +
+				"( trap - INT; trap 'echo bye' EXIT; kill -INT $BASHPID; echo no ) & wait $!; echo $?\n" +
+				"trap '' INT; ( trap - INT; kill -INT $BASHPID; echo no ) & wait $!; echo $?\n",
+			want:    "130\n130\n130\ntrap\n130\nbye\n130\n130\n",
+			windows: windows,
+		},
+		{
+			name: "without a reset the job goes on",
+			script: "( kill -INT $BASHPID; echo on ) & wait $!; echo $?\n" +
+				"( trap - INT; trap '' INT; kill -INT $BASHPID; echo on ) & wait $!; echo $?\n" +
+				"( trap - QUIT; kill -QUIT $BASHPID; echo on ) & wait $!; echo $?\n",
+			want:    "on\n0\non\n0\non\n0\n",
+			windows: windows,
+		},
+		{
+			name: "a subshell of the job",
+			script: "( trap - INT; ( kill -INT $BASHPID; echo no ); echo $? ) & wait $!; echo $?\n" +
+				"( trap : INT; ( kill -INT $BASHPID; echo no ); echo $? ) & wait $!; echo $?\n" +
+				"( trap - INT; { kill -INT $BASHPID; echo no; } | cat; echo ${PIPESTATUS[0]} ) & wait $!; echo $?\n" +
+				"( trap - INT; ( kill -INT $BASHPID; echo on ) & wait $!; echo $? ) & wait $!; echo $?\n",
+			want:    "130\n0\n130\n0\n130\n0\non\n0\n0\n",
+			windows: windows,
+		},
+		{
+			name: "a program that runs ends first",
+			script: "( trap - INT; sleep 1; echo on ) & sleep .3; kill -INT $!; wait $!; echo $?\n" +
+				"( trap - INT; sh -c 'kill -INT $$'; echo on $? ) & wait $!; echo $?\n",
+			want:    "on\n0\non 130\n0\n",
+			windows: windows,
+		},
+	})
+}
+
+// TestPatchesOfBash checks what the patches 1 and 7 of bash 5.3 changed. bash
+// 5.3.20 gave the answers.
+func TestPatchesOfBash(t *testing.T) {
+	checkScripts(t, []scriptFileTest{
+		{
+			name:   "patch 1, wait -n in POSIX mode takes the process that it names",
+			script: "set -o posix\n(exit 7) & a=$!\nsleep .3\n(sleep .3; exit 3) & b=$!\nwait -n $b; echo $?\n",
+			want:   "3\n",
+		},
+		{
+			name:   "patch 7, a substitution in a redirection keeps the one before it",
+			script: "echo hello > log 2> \"${ echo errors; }\"; cat log\n",
+			want:   "hello\n",
+		},
+	})
+}
+
 // TestStatusInEvalAsBash checks that the text of eval sees the $? of the
 // command before it, and that a text without a command gives 0. A test of
 // the traps of modernish found it. bash 5.3.0 gave the answers.

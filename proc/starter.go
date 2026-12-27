@@ -278,7 +278,7 @@ func readAll(r *os.File, b []byte) (int, error) {
 // before it runs the child, which is the start-up of that process, as D7
 // allows.
 func RunStarter(args []string) bool {
-	if len(args) < 2 || args[1] != starterArg {
+	if !IsStarter(args) {
 		return false
 	}
 	if err := checkParent(); err != nil {
@@ -304,6 +304,12 @@ func RunStarter(args []string) bool {
 	}
 	runStarter(st)
 	return true
+}
+
+// IsStarter reports whether args are those of a starter or a keeper, for
+// which [RunStarter] does not return false.
+func IsStarter(args []string) bool {
+	return len(args) > 1 && args[1] == starterArg
 }
 
 // starter holds the arguments of a starter.

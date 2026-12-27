@@ -136,6 +136,9 @@ func (s *Shell) killPid(pid, sig int) (int, error) {
 		if sig == 0 {
 			return 0, nil
 		}
+		if stopSignal(sig) && s.traps[sig] == nil && s.stopSelf(sig) {
+			return 0, nil
+		}
 		if err := s.actOnOwn(sig); err != nil {
 			var exit *exitError
 			if errors.As(err, &exit) {

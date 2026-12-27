@@ -521,12 +521,21 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 	}
 	if sig, ok := st.Signal.(syscall.Signal); ok {
 		s.programKilled(p.Pid, int(sig), st.CoreDumped)
-	} else if t := s.traps[sigINT]; s.isTop() && s.fam.hub != nil && (t == nil || s.intReset) && !s.opts.interactive {
-		// A shell that is not interactive ignores a SIGINT that came while
-		// it waited for a program that did not die of it, as bash does.
+	} else if s.dropsInt() {
 		s.pending.drop(sigINT)
 	}
 	return status
+}
+
+// dropsInt reports whether s ignores a SIGINT that came while it waited for
+// a program that did not die of it, as bash does. A shell that traps SIGINT
+// does not, and neither does an interactive shell at the top.
+func (s *Shell) dropsInt() bool {
+	t := s.traps[sigINT]
+	if s.isTop() {
+		return s.fam.hub != nil && (t == nil || s.intReset) && !s.opts.interactive
+	}
+	return t == nil || t.inherited || s.intReset
 }
 
 // exitStatus returns the status of a program that ended, as $? gives it.
@@ -544,7 +553,8 @@ func exitStatus(st proc.Status) int {
 // and how it ended, and true. With job control, a program of the
 // foreground that stops makes its job fj a job of the table, and
 // waitProgram returns the status of the stop and false. A signal that ends
-// s also stops the wait, with false.
+// s also stops the wait, with false. SIGINT never stops it: the program can
+// handle it, and the shell looks at it after the program ends.
 func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
 	s.forwardSignals(pr.pid)
 	if s.busyRoot {
@@ -579,13 +589,13 @@ func (s *Shell) waitProgram(pr *program, fj *job) (int, proc.Status, bool) {
 			if s.forwardSignals(pr.pid) {
 				continue
 			}
-			if status := s.checkSignals(); status != 0 {
+			if status := s.checkSignalsBut(sigINT); status != 0 {
 				return status, proc.Status{}, false
 			}
 		case <-s.topWoken():
 			// A signal that ends the shell at the top ends hail, while
 			// this subshell on its goroutine waits.
-			if status := s.checkSignals(); status != 0 {
+			if status := s.checkSignalsBut(sigINT); status != 0 {
 				return status, proc.Status{}, false
 			}
 		}
@@ -738,7 +748,7 @@ func (s *Shell) childIgnores(n int) bool {
 		return true
 	case t != nil && !t.inherited:
 		return false
-	case s.ignoresInt(n):
+	case s.inIntJob(n):
 		return s.sigFreed&sigBit(n) == 0
 	case !s.fam.hub.softIgnored(n), stopSignal(n):
 		return false

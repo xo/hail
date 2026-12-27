@@ -48,6 +48,9 @@ func (s *Shell) end(status int) int {
 		// jobs as it ends.
 		s.hangUpJobs()
 	}
+	if s.isTop() {
+		s.fam.releaseKeepers()
+	}
 	s.releaseTerminal()
 	return status
 }

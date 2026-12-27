@@ -196,7 +196,8 @@ func (s *Shell) decodePrompt(text string, vars bool) string {
 		case 'v':
 			b.WriteString(bashRelease)
 		case 'V':
-			b.WriteString(bashRelease + ".0")
+			level, _, _ := strings.Cut(BashVersion, "(")
+			b.WriteString(level)
 		case 'w', 'W':
 			b.WriteString(quote(s.visible(s.promptDir(c == 'W'))))
 		case 'u':

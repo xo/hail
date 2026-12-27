@@ -31,7 +31,7 @@ func TestPromptExpansion(t *testing.T) {
 		{name: "failure shows the text", script: `p='[$((1 +))] \$'; echo "${p@P}"; echo after`,
 			stdout: "[$((1 +))] " + quoted + "\nafter\n", stderr: "bash: line 1: 1 +: arithmetic syntax error: operand expected (error token is \"+\")\n"},
 		{name: "shell name", script: `p='\s'; echo "${p@P}"`, stdout: "bash\n"},
-		{name: "version", script: `p='\v \V'; echo "${p@P}"`, stdout: "5.3 5.3.0\n"},
+		{name: "version", script: `p='\v \V'; echo "${p@P}"`, stdout: "5.3 5.3.20\n"},
 		{name: "date", script: `TZ=UTC; p='\D{%Y}'; [[ ${p@P} == $(date -u +%Y) ]] && echo same`, stdout: "same\n"},
 		{name: "posix zone", script: `declare -x TZ='<+0545>-5:45'; p='\D{%z %Z}'; echo "${p@P}"`, stdout: "+0545 +0545\n"},
 		{name: "ps4", script: `x=X; PS4='+$x\$ '; set -x; : a; set +x`, stderr: "+X" + dollar + " : a\n+X" + dollar + " set +x\n"},

@@ -7,6 +7,8 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -203,4 +205,59 @@ func sendUntil(t *testing.T, k *Keeper, sig syscall.Signal) syscall.Signal {
 	}
 	t.Fatalf("the keeper sent nothing back for %v", sig)
 	return 0
+}
+
+// TestStopsWithOtherWaiters waits for a child that stops many times while other
+// goroutines wait for children that do not change. The kernel of FreeBSD can
+// lose the wakeup of a thread in wait4 then, and WaitChange must still report
+// each stop (W306).
+func TestStopsWithOtherWaiters(t *testing.T) {
+	stops := 1000
+	if runtime.GOOS == "freebsd" {
+		stops = 30000
+	}
+	r, w := pipe(t)
+	var ended sync.WaitGroup
+	for range 3 {
+		c := startChild(t, sh, []string{"sh", "-c", "read -r x"}, &Attr{Files: []*os.File{r, nil, nil}})
+		c.waited = true
+		ended.Go(func() { _, _ = c.p.Wait() })
+	}
+	defer ended.Wait()
+	defer w.Close()
+	script := "i=0; while [ $i -lt " + strconv.Itoa(stops) + " ]; do i=$((i + 1)); kill -STOP $$; done"
+	c := startChild(t, sh, []string{"sh", "-c", script}, &Attr{})
+	c.waited = true
+	var seen atomic.Int64
+	done := make(chan error, 1)
+	go func() {
+		for {
+			st, err := c.p.WaitChange()
+			switch {
+			case err != nil || !st.Stopped && !st.Continued:
+				done <- err
+				return
+			case st.Stopped:
+				seen.Add(1)
+				_ = syscall.Kill(c.p.Pid, syscall.SIGCONT)
+			}
+		}
+	}()
+	for last := int64(-1); ; {
+		select {
+		case err := <-done:
+			if err != nil || seen.Load() != int64(stops) {
+				t.Errorf("WaitChange gave %d of %d stops, %v", seen.Load(), stops, err)
+			}
+			return
+		case <-time.After(5 * time.Second):
+			n := seen.Load()
+			if n == last {
+				_ = syscall.Kill(c.p.Pid, syscall.SIGKILL)
+				<-done
+				t.Fatalf("WaitChange does not report the stop after stop %d", n)
+			}
+			last = n
+		}
+	}
 }

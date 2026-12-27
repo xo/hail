@@ -130,6 +130,14 @@ func TestAppletDispatch(t *testing.T) {
 		// on.
 		{"fallback off", "PATH=/nonexistent; appletprobe; echo $?", "127\n", "bash: line 1: appletprobe: command not found\n", false},
 		{"fallback on", "PATH=/nonexistent; shopt -s applet_fallback; appletprobe; echo $?", "3\n", probe, false},
+		// type and command -v name an applet that runs without a file (W226).
+		{"fallback, type", "PATH=/nonexistent; shopt -s applet_fallback; type copy; type -t copy; type -p copy; echo $?; type -P copy; echo $?; command -v copy; command -V copy; type -a copy",
+			"copy is an applet of hail\napplet\n0\n1\ncopy\ncopy is an applet of hail\ncopy is an applet of hail\n", "", false},
+		{"fallback, type with a file", "shopt -s applet_fallback; command -v copy; type -a copy", bin + "/copy\ncopy is " + bin + "/copy\n", "", false},
+		{"fallback, type off", "PATH=/nonexistent; command -v copy; echo $?", "1\n", "", false},
+		{"fallback, type restricted", "PATH=/nonexistent; shopt -s applet_fallback; set -r; command -v copy; echo $?", "1\n", "", false},
+		{"fallback, type of a function", "copy() { :; }; PATH=/nonexistent; shopt -s applet_fallback; command -v copy; type -t copy", "copy\nfunction\n", "", false},
+		{"fallback, type lacking", "PATH=/nonexistent; shopt -s applet_fallback; command -v lacking; echo $?", "1\n", "", false},
 		// With hailapplets, the applet copy runs in place of the program
 		// copy (D118), and a path, a function and shopt -u still give what
 		// they name. A name without an applet runs its program.

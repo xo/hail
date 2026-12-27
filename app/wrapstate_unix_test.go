@@ -82,10 +82,9 @@ var wrappers = []struct {
 	{name: "env", cmd: `env X=1 env nice sh -c "$P"`},
 	{name: "xargs", cmd: `echo x | xargs env nice sh -c "$P"`, want: map[string]string{"file on 0": "-", "closed 0": "-"}},
 	// The applet nice starts env as a process, which is a copy of hail in
-	// $L. The runtime of Go does not tell that copy which signals it
-	// started with ignored, other than SIGHUP and SIGINT, and it opens
-	// /dev/null on a closed descriptor 0.
-	{name: "env", cmd: `PATH=$PATH:$L nice env sh -c "$P"`, want: map[string]string{"ignored": "-", "ignored QUIT": "-", "ignored TERM": "-", "closed 0": "-"}, link: true},
+	// $L. hail tells it which signals are ignored (D128). The runtime of Go
+	// opens /dev/null on a closed descriptor 0.
+	{name: "env", cmd: `PATH=$PATH:$L nice env sh -c "$P"`, want: map[string]string{"closed 0": "-"}, link: true},
 }
 
 // TestWrapperState runs a program through each wrapper with each kind of

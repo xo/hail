@@ -23,7 +23,7 @@ import (
 
 // BashVersion is the value of $BASH_VERSION: the release of bash that hail
 // follows, in the form that bash gives it (D9, D11).
-const BashVersion = "5.3.0(1)-release"
+const BashVersion = "5.3.20(1)-release"
 
 // Config is what a new shell starts with.
 type Config struct {
@@ -280,10 +280,16 @@ type Shell struct {
 	termsReset bool
 	// execing is true while exec starts its program.
 	execing bool
-	// intReset is true in a shell that is not interactive, which started
-	// with SIGINT ignored, after trap - INT. The trap still ignores SIGINT,
-	// but SIGINT ends the shell, as bash then puts its handler on it.
-	intReset   bool
+	// intReset is true in a shell that started with SIGINT ignored, after
+	// trap - INT, unless it is the shell at the top and interactive. The
+	// trap still ignores SIGINT, but SIGINT ends the shell, as bash then puts
+	// its handler on it.
+	intReset bool
+	// intFreed is true in a job that ignores SIGINT, after a trap command
+	// that does not ignore SIGINT, and in the subshells of the job. SIGINT
+	// without a trap then ends the subshell, as bash does since the patch 5
+	// of 5.3.
+	intFreed   bool
 	trapStatus *int
 	trapDepth  int
 	trapTag    string

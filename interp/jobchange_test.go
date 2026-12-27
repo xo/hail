@@ -106,3 +106,30 @@ func TestKeeperContinues(t *testing.T) {
 	}
 	stopped("after SIGCONT from another process", false)
 }
+
+// TestProgramContinues makes the programs of a stopped job go on with SIGCONT
+// from another process. The job goes on when none of its programs is stopped.
+func TestProgramContinues(t *testing.T) {
+	j := newJob(jobAsync, "sh | sh")
+	j.root = newSigQueue(0)
+	var ps [2]*proc.Process
+	var prs [2]*program
+	for i := range ps {
+		p, st := startStopped(t)
+		ps[i], prs[i] = p, &program{pid: p.Pid, changed: make(chan struct{}, 1)}
+		j.addProgram(prs[i])
+		j.programChanged(p, prs[i], st)
+	}
+	for i, p := range ps {
+		if stopped, _ := j.stopped(); !stopped {
+			t.Fatalf("the job runs after %d of its 2 stopped programs went on", i)
+		}
+		if err := syscall.Kill(p.Pid, syscall.SIGCONT); err != nil {
+			t.Fatal(err)
+		}
+		j.programChanged(p, prs[i], nextChange(t, p))
+	}
+	if stopped, _ := j.stopped(); stopped {
+		t.Error("the job is stopped, and its programs run")
+	}
+}

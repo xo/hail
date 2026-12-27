@@ -683,6 +683,7 @@ func (s *Shell) continueJob(j *job) {
 	if j.pgid != 0 {
 		j.continueGroup()
 	} else {
+		j.continueKeeper()
 		j.continuePrograms()
 	}
 }

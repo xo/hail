@@ -437,8 +437,14 @@ func (s *Shell) waitTop(done <-chan struct{}) {
 // the goroutine of the shell at the top also ends hail on a signal that
 // ends that shell, as bash ends while the process of the subshell goes on.
 func (s *Shell) checkSignals() int {
+	return s.checkSignalsBut(0)
+}
+
+// checkSignalsBut is checkSignals, but it leaves the signal but in the queue
+// for the next safe point.
+func (s *Shell) checkSignalsBut(but int) int {
 	for _, n := range s.pending.peek() {
-		if !s.endsAtOnce(n) {
+		if n == but || !s.endsAtOnce(n) {
 			continue
 		}
 		if s.isTop() {
@@ -448,14 +454,20 @@ func (s *Shell) checkSignals() int {
 		return 128 + n
 	}
 	if t := s.onTop; t != nil && t.fam.hub != nil {
-		return t.checkSignals()
+		return t.checkSignalsBut(but)
 	}
 	return 0
 }
 
 // ignoresInt reports whether s runs in a job that ignores SIGINT and
-// SIGQUIT, and n is one of them.
+// SIGQUIT, and n is one of them. trap can end this for SIGINT
+// (Shell.intFreed), but not for SIGQUIT.
 func (s *Shell) ignoresInt(n int) bool {
+	return s.inIntJob(n) && (n != sigINT || !s.intFreed)
+}
+
+// inIntJob is ignoresInt without what trap did in the job.
+func (s *Shell) inIntJob(n int) bool {
 	return (n == sigINT || n == sigQUIT) && s.job != nil && s.job.ignoreInt
 }
 

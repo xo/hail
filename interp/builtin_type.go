@@ -122,11 +122,20 @@ func (s *Shell) describe(b *strings.Builder, name string, o describeOpts) bool {
 		}
 		found = true
 	}
-	return s.describeFiles(b, name, o) || found
+	switch {
+	case s.describeFiles(b, name, o):
+		return true
+	case !found && s.appletFallback() && firstApplet(s.finder(), name) != nil:
+		// No file has the name, and the applet runs (W226).
+		s.describeApplet(b, name, o)
+		return true
+	}
+	return found
 }
 
 // describeApplet writes the applet name to b for describe, when hailapplets
-// runs it before a file on PATH (D118). It reports whether describe stops
+// runs it before a file on PATH (D118), or when PATH has no file for it and
+// applet_fallback is on. It reports whether describe stops
 // there, as describeBuiltin does. The applet has no file, so type -p prints
 // nothing for it.
 func (s *Shell) describeApplet(b *strings.Builder, name string, o describeOpts) bool {

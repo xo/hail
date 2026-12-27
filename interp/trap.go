@@ -486,7 +486,7 @@ func (s *Shell) freeSignal(n int, reset bool, action string) {
 		if action != "" {
 			s.sigFreed |= sigBit(n)
 		}
-	case s.ignoresInt(n):
+	case s.inIntJob(n):
 		if t == nil || t.action != "" {
 			s.sigFreed |= sigBit(n)
 		}

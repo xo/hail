@@ -7,15 +7,15 @@
 package proc
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"os/exec"
-	"os/signal"
 	"slices"
 	"syscall"
 
 	"golang.org/x/sys/unix"
+
+	"github.com/xo/hail/internal/sigdie"
 )
 
 // setFiles gives Files to cmd. A nil entry goes to os/exec as a nil
@@ -72,12 +72,12 @@ func sysProcGroup(attr *Attr) (*syscall.SysProcAttr, error) {
 // neither.
 func needsIgnore(attr *Attr) bool {
 	for _, sig := range attr.Ignore {
-		if !signal.Ignored(sig) {
+		if !sigdie.Ignored(sig) {
 			return true
 		}
 	}
 	for _, sig := range attr.Default {
-		if signal.Ignored(sig) && !slices.Contains(attr.Ignore, sig) {
+		if sigdie.Ignored(sig) && !slices.Contains(attr.Ignore, sig) {
 			return true
 		}
 	}
@@ -94,18 +94,12 @@ func (p *Process) nextChange(wait bool) (Status, bool, error) {
 		options |= unix.WNOHANG
 	}
 	var ws syscall.WaitStatus
-	for {
-		pid, err := syscall.Wait4(p.Pid, &ws, options, nil)
-		if errors.Is(err, syscall.EINTR) {
-			continue
-		}
-		if err != nil {
-			return Status{}, false, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
-		}
-		if pid == 0 {
-			return Status{}, false, nil
-		}
-		break
+	pid, err := waitChild(p.Pid, &ws, options, nil)
+	if err != nil {
+		return Status{}, false, fmt.Errorf("waiting for process %d: %w", p.Pid, err)
+	}
+	if pid == 0 {
+		return Status{}, false, nil
 	}
 	st := waitStatus(ws)
 	if !st.Stopped && !st.Continued && p.sys.cmd != nil {

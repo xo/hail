@@ -132,7 +132,9 @@
 // job of & runs in a subshell on a goroutine. When the shell is hail
 // itself, the job also gets a keeper, a copy of hail whose process ID is
 // the $! of the job, so that another program sees the job and signals it
-// (proc.Keeper). With set -m, a program of the foreground leads a process
+// (proc.Keeper). The keeper stops and goes on with a job of one command, or
+// with the subshell of the job, so that SIGCONT from another program makes
+// the job go on (job.goOn). With set -m, a program of the foreground leads a process
 // group of its own and gets the terminal, a job of & runs in the process
 // group of its keeper, and a pipeline or a subshell of the foreground gets
 // a keeper too, which leads its group. Shell.SetTerminal takes the
