@@ -10,7 +10,6 @@ import (
 	"strings"
 
 	"github.com/go-git/go-git/v6/plumbing/filemode"
-	"github.com/go-git/go-git/v6/plumbing/format/gitattributes"
 	"github.com/go-git/go-git/v6/plumbing/object"
 )
 
@@ -31,10 +30,20 @@ type treeFile struct {
 	entry object.TreeEntry
 }
 
-// attributes reads every file .gitattributes of the tree t. It returns the
-// lines that can change the content of a file, and every file of the tree
-// when there is such a line.
-func (g *git) attributes(r *repo, t *object.Tree) ([]gitattributes.MatchAttribute, []treeFile, error) {
+// attributes returns the lines of every file .gitattributes of the tree t,
+// and every file of the tree. It returns nil when no line can change the
+// content of a file.
+func (g *git) attributes(r *repo, t *object.Tree) (*attrRules, []treeFile, error) {
+	rules, files, err := g.attributeFiles(r, t)
+	if err != nil || !rules.has(special...) {
+		return nil, nil, err
+	}
+	return rules, files, nil
+}
+
+// attributeFiles reads every file .gitattributes of the tree t. It returns
+// their lines and every file of the tree.
+func (g *git) attributeFiles(r *repo, t *object.Tree) (*attrRules, []treeFile, error) {
 	var files, found []treeFile
 	w := object.NewTreeWalker(t, true, nil)
 	defer w.Close()
@@ -61,7 +70,7 @@ func (g *git) attributes(r *repo, t *object.Tree) ([]gitattributes.MatchAttribut
 	slices.SortStableFunc(found, func(a, b treeFile) int {
 		return strings.Count(a.name, "/") - strings.Count(b.name, "/")
 	})
-	var rules []gitattributes.MatchAttribute
+	rules := &attrRules{}
 	for _, f := range found {
 		var b bytes.Buffer
 		blob, err := r.BlobObject(f.entry.Hash)
@@ -74,43 +83,13 @@ func (g *git) attributes(r *repo, t *object.Tree) ([]gitattributes.MatchAttribut
 		if err := r.copyBlob(&b, f.entry.Hash); err != nil {
 			return nil, nil, err
 		}
-		var domain []string
-		if dir := path.Dir(f.name); dir != "." {
-			domain = strings.Split(dir, "/")
+		dir := path.Dir(f.name)
+		if dir == "." {
+			dir = ""
 		}
-		for line := range strings.Lines(b.String()) {
-			if !slices.ContainsFunc(special, func(s string) bool { return strings.Contains(line, s) }) {
-				continue
-			}
-			m, err := gitattributes.ParseAttributesLine(strings.TrimRight(line, "\r\n"), domain, len(domain) == 0)
-			if err == nil && m.Pattern != nil {
-				rules = append(rules, m)
-			}
-		}
-	}
-	if len(rules) == 0 {
-		return nil, nil, nil
+		rules.parse(b.String(), dir)
 	}
 	return rules, files, nil
-}
-
-// valueOf returns the value of the attribute name for the file p, or "".
-// An attribute that is only set has the value "set".
-func valueOf(m gitattributes.Matcher, p, name string) string {
-	list, ok := m.Match(strings.Split(p, "/"), []string{name})
-	if !ok {
-		return ""
-	}
-	a, ok := list[name]
-	switch {
-	case !ok:
-		return ""
-	case a.IsValueSet():
-		return a.Value()
-	case a.IsSet():
-		return "set"
-	}
-	return ""
 }
 
 // checkAttributes looks for files of the commit c that a checkout by go-git
@@ -122,14 +101,13 @@ func (g *git) checkAttributes(r *repo, c *object.Commit) error {
 		return err
 	}
 	rules, files, err := g.attributes(r, t)
-	if err != nil || len(rules) == 0 {
+	if err != nil || rules == nil {
 		return err
 	}
-	m := gitattributes.NewMatcher(rules)
 	skip, _ := parseBool(g.inv.Env.Get("GIT_LFS_SKIP_SMUDGE"))
 	var lfs, crlf, coded, ident []string
 	for _, f := range files {
-		if valueOf(m, f.name, "filter") == "lfs" && !skip {
+		if rules.valueOf(f.name, "filter") == "lfs" && !skip {
 			ok, err := r.isPointer(f.entry)
 			if err != nil {
 				return err
@@ -138,13 +116,13 @@ func (g *git) checkAttributes(r *repo, c *object.Commit) error {
 				lfs = append(lfs, f.name)
 			}
 		}
-		if valueOf(m, f.name, "eol") == "crlf" {
+		if rules.valueOf(f.name, "eol") == "crlf" {
 			crlf = append(crlf, f.name)
 		}
-		if v := valueOf(m, f.name, "working-tree-encoding"); v != "" && !strings.EqualFold(v, "utf-8") {
+		if v := rules.valueOf(f.name, "working-tree-encoding"); v != "" && !strings.EqualFold(v, "utf-8") {
 			coded = append(coded, f.name)
 		}
-		if valueOf(m, f.name, "ident") == "set" {
+		if rules.valueOf(f.name, "ident") == "set" {
 			ident = append(ident, f.name)
 		}
 	}

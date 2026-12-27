@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/go-git/go-git/v6/plumbing"
+	"github.com/go-git/go-git/v6/plumbing/object"
 	"github.com/xo/ox"
 )
 
@@ -41,7 +42,7 @@ type candidate struct {
 // describe is the command describe. go-git has none, and the maintainer
 // asked for this one (D124). It is written from the manual of Git.
 func (g *git) describe(args []string) error {
-	var tags, always, long, exact bool
+	var tags, always, long, exact, first, broken bool
 	var digits, mark string
 	var dirty bool
 	var match, exclude []string
@@ -50,6 +51,8 @@ func (g *git) describe(args []string) error {
 		Bool("always", "write the short name of the commit when there is no tag", ox.Bind(&always)).
 		String("abbrev", "write at least N digits of the commit, and only the tag for 0", ox.Spec("N"), ox.NoArg(true, ""), ox.OptionalValue("N"), ox.Bind(&digits)).
 		String("dirty", "add MARK, or -dirty, when a tracked file changed", ox.Spec("MARK"), ox.NoArg(true, "-dirty"), ox.OptionalValue("MARK"), ox.BindSet(&mark, &dirty)).
+		Bool("broken", "the same as --dirty, also when a submodule is damaged", ox.Bind(&broken)).
+		Bool("first-parent", "follow only the first parent of a merge", ox.Bind(&first)).
 		Bool("long", "write the count and the commit also for a tag of the commit itself", ox.Bind(&long)).
 		Bool("exact-match", "use only a tag of the commit itself", ox.Bind(&exact)).
 		Array("match", "use only the tags that match GLOB", ox.Spec("GLOB"), ox.Bind(&match)).
@@ -58,6 +61,9 @@ func (g *git) describe(args []string) error {
 		return err
 	}
 	ops = append(ops, after...)
+	if broken && !dirty {
+		dirty, mark = true, "-dirty"
+	}
 	n := -1
 	if digits != "" {
 		if n, err = strconv.Atoi(digits); err != nil || n < 0 {
@@ -95,36 +101,9 @@ func (g *git) describe(args []string) error {
 	if n < 0 {
 		n = g.abbrev(r)
 	}
-	labels, err := r.labels(match, exclude)
+	name, err := g.describeCommit(r, c, &describeOptions{tags, always, long, exact, first, n, match, exclude})
 	if err != nil {
 		return err
-	}
-	var name string
-	best, ok, at := candidate{}, false, c.Hash
-	if l, here := labels[c.Hash]; here && (tags || l.annotated) {
-		// for a tag of a tag, Git writes the name of the inner tag
-		best, ok, at = candidate{label: l}, true, l.target
-	} else if !exact && len(labels) > 0 {
-		if best, ok, err = g.nearest(r, c.Hash, labels, tags); err != nil {
-			return err
-		}
-	}
-	switch {
-	case ok && (n == 0 || best.count == 0 && !long):
-		name = best.name
-	case ok:
-		name = fmt.Sprintf("%s-%d-g%s", best.name, best.count, r.short(at, n))
-	case exact:
-		return fatalf("no tag exactly matches '%s'", c.Hash)
-	case always:
-		if n == 0 {
-			n = len(c.Hash.String())
-		}
-		name = r.short(c.Hash, n)
-	case len(labels) > 0 && !tags:
-		return fatalf("no tag with a message describes '%s'. Try --tags, which uses the others too", c.Hash)
-	default:
-		return fatalf("no tag describes '%s'. Try --always, or 'git fetch --tags' after a clone with --depth", c.Hash)
 	}
 	if dirty {
 		// a new file in a submodule does not count here, as it does in status
@@ -139,6 +118,89 @@ func (g *git) describe(args []string) error {
 	}
 	fmt.Fprintln(g.out, name)
 	return nil
+}
+
+// describeOptions say which tags describe a commit, and in which form. n is
+// how many digits of the commit there are, and 0 is for the tag alone.
+type describeOptions struct {
+	tags, always, long, exact, first bool
+	n                                int
+	match, exclude                   []string
+}
+
+// describeCommit returns the name of the commit c by the nearest tag.
+func (g *git) describeCommit(r *repo, c *object.Commit, o *describeOptions) (string, error) {
+	tags, always, long, exact, n := o.tags, o.always, o.long, o.exact, o.n
+	labels, err := r.labels(o.match, o.exclude)
+	if err != nil {
+		return "", err
+	}
+	best, ok, at := candidate{}, false, c.Hash
+	if l, here := labels[c.Hash]; here && (tags || l.annotated) {
+		// for a tag of a tag, Git writes the name of the inner tag
+		best, ok, at = candidate{label: l}, true, l.target
+	} else if !exact && len(labels) > 0 {
+		if best, ok, err = g.nearest(r, c.Hash, labels, tags, o.first); err != nil {
+			return "", err
+		}
+	}
+	switch {
+	case ok && (n == 0 || best.count == 0 && !long):
+		return best.name, nil
+	case ok:
+		return fmt.Sprintf("%s-%d-g%s", best.name, best.count, r.short(at, n)), nil
+	case exact:
+		return "", fatalf("no tag exactly matches '%s'", c.Hash)
+	case always:
+		if n == 0 {
+			n = len(c.Hash.String())
+		}
+		return r.short(c.Hash, n), nil
+	case len(labels) > 0 && !tags:
+		return "", fatalf("no tag with a message describes '%s'. Try --tags, which uses the others too", c.Hash)
+	default:
+		return "", fatalf("no tag describes '%s'. Try --always, or 'git fetch --tags' after a clone with --depth", c.Hash)
+	}
+}
+
+// describeField is %(describe) of a format. A project writes it into a file
+// that git archive fills in. The text is empty when no tag is there.
+func (g *git) describeField(r *repo, c *object.Commit, opts string) (string, error) {
+	o := &describeOptions{n: g.abbrev(r)}
+	opts, ok := strings.CutPrefix(opts, ":")
+	if !ok && opts != "" {
+		return "", fatalf("git of hail has no '%%(describe%s)' in a format", opts)
+	}
+	for f := range strings.SplitSeq(opts, ",") {
+		name, value, has := strings.Cut(f, "=")
+		var err error
+		switch name {
+		case "":
+		case "tags":
+			o.tags = true
+			if has {
+				o.tags, err = parseBool(value)
+			}
+		case "abbrev":
+			if o.n, err = strconv.Atoi(value); o.n > 0 {
+				o.n = max(4, o.n)
+			}
+		case "match":
+			o.match = append(o.match, value)
+		case "exclude":
+			o.exclude = append(o.exclude, value)
+		default:
+			err = errors.ErrUnsupported
+		}
+		if err != nil {
+			return "", fatalf("git of hail has no '%s' in %%(describe) of a format", f)
+		}
+	}
+	name, err := g.describeCommit(r, c, o)
+	if s := (*stop)(nil); errors.As(err, &s) {
+		return "", nil
+	}
+	return name, err
 }
 
 // labels returns the tag to use for each commit that has one. A tag with a
@@ -174,17 +236,19 @@ func (r *repo) labels(match, exclude []string) (map[plumbing.Hash]label, error) 
 }
 
 // nearest returns the tag that lacks the fewest of the commits that from
-// has. all is false to use only the tags with a message. It walks once, and
+// has. all is false to use only the tags with a message, and first is true to follow
+// only the first parent of a merge. It walks once, and
 // gives each commit a bit for each tag that has it.
 //
 // Git compares the tags at the moment when it has maxCandidates of them, or
 // all that there are, and then only completes the count of the best one. So
 // it can miss a tag that is a little nearer, and this function does the same.
-func (g *git) nearest(r *repo, from plumbing.Hash, labels map[plumbing.Hash]label, all bool) (best candidate, ok bool, err error) {
+func (g *git) nearest(r *repo, from plumbing.Hash, labels map[plumbing.Hash]label, all, first bool) (best candidate, ok bool, err error) {
 	w, err := g.newWalk(r, []plumbing.Hash{from}, nil)
 	if err != nil {
 		return best, false, err
 	}
+	w.firstParent = first
 	var list []candidate
 	in := map[plumbing.Hash]uint{}
 	// want holds the bits of the tags whose count is still open

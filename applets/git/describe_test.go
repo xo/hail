@@ -45,6 +45,7 @@ var describeForms = [][]string{
 
 // TestDescribe compares describe on tags of each kind.
 func TestDescribe(t *testing.T) {
+	t.Parallel()
 	realGit(t)
 	e := newEnv(t)
 	s := e.newStore("src.git")
@@ -126,6 +127,7 @@ func TestDescribe(t *testing.T) {
 
 // TestDescribeShallow compares describe in clones without their whole history.
 func TestDescribeShallow(t *testing.T) {
+	t.Parallel()
 	realGit(t)
 	e := newEnv(t)
 	s := e.newStore("src.git")
@@ -156,6 +158,7 @@ func TestDescribeShallow(t *testing.T) {
 
 // TestDescribeMany compares describe on more tags than it looks at.
 func TestDescribeMany(t *testing.T) {
+	t.Parallel()
 	realGit(t)
 	counts := []int{9, 10, 11, 14}
 	if runtime.GOOS != "linux" {
@@ -194,6 +197,7 @@ func TestDescribeMany(t *testing.T) {
 
 // TestDescribeModule compares --dirty with a submodule in each state.
 func TestDescribeModule(t *testing.T) {
+	t.Parallel()
 	realGit(t)
 	e := newEnv(t)
 	sub := e.newStore("sub.git")
@@ -217,6 +221,7 @@ func TestDescribeModule(t *testing.T) {
 // TestDescribeRandom compares describe on random histories with merges.
 // HAIL_DESCRIBE_RUNS sets how many.
 func TestDescribeRandom(t *testing.T) {
+	t.Parallel()
 	realGit(t)
 	runs := 12
 	if runtime.GOOS != "linux" {

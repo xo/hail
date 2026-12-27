@@ -74,6 +74,8 @@ func commands() []command {
 		{"pull", "fetch, and go forward to the new commit", (*git).pull},
 		{"push", "send commits to another repository", (*git).push},
 		{"submodule", "get the submodules, or list them", (*git).submodule},
+		{"sparse-checkout", "say that every file is checked out", (*git).sparseCheckout},
+		{"shortlog", "list the commits of each person", (*git).shortlog},
 		{"remote", "list or change the remote repositories", (*git).remote},
 		{"ls-remote", "list the references of a remote repository", (*git).lsRemote},
 		{"status", "list the files that changed", (*git).status},
@@ -86,7 +88,21 @@ func commands() []command {
 		{"ls-files", "list the tracked files", (*git).lsFiles},
 		{"rev-parse", "print the name of a commit, or a fact of the repository", (*git).revParse},
 		{"describe", "name a commit by the nearest tag before it", (*git).describe},
-		{"config", "print the configuration", (*git).config},
+		{"merge-base", "print the newest commit that two commits have in common", (*git).mergeBase},
+		{"archive", "write the files of a commit as a tar or a zip file", (*git).archive},
+		{"cat-file", "print an object, or a fact of it", (*git).catFile},
+		{"for-each-ref", "print a line for each reference, in a format", (*git).forEachRef},
+		{"show-ref", "list the references", (*git).showRef},
+		{"update-ref", "set or remove a reference", (*git).updateRef},
+		{"diff-index", "compare a commit with the files", (*git).diffIndex},
+		{"diff-files", "compare the next commit with the files", (*git).diffFiles},
+		{"diff-tree", "show the files that a commit changed", (*git).diffTree},
+		{"update-index", "name the tracked files that changed", (*git).updateIndex},
+		{"ls-tree", "list the files of a commit", (*git).lsTree},
+		{"hash-object", "print the name that a file has as an object", (*git).hashObject},
+		{"check-attr", "print the attributes of files", (*git).checkAttr},
+		{"symbolic-ref", "print or set the branch that HEAD names", (*git).symbolicRef},
+		{"config", "print or change the configuration", (*git).config},
 		{"add", "take the content of files for the next commit", (*git).add},
 		{"commit", "make a commit", (*git).commit},
 		{"rm", "remove tracked files", (*git).rm},
@@ -108,6 +124,8 @@ type git struct {
 	// skipNew leaves out a file that is not tracked when a command looks for
 	// changes in a submodule.
 	skipNew bool
+	// literal is true when a path of the command line is no pattern.
+	literal bool
 	// params holds the settings of -c.
 	params []setting
 	// settings holds the configuration without the one of the repository.
@@ -313,7 +331,10 @@ func (g *git) main(args []string) error {
 			return g.printVersion(args)
 		case "--help", "-h":
 			return g.help()
-		case "--no-pager", "-P", "--no-optional-locks", "--literal-pathspecs", "--no-advice":
+		case "--no-pager", "-P", "--no-optional-locks", "--no-advice", "--no-replace-objects":
+			continue
+		case "--literal-pathspecs":
+			g.literal = true
 			continue
 		case "-C":
 			if len(args) == 0 {
@@ -388,20 +409,19 @@ func (g *git) main(args []string) error {
 // missing says why the applet does not have a command of Git that people
 // and scripts often run.
 var missing = map[string]string{
-	"merge":           "the library go-git cannot merge two histories",
-	"rebase":          "the library go-git cannot rebase",
-	"stash":           "the library go-git cannot stash changes",
-	"cherry-pick":     "the library go-git cannot apply a commit",
-	"revert":          "the library go-git cannot apply a commit",
-	"apply":           "the library go-git cannot apply a patch. The command patch can",
-	"am":              "the library go-git cannot apply a patch",
-	"worktree":        "it works in one work tree only",
-	"sparse-checkout": "it always checks out every file",
-	"lfs":             "it does not get the files of LFS",
-	"difftool":        "it starts no other program. Use 'git diff'",
-	"mergetool":       "it cannot merge",
-	"bisect":          "it has no search for a commit",
-	"gc":              "it does not pack a repository again",
+	"merge":       "the library go-git cannot merge two histories",
+	"rebase":      "the library go-git cannot rebase",
+	"stash":       "the library go-git cannot stash changes",
+	"cherry-pick": "the library go-git cannot apply a commit",
+	"revert":      "the library go-git cannot apply a commit",
+	"apply":       "the library go-git cannot apply a patch. The command patch can",
+	"am":          "the library go-git cannot apply a patch",
+	"worktree":    "it works in one work tree only",
+	"lfs":         "it does not get the files of LFS",
+	"difftool":    "it starts no other program. Use 'git diff'",
+	"mergetool":   "it cannot merge",
+	"bisect":      "it has no search for a commit",
+	"gc":          "it does not pack a repository again",
 }
 
 // enter goes to the folder dir, as -C does.
@@ -441,7 +461,7 @@ func (g *git) help() error {
 		"The git of hail fetches the source of a project and checks it out. It is a\n"+
 		"small part of Git, made with the library go-git.\n\nCommands:\n")
 	for _, c := range commands() {
-		fmt.Fprintf(g.out, "  %-10s  %s\n", c.name, c.usage)
+		fmt.Fprintf(g.out, "  %-12s  %s\n", c.name, c.usage)
 	}
 	fmt.Fprintf(g.out, "\n'git COMMAND --help' shows the options of a command.\n")
 	return nil

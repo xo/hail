@@ -5854,15 +5854,9 @@ the exception of D124. With it, `jq --version` prints `jq-1.7.1`, and `make` of 
 gets its version alone. `TestDescribeRandom` compares it with Git on random histories
 with merges.
 
-Those builds also asked for three things that the applet does not have. None of them
-stopped a build:
-
-- `git cat-file blob COMMIT:go.mod`, by `go build` at a tag. The build goes on, and
-  the version in the binary is right.
-- `git for-each-ref --merged=COMMIT`, by `go build` at a commit without a tag. The
-  build goes on, and the version in the binary is `(devel)`. The commit and its time
-  are right.
-- `git symbolic-ref --short HEAD`, in a part of the Makefile of fzf for releases.
+Those builds also asked for `git cat-file`, `git for-each-ref` and `git symbolic-ref`,
+which the applet did not have. None of them stopped a build, but the version of a commit
+without a tag was `(devel)`. W300 added them.
 
 The tests pass on Linux, macOS, FreeBSD, NetBSD, OpenBSD and Windows 11. The first run
 on Windows, on 2026-12-27, found these faults, which are now corrected:
@@ -5912,6 +5906,40 @@ command, but it can miss a signal whose handler did not run yet. The comment of
 `flushSignals` in `interp/sighub_unix.go` says how. On FreeBSD, `TestTrapOrder` ran 25
 scripts 15 times on 2026-12-27, and 3 scripts printed the trap late or not at all. On
 Linux this needs a heavy load.
+
+## W300. The commands of git that go build and scripts of CI call: Done
+
+Done on 2026-12-27, as the maintainer asked. The applet `git` got `cat-file`,
+`for-each-ref`, `symbolic-ref` and the forms of `config` that write. "git" in
+[APPLETS.md](APPLETS.md) says what is in, and D124 gives the reasons.
+
+`go build` ran on 17 states of a repository: at a tag, after a tag, with a module in a
+folder, after a merge, with a changed file, and in a shallow clone. The only git on
+`PATH` was hail. `go version -m` printed the same as with Git 2.98.0 each time. The same
+held for fzf v0.60.0, and its Makefile found the branch.
+
+The tests compare each command with Git on fixed and on random repositories, and the
+changes of a configuration on random files. `TestGoBuild` builds a module with the
+applet as the only git.
+
+The maintainer then asked for the flags and commands that builds and scripts need, also
+when go-git does not have them. Rule 1 of D124 says how to decide. This came on the same
+day:
+
+- `tag` and `branch` list by the code of `for-each-ref`, with `--sort`, `--format`,
+  `--merged`, `--contains` and `--points-at`.
+- `archive` and `merge-base` are new. `go mod download` with `GOPROXY=direct` gave the same
+  sums as with Git, for modules on GitHub and for the ones that `TestGoModDownload` makes.
+- cmake, meson, npm, pip and an autotools project ran with hail as the only git. A log
+  held each call, and "git" in [APPLETS.md](APPLETS.md) lists what came from it.
+  `TestScripts` has these calls, and those of the action checkout, GitLab and Jenkins.
+- Each command that stores a setting keeps the comments and the order of the file.
+- `cat-file --batch-check` for 13,186 objects takes 0.2 seconds, and took 2.6. `--batch`
+  takes 1.6 seconds, and took 3.5. Git takes 0.05 and 0.6 seconds.
+
+What stays out, with the program that asks for it: `rebase` (`meson subprojects update`),
+`stash` (ExternalProject of cmake, in a folder with changes), and `%w` in a format (a rule
+for `ChangeLog` in some Makefiles).
 
 ## W301. A copy of pci.ids and usb.ids for lspci and lsusb: Done
 

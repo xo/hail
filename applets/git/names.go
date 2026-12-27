@@ -3,15 +3,16 @@
 package git
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
-	"slices"
+	"path"
 	"strconv"
 	"strings"
 
-	gogit "github.com/go-git/go-git/v6"
 	"github.com/go-git/go-git/v6/config"
 	"github.com/go-git/go-git/v6/plumbing"
+	"github.com/go-git/go-git/v6/plumbing/filemode"
 	"github.com/go-git/go-git/v6/plumbing/object"
 	"github.com/xo/ox"
 )
@@ -21,12 +22,16 @@ func newBranch(name string) *config.Branch { return &config.Branch{Name: name} }
 
 // branch is the command branch.
 func (g *git) branch(args []string) error {
-	var all, remotes, verbose, current, list, del, delForce, move, moveForce, force, quiet, noTrack bool
-	var upstream, contains, format, sorted string
-	ops, after, _, err := g.options("branch", "list, make or delete branches", "[NAME [REVISION]]", args, ox.Flags().
+	var all, remotes, current, list, del, delForce, move, moveForce, force, quiet, noTrack, unset bool
+	var track, upstream string
+	var verbose int
+	var digits string
+	var whole bool
+	q := &refQuery{}
+	ops, after, _, err := g.options("branch", "list, make or delete branches", "[NAME [REVISION]]", withCommit(args), q.add(ox.Flags().
 		Bool("all", "list the branches of the remotes too", ox.Short("a"), ox.Bind(&all)).
 		Bool("remotes", "list the branches of the remotes only", ox.Short("r"), ox.Bind(&remotes)).
-		Bool("verbose", "show the last commit of each branch", ox.Short("v"), ox.Bind(&verbose)).
+		Count("verbose", "show the last commit of each branch, and with -vv the branch that it follows", ox.Short("v"), ox.Bind(&verbose)).
 		Bool("show-current", "write the name of the current branch", ox.Bind(&current)).
 		Bool("list", "list the branches that match a pattern", ox.Short("l"), ox.Bind(&list)).
 		Bool("delete", "delete a branch that HEAD contains", ox.Short("d"), ox.Bind(&del)).
@@ -36,22 +41,28 @@ func (g *git) branch(args []string) error {
 		Bool("force", "move a branch that is there", ox.Short("f"), ox.Bind(&force)).
 		Bool("quiet", "write only errors", ox.Short("q"), ox.Bind(&quiet)).
 		Bool("no-track", "do not follow the branch of the remote", ox.Bind(&noTrack)).
+		String("track", "follow the branch REVISION", ox.Spec("direct"), ox.Short("t"), ox.NoArg(true, "direct"), ox.OptionalValue("direct"), ox.Bind(&track)).
+		Bool("unset-upstream", "do not follow a branch any more", ox.Bind(&unset)).
 		String("set-upstream-to", "follow the branch UPSTREAM", ox.Spec("UPSTREAM"), ox.Short("u"), ox.Bind(&upstream)).
-		String("contains", "not supported", ox.Spec("REVISION"), ox.Bind(&contains)).
-		String("format", "not supported", ox.Spec("FORMAT"), ox.Bind(&format)).
-		String("sort", "not supported", ox.Spec("KEY"), ox.Bind(&sorted)))
+		String("format", "write each branch as FORMAT says, as in %(refname:short)", ox.Spec("FORMAT"), ox.Bind(&q.format)).
+		String("color", "accepted: the applet writes no colors", ox.Spec("WHEN"), ox.NoArg(true, "always"), ox.OptionalValue("WHEN"), ox.Bind(new(string))).
+		Bool("no-color", "accepted, and does nothing", ox.Bind(new(bool))).
+		String("abbrev", "with -v, write at least N digits of a commit", ox.Spec("N"), ox.Bind(&digits)).
+		Bool("no-abbrev", "with -v, write all digits of a commit", ox.Bind(&whole)).
+		Bool("no-column", "accepted, and does nothing", ox.Bind(new(bool))), "branches"))
 	if err != nil {
 		return err
 	}
 	ops = append(ops, after...)
-	if contains != "" || format != "" || sorted != "" {
-		return fatalf("git of hail has no branch with --contains, --format or --sort")
-	}
 	r, err := g.open()
 	if err != nil {
 		return err
 	}
 	defer func() { _ = r.Close() }()
+	q.sortSetting(r, "branch.sort")
+	if err := q.parse(g); err != nil {
+		return err
+	}
 	head, err := r.Reference(plumbing.HEAD, false)
 	if err != nil {
 		return err
@@ -66,6 +77,19 @@ func (g *git) branch(args []string) error {
 		return g.deleteBranches(r, head, ops, delForce || force, remotes, quiet)
 	case move || moveForce:
 		return g.renameBranch(r, head, ops, moveForce || force)
+	case unset:
+		if len(ops) > 1 {
+			return fatalf("too many arguments to unset upstream")
+		}
+		name := strings.Join(ops, "")
+		if name == "" && head.Type() == plumbing.SymbolicReference {
+			name = head.Target().Short()
+		}
+		b, err := r.Branch(name)
+		if err != nil || b.Remote == "" && b.Merge == "" {
+			return fatalf("branch '%s' has no upstream information", name)
+		}
+		return g.changeConfig(r, setTo(inSection("branch", name, "remote")), setTo(inSection("branch", name, "merge")))
 	case upstream != "":
 		if len(ops) > 1 {
 			return fatalf("too many arguments to set new upstream")
@@ -84,6 +108,9 @@ func (g *git) branch(args []string) error {
 			return err
 		}
 		if w.remote == "" {
+			r.followLocal(w, upstream)
+		}
+		if w.remote == "" {
 			return fatalf("the requested upstream branch '%s' does not exist", upstream)
 		}
 		if err := g.follow(r, name, w.remote, w.merge); err != nil {
@@ -93,7 +120,7 @@ func (g *git) branch(args []string) error {
 			fmt.Fprintf(g.out, "branch '%s' set up to track '%s'.\n", name, upstream)
 		}
 		return nil
-	case len(ops) > 0 && !list && !all && !remotes:
+	case len(ops) > 0 && !list && !all && !remotes && !q.chooses():
 		if len(ops) > 2 {
 			return usagef("too many arguments")
 		}
@@ -107,91 +134,52 @@ func (g *git) branch(args []string) error {
 		if err := r.Storer.SetReference(plumbing.NewHashReference(w.branch, w.commit.Hash)); err != nil {
 			return err
 		}
+		if track != "" && track != "direct" {
+			return usagef("git of hail has no --track=%s", track)
+		}
+		if w.remote == "" && track != "" {
+			if r.followLocal(w, strings.Join(ops[1:], "")); w.remote == "" {
+				return fatalf("cannot set up tracking information; starting point '%s' is not a branch", strings.Join(ops[1:], ""))
+			}
+		}
 		if w.remote == "" {
 			return nil
 		}
-		return g.follow(r, ops[0], w.remote, w.merge)
+		if err := g.follow(r, ops[0], w.remote, w.merge); err != nil {
+			return err
+		}
+		if !quiet {
+			from := w.merge.Short()
+			if w.remote != "." {
+				from = w.remote + "/" + from
+			}
+			fmt.Fprintf(g.out, "branch '%s' set up to track '%s'.\n", ops[0], from)
+		}
+		return nil
 	}
-	return g.listBranches(r, head, ops, all || !remotes, all || remotes, verbose)
-}
-
-// listBranches is branch without a name.
-func (g *git) listBranches(r *repo, head *plumbing.Reference, patterns []string, local, remote, verbose bool) error {
-	type row struct {
-		mark, name, to string
-		hash           plumbing.Hash
-	}
-	var rows []row
-	now, err := r.refsNow()
-	if err != nil {
+	n := -1
+	if whole {
+		n = 0
+	} else if n, err = count(digits, "--abbrev", -1); err != nil {
 		return err
 	}
-	match := func(name string) bool {
-		return len(patterns) == 0 || slices.ContainsFunc(patterns, func(p string) bool { return glob(p, name) })
-	}
-	digits := g.abbrev(r)
-	if local {
-		if head.Type() == plumbing.HashReference && len(patterns) == 0 {
-			rows = append(rows, row{"* ", "(HEAD detached at " + r.short(head.Hash(), digits) + ")", "", head.Hash()})
-		}
-		for _, name := range sortedKeys(now) {
-			short, ok := strings.CutPrefix(name, "refs/heads/")
-			if !ok || !match(short) {
-				continue
-			}
-			mark := "  "
-			if head.Type() == plumbing.SymbolicReference && head.Target().String() == name {
-				mark = "* "
-			}
-			rows = append(rows, row{mark, short, "", now[name]})
+	return g.listBranches(r, q, head, ops, all || !remotes, all || remotes, verbose, n)
+}
+
+// followLocal makes the new branch w follow the branch name of this
+// repository. An empty name is the branch of HEAD.
+func (r *repo) followLocal(w *where, name string) {
+	if name == "" || name == "HEAD" {
+		if head, err := r.Reference(plumbing.HEAD, false); err == nil && head.Type() == plumbing.SymbolicReference {
+			name = head.Target().Short()
 		}
 	}
-	if remote {
-		cfg, err := r.Config()
-		if err != nil {
-			return err
-		}
-		for _, rem := range sortedKeys(cfg.Remotes) {
-			name := plumbing.NewRemoteHEADReferenceName(rem)
-			if ref, err := r.Reference(name, false); err == nil && ref.Type() == plumbing.SymbolicReference {
-				now[name.String()] = plumbing.ZeroHash
-			}
-		}
-		for _, name := range sortedKeys(now) {
-			short, ok := strings.CutPrefix(name, "refs/remotes/")
-			if !ok || !match(short) {
-				continue
-			}
-			to := ""
-			if now[name].IsZero() {
-				ref, err := r.Reference(plumbing.ReferenceName(name), false)
-				if err != nil {
-					return err
-				}
-				to = " -> " + ref.Target().Short()
-			}
-			if local {
-				short = "remotes/" + short
-			}
-			rows = append(rows, row{"  ", short, to, now[name]})
-		}
+	if name = strings.TrimPrefix(name, "refs/heads/"); name == "" {
+		return
 	}
-	wide := 0
-	for _, w := range rows {
-		wide = max(wide, len([]rune(w.name)))
+	if ref, err := r.Reference(plumbing.NewBranchReferenceName(name), true); err == nil {
+		w.remote, w.merge = ".", ref.Name()
 	}
-	for _, w := range rows {
-		if !verbose || w.to != "" {
-			fmt.Fprintf(g.out, "%s%s%s\n", w.mark, w.name, w.to)
-			continue
-		}
-		c, err := r.peel(w.hash)
-		if err != nil {
-			return err
-		}
-		fmt.Fprintf(g.out, "%s%-*s %s %s\n", w.mark, wide, w.name, r.short(c.Hash, digits), subject(c.Message))
-	}
-	return nil
 }
 
 // deleteBranches is branch -d and -D.
@@ -238,8 +226,10 @@ func (g *git) deleteBranches(r *repo, head *plumbing.Reference, names []string, 
 		if err := r.Storer.RemoveReference(full); err != nil {
 			return err
 		}
-		if err := r.DeleteBranch(name); err != nil && !errors.Is(err, gogit.ErrBranchNotFound) {
-			return err
+		if !remotes {
+			if err := g.changeConfig(r, dropSection("branch."+name)); err != nil {
+				return err
+			}
 		}
 		if !quiet {
 			fmt.Fprintf(g.out, "Deleted branch %s (was %s).\n", name, r.short(ref.Hash(), g.abbrev(r)))
@@ -299,53 +289,48 @@ func (g *git) renameBranch(r *repo, head *plumbing.Reference, names []string, fo
 			return err
 		}
 	}
-	cfg, err := r.Config()
-	if err != nil {
-		return err
-	}
-	if b := cfg.Branches[from]; b != nil {
-		n := newBranch(to)
-		n.Remote, n.Merge, n.Rebase = b.Remote, b.Merge, b.Rebase
-		delete(cfg.Branches, from)
-		cfg.Branches[to] = n
-		return r.SetConfig(cfg)
-	}
-	return nil
+	return g.changeConfig(r, renameSection("branch."+from, inSection("branch", to, "")))
 }
 
 // tag is the command tag.
 func (g *git) tag(args []string) error {
 	var list, del, annotate, force, sign, noSign bool
-	var points, sorted, contains, format string
+	var number string
 	var messages []string
-	ops, after, _, err := g.options("tag", "list, make or delete tags", "[NAME [REVISION]]", args, ox.Flags().
+	q := &refQuery{}
+	ops, after, _, err := g.options("tag", "list, make or delete tags", "[NAME [REVISION]]", withCommit(args), q.add(ox.Flags().
 		Bool("list", "list the tags that match a pattern", ox.Short("l"), ox.Bind(&list)).
 		Bool("delete", "delete tags", ox.Short("d"), ox.Bind(&del)).
 		Bool("annotate", "make a tag with a message", ox.Short("a"), ox.Bind(&annotate)).
 		Slice("message", "the message of the tag", ox.Spec("TEXT"), ox.Short("m"), ox.Bind(&messages)).
 		Bool("force", "replace a tag", ox.Short("f"), ox.Bind(&force)).
-		String("points-at", "list the tags of one commit", ox.Spec("REVISION"), ox.Bind(&points)).
 		Bool("sign", "not supported", ox.Short("s"), ox.Bind(&sign)).
 		Bool("no-sign", "make a tag without a signature", ox.Bind(&noSign)).
-		String("sort", "only refname is supported", ox.Spec("KEY"), ox.Bind(&sorted)).
-		String("contains", "not supported", ox.Spec("REVISION"), ox.Bind(&contains)).
-		String("format", "not supported", ox.Spec("FORMAT"), ox.Bind(&format)))
+		String("lines", "show N lines of each message, or 1", ox.Spec("N"), ox.Short("n"), ox.ShortOnly(), ox.NoArg(true, "1"), ox.OptionalValue("N"), ox.Bind(&number)).
+		String("format", "write each tag as FORMAT says, as in %(refname:short)", ox.Spec("FORMAT"), ox.Bind(&q.format)).
+		Bool("no-column", "accepted, and does nothing", ox.Bind(new(bool))), "tags"))
 	if err != nil {
 		return err
 	}
 	ops = append(ops, after...)
-	reverse := sorted == "-refname"
-	switch {
-	case contains != "" || format != "" || sorted != "" && sorted != "refname" && !reverse:
-		return fatalf("git of hail has no tag with --contains, --format or --sort=%s", sorted)
-	case sign:
+	if sign {
 		return fatalf("git of hail signs no tags")
+	}
+	lines := -1
+	if number != "" {
+		if lines, err = strconv.Atoi(number); err != nil || lines < 0 {
+			return usagef("the option -n needs a number, not '%s'", number)
+		}
 	}
 	r, err := g.open()
 	if err != nil {
 		return err
 	}
 	defer func() { _ = r.Close() }()
+	q.sortSetting(r, "tag.sort")
+	if err := q.parse(g); err != nil {
+		return err
+	}
 	now, err := r.refsNow()
 	if err != nil {
 		return err
@@ -369,33 +354,8 @@ func (g *git) tag(args []string) error {
 			return &stop{status: 1}
 		}
 		return nil
-	case len(ops) == 0 || list || points != "":
-		var at plumbing.Hash
-		if points != "" {
-			if at, err = r.resolve(points); err != nil {
-				return err
-			}
-			if at, err = r.peelTo(at.String(), "", points); err != nil {
-				return err
-			}
-		}
-		names := sortedKeys(now)
-		if reverse {
-			slices.Reverse(names)
-		}
-		for _, name := range names {
-			short, ok := strings.CutPrefix(name, "refs/tags/")
-			if !ok || len(ops) > 0 && !slices.ContainsFunc(ops, func(p string) bool { return glob(p, short) }) {
-				continue
-			}
-			if points != "" {
-				if h, err := r.peelTo(now[name].String(), "", name); err != nil || h != at {
-					continue
-				}
-			}
-			fmt.Fprintln(g.out, short)
-		}
-		return nil
+	case len(ops) == 0 || list || lines >= 0 || q.chooses():
+		return g.listTags(r, q, ops, lines)
 	case len(ops) > 2:
 		return fatalf("too many arguments")
 	}
@@ -448,7 +408,7 @@ func (g *git) tag(args []string) error {
 // revParse is the command rev-parse. Its options and revisions mix, and each
 // one writes a line, so it reads them itself.
 func (g *git) revParse(args []string) error {
-	var verify, quiet, abbrevRef, symbolic, plain bool
+	var verify, quiet, abbrevRef, symbolic, plain, onlyRevs, files bool
 	short := 0
 	var r *repo
 	var at place
@@ -480,7 +440,8 @@ func (g *git) revParse(args []string) error {
 		return hostTop(at.git)
 	}
 	seen := 0
-	for _, a := range args {
+	for i := 0; i < len(args); i++ {
+		a := args[i]
 		name, value, _ := strings.Cut(a, "=")
 		if plain {
 			// a revision, also when it has the form of an option
@@ -513,7 +474,33 @@ func (g *git) revParse(args []string) error {
 		case "--symbolic-full-name", "--symbolic":
 			symbolic = true
 			continue
-		case "--revs-only", "--default", "--path-format", "--sq", "--not", "--flags", "--no-revs", "--branches", "--tags", "--remotes", "--all", "--parseopt", "--sq-quote", "--local-env-vars":
+		case "--revs-only":
+			onlyRevs = true
+			continue
+		case "--git-path", "--resolve-git-dir":
+			if i++; i >= len(args) {
+				return usagef("rev-parse %s needs an argument", name)
+			}
+			if err := g.gitPath(name, args[i], at, perr, dot); err != nil {
+				return err
+			}
+			continue
+		case "--branches", "--tags", "--remotes", "--all":
+			r, err := open()
+			if err != nil {
+				return err
+			}
+			f := &walkFlags{all: name == "--all"}
+			for option, to := range map[string]*string{"--branches": &f.branchesOf, "--tags": &f.tagsOf, "--remotes": &f.remotesOf} {
+				if option == name {
+					*to = cmp.Or(value, "*")
+				}
+			}
+			if err := g.nameRefs(r, f, symbolic); err != nil {
+				return err
+			}
+			continue
+		case "--default", "--path-format", "--sq", "--not", "--flags", "--no-revs", "--parseopt", "--sq-quote", "--local-env-vars":
 			return usagef("git of hail has no rev-parse %s", name)
 		case "--help", "-h":
 			fmt.Fprint(g.out, "Usage: git rev-parse [--short[=N]] [--abbrev-ref] [--verify] [-q] [REVISION]...\n"+
@@ -523,8 +510,16 @@ func (g *git) revParse(args []string) error {
 				"                     | --show-superproject-working-tree | --show-object-format\n")
 			return nil
 		}
-		if name == "--" {
-			return usagef("git of hail has no rev-parse with '--'")
+		if files || name == "--" {
+			// the rest are paths, which stay as they are
+			files = true
+			if !onlyRevs {
+				fmt.Fprintln(g.out, a)
+			}
+			continue
+		}
+		if onlyRevs && strings.HasPrefix(a, "-") && !plain {
+			continue
 		}
 		if strings.HasPrefix(a, "--") && !plain {
 			if perr != nil {
@@ -545,6 +540,16 @@ func (g *git) revParse(args []string) error {
 		}
 		if err := g.parseOne(r, a, abbrevRef, symbolic, short); err != nil {
 			var s *stop
+			if !verify && errors.As(err, &s) {
+				if onlyRevs {
+					continue
+				}
+				if _, serr := g.inv.Lstat(a); serr == nil && !plain && seen > 0 && !strings.HasPrefix(a, "-") {
+					files = true
+					fmt.Fprintln(g.out, a)
+					continue
+				}
+			}
 			if quiet && errors.As(err, &s) {
 				return &stop{status: 1}
 			}
@@ -566,6 +571,73 @@ func (g *git) revParse(args []string) error {
 	return nil
 }
 
+// gitPath writes the place of a file of the repository, or the folder of the
+// repository that a file .git names.
+func (g *git) gitPath(option, p string, at place, perr error, dot func() string) error {
+	if option == "--resolve-git-dir" {
+		dir := g.clean(p)
+		if _, ok := g.isRepo(dir); ok {
+			fmt.Fprintln(g.out, p)
+			return nil
+		}
+		line, _ := g.firstLine(dir)
+		if rest, ok := strings.CutPrefix(line, "gitdir: "); ok {
+			to := g.clean(under(path.Dir(dir), rest))
+			if _, ok := g.isRepo(to); ok {
+				fmt.Fprintln(g.out, hostTop(to))
+				return nil
+			}
+		}
+		return fatalf("not a gitdir '%s'", p)
+	}
+	if perr != nil {
+		return perr
+	}
+	base := dot()
+	first, _, _ := strings.Cut(p, "/")
+	if at.common != at.git && !strings.HasSuffix(first, "HEAD") && first != "index" && first != "logs" {
+		base = hostTop(at.common)
+	}
+	if first == "hooks" {
+		if r, err := g.openAt(at); err == nil {
+			if v, ok := g.lookup(r, "core.hookspath"); ok && v != "" {
+				base, p = g.homePath(v), strings.TrimPrefix(strings.TrimPrefix(p, "hooks"), "/")
+			}
+			_ = r.Close()
+		}
+	}
+	if p != "" && base != "." {
+		p = strings.TrimSuffix(base, "/") + "/" + p
+	} else if p == "" {
+		p = base
+	}
+	fmt.Fprintln(g.out, p)
+	return nil
+}
+
+// nameRefs writes the objects of the references that f chooses, and with
+// symbolic their names.
+func (g *git) nameRefs(r *repo, f *walkFlags, symbolic bool) error {
+	l, err := g.newLister(r)
+	if err != nil {
+		return err
+	}
+	rows, err := l.rows(nil, nil)
+	if err != nil {
+		return err
+	}
+	for _, row := range rows {
+		switch {
+		case !f.starts(row.name):
+		case symbolic:
+			fmt.Fprintln(g.out, row.name)
+		default:
+			fmt.Fprintln(g.out, row.hash)
+		}
+	}
+	return nil
+}
+
 // parseOne writes what the revision a names.
 func (g *git) parseOne(r *repo, a string, abbrevRef, symbolic bool, short int) error {
 	if abbrevRef || symbolic {
@@ -578,7 +650,7 @@ func (g *git) parseOne(r *repo, a string, abbrevRef, symbolic bool, short int) e
 			return nil
 		case full == "":
 		case abbrevRef:
-			fmt.Fprintln(g.out, full.Short())
+			fmt.Fprintln(g.out, r.shortName(full.String()))
 			return nil
 		default:
 			fmt.Fprintln(g.out, full)
@@ -628,40 +700,53 @@ func (g *git) parseOne(r *repo, a string, abbrevRef, symbolic bool, short int) e
 
 // objectOf returns the object that a names, also in the form REVISION:FILE.
 func (r *repo) objectOf(a string) (plumbing.Hash, error) {
+	h, _, err := r.entryOf(a)
+	return h, err
+}
+
+// entryOf returns the object that a names. The mode is the one of the file
+// for the form REVISION:FILE, and 0 for another one.
+func (r *repo) entryOf(a string) (plumbing.Hash, filemode.FileMode, error) {
 	base, p, ok := strings.Cut(a, ":")
 	if !ok {
-		return r.resolve(a)
+		h, err := r.resolve(a)
+		return h, 0, err
 	}
 	if base == "" {
-		idx, err := r.Storer.Index()
-		if err != nil {
-			return plumbing.ZeroHash, err
-		}
-		e, err := idx.Entry(p)
-		if err != nil {
-			return plumbing.ZeroHash, fatalf("path '%s' does not exist in the index", p)
-		}
-		return e.Hash, nil
-	}
-	c, err := r.commitOf(base)
-	if err != nil {
-		return plumbing.ZeroHash, err
+		// :0:FILE is the same file, and the other stages belong to a merge
+		p = strings.TrimPrefix(p, "0:")
 	}
 	if rest, ok := strings.CutPrefix(p, "./"); ok {
 		p = r.prefix + rest
 	}
-	if p = strings.TrimSuffix(p, "/"); p == "" {
-		return c.TreeHash, nil
+	if base == "" {
+		idx, err := r.Storer.Index()
+		if err != nil {
+			return plumbing.ZeroHash, 0, err
+		}
+		e, err := idx.Entry(p)
+		if err != nil {
+			return plumbing.ZeroHash, 0, fatalf("path '%s' does not exist in the index", p)
+		}
+		return e.Hash, e.Mode, nil
 	}
-	t, err := c.Tree()
+	top, err := r.peelTo(base, "tree", base)
 	if err != nil {
-		return plumbing.ZeroHash, err
+		return plumbing.ZeroHash, 0, err
+	}
+	p, isDir := strings.CutSuffix(p, "/")
+	if p == "" {
+		return top, filemode.Dir, nil
+	}
+	t, err := r.TreeObject(top)
+	if err != nil {
+		return plumbing.ZeroHash, 0, err
 	}
 	e, err := t.FindEntry(p)
-	if err != nil {
-		return plumbing.ZeroHash, fatalf("path '%s' does not exist in '%s'", p, base)
+	if err != nil || isDir && e.Mode != filemode.Dir {
+		return plumbing.ZeroHash, 0, fatalf("path '%s' does not exist in '%s'", p, base)
 	}
-	return e.Hash, nil
+	return e.Hash, e.Mode, nil
 }
 
 // fullName returns the reference that the revision a names, or "" when it

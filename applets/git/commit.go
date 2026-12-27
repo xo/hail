@@ -17,7 +17,6 @@ import (
 	"github.com/go-git/go-git/v6/config"
 	"github.com/go-git/go-git/v6/plumbing"
 	"github.com/go-git/go-git/v6/plumbing/filemode"
-	"github.com/go-git/go-git/v6/plumbing/format/gitattributes"
 	"github.com/go-git/go-git/v6/plumbing/object"
 	"github.com/go-git/go-git/v6/plumbing/transport"
 	"github.com/xo/ox"
@@ -26,15 +25,20 @@ import (
 // maxMessage is the most bytes of a message of a commit.
 const maxMessage = 16 << 20
 
+// homePath returns the path p of a setting, in which ~ is the home folder.
+func (g *git) homePath(p string) string {
+	if rest, ok := strings.CutPrefix(p, "~/"); ok {
+		return g.inv.Env.Get("HOME") + "/" + rest
+	}
+	return p
+}
+
 // hook returns an error when the repository has one of the hooks names,
 // which Git runs and which can stop a commit or a push.
 func (g *git) hook(r *repo, names ...string) error {
 	dir := r.common + "/hooks"
 	if v, ok := g.lookup(r, "core.hookspath"); ok && v != "" {
-		if rest, isHome := strings.CutPrefix(v, "~/"); isHome {
-			v = g.inv.Env.Get("HOME") + "/" + rest
-		}
-		dir = under(r.top, v)
+		dir = under(r.top, g.homePath(v))
 	}
 	for _, name := range names {
 		p := dir + "/" + name
@@ -325,7 +329,6 @@ func (g *git) checkAdd(r *repo, names []string) error {
 	if err != nil {
 		return err
 	}
-	m := gitattributes.NewMatcher(rules)
 	for _, name := range names {
 		if links[name] {
 			return fatalf("git of hail does not add a submodule: '%s'", name)
@@ -336,23 +339,23 @@ func (g *git) checkAdd(r *repo, names []string) error {
 				return fatalf("'%s' is a repository of its own, which git of hail does not add", d)
 			}
 		}
-		if len(rules) == 0 {
+		if len(rules.rules) == 0 {
 			continue
 		}
 		fi, err := r.work.Lstat(name)
 		if err != nil || !fi.Mode().IsRegular() {
 			continue
 		}
-		if v := valueOf(m, name, "filter"); v != "" && v != "set" {
+		if v := rules.valueOf(name, "filter"); v != "" && v != "set" {
 			return fatalf(".gitattributes gives '%s' the filter '%s', and git of hail runs no filter", name, v)
 		}
-		if v := valueOf(m, name, "working-tree-encoding"); v != "" && !strings.EqualFold(v, "utf-8") {
+		if v := rules.valueOf(name, "working-tree-encoding"); v != "" && !strings.EqualFold(v, "utf-8") {
 			return fatalf(".gitattributes gives '%s' the encoding %s, which git of hail does not change", name, v)
 		}
-		if valueOf(m, name, "ident") == "set" {
+		if rules.valueOf(name, "ident") == "set" {
 			return fatalf(".gitattributes gives '%s' the attribute ident, which git of hail does not know", name)
 		}
-		text, eol := valueOf(m, name, "text"), valueOf(m, name, "eol")
+		text, eol := rules.valueOf(name, "text"), rules.valueOf(name, "eol")
 		if text != "set" && text != "auto" && eol == "" {
 			continue
 		}
@@ -400,7 +403,7 @@ func (r *repo) hasCRLF(name string, auto bool) (bool, error) {
 
 // workAttributes returns the rules of the files .gitattributes of the work
 // tree that count for the files names.
-func (g *git) workAttributes(r *repo, names []string) ([]gitattributes.MatchAttribute, error) {
+func (g *git) workAttributes(r *repo, names []string) (*attrRules, error) {
 	dirs := map[string]bool{".": true}
 	for _, name := range names {
 		for d := path.Dir(name); d != "." && !dirs[d]; d = path.Dir(d) {
@@ -408,7 +411,7 @@ func (g *git) workAttributes(r *repo, names []string) ([]gitattributes.MatchAttr
 		}
 	}
 	list := sortedKeys(dirs)
-	var rules []gitattributes.MatchAttribute
+	rules := &attrRules{}
 	for depth := 0; depth <= 1000 && len(list) > 0; depth++ {
 		var deeper []string
 		for _, d := range list {
@@ -420,10 +423,6 @@ func (g *git) workAttributes(r *repo, names []string) ([]gitattributes.MatchAttr
 				deeper = append(deeper, d)
 				continue
 			}
-			var domain []string
-			if d != "." {
-				domain = strings.Split(d, "/")
-			}
 			f, err := r.work.Open(path.Join(d, ".gitattributes"))
 			if errors.Is(err, fs.ErrNotExist) {
 				continue
@@ -431,11 +430,11 @@ func (g *git) workAttributes(r *repo, names []string) ([]gitattributes.MatchAttr
 			if err != nil {
 				return nil, err
 			}
-			more, err := gitattributes.ReadAttributes(io.LimitReader(f, maxAttributes), domain, d == ".")
+			b, err := io.ReadAll(io.LimitReader(f, maxAttributes))
 			if err := errors.Join(err, f.Close()); err != nil {
 				return nil, err
 			}
-			rules = append(rules, more...)
+			rules.parse(string(b), strings.TrimPrefix(d, "."))
 		}
 		list = deeper
 	}
@@ -469,7 +468,7 @@ func (g *git) rm(args []string) error {
 	if err != nil {
 		return err
 	}
-	list, err := g.specs(r, ops)
+	list, err := g.specsHere(r, ops)
 	if err != nil {
 		return err
 	}
@@ -483,8 +482,8 @@ func (g *git) rm(args []string) error {
 			return fatalf("git of hail does not remove a submodule: '%s'", e.Name)
 		}
 		if !recursive {
-			for i, p := range list {
-				if p != e.Name && !strings.ContainsAny(p, "*?[") && list.one(i, e.Name) {
+			for i := range list {
+				if !list[i].exclude && list[i].path != e.Name && !list.isPattern(i) && list.one(i, e.Name) {
 					return fatalf("not removing '%s' recursively without -r", ops[i])
 				}
 			}
@@ -536,7 +535,7 @@ func (g *git) mv(args []string) error {
 	if err != nil {
 		return err
 	}
-	from, to := list[0], list[1]
+	from, to := list[0].path, list[1].path
 	fi, err := r.work.Lstat(from)
 	if err != nil {
 		return fatalf("bad source, source=%s, destination=%s", from, to)

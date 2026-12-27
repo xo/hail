@@ -46,6 +46,7 @@ func (e *env) clean(dir string) {
 // TestPlainLinks checks that with core.symlinks=false each link of a
 // repository is a plain file that holds its target, as Git writes it.
 func TestPlainLinks(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	s := e.newStore("src.git")
 	files := map[string]string{"README": "a\n", "latest@": "src/main.c", "src/up@": "../README", "src/main.c": "int x;\n", "turn": "file\n"}
@@ -141,6 +142,7 @@ func TestPlainLinks(t *testing.T) {
 // TestLinksByDefault checks which links a clone makes without a setting, and
 // that core.symlinks=true gives real links.
 func TestLinksByDefault(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	if !e.canLink() {
 		t.Skip("this user cannot make a link")
@@ -177,6 +179,7 @@ func TestLinksByDefault(t *testing.T) {
 // TestPlainLinksStayInside checks that core.symlinks=false does not let a
 // write go through a real link that somebody put into the work tree.
 func TestPlainLinksStayInside(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	if !e.canLink() {
 		t.Skip("this user cannot make a link")
@@ -208,6 +211,7 @@ func TestPlainLinksStayInside(t *testing.T) {
 // TestFileMode checks that a file that can run keeps this in a commit when
 // core.filemode is false, as on Windows.
 func TestFileMode(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	s := e.newStore("src.git")
 	s.ref("refs/heads/main", s.commit(s.files(map[string]string{"move*": "a\n", "run*": "b\n", "text": "c\n"}), "One"))
@@ -259,6 +263,7 @@ func TestFileMode(t *testing.T) {
 // TestLineEnds checks that core.autocrlf counts also when it is not in the
 // file of the repository, and that no command writes it there.
 func TestLineEnds(t *testing.T) {
+	t.Parallel()
 	for _, value := range []string{"true", "input", "false"} {
 		e := newEnv(t)
 		s := e.newStore("src.git")
@@ -309,6 +314,7 @@ func TestLineEnds(t *testing.T) {
 // core.symlinks from the user, and not from the file of the repository above
 // it.
 func TestModuleSettings(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	_, start := e.http(e.handler(false), false)
 	e.nest(start)
@@ -332,6 +338,7 @@ func TestModuleSettings(t *testing.T) {
 // TestGitForWindows checks that the applet and Git for Windows find no
 // change in a clone of the other one with the settings of the installer.
 func TestGitForWindows(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "windows" || !hasReal() {
 		t.Skip("only for Git for Windows")
 	}

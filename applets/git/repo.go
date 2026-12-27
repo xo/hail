@@ -41,6 +41,12 @@ var (
 		"Another git changes the format with 'git refs migrate --ref-format=files'")
 )
 
+// ambiguousError is the error for digits that start the names of more than
+// one object.
+type ambiguousError struct{ *stop }
+
+func (e ambiguousError) Unwrap() error { return e.stop }
+
 // place holds the folders of a repository, as absolute paths of the shell.
 type place struct {
 	// git is the folder of the repository, and common is the folder that
@@ -89,8 +95,10 @@ func (g *git) firstLine(p string) (string, error) {
 	return strings.TrimSuffix(line, "\r"), err
 }
 
-// under returns the path p, which can be relative to the folder dir.
+// under returns the path p, which can be relative to the folder dir. On
+// Windows, go-git writes the paths of a submodule with the separator "\".
 func under(dir, p string) string {
+	p = slash(p)
 	if vfs.IsAbs(p) {
 		return p
 	}
@@ -231,7 +239,7 @@ func (g *git) storage(p place) (*packStore, []setting, error) {
 	return &packStore{Storage: filesystem.NewStorageWithOptions(files, cache.NewObjectLRUDefault(), filesystem.Options{
 		AlternatesFS:         root,
 		LargeObjectThreshold: largeObject,
-	}), ctx: g.ctx}, settings, nil
+	}), ctx: g.ctx, g: g, file: p.common + "/config"}, settings, nil
 }
 
 // openAt opens the repository p.
@@ -350,6 +358,11 @@ func (r *repo) resolve(rev string) (plumbing.Hash, error) {
 		}
 		rev = h.String() + rest
 	}
+	// a whole name of an object wins over a reference of the same name, as in
+	// Git
+	if plumbing.IsHash(rev) {
+		return plumbing.NewHash(rev), nil
+	}
 	// a name can mean an annotated tag itself, which ResolveRevision
 	// follows to its commit
 	if !strings.ContainsAny(rev, "^~:@") {
@@ -358,9 +371,6 @@ func (r *repo) resolve(rev string) (plumbing.Hash, error) {
 				return ref.Hash(), nil
 			}
 		}
-	}
-	if plumbing.IsHash(rev) {
-		return plumbing.NewHash(rev), nil
 	}
 	if h, ok, err := r.byPrefix(rev); ok || err != nil {
 		return h, err
@@ -391,33 +401,54 @@ func (r *repo) fetched() (plumbing.Hash, error) {
 	return plumbing.NewHash(name), nil
 }
 
-// peelTo returns the object of the revision base after each tag, as in
-// v1.0^{commit} and v1.0^{}. rev is the whole text.
+// peelTo returns the object of the type kind that the revision base names,
+// as in v1.0^{commit}. "" is the first object that is not a tag, and
+// "object" is every one. rev is the whole text.
 func (r *repo) peelTo(base, kind, rev string) (plumbing.Hash, error) {
 	h, err := r.resolve(base)
 	if err != nil {
 		return h, err
 	}
 	switch kind {
-	case "commit", "tree":
-		c, err := r.peel(h)
-		if err != nil {
-			return plumbing.ZeroHash, err
-		}
-		if kind == "tree" {
-			return c.TreeHash, nil
-		}
-		return c.Hash, nil
-	case "":
-		for range 16 {
-			t, err := r.TagObject(h)
-			if err != nil {
-				return h, nil
-			}
-			h = t.Target
-		}
+	case "object":
+		return h, nil
+	case "", "commit", "tree", "blob", "tag":
+		return r.follow(h, kind, rev)
 	}
 	return plumbing.ZeroHash, fatalf("cannot read the revision '%s'", rev)
+}
+
+// follow returns the object of the type kind that the object h leads to: a
+// tag to what it names, and a commit to its tree. rev is the text to name in
+// an error.
+func (r *repo) follow(h plumbing.Hash, kind, rev string) (plumbing.Hash, error) {
+	// a tag can name a tag, so the count has a bound
+	for range 16 {
+		t, err := r.typeOf(h)
+		switch {
+		case kind == "" && (err != nil || t != plumbing.TagObject):
+			return h, nil
+		case err != nil:
+			return plumbing.ZeroHash, err
+		case t.String() == kind:
+			return h, nil
+		case t == plumbing.TagObject:
+			o, err := r.TagObject(h)
+			if err != nil {
+				return plumbing.ZeroHash, err
+			}
+			h = o.Target
+		case t == plumbing.CommitObject && kind == "tree":
+			c, err := r.CommitObject(h)
+			if err != nil {
+				return plumbing.ZeroHash, err
+			}
+			return c.TreeHash, nil
+		default:
+			return plumbing.ZeroHash, fatalf("%s is a %s, not a %s", rev, t, kind)
+		}
+	}
+	return plumbing.ZeroHash, fatalf("too many tags before the object of '%s'", rev)
 }
 
 // byPrefix returns the object whose name starts with the digits s. ok is
@@ -438,7 +469,7 @@ func (r *repo) byPrefix(s string) (h plumbing.Hash, ok bool, err error) {
 			continue
 		}
 		if ok {
-			return h, false, fatalf("short object ID %s is ambiguous", s)
+			return h, false, ambiguousError{&stop{statusFatal, "fatal: short object ID " + s + " is ambiguous"}}
 		}
 		h, ok = o, true
 	}
@@ -459,7 +490,11 @@ func (r *repo) upstream(name string) (*plumbing.Reference, error) {
 	if err != nil || b.Merge == "" {
 		return nil, fatalf("no upstream configured for branch '%s'", name)
 	}
-	ref, err := r.Reference(plumbing.NewRemoteReferenceName(b.Remote, b.Merge.Short()), true)
+	at := plumbing.NewRemoteReferenceName(b.Remote, b.Merge.Short())
+	if b.Remote == "." {
+		at = b.Merge
+	}
+	ref, err := r.Reference(at, true)
 	if err != nil {
 		return nil, fatalf("no upstream configured for branch '%s'", name)
 	}
@@ -620,60 +655,18 @@ func (r *repo) relative(p string) string {
 	return strings.Repeat("../", len(from)) + strings.Join(to, "/")
 }
 
-// specs holds the paths of a command line, relative to the top of the work
-// tree. No path means every file.
-type specs []string
-
-// specs returns the paths args, which are relative to the working
-// directory.
-func (g *git) specs(r *repo, args []string) (specs, error) {
-	var list specs
-	for _, a := range args {
-		if rest, ok := strings.CutPrefix(a, ":/"); ok {
-			list = append(list, path.Clean("/" + rest)[1:])
-			continue
-		}
-		if strings.HasPrefix(a, ":") {
-			return nil, fatalf("unsupported form of a path: '%s'", a)
-		}
-		p := path.Clean(r.prefix + slash(a))
-		if vfs.IsAbs(a) {
-			rest, ok := strings.CutPrefix(g.clean(a)+"/", strings.TrimRight(r.top, "/")+"/")
-			if !ok {
-				return nil, fatalf("%s: '%s' is outside repository at '%s'", a, a, r.top)
-			}
-			p = path.Clean("/" + rest)[1:]
-		}
-		if p == ".." || strings.HasPrefix(p, "../") {
-			return nil, fatalf("%s: '%s' is outside repository at '%s'", a, a, r.top)
-		}
-		if p == "." {
-			p = ""
-		}
-		list = append(list, p)
+// noRepository reports whether the error err of open says that there is no
+// repository, also when GIT_DIR names a folder that is not one yet.
+func (g *git) noRepository(err error) bool {
+	if isNoRepo(err) || g.gitDir == "" {
+		return isNoRepo(err)
 	}
-	return list, nil
+	_, ok := g.isRepo(g.clean(g.gitDir))
+	return !ok
 }
 
-// match reports whether the paths name the file p.
-func (s specs) match(p string) bool {
-	for i := range s {
-		if s.one(i, p) {
-			return true
-		}
-	}
-	return len(s) == 0
-}
-
-// one reports whether the path i names the file p: it is the file, a folder
-// above it, or a pattern whose * also takes a slash.
-func (s specs) one(i int, p string) bool {
-	spec := s[i]
-	if spec == "" || spec == p || strings.HasPrefix(p, spec+"/") {
-		return true
-	}
-	return strings.ContainsAny(spec, "*?[") && glob(spec, p)
-}
+// isNoRepo reports whether the error err says that there is no repository.
+func isNoRepo(err error) bool { return errors.Is(err, errNoRepo) }
 
 // glob reports whether the pattern pat matches the whole of s. A * and a ?
 // also match a slash, as in a path of Git.

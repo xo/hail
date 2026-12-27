@@ -59,7 +59,13 @@ func (g *git) modules(r *repo, args []string) ([]module, error) {
 		found := false
 		for _, s := range subs {
 			if s.Config().Path == e.Name {
-				out, found = append(out, module{s, e.Name, e.Hash}), true
+				m := module{s, e.Name, e.Hash}
+				// go-git writes this URL into the settings, and Git writes
+				// one that does not depend on the remote
+				if s.Config().URL, err = g.moduleURL(r, m); err != nil {
+					return nil, err
+				}
+				out, found = append(out, m), true
 				break
 			}
 		}
@@ -68,7 +74,7 @@ func (g *git) modules(r *repo, args []string) ([]module, error) {
 		}
 	}
 	for i, ok := range seen {
-		if !ok && args[i] != "." {
+		if !ok && !list[i].exclude && args[i] != "." {
 			return nil, errorf("pathspec '%s' did not match any file(s) known to git", args[i])
 		}
 	}
@@ -288,6 +294,10 @@ func (g *git) submodule(args []string) error {
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 		sub, args = args[0], args[1:]
 	}
+	if sub == "foreach" {
+		// the rest is the command, with its own options
+		return g.forEachModule(args, quiet)
+	}
 	var o subOptions
 	var depth, jobs string
 	var single, cached, remote, merge, rebase, checkout bool
@@ -312,8 +322,10 @@ func (g *git) submodule(args []string) error {
 			Bool("recursive", "list the submodules of the submodules too", ox.Bind(&o.recursive)).
 			Bool("cached", "accepted, and does nothing", ox.Bind(&cached))
 	case "init":
+	case "sync":
+		flags = flags.Bool("recursive", "do the same in the submodules of the submodules", ox.Bind(&o.recursive))
 	default:
-		return usagef("git of hail has 'git submodule' with update, status and init only, and not with '%s'", sub)
+		return usagef("git of hail has 'git submodule' with update, status, init, sync and foreach only, and not with '%s'", sub)
 	}
 	ops, after, _, err := g.options("submodule "+sub, "get the submodules, or list them", "[PATH]...", args, flags)
 	if err != nil {
@@ -335,6 +347,8 @@ func (g *git) submodule(args []string) error {
 	switch sub {
 	case "update":
 		return g.updateSubmodules(r, &o, ops, 0)
+	case "sync":
+		return g.syncModules(r, ops, "", o.recursive, quiet, 0)
 	case "init":
 		list, err := g.modules(r, ops)
 		if err != nil {

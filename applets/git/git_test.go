@@ -13,6 +13,7 @@ import (
 // TestVersion checks the line that a script reads, and that it names the
 // release of go-git of go.mod.
 func TestVersion(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	out := e.git("", "--version").ok()
 	if !regexp.MustCompile(`^git version 2\.23\.0 \(hail [^ ]+, go-git v[^ ]+\)\n$`).MatchString(out) {
@@ -33,6 +34,7 @@ func TestVersion(t *testing.T) {
 // TestMissing checks that each command and option that is not there ends
 // with an error that says so.
 func TestMissing(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	e.newProject("src.git")
 	e.git("", "clone", "-q", "src.git", "c").ok()
@@ -45,12 +47,14 @@ func TestMissing(t *testing.T) {
 	}
 	e.git("c", "no-such-command").fails(1, "'no-such-command' is not a command")
 	for _, args := range [][]string{
-		{"clone", "--no-such", "a"}, {"clone", "--mirror", "a"}, {"clone", "--filter=blob:none", "../src.git", "x"},
-		{"clone", "--reference", "a", "b"}, {"log", "--graph"}, {"describe", "--all"}, {"describe", "--contains"}, {"describe", "--candidates=3"}, {"describe", "--first-parent"}, {"describe", "--broken"}, {"describe", "HEAD", "HEAD"}, {"log", "--stat"}, {"blame", "README"}, {"log", "--format=%G?"}, {"log", "--format=nothing"},
+		{"clone", "--no-such", "a"}, {"clone", "--reference", "../src.git", "../src.git", "x"},
+		{"log", "--graph"}, {"describe", "--all"}, {"describe", "--contains"}, {"describe", "--candidates=3"}, {"describe", "HEAD", "HEAD"}, {"log", "--simplify-by-decoration"}, {"log", "--format=%(trailers)"}, {"blame", "README"}, {"log", "--format=%G?"}, {"log", "--format=nothing"},
 		{"diff", "--word-diff"}, {"status", "--porcelain=v2"}, {"commit", "--fixup=HEAD"}, {"push", "--mirror"},
-		{"pull", "--rebase"}, {"rev-parse", "--no-such"}, {"config", "a.b", "c"}, {"config", "--unset", "a.b"},
-		{"reset", "--keep"}, {"submodule", "sync"}, {"submodule", "foreach", "ls"}, {"tag", "-s", "x"}, {"branch", "--contains", "HEAD"},
-		{"ls-files", "-o"}, {"add", "-p"}, {"log", "HEAD...dev"}, {"init", "--ref-format=reftable", "x"},
+		{"pull", "--rebase"}, {"rev-parse", "--no-such"}, {"config", "--edit"}, {"config", "--remove-section", "core"}, {"config", "--show-origin", "core.bare"},
+		{"cat-file", "--batch-check", "--batch-all-objects"}, {"cat-file", "--batch-command"}, {"cat-file", "--textconv", "HEAD:README"},
+		{"for-each-ref", "--stdin"}, {"for-each-ref", "--perl"}, {"for-each-ref", "--ignore-case"}, {"symbolic-ref", "--no-recurse", "HEAD"},
+		{"reset", "--keep"}, {"submodule", "deinit", "x"}, {"submodule", "summary"}, {"sparse-checkout", "set", "src"}, {"ls-files", "-o", "--directory"}, {"update-ref", "--stdin"}, {"init", "--object-format=sha256", "x"}, {"rev-list", "--objects", "HEAD"}, {"status", "--ignored"}, {"diff-tree", "--stdin"}, {"update-index", "--add", "README"}, {"tag", "-s", "x"}, {"branch", "--edit-description"}, {"merge-base", "--fork-point", "main"}, {"archive", "--remote=x", "HEAD"},
+		{"add", "-p"}, {"init", "--ref-format=reftable", "x"},
 	} {
 		r := e.git("c", args...)
 		if r.status == 0 || r.stderr == "" {
@@ -65,6 +69,7 @@ func TestMissing(t *testing.T) {
 // TestCompare clones the project and compares the files and the answers
 // with those of Git.
 func TestCompare(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	e.newProject("src.git")
 	e.real("", "clone", "-q", "--ref-format=files", "src.git", "real").ok()

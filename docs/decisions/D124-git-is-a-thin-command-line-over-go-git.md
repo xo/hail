@@ -12,10 +12,11 @@ modules as a dependency. W295 holds the work.
 
 The maintainer confirmed these rules on 2026-12-27.
 
-1. The applet has no feature of Git that go-git does not have. There is no merge,
-   no rebase, no stash and no reader of reftable. A command or an option that is not
-   there gives an error that says so, and a status that is not 0. `describe` is the
-   one exception, and the section on it below gives the reason.
+1. The applet gets each command and option that a build or a script needs, also when
+   go-git does not have it. The maintainer accepted this on 2026-12-27, in place of a
+   rule that allowed only what go-git has. The section "What the applet gets" below
+   says how to decide. Merge, rebase, stash and reftable stay out. A command or an
+   option that is not there gives an error that says so, and a status that is not 0.
 2. `go.mod` pins the version of go-git, which is v6.0.0-beta.2. A new version needs
    a run of all tests of the applet, and above all of the ones that attack it. The
    list of security advisories of go-git needs a look before each release of hail.
@@ -36,11 +37,36 @@ The maintainer confirmed these rules on 2026-12-27.
    file. It warns when `.gitattributes` asks for a form that go-git does not write.
 8. `git --version` writes `git version 2.23.0 (hail VERSION, go-git VERSION)`.
    Scripts read the third word. Git 2.23 is the first version with `switch` and
-   `restore`, which the applet has. From 2.25 on, scripts expect `sparse-checkout`,
-   which it does not have.
+   `restore`, which the applet has. From 2.25 on, scripts expect `sparse-checkout`.
+   The applet has only its forms `disable` and `list`, which change nothing.
 9. A build by TinyGo, the browser build and a build for WASI do not have the
    applet. The first has no TLS (D78). Each lists the name, and the command ends
    with the status 126.
+
+## What the applet gets
+
+A command or an option goes in when all of these are true:
+
+- A program that people use calls it. Name the program in the change. A log of the
+  calls of a real build is the best proof, and the documentation of a script counts too.
+- The code is small, because go-git gives the objects, the references or the walk for it.
+- A test compares its output and its status with those of Git. `TestScripts` in
+  `applets/git/scripts_test.go` holds the calls of the scripts that we know. Add the new
+  call there.
+- It obeys the other rules on this page. Above all, it starts no program that a
+  repository names.
+
+When an option cannot give the answer of Git, it gives an error. The applet accepts an
+option without an effect only when the result is correct anyway, such as
+`clone --filter=blob:none`, which then gets every object.
+
+These stay out, and only the maintainer can change that: merge, rebase, stash and
+reftable. The code that go-git lacks for them is large, or a fault in it can lose work.
+The same reason keeps out `cherry-pick`, `revert`, `worktree`, a real `sparse-checkout`,
+`gc`, hooks and the program of LFS. A pull goes only forward.
+
+The code comes from the manual of Git and from its answers, and never from its source
+code, which is under the GPL.
 
 ## The writer of packs
 
@@ -77,6 +103,51 @@ other option gives an error. It is written from the manual of Git and from the a
 of Git 2.98.0, and not from the code of Git. Git compares the tags as soon as it knows
 ten of them, or all that exist. It can so miss a tag that is a little nearer, and the
 applet gives the same answer.
+
+## The commands for scripts and build tools
+
+These came on 2026-12-27 (W300). go-git gives the objects and the references for them,
+but it has none of the commands. They are written from the manual of Git and from the
+answers of Git 2.98.0, and not from the code of Git.
+
+| Command | Who calls it |
+| --- | --- |
+| `cat-file` | `go build` reads `go.mod` of a commit with `cat-file blob COMMIT:go.mod`. |
+| `for-each-ref` | `go build` looks for the last tag before a commit with `--merged=COMMIT`. |
+| `symbolic-ref` | The Makefile of fzf asks for the branch with `--short HEAD`. |
+| `config` that writes | Scripts of CI run `config --global --add safe.directory DIR`. |
+| `archive`, `merge-base` | `go` gets a module from its repository with `GOPROXY=direct`. |
+| `show-ref` | ExternalProject of cmake, and pip |
+| `update-index`, `diff-index`, `diff-files` | The version scripts of gnulib and of Linux |
+| `diff-tree`, `rev-list --no-walk`, `log -m --raw` | The list of changes in Jenkins and in actions of GitHub |
+| `ls-tree`, `check-attr`, `hash-object`, `update-ref` | setuptools-scm, and scripts of a release |
+| `submodule foreach`, `submodule sync`, `sparse-checkout disable` | The action checkout of GitHub, and the runner of GitLab |
+| `shortlog` | Scripts that thank the people of a release |
+
+Without the first two, `go build` wrote `(devel)` as the version of a commit without a
+tag.
+
+The applet does not use `safe.directory`, because it has no check of the owner of a
+repository. Rule 5 is what protects the user: no program runs that a repository names.
+The value is for the other Git that can read the same file.
+
+go-git writes a configuration only as a whole, and the comments are then gone. So
+`applets/git/configfile.go` changes the text of the file in place. Before it renames the
+new file, it reads the new text with the parser of go-git. The text must have the old
+settings and the one change. If it does not, the file stays as it is.
+
+go-git itself also stores a configuration, for example after `remote add` or
+`submodule init`. The storage of the applet catches each of these calls in
+`applets/git/configstore.go`. It compares the new configuration with the one in the file,
+and writes only the settings that differ.
+
+## Parts that replace those of go-git
+
+| Part | Reason |
+| --- | --- |
+| `heads.go`, for `cat-file --batch` | go-git unpacks an object to learn its size, and opens the pack for each one. |
+| `attrrules.go`, for `.gitattributes` | The one of go-git ends the program with a panic for a pattern such as `docs/`. |
+| `renames.go`, for `diff`, `log` and `status` | go-git finds a rename only between two trees, and needs 60 percent in common. Git needs 50. |
 
 ## Version 6 and not version 5
 

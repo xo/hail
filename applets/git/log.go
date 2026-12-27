@@ -6,6 +6,8 @@ import (
 	"container/heap"
 	"errors"
 	"fmt"
+	"io"
+	"math"
 	"regexp"
 	"slices"
 	"strconv"
@@ -13,6 +15,7 @@ import (
 	"time"
 
 	"github.com/go-git/go-git/v6/plumbing"
+	"github.com/go-git/go-git/v6/plumbing/filemode"
 	"github.com/go-git/go-git/v6/plumbing/object"
 	"github.com/xo/ox"
 
@@ -36,6 +39,8 @@ type walk struct {
 	hitCut bool
 	// firstParent makes the walk follow only the first parent.
 	firstParent bool
+	// stay is true when the walk does not go to the parents.
+	stay bool
 	// paths limits the walk to the commits that change them.
 	paths specs
 }
@@ -127,6 +132,9 @@ func (w *walk) push(h plumbing.Hash) error {
 
 // parents returns the parents of c that the repository has.
 func (w *walk) parents(c *object.Commit) []plumbing.Hash {
+	if w.stay {
+		return nil
+	}
 	if w.cut[c.Hash] {
 		w.hitCut = w.hitCut || len(c.ParentHashes) > 0
 		return nil
@@ -197,7 +205,25 @@ func (w *walk) stateOf(c *object.Commit) (string, error) {
 		return "", err
 	}
 	var b strings.Builder
-	for _, p := range w.paths {
+	if !w.paths.plain() {
+		// a pattern can name files in every folder
+		tw := object.NewTreeWalker(t, true, nil)
+		defer tw.Close()
+		for {
+			name, e, err := tw.Next()
+			if err == io.EOF {
+				return b.String(), nil
+			}
+			if err != nil {
+				return "", err
+			}
+			if e.Mode != filemode.Dir && w.paths.match(name) {
+				fmt.Fprintf(&b, "%o %s %s\n", uint32(e.Mode), e.Hash, name)
+			}
+		}
+	}
+	for i := range w.paths {
+		p := w.paths[i].path
 		if p == "" {
 			b.WriteString(t.Hash.String() + "\n")
 			continue
@@ -253,6 +279,17 @@ func splitMessage(msg string) (subject, body string) {
 
 // showDate returns the time t in the form of --date.
 func (g *git) showDate(t time.Time, form string) (string, error) {
+	// "-local" after the name of a form asks for the zone of the user
+	name, more, hasMore := strings.Cut(form, ":")
+	if form == "local" {
+		return t.In(g.inv.Zone()).Format("Mon Jan 2 15:04:05 2006"), nil
+	}
+	if base, ok := strings.CutSuffix(name, "-local"); ok {
+		t, form = t.In(g.inv.Zone()), base
+		if hasMore {
+			form += ":" + more
+		}
+	}
 	switch form {
 	case "", "default", "normal":
 		return t.Format("Mon Jan 2 15:04:05 2006 -0700"), nil
@@ -290,6 +327,12 @@ type style struct {
 	abbrevCommit bool
 	digits       int
 	names        map[plumbing.Hash][]string
+	// decorate shows the names of a commit after its hash.
+	decorate bool
+	// from names the parent that a merge is compared with.
+	from string
+	// people is the mailmap, or nil before a format needs it.
+	people *mailmap
 }
 
 // styleFlags are the options of a style.
@@ -303,11 +346,11 @@ func (f *styleFlags) add(flags *ox.FlagSet) *ox.FlagSet {
 		Bool("oneline", "write one line for each commit", ox.Bind(&f.oneline)).
 		String("format", "write each commit as FORMAT says", ox.Spec("FORMAT"), ox.Bind(&f.format)).
 		String("pretty", "write each commit as FORMAT says", ox.Spec("FORMAT"), ox.NoArg(true, "medium"), ox.OptionalValue("FORMAT"), ox.Bind(&f.pretty)).
-		String("date", "write each date as FORMAT says: iso, iso-strict, short, rfc, unix, raw or format:FORMAT", ox.Spec("FORMAT"), ox.Bind(&f.date)).
+		String("date", "write each date as FORMAT says: iso, iso-strict, short, rfc, unix, raw, local or format:FORMAT", ox.Spec("FORMAT"), ox.Bind(&f.date)).
 		Bool("abbrev-commit", "write the short name of each commit", ox.Bind(&f.abbrevCommit)).
 		Bool("no-abbrev-commit", "write the whole name of each commit", ox.Bind(&f.noAbbrev)).
 		String("abbrev", "write at least N digits of a short name", ox.Spec("N"), ox.NoArg(true, ""), ox.OptionalValue("N"), ox.Bind(&f.abbrev)).
-		String("decorate", "accepted: only %d and %D show the names of a commit", ox.Spec("WHEN"), ox.NoArg(true, "short"), ox.OptionalValue("WHEN"), ox.Bind(&f.decorate)).
+		String("decorate", "show the names of each commit: short, no, or auto, which is no for a script", ox.Spec("WHEN"), ox.NoArg(true, "short"), ox.OptionalValue("WHEN"), ox.Bind(&f.decorate)).
 		Bool("no-decorate", "accepted, and does nothing", ox.Bind(&f.noDecorate)).
 		Bool("no-show-signature", "accepted, and does nothing", ox.Bind(&f.noSig)).
 		String("color", "accepted: the applet writes no colors", ox.Spec("WHEN"), ox.NoArg(true, "always"), ox.OptionalValue("WHEN"), ox.Bind(&f.color)).
@@ -340,9 +383,22 @@ func (g *git) style(r *repo, f *styleFlags) (*style, error) {
 	if f.noAbbrev {
 		s.abbrevCommit = false
 	}
+	switch f.decorate {
+	case "short", "1", "true", "yes", "on":
+		s.decorate = !f.noDecorate
+	case "", "auto", "no", "0", "false", "off":
+	default:
+		return nil, fatalf("git of hail has no --decorate=%s", f.decorate)
+	}
+	if s.decorate {
+		var err error
+		if s.names, err = r.names(); err != nil {
+			return nil, err
+		}
+	}
 	switch p {
 	case "":
-	case "oneline", "short", "medium", "full", "fuller":
+	case "oneline", "short", "medium", "full", "fuller", "raw":
 		s.name = p
 	default:
 		s.name = ""
@@ -428,6 +484,10 @@ func (g *git) writeCommit(r *repo, c *object.Commit, s *style) error {
 	if s.abbrevCommit {
 		name = r.short(c.Hash, s.digits)
 	}
+	name += s.from
+	if s.decorate && len(s.names[c.Hash]) > 0 {
+		name += " (" + strings.Join(s.names[c.Hash], ", ") + ")"
+	}
 	switch s.name {
 	case "":
 		text, err := g.expand(r, c, s)
@@ -441,6 +501,9 @@ func (g *git) writeCommit(r *repo, c *object.Commit, s *style) error {
 		return err
 	}
 	fmt.Fprintf(g.out, "commit %s\n", name)
+	if s.name == "raw" {
+		return g.writeRawCommit(r, c)
+	}
 	if len(c.ParentHashes) > 1 {
 		g.out.WriteString("Merge:")
 		for _, p := range c.ParentHashes {
@@ -471,9 +534,35 @@ func (g *git) writeCommit(r *repo, c *object.Commit, s *style) error {
 	if s.name == "short" {
 		msg = subject(c.Message)
 	}
+	g.writeMessage(msg)
+	return nil
+}
+
+// writeMessage writes a message with four spaces before each line.
+func (g *git) writeMessage(msg string) {
 	for line := range strings.SplitSeq(msg, "\n") {
 		g.out.WriteString("    " + strings.TrimRight(line, "\r") + "\n")
 	}
+}
+
+// writeRawCommit writes the lines of the commit c as the repository holds
+// them, and then its message.
+func (g *git) writeRawCommit(r *repo, c *object.Commit) error {
+	o, err := r.Storer.EncodedObject(plumbing.CommitObject, c.Hash)
+	if err != nil {
+		return err
+	}
+	f, err := o.Reader()
+	if err != nil {
+		return err
+	}
+	b, err := io.ReadAll(io.LimitReader(f, maxConfig))
+	if err := errors.Join(err, f.Close()); err != nil {
+		return err
+	}
+	head, _, _ := strings.Cut(string(b), "\n\n")
+	g.out.WriteString(strings.TrimRight(head, "\n") + "\n\n")
+	g.writeMessage(strings.TrimRight(c.Message, "\n"))
 	return nil
 }
 
@@ -506,8 +595,21 @@ func (g *git) expand(r *repo, c *object.Commit, s *style) (string, error) {
 			continue
 		}
 		n := 1
-		if (f[0] == 'a' || f[0] == 'c') && len(f) > 1 {
+		if strings.IndexByte("acg", f[0]) >= 0 && len(f) > 1 {
 			n = 2
+		}
+		if rest, ok := strings.CutPrefix(f, "(describe"); ok {
+			opts, after, ok := strings.Cut(rest, ")")
+			if !ok {
+				return "", fatalf("cannot read '%%%s' in the format", f)
+			}
+			text, err := g.describeField(r, c, opts)
+			if err != nil {
+				return "", err
+			}
+			b.WriteString(text)
+			f = after
+			continue
 		}
 		text, err := g.field(r, c, s, f[:n])
 		if err != nil {
@@ -563,13 +665,34 @@ func (g *git) field(r *repo, c *object.Commit, s *style, name string) (string, e
 		}
 		return " (" + strings.Join(s.names[c.Hash], ", ") + ")", nil
 	}
-	if len(name) == 2 {
+	switch name {
+	case "gD", "gd", "gs", "gn", "ge", "gN", "gE":
+		// these are for a walk over the log of the references
+		return "", nil
+	}
+	if len(name) == 2 && name[0] != 'g' {
 		who := c.Author
 		if name[0] == 'c' {
 			who = c.Committer
 		}
 		form := ""
 		switch name[1] {
+		case 'N', 'E', 'L':
+			if s.people == nil {
+				var err error
+				if s.people, err = g.mailmap(r); err != nil {
+					return "", err
+				}
+			}
+			switch w := s.people.of(who); name[1] {
+			case 'N':
+				return w.name, nil
+			case 'E':
+				return w.mail, nil
+			default:
+				user, _, _ := strings.Cut(w.mail, "@")
+				return user, nil
+			}
 		case 'n':
 			return who.Name, nil
 		case 'e':
@@ -617,20 +740,75 @@ func countArgs(args []string) []string {
 
 // walkFlags are the options that choose commits.
 type walkFlags struct {
-	max, skip                       string
-	firstParent, noMerges, merges   bool
-	all, branches, tags, rev, order bool
-	since, until                    string
+	// noShort is true for shortlog, where -n is not --max-count.
+	noShort                       bool
+	max, skip, least, most        string
+	tagsOf, branchesOf, remotesOf string
+	noWalk                        bool
+	firstParent, noMerges, merges bool
+	all, rev, order               bool
+	// explicit is true for a command that does not start at HEAD by itself.
+	explicit bool
+	// want leaves out a commit after the walk came to it.
+	want func(*walk, *object.Commit) (bool, error)
+}
+
+func (f *walkFlags) some() bool { return f.tagsOf != "" || f.branchesOf != "" || f.remotesOf != "" }
+
+// starts reports whether the walk starts at the reference name.
+func (f *walkFlags) starts(name string) bool {
+	if f.all {
+		return true
+	}
+	for _, k := range []struct{ folder, pattern string }{{"refs/tags/", f.tagsOf}, {"refs/heads/", f.branchesOf}, {"refs/remotes/", f.remotesOf}} {
+		if rest, ok := strings.CutPrefix(name, k.folder); ok && k.pattern != "" {
+			return glob(k.pattern, rest) || strings.HasPrefix(rest, strings.TrimSuffix(k.pattern, "/")+"/")
+		}
+	}
+	return false
+}
+
+// walkArgs reads --not, which turns the revisions after it around.
+func walkArgs(args []string) []string {
+	out := make([]string, 0, len(args))
+	not := false
+	for i, a := range args {
+		switch {
+		case a == "--":
+			return append(out, args[i:]...)
+		case a == "--not":
+			not = !not
+			continue
+		case not && !strings.HasPrefix(a, "-"):
+			if rest, ok := strings.CutPrefix(a, "^"); ok {
+				a = rest
+			} else {
+				a = "^" + a
+			}
+		}
+		out = append(out, a)
+	}
+	return out
 }
 
 func (f *walkFlags) add(flags *ox.FlagSet) *ox.FlagSet {
+	most := []ox.FlagOption{ox.Spec("N"), ox.Bind(&f.max)}
+	if !f.noShort {
+		most = append(most, ox.Short("n"))
+	}
 	return flags.
-		String("max-count", "stop after N commits", ox.Spec("N"), ox.Short("n"), ox.Bind(&f.max)).
+		String("max-count", "stop after N commits", most...).
 		String("skip", "leave out the first N commits", ox.Spec("N"), ox.Bind(&f.skip)).
 		Bool("first-parent", "follow only the first parent of a merge", ox.Bind(&f.firstParent)).
 		Bool("no-merges", "leave out the merges", ox.Bind(&f.noMerges)).
 		Bool("merges", "list only the merges", ox.Bind(&f.merges)).
 		Bool("all", "start at every reference", ox.Bind(&f.all)).
+		String("tags", "start at the tags that match PATTERN, or at every tag", ox.Spec("PATTERN"), ox.NoArg(true, "*"), ox.OptionalValue("PATTERN"), ox.Bind(&f.tagsOf)).
+		String("branches", "start at the branches that match PATTERN, or at every branch", ox.Spec("PATTERN"), ox.NoArg(true, "*"), ox.OptionalValue("PATTERN"), ox.Bind(&f.branchesOf)).
+		String("remotes", "start at the remote branches that match PATTERN, or at every one", ox.Spec("PATTERN"), ox.NoArg(true, "*"), ox.OptionalValue("PATTERN"), ox.Bind(&f.remotesOf)).
+		String("min-parents", "leave out the commits with fewer than N parents", ox.Spec("N"), ox.Bind(&f.least)).
+		String("max-parents", "leave out the commits with more than N parents", ox.Spec("N"), ox.Bind(&f.most)).
+		Bool("no-walk", "use only the commits of the command line, and not those before them", ox.Bind(&f.noWalk)).
 		Bool("date-order", "accepted, and does nothing", ox.Bind(&f.order)).
 		Bool("reverse", "write the oldest commit first", ox.Bind(&f.rev))
 }
@@ -661,13 +839,33 @@ func (g *git) commits(r *repo, f *walkFlags, ops, after []string, dashes bool, e
 	if err != nil {
 		return err
 	}
+	least, err := count(f.least, "--min-parents", 0)
+	if err != nil {
+		return err
+	}
+	most, err := count(f.most, "--max-parents", math.MaxInt)
+	if err != nil {
+		return err
+	}
 	var from, not []plumbing.Hash
 	paths := after
 	for i, op := range ops {
 		a, b, isRange := strings.Cut(op, "..")
 		switch {
 		case strings.HasPrefix(b, ".") && isRange:
-			return fatalf("git of hail has no range with three dots here: %s", op)
+			ca, cb, err := r.both(a, b[1:])
+			if err != nil {
+				return err
+			}
+			bases, err := g.common(r, ca.Hash, []plumbing.Hash{cb.Hash})
+			if err != nil {
+				return err
+			}
+			for _, c := range bases {
+				not = append(not, c.Hash)
+			}
+			from = append(from, ca.Hash, cb.Hash)
+			continue
 		case isRange:
 			if a == "" {
 				a = "HEAD"
@@ -697,7 +895,7 @@ func (g *git) commits(r *repo, f *walkFlags, ops, after []string, dashes bool, e
 		if err != nil {
 			if !dashes && r.work != nil {
 				if list, serr := g.specs(r, ops[i:i+1]); serr == nil && len(list) == 1 {
-					if _, lerr := r.work.Lstat(list[0]); lerr == nil {
+					if _, lerr := r.work.Lstat(list[0].path); lerr == nil {
 						paths = ops[i:]
 						break
 					}
@@ -707,18 +905,25 @@ func (g *git) commits(r *repo, f *walkFlags, ops, after []string, dashes bool, e
 		}
 		from = append(from, c.Hash)
 	}
-	if f.all {
+	if f.all || f.some() {
 		now, err := r.refsNow()
 		if err != nil {
 			return err
 		}
 		for _, name := range sortedKeys(now) {
+			if !f.starts(name) {
+				continue
+			}
 			if c, err := r.peel(now[name]); err == nil {
 				from = append(from, c.Hash)
 			}
 		}
 	}
-	if len(from) == 0 {
+	if len(from) == 0 && (len(not) == 0 || !f.explicit) {
+		if f.some() || f.all {
+			// there is no such reference
+			return nil
+		}
 		head, err := r.Head()
 		if errors.Is(err, plumbing.ErrReferenceNotFound) {
 			return fatalf("your current branch does not have any commits yet")
@@ -732,7 +937,7 @@ func (g *git) commits(r *repo, f *walkFlags, ops, after []string, dashes bool, e
 	if err != nil {
 		return err
 	}
-	w.firstParent = f.firstParent
+	w.firstParent, w.stay = f.firstParent, f.noWalk
 	if w.paths, err = g.specs(r, paths); err != nil {
 		return err
 	}
@@ -745,8 +950,15 @@ func (g *git) commits(r *repo, f *walkFlags, ops, after []string, dashes bool, e
 		if c == nil {
 			break
 		}
-		if f.noMerges && len(c.ParentHashes) > 1 || f.merges && len(c.ParentHashes) < 2 {
+		if n := len(c.ParentHashes); f.noMerges && n > 1 || f.merges && n < 2 || n < least || n > most {
 			continue
+		}
+		if f.want != nil {
+			if ok, err := f.want(w, c); err != nil {
+				return err
+			} else if !ok {
+				continue
+			}
 		}
 		if skip > 0 {
 			skip--
@@ -773,8 +985,13 @@ func (g *git) commits(r *repo, f *walkFlags, ops, after []string, dashes bool, e
 func (g *git) log(args []string) error {
 	var sf styleFlags
 	var wf walkFlags
-	flags := wf.add(sf.add(ox.Flags()))
-	ops, after, dashes, err := g.options("log", "list the commits", "[REVISION]... [-- FILE...]", countArgs(args), flags)
+	var df diffFlags
+	follow, merges, full := false, false, false
+	flags := df.add(wf.add(sf.add(ox.Flags()))).
+		Bool("diff-merges", "show the changes of a merge from each parent", ox.Short("m"), ox.ShortOnly(), ox.Bind(&merges)).
+		Bool("full-history", "accepted without a FILE, where it changes nothing", ox.Bind(&full)).
+		Bool("follow", "follow one FILE also before a rename", ox.Bind(&follow))
+	ops, after, dashes, err := g.options("log", "list the commits", "[REVISION]... [-- FILE...]", walkArgs(countArgs(args)), flags)
 	if err != nil {
 		return err
 	}
@@ -787,34 +1004,151 @@ func (g *git) log(args []string) error {
 	if err != nil {
 		return err
 	}
+	var pairs []pair
+	// with an option for the changes, each commit has them after it
+	shows := df.patch || df.nameOnly || df.nameStatus || df.stat || df.shortstat || df.numstat || df.raw || df.unified != ""
+	df.noPatch = df.noPatch && !shows
+	if full && len(after) > 0 {
+		return fatalf("git of hail has no log --full-history with a file")
+	}
+	limits, err := g.specs(r, after)
+	if err != nil {
+		return err
+	}
+	if follow {
+		if len(after) == 0 && len(ops) > 0 {
+			// the file can come without "--" before it
+			ops, after = ops[:len(ops)-1], ops[len(ops)-1:]
+			if limits, err = g.specs(r, after); err != nil {
+				return err
+			}
+			dashes = true
+		}
+		if len(limits) != 1 || !limits.plain() {
+			return fatalf("--follow requires exactly one pathspec")
+		}
+	}
+	if shows || follow || df.filter != "" {
+		wf.want = func(w *walk, c *object.Commit) (bool, error) {
+			pairs = nil
+			if len(c.ParentHashes) > 1 {
+				// a merge has no list of changes
+				return df.filter == "", nil
+			}
+			limits = w.paths
+			all, err := g.commitPairs(r, c)
+			if err != nil {
+				return false, err
+			}
+			if follow && slices.ContainsFunc(all, func(p pair) bool { return p.code() == "A" && p.to.name == limits[0].path }) {
+				// the file is new here, or it comes from another file
+				if all, err = g.origin(r, c, keep(all, nil), limits[0].path); err != nil {
+					return false, err
+				}
+				for _, p := range all {
+					if p.moved() && p.to.name == limits[0].path {
+						w.paths = specs{{path: p.from.name, literal: true}}
+					}
+				}
+				limits = specs{{path: limits[0].path, literal: true}}
+				all = slices.DeleteFunc(all, func(p pair) bool { return p.name() != limits[0].path })
+			}
+			if pairs, err = g.choose(r, keep(all, limits), &df); err != nil {
+				return false, err
+			}
+			return df.filter == "" || len(pairs) > 0, nil
+		}
+	}
+	end := "\n"
+	if df.nul {
+		end = "\x00"
+	}
+	if !df.whole {
+		df.digits = s.digits
+	}
 	first := true
-	err = g.commits(r, &wf, ops, after, dashes, func(c *object.Commit) error {
+	write := func(c *object.Commit) error {
 		if !first && (s.name != "" && s.name != "oneline" || !s.last) {
-			g.out.WriteString("\n")
+			g.out.WriteString(end)
 		}
 		first = false
 		if err := g.writeCommit(r, c, s); err != nil {
 			return err
 		}
 		if s.last && (s.name == "" && s.format != "" || s.name == "oneline") {
-			g.out.WriteString("\n")
+			g.out.WriteString(end)
+		}
+		if shows && len(pairs) > 0 {
+			if s.name != "oneline" {
+				// a format without a newline at its end gets it here
+				g.out.WriteString("\n")
+			}
+			if err := g.writePairs(r, pairs, &df); err != nil {
+				return err
+			}
 		}
 		return g.out.Flush()
+	}
+	return g.commits(r, &wf, ops, after, dashes, func(c *object.Commit) error {
+		if !merges || !shows || len(c.ParentHashes) < 2 {
+			return write(c)
+		}
+		// a merge comes once for each parent that it differs from
+		defer func() { s.from = "" }()
+		now, err := c.Tree()
+		if err != nil {
+			return err
+		}
+		seen := false
+		for _, h := range c.ParentHashes {
+			th, err := r.follow(h, "tree", h.String())
+			if err != nil {
+				return err
+			}
+			old, err := r.TreeObject(th)
+			if err != nil {
+				return err
+			}
+			all, err := g.treePairs(old, now)
+			if err != nil {
+				return err
+			}
+			if pairs, err = g.choose(r, keep(all, limits), &df); err != nil {
+				return err
+			}
+			if len(pairs) == 0 {
+				continue
+			}
+			s.from, seen = " (from "+h.String()+")", true
+			if err := write(c); err != nil {
+				return err
+			}
+		}
+		if seen {
+			return nil
+		}
+		return write(c)
 	})
-	return err
 }
 
 // revList is the command rev-list.
 func (g *git) revList(args []string) error {
 	var wf walkFlags
-	var onlyCount, short bool
-	ops, after, dashes, err := g.options("rev-list", "list the names of the commits, or count them", "REVISION... [-- FILE...]", countArgs(args), wf.add(ox.Flags()).
+	var sf styleFlags
+	var onlyCount, short, sides, stamp, noHeader bool
+	wf.explicit = true
+	ops, after, dashes, err := g.options("rev-list", "list the names of the commits, or count them", "REVISION... [-- FILE...]", walkArgs(countArgs(args)), wf.add(ox.Flags()).
 		Bool("count", "write only how many commits there are", ox.Bind(&onlyCount)).
+		Bool("left-right", "with --count and A...B, count the commits of each side", ox.Bind(&sides)).
+		Bool("timestamp", "write the time before each commit", ox.Bind(&stamp)).
+		String("format", "write each commit as FORMAT says", ox.Spec("FORMAT"), ox.Aliases("pretty"), ox.Bind(&sf.format)).
+		String("abbrev", "write at least N digits of a short name", ox.Spec("N"), ox.Bind(&sf.abbrev)).
+		Bool("no-commit-header", "with --format, do not write the name of each commit", ox.Bind(&noHeader)).
 		Bool("abbrev-commit", "write the short name of each commit", ox.Bind(&short)))
 	if err != nil {
 		return err
 	}
-	if len(ops) == 0 && !wf.all {
+	if len(ops) == 0 && !wf.all && !wf.some() {
 		return usagef("rev-list needs a revision, such as HEAD")
 	}
 	r, err := g.open()
@@ -822,20 +1156,69 @@ func (g *git) revList(args []string) error {
 		return err
 	}
 	defer func() { _ = r.Close() }()
-	n, digits := 0, g.abbrev(r)
+	s, err := g.style(r, &sf)
+	if err != nil {
+		return err
+	}
+	if sf.format != "" && s.name != "" {
+		return fatalf("git of hail has no rev-list with the format %s", s.name)
+	}
+	if sides {
+		if !onlyCount {
+			return fatalf("git of hail has rev-list --left-right only with --count")
+		}
+		return g.countSides(r, &wf, ops, after)
+	}
+	n, digits := 0, s.digits
 	err = g.commits(r, &wf, ops, after, dashes, func(c *object.Commit) error {
 		n++
-		switch {
-		case onlyCount:
-		case short:
-			fmt.Fprintln(g.out, r.short(c.Hash, digits))
-		default:
-			fmt.Fprintln(g.out, c.Hash)
+		if onlyCount {
+			return nil
 		}
-		return nil
+		name := c.Hash.String()
+		if short {
+			name = r.short(c.Hash, digits)
+		}
+		if stamp {
+			name = fmt.Sprintf("%d %s", c.Committer.When.Unix(), name)
+		}
+		if sf.format == "" {
+			fmt.Fprintln(g.out, name)
+			return nil
+		}
+		if !noHeader {
+			fmt.Fprintln(g.out, "commit "+name)
+		}
+		if err := g.writeCommit(r, c, s); err != nil {
+			return err
+		}
+		return g.out.WriteByte('\n')
 	})
 	if err == nil && onlyCount {
 		fmt.Fprintln(g.out, n)
 	}
 	return err
+}
+
+// countSides is rev-list --count --left-right. The range is A...B.
+func (g *git) countSides(r *repo, f *walkFlags, ops, after []string) error {
+	a, b, ok := strings.Cut(strings.Join(ops, " "), "...")
+	if len(ops) != 1 || !ok {
+		return fatalf("rev-list --left-right of git of hail needs one range A...B")
+	}
+	ca, cb, err := r.both(a, b)
+	if err != nil {
+		return err
+	}
+	var n [2]int
+	for i, ends := range [2][2]string{{ca.Hash.String(), cb.Hash.String()}, {cb.Hash.String(), ca.Hash.String()}} {
+		if err := g.commits(r, f, []string{ends[0], "^" + ends[1]}, after, true, func(*object.Commit) error {
+			n[i]++
+			return nil
+		}); err != nil {
+			return err
+		}
+	}
+	fmt.Fprintf(g.out, "%d\t%d\n", n[0], n[1])
+	return nil
 }

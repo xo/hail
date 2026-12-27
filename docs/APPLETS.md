@@ -1540,19 +1540,33 @@ when `PATH` has one, as for every applet.
 
 | Commands | What is in |
 | --- | --- |
-| `clone` | `-b` with a branch or a tag, `--depth`, `--single-branch`, `--no-tags`, `--recurse-submodules`, `--shallow-submodules`, `-o`, `-n`, `--bare`, `-q` and `--progress` |
+| `clone` | `-b` with a branch or a tag, `--depth`, `--single-branch`, `--no-tags`, `--recurse-submodules`, `--shallow-submodules`, `-o`, `-n`, `-c NAME=VALUE`, `--bare`, `--mirror`, `-q` and `--progress`. `--filter` gets every object. |
 | `checkout`, `switch`, `restore` | A branch, a tag or a commit, a new branch, and files from the index or from `HEAD` |
 | `reset`, `clean` | `--hard`, `--mixed`, `--soft`, and `-n`, `-f`, `-d`, `-x` and `-X` |
-| `fetch`, `pull` | `--depth`, `--unshallow`, `--tags`, `--prune`, and a branch, a tag or a commit by name. `pull` only goes forward. |
-| `submodule` | `init`, `update` with `--init` and `--recursive`, and `status` |
-| `remote`, `ls-remote`, `init` | |
-| `status`, `log`, `rev-list`, `show`, `diff`, `ls-files` | The text for a person, `--short`, `--porcelain`, and `--format` with the letters that scripts use |
-| `branch`, `tag`, `rev-parse`, `config` | `config` only reads |
-| `describe` | `--tags`, `--always`, `--abbrev`, `--dirty`, `--long`, `--exact-match`, `--match` and `--exclude`, for one commit |
+| `fetch`, `pull` | `--depth`, `--unshallow`, `--tags`, `--prune`, `--refmap`, and a branch, a tag or a commit by name. `pull` only goes forward. |
+| `submodule` | `init`, `update` with `--init` and `--recursive`, `status`, `sync`, and `foreach` with a command |
+| `remote` | `add`, `remove`, `rename`, `get-url`, `set-url`, `update` and `-v` |
+| `ls-remote`, `init` | |
+| `status`, `log`, `show`, `diff`, `ls-files` | The text for a person, `--short`, `--porcelain`, and `--format` with the letters that scripts use. `log` has the options of `diff`, such as `--name-status`, `--stat` and `-p`, and `--follow`. |
+| `rev-list` | `--count`, `--left-right` with `--count`, `--no-walk`, `--max-parents`, `--format` and the ranges `A..B` and `A...B` |
+| `branch`, `tag` | Making, renaming and deleting. The lists take `--sort`, `--format`, `--merged`, `--no-merged`, `--contains`, `--no-contains` and `--points-at`, and `tag` also `-n`. |
+| `rev-parse`, `merge-base` | `merge-base` has `--all`, `--octopus` and `--is-ancestor`. |
+| `archive` | `--format` with `tar`, `tar.gz`, `tgz` or `zip`, `--prefix`, `-o`, and the files to take |
+| `diff-index`, `diff-files`, `diff-tree`, `update-index --refresh` | The raw form, `--name-only`, `--name-status`, `--quiet`, `--cached` and `-r` |
+| `show-ref`, `update-ref`, `ls-tree`, `hash-object`, `check-attr`, `shortlog` | The forms that scripts use |
+| `sparse-checkout` | `disable` and `list` only. The applet always writes every file. |
+| `config` | Reads a setting or a list. Writes with `NAME VALUE`, `--add`, `--replace-all`, `--unset` and `--unset-all`, to `--global`, `--local`, `--system` or `--file`. `--get-regexp` finds names by a pattern. Newer words such as `config set` work too. |
+| `cat-file` | `-t`, `-s`, `-e`, `-p`, `TYPE OBJECT`, and `--batch` and `--batch-check` with the fields `objectname`, `objecttype`, `objectsize` and `rest` |
+| `for-each-ref` | Patterns, `--format`, `--sort`, `--count`, `--points-at`, `--merged`, `--no-merged`, `--contains`, `--no-contains`, `--exclude` and `--shell` |
+| `symbolic-ref` | Reads with `--short` and `-q`, sets, and deletes with `-d` |
+| `describe` | `--tags`, `--always`, `--abbrev`, `--dirty`, `--broken`, `--long`, `--exact-match`, `--first-parent`, `--match` and `--exclude`, for one commit |
 | `add`, `commit`, `push`, `rm`, `mv` | No signatures |
 
 A command or an option that is not there ends with a message, as in
 `git: hail has no 'git merge': the library go-git cannot merge two histories`.
+
+A path can have the magic words of Git, such as `:(exclude)docs`, `:!docs`, `:/` for the
+top folder, `:(glob)`, `:(icase)` and `:(attr:NAME)`.
 
 #### What to know before you use it
 
@@ -1574,14 +1588,39 @@ A command or an option that is not there ends with a message, as in
   `--depth 1` it finds only a tag of the commit itself. When a commit is not newer than
   its parent, the number of commits can differ from that of Git. Both can then be
   wrong, because both walk by time.
-- `status` shows a rename as a file that is gone and a new one. `submodule status`
-  shows the short name of the commit in parentheses, where Git shows `describe`.
-- `config` does not write. A script that runs
-  `git config --global --add safe.directory DIR` gets an error. The applet does not
-  need this setting, because it runs no program that a repository names.
-- `go build` gets the commit, its time and the version of a tag. `go` gets a module
-  from a proxy. It cannot get one directly from a repository, because it needs
-  `git cat-file` and `git archive` for that.
+- `submodule status` shows the short name of the commit in parentheses, where Git shows
+  `describe`.
+- A name with a control character, such as a tab, gives an error in the commands that
+  read a whole tree. go-git refuses it.
+- The applet has no check of the owner of a repository. Git refuses a repository of
+  another user, unless `safe.directory` names it. Git does this because a configuration
+  can name programs. The applet runs no program that a repository names, so it opens
+  every repository that it can read. `git config --global --add safe.directory DIR`
+  stores the value for another Git, and the applet itself does not use it.
+- `config` changes only the setting. The comments, the order and the other lines of the
+  file stay. Git writes the line of a changed setting again and drops the comment on it,
+  and the applet keeps that comment. It writes a new file and renames it, with the lock
+  `FILE.lock` as in Git. When it cannot read the file, it changes nothing.
+- `remote`, `branch`, `push -u`, `submodule init` and the other commands that store a
+  setting change only that setting too. `branch -d` keeps a comment that follows the last
+  setting of the branch, and Git drops it.
+- `archive` reads `.gitattributes` from the commit, and not from the folder. A file with
+  the attribute `export-ignore` is not in the archive. In a file with `export-subst`, a
+  text such as `$Format:%H$` becomes the name of the commit. The file
+  `$GIT_DIR/info/attributes` wins over both. `go` turns both attributes off there, so
+  they do not change a module.
+- The archive in the format `tar` has the same bytes as the one of Git. In `tar.gz` and
+  `zip`, the files are the same, and the compressed bytes differ.
+- `for-each-ref` has the fields of a name, an object, a person, a date, a message,
+  `HEAD`, `symref` and `upstream`, and `*` for the object of a tag. It has no `if`,
+  `align`, `push`, `describe` or `worktreepath`, and no date in the form `relative`. Such
+  a field gives an error.
+- `go build` writes the same version into a program as with Git: the one of a tag, or
+  the one that `go` makes from the last tag before the commit. With `GOPROXY=direct`,
+  `go` gets a module from its repository, and the sums are the same as with Git.
+- cmake gets projects with FetchContent and ExternalProject. pip, npm and meson get
+  packages from a repository. Only `meson subprojects update` fails, because it needs
+  `git rebase`. ExternalProject needs `git stash` for an update of a folder with changes.
 
 #### Files and attributes
 

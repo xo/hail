@@ -28,6 +28,7 @@ func (e *env) nest(start string) (top *store, low, mid string) {
 
 // TestSubmodules gets submodules in submodules, in one step and in two.
 func TestSubmodules(t *testing.T) {
+	t.Parallel()
 	for _, realServer := range []bool{false, true} {
 		if realServer && !hasReal() {
 			continue
@@ -145,6 +146,7 @@ func TestSubmodules(t *testing.T) {
 // TestAttributes checks that a file that a checkout would write in a wrong
 // form stops the checkout, or gives a warning.
 func TestAttributes(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	s := e.newStore("src.git")
 	pointer := "version https://git-lfs.github.com/spec/v1\noid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393\nsize 12345\n"
@@ -185,6 +187,7 @@ func TestAttributes(t *testing.T) {
 // TestReftable checks the message for a repository whose references are in
 // the format reftable, which Git 2.98 makes.
 func TestReftable(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	e.write("r/.git/HEAD", "ref: refs/heads/.invalid\n")
 	e.write("r/.git/config", "[core]\n\trepositoryformatversion = 1\n[extensions]\n\trefstorage = reftable\n")
@@ -214,6 +217,7 @@ func TestReftable(t *testing.T) {
 // TestPlaces checks the options -C, --git-dir and --work-tree, the
 // variables of the environment, and a run in a folder below the top.
 func TestPlaces(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	p := e.newProject("src.git")
 	e.git("", "clone", "-q", "src.git", "c").ok()
@@ -249,4 +253,45 @@ func TestPlaces(t *testing.T) {
 	if got := e.git("", "rev-parse", "HEAD").ok(); got != p.third+"\n" {
 		t.Errorf("with GIT_DIR: %q", got)
 	}
+}
+
+// TestModuleCommands compares submodule foreach and submodule sync with
+// those of Git, also for a submodule in a submodule.
+func TestModuleCommands(t *testing.T) {
+	t.Parallel()
+	realGit(t)
+	e := newEnv(t)
+	_, start := e.http(e.handler(false), false)
+	e.nest(start)
+	for _, d := range []string{"mine", "real"} {
+		e.git("", "clone", "-q", "--recurse-submodules", start+"/top.git", d).ok()
+	}
+	both := func(dir string, args ...string) {
+		t.Helper()
+		got, want := e.git("mine"+dir, args...), e.real("real"+dir, args...)
+		if got.status != want.status || got.stdout != strings.ReplaceAll(want.stdout, "/real", "/mine") {
+			t.Errorf("git %q in %q\n got %d %q %q\nwant %d %q %q", args, dir, got.status, got.stdout, got.stderr, want.status, want.stdout, want.stderr)
+		}
+	}
+	both("", "submodule", "foreach", `echo "$name|$sm_path|$displaypath|$sha1|$toplevel"`)
+	both("", "submodule", "foreach", "--recursive", `echo "$name|$sm_path|$displaypath|$sha1|$toplevel"`)
+	both("", "submodule", "foreach", "--quiet", "--recursive", "git rev-parse HEAD")
+	both("", "submodule", "--quiet", "foreach", "echo", "a  b", "$name")
+	both("", "submodule", "foreach", "exit 3")
+	both("", "submodule", "foreach", `echo "$path"; env | grep "^path="; :`)
+	both("", "submodule", "foreach", "sh", "-c", `echo "$path"`)
+	both("", "submodule", "foreach", "--recursive", "false || :")
+	both("/mid", "submodule", "foreach", "pwd")
+	both("", "ls-files", "--recurse-submodules")
+	for _, d := range []string{"mine", "real"} {
+		text := strings.Replace(e.read(d+"/.gitmodules"), start+"/mid.git", "../else/mid.git", 1)
+		e.write(d+"/.gitmodules", text)
+		e.write(d+"/mid/.gitmodules", strings.Replace(e.read(d+"/mid/.gitmodules"), "../low.git", "../../far/low.git", 1))
+	}
+	both("", "submodule", "sync", "--recursive")
+	for _, d := range []string{"", "/mid", "/mid/lib/low"} {
+		both(d, "config", "--get", "remote.origin.url")
+	}
+	both("", "config", "--get-regexp", `^submodule\..*\.url$`)
+	both("/mid", "config", "--get-regexp", `^submodule\..*\.url$`)
 }

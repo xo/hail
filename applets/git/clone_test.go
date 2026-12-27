@@ -107,6 +107,7 @@ func contains(list []string, s string) bool {
 // TestClone clones with each set of options from a path, from a server of
 // this library and from the server of Git.
 func TestClone(t *testing.T) {
+	t.Parallel()
 	options := [][]string{
 		nil, {"-b", "dev"}, {"--branch", "v1.0"}, {"-b", "v2.0"}, {"-b", "topic/a", "--single-branch"}, {"--single-branch"}, {"--no-tags"},
 		{"-o", "up"}, {"-n"}, {"--bare"},
@@ -159,6 +160,7 @@ func TestClone(t *testing.T) {
 
 // TestCloneName checks the folder that clone chooses.
 func TestCloneName(t *testing.T) {
+	t.Parallel()
 	for raw, want := range map[string]string{
 		"https://example.com/a/b.git": "b", "https://example.com/a/b": "b", "https://example.com/a/b.git/": "b", "git@example.com:a/b.git": "b",
 		"git@example.com:b": "b", "../src": "src", "/x/src/.git": "src", "https://example.com/a/b%20c.git": "b c", "ssh://h/~/x": "x",
@@ -180,6 +182,7 @@ func TestCloneName(t *testing.T) {
 // TestCloneFails checks that a clone that fails leaves nothing, and leaves
 // alone what was there.
 func TestCloneFails(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	p := e.newProject("src.git")
 	e.write("full/file", "mine")
@@ -219,6 +222,7 @@ func TestCloneFails(t *testing.T) {
 // TestCloneEmpty clones a repository with no commit, and one whose HEAD
 // names a branch that is not there.
 func TestCloneEmpty(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	s := e.newStore("empty.git")
 	r := e.git("", "clone", "empty.git", "c")
@@ -247,6 +251,7 @@ func TestCloneEmpty(t *testing.T) {
 // TestFetchCommit gets one commit by its name, as the scripts of a CI
 // service do.
 func TestFetchCommit(t *testing.T) {
+	t.Parallel()
 	for _, realServer := range []bool{false, true} {
 		e := newEnv(t)
 		p := e.newProject("src.git")
@@ -287,6 +292,7 @@ func TestFetchCommit(t *testing.T) {
 
 // TestTransports clones over https, git:// and ssh.
 func TestTransports(t *testing.T) {
+	t.Parallel()
 	t.Run("https", func(t *testing.T) {
 		e := newEnv(t)
 		e.newProject("src.git")
@@ -386,6 +392,7 @@ func TestTransports(t *testing.T) {
 // TestLogin checks that a login comes from the URL, from ~/.netrc or from
 // GIT_ASKPASS, and that no password is in an output or in a file.
 func TestLogin(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	e.newProject("src.git")
 	h := e.handler(false)
@@ -454,6 +461,7 @@ func TestLogin(t *testing.T) {
 
 // TestProxy checks that http_proxy and no_proxy count.
 func TestProxy(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	e.newProject("src.git")
 	proxy, addr := e.http(e.handler(false), false)
@@ -476,6 +484,7 @@ func TestProxy(t *testing.T) {
 // checks each object. Git makes the pack where it is on PATH, and go-git
 // makes one in every case.
 func TestDeltas(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	s := e.newStore("src.git")
 	lines := make([]string, 400)

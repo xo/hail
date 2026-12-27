@@ -55,6 +55,13 @@ func (r *repo) gitlinks() (map[string]bool, error) {
 	return m, nil
 }
 
+// isFresh reports whether the repository r has no index yet, as after a
+// clone with --no-checkout. No file counts as removed then.
+func (g *git) isFresh(r *repo) bool {
+	_, err := g.inv.Lstat(r.git + "/index")
+	return errors.Is(err, fs.ErrNotExist)
+}
+
 // guard returns an error when the files of the commit to would replace work
 // that no commit holds. go-git itself does not check that: it drops a
 // staged change, and writes over a file that is not tracked.
@@ -71,6 +78,7 @@ func (g *git) guard(r *repo, to *object.Commit) error {
 	if err != nil {
 		return err
 	}
+	fresh := g.isFresh(r)
 	var changed, lost []string
 	for name, s := range st {
 		switch {
@@ -78,6 +86,7 @@ func (g *git) guard(r *repo, to *object.Commit) error {
 			if inTheWay(tree, name) {
 				lost = append(lost, name)
 			}
+		case fresh:
 		case links[name] && s.Staging == gogit.Unmodified:
 			// a checkout does not touch a submodule
 		case s.Worktree != gogit.Unmodified || s.Staging != gogit.Unmodified:
@@ -229,7 +238,7 @@ func (g *git) goTo(r *repo, w *where, force, quiet bool) error {
 	same := false
 	if headErr == nil {
 		if c, err := r.CommitObject(head.Hash()); err == nil {
-			same = c.TreeHash == w.commit.TreeHash
+			same = c.TreeHash == w.commit.TreeHash && !g.isFresh(r)
 		}
 	}
 	switch {
@@ -392,6 +401,7 @@ func (g *git) checkout(args []string) error {
 	var create, reset, orphan string
 	var detach, force, quiet, progress, noTrack, track, ours, theirs, recurse, noGuess bool
 	ops, after, dashes, err := g.options("checkout", "go to a branch, a tag or a commit, or restore files", "[REVISION] [-- FILE...]", args, ox.Flags().
+		Bool("ignore-other-worktrees", "accepted: the applet works in one work tree", ox.Bind(new(bool))).
 		String("branch", "make the new branch NAME", ox.Spec("NAME"), ox.Short("b"), ox.ShortOnly(), ox.Bind(&create)).
 		String("reset-branch", "make the branch NAME, or move it", ox.Spec("NAME"), ox.Short("B"), ox.ShortOnly(), ox.Bind(&reset)).
 		Bool("detach", "go to the commit and not to the branch", ox.Short("d"), ox.Bind(&detach)).
@@ -543,7 +553,7 @@ func (g *git) switchTo(args []string) error {
 // tracked returns the entries of the index that the paths name. A path that
 // names none is an error.
 func (g *git) tracked(r *repo, args []string) ([]*index.Entry, error) {
-	list, err := g.specs(r, args)
+	list, err := g.specsHere(r, args)
 	if err != nil {
 		return nil, err
 	}
@@ -560,11 +570,11 @@ func (g *git) tracked(r *repo, args []string) ([]*index.Entry, error) {
 				seen[i], ok = true, true
 			}
 		}
-		if ok {
+		if ok && list.match(e.Name) {
 			out = append(out, e)
 		}
 	}
-	if i := slices.Index(seen, false); i >= 0 {
+	if i := list.missed(seen); i >= 0 {
 		return nil, errorf("pathspec '%s' did not match any file(s) known to git", args[i])
 	}
 	return out, nil
@@ -651,7 +661,7 @@ func (g *git) restore(args []string) error {
 		return g.restoreFiles(r, ops, true)
 	case !staged:
 		// go-git restores both the file and the next commit
-		list, err := g.specs(r, ops)
+		list, err := g.specsHere(r, ops)
 		if err != nil {
 			return err
 		}
@@ -704,7 +714,7 @@ func (g *git) restoreFrom(r *repo, rev string, args []string, mode gogit.ResetMo
 // namesOf returns the files with a staged or an unstaged change that the
 // paths args name, in the index or in the commit head.
 func (g *git) namesOf(r *repo, head *object.Commit, args []string) ([]string, error) {
-	list, err := g.specs(r, args)
+	list, err := g.specsHere(r, args)
 	if err != nil {
 		return nil, err
 	}
@@ -722,8 +732,9 @@ func (g *git) namesOf(r *repo, head *object.Commit, args []string) ([]string, er
 	if err != nil {
 		return nil, err
 	}
-	for i, p := range list {
-		if p == "" || slices.ContainsFunc(names, func(n string) bool { return list.one(i, n) }) {
+	for i := range list {
+		p := list[i].path
+		if p == "" || list[i].exclude || slices.ContainsFunc(names, func(n string) bool { return list.one(i, n) }) {
 			continue
 		}
 		if _, err := tree.FindEntry(p); err == nil {
@@ -836,7 +847,7 @@ func (g *git) cleanTree(args []string) error {
 	if len(args) == 0 && r.prefix != "" {
 		args = []string{"."}
 	}
-	list, err := g.specs(r, args)
+	list, err := g.specsHere(r, args)
 	if err != nil {
 		return err
 	}

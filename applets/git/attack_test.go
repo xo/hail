@@ -14,6 +14,7 @@ import (
 // tree, or into .git. Each one must fail and leave no folder, or write only
 // inside the work tree.
 func TestAttack(t *testing.T) {
+	t.Parallel()
 	type tree = func(s *store) string
 	blob := func(s *store) string { return s.object("blob", "#!/bin/sh\necho owned\n") }
 	inDir := func(name string) tree {
@@ -117,6 +118,7 @@ func ownedNowhere(t *testing.T, e *env, dir string) {
 // TestAttackLinks checks that no write follows a link that an earlier
 // commit, or the same tree, put in the work tree.
 func TestAttackLinks(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	if !e.canLink() {
 		t.Skip("no symbolic links")
@@ -177,6 +179,7 @@ func TestAttackLinks(t *testing.T) {
 
 // TestAttackModules checks the names, the paths and the URLs of submodules.
 func TestAttackModules(t *testing.T) {
+	t.Parallel()
 	text := func(name, path, url string) string {
 		return "[submodule \"" + name + "\"]\n\tpath = " + path + "\n\turl = " + url + "\n"
 	}

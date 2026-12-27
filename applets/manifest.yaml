@@ -1319,7 +1319,7 @@ applets:
     reference: git
     package: git
     job: always
-    reason: "The maintainer decided on 2026-12-27 that git is a thin command line over the library go-git, for a machine without git: it fetches the source of a project, checks out a version, and lets the compiler of the system build it (D124, W295). It has no feature of Git that go-git lacks, such as merge and rebase."
+    reason: "The maintainer decided on 2026-12-27 that git is a thin command line over the library go-git, for a machine without git: it fetches the source of a project, checks out a version, and lets the compiler of the system build it (D124, W295). It gets the flags and commands that builds and scripts need, also when go-git lacks them (W300). Merge, rebase, stash and reftable stay out."
   - name: git-icdiff
     lists: [other]
     tier: "3"

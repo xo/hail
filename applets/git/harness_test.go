@@ -108,6 +108,8 @@ type env struct {
 	t    *testing.T
 	home string
 	vars []string
+	// input is the standard input of each run.
+	input string
 }
 
 func newEnv(t *testing.T) *env {
@@ -210,7 +212,7 @@ func (e *env) invocation(dir string, stdout, stderr io.Writer, args ...string) *
 		p = vfs.HostMSYS().Shell(p)
 	}
 	return &applet.Invocation{
-		Args: append([]string{"git"}, args...), Stdin: strings.NewReader(""), Stdout: stdout, Stderr: stderr,
+		Args: append([]string{"git"}, args...), Stdin: strings.NewReader(e.input), Stdout: stdout, Stderr: stderr,
 		FS: vfs.OS(), Dir: p, Env: applet.Environ(e.vars), Umask: 0o22, Host: applet.SystemHost(),
 		Runner: &applet.ProcessRunner{Umask: 0o22, Starter: self}, Applet: "git", Direct: true,
 		Self: []string{self, "--applet=git"},
@@ -232,15 +234,33 @@ func (e *env) gitContext(ctx context.Context, dir string, args ...string) result
 	return result{e.t, args, res.Status, stdout.String(), stderr.String()}
 }
 
+// findGit looks for git of the system once, because each start of a program
+// takes long on some systems.
+var findGit = sync.OnceValues(func() (string, string) {
+	p, err := exec.LookPath("git")
+	if err != nil {
+		return "", "no git on PATH to compare with"
+	}
+	if out, err := exec.Command(p, "--version").Output(); err != nil || bytes.Contains(out, []byte("hail")) {
+		return "", fmt.Sprintf("the git on PATH is not Git: %q, %v", out, err)
+	}
+	if runtime.GOOS == "darwin" || runtime.GOOS == "windows" {
+		// the git on PATH only starts another one, which is in this folder
+		if out, err := exec.Command(p, "--exec-path").Output(); err == nil {
+			if direct, err := exec.LookPath(filepath.Join(strings.TrimSpace(string(out)), "git")); err == nil {
+				p = direct
+			}
+		}
+	}
+	return p, ""
+})
+
 // realGit returns the path of git of the system, or skips the test.
 func realGit(t *testing.T) string {
 	t.Helper()
-	p, err := exec.LookPath("git")
-	if err != nil {
-		t.Skip("no git on PATH to compare with")
-	}
-	if out, err := exec.Command(p, "--version").Output(); err != nil || bytes.Contains(out, []byte("hail")) {
-		t.Skipf("the git on PATH is not Git: %q, %v", out, err)
+	p, why := findGit()
+	if p == "" {
+		t.Skip(why)
 	}
 	return p
 }
@@ -253,7 +273,7 @@ func (e *env) real(dir string, args ...string) result {
 	cmd := exec.CommandContext(ctx, realGit(e.t), append([]string{"-c", "protocol.file.allow=always"}, args...)...)
 	cmd.Dir, cmd.Env = e.path(filepath.FromSlash(dir)), e.vars
 	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = strings.NewReader(e.input), &stdout, &stderr
 	err := cmd.Run()
 	if cmd.ProcessState == nil {
 		e.t.Fatal(err)

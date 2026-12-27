@@ -36,7 +36,8 @@ type fetchOptions struct {
 	prune, force, quiet, progress bool
 	all, verbose, recurse, append bool
 	noRecurse                     bool
-	jobs                          string
+	jobs, filter                  string
+	refmap                        []string
 }
 
 // flags returns the flags that fetch and pull share.
@@ -51,6 +52,10 @@ func (o *fetchOptions) flags() *ox.FlagSet {
 		Bool("quiet", "write only errors", ox.Short("q"), ox.Bind(&o.quiet)).
 		Bool("progress", "show the progress, also when it does not go to a terminal", ox.Bind(&o.progress)).
 		Bool("verbose", "accepted, and does nothing", ox.Short("v"), ox.Bind(&o.verbose)).
+		Array("refmap", "put a branch that has no place where REFSPEC says", ox.Spec("REFSPEC"), ox.Bind(&o.refmap)).
+		String("filter", "accepted: the applet gets every object", ox.Spec("FILTER"), ox.Bind(&o.filter)).
+		Bool("update-head-ok", "accepted, and does nothing", ox.Short("u"), ox.Bind(new(bool))).
+		Bool("no-auto-gc", "accepted, and does nothing", ox.Aliases("no-auto-maintenance"), ox.Bind(new(bool))).
 		Bool("no-recurse-submodules", "accepted: a fetch does not touch the submodules", ox.Bind(&o.noRecurse)).
 		String("jobs", "accepted: the applet gets one thing at a time", ox.Spec("N"), ox.Short("j"), ox.Bind(&o.jobs))
 }
@@ -202,6 +207,20 @@ func (g *git) fetchFrom(r *repo, remote string, names []string, o *fetchOptions)
 	var results []got
 	switch {
 	case len(names) > 0:
+		if len(o.refmap) > 0 {
+			places := &config.RemoteConfig{}
+			for _, s := range o.refmap {
+				if s == "" {
+					continue
+				}
+				spec := config.RefSpec(s)
+				if spec.Validate() != nil {
+					return nil, fatalf("invalid refspec '%s'", s)
+				}
+				places.Fetch = append(places.Fetch, spec)
+			}
+			rc = places
+		}
 		if fo.RefSpecs, results, err = g.namedSpecs(refs, rc, names); err != nil {
 			return nil, err
 		}
@@ -520,16 +539,32 @@ func (g *git) pull(args []string) error {
 
 // remote is the command remote.
 func (g *git) remote(args []string) error {
-	var verbose, push, all bool
+	var verbose, push, all, more, tags, noTags, fetch, prune bool
+	var track []string
 	sub := ""
 	if len(args) > 0 && !strings.HasPrefix(args[0], "-") {
 		sub, args = args[0], args[1:]
 	}
-	flags := ox.Flags().Bool("verbose", "show the URLs", ox.Short("v"), ox.Bind(&verbose))
-	if sub == "get-url" {
-		flags = ox.Flags().Bool("push", "show the URL of a push", ox.Bind(&push)).Bool("all", "show every URL", ox.Bind(&all))
+	flags := ox.Flags()
+	switch sub {
+	case "get-url":
+		flags = flags.Bool("push", "show the URL of a push", ox.Bind(&push)).Bool("all", "show every URL", ox.Bind(&all))
+	case "set-url":
+		flags = flags.Bool("push", "set the URL of a push", ox.Bind(&push)).Bool("add", "keep the URLs that are there", ox.Bind(&more))
+	case "add":
+		flags = flags.
+			Bool("fetch", "fetch from the new remote", ox.Short("f"), ox.ShortOnly(), ox.Bind(&fetch)).
+			Bool("tags", "get every tag in each fetch", ox.Bind(&tags)).
+			Bool("no-tags", "get no tags in a fetch", ox.Bind(&noTags)).
+			Array("track", "fetch only BRANCH", ox.Spec("BRANCH"), ox.Short("t"), ox.ShortOnly(), ox.Bind(&track))
+	case "update":
+		flags = flags.Bool("prune", "remove the remote branches that are gone", ox.Short("p"), ox.Bind(&prune))
+	case "rename":
+		flags = flags.Bool("progress", "accepted, and does nothing", ox.Bind(new(bool))).Bool("no-progress", "accepted, and does nothing", ox.Bind(new(bool)))
+	default:
+		flags = flags.Bool("verbose", "show the URLs", ox.Short("v"), ox.Bind(&verbose))
 	}
-	ops, after, _, err := g.options("remote", "list or change the remote repositories", "[get-url|set-url|add|remove] [NAME [URL]]", args, flags)
+	ops, after, _, err := g.options("remote", "list or change the remote repositories", "[get-url|set-url|add|remove|rename|update] [NAME [URL]]", args, flags)
 	if err != nil {
 		return err
 	}
@@ -542,7 +577,7 @@ func (g *git) remote(args []string) error {
 	if err != nil {
 		return err
 	}
-	want := map[string]int{"": 0, "show": 0, "get-url": 1, "set-url": 2, "add": 2, "remove": 1, "rm": 1}
+	want := map[string]int{"": 0, "show": 0, "get-url": 1, "set-url": 2, "add": 2, "remove": 1, "rm": 1, "rename": 2, "update": 0}
 	n, ok := want[sub]
 	if !ok {
 		return usagef("git of hail has no 'git remote %s'", sub)
@@ -566,8 +601,28 @@ func (g *git) remote(args []string) error {
 			}
 		}
 		return nil
+	case "update":
+		for _, name := range sortedKeys(cfg.Remotes) {
+			if _, err := g.fetchFrom(r, name, nil, &fetchOptions{prune: prune}); err != nil {
+				return err
+			}
+		}
+		return nil
+	case "rename":
+		return g.renameRemote(r, cfg, ops[0], ops[1])
 	case "get-url":
 		urls := cfg.Remotes[ops[0]].URLs
+		if push {
+			var to []string
+			for _, s := range r.settings {
+				if s.name() == inSection("remote", ops[0], "pushurl").full {
+					to = append(to, s.value)
+				}
+			}
+			if len(to) > 0 {
+				urls = to
+			}
+		}
 		if !all {
 			urls = urls[:min(1, len(urls))]
 		}
@@ -576,7 +631,16 @@ func (g *git) remote(args []string) error {
 		}
 		return nil
 	case "set-url":
-		cfg.Remotes[ops[0]].URLs = []string{storedURL(ops[1])}
+		// go-git keeps the old URL when a setting url.*.insteadOf holds for it
+		key := "url"
+		if push {
+			key = "pushurl"
+		}
+		err := g.changeConfig(r, (&configChange{settingName: inSection("remote", ops[0], key), value: storedURL(ops[1]), add: more}).apply)
+		if s := (*stop)(nil); errors.As(err, &s) && s.status == statusNoMatch {
+			return fatalf("could not set 'remote.%s.%s', because it has more than one value. 'git config --replace-all' sets it", ops[0], key)
+		}
+		return err
 	case "add":
 		if cfg.Remotes[ops[0]] != nil {
 			return &stop{3, "error: remote " + ops[0] + " already exists."}
@@ -584,29 +648,107 @@ func (g *git) remote(args []string) error {
 		if !validName("refs/remotes/" + ops[0] + "/x") {
 			return fatalf("'%s' is not a valid remote name", ops[0])
 		}
-		cfg.Remotes[ops[0]] = &config.RemoteConfig{Name: ops[0], URLs: []string{storedURL(ops[1])},
-			Fetch: []config.RefSpec{config.RefSpec("+refs/heads/*:refs/remotes/" + ops[0] + "/*")}}
+		rc := &config.RemoteConfig{Name: ops[0], URLs: []string{storedURL(ops[1])}}
+		if len(track) == 0 {
+			track = []string{"*"}
+		}
+		for _, b := range track {
+			rc.Fetch = append(rc.Fetch, config.RefSpec("+refs/heads/"+b+":refs/remotes/"+ops[0]+"/"+b))
+		}
+		cfg.Remotes[ops[0]] = rc
+		if err := r.SetConfig(cfg); err != nil {
+			return err
+		}
+		if tags != noTags {
+			value := "--tags"
+			if noTags {
+				value = "--no-tags"
+			}
+			if err := g.changeConfig(r, setTo(inSection("remote", ops[0], "tagOpt"), value)); err != nil {
+				return err
+			}
+		}
+		if !fetch {
+			return nil
+		}
+		if r, err = g.open(); err != nil {
+			return err
+		}
+		_, err := g.fetchFrom(r, ops[0], nil, &fetchOptions{})
+		return err
 	case "remove", "rm":
 		return g.dropRemote(r, ops[0])
 	}
 	return r.SetConfig(cfg)
 }
 
-// dropRemote removes the remote name, its branches, and what follows them.
-func (g *git) dropRemote(r *repo, name string) error {
-	if err := r.DeleteRemote(name); err != nil {
+// renameRemote gives the remote old a new name, with its branches and the
+// settings that name it.
+func (g *git) renameRemote(r *repo, cfg *config.Config, old, name string) error {
+	if old == name {
+		return nil
+	}
+	if cfg.Remotes[name] != nil {
+		return &stop{3, "error: remote " + name + " already exists."}
+	}
+	if !validName("refs/remotes/" + name + "/x") {
+		return fatalf("'%s' is not a valid remote name", name)
+	}
+	before, now := "refs/remotes/"+old+"/", "refs/remotes/"+name+"/"
+	var edits []configEdit
+	var fetch []string
+	for _, spec := range cfg.Remotes[old].Fetch {
+		fetch = append(fetch, strings.Replace(spec.String(), ":"+before, ":"+now, 1))
+	}
+	if len(fetch) > 0 {
+		edits = append(edits, setTo(inSection("remote", old, "fetch"), fetch...))
+	}
+	edits = append(edits, renameSection("remote."+old, inSection("remote", name, "x")))
+	for _, s := range r.settings {
+		key := strings.ToLower(s.key)
+		if s.value != old {
+			continue
+		}
+		if strings.EqualFold(s.section, "branch") && s.sub != "" && (key == "remote" || key == "pushremote") || s.name() == "remote.pushdefault" {
+			edits = append(edits, setTo(inSection(s.section, s.sub, s.key), name))
+		}
+	}
+	if err := g.changeConfig(r, edits...); err != nil {
 		return err
 	}
-	cfg, err := r.Config()
+	list, err := r.refsNow()
 	if err != nil {
 		return err
 	}
-	for b, c := range cfg.Branches {
-		if c.Remote == name {
-			delete(cfg.Branches, b)
+	head := plumbing.ReferenceName(before + "HEAD")
+	link, err := r.Reference(head, false)
+	if err == nil && link.Type() == plumbing.SymbolicReference {
+		if err := r.Storer.RemoveReference(head); err != nil {
+			return err
 		}
 	}
-	if err := r.SetConfig(cfg); err != nil {
+	for _, ref := range sortedKeys(list) {
+		rest, ok := strings.CutPrefix(ref, before)
+		if !ok || ref == head.String() {
+			continue
+		}
+		if err := r.Storer.SetReference(plumbing.NewHashReference(plumbing.ReferenceName(now+rest), list[ref])); err != nil {
+			return err
+		}
+		if err := r.Storer.RemoveReference(plumbing.ReferenceName(ref)); err != nil {
+			return err
+		}
+	}
+	if err != nil || link.Type() != plumbing.SymbolicReference {
+		return nil
+	}
+	to := strings.Replace(link.Target().String(), before, now, 1)
+	return r.Storer.SetReference(plumbing.NewSymbolicReference(plumbing.ReferenceName(now+"HEAD"), plumbing.ReferenceName(to)))
+}
+
+// dropRemote removes the remote name, its branches, and what follows them.
+func (g *git) dropRemote(r *repo, name string) error {
+	if err := g.changeConfig(r, forgetRemote(name), dropSection("remote."+name)); err != nil {
 		return err
 	}
 	now, err := r.refsNow()
@@ -624,13 +766,43 @@ func (g *git) dropRemote(r *repo, name string) error {
 	return nil
 }
 
+// forgetRemote removes the settings that name the remote: those of the
+// branches that follow it, and remote.pushDefault.
+func forgetRemote(name string) configEdit {
+	return func(b []byte, list []setting) ([]byte, []setting, error) {
+		last := map[string]settingName{}
+		value := map[string]string{}
+		for _, s := range list {
+			n := inSection(s.section, s.sub, s.key)
+			last[n.full], value[n.full] = n, s.value
+		}
+		var edits []configEdit
+		for _, full := range sortedKeys(last) {
+			n := last[full]
+			if value[full] != name {
+				continue
+			}
+			switch section, key := strings.ToLower(n.section), strings.ToLower(n.key); {
+			case section == "branch" && n.sub != "" && key == "remote":
+				edits = append(edits, setTo(n), setTo(inSection(n.section, n.sub, "merge")))
+			case section == "branch" && n.sub != "" && key == "pushremote", full == "remote.pushdefault":
+				edits = append(edits, setTo(n))
+			}
+		}
+		return inOrder(edits...)(b, list)
+	}
+}
+
 // lsRemote is the command ls-remote.
 func (g *git) lsRemote(args []string) error {
-	var heads, tags, refsOnly, symref, exit, quiet bool
+	var heads, tags, refsOnly, symref, exit, quiet, onlyURL bool
+	var sorted string
 	ops, after, _, err := g.options("ls-remote", "list the references of a remote repository", "[REPOSITORY [PATTERN]...]", args, ox.Flags().
 		Bool("heads", "list the branches", ox.Short("h"), ox.Aliases("branches", "b"), ox.Bind(&heads)).
 		Bool("tags", "list the tags", ox.Short("t"), ox.Bind(&tags)).
 		Bool("refs", "do not list HEAD and the commits of the tags", ox.Bind(&refsOnly)).
+		Bool("get-url", "print the URL of the remote, and ask nobody", ox.Bind(&onlyURL)).
+		String("sort", "sort by refname, or by version:refname", ox.Spec("KEY"), ox.Bind(&sorted)).
 		Bool("symref", "show the branch of HEAD", ox.Bind(&symref)).
 		Bool("exit-code", "end with the status 2 when nothing matches", ox.Bind(&exit)).
 		Bool("quiet", "accepted, and does nothing", ox.Short("q"), ox.Bind(&quiet)))
@@ -639,7 +811,8 @@ func (g *git) lsRemote(args []string) error {
 	}
 	ops = append(ops, after...)
 	r, err := g.open()
-	if errors.Is(err, errNoRepo) {
+	if err != nil && g.noRepository(err) {
+		// go sets GIT_DIR before it makes that repository
 		r, err = nil, nil
 	}
 	if err != nil {
@@ -660,6 +833,19 @@ func (g *git) lsRemote(args []string) error {
 	} else if where == gogit.DefaultRemoteName {
 		return fatalf("No remote configured to list refs from.")
 	}
+	if onlyURL {
+		fmt.Fprintln(g.out, redact(g.rewrite(r, where)))
+		return nil
+	}
+	key, reverse := strings.CutPrefix(sorted, "-")
+	order := strings.Compare
+	switch key {
+	case "", "refname":
+	case "version:refname", "v:refname":
+		order = (&refLister{suffixes: g.suffixes(r)}).compareVersions
+	default:
+		return fatalf("git of hail has no ls-remote --sort=%s", key)
+	}
 	_, use, err := g.remoteURL(r, where)
 	if err != nil {
 		return err
@@ -671,6 +857,10 @@ func (g *git) lsRemote(args []string) error {
 	list := slices.Clone(refs.list)
 	sort.SliceStable(list, func(i, j int) bool {
 		a, b := list[i].Name(), list[j].Name()
+		if sorted != "" {
+			c := order(a.String(), b.String())
+			return c < 0 && !reverse || c > 0 && reverse
+		}
 		if (a == plumbing.HEAD) != (b == plumbing.HEAD) {
 			return a == plumbing.HEAD
 		}

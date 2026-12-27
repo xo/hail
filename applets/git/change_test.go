@@ -12,6 +12,7 @@ import (
 // TestCheckout goes to branches, tags and commits, and checks that no
 // change of the user is lost on the way.
 func TestCheckout(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	p := e.newProject("src.git")
 	e.git("", "clone", "-q", "src.git", "c").ok()
@@ -100,6 +101,7 @@ func TestCheckout(t *testing.T) {
 
 // TestRestore puts back files, and takes them out of the next commit.
 func TestRestore(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	e.newProject("src.git")
 	e.git("", "clone", "-q", "src.git", "c").ok()
@@ -152,6 +154,7 @@ func TestRestore(t *testing.T) {
 
 // TestClean removes what is not tracked, and nothing else.
 func TestClean(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	e.newProject("src.git")
 	fill := func() {
@@ -205,6 +208,7 @@ func TestClean(t *testing.T) {
 
 // TestPull goes forward, and refuses what it cannot do.
 func TestPull(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	p := e.newProject("src.git")
 	e.git("", "clone", "-q", "src.git", "c").ok()
@@ -260,6 +264,7 @@ func TestPull(t *testing.T) {
 // TestCommit adds, renames and removes files, commits, and pushes. Git
 // reads the result, and makes the same commit from the same files.
 func TestCommit(t *testing.T) {
+	t.Parallel()
 	e := newEnv(t)
 	e.newProject("src.git")
 	e.git("", "clone", "-q", "src.git", "c").ok()
@@ -293,7 +298,7 @@ func TestCommit(t *testing.T) {
 		run(d, "rm", "README").fails(1)
 		run(d, "mv", "data.bin", "src/d.bin").ok()
 		if d == "c" {
-			if got := run(d, "status", "--porcelain").ok(); !strings.HasPrefix(got, "D  NEWS\nM  README\nD  data.bin\n") {
+			if got := run(d, "status", "--porcelain").ok(); !strings.HasPrefix(got, "D  NEWS\nM  README\n") || !strings.Contains(got, "\nR  data.bin -> src/d.bin\n") {
 				t.Errorf("status: %q", got)
 			}
 			if out := e.git(d, "add", "x.o"); out.status != 1 || !strings.Contains(out.stderr, "is ignored by one of your .gitignore files") {
@@ -340,6 +345,7 @@ func TestCommit(t *testing.T) {
 // TestPush sends commits to a server of Git, where it is on PATH, and to
 // one of go-git.
 func TestPush(t *testing.T) {
+	t.Parallel()
 	for _, realServer := range []bool{false, true} {
 		if realServer && (!hasReal() || runtime.GOOS == "windows") {
 			continue

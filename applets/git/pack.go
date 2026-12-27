@@ -20,7 +20,6 @@ import (
 	"sync/atomic"
 
 	"github.com/go-git/go-billy/v6"
-	"github.com/go-git/go-git/v6/config"
 	"github.com/go-git/go-git/v6/plumbing"
 	formatcfg "github.com/go-git/go-git/v6/plumbing/format/config"
 	"github.com/go-git/go-git/v6/plumbing/format/idxfile"
@@ -42,6 +41,13 @@ import (
 type packStore struct {
 	*filesystem.Storage
 	ctx context.Context
+	// g writes the configuration into file. It is nil in a test that has
+	// only the storage.
+	g    *git
+	file string
+	// read holds the settings that the last read of the configuration gave.
+	mu   sync.Mutex
+	read []group
 	// work is the work tree that takes the kind of a file from the index, or
 	// is nil.
 	work *folder
@@ -76,29 +82,9 @@ func (s *packStore) Module(name string) (storage.Storer, error) {
 		return nil, err
 	}
 	if f, ok := m.(*filesystem.Storage); ok {
-		return &packStore{Storage: f, ctx: s.ctx, autocrlf: s.subCRLF, subCRLF: s.subCRLF}, nil
+		return &packStore{Storage: f, ctx: s.ctx, g: s.g, file: f.Filesystem().Root() + "/config", autocrlf: s.subCRLF, subCRLF: s.subCRLF}, nil
 	}
 	return m, nil
-}
-
-// Config returns the configuration, with the setting core.autocrlf that holds.
-func (s *packStore) Config() (*config.Config, error) {
-	cfg, err := s.Storage.Config()
-	if err == nil && s.autocrlf != "" {
-		cfg.Core.AutoCRLF = s.autocrlf
-	}
-	return cfg, err
-}
-
-// SetConfig stores the configuration. The setting core.autocrlf stays as it
-// is in the file.
-func (s *packStore) SetConfig(cfg *config.Config) error {
-	if s.autocrlf == "" {
-		return s.Storage.SetConfig(cfg)
-	}
-	c := *cfg
-	c.Core.AutoCRLF = cfg.Raw.Section("core").Option("autocrlf")
-	return s.Storage.SetConfig(&c)
 }
 
 // Index returns the index, and tells the work tree which files are links.

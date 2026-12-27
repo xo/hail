@@ -38,7 +38,9 @@ type cloneOptions struct {
 	branch, origin, depth, jobs, filter      string
 	single, notSingle, noTags, recurse, bare bool
 	shallowSub, quiet, progress, noCheckout  bool
-	verbose, mirror                          bool
+	verbose, mirror, local                   bool
+	config                                   []string
+	settings                                 []setting
 }
 
 // clone is the command clone.
@@ -58,9 +60,25 @@ func (g *git) clone(args []string) error {
 		Bool("verbose", "accepted, and does nothing", ox.Short("v"), ox.Bind(&o.verbose)).
 		Bool("no-checkout", "do not check out the files", ox.Short("n"), ox.Bind(&o.noCheckout)).
 		Bool("bare", "make a repository without a work tree", ox.Bind(&o.bare)).
+		Bool("mirror", "make a bare repository with every reference", ox.Bind(&o.mirror)).
+		Array("config", "set NAME=VALUE in the new repository", ox.Spec("NAME=VALUE"), ox.Short("c"), ox.Bind(&o.config)).
+		String("filter", "accepted: the applet gets every object", ox.Spec("FILTER"), ox.Bind(&o.filter)).
+		Bool("no-local", "accepted: the applet always copies the objects", ox.Aliases("no-hardlinks"), ox.Bind(&o.local)).
+		String("template", "accepted: the applet copies no template", ox.Spec("DIR"), ox.Bind(new(string))).
 		String("jobs", "accepted: the applet gets one submodule at a time", ox.Spec("N"), ox.Short("j"), ox.Bind(&o.jobs)))
 	if err != nil {
 		return err
+	}
+	if o.mirror {
+		o.bare = true
+	}
+	for _, v := range o.config {
+		s, err := parseParam(v)
+		if err != nil {
+			return err
+		}
+		o.settings = append(o.settings, s)
+		g.params = append(g.params, s)
 	}
 	ops = append(ops, after...)
 	switch {
@@ -331,11 +349,13 @@ func (g *git) branchName(name string) (plumbing.ReferenceName, error) {
 // init is the command init.
 func (g *git) init(args []string) error {
 	var bare, quiet bool
-	var branch, format string
+	var branch, format, hash, template string
 	ops, after, _, err := g.options("init", "make an empty repository", "[DIR]", args, ox.Flags().
 		Bool("bare", "make a repository without a work tree", ox.Bind(&bare)).
 		Bool("quiet", "write only errors", ox.Short("q"), ox.Bind(&quiet)).
 		String("initial-branch", "name the first branch NAME", ox.Spec("NAME"), ox.Short("b"), ox.Bind(&branch)).
+		String("template", "accepted: the applet copies no template", ox.Spec("DIR"), ox.Bind(&template)).
+		String("object-format", "name the objects with HASH, which can only be sha1", ox.Spec("HASH"), ox.Bind(&hash)).
 		String("ref-format", "keep the references in the format FORMAT, which can only be files", ox.Spec("FORMAT"), ox.Bind(&format)))
 	if err != nil {
 		return err
@@ -343,6 +363,9 @@ func (g *git) init(args []string) error {
 	ops = append(ops, after...)
 	if len(ops) > 1 {
 		return usagef("too many folders")
+	}
+	if hash != "" && hash != "sha1" {
+		return fatalf("git of hail makes no repository with the object format '%s'", hash)
 	}
 	if format != "" && format != "files" {
 		return fatalf("unsupported format of the references: '%s'", format)
@@ -478,6 +501,9 @@ func (g *git) cloneInto(dir, keep, use string, depth int, o *cloneOptions) error
 	tracking := func(b string) string { return "refs/remotes/" + o.origin + "/" + b }
 	var specs []config.RefSpec
 	switch {
+	case o.mirror:
+		specs = append(specs, "+refs/*:refs/*")
+		remote.Fetch, remote.Mirror = specs, true
 	case o.bare && single && ref.IsBranch():
 		specs = append(specs, config.RefSpec("+"+ref.String()+":"+ref.String()))
 	case o.bare && !single:
@@ -511,6 +537,15 @@ func (g *git) cloneInto(dir, keep, use string, depth int, o *cloneOptions) error
 	if err := r.SetConfig(cfg); err != nil {
 		return err
 	}
+	var edits []configEdit
+	for _, s := range o.settings {
+		edits = append(edits, (&configChange{settingName: inSection(s.section, s.sub, s.key), value: s.value, add: true}).apply)
+	}
+	if len(edits) > 0 {
+		if err := g.changeConfig(r, edits...); err != nil {
+			return err
+		}
+	}
 	if o.noTags {
 		// go-git has no field for this. It keeps an option that it read
 		if cfg, err = r.Config(); err != nil {
@@ -528,7 +563,7 @@ func (g *git) cloneInto(dir, keep, use string, depth int, o *cloneOptions) error
 
 	tags := plumbing.AllTags
 	switch {
-	case o.noTags:
+	case o.noTags, o.mirror:
 		tags = plumbing.NoTags
 	case single:
 		tags = plumbing.TagFollowing

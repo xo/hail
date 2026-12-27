@@ -9,7 +9,9 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"regexp"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -86,8 +88,13 @@ func (g *git) readSettings(p string) ([]setting, error) {
 	case len(b) > maxConfig:
 		return nil, fatalf("the file '%s' is too large", p)
 	}
+	return parseSettings(p, b)
+}
+
+// parseSettings returns the settings in the text b of the file p.
+func parseSettings(p string, b []byte) ([]setting, error) {
 	var list []setting
-	err = gcfg.ReadWithCallback(bytes.NewReader(b), func(section, sub, key, value string, blank bool) error {
+	err := gcfg.ReadWithCallback(bytes.NewReader(b), func(section, sub, key, value string, blank bool) error {
 		if key != "" {
 			list = append(list, setting{section, sub, key, value, blank})
 		}
@@ -272,49 +279,79 @@ func parseBool(v string) (bool, error) {
 	return n != 0, err
 }
 
-// config is the command config. It only reads.
+// config is the command config.
 func (g *git) config(args []string) error {
 	var get, getAll, list, local, global, system, asBool, asInt, nul, names, origin bool
-	var typ, def string
-	var hasDef bool
-	ops, after, _, err := g.options("config", "print the configuration", "[NAME]", args, ox.Flags().
+	var typ, def, file string
+	var hasDef, hasFile bool
+	var add, unset, unsetAll, replaceAll, every, attach, regexps bool
+	ops, after, _, err := g.options("config", "print or change the configuration", "[NAME [VALUE [PATTERN]]]", args, ox.Flags().
 		Bool("get", "print the last value of NAME", ox.Bind(&get)).
 		Bool("get-all", "print every value of NAME", ox.Bind(&getAll)).
+		Bool("get-regexp", "print the settings whose name matches the regular expression NAME", ox.Bind(&regexps)).
 		Bool("list", "print every setting", ox.Bind(&list), ox.Short("l")).
-		Bool("local", "read only the file of the repository", ox.Bind(&local)).
-		Bool("global", "read only the files of the user", ox.Bind(&global)).
-		Bool("system", "read only the file of the system", ox.Bind(&system)).
-		Bool("bool", "print true or false", ox.Bind(&asBool)).
-		Bool("int", "print a number", ox.Bind(&asInt)).
-		String("type", "print the value as TYPE: bool, int or path", ox.Spec("TYPE"), ox.Bind(&typ)).
+		Bool("add", "add a setting, and keep the others of the same name", ox.Bind(&add)).
+		Bool("replace-all", "replace every setting of the same name", ox.Bind(&replaceAll)).
+		Bool("unset", "remove the setting NAME", ox.Bind(&unset)).
+		Bool("unset-all", "remove every setting NAME", ox.Bind(&unsetAll)).
+		Bool("all", "with get, set and unset: every setting of the name", ox.Bind(&every)).
+		Bool("append", "with set: the same as --add", ox.Bind(&attach)).
+		Bool("local", "use only the file of the repository", ox.Bind(&local)).
+		Bool("global", "use only the files of the user", ox.Bind(&global)).
+		Bool("system", "use only the file of the system", ox.Bind(&system)).
+		String("file", "use only FILE", ox.Spec("FILE"), ox.Short("f"), ox.BindSet(&file, &hasFile)).
+		Bool("bool", "use true or false", ox.Bind(&asBool)).
+		Bool("int", "use a number", ox.Bind(&asInt)).
+		String("type", "use the value as TYPE: bool, int or path", ox.Spec("TYPE"), ox.Bind(&typ)).
 		String("default", "print VALUE when NAME is not set", ox.Spec("VALUE"), ox.BindSet(&def, &hasDef)).
 		Bool("null", "end each value with a NUL", ox.Bind(&nul), ox.Short("z")).
-		Bool("name-only", "with --list, print only the names", ox.Bind(&names)).
+		Bool("name-only", "with --list and --get-regexp, print only the names", ox.Bind(&names)).
 		Bool("show-origin", "not supported", ox.Bind(&origin)))
 	if err != nil {
 		return err
 	}
 	ops = append(ops, after...)
-	if !get && !getAll && !list && len(ops) > 0 {
+	set := false
+	switch n := countTrue(get, getAll, regexps, list, add, unset, unsetAll, replaceAll); {
+	case n > 1:
+		return usagef("only one action at a time")
+	case n == 0 && len(ops) > 0:
 		// the form of newer releases of Git, as in "config get NAME"
-		switch {
-		case ops[0] == "get":
-			ops, get = ops[1:], true
-		case ops[0] == "list":
+		switch ops[0] {
+		case "get":
+			ops, get, getAll = ops[1:], !every, every
+		case "list":
 			ops, list = ops[1:], true
-		case len(ops) == 1 && strings.Contains(ops[0], "."):
-			get = true
+		case "set":
+			ops, set, add, replaceAll = ops[1:], !attach && !every, attach, every
+		case "unset":
+			ops, unset, unsetAll = ops[1:], !every, every
+		default:
+			get, set = len(ops) == 1, len(ops) > 1
 		}
+	}
+	if countTrue(local, global, system, hasFile) > 1 {
+		return usagef("only one config file at a time")
+	}
+	least, most := 0, 0
+	switch {
+	case get || getAll || regexps:
+		least, most = 1, 2
+	case set || add || replaceAll:
+		least, most = 2, 3
+		if add {
+			most = 2
+		}
+	case unset || unsetAll:
+		least, most = 1, 2
+	case !list:
+		return usagef("no action specified")
 	}
 	switch {
 	case origin:
 		return usagef("git config of hail has no --show-origin")
-	case list && len(ops) == 0:
-	case (get || getAll) && len(ops) == 1:
-	case get || getAll || list:
+	case len(ops) < least || len(ops) > most:
 		return usagef("wrong number of arguments")
-	default:
-		return errorf("git config of hail only reads. Write the setting into the file with an editor, or give it with 'git -c NAME=VALUE'")
 	}
 	switch {
 	case typ == "" && asBool:
@@ -322,15 +359,48 @@ func (g *git) config(args []string) error {
 	case typ == "" && asInt:
 		typ = "int"
 	}
-	r, err := g.open()
-	if err != nil {
-		if local || !errors.Is(err, errNoRepo) {
+	if !get && !getAll && !regexps && !list {
+		c := &configChange{add: add, unset: unset || unsetAll, all: unsetAll || replaceAll}
+		if c.settingName, err = parseName(ops[0]); err != nil {
 			return err
 		}
-		r = nil
+		rest := ops[1:]
+		if !c.unset {
+			if c.value, err = g.typed(c.full, setting{value: rest[0]}, typ, true); err != nil {
+				return err
+			}
+			rest = rest[1:]
+		}
+		if len(rest) > 0 {
+			if c.match, err = valuePattern(rest[0]); err != nil {
+				return err
+			}
+		}
+		if !hasFile {
+			if file, err = g.fileToWrite(global, system); err != nil {
+				return err
+			}
+		}
+		return g.changeFile(file, c.apply)
+	}
+	var r *repo
+	if !hasFile {
+		if r, err = g.open(); err != nil {
+			if local || !g.noRepository(err) {
+				return err
+			}
+			r = nil
+		}
 	}
 	var from []setting
 	switch {
+	case hasFile:
+		if _, err := g.inv.Stat(file); err != nil && list {
+			return fatalf("unable to read config file '%s': %s", file, applet.ErrorText(err))
+		}
+		if from, err = g.readSettings(file); err != nil {
+			return err
+		}
 	case local:
 		from = r.settings
 	case global:
@@ -361,13 +431,22 @@ func (g *git) config(args []string) error {
 		}
 		return nil
 	}
+	match := func(string) bool { return true }
+	if len(ops) > 1 {
+		if match, err = valuePattern(ops[1]); err != nil {
+			return err
+		}
+	}
+	if regexps {
+		return g.matchSettings(from, ops[0], match, typ, names, nul)
+	}
 	name, err := fold(ops[0])
 	if err != nil {
 		return err
 	}
 	var values []setting
 	for _, s := range from {
-		if s.name() == name {
+		if s.name() == name && match(s.value) {
 			values = append(values, s)
 		}
 	}
@@ -381,7 +460,7 @@ func (g *git) config(args []string) error {
 		values = values[len(values)-1:]
 	}
 	for _, s := range values {
-		v, err := g.typed(name, s, typ)
+		v, err := g.typed(name, s, typ, false)
 		if err != nil {
 			return err
 		}
@@ -390,8 +469,91 @@ func (g *git) config(args []string) error {
 	return nil
 }
 
-// typed returns the value of the setting s in the form of the type typ.
-func (g *git) typed(name string, s setting, typ string) (string, error) {
+// matchSettings writes the settings whose names match the pattern.
+func (g *git) matchSettings(from []setting, pattern string, match func(string) bool, typ string, names, nul bool) error {
+	// the section and the key have small letters in a name, and the pattern
+	// gets them too, but not the part between them
+	first, rest, two := strings.Cut(pattern, ".")
+	if i := strings.LastIndexByte(rest, '.'); two && i >= 0 {
+		pattern = strings.ToLower(first) + "." + rest[:i] + strings.ToLower(rest[i:])
+	} else {
+		pattern = strings.ToLower(pattern)
+	}
+	re, err := regexp.CompilePOSIX(pattern)
+	if err != nil {
+		return &stop{6, "error: invalid key pattern: " + pattern}
+	}
+	found := false
+	for _, s := range from {
+		if !re.MatchString(s.name()) || !match(s.value) {
+			continue
+		}
+		found = true
+		sep, end := " ", "\n"
+		if nul {
+			sep, end = "\n", "\x00"
+		}
+		if names || s.blank && typ == "" {
+			g.out.WriteString(s.name() + end)
+			continue
+		}
+		v, err := g.typed(s.name(), s, typ, false)
+		if err != nil {
+			return err
+		}
+		g.out.WriteString(s.name() + sep + v + end)
+	}
+	if !found {
+		return &stop{status: 1}
+	}
+	return nil
+}
+
+// fileToWrite returns the file that config changes. It is the one of the
+// repository unless global or system is true.
+func (g *git) fileToWrite(global, system bool) (string, error) {
+	switch {
+	case global:
+		files := g.userFiles()
+		for _, p := range slices.Backward(files) {
+			if p != "" && g.exists(p) {
+				return p, nil
+			}
+		}
+		if len(files) == 0 || files[len(files)-1] == "" {
+			return "", fatalf("$HOME not set")
+		}
+		// ~/.gitconfig is the last one
+		return files[len(files)-1], nil
+	case system:
+		for _, p := range g.systemFiles() {
+			if p != "" {
+				return p, nil
+			}
+		}
+		return "", fatalf("GIT_CONFIG_SYSTEM names no file")
+	}
+	p, err := g.find()
+	if err != nil {
+		return "", err
+	}
+	return p.common + "/config", nil
+}
+
+// countTrue returns how many of the values are true.
+func countTrue(list ...bool) int {
+	n := 0
+	for _, b := range list {
+		if b {
+			n++
+		}
+	}
+	return n
+}
+
+// typed returns the value of the setting s in the form of the type typ. With
+// store, it is the form for a file, where a path keeps its "~".
+func (g *git) typed(name string, s setting, typ string, store bool) (string, error) {
 	switch typ {
 	case "":
 		return s.value, nil
@@ -418,7 +580,7 @@ func (g *git) typed(name string, s setting, typ string) (string, error) {
 		}
 		return strconv.FormatInt(n*mul, 10), nil
 	case "path":
-		if rest, ok := strings.CutPrefix(s.value, "~/"); ok {
+		if rest, ok := strings.CutPrefix(s.value, "~/"); ok && !store {
 			return g.inv.Env.Get("HOME") + "/" + rest, nil
 		}
 		return s.value, nil

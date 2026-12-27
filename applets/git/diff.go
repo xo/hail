@@ -37,7 +37,14 @@ type side struct {
 }
 
 // pair is the change of one file.
-type pair struct{ from, to side }
+type pair struct {
+	from, to side
+	// copied is true when the file from is still there under its name.
+	copied bool
+}
+
+// moved reports whether the two sides have different names.
+func (p *pair) moved() bool { return p.from.mode != 0 && p.to.mode != 0 && p.from.name != p.to.name }
 
 // name returns the name that a list shows.
 func (p *pair) name() string {
@@ -55,6 +62,9 @@ func (p *pair) code() string {
 	case p.to.mode == 0:
 		return "D"
 	case p.from.name != p.to.name:
+		if p.copied {
+			return "C"
+		}
 		return "R"
 	case p.from.mode&0o170000 != p.to.mode&0o170000:
 		return "T"
@@ -105,12 +115,8 @@ var errLarge = errors.New("the file is too large")
 
 // treePairs returns the files that differ between two trees. A nil tree has
 // no files. renames looks for a file that has a new name.
-func (g *git) treePairs(a, b *object.Tree, renames bool) ([]pair, error) {
-	var o *object.DiffTreeOptions
-	if renames {
-		o = object.DefaultDiffTreeOptions
-	}
-	list, err := object.DiffTreeWithOptions(g.ctx, a, b, o)
+func (g *git) treePairs(a, b *object.Tree) ([]pair, error) {
+	list, err := object.DiffTreeWithOptions(g.ctx, a, b, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -237,7 +243,7 @@ func (g *git) indexPairs(r *repo, t *object.Tree, list specs) ([]pair, error) {
 		from := old[e.Name]
 		delete(old, e.Name)
 		if !sameFile(from, to) {
-			pairs = append(pairs, pair{from, to})
+			pairs = append(pairs, pair{from: from, to: to})
 		}
 	}
 	for _, from := range old {
@@ -256,21 +262,21 @@ func keep(pairs []pair, list specs) []pair {
 	return pairs
 }
 
-// workPairs returns the changes between the commit c, or the index when c is
+// workPairs returns the changes between the tree t, or the index when t is
 // nil, and the work tree.
-func (g *git) workPairs(r *repo, c *object.Commit, list specs) ([]pair, error) {
+func (g *git) workPairs(r *repo, t *object.Tree, list specs) ([]pair, error) {
 	st, err := r.tree.Status()
 	if err != nil {
 		return nil, err
 	}
-	names := map[string]bool{}
+	names, gone := map[string]bool{}, map[string]bool{}
 	for name, s := range st {
-		if s.Worktree != gogit.Untracked && (c != nil || s.Worktree != gogit.Unmodified) {
+		if s.Worktree != gogit.Untracked && (t != nil || s.Worktree != gogit.Unmodified) {
 			names[name] = true
 		}
 	}
 	old := map[string]side{}
-	if c == nil {
+	if t == nil {
 		idx, err := r.Storer.Index()
 		if err != nil {
 			return nil, err
@@ -281,16 +287,14 @@ func (g *git) workPairs(r *repo, c *object.Commit, list specs) ([]pair, error) {
 			}
 		}
 	} else {
-		t, err := c.Tree()
-		if err != nil {
-			return nil, err
-		}
 		staged, err := g.indexPairs(r, t, nil)
 		if err != nil {
 			return nil, err
 		}
 		for _, p := range staged {
-			names[p.name()] = true
+			// a file that is only in the tree is gone, also when an
+			// untracked file has its name
+			names[p.name()], gone[p.name()] = true, p.to.mode == 0
 		}
 		for name := range names {
 			if e, err := t.FindEntry(name); err == nil && e.Mode != filemode.Dir {
@@ -303,12 +307,14 @@ func (g *git) workPairs(r *repo, c *object.Commit, list specs) ([]pair, error) {
 		if !list.match(name) {
 			continue
 		}
-		to, err := g.workSide(r, name, old[name])
-		if err != nil {
-			return nil, err
+		var to side
+		if !gone[name] {
+			if to, err = g.workSide(r, name, old[name]); err != nil {
+				return nil, err
+			}
 		}
 		if from := old[name]; !sameFile(from, to) {
-			pairs = append(pairs, pair{from, to})
+			pairs = append(pairs, pair{from: from, to: to})
 		}
 	}
 	return keep(pairs, nil), nil
@@ -345,8 +351,11 @@ func compare(a, b []byte) []line {
 // diffFlags are the options that say how a change is written.
 type diffFlags struct {
 	nameOnly, nameStatus, stat, shortstat, numstat, quiet, noPatch, patch, nul bool
-	noColor, noExt, noRenames, noPrefix, renames                               bool
-	unified, color, modules                                                    string
+	noColor, noExt, noRenames, noPrefix, renames, raw, whole                   bool
+	// digits is how long the names of the objects are with raw, or 0 for
+	// all of them.
+	digits                          int
+	unified, color, modules, filter string
 }
 
 func (f *diffFlags) add(flags *ox.FlagSet) *ox.FlagSet {
@@ -362,6 +371,9 @@ func (f *diffFlags) add(flags *ox.FlagSet) *ox.FlagSet {
 		Bool("null", "end each name with a NUL", ox.Short("z"), ox.ShortOnly(), ox.Bind(&f.nul)).
 		Bool("no-renames", "write a rename as two files", ox.Bind(&f.noRenames)).
 		Bool("find-renames", "accepted: the applet looks for a rename between two commits", ox.Short("M"), ox.Bind(&f.renames)).
+		Bool("no-abbrev", "with --raw, write all digits of an object", ox.Bind(&f.whole)).
+		Bool("raw", "write the modes and the objects of each file", ox.Bind(&f.raw)).
+		String("diff-filter", "show only added, changed, removed or renamed files, as in AMDR, and leave out a small letter", ox.Spec("LETTERS"), ox.Bind(&f.filter)).
 		Bool("no-ext-diff", "accepted: the applet runs no program", ox.Bind(&f.noExt)).
 		String("ignore-submodules", "accepted, and does nothing", ox.Spec("WHEN"), ox.NoArg(true, "all"), ox.OptionalValue("WHEN"), ox.Bind(&f.modules))
 }
@@ -389,6 +401,16 @@ func (g *git) writePairs(r *repo, pairs []pair, f *diffFlags) error {
 		old, now int64
 	}
 	var counts []count
+	tracked := map[string]plumbing.Hash{}
+	if f.raw {
+		idx, err := r.Storer.Index()
+		if err != nil {
+			return err
+		}
+		for _, e := range idx.Entries {
+			tracked[e.Name] = e.Hash
+		}
+	}
 	for i := range pairs {
 		if err := g.ctx.Err(); err != nil {
 			return err
@@ -403,7 +425,7 @@ func (g *git) writePairs(r *repo, pairs []pair, f *diffFlags) error {
 			if f.nul {
 				sep = "\x00"
 			}
-			if code := p.code(); code == "R" {
+			if code := p.code(); p.moved() {
 				like := 100
 				if p.from.hash != p.to.hash {
 					var err error
@@ -411,9 +433,14 @@ func (g *git) writePairs(r *repo, pairs []pair, f *diffFlags) error {
 						return err
 					}
 				}
-				fmt.Fprintf(g.out, "R%03d%s%s%s%s%s", like, sep, name(p.from.name), sep, name(p.to.name), end)
+				fmt.Fprintf(g.out, "%s%03d%s%s%s%s%s", code, like, sep, name(p.from.name), sep, name(p.to.name), end)
 			} else {
 				fmt.Fprintf(g.out, "%s%s%s%s", code, sep, name(p.name()), end)
+			}
+			continue
+		case f.raw:
+			if err := g.writeRaw(r, p, tracked, f); err != nil {
+				return err
 			}
 			continue
 		case f.noPatch:
@@ -425,8 +452,8 @@ func (g *git) writePairs(r *repo, pairs []pair, f *diffFlags) error {
 			continue
 		}
 		c := count{name: name(p.name())}
-		if p.code() == "R" {
-			c.name = name(p.from.name) + " => " + name(p.to.name)
+		if p.moved() {
+			c.name = moved(p.from.name, p.to.name, name)
 		}
 		a, err := r.content(&p.from)
 		var b []byte
@@ -469,6 +496,23 @@ func (g *git) writePairs(r *repo, pairs []pair, f *diffFlags) error {
 		wide, most = max(wide, len([]rune(c.name))), max(most, c.add+c.del)
 	}
 	digits = max(digits, len(strconv.Itoa(most)))
+	// a line has 80 columns. A long name leaves at least 3/8 of them for the
+	// number and the bar
+	const columns, around = 80, 6
+	room := most
+	if wide+digits+around+room > columns {
+		room = min(room, max(6, columns*3/8-digits-around))
+		if left := columns - digits - around - room; wide > left {
+			wide = left
+		} else {
+			room = columns - digits - around - wide
+		}
+	}
+	for i, c := range counts {
+		if f.stat {
+			counts[i].name = cutName(c.name, wide)
+		}
+	}
 	for _, c := range counts {
 		switch {
 		case f.numstat && c.binary:
@@ -482,7 +526,6 @@ func (g *git) writePairs(r *repo, pairs []pair, f *diffFlags) error {
 			}
 			g.out.WriteString("\n")
 		case f.stat:
-			room := max(10, 80-wide-digits-5)
 			plus, minus := c.add, c.del
 			if most > room {
 				scale := func(n int) int {
@@ -491,7 +534,18 @@ func (g *git) writePairs(r *repo, pairs []pair, f *diffFlags) error {
 					}
 					return 1 + n*(room-1)/most
 				}
-				plus, minus = scale(plus), scale(minus)
+				// the larger part gets what the smaller one leaves
+				total := scale(plus + minus)
+				if plus > 0 && minus > 0 {
+					total = max(total, 2)
+				}
+				if plus < minus {
+					plus = scale(plus)
+					minus = total - plus
+				} else {
+					minus = scale(minus)
+					plus = total - minus
+				}
 			}
 			bar := strings.Repeat("+", plus) + strings.Repeat("-", minus)
 			fmt.Fprintf(g.out, "%s\n", strings.TrimRight(fmt.Sprintf(" %-*s | %*d %s", wide, c.name, digits, c.add+c.del, bar), " "))
@@ -510,23 +564,44 @@ func (g *git) writePairs(r *repo, pairs []pair, f *diffFlags) error {
 	return nil
 }
 
-// likeness returns how much of a file stayed after a rename, in percent.
-func (g *git) likeness(r *repo, p *pair) (int, error) {
-	a, err := r.content(&p.from)
-	if err != nil {
-		return 0, err
+// cutName returns the end of a name that has more than wide runes.
+func cutName(name string, wide int) string {
+	r := []rune(name)
+	if len(r) <= wide {
+		return name
 	}
-	b, err := r.content(&p.to)
-	if err != nil {
-		return 0, err
+	end := string(r[len(r)-max(0, wide-3):])
+	if i := strings.IndexByte(end, '/'); i >= 0 {
+		end = end[i:]
 	}
-	same := 0
-	for _, l := range compare(a, b) {
-		if l.op == ' ' {
-			same += len(l.text)
+	return "..." + end
+}
+
+// moved writes a rename, with the folders that both names have only once, as
+// in "a/{b => c}/d". quote gives the form of a name that needs quotes, and
+// such a name has the long form.
+func moved(from, to string, quote func(string) string) string {
+	if quote(from) != from || quote(to) != to {
+		return quote(from) + " => " + quote(to)
+	}
+	start := 0
+	for i := 0; i < min(len(from), len(to)) && from[i] == to[i]; i++ {
+		if from[i] == '/' {
+			start = i + 1
 		}
 	}
-	return same * 100 / max(len(a), len(b), 1), nil
+	end := 0
+	// the "/" before the braces can also be the one after them
+	least := max(0, start-1)
+	for i := 1; len(from)-i >= least && len(to)-i >= least && from[len(from)-i] == to[len(to)-i]; i++ {
+		if from[len(from)-i] == '/' {
+			end = i
+		}
+	}
+	if start == 0 && end == 0 {
+		return from + " => " + to
+	}
+	return from[:start] + "{" + from[start:max(start, len(from)-end)] + " => " + to[start:max(start, len(to)-end)] + "}" + from[len(from)-end:]
 }
 
 // writePatch writes the change of one file as a patch.
@@ -566,7 +641,11 @@ func (g *git) writePatch(r *repo, p *pair, context int) error {
 		if err != nil && !large {
 			return err
 		}
-		fmt.Fprintf(g.out, "similarity index %d%%\nrename from %s\nrename to %s\n", like, g.quotePath(r, from), g.quotePath(r, to))
+		what := "rename"
+		if p.copied {
+			what = "copy"
+		}
+		fmt.Fprintf(g.out, "similarity index %d%%\n%s from %s\n%s to %s\n", like, what, g.quotePath(r, from), what, g.quotePath(r, to))
 	}
 	if p.from.hash == p.to.hash {
 		return nil
@@ -774,7 +853,7 @@ func (g *git) diff(args []string) error {
 		if b, err = revs[1].Tree(); err != nil {
 			return err
 		}
-		pairs, err = g.treePairs(a, b, !f.noRenames)
+		pairs, err = g.treePairs(a, b)
 		pairs = keep(pairs, list)
 	case r.tree == nil:
 		return fatalf("this operation must be run in a work tree")
@@ -792,22 +871,29 @@ func (g *git) diff(args []string) error {
 		}
 		pairs, err = g.indexPairs(r, t, list)
 	case len(revs) == 1:
-		pairs, err = g.workPairs(r, revs[0], list)
+		t, terr := revs[0].Tree()
+		if terr != nil {
+			return terr
+		}
+		pairs, err = g.workPairs(r, t, list)
 	default:
 		pairs, err = g.workPairs(r, nil, list)
 	}
 	if err != nil {
 		return err
 	}
+	if pairs, err = g.choose(r, pairs, &f); err != nil {
+		return err
+	}
+	if f.raw && !f.whole {
+		f.digits = g.abbrev(r)
+	}
 	if !quiet {
 		if err := g.writePairs(r, pairs, &f); err != nil {
 			return err
 		}
 	}
-	if (quiet || exit) && len(pairs) > 0 {
-		return &stop{status: 1}
-	}
-	return nil
+	return changed(pairs, quiet || exit)
 }
 
 // both returns the commits of the two ends of a range. An empty end is HEAD.
@@ -958,42 +1044,54 @@ func (g *git) showFile(r *repo, rev, base, p string) error {
 	return g.listTree(r, t)
 }
 
+// parentTree returns the files before the commit c, or nil for the first
+// commit.
+func (r *repo) parentTree(c *object.Commit) (*object.Tree, error) {
+	cut, err := r.Storer.Shallow()
+	if err != nil || len(c.ParentHashes) == 0 || slices.Contains(cut, c.Hash) {
+		return nil, err
+	}
+	p, err := r.CommitObject(c.ParentHashes[0])
+	if err != nil {
+		return nil, err
+	}
+	return p.Tree()
+}
+
+// commitPairs returns what the commit c changed after its first parent.
+func (g *git) commitPairs(r *repo, c *object.Commit) ([]pair, error) {
+	old, err := r.parentTree(c)
+	if err != nil {
+		return nil, err
+	}
+	now, err := c.Tree()
+	if err != nil {
+		return nil, err
+	}
+	return g.treePairs(old, now)
+}
+
 // showCommit writes the commit c and what it changed. A merge has no list
 // of changes, because Git shows only what a person changed in the merge.
 func (g *git) showCommit(r *repo, c *object.Commit, s *style, f *diffFlags, list specs) error {
 	if err := g.writeCommit(r, c, s); err != nil {
 		return err
 	}
-	if s.name == "oneline" || s.name == "" && s.format != "" {
+	if s.name == "oneline" || s.name == "" && s.format != "" && s.last {
 		g.out.WriteString("\n")
 	}
 	if f.noPatch || len(c.ParentHashes) > 1 {
 		return nil
 	}
-	var old *object.Tree
-	cut, err := r.Storer.Shallow()
+	pairs, err := g.commitPairs(r, c)
 	if err != nil {
 		return err
 	}
-	if len(c.ParentHashes) == 1 && !slices.Contains(cut, c.Hash) {
-		p, err := r.CommitObject(c.ParentHashes[0])
-		if err != nil {
-			return err
-		}
-		if old, err = p.Tree(); err != nil {
-			return err
-		}
+	if f.raw && !f.whole {
+		f.digits = s.digits
 	}
-	now, err := c.Tree()
-	if err != nil {
+	if pairs, err = g.choose(r, keep(pairs, list), f); err != nil || len(pairs) == 0 {
 		return err
-	}
-	pairs, err := g.treePairs(old, now, !f.noRenames)
-	if err != nil {
-		return err
-	}
-	if pairs = keep(pairs, list); len(pairs) == 0 {
-		return nil
 	}
 	if s.name != "oneline" {
 		g.out.WriteString("\n")
