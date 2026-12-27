@@ -1,13 +1,18 @@
 package uptime
 
 import (
+	"bufio"
+	"bytes"
+	"context"
 	"fmt"
 	"io/fs"
 	"net/netip"
+	"runtime"
 	"strconv"
 	"testing"
 	"time"
 
+	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
 	"github.com/xo/hail/applets/internal/utmp"
 	"github.com/xo/hail/vfs"
@@ -117,7 +122,9 @@ func secs(n int64) time.Duration {
 
 // TestW checks the reports of w, in the format of procps-ng 4.0.8.
 func TestW(t *testing.T) {
-	linuxOnly(t)
+	if runtime.GOOS != "linux" {
+		t.Skip("the utmp files of other systems hold no address or no process")
+	}
 	up := " 06:31:39 up  3:25,  4 users,  load average: 0.50, 1.25, 2.00\n"
 	head := "USER     TTY       LOGIN@   IDLE   JCPU   PCPU  WHAT\n"
 	tests := []struct {
@@ -174,6 +181,31 @@ func TestW(t *testing.T) {
 		if out != test.want || errText != "" || st != 0 {
 			t.Errorf("%v %v (sessions %t): got\n%s%q, %d; want\n%s", test.env, test.args, test.sessions, out, errText, st, test.want)
 		}
+	}
+}
+
+// TestNoPID checks w with a record that has no process, as those of OpenBSD
+// have none. The user shows while the terminal exists, as in w of OpenBSD.
+func TestNoPID(t *testing.T) {
+	mem := system(t)
+	login := func(line, user string) utmp.Record {
+		return utmp.Record{Type: utmp.UserProcess, Line: line, User: user, Host: "192.0.2.7", Sec: now.Unix() - 7200, NoPID: true}
+	}
+	var out, errText bytes.Buffer
+	inv := &applet.Invocation{Stdout: &out, Stderr: &errText, FS: applettest.System(mem), Dir: "/",
+		Host: applet.Host{Users: &applet.FileUsers{FS: mem}, Procs: &applet.FileProcs{FS: mem}}}
+	l := &lister{ctx: context.Background(), inv: inv, out: bufio.NewWriter(&out), o: &wOptions{long: true, from: true, pids: true},
+		maxCmd: 40, userLen: 8, fromLen: 16, now: now, loc: time.UTC}
+	if err := l.readProcs(); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range []utmp.Record{login("pts/1", "hailuser1"), login("pts/5", "hailuser2"), login("tty2", "hail_nobody")} {
+		l.show(nil, r.User, &r)
+	}
+	l.out.Flush()
+	want := "hailuser pts/1    192.0.2.7        04:31    2:05   3.76s  3.05s -1/120 vim notes.txt\n"
+	if out.String() != want || errText.Len() != 0 {
+		t.Errorf("got\n%s%s\nwant\n%s", out.String(), errText.String(), want)
 	}
 }
 

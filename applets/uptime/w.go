@@ -271,7 +271,7 @@ func (l *lister) readProcs() error {
 }
 
 // sessions writes a line for each session of systemd-logind whose class
-// is a user, or, when it has none, for each user in the utmp file.
+// is a user, or, when it has none, for each user in the files of the system.
 func (l *lister) sessions(match string, matching bool) applet.Result {
 	if ids := utmp.SessionIDs(l.inv); len(ids) > 0 {
 		for _, id := range ids {
@@ -299,7 +299,7 @@ func (l *lister) sessions(match string, matching bool) applet.Result {
 		}
 		return applet.Exit(0)
 	}
-	recs, err := utmp.Read(l.ctx, l.inv, utmp.Path, utmp.UserOnly)
+	recs, err := utmp.ReadSystem(l.ctx, l.inv, utmp.UserOnly)
 	if err != nil {
 		return applet.Canceled(l.ctx)
 	}
@@ -356,6 +356,14 @@ func leader(s *utmp.Session) int {
 	return -1
 }
 
+// recordPID returns the process of the record r, or -1 when its form has none.
+func recordPID(r *utmp.Record) int {
+	if r.NoPID {
+		return -1
+	}
+	return r.PID
+}
+
 // sessionTTY returns the terminal of a session or of a record, as
 // get_session_tty of w finds it: from the session, then from the record,
 // then from the children of the leader and their children.
@@ -372,7 +380,7 @@ func (l *lister) sessionTTY(s *utmp.Session, r *utmp.Record) string {
 			return t
 		}
 		if lead == -1 {
-			lead = r.PID
+			lead = recordPID(r)
 		}
 	}
 	if lead == -1 {
@@ -456,7 +464,9 @@ func (l *lister) bestProc(s *utmp.Session, r *utmp.Record, tty string) best {
 	line := l.device(tty)
 	utPID := -1
 	if r != nil {
-		utPID = r.PID
+		utPID = recordPID(r)
+		// Without a process, the terminal says that the login is there.
+		b.found = r.NoPID && line != -1
 	} else if s != nil {
 		utPID = leader(s)
 	}
@@ -540,7 +550,7 @@ func (l *lister) show(s *utmp.Session, name string, r *utmp.Record) {
 	if l.o.pids {
 		utPID := -1
 		if r != nil {
-			utPID = r.PID
+			utPID = recordPID(r)
 		} else if s != nil {
 			utPID = leader(s)
 		}
@@ -874,7 +884,7 @@ func (l *lister) terminalUser(first, last *wProc, jcpu int64) {
 			utPID = leader(s)
 		}
 		if utPID == -1 && r != nil {
-			utPID = r.PID
+			utPID = recordPID(r)
 		}
 		maxCmd = l.writePIDs(fmt.Sprintf(" %6d/%6d", utPID, last.pid), maxCmd)
 	}
@@ -918,7 +928,7 @@ func (l *lister) processSession(pid int) string {
 // lineRecord returns the first record of a login or of a user on the
 // terminal tty, as getutline of glibc finds it, or nil.
 func (l *lister) lineRecord(tty string) *utmp.Record {
-	recs, _ := utmp.Read(l.ctx, l.inv, utmp.Path, 0)
+	recs, _ := utmp.ReadSystem(l.ctx, l.inv, 0)
 	if len(tty) > utmp.NameSize-1 {
 		tty = tty[:utmp.NameSize-1]
 	}

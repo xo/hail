@@ -1,18 +1,24 @@
 // Package utmp reads who is logged in, for the applets who, users, pinky,
 // uptime, w and top. It reads two sources through the file system of the
-// invocation: the utmp file of glibc, a file of records of a fixed size,
-// and the files of the sessions of systemd-logind under
-// /run/systemd/sessions.
+// invocation: the files of records of the system, and the files of the
+// sessions of systemd-logind under /run/systemd/sessions.
 //
-// The records have the layout of struct utmp of glibc on Linux, in
-// little-endian byte order: [Linux384], or [Linux400] on ARM and LoongArch of
-// 64 bits. macOS and the BSD systems keep who is logged in in other files
-// with other layouts, which Read does not read. So on a system other than
-// Linux the default file gives no records, as glibc gives none for a missing
-// file. A file named by its caller is read on every system.
+// Each system has its own files, and its own layout of a record, a [Form]:
 //
-// It also reads the logs of logins, such as wtmp, for the applet last. See
-// [Log].
+//   - Linux: /var/run/utmp of glibc, [Linux384], or [Linux400] on ARM and
+//     LoongArch of 64 bits.
+//   - FreeBSD: /var/run/utx.active, [FreeBSD197].
+//   - NetBSD: /var/run/utmpx, [NetBSD520] or [NetBSD516], and /var/run/utmp,
+//     [NetBSD40], for a user whose terminal utmpx does not have.
+//   - OpenBSD: /var/run/utmp, [OpenBSD], which has no IDs of processes.
+//   - macOS: /var/run/utmpx, [MacOS].
+//
+// Read gives no records on another system, such as Windows. It reads the
+// numbers of little-endian machines only, except in the files of FreeBSD,
+// which are big-endian on each machine.
+//
+// The package also reads the logs of logins, such as wtmp, for the applet
+// last. See [Log].
 package utmp
 
 import (
@@ -31,8 +37,16 @@ import (
 	"github.com/xo/hail/vfs"
 )
 
-// Path is the utmp file that glibc reads by default, _PATH_UTMP.
-const Path = "/var/run/utmp"
+// The files that hold who is logged in.
+const (
+	// Path is the utmp file of Linux, OpenBSD, and older programs of
+	// NetBSD.
+	Path = "/var/run/utmp"
+	// UtmpxPath is that file on NetBSD and macOS.
+	UtmpxPath = "/var/run/utmpx"
+	// UtxActivePath is that file on FreeBSD.
+	UtxActivePath = "/var/run/utx.active"
+)
 
 // Size is the size of one record of [Linux384].
 const Size = 384
@@ -43,6 +57,9 @@ const (
 	NameSize = 32
 	HostSize = 256
 )
+
+// shortLine is the size of the name of a terminal in [NetBSD40].
+const shortLine = 8
 
 // The types of a record, as utmp(5) gives them.
 const (
@@ -82,6 +99,9 @@ type Record struct {
 	// Key pairs a login with its logout, where the line does not do so, as
 	// on FreeBSD. It is empty for the other forms.
 	Key string
+	// NoPID is true for a record of a form that has no ID of a process, so
+	// that PID is 0.
+	NoPID bool
 }
 
 // Time returns the time of r.
@@ -154,66 +174,170 @@ const (
 	CheckPIDs
 )
 
-// Read reads the records of the utmp file name, as read_utmp of gnulib
-// reads them with glibc. A file that cannot be opened or read gives no
-// records and no error, as getutent of glibc gives none. A part of a
-// record at the end is left out. For the file Path on Linux, Read adds a
-// record of BOOT_TIME at the end when the file has none, as gnulib does,
-// from the time of a file that the boot of the system writes. On a system
-// other than Linux, the file Path gives no records. Read fails only when
-// ctx ends.
-func Read(ctx context.Context, inv *applet.Invocation, name string, opts int) ([]Record, error) {
-	if name == Path && runtime.GOOS != "linux" {
-		return nil, nil
+// File is a file that holds who is logged in on a system.
+type File struct {
+	Path string
+	Form *Form
+	// others are the forms that the file has on other machines.
+	others []*Form
+}
+
+// Files returns the files that hold who is logged in on the system goos, as
+// runtime.GOOS names it. A user in a file is left out when a file before it
+// has a user on the same terminal, as who of NetBSD does. Files returns nil
+// for a system that has no such file.
+func Files(goos string) []File {
+	switch goos {
+	case "linux":
+		return []File{{Path, Linux384, []*Form{Linux400}}}
+	case "freebsd":
+		return []File{{UtxActivePath, FreeBSD197, nil}}
+	case "netbsd":
+		return []File{{UtmpxPath, NetBSD520, []*Form{NetBSD516}}, {Path, NetBSD40, nil}}
+	case "openbsd":
+		return []File{{Path, OpenBSD, nil}}
+	case "darwin":
+		return []File{{UtmpxPath, MacOS, nil}}
 	}
-	var recs []Record
-	var runlevel int64
-	hasBoot := false
-	f, err := inv.Open(name)
-	if err == nil {
-		defer f.Close()
-		br := bufio.NewReaderSize(f, 64*Size)
-		head, _ := br.Peek(64 * Size)
-		form := detect(head, sizeOf(f, len(head)), Linux384, []*Form{Linux400})
-		buf := make([]byte, form.size)
-		for {
-			if err := ctx.Err(); err != nil {
-				return nil, err
+	return nil
+}
+
+// Read reads the records of the utmp file name, as read_utmp of gnulib
+// reads them. A file that cannot be opened or read gives no records and no
+// error, as getutent of glibc gives none. A part of a record at the end is
+// left out. Linux reads the file as glibc does, and another system finds the
+// form of the file from its records. On Linux, the file [Path] gives what
+// [ReadSystem] gives, because gnulib knows the file of the system by its
+// name. Read fails only when ctx ends.
+func Read(ctx context.Context, inv *applet.Invocation, name string, opts int) ([]Record, error) {
+	return readFile(ctx, inv, runtime.GOOS, name, opts)
+}
+
+// readFile is Read on the system goos.
+func readFile(ctx context.Context, inv *applet.Invocation, goos, name string, opts int) ([]Record, error) {
+	file := File{name, Linux384, forms}
+	files := Files(goos)
+	switch {
+	case goos == "linux" && name == Path:
+		return readSystem(ctx, inv, goos, opts)
+	case goos == "linux":
+		file.others = files[0].others
+	case len(files) > 0:
+		file.Form = files[0].Form
+	}
+	recs, _, err := readFiles(ctx, inv, []File{file}, opts)
+	return recs, err
+}
+
+// ReadSystem reads the records of the files that the system has, as Read
+// reads a file. It adds a record of BOOT_TIME at the end when they have none,
+// as gnulib does, from the time of a file that the boot of the system writes.
+// Linux and OpenBSD have such a file.
+func ReadSystem(ctx context.Context, inv *applet.Invocation, opts int) ([]Record, error) {
+	return readSystem(ctx, inv, runtime.GOOS, opts)
+}
+
+// readSystem is ReadSystem on the system goos.
+func readSystem(ctx context.Context, inv *applet.Invocation, goos string, opts int) ([]Record, error) {
+	recs, runlevel, err := readFiles(ctx, inv, Files(goos), opts)
+	if err != nil || opts&UserOnly != 0 {
+		return recs, err
+	}
+	for i := range recs {
+		if recs[i].Type != BootTime {
+			continue
+		}
+		// Raspbian writes the boot before the clock is set, and the
+		// runlevel after.
+		if goos == "linux" && recs[i].Sec <= 60 && runlevel != 0 {
+			recs[i].Sec, recs[i].Usec = runlevel, 0
+		}
+		return recs, nil
+	}
+	if t, ok := bootFile(inv, goos); ok {
+		recs = append(recs, Record{Type: BootTime, User: "reboot", Line: "~", Sec: t.Unix(), Usec: int64(t.Nanosecond() / 1000)})
+	}
+	return recs, nil
+}
+
+// readFiles reads the records of files. runlevel is the time of the last
+// change of the run level, or 0.
+func readFiles(ctx context.Context, inv *applet.Invocation, files []File, opts int) (recs []Record, runlevel int64, err error) {
+	// lines holds the terminals with a user, also those of the users whom
+	// opts leaves out. Another file can cut the names of the terminals.
+	lines := make(map[string]bool)
+	for i, f := range files {
+		err := f.each(ctx, inv, func(r *Record) {
+			if len(files) > 1 {
+				line := r.Line[:min(len(r.Line), shortLine)]
+				if i > 0 && (!r.IsUser() || lines[line]) {
+					return
+				}
+				if r.IsUser() {
+					lines[line] = true
+				}
 			}
-			if _, err := io.ReadFull(br, buf); err != nil {
-				break
-			}
-			r := form.parse(buf)
 			if r.User == "runlevel" && r.Line == "~" {
 				runlevel = r.Sec
 			}
-			if r.Type == BootTime {
-				hasBoot = true
+			if keep(inv, r, opts) {
+				recs = append(recs, *r)
 			}
-			if keep(inv, &r, opts) {
-				recs = append(recs, r)
-			}
+		})
+		if err != nil {
+			return nil, 0, err
 		}
 	}
-	if name != Path || opts&UserOnly != 0 {
-		return recs, nil
+	return recs, runlevel, nil
+}
+
+// each calls yield for each record of the file. Outside the forms of Linux,
+// it leaves out the empty records, such as the one that names the version of
+// the file, and those of a shutdown, which Linux has no type for. It fails
+// only when ctx ends.
+func (f *File) each(ctx context.Context, inv *applet.Invocation, yield func(*Record)) error {
+	file, err := inv.Open(f.Path)
+	if err != nil {
+		return nil
 	}
-	for i := range recs {
-		// Raspbian writes the boot before the clock is set, and the
-		// runlevel after.
-		if recs[i].Type == BootTime {
-			if recs[i].Sec <= 60 && runlevel != 0 {
-				recs[i].Sec, recs[i].Usec = runlevel, 0
-			}
-			break
+	defer file.Close()
+	br := bufio.NewReaderSize(file, 64*Size)
+	head, _ := br.Peek(64 * Size)
+	form := detect(head, sizeOf(file, len(head)), f.Form, f.others)
+	linux := form == Linux384 || form == Linux400
+	for {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		buf, err := form.next(br)
+		if err != nil {
+			return nil
+		}
+		r := form.parse(buf)
+		if !linux && (r.Type == Empty || r.Type == RunLevel && r.User == "shutdown") {
+			continue
+		}
+		yield(&r)
+	}
+}
+
+// next reads the next record from br. A record that is too long for a form
+// whose records differ in size is an error.
+func (f *Form) next(br *bufio.Reader) ([]byte, error) {
+	n := f.size
+	if n == 0 {
+		var size [2]byte
+		if _, err := io.ReadFull(br, size[:]); err != nil {
+			return nil, err
+		}
+		n = int(binary.BigEndian.Uint16(size[:]))
+		if n > maxFreeBSD {
+			return nil, io.ErrUnexpectedEOF
 		}
 	}
-	if !hasBoot {
-		if t, ok := bootFile(inv); ok {
-			recs = append(recs, Record{Type: BootTime, User: "reboot", Line: "~", Sec: t.Unix(), Usec: int64(t.Nanosecond() / 1000)})
-		}
-	}
-	return recs, nil
+	buf := make([]byte, n)
+	_, err := io.ReadFull(br, buf)
+	return buf, err
 }
 
 // sizeOf returns the size of the file f, or least when the file says less,
@@ -238,20 +362,28 @@ func keep(inv *applet.Invocation, r *Record, opts int) bool {
 	return true
 }
 
-// bootFiles are the files that the boot of the system writes, in the order
-// in which gnulib asks for their times when the utmp file has no record of
-// BOOT_TIME.
-var bootFiles = [...]string{
-	"/var/lib/systemd/random-seed",
-	"/var/lib/urandom/random-seed",
-	"/var/lib/random-seed",
-	Path,
+// bootFiles returns the files that the boot of the system goos writes, in the
+// order in which gnulib asks for their times when the utmp file has no record
+// of BOOT_TIME.
+func bootFiles(goos string) []string {
+	switch goos {
+	case "linux":
+		return []string{
+			"/var/lib/systemd/random-seed",
+			"/var/lib/urandom/random-seed",
+			"/var/lib/random-seed",
+			Path,
+		}
+	case "openbsd":
+		return []string{"/var/db/host.random"}
+	}
+	return nil
 }
 
 // bootFile returns the time of the boot from the time of the first file of
 // bootFiles that exists, when it is after 2005-07-25, as gnulib takes it.
-func bootFile(inv *applet.Invocation) (time.Time, bool) {
-	for _, p := range bootFiles {
+func bootFile(inv *applet.Invocation, goos string) (time.Time, bool) {
+	for _, p := range bootFiles(goos) {
 		fi, err := inv.Stat(p)
 		if err != nil {
 			continue
@@ -380,7 +512,7 @@ func IsUserClass(class string) bool {
 // CountUsers returns the number of users logged in, as procps_users of
 // procps-ng counts them: the sessions of systemd-logind whose class is a
 // user, when systemd-logind has a session, and otherwise the records of
-// USER_PROCESS with a name in the utmp file Path.
+// USER_PROCESS with a name in the files of the system.
 func CountUsers(ctx context.Context, inv *applet.Invocation) int {
 	if ids := SessionIDs(inv); len(ids) > 0 {
 		n := 0
@@ -395,7 +527,7 @@ func CountUsers(ctx context.Context, inv *applet.Invocation) int {
 		}
 		return n
 	}
-	recs, _ := Read(ctx, inv, Path, UserOnly)
+	recs, _ := ReadSystem(ctx, inv, UserOnly)
 	return len(recs)
 }
 

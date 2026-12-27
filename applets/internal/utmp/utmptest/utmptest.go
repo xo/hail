@@ -1,5 +1,5 @@
-// Package utmptest writes logs of logins in the form of each system, for the
-// tests of the package utmp and of the applet last.
+// Package utmptest writes utmp files and logs of logins in the form of each
+// system, for the tests of the package utmp and of its applets.
 package utmptest
 
 import (
@@ -20,6 +20,8 @@ func Record(f *utmp.Form, r utmp.Record) []byte {
 		return linux400(r)
 	case utmp.FreeBSD:
 		return freeBSD(r)
+	case utmp.FreeBSD197:
+		return append(freeBSD(r)[2:], make([]byte, 199-len(freeBSD(r)))...)
 	case utmp.NetBSD520:
 		return netBSD(r, 520)
 	case utmp.NetBSD516:
@@ -45,6 +47,17 @@ func Log(f *utmp.Form, recs ...utmp.Record) []byte {
 		b = append(b, Record(f, r)...)
 	}
 	return b
+}
+
+// System returns the records recs as the file that holds who is logged in on
+// the system goos, and its path. The path is empty for a system that has no
+// such file.
+func System(goos string, recs ...utmp.Record) (path string, data []byte) {
+	files := utmp.Files(goos)
+	if len(files) == 0 {
+		return "", nil
+	}
+	return files[0].Path, Log(files[0].Form, recs...)
 }
 
 // linux400 writes struct utmp of glibc on ARM of 64 bits.

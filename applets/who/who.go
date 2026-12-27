@@ -1,6 +1,6 @@
 // Package who is the applets who, users and pinky, which follow GNU
-// coreutils (D47, D51). They read the utmp file through the file system of
-// the invocation, with the package utmp. The default file is
+// coreutils (D47, D51). They read the utmp file of the system through the
+// file system of the invocation, with the package utmp. On Linux it is
 // /var/run/utmp, as glibc reads it. GNU coreutils 9.13, built without
 // systemd as Arch Linux builds it, reads only that file, and not the
 // sessions of systemd-logind. A system without the file gives no users.
@@ -78,20 +78,18 @@ func runWho(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if o.exit {
 		o.shortOutput = false
 	}
-	file, opts := utmp.Path, utmp.CheckPIDs
 	switch len(operands) {
-	case 0:
-	case 1:
-		file, opts = operands[0], 0
+	case 0, 1:
 	case 2:
 		o.myLine = true
 	default:
 		return inv.Usage(1, "extra operand %s", inv.Quote(operands[2]))
 	}
+	opts := 0
 	if o.shortList {
-		opts |= utmp.UserOnly
+		opts = utmp.UserOnly
 	}
-	recs, err := utmp.Read(ctx, inv, file, opts)
+	recs, err := readUtmp(ctx, inv, operands, opts)
 	if err != nil {
 		return applet.Canceled(ctx)
 	}
@@ -106,6 +104,16 @@ func runWho(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return inv.WriteError(err)
 	}
 	return applet.Exit(0)
+}
+
+// readUtmp reads the file that operands names when it holds one, and
+// otherwise the files of the system without the users whose process does not
+// exist.
+func readUtmp(ctx context.Context, inv *applet.Invocation, operands []string, opts int) ([]utmp.Record, error) {
+	if len(operands) == 1 {
+		return utmp.Read(ctx, inv, operands[0], opts)
+	}
+	return utmp.ReadSystem(ctx, inv, opts|utmp.CheckPIDs)
 }
 
 // whoer writes the report of who.

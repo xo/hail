@@ -112,6 +112,24 @@ func runTop(mem *vfs.Mem, clock *fakeClock, args ...string) (string, string, int
 	return stdout.String(), stderr.String(), st
 }
 
+// TestUsers checks that top counts the sessions of systemd-logind, as uptime
+// does.
+func TestUsers(t *testing.T) {
+	t.Parallel()
+	mem := memProc(t)
+	for _, d := range []string{"run", "run/systemd", "run/systemd/sessions"} {
+		if err := mem.Mkdir(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeFile(t, mem, "run/systemd/sessions/1", "CLASS=manager\n")
+	writeFile(t, mem, "run/systemd/sessions/2", "CLASS=user\n")
+	stdout, stderr, status := runTop(mem, &fakeClock{}, "-b", "-n", "1")
+	if first, _, _ := strings.Cut(stdout, "\n"); !strings.Contains(first, ",  1 user,  load") || status != 0 {
+		t.Errorf("expected 1 user, got: %q, %q, status %d", first, stderr, status)
+	}
+}
+
 // The lines of the first frame of memProc.
 const (
 	summary1 = "top - 12:00:00 up  1:02,  0 users,  load average: 0.50, 0.25, 0.10\n" +
@@ -709,3 +727,26 @@ const (
 	enterScreen = "\x1b[?1049h"
 	leaveScreen = "\x1b[?1049l"
 )
+
+// namedProcs is a part Procs that names the user of the process 1, as that
+// of Windows names a user without a number.
+type namedProcs struct{ *applet.FileProcs }
+
+func (namedProcs) UserName(pid int) (string, bool) { return "DWM-1", pid == 1 }
+
+// TestUserName checks the users of processes without the number of a user.
+func TestUserName(t *testing.T) {
+	mem := memProc(t)
+	writeFile(t, mem, "proc/1/status", "Uid:\t-1\t-1\t-1\t-1\n")
+	writeFile(t, mem, "proc/2/status", "Uid:\t-1\t-1\t-1\t-1\n")
+	var out bytes.Buffer
+	inv := &applet.Invocation{
+		Args: []string{"top", "-b", "-n", "1"}, Stdin: strings.NewReader(""), Stdout: &out, Stderr: &out,
+		FS: mem, Dir: "/", Env: applet.Environ{"LC_ALL=C", "TZ=UTC"},
+		Host: applet.Host{Procs: namedProcs{&applet.FileProcs{FS: mem}}, Clock: &fakeClock{now: time.Unix(0, 0)}},
+	}
+	st := Top.Run(context.Background(), inv).Status
+	if s := out.String(); st != 0 || !strings.Contains(s, "\n      1 DWM-1 ") || !strings.Contains(s, "\n      2 ? ") {
+		t.Errorf("status %d, got:\n%s", st, s)
+	}
+}

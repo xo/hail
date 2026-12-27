@@ -3,8 +3,9 @@
 // the part Procs of the host, and the users who are logged in through the
 // file system of the invocation, with the package utmp. As procps-ng built
 // with systemd, they read the sessions of systemd-logind when it has any,
-// and the utmp file otherwise. A system without /proc, such as macOS or a
-// BSD system, fails as procps-ng fails without it.
+// and the utmp file of the system otherwise. Outside Linux, the part Procs
+// gives what /proc gives there. A system without that part fails as
+// procps-ng fails without /proc.
 package uptime
 
 import (

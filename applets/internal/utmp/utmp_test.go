@@ -17,7 +17,7 @@ import (
 )
 
 // write makes the file name of mem with data, and its folders.
-func write(t *testing.T, mem *vfs.Mem, name, data string) {
+func write(t testing.TB, mem *vfs.Mem, name, data string) {
 	t.Helper()
 	p := ""
 	for _, part := range strings.Split(path.Dir(name), "/") {
@@ -87,7 +87,9 @@ func TestRead(t *testing.T) {
 	}
 	b.WriteString("part")
 	write(t, mem, "f", b.String())
-	write(t, mem, "var/run/utmp", b.String())
+	if runtime.GOOS == "linux" {
+		write(t, mem, "var/run/utmp", b.String())
+	}
 	ctx := context.Background()
 	users := func(recs []Record) string {
 		var s []string
@@ -115,8 +117,14 @@ func TestRead(t *testing.T) {
 	}
 	// In the file of the system, a boot before the clock was set takes the
 	// time of the runlevel.
-	recs, _ := Read(ctx, inv(mem), Path, 0)
-	if runtime.GOOS == "linux" && recs[0].Sec != 1797000000 {
+	for _, name := range []string{Path, "ReadSystem"} {
+		recs, err := Read(ctx, inv(mem), name, 0)
+		if name != Path {
+			recs, err = ReadSystem(ctx, inv(mem), 0)
+		}
+		if runtime.GOOS != "linux" || err == nil && recs[0].Sec == 1797000000 {
+			continue
+		}
 		t.Errorf("boot at %d, want the time of the runlevel", recs[0].Sec)
 	}
 }
@@ -125,7 +133,7 @@ func TestRead(t *testing.T) {
 // of the system when it has none.
 func TestBootFile(t *testing.T) {
 	if runtime.GOOS != "linux" {
-		t.Skip("gnulib adds the record on Linux only")
+		t.Skip("the boot files are those of Linux")
 	}
 	mem := vfs.NewMem()
 	u := Record{Type: UserProcess, PID: 8, User: "here", Line: "pts/2"}

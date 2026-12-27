@@ -63,7 +63,7 @@ func runPinky(ctx context.Context, inv *applet.Invocation) applet.Result {
 			longEntry(inv, out, &o, name)
 		}
 	} else {
-		recs, err := utmp.Read(ctx, inv, utmp.Path, utmp.UserOnly)
+		recs, err := utmp.ReadSystem(ctx, inv, utmp.UserOnly)
 		if err != nil {
 			return applet.Canceled(ctx)
 		}

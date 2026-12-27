@@ -15,6 +15,7 @@ import (
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
 	"github.com/xo/hail/applets/internal/utmp"
+	"github.com/xo/hail/applets/internal/utmp/utmptest"
 	"github.com/xo/hail/vfs"
 )
 
@@ -146,21 +147,14 @@ func run(cmd *applet.Command, mem *vfs.Mem, args ...string) (string, int) {
 	return out.String(), res.Status
 }
 
-// linuxOnly skips a test that reads the default utmp file, which gives no
-// records on a system other than Linux.
-func linuxOnly(t *testing.T) {
-	t.Helper()
-	if runtime.GOOS != "linux" {
-		t.Skip("the default utmp file gives no records on " + runtime.GOOS)
-	}
-}
-
 // TestHost holds what who, users and pinky of GNU coreutils 9.12 wrote for
 // the same files on Linux, in a namespace of mounts with the files of host
 // over /run/utmp, /etc/passwd, /home, /dev/pts and the boot file of
 // systemd.
 func TestHost(t *testing.T) {
-	linuxOnly(t)
+	if runtime.GOOS != "linux" {
+		t.Skip("the files are those of Linux. TestSystemFile runs on the other systems")
+	}
 	who := "hailuser1 + pts/1        Dec 11 15:40 00:02           1 (10.1.2.3)\n" +
 		"hailuser2 - pts/2        Dec 11 16:40  old            1 (remote.example:0)\n" +
 		"hailuser3 ? pts/3        Dec 11 17:10   ?             1\n" +
@@ -221,6 +215,41 @@ func TestHost(t *testing.T) {
 		got, st := run(test.cmd, host(t, test.boot), test.args...)
 		if got != test.want || st != 0 {
 			t.Errorf("%v (boot %t): got\n%s, %d; want\n%s", test.args, test.boot, got, st, test.want)
+		}
+	}
+}
+
+// TestSystemFile checks that who, users and pinky read the utmp file that the
+// system has, in its own form.
+func TestSystemFile(t *testing.T) {
+	name, data := utmptest.System(runtime.GOOS,
+		utmp.Record{Type: utmp.BootTime, Line: "~", User: "reboot", Sec: 1797000000},
+		utmp.Record{Type: utmp.UserProcess, PID: 1, Line: "pts/1", User: "hailuser2", Host: "192.0.2.7", Sec: 1797003600},
+		utmp.Record{Type: utmp.UserProcess, PID: 1, Line: "pts/2", User: "hailuser1", Sec: 1797007200},
+		utmp.Record{Type: utmp.DeadProcess, PID: 1, Line: "pts/3", Sec: 1797007300},
+	)
+	if name == "" {
+		t.Skip("there is no utmp file on " + runtime.GOOS)
+	}
+	for _, test := range []struct {
+		cmd  *applet.Command
+		args []string
+		want string
+	}{
+		{Who, []string{"who"}, "hailuser2 pts/1        Dec 11 15:40 (192.0.2.7)\nhailuser1 pts/2        Dec 11 16:40\n"},
+		{Who, []string{"who", "-b"}, "         system boot  Dec 11 14:40\n"},
+		{Who, []string{"who", "-r"}, ""},
+		{Who, []string{"who", "-q"}, "hailuser2 hailuser1\n# users=2\n"},
+		{Who, []string{"who", "-q", name}, "hailuser2 hailuser1\n# users=2\n"},
+		{Users, []string{"users"}, "hailuser1 hailuser2\n"},
+		{Users, []string{"users", name}, "hailuser1 hailuser2\n"},
+		{Pinky, []string{"pinky", "-f", "-w"}, "hailuser2 ?pts/1    ?????  Dec 11 15:40 192.0.2.7\nhailuser1 ?pts/2    ?????  Dec 11 16:40\n"},
+	} {
+		mem := vfs.NewMem()
+		write(t, mem, strings.TrimPrefix(name, "/"), string(data), 0o664)
+		got, st := run(test.cmd, mem, test.args...)
+		if got != test.want || st != 0 {
+			t.Errorf("%v: got\n%s, %d; want\n%s", test.args, got, st, test.want)
 		}
 	}
 }

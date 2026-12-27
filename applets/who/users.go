@@ -23,15 +23,10 @@ func runUsers(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if !ok {
 		return res
 	}
-	file, opts := utmp.Path, utmp.CheckPIDs
-	switch len(operands) {
-	case 0:
-	case 1:
-		file, opts = operands[0], 0
-	default:
+	if len(operands) > 1 {
 		return inv.Usage(1, "extra operand %s", inv.Quote(operands[1]))
 	}
-	recs, err := utmp.Read(ctx, inv, file, opts|utmp.UserOnly)
+	recs, err := readUtmp(ctx, inv, operands, utmp.UserOnly)
 	if err != nil {
 		return applet.Canceled(ctx)
 	}

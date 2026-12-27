@@ -36,21 +36,24 @@ var (
 	// FreeBSD is utx.log of FreeBSD. Each record has its length before it,
 	// and has no zeros at its end.
 	FreeBSD = &Form{name: "FreeBSD", parse: parseFreeBSD, valid: validFreeBSD}
-	// NetBSD520 and NetBSD516 are wtmpx of NetBSD, on systems of 64 and of
-	// 32 bits.
+	// FreeBSD197 is utx.active and utx.lastlogin of FreeBSD, whose records
+	// are whole and have no length.
+	FreeBSD197 = &Form{name: "FreeBSD utx.active", size: maxFreeBSD, parse: parseFreeBSD, valid: validFreeBSD197}
+	// NetBSD520 and NetBSD516 are wtmpx and utmpx of NetBSD, on systems of
+	// 64 and of 32 bits.
 	NetBSD520 = &Form{name: "NetBSD", size: 520, parse: parseNetBSD, valid: validNetBSD}
 	NetBSD516 = &Form{name: "NetBSD of 32 bits", size: 516, parse: parseNetBSD, valid: validNetBSD}
-	// NetBSD40 is the older file wtmp of NetBSD.
+	// NetBSD40 is the older files wtmp and utmp of NetBSD.
 	NetBSD40 = &Form{name: "NetBSD wtmp", size: 40, parse: parseOld(8, 8, 16), valid: validOld(8, 8, 16)}
 	// MacOS is /var/run/utmpx of macOS. Its older logins are in another
 	// place, which the part Logins of the host reads.
 	MacOS = &Form{name: "macOS", size: 628, parse: parseMacOS, valid: validMacOS}
-	// OpenBSD is wtmp of OpenBSD.
+	// OpenBSD is wtmp and utmp of OpenBSD.
 	OpenBSD = &Form{name: "OpenBSD", size: 304, parse: parseOld(8, 32, 256), valid: validOld(8, 32, 256)}
 )
 
 // forms holds each form, in the order in which detect prefers them.
-var forms = []*Form{Linux384, Linux400, FreeBSD, NetBSD520, NetBSD516, NetBSD40, MacOS, OpenBSD}
+var forms = []*Form{Linux384, Linux400, FreeBSD, FreeBSD197, NetBSD520, NetBSD516, NetBSD40, MacOS, OpenBSD}
 
 // maxFreeBSD is the size of the longest record of utx.log.
 const maxFreeBSD = 197
@@ -76,7 +79,9 @@ func (f *Form) exact(size int64) bool {
 }
 
 // fit returns the part of the records in head, in percent, that look like
-// records of the form.
+// records of the form. A record of zeros says nothing about the form, so it
+// does not count. The utmp files of NetBSD and OpenBSD have a place for each
+// terminal, and most of the places are zeros.
 func (f *Form) fit(head []byte) int {
 	n, ok := 0, 0
 	for len(head) > 0 {
@@ -84,16 +89,29 @@ func (f *Form) fit(head []byte) int {
 		if !whole {
 			break
 		}
+		head = rest
+		if f.size != 0 && blank(rec) {
+			continue
+		}
 		n++
 		if f.valid(rec) {
 			ok++
 		}
-		head = rest
 	}
 	if n == 0 {
 		return 0
 	}
 	return ok * 100 / n
+}
+
+// blank reports whether b holds only zeros.
+func blank(b []byte) bool {
+	for _, c := range b {
+		if c != 0 {
+			return false
+		}
+	}
+	return true
 }
 
 // cut returns the first record of b, without its length, and what follows
@@ -216,6 +234,12 @@ func validFreeBSD(b []byte) bool {
 	return len(b) >= 9 && len(b) <= maxFreeBSD && b[0] <= 8 && plausible(binary.BigEndian.Uint64(b[1:])/1e6)
 }
 
+// validFreeBSD197 reports whether b looks like a record of [FreeBSD197]. No
+// length precedes the record, so it also compares the strings.
+func validFreeBSD197(b []byte) bool {
+	return validFreeBSD(b) && text(b[21:53]) && text(b[53:69]) && text(b[69:])
+}
+
 // parseNetBSD reads a record of [NetBSD520] or [NetBSD516].
 func parseNetBSD(b []byte) Record {
 	le := binary.LittleEndian
@@ -242,6 +266,11 @@ func parseNetBSD(b []byte) Record {
 		r.Addr = AddrOf(r.Host)
 	}
 	r.setType(int(le.Uint16(b[326:])))
+	if r.Type == RunLevel && r.User != "shutdown" {
+		// NetBSD has the new and the old run level in the place of the
+		// status, and Linux has them in that of the process.
+		r.PID = r.Termination&0xff | r.Exit&0xff<<8
+	}
 	return r
 }
 
@@ -313,18 +342,22 @@ func (r *Record) special() {
 
 // parseOld returns the function that reads a record without a type: a line, a
 // name and a host of the sizes line, name and host, and a time of 64 bits. An
-// empty name is a logout.
+// empty name is a logout. With an empty line too, the record is empty.
 func parseOld(line, name, host int) func(b []byte) Record {
 	return func(b []byte) Record {
 		r := Record{
-			Type: UserProcess,
-			Line: cstring(b[:line]),
-			User: cstring(b[line : line+name]),
-			Host: cstring(b[line+name : line+name+host]),
-			Sec:  int64(binary.LittleEndian.Uint64(b[line+name+host:])),
+			Type:  UserProcess,
+			Line:  cstring(b[:line]),
+			User:  cstring(b[line : line+name]),
+			Host:  cstring(b[line+name : line+name+host]),
+			Sec:   int64(binary.LittleEndian.Uint64(b[line+name+host:])),
+			NoPID: true,
 		}
 		r.Addr = AddrOf(r.Host)
-		if r.User == "" {
+		switch {
+		case r.User == "" && r.Line == "":
+			r.Type = Empty
+		case r.User == "":
 			r.Type = DeadProcess
 		}
 		r.special()

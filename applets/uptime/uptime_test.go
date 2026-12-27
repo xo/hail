@@ -14,6 +14,7 @@ import (
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
 	"github.com/xo/hail/applets/internal/utmp"
+	"github.com/xo/hail/applets/internal/utmp/utmptest"
 	"github.com/xo/hail/vfs"
 )
 
@@ -57,14 +58,12 @@ func mkdirs(t *testing.T, mem *vfs.Mem, dir string) {
 	}
 }
 
-// writeUtmp writes the records recs to /var/run/utmp of mem.
+// writeUtmp writes the records recs to the utmp file of the system in mem.
 func writeUtmp(t *testing.T, mem *vfs.Mem, recs ...utmp.Record) {
 	t.Helper()
-	var b bytes.Buffer
-	for i := range recs {
-		b.Write(recs[i].Bytes())
+	if name, data := utmptest.System(runtime.GOOS, recs...); name != "" {
+		write(t, mem, strings.TrimPrefix(name, "/"), string(data), 0o664)
 	}
-	write(t, mem, "var/run/utmp", b.String(), 0o664)
 }
 
 // base returns a file system with /proc/uptime, /proc/loadavg and a utmp
@@ -79,7 +78,10 @@ func base(t *testing.T) *vfs.Mem {
 	for _, u := range []string{"hailuser1", "hailuser2", "hailuser3", "hailgone", "root"} {
 		recs = append(recs, utmp.Record{Type: utmp.UserProcess, PID: 1, Line: "pts/1", User: u, Sec: 1797000000})
 	}
-	recs = append(recs, utmp.Record{Type: utmp.UserProcess, PID: 1, Line: "pts/2"})
+	if runtime.GOOS != "openbsd" {
+		// A record of OpenBSD without a name is a logout.
+		recs = append(recs, utmp.Record{Type: utmp.UserProcess, PID: 1, Line: "pts/2"})
+	}
 	writeUtmp(t, mem, recs...)
 	return mem
 }
@@ -107,12 +109,11 @@ func run(cmd *applet.Command, mem *vfs.Mem, env []string, args ...string) (strin
 	return out.String(), errText.String(), res.Status
 }
 
-// linuxOnly skips a test that reads the default utmp file, which gives no
-// records on a system other than Linux.
-func linuxOnly(t *testing.T) {
+// needUtmp skips a test that needs a system with a utmp file.
+func needUtmp(t *testing.T) {
 	t.Helper()
-	if runtime.GOOS != "linux" {
-		t.Skip("the default utmp file gives no records on " + runtime.GOOS)
+	if len(utmp.Files(runtime.GOOS)) == 0 {
+		t.Skip("there is no utmp file on " + runtime.GOOS)
 	}
 }
 
@@ -121,7 +122,7 @@ func linuxOnly(t *testing.T) {
 // /proc/uptime, /proc/loadavg and /run/utmp. The lines of -r and -s
 // follow from the clock.
 func TestUptime(t *testing.T) {
-	linuxOnly(t)
+	needUtmp(t)
 	tests := []struct {
 		args []string
 		want string
@@ -181,7 +182,7 @@ func TestUpText(t *testing.T) {
 // whose class is a user when there are sessions, and the utmp file
 // otherwise.
 func TestUsers(t *testing.T) {
-	linuxOnly(t)
+	needUtmp(t)
 	mem := base(t)
 	write(t, mem, "run/systemd/sessions/1", "CLASS=manager\n", 0o644)
 	write(t, mem, "run/systemd/sessions/3", "CLASS=user\nUSER=root\n", 0o644)

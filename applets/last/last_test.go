@@ -196,7 +196,7 @@ reboot   system boot                   Fri Dec 11 14:40 - 16:03  (01:23)
 			recs[i].Host = ""
 		}
 	}
-	for _, form := range []*utmp.Form{utmp.Linux384, utmp.Linux400, utmp.FreeBSD, utmp.NetBSD520, utmp.NetBSD516, utmp.NetBSD40, utmp.OpenBSD, utmp.MacOS} {
+	for _, form := range []*utmp.Form{utmp.Linux384, utmp.Linux400, utmp.FreeBSD, utmp.FreeBSD197, utmp.NetBSD520, utmp.NetBSD516, utmp.NetBSD40, utmp.OpenBSD, utmp.MacOS} {
 		mem := tree(t, map[string]string{"log": string(utmptest.Log(form, recs...))})
 		got, stderr, status := call(t, Last, mem, applet.Host{}, utc, "-x", "-f", "log")
 		got, _, _ = strings.Cut(got, "\nlog begins")

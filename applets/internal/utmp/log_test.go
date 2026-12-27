@@ -18,7 +18,7 @@ import (
 )
 
 // allForms holds each form of a log.
-var allForms = []*utmp.Form{utmp.Linux384, utmp.Linux400, utmp.FreeBSD, utmp.NetBSD520, utmp.NetBSD516, utmp.NetBSD40, utmp.MacOS, utmp.OpenBSD}
+var allForms = []*utmp.Form{utmp.Linux384, utmp.Linux400, utmp.FreeBSD, utmp.FreeBSD197, utmp.NetBSD520, utmp.NetBSD516, utmp.NetBSD40, utmp.MacOS, utmp.OpenBSD}
 
 // open opens a log with the bytes data.
 func open(t *testing.T, data []byte, native *utmp.Form) *utmp.Log {
@@ -96,7 +96,7 @@ func TestForms(t *testing.T) {
 					if r.Type != want.Type || r.User != want.User || r.Sec != want.Sec || r.Addr != want.Addr || r.Host != want.Host {
 						t.Errorf("record %d = %+v, want %+v", i, r, want)
 					}
-					if form != utmp.FreeBSD && r.Line != want.Line {
+					if form != utmp.FreeBSD && form != utmp.FreeBSD197 && r.Line != want.Line {
 						t.Errorf("record %d has the line %q, want %q", i, r.Line, want.Line)
 					}
 				}

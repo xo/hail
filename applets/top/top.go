@@ -12,9 +12,7 @@ import (
 	"bufio"
 	"cmp"
 	"context"
-	"encoding/binary"
 	"fmt"
-	"io"
 	"slices"
 	"strconv"
 	"strings"
@@ -22,6 +20,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/proc"
+	"github.com/xo/hail/applets/internal/utmp"
 	"github.com/xo/ox"
 )
 
@@ -312,7 +311,7 @@ func (t *topper) loop(ctx context.Context) applet.Result {
 			inv.Errorf("%s", applet.ErrorText(err))
 			return applet.Exit(1)
 		}
-		t.frame(procs, prev, cur)
+		t.frame(ctx, procs, prev, cur)
 		if err := t.out.Flush(); err != nil {
 			return inv.WriteError(err)
 		}
@@ -522,7 +521,7 @@ func (t *topper) eol() string {
 }
 
 // frame writes one frame: the summary, the header and the processes.
-func (t *topper) frame(procs applet.Procs, prev, cur *sample) {
+func (t *topper) frame(ctx context.Context, procs applet.Procs, prev, cur *sample) {
 	if t.screen {
 		t.out.WriteString("\x1b[H\x1b[2J")
 	}
@@ -531,7 +530,7 @@ func (t *topper) frame(procs applet.Procs, prev, cur *sample) {
 	for len(load) < 3 {
 		load = append(load, "0.00")
 	}
-	users := t.countUsers()
+	users := utmp.CountUsers(ctx, t.inv)
 	plural := "s"
 	if users == 1 {
 		plural = ""
@@ -616,28 +615,6 @@ func upText(s int64) string {
 		fmt.Fprintf(&b, "%d min", mins)
 	}
 	return b.String()
-}
-
-// countUsers returns the number of users logged in: the records of
-// USER_PROCESS in the utmp file.
-func (t *topper) countUsers() int {
-	f, err := t.inv.Open("/var/run/utmp")
-	if err != nil {
-		return 0
-	}
-	defer f.Close()
-	buf, err := io.ReadAll(io.LimitReader(f, 1<<20))
-	if err != nil {
-		return 0
-	}
-	const size, userProcess = 384, 7
-	n := 0
-	for i := 0; i+size <= len(buf); i += size {
-		if binary.LittleEndian.Uint16(buf[i:]) == userProcess {
-			n++
-		}
-	}
-	return n
 }
 
 // cpuLine returns the line of the processors: the share of each kind of
@@ -739,7 +716,7 @@ func (t *topper) processes(procs applet.Procs, prev, cur *sample, ps []*proc.Pro
 		if t.o.idle && r.pcpu == 0 {
 			continue
 		}
-		r.user = t.userName(p.IDs("Uid")[1])
+		r.user = t.userName(p.PID, p.IDs("Uid")[1])
 		r.prio = strconv.FormatInt(p.Field(proc.FieldPriority), 10)
 		if p.Field(proc.FieldPriority) < -99 {
 			r.prio = "rt"
@@ -860,11 +837,12 @@ func statusKB(p *proc.Proc, name string) int64 {
 	return n
 }
 
-// userName returns the name of the user uid, or its number.
-func (t *topper) userName(uid int) string {
+// userName returns the name of the user uid of the process pid, or its
+// number.
+func (t *topper) userName(pid, uid int) string {
 	if uid < 0 {
-		// Windows has no IDs of users.
-		return "?"
+		// Not every user of Windows has a number.
+		return proc.Account(t.inv.Host.Procs, pid)
 	}
 	if s, ok := t.users[uid]; ok {
 		return s
