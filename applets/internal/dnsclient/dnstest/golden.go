@@ -205,7 +205,9 @@ func run(t *testing.T, cmd *applet.Command, c Case) Answer {
 	}
 	mask := func(s string) string {
 		for i := 0; i < len(ports); i += 2 {
-			s = regexp.MustCompile(`\b`+ports[i+1]+`\b`).ReplaceAllString(s, ports[i])
+			// A number of an answer, such as a key tag, can equal the port. So a
+			// port counts only after "#", "-p" or a word that ends in "port".
+			s = regexp.MustCompile(`(#|-p |[pP]ort[:=\s]+)`+ports[i+1]+`\b`).ReplaceAllString(s, "${1}"+ports[i])
 		}
 		return mask(s)
 	}
