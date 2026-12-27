@@ -629,7 +629,7 @@ func globMatcher(pat string, mode pattern.Mode) func(string) bool {
 // compileRegex compiles the pattern of -regex in the syntax of -regextype.
 // The pattern matches the whole path.
 func (p *parser) compileRegex(a string, icase bool) (*regex.Regexp, error) {
-	flags := regex.Line
+	pattern, flags := a, regex.Line
 	if icase {
 		flags |= regex.ICase
 	}
@@ -644,7 +644,7 @@ func (p *parser) compileRegex(a string, icase bool) (*regex.Regexp, error) {
 	}
 	re, err := regex.Compile(a, flags)
 	if err != nil {
-		return nil, errorf("%s", err.Error())
+		return nil, errorf("failed to compile regular expression '%s': %s", pattern, err)
 	}
 	return re, nil
 }
@@ -680,7 +680,7 @@ func emacsToBRE(s string) string {
 		case c == '\\' && i+1 < len(s):
 			i++
 			switch s[i] {
-			case '+', '?', '{', '}':
+			case '+', '?':
 				b.WriteByte(s[i])
 			default:
 				b.WriteByte('\\')

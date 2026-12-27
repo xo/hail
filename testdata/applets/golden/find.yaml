@@ -2410,3 +2410,47 @@ cases:
   - path: d/b/a
     data: x
     mode: "4755"
+- name: a regular expression without its end
+  stdout: ""
+  stderr: "find: failed to compile regular expression 'a\\{': Unmatched \\{\n"
+  status: 1
+- name: a regular expression that is only a bracket
+  stdout: ""
+  stderr: "find: failed to compile regular expression '[': Invalid regular expression\n"
+  status: 1
+- name: a repeated part in the default syntax
+  stdout: |
+    ./aa
+  stderr: ""
+  status: 0
+  files:
+  - path: aa
+    mode: "644"
+  - path: aaa
+    mode: "644"
+  - path: a{2}
+    mode: "644"
+- name: a repeated part in the syntax of Emacs
+  stdout: |
+    ./aaa
+  stderr: ""
+  status: 0
+  files:
+  - path: aa
+    mode: "644"
+  - path: aaa
+    mode: "644"
+  - path: a{2}
+    mode: "644"
+- name: braces without a backslash in the default syntax
+  stdout: |
+    ./a{2}
+  stderr: ""
+  status: 0
+  files:
+  - path: aa
+    mode: "644"
+  - path: aaa
+    mode: "644"
+  - path: a{2}
+    mode: "644"

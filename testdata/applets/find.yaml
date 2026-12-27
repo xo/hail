@@ -878,3 +878,25 @@ cases:
   - name: -L after the starting point
     args: [find, d/a, -L]
     files: *printf
+  - name: a regular expression without its end
+    args: [find, ., -regex, 'a\{']
+  - name: a regular expression that is only a bracket
+    args: [find, ., -regex, '[']
+  - name: a repeated part in the default syntax
+    args: [find, ., -regex, './a\{2\}']
+    files:
+      - {path: aa, data: ""}
+      - {path: "a{2}", data: ""}
+      - {path: aaa, data: ""}
+  - name: a repeated part in the syntax of Emacs
+    args: [find, ., -regextype, emacs, -regex, './a\{2,\}', -name, aaa]
+    files:
+      - {path: aa, data: ""}
+      - {path: "a{2}", data: ""}
+      - {path: aaa, data: ""}
+  - name: braces without a backslash in the default syntax
+    args: [find, ., -regex, './a{2}']
+    files:
+      - {path: aa, data: ""}
+      - {path: "a{2}", data: ""}
+      - {path: aaa, data: ""}

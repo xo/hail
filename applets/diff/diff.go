@@ -597,11 +597,7 @@ func (d *differ) compileList(exprs []string) (*regex.Regexp, applet.Result, bool
 	var flags regex.Flags
 	for _, e := range exprs {
 		if _, err := regex.Compile(e, flags); err != nil {
-			msg := err.Error()
-			if strings.HasSuffix(e, "[") || strings.HasSuffix(e, "[^") {
-				msg = "Invalid regular expression"
-			}
-			d.inv.Errorf("%s: %s", d.inv.Quote(e), msg)
+			d.inv.Errorf("'%s': %s", e, err)
 			return nil, applet.Exit(2), false
 		}
 	}

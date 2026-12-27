@@ -6201,3 +6201,29 @@ cases:
       one
       two
     mode: "644"
+- name: -I with a regular expression without its end
+  stdout: ""
+  stderr: "diff: 'a\\{': Unmatched \\{\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b
+    data: |
+      two
+    mode: "644"
+- name: -I with only a bracket
+  stdout: ""
+  stderr: "diff: '[': Invalid regular expression\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b
+    data: |
+      two
+    mode: "644"

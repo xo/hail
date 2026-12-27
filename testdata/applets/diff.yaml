@@ -1122,3 +1122,13 @@ cases:
     args: [diff, -D, X, a, a]
     files:
       - {path: a, data: "one\ntwo"}
+  - name: -I with a regular expression without its end
+    args: [diff, -I, 'a\{', a, b]
+    files:
+      - {path: a, data: "one\n"}
+      - {path: b, data: "two\n"}
+  - name: -I with only a bracket
+    args: [diff, -I, '[', a, b]
+    files:
+      - {path: a, data: "one\n"}
+      - {path: b, data: "two\n"}

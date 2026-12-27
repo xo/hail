@@ -26,7 +26,7 @@ require (
 	github.com/sergi/go-diff v1.4.5
 	github.com/ulikunitz/xz v0.5.18
 	github.com/xo/hail/pattern v0.1.0
-	github.com/xo/hail/regex v0.2.0
+	github.com/xo/hail/regex v0.2.1
 	github.com/xo/inputrc v0.11.6
 	github.com/xo/magic v0.13.1
 	github.com/xo/magic/compress/xz v0.10.1
@@ -34,7 +34,7 @@ require (
 	github.com/xo/ox v0.10.4
 	github.com/xo/ox/yaml v0.2.0
 	github.com/xo/rline v0.19.4
-	github.com/xo/terminfo v1.3.2
+	github.com/xo/terminfo v1.4.0
 	github.com/xo/transit v0.14.0
 	github.com/xo/transit/grammars/bash v0.14.0
 	github.com/xo/transit/styles v0.14.0
