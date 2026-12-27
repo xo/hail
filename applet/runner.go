@@ -9,9 +9,11 @@ import (
 	"os"
 	"reflect"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 
+	"github.com/xo/hail/internal/sigdie"
 	"github.com/xo/hail/proc"
 	"github.com/xo/hail/vfs"
 )
@@ -98,6 +100,55 @@ type ProcessRunner struct {
 	// applet (D57). The program of a ProcAttr with Replace then replaces
 	// the process.
 	Replace bool
+	// State holds the state of the shell that each program gets. It is
+	// empty in a whole process, whose programs get the state of the
+	// process from the kernel.
+	State ProgramState
+}
+
+// ProgramState holds the state of a shell that every program of an applet
+// gets, and that the process of hail does not have (W305). The other parts,
+// which are the directory, the environment, the umask and the descriptors,
+// come from the invocation. An attribute of the wrapper wins over the state,
+// as nohup ignores SIGHUP whatever the shell does. An applet does not see
+// the state.
+type ProgramState struct {
+	// Limits holds the limits that ulimit set.
+	Limits []proc.Limit
+	// Ignore holds the signals that the shell ignores, and Default those
+	// that a program of the shell starts with their default action though
+	// the process of hail ignores them.
+	Ignore, Default []syscall.Signal
+	// Group is the process group of the job of the applet, or 0 when the
+	// program stays in the group of hail.
+	Group int
+	// NoStop is true when the applet has no job in a shell with job
+	// control. SIGTSTP from the terminal then cannot stop hail, so the
+	// runner makes a program that it stopped go on.
+	NoStop bool
+}
+
+// apply gives pa the state st. pa holds the attributes of the wrapper.
+func (st *ProgramState) apply(pa *proc.Attr) {
+	pa.Limits = st.Limits
+	ignore, dfl := pa.Ignore, pa.Default
+	pa.Ignore = addSignals(ignore, st.Ignore, dfl)
+	pa.Default = addSignals(dfl, st.Default, ignore)
+	if st.Group != 0 && !pa.Setpgid && !pa.Setsid {
+		pa.Setpgid, pa.Pgid = true, st.Group
+	}
+}
+
+// addSignals returns the signals sigs and those of more that are not in
+// sigs and not in except.
+func addSignals(sigs, more, except []syscall.Signal) []syscall.Signal {
+	out := slices.Clip(sigs)
+	for _, sig := range more {
+		if !slices.Contains(sigs, sig) && !slices.Contains(except, sig) {
+			out = append(out, sig)
+		}
+	}
+	return out
 }
 
 // Run runs the program argv[0] with the arguments argv.
@@ -116,7 +167,7 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 	if res, ok, err := r.replace(inv, argv, attr); ok {
 		return res, err
 	}
-	if (len(attr.Ignore) > 0 || len(attr.Default) > 0) && r.Starter == "" && runtime.Compiler != "tinygo" && runtime.GOOS != "windows" {
+	if (len(attr.Ignore) > 0 || slices.ContainsFunc(attr.Default, sigdie.Ignored)) && r.Starter == "" && runtime.Compiler != "tinygo" && runtime.GOOS != "windows" {
 		// os/exec cannot set the action of a signal in the child, and
 		// proc then needs the starter, which a standalone binary lacks.
 		return Result{}, &fs.PathError{Op: "exec", Path: argv[0], Err: errNoStarter}
@@ -153,12 +204,15 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 			return Result{}, execError(name, err)
 		}
 	}
-	files, closeChild, copies, input := r.files(inv)
+	files, err := r.files(inv)
+	if err != nil {
+		return Result{}, execError(name, err)
+	}
 	file, dir, env := nativeForm(file, inv.Dir, inv.Env)
 	pa := &proc.Attr{
 		Dir:        dir,
 		Env:        env,
-		Files:      files,
+		Files:      files.list,
 		Setpgid:    attr.NewGroup,
 		Setsid:     attr.Setsid,
 		Setctty:    attr.Setsid && attr.Ctty,
@@ -180,29 +234,26 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 		// the start, as D57 allows.
 		pa.OwnUmask = r.Replace && r.Starter == ""
 	}
-	p, err := proc.Start(file, argv, pa)
+	r.State.apply(pa)
+	p, err := startProgram(file, argv, pa)
 	if errors.Is(err, syscall.ENOEXEC) && !settings.Search && !entered {
 		// execvp runs a file that the kernel does not take with the shell.
-		p, err = proc.Start("/bin/sh", append([]string{argv[0], inv.Abs(file)}, argv[1:]...), pa)
+		p, err = startProgram("/bin/sh", append([]string{argv[0], inv.Abs(file)}, argv[1:]...), pa)
 	}
-	closeChild()
+	files.started()
 	if err != nil {
-		if input != nil {
-			input.finish()
-		}
-		for _, t := range copies {
-			_ = t.Wait()
-		}
+		files.finish()
 		return Result{}, execError(name, err)
 	}
 	if attr.Detach && (attr.Fork || r.Replace) {
 		// The program goes on alone. A task reaps it when it ends, and
 		// the copy of the input goes on while it reads.
-		if input != nil {
-			input.leave()
+		if files.input != nil {
+			files.input.leave()
 		}
 		Go(func() {
 			_, _ = p.Wait()
+			files.release()
 		})
 		return Exit(0), nil
 	}
@@ -216,7 +267,7 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 	}
 	done := make(chan waited, 1)
 	waiter := Go(func() {
-		st, err := p.Wait()
+		st, err := r.State.wait(p)
 		done <- waited{st, err}
 	})
 	var w waited
@@ -239,12 +290,7 @@ loop:
 		}
 	}
 	_ = waiter.Wait()
-	if input != nil {
-		input.finish()
-	}
-	for _, t := range copies {
-		_ = t.Wait()
-	}
+	files.finish()
 	if w.err != nil {
 		return Result{}, w.err
 	}
@@ -322,56 +368,161 @@ func rootError(err error) error {
 	return err
 }
 
-// files returns the descriptors 0, 1 and 2 of the child. A file of the
-// system passes as it is. Any other reader or writer gets a pipe and a
-// task that copies it. closeChild closes the ends of the pipes that the
-// child holds, after the start. The task of a pipe of output ends when the
-// child and every process that holds the pipe end. Any other input
-// becomes the shared input of inv, and input copies it into the pipe of
-// the child until the runner finishes the copy (sharedInput).
-func (r *ProcessRunner) files(inv *Invocation) (files []*os.File, closeChild func(), copies []*Task, input *inputCopy) {
-	files = make([]*os.File, 3)
-	var child []*os.File
-	if f, ok := inv.Stdin.(*os.File); ok {
-		files[0] = f
-	} else if inv.Stdin != nil {
-		if pr, pw, err := os.Pipe(); err == nil {
-			files[0] = pr
-			input = copyInput(shareInput(inv), pr, pw)
+// startProgram starts the program file, as proc.Start does. When the process
+// group of the job is gone, as after its keeper died, the program starts in
+// the group of hail.
+func startProgram(file string, argv []string, pa *proc.Attr) (*proc.Process, error) {
+	p, err := proc.Start(file, argv, pa)
+	if err != nil && pa.Setpgid && pa.Pgid != 0 && !errors.Is(err, syscall.ENOEXEC) {
+		pa.Setpgid, pa.Pgid = false, 0
+		p, err = proc.Start(file, argv, pa)
+	}
+	return p, err
+}
+
+// wait waits for the end of the program p.
+func (st *ProgramState) wait(p *proc.Process) (proc.Status, error) {
+	for {
+		ps, err := p.WaitChange()
+		if err != nil || !ps.Stopped && !ps.Continued {
+			return ps, err
 		}
+		st.changed(p, ps)
+	}
+}
+
+// changed acts on ps, a stop or a continue of the program p.
+func (st *ProgramState) changed(p *proc.Process, ps proc.Status) {
+	if st.NoStop && ps.Stopped {
+		goOn(p.Pid, ps)
+	}
+}
+
+// ProgramFiler is an optional method of a file of an invocation. It gives
+// the file of the system that a program gets for it, so that the program of
+// a wrapper reads the terminal or the file itself, and not a pipe.
+type ProgramFiler interface {
+	// ProgramFile returns the file, or nil when the descriptor of the
+	// program is closed. It returns false when the system has no such
+	// file, and the program then gets a pipe.
+	ProgramFile() (*os.File, bool)
+}
+
+// ProgramDescriptors is an optional part of [Descriptors]. It gives a
+// program the descriptors above 2, as a shell gives them to each program.
+// A whole process does not have it, because the kernel gives them there.
+type ProgramDescriptors interface {
+	// ProgramFiles returns the files of the descriptors from 3 up, with
+	// nil for one that is closed. The caller calls started after the start
+	// of the program, and ended after its end.
+	ProgramFiles() (files []*os.File, started, ended func(), err error)
+}
+
+// programFile returns the file of the system that a program gets for the
+// file f of an invocation, as [ProgramFiler] gives it.
+func programFile(f any) (*os.File, bool) {
+	switch f := f.(type) {
+	case nil:
+		return nil, true
+	case *os.File:
+		return f, true
+	case ProgramFiler:
+		return f.ProgramFile()
+	}
+	return nil, false
+}
+
+// programFiles holds the descriptors of a program, and what the runner
+// closes and ends for them.
+type programFiles struct {
+	list []*os.File
+	// child holds the ends of the pipes that the program holds.
+	child []*os.File
+	// copies holds the tasks that copy the output, and input the copy of
+	// the input, or nil.
+	copies []*Task
+	input  *inputCopy
+	// aboveStarted and aboveEnded are the functions of ProgramFiles, or nil.
+	aboveStarted, aboveEnded func()
+}
+
+// started closes the ends of the pipes that the program holds, after its
+// start.
+func (f *programFiles) started() {
+	for _, c := range f.child {
+		_ = c.Close()
+	}
+	if f.aboveStarted != nil {
+		f.aboveStarted()
+	}
+}
+
+// finish ends the copies after the end of the program, or after a start
+// that failed.
+func (f *programFiles) finish() {
+	if f.input != nil {
+		f.input.finish()
+	}
+	for _, t := range f.copies {
+		_ = t.Wait()
+	}
+	f.release()
+}
+
+// release ends the copies of the descriptors above 2.
+func (f *programFiles) release() {
+	if f.aboveEnded != nil {
+		f.aboveEnded()
+	}
+}
+
+// files returns the descriptors of the program. A file of the system passes
+// as it is. Any other reader or writer gets a pipe and a task that copies
+// it. The task of a pipe of output ends when the program and every process
+// that holds the pipe end. Any other input becomes the shared input of inv,
+// and a task copies it into the pipe of the program until the runner
+// finishes the copy (sharedInput).
+func (r *ProcessRunner) files(inv *Invocation) (*programFiles, error) {
+	pf := &programFiles{list: make([]*os.File, 3)}
+	if d, ok := inv.Descriptors.(ProgramDescriptors); ok {
+		above, started, ended, err := d.ProgramFiles()
+		if err != nil {
+			return nil, err
+		}
+		pf.list = append(pf.list, above...)
+		pf.aboveStarted, pf.aboveEnded = started, ended
+	}
+	if f, ok := programFile(inv.Stdin); ok {
+		pf.list[0] = f
+	} else if pr, pw, err := os.Pipe(); err == nil {
+		pf.list[0] = pr
+		pf.input = copyInput(shareInput(inv), pr, pw)
 	}
 	for i, w := range []io.Writer{inv.Stdout, inv.Stderr} {
-		if f, ok := w.(*os.File); ok {
-			files[i+1] = f
+		if f, ok := programFile(w); ok {
+			pf.list[i+1] = f
 			continue
 		}
-		if w == nil {
-			continue
-		}
-		if i == 1 && files[1] != nil && sameWriter(w, inv.Stdout) {
+		if i == 1 && pf.list[1] != nil && sameWriter(w, inv.Stdout) {
 			// One writer for both outputs gets one pipe on both
 			// descriptors, so that it gets the writes of the child in
 			// their order, as watch needs.
-			files[2] = files[1]
+			pf.list[2] = pf.list[1]
 			continue
 		}
 		pr, pw, err := os.Pipe()
 		if err != nil {
 			continue
 		}
-		files[i+1] = pw
-		child = append(child, pw)
+		pf.list[i+1] = pw
+		pf.child = append(pf.child, pw)
 		out := w
-		copies = append(copies, Go(func() {
+		pf.copies = append(pf.copies, Go(func() {
 			_, _ = io.Copy(out, pr)
 			_ = pr.Close()
 		}))
 	}
-	return files, func() {
-		for _, f := range child {
-			_ = f.Close()
-		}
-	}, copies, input
+	return pf, nil
 }
 
 // sameWriter reports whether a and b are the same writer. Writers of a

@@ -34,31 +34,30 @@ func (r *ProcessRunner) RunUsage(ctx context.Context, inv *Invocation, argv []st
 			return Result{}, proc.Usage{}, execError(name, err)
 		}
 	}
-	files, closeChild, copies, input := r.files(inv)
+	files, err := r.files(inv)
+	if err != nil {
+		return Result{}, proc.Usage{}, execError(name, err)
+	}
 	file, dir, env := nativeForm(file, inv.Dir, inv.Env)
 	pa := &proc.Attr{
 		Dir:     dir,
 		Env:     env,
-		Files:   files,
+		Files:   files.list,
 		Starter: r.Starter,
 	}
 	if inv.Umask != r.Umask {
 		pa.SetUmask, pa.Umask = true, uint32(inv.Umask)
 		pa.OwnUmask = r.Replace && r.Starter == ""
 	}
-	p, err := proc.Start(file, argv, pa)
+	r.State.apply(pa)
+	p, err := startProgram(file, argv, pa)
 	if errors.Is(err, syscall.ENOEXEC) {
 		// execvp runs a file that the kernel does not take with the shell.
-		p, err = proc.Start("/bin/sh", append([]string{argv[0], file}, argv[1:]...), pa)
+		p, err = startProgram("/bin/sh", append([]string{argv[0], file}, argv[1:]...), pa)
 	}
-	closeChild()
+	files.started()
 	if err != nil {
-		if input != nil {
-			input.finish()
-		}
-		for _, t := range copies {
-			_ = t.Wait()
-		}
+		files.finish()
 		return Result{}, proc.Usage{}, execError(name, err)
 	}
 	type waited struct {
@@ -68,7 +67,7 @@ func (r *ProcessRunner) RunUsage(ctx context.Context, inv *Invocation, argv []st
 	}
 	done := make(chan waited, 1)
 	waiter := Go(func() {
-		st, u, err := p.WaitUsage()
+		st, u, err := p.WaitUsage(func(st proc.Status) { r.State.changed(p, st) })
 		done <- waited{st, u, err}
 	})
 	var w waited
@@ -84,12 +83,7 @@ func (r *ProcessRunner) RunUsage(ctx context.Context, inv *Invocation, argv []st
 		w = <-done
 	}
 	_ = waiter.Wait()
-	if input != nil {
-		input.finish()
-	}
-	for _, t := range copies {
-		_ = t.Wait()
-	}
+	files.finish()
 	if w.err != nil {
 		return Result{}, proc.Usage{}, w.err
 	}

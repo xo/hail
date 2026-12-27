@@ -679,7 +679,9 @@ func (x *xargs) wait() {
 func (x *xargs) exec(argv []string, slot int) {
 	inv := x.inv
 	child := *inv
-	child.Stdin = strings.NewReader("")
+	if !x.o.argFileSet || x.o.argFile == "-" {
+		child.Stdin = strings.NewReader("")
+	}
 	if x.o.openTTY {
 		if tty, err := inv.Open("/dev/tty"); err == nil {
 			defer tty.Close()

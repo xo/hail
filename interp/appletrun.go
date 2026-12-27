@@ -100,7 +100,7 @@ func copyArgs(goos, self, name string, args []string) []string {
 // wrapperRunner returns the runner of the programs of the wrappers of the
 // shell, such as env, xargs and find -exec.
 func (s *Shell) wrapperRunner() applet.Runner {
-	pr := &applet.ProcessRunner{Starter: s.self, Umask: s.procUmask}
+	pr := &applet.ProcessRunner{Starter: s.self, Umask: s.procUmask, State: s.programState()}
 	if s.applets == nil {
 		if !proc.CanStart {
 			return nil
@@ -114,6 +114,20 @@ func (s *Shell) wrapperRunner() applet.Runner {
 		fallback: s.appletFallback(),
 		first:    s.appletsFirst(),
 		self:     s.self,
+	}
+}
+
+// programState returns what a program of an applet gets from the shell
+// besides the invocation. It is what childAttr and startEnv give a program
+// that the shell starts itself.
+func (s *Shell) programState() applet.ProgramState {
+	attr := s.childAttr(nil, nil)
+	return applet.ProgramState{
+		Limits:  attr.Limits,
+		Ignore:  attr.Ignore,
+		Default: attr.Default,
+		Group:   int(s.pending.pgid.Load()),
+		NoStop:  s.job == nil && s.jobControl(),
 	}
 }
 

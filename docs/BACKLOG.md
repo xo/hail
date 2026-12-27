@@ -6018,3 +6018,32 @@ went into `tar`:
 The tests compare the applet with lzop where lzop 1.04 is on `PATH`: a round trip for
 each level, the sizes around the end of a block, and 400 damaged files. There are fuzz
 targets for the decoder, the header, the file, the round trip and the applet.
+
+## W305. The programs of an applet get the state of the shell: Done
+
+`ulimit -S -n 77; nice sh -c 'ulimit -n'` printed the limit of hail, and
+`trap '' USR1; nice sh -c 'kill -USR1 $$'` ended the program. It was the same for every
+applet that runs a program. The table in [APPLETS.md](APPLETS.md) says what a program gets
+now.
+
+- `applet.ProgramState` holds the limits, the signals and the process group of the job.
+  The shell fills it once for each applet, from `childAttr`, which its own programs use.
+- The descriptors above 2 did not reach the program. The descriptors 0, 1 and 2 were always
+  pipes, so `env tty` printed `not a tty`. Both get the files of the shell now.
+- `timeout` gives the signal that it sends its default action. Without this, a program
+  that ignores SIGTERM runs on after its time. It also sends SIGCONT, so that a program
+  that stopped takes the signal.
+- `xargs -a FILE` keeps the standard input for the program, as its help says.
+- A block of `ulimit -c` and `ulimit -f` was 512 bytes in every mode. bash has 1024 bytes
+  outside the mode of POSIX.
+- On macOS, NetBSD and OpenBSD, a child with only a soft limit did not start, because hail
+  gave the system a hard limit that is too large.
+- `TestWrapperState` runs 27 commands with each kind of state, and compares with bash.
+
+Left for later:
+
+- `env --list-signal-handling` lists only the signals that its own options change, and not
+  those that the shell ignores.
+- An applet that runs as a process of a hail built with Go does not know which signals it
+  started with ignored, other than SIGHUP and SIGINT. So in an interactive shell, where
+  `applet_process` is on, `trap '' USR1; nice sh` still loses the signal.

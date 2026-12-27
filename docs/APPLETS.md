@@ -3422,6 +3422,45 @@ the middle of a read. `nice cp`,
 attribute belongs to a process. Their program is then a copy of hail named
 `cp`.
 
+A program that an applet starts gets the state of the shell, as a program that the
+shell starts itself (W305). `applet.ProcessRunner` gives it, so an applet does nothing
+for it. `TestWrapperState` in `app` compares each part with bash, for each wrapper:
+
+| State | What the program gets | Where it comes from |
+| --- | --- | --- |
+| Directory, environment, umask | Those of the shell | `Invocation` |
+| Limits of `ulimit` | The soft and the hard limits | `ProgramState.Limits` |
+| A signal that `trap ''` ignores, and SIGINT and SIGQUIT in a job of `&` | Ignored | `ProgramState.Ignore` |
+| A signal with a command of `trap`, and one that only hail ignores | The default action | `ProgramState.Default` |
+| Descriptors 0, 1 and 2 | The file or the terminal itself, or closed. A reader or a writer of the applet itself, such as the output that `watch` takes, is a pipe. | `ProgramFiler` |
+| Descriptors above 2 | Those that a program of the shell gets | `ProgramDescriptors` |
+| Process group | The group of the job, for a job of `&` with job control | `ProgramState.Group` |
+| Niceness | That of the process of hail, which the kernel gives | None |
+
+An attribute of the wrapper wins over the state. `nohup` ignores SIGHUP, `env` has
+`--ignore-signal` and `--default-signal`, and `timeout` gives its program the default
+action of the signal that it sends, and of SIGALRM, SIGCHLD, SIGTTIN and SIGTTOU, as GNU
+`timeout` does. An applet in an applet, such as `env nice sh`, uses the same runner. Under
+Go, a limit and an ignored signal need the starter. A program without them starts
+directly.
+
+These parts differ from bash:
+
+- With job control and `applet_process` off, as after `set -m` in a script, a program of
+  the foreground stays in the process group of hail. SIGTSTP does not stop it, because its
+  applet has no job. bash gives the program a group of its own.
+- A copy of hail, a link and a standalone binary built with Go lose the signals that they
+  started with ignored, other than SIGHUP and SIGINT, because the runtime of Go replaces
+  the action. So their programs do not ignore those signals. This also holds for an
+  applet that the shell runs as a process, with `applet_process` or `exec`, and for `env`
+  in `nice env sh` when `env` is a link to hail. A build by TinyGo keeps the signals. Its links and standalone
+  binaries close the descriptors above 2 of their programs, and give them the raised soft
+  limit of open files.
+- An applet that runs in the shell obeys the umask, and no limit of `ulimit`. The limits
+  belong to a process, and hail does not set them on its own (D7). So `ulimit -f`, `-t`,
+  `-v` and `-n` do not end `head` or `sort` in the shell. They count for an applet that
+  runs as a process, as with `shopt -s applet_process`.
+
 `hail --install-links=DIR` makes a link to hail in the folder DIR for each
 applet of the build, and `hail --remove-links=DIR` removes them (D79).
 `hail --list-applets` prints the names, one on each line, for a package that

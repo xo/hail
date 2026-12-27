@@ -478,7 +478,9 @@ func (t *fdTable) writer(fd int) io.Writer {
 }
 
 // badWriter is the writer of a descriptor that is not open to write.
-type badWriter struct{}
+type badWriter struct {
+	closedFile
+}
 
 // Write fails with EBADF.
 func (badWriter) Write([]byte) (int, error) {
@@ -495,13 +497,22 @@ func (badWriter) Write([]byte) (int, error) {
 // the child holds now. wait waits until the goroutines have copied all of
 // the output of the child.
 func (t *fdTable) childFiles() (files []*os.File, done, wait func(), err error) {
-	n := 0
+	return t.childFilesFrom(0)
+}
+
+// childFilesFrom is childFiles for the descriptors from first up alone.
+// files[0] is the file of the descriptor first.
+func (t *fdTable) childFilesFrom(first int) (files []*os.File, done, wait func(), err error) {
+	n := first
 	for fd := range t.fds {
 		if !t.private[fd] {
 			n = max(n, fd+1)
 		}
 	}
-	files = make([]*os.File, n)
+	if n == first {
+		return nil, func() {}, func() {}, nil
+	}
+	files = make([]*os.File, n-first)
 	var closeAfterStart, closeAfterWait []io.Closer
 	var wg sync.WaitGroup
 	cleanup := func() {
@@ -514,7 +525,7 @@ func (t *fdTable) childFiles() (files []*os.File, done, wait func(), err error) 
 	}
 	fds := make([]int, 0, len(t.fds))
 	for fd := range t.fds {
-		if !t.private[fd] {
+		if fd >= first && !t.private[fd] {
 			fds = append(fds, fd)
 		}
 	}
@@ -525,20 +536,20 @@ func (t *fdTable) childFiles() (files []*os.File, done, wait func(), err error) 
 	for _, fd := range fds {
 		f := t.fds[fd]
 		if p, ok := made[f]; ok {
-			files[fd] = p
+			files[fd-first] = p
 			continue
 		}
 		doc, isDoc := f.r.(*docFile)
 		switch {
 		case f.f != nil:
-			files[fd] = f.f
+			files[fd-first] = f.f
 		case isDoc:
 			p, err := doc.file()
 			if err != nil {
 				cleanup()
 				return nil, nil, nil, err
 			}
-			files[fd] = p
+			files[fd-first] = p
 			made[f] = p
 		case f.w != nil:
 			r, w, err := os.Pipe()
@@ -546,7 +557,7 @@ func (t *fdTable) childFiles() (files []*os.File, done, wait func(), err error) 
 				cleanup()
 				return nil, nil, nil, err
 			}
-			files[fd] = w
+			files[fd-first] = w
 			made[f] = w
 			closeAfterStart = append(closeAfterStart, w)
 			wg.Add(1)
@@ -561,7 +572,7 @@ func (t *fdTable) childFiles() (files []*os.File, done, wait func(), err error) 
 				cleanup()
 				return nil, nil, nil, err
 			}
-			files[fd] = r
+			files[fd-first] = r
 			made[f] = r
 			closeAfterStart = append(closeAfterStart, r)
 			closeAfterWait = append(closeAfterWait, w)

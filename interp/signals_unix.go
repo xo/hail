@@ -7,6 +7,7 @@ package interp
 
 import (
 	"strconv"
+	"sync"
 	"syscall"
 
 	"golang.org/x/sys/unix"
@@ -16,8 +17,12 @@ import (
 // numbers, as kill -l lists them. Linux and NetBSD add the real-time
 // signals, which bash names from SIGRTMIN and SIGRTMAX. The signals below
 // them are those up to 31, or up to the first real-time signal, such as
-// SIGPWR, 32, of NetBSD.
-func signalTable() []signalEntry {
+// SIGPWR, 32, of NetBSD. The table is made once, because the shell reads it for
+// each program and each applet that it starts. No caller changes it.
+var signalTable = sync.OnceValue(makeSignalTable)
+
+// makeSignalTable makes the table of signalTable.
+func makeSignalTable() []signalEntry {
 	var table []signalEntry
 	rtMin, rtMax := realtimeSignals()
 	last := 31

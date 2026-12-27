@@ -289,7 +289,10 @@ So hail never changes them after it starts (D7):
   needs a umask other than the umask of hail starts through a copy of hail,
   which sets it and then runs the child (D6).
 - `ulimit` takes effect only in a copy of hail. A limit set in the process
-  limits the shell itself.
+  limits the shell itself. So a limit counts for the programs that the
+  shell and its applets start, and not for an applet that runs in the shell
+  ("How hail finds an applet" in APPLETS.md, W305). A block of `-c` and
+  `-f` has 1024 bytes, and 512 bytes in the mode of POSIX, as in bash.
 
 ### File descriptors
 

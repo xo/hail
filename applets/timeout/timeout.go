@@ -31,6 +31,27 @@ const (
 	statusNotFound = 127
 )
 
+// defaults returns the signals that the program gets with their default action,
+// though the shell ignores them: the signal sig that ends the program, and
+// those that GNU timeout sets for itself. A program that ignored sig runs on
+// after its time.
+func defaults(inv *applet.Invocation, sig syscall.Signal) []syscall.Signal {
+	var sigs []syscall.Signal
+	if sig != 0 {
+		sigs = append(sigs, sig)
+	}
+	for _, name := range []string{"ALRM", "CHLD", "TTIN", "TTOU"} {
+		if s, ok := signame.Parse(name); ok && s != sig {
+			sigs = append(sigs, s)
+		}
+	}
+	if inv.Whole {
+		// A whole process has no starter, which sets the default action.
+		return inv.Unignored(sigs...)
+	}
+	return sigs
+}
+
 // run runs timeout.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	var (
@@ -90,10 +111,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		say("failed to run command %s: this build cannot run a program", inv.Quote(argv[0]))
 		return applet.Exit(statusCannot)
 	}
-	sigs := make(chan syscall.Signal, 2)
+	sigs := make(chan syscall.Signal, 4)
 	var err error
 	task := applet.Go(func() {
-		res, err = ar.RunAttr(ctx, inv, argv, applet.ProcAttr{NewGroup: !foreground, Signals: sigs})
+		res, err = ar.RunAttr(ctx, inv, argv, applet.ProcAttr{NewGroup: !foreground, Default: defaults(inv, sig), Signals: sigs})
 	})
 	timedOut, killed := false, false
 	timerC, stopTimer := after(limit)
@@ -118,6 +139,11 @@ wait:
 			}
 			if sig != 0 {
 				sigs <- sig
+			}
+			if cont, ok := signame.Parse("CONT"); ok && sig != 0 && sig != syscall.SIGKILL && sig != cont {
+				// A program that stopped, as one that read the terminal
+				// from its own group, takes the signal once it goes on.
+				sigs <- cont
 			}
 			if kill > 0 {
 				var c <-chan time.Time

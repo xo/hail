@@ -49,6 +49,16 @@ func findResource(c byte) (resource, bool) {
 	return resource{}, false
 }
 
+// unit returns the number of bytes, or of another unit of the system, that 1
+// stands for in ulimit for the resource r. A block of -c and -f has 512 bytes
+// in the mode of POSIX and 1024 bytes in the mode of bash.
+func (s *Shell) unit(r resource) uint64 {
+	if r.units == "blocks" && !s.opts.on("posix") {
+		return 1024
+	}
+	return r.scale
+}
+
 // limitOf returns the limit of the resource r: the one that ulimit set,
 // or the one of the process.
 func (s *Shell) limitOf(r resource) (rlimit, error) {
@@ -142,7 +152,7 @@ words:
 				status = 1
 				continue
 			}
-			b.WriteString(limitLine(act.r, l, soft || !hard, len(actions) > 1))
+			b.WriteString(limitLine(act.r, l, s.unit(act.r), soft || !hard, len(actions) > 1))
 			continue
 		}
 		if st := s.setLimit(act, soft, hard); st != 0 {
@@ -178,11 +188,12 @@ func (s *Shell) setLimit(act limitAction, soft, hard bool) int {
 			s.errorf("ulimit: %s: invalid number", act.value)
 			return 1
 		}
-		if err != nil || act.r.scale > 1 && n > math.MaxInt64/act.r.scale {
+		unit := s.unit(act.r)
+		if err != nil || unit > 1 && n > math.MaxInt64/unit {
 			s.errorf("ulimit: %s: limit out of range", act.value)
 			return 1
 		}
-		v = n * act.r.scale
+		v = n * unit
 	}
 	if !soft && !hard {
 		soft, hard = true, true
@@ -223,35 +234,35 @@ func (s *Shell) printLimits(rs []resource, soft bool) (int, error) {
 		if err != nil {
 			continue
 		}
-		b.WriteString(limitLine(r, l, soft, true))
+		b.WriteString(limitLine(r, l, s.unit(r), soft, true))
 	}
 	return s.writeOut("ulimit", b.String())
 }
 
 // limitLine returns the line of ulimit for the limit l of r: the soft
-// limit, or the hard one, in the units of r, after its name with labels.
-func limitLine(r resource, l rlimit, soft, labels bool) string {
+// limit, or the hard one, as a count of unit, after its name with labels.
+func limitLine(r resource, l rlimit, unit uint64, soft, labels bool) string {
 	v := l.hard
 	if soft {
 		v = l.soft
 	}
 	value := "unlimited"
 	if v != infinity {
-		value = strconv.FormatUint(v/r.scale, 10)
+		value = strconv.FormatUint(v/unit, 10)
 	}
 	if !labels {
 		return value + "\n"
 	}
-	unit := "(-" + string(r.opt) + ") "
+	option := "(-" + string(r.opt) + ") "
 	if r.units != "" {
-		unit = "(" + r.units + ", -" + string(r.opt) + ") "
+		option = "(" + r.units + ", -" + string(r.opt) + ") "
 	}
 	desc := r.desc
 	if len(desc) < 20 {
 		desc += strings.Repeat(" ", 20-len(desc))
 	}
-	if len(unit) < 20 {
-		unit = strings.Repeat(" ", 20-len(unit)) + unit
+	if len(option) < 20 {
+		option = strings.Repeat(" ", 20-len(option)) + option
 	}
-	return desc + " " + unit + value + "\n"
+	return desc + " " + option + value + "\n"
 }

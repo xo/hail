@@ -25,6 +25,10 @@ const asHail = "HAIL_TEST_AS_HAIL"
 // binary run the applets of testApplets, as a build with applets does.
 const withApplets = "HAIL_TEST_APPLETS"
 
+// realApplets is the variable that makes a copy of the test binary run the
+// applets of the build, and not those of the tests.
+const realApplets = "HAIL_TEST_REAL_APPLETS"
+
 // systemProfileVar names the file that a login shell of the tests reads in
 // place of /etc/profile.
 const systemProfileVar = "HAIL_TEST_SYSTEM_PROFILE"
@@ -35,10 +39,13 @@ func TestMain(m *testing.M) {
 	// As in main, a copy that runs as hail under the name of an applet
 	// runs the applet before it looks for the option of a starter.
 	if os.Getenv(asHail) == "1" {
-		lookupApplet = testApplet
+		real := os.Getenv(realApplets) == "1"
+		if !real {
+			lookupApplet = testApplet
+		}
 		// Without withApplets, the copy acts as a build with the tag
 		// no_applets.
-		has := os.Getenv(withApplets) == "1"
+		has := real || os.Getenv(withApplets) == "1"
 		hasApplets = func() bool { return has }
 		runApplet(os.Args)
 	}

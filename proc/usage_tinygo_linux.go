@@ -9,8 +9,9 @@ import (
 )
 
 // WaitUsage waits for the child to end, as Wait does, and also gives the
-// resources that it used, for the applet time.
-func (p *Process) WaitUsage() (Status, Usage, error) {
+// resources that it used, for the applet time. It calls changed with each stop
+// and each continue of the child.
+func (p *Process) WaitUsage(changed func(Status)) (Status, Usage, error) {
 	for {
 		var ws syscall.WaitStatus
 		var ru syscall.Rusage
@@ -23,6 +24,7 @@ func (p *Process) WaitUsage() (Status, Usage, error) {
 		}
 		st := waitStatus(ws)
 		if st.Stopped || st.Continued {
+			changed(st)
 			continue
 		}
 		return st, usageOf(&ru), nil

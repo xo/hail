@@ -11,3 +11,6 @@ import (
 func killChild(pid int, sig syscall.Signal) error {
 	return proc.Kill(pid, sig)
 }
+
+// goOn does nothing, because Windows has no stops.
+func goOn(int, proc.Status) {}

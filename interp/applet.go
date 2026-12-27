@@ -404,13 +404,20 @@ func (d appletDescriptors) Descriptor(fd int) (any, bool) {
 	return appletFile(f), true
 }
 
+// ProgramFiles gives a program of the applet the descriptors of the shell
+// above 2, as the shell gives them to its own programs. It satisfies
+// applet.ProgramDescriptors.
+func (d appletDescriptors) ProgramFiles() (files []*os.File, started, ended func(), err error) {
+	return d.t.childFilesFrom(3)
+}
+
 // appletReader returns the descriptor fd of the table t as the standard
 // input of an applet. A descriptor that is not open to read fails each
 // read with EBADF.
 func appletReader(t *fdTable, fd int) io.Reader {
 	f := t.get(fd)
 	if f == nil || f.r == nil {
-		return badReader{}
+		return badReader{closedFile{f}}
 	}
 	return appletFile(f)
 }
@@ -421,13 +428,29 @@ func appletReader(t *fdTable, fd int) io.Reader {
 func appletWriter(t *fdTable, fd int) io.Writer {
 	f := t.get(fd)
 	if f == nil || f.w == nil {
-		return badWriter{}
+		return badWriter{closedFile{f}}
 	}
 	return appletFile(f)
 }
 
+// closedFile is a descriptor that the applet cannot use: f is nil when it is
+// closed, or open the other way round.
+type closedFile struct {
+	f *openFile
+}
+
+// ProgramFile gives a program the descriptor as it is.
+func (c closedFile) ProgramFile() (*os.File, bool) {
+	if c.f == nil {
+		return nil, true
+	}
+	return c.f.programFile()
+}
+
 // badReader is the reader of a descriptor that is not open to read.
-type badReader struct{}
+type badReader struct {
+	closedFile
+}
 
 // Read fails with EBADF.
 func (badReader) Read([]byte) (int, error) {
@@ -473,6 +496,26 @@ func (a *appletStream) HostFile() any {
 		return l.w
 	}
 	return a.f.w
+}
+
+// ProgramFile gives a program the file of the shell itself. It satisfies
+// applet.ProgramFiler.
+func (a *appletStream) ProgramFile() (*os.File, bool) {
+	return a.f.programFile()
+}
+
+// programFile returns the file of the system that a program gets for f, or
+// false when it gets a pipe.
+func (f *openFile) programFile() (*os.File, bool) {
+	if f.f != nil {
+		return f.f, true
+	}
+	if doc, ok := f.r.(*docFile); ok {
+		if p, err := doc.file(); err == nil {
+			return p, true
+		}
+	}
+	return nil, false
 }
 
 // Read reads from the file, or fails with EBADF when it is not open to
