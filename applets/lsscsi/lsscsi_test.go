@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os/exec"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -174,6 +175,40 @@ func TestHost(t *testing.T) {
 	for _, h := range []applet.Host{host, {}} {
 		if _, stderr, st := sysdevtest.Run(Lsscsi, vfs.NewMem(), h, "-H"); st != 1 || !strings.Contains(stderr, "/sys") {
 			t.Errorf("-H: got the status %d and %q", st, stderr)
+		}
+	}
+}
+
+// TestController finds the device file of a controller of NVMe, which is a
+// character device, and that of its namespace, which is a block device. Each has
+// the numbers of a file of the other kind too.
+func TestController(t *testing.T) {
+	mem := sysdevtest.Parse(t, `sys/class/nvme/nvme0 -> ../../devices/pci0/nvme/nvme0
+sys/devices/pci0/nvme/nvme0/dev: 241:0
+sys/devices/pci0/nvme/nvme0/cntlid: 1
+sys/devices/pci0/nvme/nvme0/model: MODEL
+sys/devices/pci0/nvme/nvme0/serial: SN
+sys/devices/pci0/nvme/nvme0/firmware_rev: 1.0
+sys/devices/pci0/nvme/nvme0/nvme0n1/dev: 259:0
+`)
+	root := mem.As(0, 0, nil)
+	if err := root.Mkdir("dev", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, major := range map[string]uint64{"nvme0": 241, "other": 259} {
+		if err := root.Mknod("dev/"+name, fs.ModeDevice|fs.ModeCharDevice|0o600, major<<8); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for name, major := range map[string]uint64{"nvme0n1": 259, "disk241": 241} {
+		if err := root.Mknod("dev/"+name, fs.ModeDevice|0o660, major<<8); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for flags, want := range map[string]string{"-H": "/dev/nvme0", "": "/dev/nvme0n1"} {
+		out, stderr, st := sysdevtest.Run(Lsscsi, mem, applet.Host{}, strings.Fields(flags)...)
+		if st != 0 || !slices.Contains(strings.Fields(out), want) {
+			t.Errorf("lsscsi %s: got the status %d, %q and %q, want %s", flags, st, out, stderr, want)
 		}
 	}
 }

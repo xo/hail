@@ -35,8 +35,11 @@ func (l *lister) node(dir string) (name, dev string) {
 	if l.nodes == nil {
 		l.nodes = l.readNodes()
 	}
-	// Only the folder of a block device has "block" above it.
-	char := path.Base(path.Dir(real)) != "block" && !strings.HasPrefix(path.Base(real), "nvme")
+	// Only the folder of a block device has "block" above it, other than that
+	// of a namespace of NVMe, such as nvme0n1. Its controller nvme0 is a
+	// character device.
+	_, rest, nvme := numberAfter(path.Base(real), "nvme")
+	char := path.Base(path.Dir(real)) != "block" && (!nvme || rest == "")
 	if name, ok := l.nodes[node{char, dev}]; ok {
 		return "/dev/" + name, dev
 	}
