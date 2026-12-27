@@ -1,0 +1,151 @@
+.Sh DIFFERENCES IN HAIL
+The hail project wrote this section.
+Do not report a difference or a fault of hail to the tmux project.
+.Ss The program
+.Bl -bullet
+.It
+hail runs its own
+.Nm
+when no other program
+.Nm
+is on
+.Ev PATH .
+.It
+The server is a copy of hail.
+It goes on when the shell or the terminal ends.
+After an update of hail, the server is still the old program.
+To end the old server and all its sessions, run
+.Ql tmux kill\-server .
+.It
+A new pane opens the shell of the user.
+To open hail in each new pane, set the option
+.Ic default\-shell
+to the full path of hail.
+.It
+On Unix, the name of a user comes from
+.Pa /etc/passwd .
+.Nm
+does not ask NSS or LDAP.
+.It
+When no database of terminals has an entry for
+.Ev TERM ,
+.Nm
+uses its own entries for about 30 common terminals.
+.El
+.Ss Every system
+.Bl -bullet
+.It
+When a session ends, the hooks
+.Ic window\-unlinked
+and
+.Ic window\-closed
+run in the order of the windows.
+.It
+The format
+.Ic pane_dead_signal
+gives the name that Linux has for the signal, also on another system.
+.It
+The option
+.Ic utmp
+exists on every system.
+.It
+.Ql show\-messages \-J
+prints
+.Ql fd=\-1
+for each job.
+.It
+A hyperlink ends at the border of its pane.
+.It
+In customize mode, a list is never higher than its screen.
+.It
+When a floating pane is larger than its window, a split of that pane can fail.
+Then
+.Nm
+says that there is no space for a new pane.
+.It
+When the cursor of a floating pane is above the window, and the terminal is
+higher than the window,
+.Nm
+shows the top of the window.
+.It
+The compressed bytes of a Kitty image differ.
+The image is the same.
+.El
+.Ss Windows
+.Bl -bullet
+.It
+The configuration files are
+.Pa \[ti]/.tmux.conf ,
+.Pa $XDG_CONFIG_HOME/tmux/tmux.conf
+and
+.Pa \[ti]/.config/tmux/tmux.conf .
+.Nm
+does not read
+.Pa /etc/tmux.conf .
+.It
+The folder of the socket is in the folder that
+.Ev TMUX_TMPDIR
+names.
+Without
+.Ev TMUX_TMPDIR ,
+it is in the folder that
+.Ev LOCALAPPDATA
+names.
+The access list of the folder names only the user.
+.It
+When
+.Ev TERM
+is not set, the terminal of a client is
+.Ql xterm\-256color .
+.It
+A new pane opens hail, unless
+.Ev SHELL
+holds a path of Windows.
+hail also runs each shell command, such as the command of
+.Ic run\-shell .
+.It
+A
+.Nm
+that is a program of its own, without hail, opens the first of these programs in
+a new pane: the program of
+.Ev SHELL ,
+.Ql pwsh ,
+.Ql powershell
+and
+.Ql cmd.exe .
+It runs a shell command with the first
+.Ql sh
+on
+.Ev PATH .
+.It
+The console of Windows reads the output of a program and writes its own output to
+the pane.
+So an escape sequence can change or not arrive.
+The output of
+.Ql capture\-pane \-e
+and the option
+.Ic allow\-passthrough
+can act in another way than on Unix.
+.It
+A program cannot stop, so
+.Ic suspend\-client
+gives an error.
+.It
+The format
+.Ic pane_current_path
+is empty, because Windows does not give the directory of another process.
+.El
+.Ss OpenBSD
+.Bl -bullet
+.It
+OpenBSD has a
+.Nm
+of its own,
+.Pa /usr/bin/tmux .
+hail and the client start the
+.Nm
+of hail by its full path.
+A client that starts under a name that leads to another
+.Nm
+starts the server of that program.
+.El

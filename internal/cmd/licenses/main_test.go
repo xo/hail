@@ -86,6 +86,7 @@ func TestHail(t *testing.T) {
 		"github.com/xo/hail/applets/awk/internal/goawk/LICENSE.txt",
 		"github.com/xo/magic/compress/rar/LICENSE",
 		"LICENSE.tmux",
+		"github.com/xo/hail/guests/tmux/manual/LICENSE",
 	} {
 		if !strings.Contains(b.String(), name+"\n") {
 			t.Errorf("the licenses do not hold %s", name)

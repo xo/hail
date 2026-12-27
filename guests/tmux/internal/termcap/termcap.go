@@ -24,9 +24,13 @@ var (
 // fallbackDirs are the folders that every system searches last.
 var fallbackDirs = []string{"/etc/terminfo", "/lib/terminfo", "/usr/share/terminfo", "/usr/share/misc/terminfo"}
 
+// sourceFiles are the databases that are text. NetBSD has the first one and
+// FreeBSD has the second one, and neither has a folder of compiled terminals.
+var sourceFiles = []string{"/usr/share/misc/terminfo", "/usr/share/misc/termcap"}
+
 // builtin holds terminals for a system whose database does not have them, such
-// as Windows, FreeBSD and NetBSD. A line has the name of a terminal or a
-// capability after a tab, as a string of Go.
+// as Windows. A line has the name of a terminal or a capability after a tab, as
+// a string of Go.
 //
 //go:embed builtin.txt
 var builtin string
@@ -108,6 +112,20 @@ func load(name string, getenv func(string) string) (*terminfo.Terminfo, error) {
 			return ti, nil
 		case !errors.Is(err, terminfo.ErrFileNotFound) && !errors.Is(err, os.ErrNotExist):
 			return nil, fmt.Errorf("reading the terminal %s in %s: %w", name, dir, err)
+		}
+	}
+	return loadSource(sourceFiles, name)
+}
+
+// loadSource reads the terminal name from the first of the files that has it.
+func loadSource(files []string, name string) (*terminfo.Terminfo, error) {
+	for _, file := range files {
+		ti, err := terminfo.OpenSource(file, name)
+		switch {
+		case err == nil:
+			return ti, nil
+		case !errors.Is(err, terminfo.ErrFileNotFound):
+			return nil, fmt.Errorf("reading the terminal %s: %w", name, err)
 		}
 	}
 	return nil, fmt.Errorf("%w: %s", ErrMissing, name)

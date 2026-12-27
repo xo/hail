@@ -1,16 +1,16 @@
 // Command cmap says where the port has the behavior of each part of the C code
 // of tmux (D100). A part is a function, a table, a type or a macro.
 //
-//	git -C upstream/tmux fetch
-//	go run ./internal/cmd/cmap
-//	go run ./internal/cmd/cmap -write
+//	git -C guests/tmux/upstream/tmux fetch
+//	go run ./guests/tmux/internal/cmd/cmap
+//	go run ./guests/tmux/internal/cmd/cmap -write
 //
 // Without -write, the program lists the parts that differ between the table
-// docs/upstream/parts.tsv and the commit of -to, with the Go files to look at.
+// guests/tmux/docs/upstream/parts.tsv and the commit of -to, with the Go files to look at.
 // With -write, it writes the table for the commit that the port matches. It
 // keeps the Go files that the table names for a part.
 //
-// docs/upstream/files.tsv names the Go files of each C file. A person writes
+// guests/tmux/docs/upstream/files.tsv names the Go files of each C file. A person writes
 // it. The table names them for a part only when they are fewer.
 //
 // A difference shows a change that nobody looked at. No difference does not
@@ -29,7 +29,12 @@ func main() {
 	to := flag.String("to", "origin/master", "the upstream `commit` to compare the table with")
 	write := flag.Bool("write", false, "write the table for the commit that the port matches")
 	flag.Parse()
-	if err := run(*to, *write); err != nil {
+	// The tables and the checkout are below the folder of the port.
+	err := os.Chdir(filepath.Join("guests", "tmux"))
+	if err == nil {
+		err = run(*to, *write)
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "cmap:", err)
 		os.Exit(1)
 	}

@@ -100,6 +100,7 @@ has no program of its name:
 ```bash
 hail -c 'python3 -c "print(6 * 7)"'             # from the shell
 hail --applet=tar -czf site.tar.gz site         # one applet, without the shell
+hail --manual=tmux                              # the manual of tmux
 go install github.com/xo/hail/cmd/tmux@latest   # one applet as its own program
 ```
 

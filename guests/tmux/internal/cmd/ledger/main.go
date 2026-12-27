@@ -1,11 +1,11 @@
 // Command ledger adds the new commits of C tmux to the ledger in
-// docs/upstream/tmux.tsv (D101).
+// guests/tmux/docs/upstream/tmux.tsv (D101).
 //
-//	git -C upstream/tmux fetch
-//	go run ./internal/cmd/ledger
+//	git -C guests/tmux/upstream/tmux fetch
+//	go run ./guests/tmux/internal/cmd/ledger
 //
 // Each commit gets a status from the paths that it changes, as
-// docs/upstream/paths.tsv says. A commit that changes a path with the rule
+// guests/tmux/docs/upstream/paths.tsv says. A commit that changes a path with the rule
 // port or review is pending until a person or an agent reads it. The program
 // changes no line that the ledger has. Run it in the root of the repository.
 package main
@@ -22,7 +22,12 @@ func main() {
 	to := flag.String("to", "origin/master", "the upstream commit to add up to")
 	dry := flag.Bool("n", false, "print the new lines, and do not write them")
 	flag.Parse()
-	if err := run(*to, *dry); err != nil {
+	// The tables and the checkout are below the folder of the port.
+	err := os.Chdir(filepath.Join("guests", "tmux"))
+	if err == nil {
+		err = run(*to, *dry)
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "ledger:", err)
 		os.Exit(1)
 	}

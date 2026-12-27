@@ -7,7 +7,7 @@ osdep-sunos.c	not-applicable		the port does not build for Solaris
 *.c	port	internal/	the program
 *.h	port	internal/	the types and the constants of the program
 *.y	port	internal/	the grammar of the commands
-tmux.1	port		the manual, which the port ships and which lists what the port must do
+tmux.1	port	manual/	the manual, which the port ships and which lists what the port must do
 compat/imsg*	port	internal/	the protocol between the client and the server (D103)
 compat/*	review		the port replaces the C library. A change here can fix a fault that the port has too
 regress/*	port	test/regress	the tests. The port runs them from the checkout (D104)

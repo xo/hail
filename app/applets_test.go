@@ -93,7 +93,7 @@ func TestInstallLinks(t *testing.T) {
 }
 
 // TestLinkOptionsOfBash checks that hail under the name of another shell
-// refuses the options of the links, as bash does (D79).
+// refuses the options of the links and of a manual, as bash does (D79, D130).
 func TestLinkOptionsOfBash(t *testing.T) {
 	self, err := os.Executable()
 	if err != nil {
@@ -101,7 +101,7 @@ func TestLinkOptionsOfBash(t *testing.T) {
 	}
 	env := append(os.Environ(), asHail+"=1")
 	for _, name := range []string{"bash", "sh", "rbash"} {
-		for _, option := range []string{"--list-applets", "--install-links=" + t.TempDir(), "--remove-links=" + t.TempDir()} {
+		for _, option := range []string{"--list-applets", "--install-links=" + t.TempDir(), "--remove-links=" + t.TempDir(), "--manual=tmux"} {
 			stdout, stderr, st := runProgram(t, 30*time.Second, self, env, name, option)
 			if flag, _, _ := strings.Cut(option, "="); stdout != "" || !strings.Contains(stderr, flag) || !strings.Contains(stderr, "invalid option") || st.Code != 2 {
 				t.Errorf("%s %s = %q, %q, %d", name, option, stdout, stderr, st.Code)
@@ -149,6 +149,11 @@ func TestAppletLinks(t *testing.T) {
 		{argv: []string{"hail", "--install-links="}, stderr: "hail: --install-links=: option requires a folder\n", code: 2},
 		{argv: []string{"hail", "--remove-links=x", "y"}, stderr: "hail: --remove-links=x: too many arguments\n", code: 2},
 		{argv: []string{"echo", "--install-links=x"}, stdout: "echo --install-links=x|echo|true\n", code: 3},
+		// The option of a manual takes a name, and nothing after it.
+		{argv: []string{"hail", "--manual="}, stderr: "hail: --manual=: option requires a name\n", code: 2},
+		{argv: []string{"hail", "--manual=tmux", "x"}, stderr: "hail: --manual=tmux: too many arguments\n", code: 2},
+		{argv: []string{"hail", "--manual=nope"}, stderr: "hail: --manual=nope: this build has no such manual\n", code: 1},
+		{argv: []string{"echo", "--manual=tmux"}, stdout: "echo --manual=tmux|echo|true\n", code: 3},
 		// Other names start the shell, and --applet counts only as the
 		// first argument.
 		{argv: []string{"sh", "-c", "echo shell"}, stdout: "shell\n"},

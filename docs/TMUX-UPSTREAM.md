@@ -72,7 +72,7 @@ To add the commits that arrived since the last time:
 ```bash
 git -C guests/tmux/upstream/tmux fetch
 go run ./guests/tmux/internal/cmd/ledger
-go test -run TestTheLedgerIsComplete .
+go test -run TestTheLedgerIsComplete ./guests/tmux
 ```
 
 The tool adds lines and changes none. If upstream rewrites its history, stop
@@ -113,7 +113,8 @@ The base moves once, when tmux 3.9 exists. D99 has the steps.
    note. A commit cannot hold its own hash, so the column `tmux` follows in
    the next commit.
 6. Move `matched` when no earlier commit is `pending`, and run
-   `go run ./guests/tmux/internal/cmd/cmap -write`.
+   `go run ./guests/tmux/internal/cmd/cmap -write`. Make the manual again, as
+   `CONTRIBUTING.md` describes. A test fails until both are done.
 
 The commit message names each upstream commit, with its short hash and its
 subject.

@@ -4,9 +4,10 @@
 // When its standard output is not a terminal, less copies its files to it,
 // as cat does. On a terminal it shows one screen at a time, and reads its
 // keys from /dev/tty, or from the standard error when it cannot open
-// /dev/tty. It keeps what it read of a pipe, so that it can go back through
-// it. It searches with the regular expressions of POSIX of the package
-// regex of hail (W93), where less 710 of Arch Linux uses PCRE2.
+// /dev/tty. On Windows it reads them from the console. It keeps what it
+// read of a pipe, so that it can go back through it. It searches with the
+// regular expressions of POSIX of the package regex of hail (W93), where
+// less 710 of Arch Linux uses PCRE2.
 //
 // less acts as less does with LESSSECURE=1 (D56): it never runs a program
 // and never writes a file. It has no shell command !, no pipe command |,

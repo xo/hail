@@ -17,6 +17,7 @@ A path such as `internal/server` is in the folder `guests/tmux`.
 | `internal/client` | is the client of tmux: the process that the user starts |
 | `internal/cmd/cmap` | lists the parts of the C code that changed, with the Go files to look at (D100) |
 | `internal/cmd/ledger` | adds the new commits of C tmux to the ledger in guests/tmux/docs/upstream/tmux.tsv (D101) |
+| `internal/cmd/manual` | makes the manual that hail shows ("The manual" below) |
 | `internal/cmd/regress` | runs the regression scripts of C tmux against a tmux (D104) |
 | `internal/cmdlang` | is the command language of tmux: its words and its grammar, the table of the commands, and their arguments |
 | `internal/colour` | holds the colours and the attributes of a cell, and their names in the options of tmux |
@@ -49,6 +50,7 @@ A path such as `internal/server` is in the folder `guests/tmux`.
 | `internal/tty` | drives the terminal of a client: it knows what the terminal can do, reads its keys and draws on it |
 | `internal/utempter` | puts a pane in the list of the users who are logged in (D112) |
 | `internal/width` | gives the number of columns that a character takes, as C tmux built with utf8proc does (D108) |
+| `manual` | holds the manual that `hail --manual=tmux` shows |
 
 The port has a structure of its own (D100). A part that does not need the state
 of the server is a package of its own.
@@ -56,7 +58,9 @@ of the server is a package of its own.
 `xo/terminfo` reads the database of terminals (D109). A test compares it with
 ncurses for the capabilities that `tty-term.c` names. `internal/termcap` also
 holds the capabilities of about 30 terminals, from ncurses. The client takes
-them only when no database has the terminal, as on Windows, FreeBSD and NetBSD.
+them only when no database has the terminal, as on Windows. FreeBSD and NetBSD
+have a database that is one text file, which the client also reads (W279). A
+test compares it with what `tput` of the system prints.
 A change that `xo/terminfo` needs goes to that repository.
 
 `internal/pty` calls nothing of tmux, so another part of hail can use it.
@@ -177,6 +181,7 @@ Some behavior cannot be the same everywhere (D97).
 | Windows | `TERM` is not set | A client is an `xterm-256color` (D115) |
 | Windows | No signal tells of a new size | The client reads it from the console |
 | Windows | A job cannot stop, so `suspend-client` has no meaning | An error that says so |
+| Windows | The system does not give the directory of another process | `pane_current_path` is empty |
 | Windows | A process has no session and no process group of Unix | Closing a pane ends the processes in it in another way |
 | Windows | No `/bin/sh`, and `SHELL` is often not set | hail or the first `sh` on `PATH` runs a command, and a pane opens PowerShell (D110) |
 | Windows | File modes do not protect the socket | The server sets the access list of the folder. The default lets other users write |
@@ -215,6 +220,32 @@ The port gives another result than C tmux in these cases:
 - C can show a place outside of the window when the cursor of a floating pane is
   above the window and the terminal is higher than the window. The port shows the
   top of the window.
+
+## The manual
+
+`hail --manual=tmux` shows the manual of tmux on every system (D130). On a
+terminal, it opens in the applet `less`. Otherwise hail writes plain text, so
+`hail --manual=tmux | grep prefix` works. On 2026-12-27 both ways ran on Linux and
+on Windows 11, where `less` scrolled, searched and ended in a pane of tmux.
+
+`tmux.1` is a file in the language mdoc, which hail does not read.
+`guests/tmux/internal/cmd/manual` makes the text ahead of time with groff, and
+the package `guests/tmux/manual` holds it. The text is ASCII with lines of 78
+columns, and does not follow the width of the terminal. The words of tmux stay
+as they are. The command fills in only `/etc`, the folder of `tmux.conf`, and the
+name of the system in the last line. `intro.mdoc` and `differences.mdoc` hold the
+two sections of hail, which name the differences for a user. After a change of
+the two sections above this one, change `differences.mdoc` too.
+
+`tmux.1` has a notice of its own under the ISC license, with another holder than
+`COPYING`. The manual ends with this notice, and the file `LICENSE` beside it
+brings the notice into a release.
+
+On 2026-12-27 the text had 5,353 lines and 300,855 bytes, and 71,573 bytes with
+gzip. hail for Linux on amd64 grew by 77,824 bytes. xz saves about 12 kB more.
+hail uses gzip, as for the lists of D125. A build without the guest does not hold
+the manual, and neither does the standalone binary `cmd/tmux`, which reads no
+option of hail.
 
 ## Security
 
@@ -325,4 +356,4 @@ uses. The tests stay in the repository.
 | `internal/strftime` | glibc 2.44 | 160,000 random formats and times, in 4 time zones | 0 |
 | `internal/width` | utf8proc 2.12.0 | every character | 0 |
 | `internal/termcap` | ncurses 6.6 | the capabilities of 2,899 terminals | 0 |
-| `Printf` of `xo/terminfo` v1.3.2 | ncurses 6.6 | 15,768 strings with two numbers | 0 |
+| `Printf` of `xo/terminfo` v1.4.0 | ncurses 6.6 | 15,768 strings with two numbers | 0 |
