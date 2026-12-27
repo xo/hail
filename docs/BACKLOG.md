@@ -6047,3 +6047,17 @@ Left for later:
 - An applet that runs as a process of a hail built with Go does not know which signals it
   started with ignored, other than SIGHUP and SIGINT. So in an interactive shell, where
   `applet_process` is on, `trap '' USR1; nice sh` still loses the signal.
+
+## W306. FreeBSD can lose the stop of a job that fg continued
+
+On FreeBSD 14.5, `fg` can wait without end for a job that stops again at once. On
+2026-12-27, 5 of 465 runs of the first script of `TestStopsAgain` hung. A run holds up to
+1000 stops.
+
+`ktrace` shows the cause. hail waits in `wait4` with `WUNTRACED` and sends `SIGCONT` to the
+job. The program goes on and stops again before `kill` returns to hail. The kernel sends
+`SIGCHLD` with `CLD_STOPPED`, but the `wait4` that waits does not return.
+
+W249 has the same symptom, but its cause was in hail. Linux, macOS, NetBSD and OpenBSD do
+not show this fault. One way around it is to ask with `WNOHANG` after each `SIGCHLD` on
+FreeBSD. First find out whether the kernel still gives the stop to that call.
