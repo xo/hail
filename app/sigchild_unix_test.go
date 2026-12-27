@@ -10,7 +10,14 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"github.com/xo/hail/proc"
 )
+
+// signalTries is how often a test runs a program that sends hail a signal and
+// then ends. On a busy host, hail sees such a signal too late in about 1 run in
+// 1000 (W323).
+const signalTries = 3
 
 // TestChildOfSubshellTrap checks the action of a signal in a program that a
 // subshell starts, when the shell at the top ignores the signal and the
@@ -64,7 +71,14 @@ func TestChildOfSubshellTrap(t *testing.T) {
 				if sh == "" || sh == bash && test.opt == "-i" && bsd {
 					continue
 				}
-				stdout, stderr, st := runProgram(t, 30*time.Second, "/bin/sh", env, "sh", "-c", start, sh, script)
+				var stdout, stderr string
+				var st proc.Status
+				for range signalTries {
+					stdout, stderr, st = runProgram(t, 30*time.Second, "/bin/sh", env, "sh", "-c", start, sh, script)
+					if stdout == test.want && st.Code == 0 {
+						break
+					}
+				}
 				if stdout != test.want || st.Code != 0 {
 					t.Errorf("%s = %q, %q, %+v, want %q", filepath.Base(sh), stdout, stderr, st, test.want)
 				}

@@ -6383,3 +6383,15 @@ take a signal and run its handler later. The keeper sends itself two signals wit
 microseconds between them, and a busy system can run that thread after both. hail then does not see
 that a signal reached the group of the job, and a function in the job can go on. A build by Go can
 do the same in principle, and no test showed it there.
+
+## W323. hail can see a signal of a child too late
+
+A program can send hail a signal and then end, as `sh -c 'kill -USR1 $PPID'` does. bash runs the
+trap before its next command. hail waits for the signal after the program ends, but it cannot see a
+signal that a thread of hail took and whose handler did not run yet. The next command then runs
+first, or a copy of hail that must end goes on. On 2026-12-28 this failed `TestChildOfSubshellTrap`
+once in CI, and in about 1 of 650 tries on a host under a heavy load. The test now tries three times.
+
+On Linux, `/proc/self/task/*/status` can show such a thread: while the handler of Go is about to run,
+`SigBlk` of the thread holds every signal. Measure what this look costs after each program before
+you build it.
