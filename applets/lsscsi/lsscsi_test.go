@@ -4,6 +4,7 @@ import (
 	"encoding/hex"
 	"io/fs"
 	"os/exec"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -241,8 +242,11 @@ func TestReference(t *testing.T) {
 			t.Skipf("the reference fails: %v", err)
 		}
 		out, stderr, _ := sysdevtest.Run(Lsscsi, vfs.OS(), applet.SystemHost(), strings.Fields(flags)...)
-		if out != string(want) {
-			t.Errorf("lsscsi %s: %s\n%s", flags, stderr, sysdevtest.Diff(string(want), out))
+		// The kernel counts the requests of a disk that works.
+		live := regexp.MustCompile(`(io[a-z]+_cnt)=0x[0-9a-f]+`)
+		mask := func(s string) string { return live.ReplaceAllString(s, "$1=N") }
+		if out, want := mask(out), mask(string(want)); out != want {
+			t.Errorf("lsscsi %s: %s\n%s", flags, stderr, sysdevtest.Diff(want, out))
 		}
 	}
 }

@@ -15,7 +15,7 @@ import (
 // PinnedBash is the value of $BASH_VERSION of the release of bash that
 // docs/PORT.md pins. Every golden file names the release that wrote it, and
 // TestGoldenFilesNameThePinnedBash fails when one names another (D25).
-const PinnedBash = "5.3.0(1)-release"
+const PinnedBash = "5.3.20(1)-release"
 
 // GoldenHeader is the first line of every golden file.
 const GoldenHeader = "# Written by internal/cmd/golden from the answers of bash. Do not edit.\n"

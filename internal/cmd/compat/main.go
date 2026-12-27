@@ -29,7 +29,7 @@
 // of --shell, and prints for each shell how many tests match the *.right
 // files, and for the shell how many match what the pinned bash printed:
 //
-//	go run ./internal/cmd/compat --bash-tests /var/tmp/hail-bash/bash-5.3/tests --shell /path/to/hail
+//	go run ./internal/cmd/compat --bash-tests /var/tmp/hail-bash/bash-5.3.20/tests --shell /path/to/hail
 //
 // With --oils-specs, it runs the spec tests of Oils instead, the files
 // spec/*.test.sh of a copy of Oils outside the repository that
@@ -43,7 +43,7 @@
 // suite of another shell from the folder that contrib/fetch-posix-suites.sh
 // made, under the pinned bash and under the shell of --shell, and prints
 // for each file how many cases are the same under both (posix.go). The
-// bash is /var/tmp/hail-bash/bash-5.3/bash, or the one that --bash names:
+// bash is /var/tmp/hail-bash/bash-5.3.20/bash, or the one that --bash names:
 //
 //	go run ./internal/cmd/compat --yash-tests /var/tmp/hail-suites/yash --shell /path/to/hail
 //

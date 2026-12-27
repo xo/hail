@@ -7,7 +7,7 @@
 // git does not keep the two files, and the builds without the tag do not
 // hold the texts. Usage, from the root of the repository:
 //
-//	go run ./internal/cmd/gnutexts --bash /var/tmp/hail-bash/bash-5.3/install/bin/bash
+//	go run ./internal/cmd/gnutexts --bash /var/tmp/hail-bash/bash-5.3.20/install/bin/bash
 package main
 
 import (
@@ -29,7 +29,7 @@ import (
 const nameMark = "BASHNAME"
 
 func main() {
-	bash := flag.String("bash", "/var/tmp/hail-bash/bash-5.3/install/bin/bash", "the bash 5.3 that gives the texts")
+	bash := flag.String("bash", "/var/tmp/hail-bash/bash-5.3.20/install/bin/bash", "the bash 5.3 that gives the texts")
 	dir := flag.String("dir", ".", "the root of the repository of hail")
 	flag.Parse()
 	if err := run(*bash, *dir); err != nil {

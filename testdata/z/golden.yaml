@@ -1,4 +1,4 @@
-# The answers of z.sh at commit d37a763a6a30e1b32766fecc3b8ffd6127f8a0fd, sourced in bash 5.3.0(1)-release,
+# The answers of z.sh at commit d37a763a6a30e1b32766fecc3b8ffd6127f8a0fd, sourced in bash 5.3.20(1)-release,
 # to the cases of testdata/z/cases.yaml. internal/cmd/golden writes this file (D51).
 - name: add to a missing data file
   stdout: |

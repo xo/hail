@@ -23,14 +23,17 @@ brush.
 
 | Field | Value |
 | --- | --- |
-| Release | 5.3, patch level 0 |
+| Release | 5.3, patch level 20, so `5.3.20(1)-release` |
 | Archive | `https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz` |
 | Size of the archive | 11,355,854 bytes |
 | SHA-256 of the archive | `0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba` |
 | Signature | `bash-5.3.tar.gz.sig`, a good signature by the maintainer of bash, DSA key `7C0135FB088AAF6C66C650B9BB5869F064EA74AB`, made on 2025-07-30 |
+| Patches | `bash53-001` to `bash53-020` of `https://ftp.gnu.org/gnu/bash/bash-5.3-patches/`, each with a good signature by the same key |
+| Build | `contrib/build-bash.sh`, which checks the SHA-256 of each file |
 | License | GPLv3 or later. The repository never holds a file of it (D8) |
 
-The signature was checked on 2026-11-28 against `gnu-keyring.gpg` from
+The signature of the archive was checked on 2026-11-28, and again with those
+of the patches on 2026-12-27, against `gnu-keyring.gpg` from
 `https://ftp.gnu.org/gnu/`. The key is not certified by a key that this
 project trusts. So the check proves that the archive matches what the GNU
 keyring names, and no more.
@@ -50,22 +53,46 @@ it differently:
   the tag `bash-5.3` of the git repository of bash, at the commit
   `b8c60bc9ca365f8261fa97900b6fa939f6ebc303`. It applies no patch.
 
-hail takes 5.3 at patch level 0, as the second part does. The archive above
-and that tag name the same release. Nobody compared their files.
+hail took 5.3 at patch level 0, as the second part does, until 2026-12-27.
+The archive above and that tag name the same release. Nobody compared their
+files. The maintainer then decided to move the pin to 5.3.20 (W310).
 
 hail does not run bash beside each case. It keeps the answers of the pinned
 bash as golden files (D25), which W23 records.
 
-On 2026-12-25, bash 5.3 had 20 official patches. hail follows bash with the
-patches, and not patch level 0, in two places where patch level 0 fails:
+### The patches of bash
 
-- Patch 3: an index inside an index, as in `$((x + a[b[1]]))`, where bash
-  expands the expression first.
-- Patches 11 and 14: `mapfile -C` with a callback that unsets the array or
-  makes another variable of its name.
+On 2026-12-27, bash 5.3 had 20 official patches, and the pin has all of them.
+Each one changes these parts:
 
-No golden answer covers either place. `interp/upstream_compat_test.go` tests
-both.
+| Patch | What it changes | SHA-256 |
+| --- | --- | --- |
+| 1 | `wait -n` with process IDs in POSIX mode takes only those processes | `1f608434364af86b9b45c8b0ea3fb3b165fb830d27697e6cdfc7ac17dee3287f` |
+| 2 | bash no longer uses `shm_open` | `e385548a00130765ec7938a56fbdca52447ab41fabc95a25f19ade527e282001` |
+| 3 | An index inside an index in arithmetic, as in `$((x + a[b[1]]))` | `f245d9c7dc3f5a20d84b53d249334747940936f09dc97e1dcb89fc3ab37d60ed` |
+| 4 | `.` and `source` read a file of `/sys` whose size the kernel reports wrongly | `9591d245045529f32f0812f94180b9d9ce9023f5a765c039b852e5dfc99747d0` |
+| 5 | `trap - INT` in a subshell of an asynchronous list no longer crashes | `cca1ef52dbbf433bc98e33269b64b2c814028efe2538be1e2c9a377da90bc99d` |
+| 6 | A range of characters past ASCII follows `globasciiranges` | `29119addefed8eff91ae37fd51822c31780ee30d4a28376e96002706c995ff10` |
+| 7 | `${ cmd; }` in a redirection keeps the redirections of the command around it | `c0976bbfffa1453c7cfdd62058f206a318568ff2d690f5d4fa048793fa3eb299` |
+| 8 | Faster `$'...'` strings, and the null character of some locales | `097cd723cbfb8907674ac32214063a3fd85282657ec5b4e544d2c0f719653fb4` |
+| 9 | SIGINT during the reverse search of the history no longer crashes | `eee30fe78a4b0cb2fe20e010e00308899cfc613e0774ebb3c8557a1552f24f8c` |
+| 10 | `wait` no longer loops on a process that is not a child | `cf76f1cce2ea300c18bff9f002d21f280cc931acd17c28518110b93fe6e72569` |
+| 11 | `mapfile -C` with a callback that unsets the array | `0298df8f5ea2a31d3be43ed7d269c5b3c7c342dd5b570bea7f64d66dcbbe7531` |
+| 12 | A subshell that a signal ends early does not run the trap `EXIT` of its parent | `d71379b39bebaedaf123414414e77fb458a0a43b9ad3116594c6df7ca6754573` |
+| 13 | A comparison of pointers in `read` | `042f9cda967e24bf4211944697441e93d06ff42b4b998629a98a1b249279f200` |
+| 14 | `mapfile`, a correction of patch 11 | `bd4360b401d38507e358783dcad8536a99c6789f0d3a5bd0cfb8c4a34144696c` |
+| 15 | `read` no longer writes before its buffer | `55b79ceee2fc27f6767eed697e939a7eb2fe2a28c01556bd75f18d581014f46e` |
+| 16 | The size of a pipe on macOS, for here-documents | `9ea29b266b7d24cb34d0ff3f1c4631e4d527bfe2d1ef15d17cdb924bf31ef767` |
+| 17 | The display of a prompt with multibyte characters | `443b927b45c1558ca72052410f8b8f6e5152b617ed707061a2781d4375b0d1c3` |
+| 18 | The display of a prompt with more than 256 lines, or with a changed escape sequence | `ae715d76c50341d7d7095e9a8d2eeed1ca9546152c2ac7289206f90cf30ac697` |
+| 19 | The names of variables hold only ASCII letters, on macOS too | `a25c581e4d0057dea3833918438a930e2e86ee4c6dc17fe15267b7f04cbc4e3d` |
+| 20 | The display of the prompt after the terminal changes its size | `df217ed3a9122aa2286d9b67bbe348661b6a9db262b580c29150dae55d532896` |
+
+No golden answer of the YAML cases changed from 5.3.0 to 5.3.20, apart from
+the name of the release. hail followed bash with patches 3, 11 and 14 before
+the pin moved. It follows patch 5 since then, and reports 5.3.20 as its
+`$BASH_VERSION` (W310). `interp/upstream_compat_test.go` tests patches 1, 3, 5,
+7, 11 and 14.
 
 ## What each part of brush holds
 

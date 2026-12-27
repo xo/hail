@@ -1,14 +1,14 @@
 #!/bin/bash
 # hail-vm.sh drives the VMs that test hail on Windows, FreeBSD, NetBSD and
-# OpenBSD, and the VM for macOS when there is one. The VMs are in a project
+# OpenBSD, on Linux as root, and the VM for macOS when there is one. The VMs are in a project
 # of incus on the cluster of the maintainer. docs/VMS.md says how they were
 # made and the rules for using them.
 #
 #   hail-vm.sh status
-#   hail-vm.sh start win|mac|freebsd|netbsd|openbsd
-#   hail-vm.sh stop win|mac|freebsd|netbsd|openbsd
-#   hail-vm.sh exec win|mac|freebsd|netbsd|openbsd COMMAND [ARGS]
-#   hail-vm.sh test win|mac|freebsd|netbsd|openbsd [PACKAGE...]
+#   hail-vm.sh start win|mac|linux|freebsd|netbsd|openbsd
+#   hail-vm.sh stop win|mac|linux|freebsd|netbsd|openbsd
+#   hail-vm.sh exec win|mac|linux|freebsd|netbsd|openbsd COMMAND [ARGS]
+#   hail-vm.sh test win|mac|linux|freebsd|netbsd|openbsd [PACKAGE...]
 #   hail-vm.sh compat win|freebsd|netbsd|openbsd [FLAG...]
 #
 # The folder ~/.config/hail-vms, or the folder of HAIL_VM_CONFIG, holds what
@@ -50,6 +50,11 @@
 # every package that has tests. A build of TinyGo needs to work on Linux and
 # WebAssembly only, so the BSD VMs test builds of Go.
 #
+# The VM linux runs each command as root through the incus agent, with the same
+# limits and with HAIL_TEST_LOOP=1 and HAIL_TEST_MOUNT=1. So the tests that attach
+# loop devices and mount file systems run there, and only there on this network.
+# `test` runs the packages of those tests by default.
+#
 # Only one hail-vm.sh works with the VMs at a time. Each run takes the lock
 # HAIL_VM_LOCK (/var/tmp/hail-vm.lock by default) with flock, waits for it at
 # most HAIL_VM_LOCK_WAIT seconds (3600 by default), and gives it back when it
@@ -65,6 +70,7 @@ REPO=$(cd "$HERE/../.." && pwd)
 CONFIG=${HAIL_VM_CONFIG:-$HOME/.config/hail-vms}
 WIN=hail-win11
 MAC=hail-macos
+LINUX=hail-linux
 FREEBSD=hail-freebsd
 NETBSD=hail-netbsd
 OPENBSD=hail-openbsd
@@ -78,10 +84,11 @@ vm() {
 	case "$1" in
 		win) echo "$WIN" ;;
 		mac) echo "$MAC" ;;
+		linux) echo "$LINUX" ;;
 		freebsd) echo "$FREEBSD" ;;
 		netbsd) echo "$NETBSD" ;;
 		openbsd) echo "$OPENBSD" ;;
-		*) die "unknown VM $1, want win, mac, freebsd, netbsd or openbsd" ;;
+		*) die "unknown VM $1, want win, mac, linux, freebsd, netbsd or openbsd" ;;
 	esac
 }
 
@@ -254,7 +261,7 @@ win_args() {
 
 # run runs a command in the VM, with standard input closed: over SSH in
 # Windows and the BSD systems, within the limit of time, and through the
-# incus agent in macOS. In a BSD system, the command runs in
+# incus agent in macOS and Linux. In a BSD system, the command runs in
 # /home/user/hail, or in the folder of HAIL_VM_DIR, within the limits of
 # bsd_guard.
 run() {
@@ -269,19 +276,25 @@ run() {
 		freebsd | netbsd | openbsd)
 			bsd_sh "$which" "mkdir -p hail && $(bsd_guard "$which" "${HAIL_VM_DIR:-/home/user/hail}")$(sh_quote "$@"); exit \$?" < /dev/null
 			;;
+		linux)
+			incus exec "$REMOTE:$name" --project "$PROJECT" --cwd "${HAIL_VM_DIR:-/root}" \
+				--env HAIL_TEST_LOOP=1 --env HAIL_TEST_MOUNT=1 -- bash -c \
+				"$(printf 'ulimit -u %d -v %d && exec timeout -k 10 %d "$@"' "${HAIL_TASKS:-4096}" "$(kbytes "${HAIL_MEMORY:-4G}")" "$TIMEOUT")" \
+				bash "$@" < /dev/null
+			;;
 		*) incus exec "$REMOTE:$name" --project "$PROJECT" -- "$@" < /dev/null ;;
 	esac
 }
 
 # wait_agent waits until the VM answers: SSH for Windows and the BSD
-# systems, and the incus agent for macOS.
+# systems, and the incus agent for macOS and Linux.
 wait_agent() {
 	local name
 	name=$(vm "$1")
 	for _ in $(seq 1 120); do
 		case "$1" in
 			win) [ -n "$(win_ip)" ] && win_ps 'exit 0' > /dev/null 2>&1 && return 0 ;;
-			mac) incus exec "$REMOTE:$name" --project "$PROJECT" -- true < /dev/null > /dev/null 2>&1 && return 0 ;;
+			mac | linux) incus exec "$REMOTE:$name" --project "$PROJECT" -- true < /dev/null > /dev/null 2>&1 && return 0 ;;
 			freebsd | netbsd | openbsd) [ -n "$(vm_ip "$name")" ] && bsd_sh "$1" true < /dev/null > /dev/null 2>&1 && return 0 ;;
 		esac
 		sleep 5
@@ -321,6 +334,7 @@ stop() {
 	case "$1" in
 		win) win_ps 'shutdown /s /t 0' 2> /dev/null || true ;;
 		mac) run mac shutdown -h now 2> /dev/null || true ;;
+		linux) run linux systemctl poweroff 2> /dev/null || true ;;
 		freebsd | netbsd | openbsd) bsd_sh "$1" 'sudo -n /sbin/shutdown -p now || doas -n /sbin/shutdown -p now' < /dev/null > /dev/null 2>&1 || true ;;
 	esac
 	for _ in $(seq 1 60); do
@@ -430,15 +444,19 @@ test_vm() {
 	case "$which" in
 		win) goos=windows dir='C:\hail' sep='\' exe=.exe ;;
 		mac) goos=darwin dir=/Users/user/hail sep=/ exe= ;;
+		linux) goos=linux dir=/root/hail sep=/ exe= ;;
 	esac
 	local pkgs=("$@")
-	[ ${#pkgs[@]} -eq 0 ] && pkgs=(./syntax ./vfs ./proc ./internal/compat)
+	if [ ${#pkgs[@]} -eq 0 ]; then
+		pkgs=(./syntax ./vfs ./proc ./internal/compat)
+		[ "$which" = linux ] && pkgs=(./proc ./applets/losetup ./applets/mount ./applets/lsblk ./applets/blkid ./applets/findmnt ./applets/nsenter ./applets/unshare)
+	fi
 	# A build of TinyGo needs a stack of 8 MB for each goroutine (D28).
 	local flags=()
 	build=go
 	if [ "${TINYGO:-}" = 1 ]; then
 		build=tinygo
-		flags=(-stack-size=8MB)
+		flags=(-stack-size=8MB -tags noasm)
 	fi
 	start "$which"
 	tmp=$(mktemp -d)
@@ -461,10 +479,10 @@ test_vm() {
 			win_copy "$tmp/hail.tgz" C:/hail/
 			win_ps "tar -xzf C:\hail\hail.tgz -C C:\hail; exit \$LASTEXITCODE"
 			;;
-		mac)
-			run mac sh -c "rm -rf '$dir' && mkdir -p '$dir'"
+		mac | linux)
+			run "$which" sh -c "rm -rf '$dir' && mkdir -p '$dir'"
 			incus file push "$tmp/hail.tgz" "$REMOTE:$name$dir/hail.tgz" --project "$PROJECT" < /dev/null > /dev/null
-			run mac tar -xzf "$dir/hail.tgz" -C "$dir"
+			run "$which" tar -xzf "$dir/hail.tgz" -C "$dir"
 			;;
 	esac
 	local failed=0
@@ -484,6 +502,11 @@ test_vm() {
 		case "$which" in
 			win)
 				if ! HAIL_VM_DIR=$vmdir run win "$vmdir$sep$bin" "${args[@]}"; then
+					failed=$((failed + 1))
+				fi
+				;;
+			linux)
+				if ! HAIL_VM_DIR=$vmdir run linux "./$bin" "${args[@]}"; then
 					failed=$((failed + 1))
 				fi
 				;;
@@ -552,7 +575,7 @@ compat_vm() {
 
 cmd=${1:-}
 shift || true
-VMS='win, mac, freebsd, netbsd or openbsd'
+VMS='win, mac, linux, freebsd, netbsd or openbsd'
 case "$cmd" in
 	start | stop | exec | test | compat) lock ;;
 esac

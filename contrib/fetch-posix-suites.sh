@@ -71,9 +71,10 @@ fetch yash magicant/yash eda5785385d1f9efb0b66c032d73d448be04d955 \
 # The last commit of smoosh on its main branch, on 2026-11-30.
 fetch smoosh mgree/smoosh cc67dbe6a4953e51431997eac025b5e3f46c3d2d \
 	3c666e8b986491728095232db41920d0f2b2d04bfa935b94077357a6755a20e0
-# The release 0.16.5 of modernish.
-fetch modernish modernish/modernish bcbcab32698d717fd2b72f15646c638e19cc82e2 \
-	42a0e164ba92e5382958f088a1622a4c519db1ef209ba78b7d1986ab7084b3c7
+# A commit of modernish of 2026-11-18, which the maintainer chose on 2026-12-27.
+# The last release is older.
+fetch modernish modernish/modernish 4888713169a7269b5d85f330133a4a9a8373544e \
+	d0ded4d524868c8e0bee2f7563a4119192116c77954917f28ec7981c5b405030
 
 # The tests of yash run checkfg to find whether they have a terminal of
 # their own.

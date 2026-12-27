@@ -1,5 +1,5 @@
 # Written by internal/cmd/golden from the answers of bash. Do not edit.
-bash: 5.3.0(1)-release
+bash: 5.3.20(1)-release
 env:
   LC_ALL: C
   PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -293,7 +293,7 @@ cases:
   stderr: ""
 - name: Hostname in prompts
   exit_code: 0
-  stdout: "Prompt: 'ken-desktop '\nPrompt: 'ken-desktop '\n"
+  stdout: "Prompt: 'arch-lwph '\nPrompt: 'arch-lwph '\n"
   stderr: ""
 - name: Shell name
   exit_code: 0
@@ -313,7 +313,7 @@ cases:
   stderr: ""
 - name: Date format with year
   exit_code: 0
-  stdout: "Date format with year: 'Sat Nov 28{%Y}'\n"
+  stdout: "Date format with year: 'Sun Dec 27{%Y}'\n"
   stderr: ""
   clock:
   - stdout
@@ -331,7 +331,7 @@ cases:
   stderr: ""
 - name: "Date format: glibc flags and modifiers"
   exit_code: 0
-  stdout: "Flags and modifiers: '[NOV][SAT][NOV][NOVEMBER][SATURDAY][+0000][26][2026][28]'\nWidths and padding: '[  Sat][    November][     UTC][     2026-11-28][  11/28/26][28][0020][006][+0][+   0][pm]'\n"
+  stdout: "Flags and modifiers: '[DEC][SUN][DEC][DECEMBER][SUNDAY][+0000][26][2026][27]'\nWidths and padding: '[  Sun][    December][     UTC][     2026-12-27][  12/27/26][27][0020][007][+0][+   0][pm]'\n"
   stderr: ""
   clock:
   - stdout

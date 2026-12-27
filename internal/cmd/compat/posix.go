@@ -19,7 +19,7 @@ import (
 
 // defaultPosixBash is the pinned bash that runs the POSIX test suites when
 // --bash names none: the build of bash that CONTRIBUTING.md makes.
-const defaultPosixBash = "/var/tmp/hail-bash/bash-5.3/bash"
+const defaultPosixBash = "/var/tmp/hail-bash/bash-5.3.20/bash"
 
 // posixSuiteFlags are the flags that each run a POSIX test suite.
 var posixSuiteFlags = []string{"yash-tests", "smoosh-tests", "modernish"}

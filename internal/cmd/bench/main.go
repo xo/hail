@@ -70,7 +70,7 @@ import (
 const defaultAppletData = "/var/tmp/hail-bench"
 
 // defaultBash53 is where CONTRIBUTING.md builds the pinned bash 5.3.
-const defaultBash53 = "/var/tmp/hail-bash/bash-5.3/install/bin/bash"
+const defaultBash53 = "/var/tmp/hail-bash/bash-5.3.20/install/bin/bash"
 
 func main() {
 	how, err := compat.Contain(compat.DefaultLimits)

@@ -12,10 +12,10 @@
 // two runs as unstable. It marks the parts of the answers that hold the time
 // of the recording as clock parts (compat.ClockParts).
 //
-// A person runs it on Linux, with a bash built from the archive that
-// docs/PORT.md pins, from the root of the repository:
+// A person runs it on Linux, with the bash that docs/PORT.md
+// pins and contrib/build-bash.sh builds, from the root of the repository:
 //
-//	go run ./internal/cmd/golden --bash /path/to/bash-5.3/bin/bash
+//	go run ./internal/cmd/golden --bash /var/tmp/hail-bash/bash-5.3.20/install/bin/bash
 //
 // CONTRIBUTING.md says how to build that bash. With --z, it records the
 // answers of z.sh to the cases of the builtin z instead (D51, z.go).

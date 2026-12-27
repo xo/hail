@@ -17,7 +17,7 @@
 set -euo pipefail
 
 root=${HAIL_SUITES:-/var/tmp/hail-suites}
-bash53=${HAIL_BASH:-/var/tmp/hail-bash/bash-5.3/bash}
+bash53=${HAIL_BASH:-/var/tmp/hail-bash/bash-5.3.20/bash}
 
 # The pins. internal/compat/programs.go names the same versions, and checks
 # them before a run.

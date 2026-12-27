@@ -1,10 +1,13 @@
 package compat
 
 import (
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -13,6 +16,44 @@ var (
 	compatCasesDir  = filepath.Join(casesDir, "compat")
 	compatGoldenDir = filepath.Join(goldenDir, "compat")
 )
+
+// TestBashBuildNamesThePin fails when contrib/build-bash.sh builds another
+// release of bash than PinnedBash, or does not apply each of its patches.
+func TestBashBuildNamesThePin(t *testing.T) {
+	t.Parallel()
+	body, err := os.ReadFile(filepath.Join("..", "..", "contrib", "build-bash.sh"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	version, _, _ := strings.Cut(PinnedBash, "(")
+	i := strings.LastIndexByte(version, '.')
+	release, level := version[:i], version[i+1:]
+	want := []string{"\nrelease=" + release + "\n", "\nlevel=" + level + "\n", " bash-" + release + ".tar.gz\n"}
+	n, err := strconv.Atoi(level)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for p := range n {
+		want = append(want, fmt.Sprintf(" bash-%s-patches/bash%s-%03d\n", release, strings.ReplaceAll(release, ".", ""), p+1))
+	}
+	// The patches apply in the order of the script.
+	rest := string(body)
+	for _, line := range want[2:] {
+		_, after, ok := strings.Cut(rest, line)
+		if !ok {
+			t.Fatalf("contrib/build-bash.sh does not fetch %q in its order", strings.TrimSpace(line))
+		}
+		rest = after
+	}
+	for _, line := range want[:2] {
+		if !strings.Contains(string(body), line) {
+			t.Errorf("contrib/build-bash.sh holds no line %q", strings.TrimSpace(line))
+		}
+	}
+	if n := strings.Count(string(body), "-patches/"); n != len(want)-3 {
+		t.Errorf("contrib/build-bash.sh fetches %d patches, want %d", n, len(want)-3)
+	}
+}
 
 // TestGoldenFilesNameThePinnedBash fails when a golden file was written by
 // another release of bash than the pin (D25), or when a YAML file of cases

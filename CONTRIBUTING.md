@@ -353,7 +353,7 @@ files. Every case with a golden answer must pass, the cases that set `pty`
 among them:
 
 ```bash
-HAIL_COMPAT_BASH=/path/to/bash-5.3/install/bin/bash go test -run Harness -v ./internal/compat
+HAIL_COMPAT_BASH=/var/tmp/hail-bash/bash-5.3.20/install/bin/bash go test -run Harness -v ./internal/compat
 ```
 
 A subshell of hail is not a process (D44). So each harness skips the tests
@@ -369,29 +369,22 @@ test of a list still exists, in the suites that are fetched.
 ## Recording the answers of bash
 
 The harness compares hail with golden files that hold the answers of bash
-5.3 to the YAML cases of brush (D25). `internal/cmd/golden` records them. A
+5.3.20 to the YAML cases of brush (D25). `internal/cmd/golden` records them. A
 person records them on Linux, after a change of the pinned release of bash or
 of the copied cases, and commits the files.
 
-Build bash from the archive that `docs/PORT.md` pins, in a folder outside the
-repository, and make sure that its SHA-256 is the one in `docs/PORT.md`:
+Build bash with `contrib/build-bash.sh`. It fetches the archive and the
+patches that `docs/PORT.md` pins, refuses a file with another SHA-256, and
+builds `/var/tmp/hail-bash/bash-5.3.20`, outside the repository:
 
 ```bash
-curl -fLO https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz
-```
-
-```bash
-sha256sum bash-5.3.tar.gz
-```
-
-```bash
-tar -xzf bash-5.3.tar.gz && cd bash-5.3 && ./configure --prefix="$PWD/install" -q && make -s -j"$(nproc)" && make -s install
+contrib/build-bash.sh
 ```
 
 Then record, from the root of the repository:
 
 ```bash
-go run ./internal/cmd/golden --bash /path/to/bash-5.3/install/bin/bash
+go run ./internal/cmd/golden --bash /var/tmp/hail-bash/bash-5.3.20/install/bin/bash
 ```
 
 The tool refuses a bash of another release. It runs each case as the harness
@@ -416,7 +409,7 @@ Then record with the bash of the pin, which also needs gawk, GNU sed and
 GNU coreutils on `PATH`:
 
 ```bash
-go run ./internal/cmd/golden --bash /path/to/bash-5.3/install/bin/bash --z /var/tmp/hail-z/src/z.sh
+go run ./internal/cmd/golden --bash /var/tmp/hail-bash/bash-5.3.20/install/bin/bash --z /var/tmp/hail-z/src/z.sh
 ```
 
 The tool refuses a z.sh with another SHA-256 sum. It runs each case in a new
@@ -442,29 +435,12 @@ files are under the GPLv3, so the repository never holds them (D8).
 `internal/cmd/compat --bash-tests` runs them from a build of bash outside the
 repository (W14).
 
-If `/var/tmp/hail-bash/bash-5.3` is not there, build bash from the archive
-that `docs/PORT.md` pins, as the section on recording the answers of bash
-says. Fetch the archive:
+If `/var/tmp/hail-bash/bash-5.3.20` is not there, run
+`contrib/build-bash.sh`. It also builds the helper programs of the tests,
+such as `recho`, in the same folder:
 
 ```bash
-mkdir -p /var/tmp/hail-bash && cd /var/tmp/hail-bash && curl -fLO https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz
-```
-
-Make sure that its SHA-256 is the one in `docs/PORT.md`:
-
-```bash
-sha256sum bash-5.3.tar.gz
-```
-
-Build bash, and then the helper programs of the tests, such as `recho`, in
-the same folder:
-
-```bash
-tar -xzf bash-5.3.tar.gz && cd bash-5.3 && ./configure --prefix="$PWD/install" -q && make -s -j"$(nproc)" && make -s install
-```
-
-```bash
-make -s recho zecho printenv xcase
+contrib/build-bash.sh
 ```
 
 Build hail with Go, or with TinyGo and `-stack-size=8MB` (D28). Build it
@@ -473,7 +449,7 @@ with the tag `gnubash`, as the next section says, because the test
 repository:
 
 ```bash
-go run ./internal/cmd/compat --bash-tests /var/tmp/hail-bash/bash-5.3/tests --shell ./hail
+go run ./internal/cmd/compat --bash-tests /var/tmp/hail-bash/bash-5.3.20/tests --shell ./hail
 ```
 
 The tool contains itself, as for the YAML cases. It copies the folder of the
@@ -542,7 +518,7 @@ Oils expects. The repository of hail never holds a file of Oils.
 contrib/fetch-oils.sh
 ```
 
-You need the pinned bash in `/var/tmp/hail-bash/bash-5.3`, as the section
+You need the pinned bash in `/var/tmp/hail-bash/bash-5.3.20`, as the section
 on the tests of bash says. Build hail with the tag `gnubash`, because a case
 compares the text of `help`. Then run, from the root of the repository:
 
@@ -601,7 +577,7 @@ The script refuses an archive whose SHA-256 is not the pinned one. Where
 `cc` is on the path, it builds the small helper programs of the tests.
 
 The pinned bash is the reference (D34). The tool uses
-`/var/tmp/hail-bash/bash-5.3/bash`, from the section on the tests of bash,
+`/var/tmp/hail-bash/bash-5.3.20/bash`, from the section on the tests of bash,
 or the bash that `--bash` names. It runs a suite under that bash and then
 under hail, and compares the two shells case by case. Run one suite at a
 time, from the root of the repository:
@@ -665,7 +641,7 @@ go run ./internal/cmd/compat --program bats --shell ./hail
 ```
 
 The program is `bats`, `bash-completion` or `git`. The tool contains itself,
-and runs each suite under the pinned bash, `/var/tmp/hail-bash/bash-5.3/bash`
+and runs each suite under the pinned bash, `/var/tmp/hail-bash/bash-5.3.20/bash`
 or the one that `--bash` names, and then under the shell. A suite is a file
 of tests: a `.bats` file, a `test_*.py` file or a `t*.sh` script of git.
 
@@ -783,6 +759,8 @@ compares the answer with the golden one.
    programs for `7z`, `rar`, `lzip`, `compress`, `sftp-server`, `gzcat`, `lzopcat`,
    `shasum` and `bzcmp` come from.
 3. Write the applet, and add `package: NAME` to its row in the manifest.
+   The variable of the applet has its name with a capital letter. For
+   another name, such as `SSH`, add the field `ident`.
 4. Write the files that the manifest implies: `cmd/NAME/main.go`,
    `applets/all/NAME.go` and `applet/known.go`:
 
@@ -912,6 +890,16 @@ program, those tests skip.
 
   ```bash
   contrib/contain.sh timeout 100 go test ./applets/lsns -run TestRecord -record
+  ```
+
+- The filters of `lsblk`, `lsns` and `findmnt` (W309) have answers of the library
+  libsmartcols in `applets/internal/smartcols/testdata/filter.txt`. The recorder
+  compiles `filter.c` beside it, so it needs a C compiler and the library. The lines
+  of `applets/lsblk/testdata/filters.txt` are runs of `lsblk` 2.42.4:
+
+  ```bash
+  contrib/contain.sh timeout 100 go test ./applets/internal/smartcols -run TestRecord -record
+  contrib/contain.sh timeout 100 go test ./applets/lsblk -run TestRecordFilters -record
   ```
 
 - `lspci`, `lsusb` and `lsscsi` have trees of whole systems in
@@ -1488,6 +1476,19 @@ To run the scripts against C tmux itself, run this command in `guests/tmux`:
 ../../contrib/contain.sh go run ./internal/cmd/regress -reference -j 8
 ```
 
+### Making the manual of tmux
+
+`hail --manual=tmux` shows a text that is ready in the repository. Make it again
+after `matched` moves, and after a change of `intro.mdoc` or `differences.mdoc`
+in `guests/tmux/manual`. You need groff and the checkout that
+[docs/TMUX-UPSTREAM.md](docs/TMUX-UPSTREAM.md) describes:
+
+```bash
+go run ./guests/tmux/internal/cmd/manual
+```
+
+Commit the files that change. The text of 2026-12-27 is from groff 1.24.2.
+
 ### Comparing with C tmux on random input
 
 `TestSameInput` and `TestSameTerminal` give C tmux and the port the same random
@@ -1587,12 +1588,12 @@ the texts of GNU bash for `--help`, `help` and `--help` of a builtin (D38).
 The texts are under the GPL, so git does not keep them. Any other build
 gives the help of hail. The builds of a release have no tag.
 
-You need the bash 5.3 that the section on the tests of bash builds in
-`/var/tmp/hail-bash/bash-5.3`. Write the texts from the root of the
+You need the bash 5.3.20 that the section on the tests of bash builds in
+`/var/tmp/hail-bash/bash-5.3.20`. Write the texts from the root of the
 repository. The tool writes `gnu_texts.go` and `interp/gnu_texts.go`:
 
 ```bash
-go run ./internal/cmd/gnutexts --bash /var/tmp/hail-bash/bash-5.3/install/bin/bash
+go run ./internal/cmd/gnutexts --bash /var/tmp/hail-bash/bash-5.3.20/install/bin/bash
 ```
 
 Build with the tag, with Go or with TinyGo:
@@ -1652,7 +1653,7 @@ go run ./internal/cmd/bench --hail ./hail --tinygo ./hail-tinygo --brush /var/tm
 ```
 
 The tool compares every shell with the bash on the path, or with the one
-that `--bash` names. It also runs the pinned bash 5.3, from the folder of
+that `--bash` names. It also runs the pinned bash 5.3.20, from the folder of
 the section on recording the answers of bash, when it is there. `--brush`
 can also come from `HAIL_BENCH_BRUSH`. `--shell name=path` adds another
 shell, such as a build of hail before a change. The tool skips a shell that

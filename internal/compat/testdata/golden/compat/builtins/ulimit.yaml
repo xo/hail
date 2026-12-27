@@ -1,5 +1,5 @@
 # Written by internal/cmd/golden from the answers of bash. Do not edit.
-bash: 5.3.0(1)-release
+bash: 5.3.20(1)-release
 env:
   LC_ALL: C
   PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -40,7 +40,7 @@ cases:
   stderr: ""
 - name: ulimit -u
   exit_code: 0
-  stdout: "246135\n"
+  stdout: "192237\n"
   stderr: ""
 - name: ulimit -v
   exit_code: 0
@@ -146,7 +146,7 @@ cases:
   - stderr
 - name: ulimit -a lists every limit
   exit_code: 0
-  stdout: "real-time non-blocking time  (microseconds, -R) unlimited\ncore file size              (blocks, -c) unlimited\ndata seg size               (kbytes, -d) unlimited\nscheduling priority                 (-e) 30\nfile size                   (blocks, -f) unlimited\npending signals                     (-i) 246135\nmax locked memory           (kbytes, -l) 8192\nmax memory size             (kbytes, -m) unlimited\nopen files                          (-n) 524288\npipe size                (512 bytes, -p) 8\nPOSIX message queues         (bytes, -q) 819200\nreal-time priority                  (-r) 0\nstack size                  (kbytes, -s) 8192\ncpu time                   (seconds, -t) unlimited\nmax user processes                  (-u) 246135\nvirtual memory              (kbytes, -v) unlimited\nfile locks                          (-x) unlimited\n"
+  stdout: "real-time non-blocking time  (microseconds, -R) unlimited\ncore file size              (blocks, -c) unlimited\ndata seg size               (kbytes, -d) unlimited\nscheduling priority                 (-e) 0\nfile size                   (blocks, -f) unlimited\npending signals                     (-i) 192237\nmax locked memory           (kbytes, -l) 8192\nmax memory size             (kbytes, -m) unlimited\nopen files                          (-n) 524288\npipe size                (512 bytes, -p) 8\nPOSIX message queues         (bytes, -q) 819200\nreal-time priority                  (-r) 0\nstack size                  (kbytes, -s) 8192\ncpu time                   (seconds, -t) unlimited\nmax user processes                  (-u) 192237\nvirtual memory              (kbytes, -v) unlimited\nfile locks                          (-x) unlimited\n"
   stderr: ""
 - name: ulimit -a with another resource lists each limit once
   exit_code: 0

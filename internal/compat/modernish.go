@@ -18,8 +18,8 @@ import (
 )
 
 // ModernishPin is the commit of modernish whose tests the harness runs, the
-// release 0.16.5. contrib/fetch-posix-suites.sh fetches it.
-const ModernishPin = "bcbcab32698d717fd2b72f15646c638e19cc82e2"
+// commit of 2026-11-18. contrib/fetch-posix-suites.sh fetches it.
+const ModernishPin = "4888713169a7269b5d85f330133a4a9a8373544e"
 
 // ModernishCaps is the file of the cases that are features, quirks and
 // bugs of the shell, in a run of modernish.
