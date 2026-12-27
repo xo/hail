@@ -22,6 +22,12 @@ func setNamespaces(sys *syscall.SysProcAttr, ns *Namespaces) error {
 	}
 	sys.Cloneflags = ns.Clone
 	sys.Unshareflags = ns.Unshare
+	if ns.Propagation == msRec|msPrivate && ns.Clone&cloneNewNS != 0 {
+		// os/exec makes the mounts of a namespace private after unshare(2) only,
+		// and not after clone(2).
+		sys.Cloneflags &^= cloneNewNS
+		sys.Unshareflags |= cloneNewNS
+	}
 	for _, m := range ns.UIDMap {
 		sys.UidMappings = append(sys.UidMappings, syscall.SysProcIDMap{ContainerID: m.Inner, HostID: m.Outer, Size: m.Count})
 	}
