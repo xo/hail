@@ -218,6 +218,11 @@ func loopSteps(image, dir, outside string) int {
 			// The number of the loop device is not known.
 			a.Mounts[i] = a.Mounts[i][:strings.LastIndexByte(a.Mounts[i], ' ')]
 		}
+		// When another program reads the device, such as udev, the kernel frees it
+		// after that program closes it.
+		for i := 0; len(s.mounts) == 0 && used() != "" && i < 100; i++ {
+			time.Sleep(100 * time.Millisecond)
+		}
 		if a.Status != 0 || !slices.Equal(a.Mounts, s.mounts) || (len(s.mounts) > 0) != (used() != "") {
 			fmt.Fprintf(os.Stderr, "%q: got %+v, loop device %q\n", s.args, a, used())
 			return 1

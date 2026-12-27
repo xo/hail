@@ -265,6 +265,10 @@ func TestEnterFails(t *testing.T) {
 				ns.Enter.Fork = true
 			}, NSUID, syscall.EINVAL, 0},
 		} {
+			if test.errno == syscall.EPERM && os.Geteuid() == 0 {
+				// The kernel allows root both.
+				continue
+			}
 			ns := &Namespaces{Enter: enterOf(t, pid, "user")}
 			test.set(ns)
 			_, _, err := runEntered(ns, starter, "echo ran")

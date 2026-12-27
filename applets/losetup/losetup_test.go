@@ -13,6 +13,7 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+	"time"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
@@ -379,7 +380,14 @@ func TestRealDevice(t *testing.T) {
 	}
 	do("-d", device)
 	detached = true
-	if got := do("-j", image); got != "" {
-		t.Errorf("after -d: got %q", got)
+	// When another program reads the device, such as udev, the kernel detaches it
+	// after that program closes it.
+	got := do("-j", image)
+	for i := 0; got != "" && i < 100; i++ {
+		time.Sleep(100 * time.Millisecond)
+		got = do("-j", image)
+	}
+	if got != "" {
+		t.Errorf("10 seconds after -d: got %q", got)
 	}
 }
