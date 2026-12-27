@@ -75,3 +75,17 @@ func TestTerminal(t *testing.T) {
 		t.Errorf("length of a name on Linux: got %d, want 15", n)
 	}
 }
+
+func (otherProcs) UserName(pid int) (string, bool) { return "DWM-1", pid == 4 }
+
+func TestAccount(t *testing.T) {
+	for _, test := range []struct {
+		procs applet.Procs
+		pid   int
+		want  string
+	}{{otherProcs{}, 4, "DWM-1"}, {otherProcs{}, 5, "?"}, {&applet.FileProcs{}, 4, "?"}, {nil, 4, "?"}} {
+		if got := Account(test.procs, test.pid); got != test.want {
+			t.Errorf("process %d: got %q, want %q", test.pid, got, test.want)
+		}
+	}
+}

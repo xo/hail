@@ -76,7 +76,9 @@ type gz struct {
 	name   string
 	o      options
 	status int
-	out    *bufio.Writer
+	// ended is true after an error that ends gzip.
+	ended bool
+	out   *bufio.Writer
 	// listed counts the files that -l listed, and the sums are their
 	// totals.
 	listed        int
@@ -171,9 +173,13 @@ func run(ctx context.Context, inv *applet.Invocation, program string, decompress
 			}
 			return inv.WriteError(err)
 		}
+		if g.ended {
+			break
+		}
 	}
-	// GNU gzip writes no totals when all files are empty.
-	if g.o.list && g.listed > 1 && g.sumOut > 0 && !g.o.quiet {
+	// GNU gzip counts the operands, and not the files that it listed. It
+	// writes no totals when all files are empty.
+	if g.o.list && len(operands) > 1 && !g.ended && g.sumOut > 0 && !g.o.quiet {
 		if g.o.verbose {
 			fmt.Fprint(g.out, strings.Repeat(" ", 28))
 		}
@@ -204,29 +210,42 @@ func (g *gz) warnf(format string, args ...any) {
 }
 
 // dataError reports the error err of the compressed data of name, after a
-// blank line as GNU gzip writes it.
+// blank line as GNU gzip writes it. As in GNU gzip, damaged data ends the
+// run, and the files after it stay as they are. A file whose header gzip
+// does not take does not end it. A wrong checksum or length ends it only
+// when gzip writes the data, and not with -t and -l.
 func (g *gz) dataError(name string, err error) {
 	_ = g.out.Flush()
+	g.status = 1
+	var head headerError
+	if errors.As(err, &head) {
+		fmt.Fprintf(g.inv.Stderr, "%s: %s%s\n", g.name, g.inv.QuoteFile(name), head)
+		return
+	}
 	var msg string
 	var bits bitsError
 	switch {
 	case errors.Is(err, errNotGzip):
 		msg = "not in gzip format"
-	case errors.Is(err, io.ErrUnexpectedEOF), errors.Is(err, io.EOF):
-		msg = "unexpected end of file"
-	case errors.Is(err, errLength):
-		msg = "invalid compressed data--length error"
-	case errors.Is(err, gzip.ErrChecksum):
-		msg = "invalid compressed data--crc error"
-	case errors.Is(err, errCorrupt):
-		msg = "corrupt input."
 	case errors.As(err, &bits):
 		msg = bits.Error()
+	case errors.Is(err, errLength):
+		msg = "invalid compressed data--length error"
+		g.ended = !g.o.test && !g.o.list
+	case errors.Is(err, gzip.ErrChecksum):
+		msg = "invalid compressed data--crc error"
+		g.ended = !g.o.test && !g.o.list
+	case errors.Is(err, io.ErrUnexpectedEOF), errors.Is(err, io.EOF):
+		msg = "unexpected end of file"
+		g.ended = true
+	case errors.Is(err, errCorrupt):
+		msg = "corrupt input."
+		g.ended = true
 	default:
 		msg = "invalid compressed data--format violated"
+		g.ended = true
 	}
 	fmt.Fprintf(g.inv.Stderr, "\n%s: %s: %s\n", g.name, g.inv.QuoteFile(name), msg)
-	g.status = 1
 }
 
 // knownSuffixes holds the suffixes that gunzip knows, after -S, and the suffix
@@ -304,7 +323,7 @@ func (g *gz) directory(ctx context.Context, name string) error {
 		var entries []fs.DirEntry
 		entries, err = fs.ReadDir(fsys, rel)
 		for _, e := range entries {
-			if err := g.operand(ctx, path.Join(name, e.Name())); err != nil {
+			if err := g.operand(ctx, path.Join(name, e.Name())); err != nil || g.ended {
 				return err
 			}
 		}
@@ -333,12 +352,20 @@ func (g *gz) stream(ctx context.Context) error {
 		}
 		return nil
 	}
-	if g.o.list {
-		r, err := decompress(ctx, io.Discard, in, g.o.force && g.o.stdout)
-		if err != nil && !errors.Is(err, errGarbage) {
-			g.dataError("stdin", err)
-			return nil
-		}
+	var w io.Writer = g.out
+	if g.o.test || g.o.list {
+		w = io.Discard
+	}
+	r, err := g.decompress(ctx, w, in, true, nil)
+	if r.members == 0 && isHeaderError(err) {
+		// GNU gzip goes on after such a file, but not after such a
+		// standard input.
+		g.ended = true
+	}
+	switch {
+	case err != nil:
+		return g.decompressed("stdin", err)
+	case g.o.list:
 		var mtime time.Time
 		if st, ok := g.inv.Stdin.(interface{ Stat() (fs.FileInfo, error) }); ok {
 			if fi, err := st.Stat(); err == nil {
@@ -346,14 +373,10 @@ func (g *gz) stream(ctx context.Context) error {
 			}
 		}
 		g.listOne(r, "stdout", mtime)
-		return nil
+	case g.o.test && g.o.verbose:
+		fmt.Fprintf(g.inv.Stderr, " OK\n")
 	}
-	var w io.Writer = g.out
-	if g.o.test {
-		w = io.Discard
-	}
-	_, err := decompress(ctx, w, in, g.o.force && g.o.stdout)
-	return g.decompressed("stdin", err)
+	return nil
 }
 
 // decompressed reports the error err of the decompression of name. It
@@ -364,10 +387,12 @@ func (g *gz) decompressed(name string, err error) error {
 	case err == nil:
 	case errors.As(err, &oe):
 		return oe.err
-	case errors.Is(err, errGarbage):
+	case errors.Is(err, errZeros) && !g.o.verbose:
+		// Zero bytes fill the last block of a tape.
+	case isTrailing(err):
 		_ = g.out.Flush()
 		if !g.o.quiet {
-			fmt.Fprintf(g.inv.Stderr, "\n%s: %s: decompression OK, trailing garbage ignored\n", g.name, g.inv.QuoteFile(name))
+			fmt.Fprintf(g.inv.Stderr, "\n%s: %s: decompression OK, %s ignored\n", g.name, g.inv.QuoteFile(name), err)
 		}
 		if g.status == 0 {
 			g.status = 2
@@ -413,10 +438,7 @@ func (g *gz) listOne(r result, name string, mtime time.Time) {
 		}
 		fmt.Fprintf(g.out, "%s %08x %s%3d %02d:%02d ", method, crc, t.Format("Jan"), t.Day(), t.Hour(), t.Minute())
 	}
-	data := r.in
-	if r.members == 1 {
-		data -= r.overhead
-	}
+	data := r.data()
 	g.listLine(r.in, r.out, data, name)
 	g.listed++
 	g.sumIn += r.in
@@ -445,12 +467,18 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 	}
 	defer f.Close()
 	in := bufio.NewReader(f)
+	// begin starts the line of -v.
+	begin := func(result) error {
+		if g.o.verbose {
+			fmt.Fprintf(g.inv.Stderr, "%s:\t", g.inv.QuoteFile(name))
+		}
+		return nil
+	}
 	switch {
 	case g.o.list:
-		r, err := decompress(ctx, io.Discard, in, false)
-		if err != nil && !errors.Is(err, errGarbage) {
-			g.dataError(name, err)
-			return nil
+		r, err := g.decompress(ctx, io.Discard, in, false, nil)
+		if err != nil {
+			return g.decompressed(name, err)
 		}
 		if g.o.name && r.name != "" {
 			// The name comes from the file, so it can hold a path or a
@@ -460,62 +488,66 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 		g.listOne(r, g.inv.QuoteFile(base), fi.ModTime())
 		return nil
 	case g.o.test:
-		_, err := decompress(ctx, io.Discard, in, false)
-		if g.o.verbose && !errors.Is(err, errNotGzip) {
-			fmt.Fprintf(g.inv.Stderr, "%s:\t", g.inv.QuoteFile(name))
-		}
+		_, err := g.decompress(ctx, io.Discard, in, false, begin)
 		if err := g.decompressed(name, err); err != nil {
 			return err
 		}
-		if g.o.verbose && (err == nil || errors.Is(err, errGarbage)) {
+		if g.o.verbose && (err == nil || isTrailing(err)) {
 			fmt.Fprintf(g.inv.Stderr, " OK\n")
 		}
 		return nil
 	case g.o.stdout:
-		if g.o.verbose {
-			fmt.Fprintf(g.inv.Stderr, "%s:\t", g.inv.QuoteFile(name))
-		}
-		r, err := decompress(ctx, g.out, in, g.o.force)
+		r, err := g.decompress(ctx, g.out, in, false, begin)
 		if err := g.decompressed(name, err); err != nil {
 			return err
 		}
-		if g.o.verbose && (err == nil || errors.Is(err, errGarbage)) {
+		if g.o.verbose && (err == nil || isTrailing(err)) {
 			_ = g.out.Flush()
-			fmt.Fprintf(g.inv.Stderr, "%s -- replaced with stdout\n", ratio(r.in-r.overhead, r.out))
+			fmt.Fprintf(g.inv.Stderr, "%s -- replaced with stdout\n", ratio(r.data(), r.out))
 		}
 		return nil
-	}
-	var buf bytes.Buffer
-	r, err := decompress(ctx, &buf, in, false)
-	if err != nil && !errors.Is(err, errGarbage) {
-		return g.decompressed(name, err)
 	}
 	outName := base
-	if g.o.name && r.name != "" {
-		stored := storedName(r.name)
-		var err error
-		switch {
-		case stored == "":
-			err = syscall.ENOENT
-		case strings.HasSuffix(stored, "/"):
-			err = syscall.EISDIR
+	var buf bytes.Buffer
+	r, err := g.decompress(ctx, &buf, in, false, func(r result) error {
+		// GNU gzip makes the file before it reads the data, so that a file
+		// that is there hides damaged data.
+		if g.o.name && r.name != "" {
+			stored := storedName(r.name)
+			var err error
+			switch {
+			case stored == "":
+				err = syscall.ENOENT
+			case strings.HasSuffix(stored, "/"):
+				err = syscall.EISDIR
+			}
+			if err != nil {
+				fmt.Fprintf(g.inv.Stderr, "\n%s: %s: %s\n", g.name, g.inv.QuoteFile(stored), applet.ErrorText(err))
+				g.status = 1
+				return errSkip
+			}
+			outName = path.Join(path.Dir(name), stored)
 		}
-		if err != nil {
-			fmt.Fprintf(g.inv.Stderr, "\ngzip: %s: %s\n", g.inv.QuoteFile(stored), applet.ErrorText(err))
-			g.status = 1
-			return nil
+		if _, ok := g.free(outName); !ok {
+			return errSkip
 		}
-		outName = path.Join(path.Dir(name), stored)
-	}
-	if !g.write(outName, buf.Bytes(), fi, g.o.name && !r.mtime.IsZero(), r.mtime) {
+		return begin(r)
+	})
+	switch {
+	case errors.Is(err, errSkip):
 		return nil
+	case err != nil && !isTrailing(err):
+		return g.decompressed(name, err)
 	}
 	if err := g.decompressed(name, err); err != nil {
 		return err
 	}
+	if !g.write(outName, buf.Bytes(), fi, g.o.name && !r.mtime.IsZero(), r.mtime) {
+		return nil
+	}
 	// Windows refuses to remove a file that is open.
 	_ = f.Close()
-	g.done(name, outName, ratio(r.in-r.overhead, r.out))
+	g.done(name, outName, ratio(r.data(), r.out))
 	return nil
 }
 
@@ -560,26 +592,44 @@ func (g *gz) compressFile(ctx context.Context, name string, fi fs.FileInfo) erro
 	}
 	// Windows refuses to remove a file that is open.
 	_ = f.Close()
+	if g.o.verbose {
+		fmt.Fprintf(g.inv.Stderr, "%s:\t", g.inv.QuoteFile(name))
+	}
 	g.done(name, outName, ratio(int64(buf.Len())-headerLen(h)-8, n))
 	return nil
+}
+
+// free reports whether gzip can write the file name: no file has the name,
+// or -f lets gzip remove it. exists is true in the second case. It reports
+// why gzip cannot write it.
+func (g *gz) free(name string) (exists, ok bool) {
+	old, err := g.inv.Lstat(name)
+	if err != nil {
+		return false, true
+	}
+	if !g.o.force {
+		fmt.Fprintf(g.inv.Stderr, "%s: %s already exists;\tnot overwritten\n", g.name, g.inv.QuoteFile(name))
+		if g.status == 0 {
+			g.status = 2
+		}
+		return true, false
+	}
+	if old.IsDir() {
+		g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(syscall.EISDIR))
+		return true, false
+	}
+	return true, true
 }
 
 // write writes data to the new file name, with the mode of fi, and the
 // time mtime when setTime is true. It reports an error and returns false
 // when it cannot.
 func (g *gz) write(name string, data []byte, fi fs.FileInfo, setTime bool, mtime time.Time) bool {
-	if old, err := g.inv.Lstat(name); err == nil {
-		if !g.o.force {
-			fmt.Fprintf(g.inv.Stderr, "%s: %s already exists;\tnot overwritten\n", g.name, g.inv.QuoteFile(name))
-			if g.status == 0 {
-				g.status = 2
-			}
-			return false
-		}
-		if old.IsDir() {
-			g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(syscall.EISDIR))
-			return false
-		}
+	exists, ok := g.free(name)
+	if !ok {
+		return false
+	}
+	if exists {
 		if fsys, rel, err := g.inv.Resolve(name); err == nil {
 			_ = vfs.Remove(fsys, rel)
 		}
@@ -620,7 +670,8 @@ func storedName(s string) string {
 	return s[strings.LastIndexByte(t, '/')+1:]
 }
 
-// done removes the input name unless -k, and writes the line of -v.
+// done removes the input name unless -k, and writes the end of the line of
+// -v.
 func (g *gz) done(name, outName, ratio string) {
 	verb := "created"
 	if !g.o.keep {
@@ -632,7 +683,7 @@ func (g *gz) done(name, outName, ratio string) {
 		}
 	}
 	if g.o.verbose {
-		fmt.Fprintf(g.inv.Stderr, "%s:\t%s -- %s %s\n", g.inv.QuoteFile(name), ratio, verb, g.inv.QuoteFile(outName))
+		fmt.Fprintf(g.inv.Stderr, "%s -- %s %s\n", ratio, verb, g.inv.QuoteFile(outName))
 	}
 }
 
@@ -708,8 +759,34 @@ func compress(ctx context.Context, w io.Writer, in io.Reader, h gzip.Header, lev
 var (
 	errNotGzip = errors.New("not in gzip format")
 	errGarbage = errors.New("trailing garbage")
+	errZeros   = errors.New("trailing zero bytes")
 	errLength  = errors.New("length error")
+	// errSkip is the error of a file that gzip leaves as it is, after a
+	// message about it.
+	errSkip = errors.New("file skipped")
 )
+
+// headerError is the error of a header that gzip does not take. Its text
+// comes after the name of the file.
+type headerError string
+
+// Error satisfies the error interface.
+func (e headerError) Error() string {
+	return string(e)
+}
+
+// isHeaderError reports whether err is about the header of a member, and not
+// about its data.
+func isHeaderError(err error) bool {
+	var head headerError
+	return errors.Is(err, errNotGzip) || errors.As(err, &head)
+}
+
+// isTrailing reports whether err is about the bytes after the last member,
+// which gzip ignores.
+func isTrailing(err error) bool {
+	return errors.Is(err, errGarbage) || errors.Is(err, errZeros)
+}
 
 // result is what decompress found.
 type result struct {
@@ -725,6 +802,17 @@ type result struct {
 	crc uint32
 	// lzw is true for a file of compress, which has no crc.
 	lzw bool
+	// trailing is true when bytes that are no member come after the last.
+	trailing bool
+}
+
+// data returns the bytes that the ratio of GNU gzip counts: it leaves out the
+// header and the trailer only for a file of one member and nothing after it.
+func (r *result) data() int64 {
+	if r.members == 1 && !r.trailing {
+		return r.in - r.overhead
+	}
+	return r.in
 }
 
 // countReader counts the bytes that a reader gives, and keeps the last 8
@@ -733,9 +821,15 @@ type countReader struct {
 	r    *bufio.Reader
 	n    int64
 	tail [8]byte
+	// head holds the bytes of a header while record is true.
+	head   []byte
+	record bool
 }
 
 func (c *countReader) keep(p []byte) {
+	if c.record {
+		c.head = append(c.head, p...)
+	}
 	if len(p) >= 8 {
 		copy(c.tail[:], p[len(p)-8:])
 		return
@@ -760,44 +854,98 @@ func (c *countReader) ReadByte() (byte, error) {
 	return b, err
 }
 
-// decompress writes the data of each member of the gzip file in to w.
-// With pass, data that is not in the format of gzip passes through as it
-// is, as zcat -f does.
-func decompress(ctx context.Context, w io.Writer, in *bufio.Reader, pass bool) (result, error) {
+// readHeader reads the header of the member that starts at c, into zr.
+func readHeader(zr *gzip.Reader, c *countReader) error {
+	// The bytes are the magic number, the method and the flags.
+	const crcFlag, encrypted, reserved = 0x02, 0x20, 0xc0
+	b, _ := c.r.Peek(4)
+	if len(b) > 2 && b[2] != 8 {
+		return headerError(fmt.Sprintf(": unknown method %d -- not supported", b[2]))
+	}
+	var flags byte
+	if len(b) > 3 {
+		flags = b[3]
+	}
+	switch {
+	case flags&encrypted != 0:
+		return headerError(" is encrypted -- not supported")
+	case flags&reserved != 0:
+		return headerError(fmt.Sprintf(" has flags 0x%x -- not supported", flags))
+	}
+	// compress/gzip limits each part of a header, so head stays small.
+	c.head, c.record = c.head[:0], flags&crcFlag != 0
+	err := zr.Reset(c)
+	c.record = false
+	if n := len(c.head) - 2; n > 0 && errors.Is(err, gzip.ErrHeader) {
+		want, sum := binary.LittleEndian.Uint16(c.head[n:]), uint16(crc32.ChecksumIEEE(c.head[:n]))
+		if want != sum {
+			return headerError(fmt.Sprintf(": header checksum 0x%04x != computed checksum 0x%04x", want, sum))
+		}
+	}
+	return err
+}
+
+// decompress writes the data of each member of the gzip file in to w. stdin
+// says that in is the standard input. begin runs after the first header,
+// unless it is nil, and its error ends the file.
+//
+// With -f, and an output that is not a file, data that is not in the format
+// of gzip passes through as it is, also after a member. With -l, there is no
+// data to pass, and gzip reports it.
+func (g *gz) decompress(ctx context.Context, w io.Writer, in *bufio.Reader, stdin bool, begin func(result) error) (result, error) {
 	var r result
 	c := &countReader{r: in}
 	cr := &ctxReader{ctx, c}
+	lax := g.o.force && (stdin || g.o.stdout || g.o.test || g.o.list)
+	pass := lax && !g.o.list
+	start := func() error {
+		if begin == nil || r.members > 0 {
+			return nil
+		}
+		return begin(r)
+	}
 	zr := new(gzip.Reader)
 	for {
 		magic, _ := in.Peek(2)
 		if r.members > 0 && len(magic) == 0 {
 			break
 		}
+		if len(magic) == 2 && magic[0] == 0x1f && magic[1] == 0x9d {
+			if err := start(); err != nil {
+				return r, err
+			}
+			n, err := unlzw(&outWriter{w}, cr)
+			r.in, r.out, r.lzw = c.n, r.out+n, true
+			r.members++
+			return r, err
+		}
 		if len(magic) < 2 || magic[0] != 0x1f || magic[1] != 0x8b {
 			switch {
-			case r.members == 0 && len(magic) == 2 && magic[0] == 0x1f && magic[1] == 0x9d:
-				n, err := unlzw(&outWriter{w}, cr)
-				r.in, r.out, r.members, r.lzw = c.n, n, 1, true
+			case pass:
+				if err := start(); err != nil {
+					return r, err
+				}
+				n, err := io.Copy(&outWriter{w}, cr)
+				r.in, r.out, r.trailing = c.n, r.out+n, r.members > 0
 				return r, err
 			case r.members > 0:
-				_, _ = io.Copy(io.Discard, c)
-				r.in, r.crc = c.n, binary.LittleEndian.Uint32(c.tail[:4])
-				return r, errGarbage
-			case pass:
-				n, err := io.Copy(&outWriter{w}, cr)
-				r.in, r.out = n, n
+				err := trailing(cr, lax)
+				r.in, r.trailing = c.n, true
 				return r, err
-			case len(magic) == 0 || len(magic) == 1 && magic[0] == 0x1f:
+			case len(magic) < 2 && !lax:
 				return r, io.ErrUnexpectedEOF
 			}
 			return r, errNotGzip
 		}
-		if err := zr.Reset(c); err != nil {
+		if err := readHeader(zr, c); err != nil {
 			return r, err
 		}
 		zr.Multistream(false)
 		if r.members == 0 {
 			r.name, r.mtime = string(latin1(zr.Name)), zr.ModTime
+		}
+		if err := start(); err != nil {
+			return r, err
 		}
 		sum := crc32.NewIEEE()
 		n, err := io.Copy(io.MultiWriter(&outWriter{w}, sum), zr)
@@ -818,6 +966,30 @@ func decompress(ctx context.Context, w io.Writer, in *bufio.Reader, pass bool) (
 	}
 	r.in, r.crc = c.n, binary.LittleEndian.Uint32(c.tail[:4])
 	return r, nil
+}
+
+// trailing reads the bytes of r after the last member, which start no other
+// one, and returns the error for them. One byte alone is a cut member, unless
+// lax is true.
+func trailing(r io.Reader, lax bool) error {
+	size, zeros := 0, true
+	buf := make([]byte, 4096)
+	for {
+		n, err := r.Read(buf)
+		size += n
+		zeros = zeros && len(bytes.TrimLeft(buf[:n], "\x00")) == 0
+		switch {
+		case err == nil:
+			continue
+		case !errors.Is(err, io.EOF):
+			return err
+		case zeros:
+			return errZeros
+		case size == 1 && !lax:
+			return io.ErrUnexpectedEOF
+		}
+		return errGarbage
+	}
 }
 
 // memberOverhead returns the bytes of the header and the trailer of a

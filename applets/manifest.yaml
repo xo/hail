@@ -14,7 +14,9 @@
 # Each row gives the tier of D47 and its reason, the program that the applet
 # follows (D51), and the test suites to fetch for it (W87). A row of an
 # applet that is written names its package, the folder under applets/ that
-# holds it. internal/cmd/appletgen writes applets/all, cmd and
+# holds it. The field ident names the variable of the applet in Go, when it is
+# not the name of the applet with a capital letter, such as SSH for ssh.
+# internal/cmd/appletgen writes applets/all, cmd and
 # applet/known.go from the rows. Where two
 # programs of a command are common, the reference is the one that Arch Linux
 # installs. A row of tier Out has no reference and no suite. The release of
@@ -2272,7 +2274,7 @@ applets:
     reference: coreutils
     package: who
     suites: [coreutils]
-    reason: "They read the utmp file of glibc, `/var/run/utmp`, as GNU coreutils reads it when it is built without systemd, as Arch Linux builds it. A system with no utmp file, such as one with only systemd-logind, gives no users."
+    reason: "They read the utmp file of the system, such as `/var/run/utmp` of glibc, as GNU coreutils reads it when it is built without systemd, as Arch Linux builds it. macOS, FreeBSD, NetBSD and OpenBSD have files of their own forms (W311). A system with no utmp file, such as Windows or one with only systemd-logind, gives no users."
   - name: pipe_progress
     lists: [busybox]
     tier: Out
@@ -2818,6 +2820,7 @@ applets:
     browser: false
     reference: openssh
     package: ssh
+    ident: SSH
     job: always
     reason: "The maintainer chose the applet. It follows ssh of OpenSSH, on golang.org/x/crypto/ssh, with ssh_config, known_hosts, the agent, forwardings and jumps."
   - name: ssh-add
@@ -2827,6 +2830,7 @@ applets:
     browser: false
     reference: openssh
     package: sshadd
+    ident: SSHAdd
     reason: "It gives keys to an agent, over a socket of Unix, and lists and removes them. It works with `ssh-agent` of OpenSSH and of hail. It has no keys of a FIDO device, no PKCS #11 and no constraints on the destination."
   - name: ssh-agent
     lists: [other]
@@ -2835,6 +2839,7 @@ applets:
     browser: false
     reference: openssh
     package: sshagent
+    ident: SSHAgent
     reason: "It holds private keys in memory and signs with them. It goes on in the background as a new process of the same program, because a program in Go cannot fork. It has no keys of a FIDO device and no PKCS #11, and refuses a key with a constraint on the destination."
   - name: ssh-keygen
     lists: [other]
@@ -2843,6 +2848,7 @@ applets:
     browser: false
     reference: openssh
     package: sshkeygen
+    ident: SSHKeygen
     reason: "It makes, reads, changes and signs keys of the types Ed25519, ECDSA, RSA and ML-DSA-44 with Ed25519, and reads known_hosts. It has no keys of a FIDO device, no PKCS #11, no moduli and no lists of revoked keys (KRL)."
   - name: sshd
     lists: [other]
@@ -2850,6 +2856,7 @@ applets:
     browser: false
     reference: openssh
     package: sshd
+    ident: SSHD
     job: always
     reason: "The maintainer chose the applet. It follows sshd of OpenSSH, for the user that runs it only, with authorized_keys and the subsystem sftp. Under hail its sessions run in hail."
   - name: ssl_client
@@ -3314,7 +3321,7 @@ applets:
     reference: coreutils
     package: who
     suites: [coreutils]
-    reason: "They read the utmp file of glibc, `/var/run/utmp`, as GNU coreutils reads it when it is built without systemd, as Arch Linux builds it. A system with no utmp file, such as one with only systemd-logind, gives no users."
+    reason: "They read the utmp file of the system, such as `/var/run/utmp` of glibc, as GNU coreutils reads it when it is built without systemd, as Arch Linux builds it. macOS, FreeBSD, NetBSD and OpenBSD have files of their own forms (W311). A system with no utmp file, such as Windows or one with only systemd-logind, gives no users."
   - name: usleep
     lists: [busybox]
     tier: Out
@@ -3428,7 +3435,7 @@ applets:
     reference: coreutils
     package: who
     suites: [coreutils]
-    reason: "They read the utmp file of glibc, `/var/run/utmp`, as GNU coreutils reads it when it is built without systemd, as Arch Linux builds it. A system with no utmp file, such as one with only systemd-logind, gives no users."
+    reason: "They read the utmp file of the system, such as `/var/run/utmp` of glibc, as GNU coreutils reads it when it is built without systemd, as Arch Linux builds it. macOS, FreeBSD, NetBSD and OpenBSD have files of their own forms (W311). A system with no utmp file, such as Windows or one with only systemd-logind, gives no users."
   - name: whoami
     lists: [coreutils, busybox]
     tier: "1"

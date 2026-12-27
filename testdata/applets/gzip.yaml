@@ -199,3 +199,610 @@ cases:
     files:
       - {"path": "d.gz", "data64": "H4sICAAAAAAAA2QAAwAAAAAAAAAAAA=="}
       - {"path": "d", "dir": true}
+  - name: "a wrong checksum between two files with -d"
+    args: ["gzip", "-d", "a.gz", "crc.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "crc.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong checksum between two files with -t"
+    args: ["gzip", "-t", "a.gz", "crc.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "crc.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong checksum before a file with -l"
+    args: ["gzip", "-l", "crc.gz", "b.gz"]
+    files:
+      - {"path": "crc.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong checksum between two files with -dc"
+    args: ["gzip", "-dc", "a.gz", "crc.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "crc.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong length between two files with -d"
+    args: ["gzip", "-d", "a.gz", "len.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "len.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gFAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong length between two files with -t"
+    args: ["gzip", "-t", "a.gz", "len.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "len.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gFAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong length before a file with -l"
+    args: ["gzip", "-l", "len.gz", "b.gz"]
+    files:
+      - {"path": "len.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gFAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong length between two files with -dc"
+    args: ["gzip", "-dc", "a.gz", "len.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "len.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gFAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file between two files with -d"
+    args: ["gzip", "-d", "a.gz", "cut.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file between two files with -t"
+    args: ["gzip", "-t", "a.gz", "cut.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file between two files with -l"
+    args: ["gzip", "-l", "a.gz", "cut.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file between two files with -dc"
+    args: ["gzip", "-dc", "a.gz", "cut.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "damaged data between two files with -d"
+    args: ["gzip", "-d", "a.gz", "form.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "form.gz", "data64": "H4sIAAAAAAAAA////+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "damaged data between two files with -t"
+    args: ["gzip", "-t", "a.gz", "form.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "form.gz", "data64": "H4sIAAAAAAAAA////+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "damaged data between two files with -l"
+    args: ["gzip", "-l", "a.gz", "form.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "form.gz", "data64": "H4sIAAAAAAAAA////+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "damaged data between two files with -dc"
+    args: ["gzip", "-dc", "a.gz", "form.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "form.gz", "data64": "H4sIAAAAAAAAA////+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an empty file between two files with -d"
+    args: ["gzip", "-d", "a.gz", "empty.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "empty.gz", "data": ""}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an empty file between two files with -t"
+    args: ["gzip", "-t", "a.gz", "empty.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "empty.gz", "data": ""}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an empty file between two files with -l"
+    args: ["gzip", "-l", "a.gz", "empty.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "empty.gz", "data": ""}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an empty file between two files with -dc"
+    args: ["gzip", "-dc", "a.gz", "empty.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "empty.gz", "data": ""}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a damaged file of compress between two files with -d"
+    args: ["gzip", "-d", "a.gz", "bad.Z", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "bad.Z", "data64": "H52Q//////8="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a damaged file of compress between two files with -t"
+    args: ["gzip", "-t", "a.gz", "bad.Z", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "bad.Z", "data64": "H52Q//////8="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a damaged file of compress between two files with -l"
+    args: ["gzip", "-l", "a.gz", "bad.Z", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "bad.Z", "data64": "H52Q//////8="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a damaged file of compress between two files with -dc"
+    args: ["gzip", "-dc", "a.gz", "bad.Z", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "bad.Z", "data64": "H52Q//////8="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a file of another format before a file with -dv"
+    args: ["gzip", "-dv", "not.gz", "b.gz"]
+    files:
+      - {"path": "not.gz", "data64": "dGV4dAo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a file of another format before a file with -tv"
+    args: ["gzip", "-tv", "not.gz", "b.gz"]
+    files:
+      - {"path": "not.gz", "data64": "dGV4dAo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a file of another format before a file with -l"
+    args: ["gzip", "-l", "not.gz", "b.gz"]
+    files:
+      - {"path": "not.gz", "data64": "dGV4dAo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a file of another format before a file with -dcv"
+    args: ["gzip", "-dcv", "not.gz", "b.gz"]
+    files:
+      - {"path": "not.gz", "data64": "dGV4dAo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method before a file with -dv"
+    args: ["gzip", "-dv", "method.gz", "b.gz"]
+    files:
+      - {"path": "method.gz", "data64": "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method before a file with -tv"
+    args: ["gzip", "-tv", "method.gz", "b.gz"]
+    files:
+      - {"path": "method.gz", "data64": "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method before a file with -l"
+    args: ["gzip", "-l", "method.gz", "b.gz"]
+    files:
+      - {"path": "method.gz", "data64": "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method before a file with -dcv"
+    args: ["gzip", "-dcv", "method.gz", "b.gz"]
+    files:
+      - {"path": "method.gz", "data64": "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an encrypted file before a file with -dv"
+    args: ["gzip", "-dv", "crypt.gz", "b.gz"]
+    files:
+      - {"path": "crypt.gz", "data64": "H4sIIAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an encrypted file before a file with -tv"
+    args: ["gzip", "-tv", "crypt.gz", "b.gz"]
+    files:
+      - {"path": "crypt.gz", "data64": "H4sIIAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an encrypted file before a file with -l"
+    args: ["gzip", "-l", "crypt.gz", "b.gz"]
+    files:
+      - {"path": "crypt.gz", "data64": "H4sIIAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an encrypted file before a file with -dcv"
+    args: ["gzip", "-dcv", "crypt.gz", "b.gz"]
+    files:
+      - {"path": "crypt.gz", "data64": "H4sIIAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "unknown flags before a file with -dv"
+    args: ["gzip", "-dv", "flags.gz", "b.gz"]
+    files:
+      - {"path": "flags.gz", "data64": "H4sIyAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "unknown flags before a file with -tv"
+    args: ["gzip", "-tv", "flags.gz", "b.gz"]
+    files:
+      - {"path": "flags.gz", "data64": "H4sIyAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "unknown flags before a file with -l"
+    args: ["gzip", "-l", "flags.gz", "b.gz"]
+    files:
+      - {"path": "flags.gz", "data64": "H4sIyAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "unknown flags before a file with -dcv"
+    args: ["gzip", "-dcv", "flags.gz", "b.gz"]
+    files:
+      - {"path": "flags.gz", "data64": "H4sIyAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a header with a wrong checksum before a file with -dv"
+    args: ["gzip", "-dv", "sum.gz", "b.gz"]
+    files:
+      - {"path": "sum.gz", "data64": "H4sIAgAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a header with a wrong checksum before a file with -tv"
+    args: ["gzip", "-tv", "sum.gz", "b.gz"]
+    files:
+      - {"path": "sum.gz", "data64": "H4sIAgAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a header with a wrong checksum before a file with -l"
+    args: ["gzip", "-l", "sum.gz", "b.gz"]
+    files:
+      - {"path": "sum.gz", "data64": "H4sIAgAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a header with a wrong checksum before a file with -dcv"
+    args: ["gzip", "-dcv", "sum.gz", "b.gz"]
+    files:
+      - {"path": "sum.gz", "data64": "H4sIAgAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "too many bits before a file with -tv"
+    args: ["gzip", "-tv", "bits.Z", "b.gz"]
+    files:
+      - {"path": "bits.Z", "data64": "H52fAAA="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "too many bits before a file with -l"
+    args: ["gzip", "-l", "bits.Z", "b.gz"]
+    files:
+      - {"path": "bits.Z", "data64": "H52fAAA="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "too many bits before a file with -dcv"
+    args: ["gzip", "-dcv", "bits.Z", "b.gz"]
+    files:
+      - {"path": "bits.Z", "data64": "H52fAAA="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data with -d"
+    args: ["gzip", "-d", "junk.gz", "b.gz"]
+    files:
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data with -dv"
+    args: ["gzip", "-dv", "junk.gz", "b.gz"]
+    files:
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data with -tv"
+    args: ["gzip", "-tv", "junk.gz", "b.gz"]
+    files:
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data with -tq"
+    args: ["gzip", "-tq", "junk.gz", "b.gz"]
+    files:
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data with -l"
+    args: ["gzip", "-l", "junk.gz", "b.gz"]
+    files:
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data with -lv"
+    args: ["gzip", "-lv", "junk.gz", "b.gz"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA", "mtime": "2024-03-05T06:07:08Z"}
+  - name: "garbage after the data with -dcv"
+    args: ["gzip", "-dcv", "junk.gz", "b.gz"]
+    files:
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data with -dcf"
+    args: ["gzip", "-dcf", "junk.gz", "b.gz"]
+    files:
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes after the data with -d"
+    args: ["gzip", "-d", "zeros.gz", "b.gz"]
+    files:
+      - {"path": "zeros.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes after the data with -dv"
+    args: ["gzip", "-dv", "zeros.gz", "b.gz"]
+    files:
+      - {"path": "zeros.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes after the data with -tv"
+    args: ["gzip", "-tv", "zeros.gz", "b.gz"]
+    files:
+      - {"path": "zeros.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes after the data with -tq"
+    args: ["gzip", "-tq", "zeros.gz", "b.gz"]
+    files:
+      - {"path": "zeros.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes after the data with -l"
+    args: ["gzip", "-l", "zeros.gz", "b.gz"]
+    files:
+      - {"path": "zeros.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes after the data with -lv"
+    args: ["gzip", "-lv", "zeros.gz", "b.gz"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "zeros.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA", "mtime": "2024-03-05T06:07:08Z"}
+  - name: "zero bytes after the data with -dcv"
+    args: ["gzip", "-dcv", "zeros.gz", "b.gz"]
+    files:
+      - {"path": "zeros.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes after the data with -dcf"
+    args: ["gzip", "-dcf", "zeros.gz", "b.gz"]
+    files:
+      - {"path": "zeros.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes and garbage after the data with -d"
+    args: ["gzip", "-d", "mixed.gz", "b.gz"]
+    files:
+      - {"path": "mixed.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes and garbage after the data with -dv"
+    args: ["gzip", "-dv", "mixed.gz", "b.gz"]
+    files:
+      - {"path": "mixed.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes and garbage after the data with -tv"
+    args: ["gzip", "-tv", "mixed.gz", "b.gz"]
+    files:
+      - {"path": "mixed.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes and garbage after the data with -tq"
+    args: ["gzip", "-tq", "mixed.gz", "b.gz"]
+    files:
+      - {"path": "mixed.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes and garbage after the data with -l"
+    args: ["gzip", "-l", "mixed.gz", "b.gz"]
+    files:
+      - {"path": "mixed.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes and garbage after the data with -lv"
+    args: ["gzip", "-lv", "mixed.gz", "b.gz"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "mixed.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA", "mtime": "2024-03-05T06:07:08Z"}
+  - name: "zero bytes and garbage after the data with -dcv"
+    args: ["gzip", "-dcv", "mixed.gz", "b.gz"]
+    files:
+      - {"path": "mixed.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes and garbage after the data with -dcf"
+    args: ["gzip", "-dcf", "mixed.gz", "b.gz"]
+    files:
+      - {"path": "mixed.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "one byte after the data with -d"
+    args: ["gzip", "-d", "byte.gz", "b.gz"]
+    files:
+      - {"path": "byte.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "one byte after the data with -t"
+    args: ["gzip", "-t", "byte.gz", "b.gz"]
+    files:
+      - {"path": "byte.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "one byte after the data with -l"
+    args: ["gzip", "-l", "byte.gz", "b.gz"]
+    files:
+      - {"path": "byte.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "one byte after the data with -dc"
+    args: ["gzip", "-dc", "byte.gz", "b.gz"]
+    files:
+      - {"path": "byte.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "one byte after the data with -dcf"
+    args: ["gzip", "-dcf", "byte.gz", "b.gz"]
+    files:
+      - {"path": "byte.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "one byte after the data with -lf"
+    args: ["gzip", "-lf", "byte.gz", "b.gz"]
+    files:
+      - {"path": "byte.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "one byte after the data with -tf"
+    args: ["gzip", "-tf", "byte.gz", "b.gz"]
+    files:
+      - {"path": "byte.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a second member with an unknown method with -t"
+    args: ["gzip", "-t", "next.gz", "b.gz"]
+    files:
+      - {"path": "next.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sHAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a second member that is cut with -t"
+    args: ["gzip", "-t", "half.gz", "b.gz"]
+    files:
+      - {"path": "half.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sIAAAAAAAAAysp"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a second member with an unknown method with -tv"
+    args: ["gzip", "-tv", "next.gz", "b.gz"]
+    files:
+      - {"path": "next.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sHAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a second member that is cut with -tv"
+    args: ["gzip", "-tv", "half.gz", "b.gz"]
+    files:
+      - {"path": "half.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sIAAAAAAAAAysp"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a second member with an unknown method with -dc"
+    args: ["gzip", "-dc", "next.gz", "b.gz"]
+    files:
+      - {"path": "next.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sHAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a second member that is cut with -dc"
+    args: ["gzip", "-dc", "half.gz", "b.gz"]
+    files:
+      - {"path": "half.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sIAAAAAAAAAysp"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a second member with an unknown method with -l"
+    args: ["gzip", "-l", "next.gz", "b.gz"]
+    files:
+      - {"path": "next.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sHAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a second member that is cut with -l"
+    args: ["gzip", "-l", "half.gz", "b.gz"]
+    files:
+      - {"path": "half.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sIAAAAAAAAAysp"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "damaged data with -dv"
+    args: ["gzip", "-dv", "crc.gz", "b.gz"]
+    files:
+      - {"path": "crc.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "damaged data with -dkf"
+    args: ["gzip", "-dkf", "cut.gz", "b.gz"]
+    files:
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "damaged data with -q"
+    args: ["gzip", "-dq", "cut.gz", "b.gz"]
+    files:
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a damaged file whose output is there"
+    args: ["gzip", "-d", "crc.gz", "b.gz"]
+    files:
+      - {"path": "crc.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+      - {"path": "crc", "data64": "b2xkCg=="}
+  - name: "garbage and then damaged data"
+    args: ["gzip", "-t", "junk.gz", "not.gz", "cut.gz", "b.gz"]
+    files:
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "not.gz", "data64": "dGV4dAo="}
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "-l counts a missing file for the totals"
+    args: ["gzip", "-l", "a.gz", "nosuch.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+  - name: "a wrong checksum on the standard input before a file with -d"
+    args: ["gzip", "-d", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong checksum on the standard input before a file with -tv"
+    args: ["gzip", "-tv", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong checksum on the standard input before a file with -l"
+    args: ["gzip", "-l", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong checksum on the standard input before a file with -dcf"
+    args: ["gzip", "-dcf", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file on the standard input before a file with -d"
+    args: ["gzip", "-d", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file on the standard input before a file with -tv"
+    args: ["gzip", "-tv", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file on the standard input before a file with -l"
+    args: ["gzip", "-l", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file on the standard input before a file with -dcf"
+    args: ["gzip", "-dcf", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "another format on the standard input before a file with -d"
+    args: ["gzip", "-d", "-", "b.gz"]
+    stdin64: "dGV4dAo="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "another format on the standard input before a file with -tv"
+    args: ["gzip", "-tv", "-", "b.gz"]
+    stdin64: "dGV4dAo="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "another format on the standard input before a file with -l"
+    args: ["gzip", "-l", "-", "b.gz"]
+    stdin64: "dGV4dAo="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "another format on the standard input before a file with -dcf"
+    args: ["gzip", "-dcf", "-", "b.gz"]
+    stdin64: "dGV4dAo="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method on the standard input before a file with -d"
+    args: ["gzip", "-d", "-", "b.gz"]
+    stdin64: "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method on the standard input before a file with -tv"
+    args: ["gzip", "-tv", "-", "b.gz"]
+    stdin64: "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method on the standard input before a file with -l"
+    args: ["gzip", "-l", "-", "b.gz"]
+    stdin64: "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method on the standard input before a file with -dcf"
+    args: ["gzip", "-dcf", "-", "b.gz"]
+    stdin64: "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes at the end on the standard input before a file with -d"
+    args: ["gzip", "-d", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes at the end on the standard input before a file with -tv"
+    args: ["gzip", "-tv", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes at the end on the standard input before a file with -l"
+    args: ["gzip", "-l", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes at the end on the standard input before a file with -dcf"
+    args: ["gzip", "-dcf", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage at the end on the standard input before a file with -d"
+    args: ["gzip", "-d", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage at the end on the standard input before a file with -tv"
+    args: ["gzip", "-tv", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage at the end on the standard input before a file with -l"
+    args: ["gzip", "-l", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage at the end on the standard input before a file with -dcf"
+    args: ["gzip", "-dcf", "-", "b.gz"]
+    stdin64: "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="
+    files:
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}

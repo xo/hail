@@ -87,6 +87,16 @@ func fakeProcs() (*hostProcs, *fakeSource) {
 	return h, src
 }
 
+func TestHostProcsUserName(t *testing.T) {
+	h, src := fakeProcs()
+	src.procs[2].user = "DWM-1"
+	for pid, want := range map[int]string{1: "DWM-1", 50: "", 99: ""} {
+		if got, ok := h.UserName(pid); got != want || ok != (want != "") {
+			t.Errorf("process %d: got %q, %v, want %q", pid, got, ok, want)
+		}
+	}
+}
+
 func TestHostProcsFiles(t *testing.T) {
 	h, _ := fakeProcs()
 	for _, test := range []struct {

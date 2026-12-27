@@ -3470,3 +3470,84 @@ cases:
     data: |
       hello
     mode: "644"
+- name: a wrong checksum between two files
+  stdout: ""
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: a cut file between two files
+  stdout: ""
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: a file of another format between two files
+  stdout: ""
+  stderr: "\ngzip: not.gz: not in gzip format\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: not.gz
+    data: |
+      text
+    mode: "644"
+- name: garbage after the data between two files
+  stdout: ""
+  stderr: "\ngzip: junk.gz: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: junk
+    data: |
+      one
+    mode: "644"
+- name: zero bytes after the data between two files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: zeros
+    data: |
+      one
+    mode: "644"

@@ -434,8 +434,8 @@ func (f *finder) uses(procs applet.Procs, p *proc.Proc, t target) int {
 func (f *finder) userName(p *proc.Proc) string {
 	uid := p.IDs("Uid")[0]
 	if uid < 0 {
-		// Windows has no IDs of users.
-		return "?"
+		// Not every user of Windows has a number.
+		return proc.Account(f.inv.Host.Procs, p.PID)
 	}
 	if users := f.inv.Host.Users; users != nil {
 		if u, err := users.LookupUser("", uid, true); err == nil {

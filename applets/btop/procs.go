@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/xo/hail/applets/internal/proc"
 )
 
 // process is what btop knows about a process.
@@ -162,7 +164,12 @@ func (c *collector) describe(p *process) {
 			break
 		}
 	}
-	p.user = c.userName(uid)
+	if uid < 0 {
+		// Not every user of Windows has a number.
+		p.user = proc.Account(procs, p.pid)
+	} else {
+		p.user = c.userName(uid)
+	}
 }
 
 // learnPage finds the size of a page from the size of a process in bytes and

@@ -7,5 +7,5 @@ package all
 import "github.com/xo/hail/applets/sshadd"
 
 func init() {
-	add(sshadd.SshAdd)
+	add(sshadd.SSHAdd)
 }

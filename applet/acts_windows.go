@@ -6,6 +6,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"github.com/xo/hail/internal/winprio"
 	"github.com/xo/hail/proc"
 )
 
@@ -47,19 +48,18 @@ func (p systemPriority) Priority(which, who int) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("reading the priority class: %w", err)
 	}
-	return niceOfClass(class), nil
+	return winprio.OfClass(class), nil
 }
 
 // SetPriority sets the priority class of the process who to the one for the
-// nice value prio. Windows gives the class of real time only to a user with
-// the right to it, and the class HIGH_PRIORITY_CLASS in its place to others.
+// nice value prio.
 func (p systemPriority) SetPriority(which, who, prio int) error {
 	h, err := p.open(which, who, windows.PROCESS_SET_INFORMATION)
 	if err != nil {
 		return err
 	}
 	defer windows.CloseHandle(h)
-	if err := windows.SetPriorityClass(h, classOfNice(prio)); err != nil {
+	if err := windows.SetPriorityClass(h, winprio.Class(prio)); err != nil {
 		return fmt.Errorf("setting the priority class: %w", windowsProcError(err))
 	}
 	return nil

@@ -31,6 +31,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"github.com/xo/hail/internal/winprio"
 )
 
 // sysProcess is what a build by Go for Windows keeps of a child.
@@ -110,6 +112,13 @@ func start(path string, argv []string, attr *Attr) (*Process, error) {
 	if group {
 		flags |= windows.CREATE_NEW_PROCESS_GROUP
 	}
+	if n := attr.Settings.Nice; n != 0 {
+		class, err := niceClass(n)
+		if err != nil {
+			return nil, &AttrError{Setting: SettingNice, Err: err}
+		}
+		flags |= class
+	}
 	cmd := &exec.Cmd{
 		Path:        app,
 		Args:        argv,
@@ -140,6 +149,18 @@ func start(path string, argv []string, attr *Attr) (*Process, error) {
 	}
 	children.Store(p.Pid, p)
 	return p, nil
+}
+
+// niceClass returns the priority class of a child whose niceness is that of
+// hail and n more. Windows starts a child in a class that its parent may ask
+// for without a right of its own, and winprio never gives the class of real
+// time.
+func niceClass(n int) (uint32, error) {
+	class, err := windows.GetPriorityClass(windows.CurrentProcess())
+	if err != nil {
+		return 0, fmt.Errorf("reading the priority class: %w", err)
+	}
+	return winprio.Class(winprio.OfClass(class) + n), nil
 }
 
 // comspec returns the path of cmd.exe: COMSPEC of the environment of the

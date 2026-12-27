@@ -24,8 +24,8 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
-// Sshd is the applet sshd.
-var Sshd = &applet.Command{Name: "sshd", Run: run}
+// SSHD is the applet sshd.
+var SSHD = &applet.Command{Name: "sshd", Run: run}
 
 // optstring is the string of getopt of sshd. A letter before ':' takes a
 // value.
@@ -115,13 +115,19 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	for _, n := range f.notices {
 		s.logf(levelInfo, "%s", n)
 	}
-	if err := s.serve(ctx, o.debug > 0); err != nil {
+	wctx, stop := s.watch(ctx)
+	defer stop()
+	if err := s.serve(wctx, o.debug > 0); err != nil {
 		return applet.Exit(statusConfig)
 	}
-	if ctx.Err() != nil {
+	var sig exitSignal
+	switch {
+	case ctx.Err() != nil:
 		return applet.Canceled(ctx)
+	case !errors.As(context.Cause(wctx), &sig):
+		return applet.Exit(0)
 	}
-	return applet.Exit(0)
+	return sig.result()
 }
 
 // detach starts sshd again as a process of its own, in a new session, and

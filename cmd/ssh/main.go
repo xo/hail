@@ -9,5 +9,5 @@ import (
 )
 
 func main() {
-	applet.Main(ssh.Ssh)
+	applet.Main(ssh.SSH)
 }

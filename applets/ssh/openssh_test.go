@@ -106,7 +106,7 @@ func TestOpenSSHForward(t *testing.T) {
 		"-L", fmt.Sprintf("%d:127.0.0.1:%d", local, echo), "-D", strconv.Itoa(socks),
 		"-R", fmt.Sprintf("%d:127.0.0.1:%d", remote, echo), "-L", fmt.Sprintf("%s:127.0.0.1:%d", e.path("sock"), echo), target)
 	ended := make(chan int, 1)
-	go func() { ended <- Ssh.Run(ctx, e.invocation(strings.NewReader(""), io.Discard, stderr, args...)).Status }()
+	go func() { ended <- SSH.Run(ctx, e.invocation(strings.NewReader(""), io.Discard, stderr, args...)).Status }()
 	waitPort(t, local)
 	waitPort(t, remote)
 	for name, port := range map[string]int{"-L": local, "-R": remote} {

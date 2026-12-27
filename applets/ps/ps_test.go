@@ -405,3 +405,32 @@ func TestThreadOrder(t *testing.T) {
 		}
 	}
 }
+
+// namedProcs is a part Procs that names the user of the process 1, as that
+// of Windows names a user without a number.
+type namedProcs struct{ *applet.FileProcs }
+
+func (namedProcs) UserName(pid int) (string, bool) { return "TrustedInstaller", pid == 1 }
+
+// TestUserName checks the user of a process without the number of a user.
+func TestUserName(t *testing.T) {
+	mem, clock := memProc(t)
+	writeFile(t, mem, "proc/1/status", "Uid:\t-1\t-1\t-1\t-1\n")
+	for _, tt := range []struct {
+		procs applet.Procs
+		want  string
+	}{
+		{namedProcs{&applet.FileProcs{FS: mem}}, "TrustedInstaller\n"},
+		{&applet.FileProcs{FS: mem}, "?\n"},
+	} {
+		var out bytes.Buffer
+		inv := &applet.Invocation{
+			Args: []string{"ps", "-o", "user:20=", "-p", "1"}, Stdout: &out, Stderr: &out,
+			FS: mem, Dir: "/", Env: applet.Environ{"LC_ALL=C", "TZ=UTC"},
+			Host: applet.Host{Procs: tt.procs, Clock: clock, Users: &applet.FileUsers{FS: mem, Process: &applet.IDs{}}},
+		}
+		if st := Ps.Run(context.Background(), inv).Status; out.String() != tt.want || st != 0 {
+			t.Errorf("got %q, %d, want %q", out.String(), st, tt.want)
+		}
+	}
+}

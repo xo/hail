@@ -338,3 +338,104 @@ cases:
     skip: "the tests in memory have no runner of programs"
     files:
       - {path: "a.gz", data64: "H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA=="}
+  - name: "a wrong checksum between two files with -n"
+    args: ["zgrep", "-n", "o", "a.gz", "crc.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "crc.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong checksum between two files with -c"
+    args: ["zgrep", "-c", "o", "a.gz", "crc.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "crc.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong checksum between two files with -l"
+    args: ["zgrep", "-l", "o", "a.gz", "crc.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "crc.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a wrong checksum between two files with -L"
+    args: ["zgrep", "-L", "o", "a.gz", "crc.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "crc.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file between two files with -n"
+    args: ["zgrep", "-n", "o", "a.gz", "cut.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file between two files with -c"
+    args: ["zgrep", "-c", "o", "a.gz", "cut.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file between two files with -l"
+    args: ["zgrep", "-l", "o", "a.gz", "cut.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file between two files with -L"
+    args: ["zgrep", "-L", "o", "a.gz", "cut.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method between two files with -n"
+    args: ["zgrep", "-n", "o", "a.gz", "method.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "method.gz", "data64": "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method between two files with -c"
+    args: ["zgrep", "-c", "o", "a.gz", "method.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "method.gz", "data64": "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method between two files with -l"
+    args: ["zgrep", "-l", "o", "a.gz", "method.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "method.gz", "data64": "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "an unknown method between two files with -L"
+    args: ["zgrep", "-L", "o", "a.gz", "method.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "method.gz", "data64": "H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data between two files with -n"
+    args: ["zgrep", "-n", "o", "a.gz", "junk.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data between two files with -c"
+    args: ["zgrep", "-c", "o", "a.gz", "junk.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data between two files with -l"
+    args: ["zgrep", "-l", "o", "a.gz", "junk.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data between two files with -L"
+    args: ["zgrep", "-L", "o", "a.gz", "junk.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a damaged file without a match"
+    args: ["zgrep", "x", "cut.gz", "b.gz"]
+    files:
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}

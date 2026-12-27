@@ -172,12 +172,13 @@ func (r *row) wchan() string {
 	return s
 }
 
-// userName returns the name of the user uid, or its number when it has
-// none.
-func (ps *lister) userName(uid int) string {
+// userName returns the name of the user uid of the process, or its number
+// when it has no name.
+func (r *row) userName(uid int) string {
+	ps := r.ps
 	if uid < 0 {
-		// Windows has no IDs of users.
-		return "?"
+		// Not every user of Windows has a number.
+		return proc.Account(ps.inv.Host.Procs, r.p.PID)
 	}
 	if s, ok := ps.users[uid]; ok {
 		return s

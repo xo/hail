@@ -167,9 +167,11 @@ func badLine(format string, args ...any) error {
 	return &configError{fmt.Sprintf(format, args...), statusConfig}
 }
 
-// The status of an error of the configuration, and of any other error.
+// The status of an error of the configuration, of the end by SIGQUIT, and of
+// any other error.
 const (
 	statusConfig = 255
+	statusSignal = 255
 	statusError  = 1
 )
 

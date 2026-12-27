@@ -26,8 +26,8 @@ import (
 	"github.com/xo/hail/applets/internal/sshkey"
 )
 
-// SshKeygen is the applet ssh-keygen.
-var SshKeygen = &applet.Command{Name: "ssh-keygen", Run: run}
+// SSHKeygen is the applet ssh-keygen.
+var SSHKeygen = &applet.Command{Name: "ssh-keygen", Run: run}
 
 // optstring holds the flags of ssh-keygen. A letter before ':' takes a
 // value.

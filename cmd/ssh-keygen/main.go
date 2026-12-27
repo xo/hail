@@ -9,5 +9,5 @@ import (
 )
 
 func main() {
-	applet.Main(sshkeygen.SshKeygen)
+	applet.Main(sshkeygen.SSHKeygen)
 }

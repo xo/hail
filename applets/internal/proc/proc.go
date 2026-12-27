@@ -300,6 +300,20 @@ func (p *Proc) Terminal() string {
 	return "?"
 }
 
+// Account returns the name of the user of the process pid when that user has
+// no number, as some services of Windows have none, or "?" when the system
+// does not say who the user is.
+func Account(procs applet.Procs, pid int) string {
+	if n, ok := procs.(interface {
+		UserName(pid int) (string, bool)
+	}); ok {
+		if s, ok := n.UserName(pid); ok {
+			return s
+		}
+	}
+	return "?"
+}
+
 // CommLen returns the most bytes of the name of a command that the system
 // keeps: 15 on Linux. A name of that length can be the start of a longer
 // one.
@@ -322,14 +336,17 @@ func sameName(a, b string, windows bool) bool {
 	if a == b || !windows {
 		return a == b
 	}
+	return strings.EqualFold(TrimExe(a), TrimExe(b))
+}
+
+// TrimExe returns the name s of a program of Windows without the suffix
+// ".exe", in any case.
+func TrimExe(s string) string {
 	const suffix = ".exe"
-	trim := func(s string) string {
-		if n := len(s) - len(suffix); n > 0 && strings.EqualFold(s[n:], suffix) {
-			return s[:n]
-		}
-		return s
+	if n := len(s) - len(suffix); n > 0 && strings.EqualFold(s[n:], suffix) {
+		return s[:n]
 	}
-	return strings.EqualFold(trim(a), trim(b))
+	return s
 }
 
 // Base returns the last element of the path p, as path.Base does. On

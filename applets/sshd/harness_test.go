@@ -27,8 +27,15 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
-// TestMain lets the binary of the tests be the starter of the children.
+// homeVar names the home directory of the user of sshd as a process.
+const homeVar = "HAIL_TEST_SSHD_HOME"
+
+// TestMain lets the binary of the tests be the starter of the children, and
+// the program sshd.
 func TestMain(m *testing.M) {
+	if home := os.Getenv(homeVar); home != "" && os.Args[0] == "sshd" {
+		applet.Main(inHome(home))
+	}
 	proc.RunStarter(os.Args)
 	os.Exit(m.Run())
 }
@@ -58,7 +65,7 @@ func (u homeUsers) LookupGroup(string, int, bool) (applet.Group, error) {
 func inHome(home string) *applet.Command {
 	return &applet.Command{Name: "sshd", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
 		inv.Host.Users = homeUsers{home: home, uid: os.Getuid()}
-		return Sshd.Run(ctx, inv)
+		return SSHD.Run(ctx, inv)
 	}}
 }
 
@@ -221,7 +228,7 @@ func (e *env) start(config ...string) {
 	inv := e.invocation(strings.NewReader(""), io.Discard, e.log, nil,
 		"sshd", "-D", "-e", "-f", cfg, "-h", e.path("host"), "-o", "ListenAddress=127.0.0.1", "-p", strconv.Itoa(e.port))
 	ended := make(chan applet.Result, 1)
-	go func() { ended <- Sshd.Run(ctx, inv) }()
+	go func() { ended <- SSHD.Run(ctx, inv) }()
 	log := e.log
 	e.stop = func() applet.Result {
 		cancel()
@@ -275,7 +282,7 @@ func hailSSH(e *env, stdin string, args ...string) result {
 	defer cancel()
 	stdout, stderr := &lockedBuffer{}, &lockedBuffer{}
 	argv := append(append([]string{"ssh"}, e.flags()...), args...)
-	res := sshapplet.Ssh.Run(ctx, e.invocation(strings.NewReader(stdin), stdout, stderr, []string{"LC_TEST=sent"}, argv...))
+	res := sshapplet.SSH.Run(ctx, e.invocation(strings.NewReader(stdin), stdout, stderr, []string{"LC_TEST=sent"}, argv...))
 	if ctx.Err() != nil {
 		e.t.Fatalf("ssh %q did not end: %s", args, stderr)
 	}

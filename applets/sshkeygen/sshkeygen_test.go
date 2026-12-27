@@ -26,7 +26,7 @@ func TestMain(m *testing.M) {
 // TestGolden runs the cases of ssh-keygen and compares the answers with
 // OpenSSH.
 func TestGolden(t *testing.T) {
-	applettest.Golden(t, SshKeygen)
+	applettest.Golden(t, SSHKeygen)
 }
 
 // testUsers is a database of users where the user of the process has the
@@ -53,7 +53,7 @@ func runApplet(t testing.TB, dir, stdin string, args ...string) (string, string,
 	inv.Host.Users = testUsers{Users: inv.Host.Users, home: dir}
 	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
 	defer cancel()
-	res := SshKeygen.Run(ctx, inv)
+	res := SSHKeygen.Run(ctx, inv)
 	return stdout.String(), stderr.String(), res.Status
 }
 
@@ -369,7 +369,7 @@ func FuzzRun(f *testing.F) {
 			Name: "fuzz", Args: append([]string{"ssh-keygen"}, argv...), Stdin: stdin, Env: []string{"HOME=/w"},
 			Files: []applettest.File{{Path: "k", Data: file, Mode: "600"}},
 		}
-		if _, err := applettest.Run(SshKeygen, c); err != nil {
+		if _, err := applettest.Run(SSHKeygen, c); err != nil {
 			t.Error(err)
 		}
 	})

@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -254,6 +255,9 @@ type matcher struct {
 	// skips holds the processes that are left out: pgrep itself and,
 	// with -A, its ancestors.
 	skips []int
+	// trim is true when the pattern matches a name without ".exe", and
+	// suffix when it matches the whole name too.
+	trim, suffix bool
 	// ns holds the namespaces that a process must share with --ns.
 	ns map[string]string
 }
@@ -313,24 +317,11 @@ func (m *matcher) prepare(operands []string) (res applet.Result, ok bool) {
 		}
 	}
 	if len(operands) == 1 {
-		pat := operands[0]
-		m.long = !o.full && len(pat) > proc.CommLen(inv.Host.Procs)
-		if o.exact {
-			pat = "^(" + pat + ")$"
-		}
-		flags := regex.Extended
-		if o.icase {
-			flags |= regex.ICase
-		}
-		if inv.UTF8() {
-			flags |= regex.UTF8
-		}
-		re, err := regex.Compile(pat, flags)
-		if err != nil {
+		m.long = !o.full && len(operands[0]) > proc.CommLen(inv.Host.Procs)
+		if err := m.compile(operands[0], runtime.GOOS == "windows"); err != nil {
 			inv.Errorf("regex error: %s", err)
 			return applet.Exit(statusUsage), false
 		}
-		m.re = re
 	}
 	if self, whole := proc.Self(inv); whole {
 		m.skips = append(m.skips, self)
@@ -562,12 +553,50 @@ func (m *matcher) match(p *proc.Proc) bool {
 	if m.re == nil {
 		return true
 	}
-	text := p.Comm
 	if o.full {
 		if args := p.Cmdline(); len(args) > 0 {
-			text = strings.Join(args, " ")
+			return m.matchText(strings.Join(args, " "))
 		}
+		return m.matchText(p.Comm)
 	}
+	return m.matchName(p.Comm)
+}
+
+// compile compiles the pattern pat. On Windows, a pattern for a name matches
+// in any case, as the system finds a program.
+func (m *matcher) compile(pat string, windows bool) error {
+	if windows && !m.o.full {
+		m.trim, m.o.icase = true, true
+		// A pattern that has the suffix matches the whole name too.
+		m.suffix = strings.Contains(strings.ToLower(pat), ".exe")
+	}
+	if m.o.exact {
+		pat = "^(" + pat + ")$"
+	}
+	flags := regex.Extended
+	if m.o.icase {
+		flags |= regex.ICase
+	}
+	if m.inv.UTF8() {
+		flags |= regex.UTF8
+	}
+	re, err := regex.Compile(pat, flags)
+	m.re = re
+	return err
+}
+
+// matchName reports whether the pattern matches the name comm of a command.
+// On Windows, it matches the name without the suffix ".exe", so that "exe"
+// does not match every program.
+func (m *matcher) matchName(comm string) bool {
+	if !m.trim {
+		return m.matchText(comm)
+	}
+	return m.matchText(proc.TrimExe(comm)) || m.suffix && m.matchText(comm)
+}
+
+// matchText reports whether the pattern matches text.
+func (m *matcher) matchText(text string) bool {
 	match, err := m.re.Match(text)
 	if err != nil {
 		m.err = err

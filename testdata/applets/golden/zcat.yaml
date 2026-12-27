@@ -2280,3 +2280,86 @@ cases:
   - path: a.gz
     data64: H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA==
     mode: "644"
+- name: a wrong checksum between two files
+  stdout: |
+    one
+    one
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: a cut file between two files
+  stdout: |
+    one
+    one
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: a file of another format between two files
+  stdout: |
+    one
+    two
+  stderr: "\ngzip: not.gz: not in gzip format\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: not.gz
+    data: |
+      text
+    mode: "644"
+- name: garbage after the data between two files
+  stdout: |
+    one
+    one
+    two
+  stderr: "\ngzip: junk.gz: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+- name: zero bytes after the data between two files
+  stdout: |
+    one
+    one
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: zeros.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA
+    mode: "644"

@@ -349,19 +349,6 @@ func TestWinEnviron(t *testing.T) {
 	equal(t, "environment", winEnviron(b), []string{"A=1", "B=\u00e9\U0001f600"})
 }
 
-func TestNiceOfClass(t *testing.T) {
-	for nice, want := range map[int]int{-20: -20, -19: -15, -11: -15, -10: -5, -1: -5, 0: 0, 1: 10, 14: 10, 15: 19, 19: 19} {
-		if got := niceOfClass(classOfNice(nice)); got != want {
-			t.Errorf("nice %d: got %d, want %d", nice, got, want)
-		}
-	}
-	for priority, want := range map[int]int{24: -20, 13: -15, 11: -5, 8: 0, 9: 0, 6: 10, 4: 19, 0: 19} {
-		if got := niceOf(priority); got != want {
-			t.Errorf("base priority %d: got %d, want %d", priority, got, want)
-		}
-	}
-}
-
 func TestWinProtection(t *testing.T) {
 	for protect, want := range map[uint32]string{1: "---p", 2: "r--p", 4: "rw-p", 8: "rw-p", 0x10: "--xp", 0x20: "r-xp", 0x40: "rwxp", 0x104: "rw-p"} {
 		if got := winProtection(protect, false); got != want {

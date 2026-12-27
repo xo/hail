@@ -30,8 +30,8 @@ import (
 	"github.com/xo/hail/applets/internal/sshkey"
 )
 
-// SshAgent is the applet ssh-agent.
-var SshAgent = &applet.Command{Name: "ssh-agent", Run: run}
+// SSHAgent is the applet ssh-agent.
+var SSHAgent = &applet.Command{Name: "ssh-agent", Run: run}
 
 // optstring holds the flags of ssh-agent. A letter before ':' takes a
 // value.

@@ -30,7 +30,7 @@ func (oneUser) LookupUser(name string, id int, byID bool) (applet.User, error) {
 func TestGolden(t *testing.T) {
 	applettest.Golden(t, &applet.Command{Name: "ssh", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
 		inv.Host.Users = oneUser{inv.Host.Users}
-		return Ssh.Run(ctx, inv)
+		return SSH.Run(ctx, inv)
 	}})
 }
 

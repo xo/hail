@@ -9,5 +9,5 @@ import (
 )
 
 func main() {
-	applet.Main(sshagent.SshAgent)
+	applet.Main(sshagent.SSHAgent)
 }

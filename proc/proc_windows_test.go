@@ -8,6 +8,7 @@ package proc
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -231,6 +232,30 @@ func TestWindowsGroup(t *testing.T) {
 			t.Errorf("process %d still runs", p.Pid)
 			_ = windows.TerminateJobObject(p.sys.job, 1)
 		}
+	}
+}
+
+// TestWindowsNice checks the priority class of a child with a niceness, which
+// is never that of real time.
+func TestWindowsNice(t *testing.T) {
+	for n, want := range map[int]uint32{0: windows.NORMAL_PRIORITY_CLASS, -20: windows.HIGH_PRIORITY_CLASS, -40: windows.HIGH_PRIORITY_CLASS, 10: windows.BELOW_NORMAL_PRIORITY_CLASS, 19: windows.IDLE_PRIORITY_CLASS} {
+		p, _ := startHelper(t, "sleep", nil, func(a *Attr) { a.Settings.Nice = n })
+		h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, uint32(p.Pid))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := windows.GetPriorityClass(h)
+		if err != nil || got != want {
+			t.Errorf("nice %d: got the class %#x, %v, want %#x", n, got, err, want)
+		}
+		_ = windows.CloseHandle(h)
+		_ = Kill(p.Pid, syscall.SIGKILL)
+		_, _ = p.Wait()
+	}
+	_, err := Start("ping", []string{"ping"}, &Attr{Settings: Settings{Nice: 1, SetUID: true}})
+	var ae *AttrError
+	if !errors.As(err, &ae) || ae.Setting != SettingUID {
+		t.Errorf("a user ID: got %v", err)
 	}
 }
 

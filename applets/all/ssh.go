@@ -7,5 +7,5 @@ package all
 import "github.com/xo/hail/applets/ssh"
 
 func init() {
-	add(ssh.Ssh)
+	add(ssh.SSH)
 }

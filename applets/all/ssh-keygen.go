@@ -7,5 +7,5 @@ package all
 import "github.com/xo/hail/applets/sshkeygen"
 
 func init() {
-	add(sshkeygen.SshKeygen)
+	add(sshkeygen.SSHKeygen)
 }

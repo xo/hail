@@ -39,7 +39,7 @@ import (
 // reference, and the program ssh-agent, which starts itself again.
 func TestMain(m *testing.M) {
 	if len(os.Args) > 1 && os.Args[1] == "--applet=ssh-agent" {
-		applet.MainArgs(SshAgent, append([]string{"ssh-agent"}, os.Args[2:]...), false)
+		applet.MainArgs(SSHAgent, append([]string{"ssh-agent"}, os.Args[2:]...), false)
 	}
 	proc.RunStarter(os.Args)
 	os.Exit(m.Run())
@@ -48,7 +48,7 @@ func TestMain(m *testing.M) {
 // TestGolden runs the cases of ssh-agent and compares the answers with
 // OpenSSH.
 func TestGolden(t *testing.T) {
-	applettest.Golden(t, SshAgent)
+	applettest.Golden(t, SSHAgent)
 }
 
 // clock is a clock that stands still until a test moves it. A sleep ends at
@@ -603,9 +603,9 @@ func TestInterop(t *testing.T) {
 		agent, add *applet.Command
 	}{
 		{"OpenSSH alone", nil, nil},
-		{"ssh-add of hail", nil, sshadd.SshAdd},
-		{"ssh-agent of hail", SshAgent, nil},
-		{"hail alone", SshAgent, sshadd.SshAdd},
+		{"ssh-add of hail", nil, sshadd.SSHAdd},
+		{"ssh-agent of hail", SSHAgent, nil},
+		{"hail alone", SSHAgent, sshadd.SSHAdd},
 	}
 	var want []string
 	for _, p := range pairs {
@@ -682,7 +682,7 @@ func TestProcess(t *testing.T) {
 	if err := sshkey.SavePrivate(inv, key, k, sshkey.MarshalOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, errOut, st := g.run(t, sshadd.SshAdd, "", "ssh-add", key); st != 0 {
+	if _, errOut, st := g.run(t, sshadd.SSHAdd, "", "ssh-add", key); st != 0 {
 		t.Fatalf("ssh-add = %d, %s", st, errOut)
 	}
 	// SIGUSR1 drops the keys.
@@ -691,7 +691,7 @@ func TestProcess(t *testing.T) {
 	}
 	left := ""
 	for range 200 {
-		if left, _, _ = g.run(t, sshadd.SshAdd, "", "ssh-add", "-l"); strings.HasPrefix(left, "The agent has no") {
+		if left, _, _ = g.run(t, sshadd.SSHAdd, "", "ssh-add", "-l"); strings.HasPrefix(left, "The agent has no") {
 			break
 		}
 		time.Sleep(10 * time.Millisecond)
@@ -775,13 +775,13 @@ func TestStale(t *testing.T) {
 	dead, live := make(mine+"dead", false, old), make(mine+"live", true, old)
 	young, other := make(mine+"young", false, time.Now()), make("s.other.dead", false, old)
 	exists := func(p string) bool { _, err := os.Lstat(p); return err == nil }
-	if out, errOut, st := h.run(t, SshAgent, "", "ssh-agent", "-u"); st != 0 {
+	if out, errOut, st := h.run(t, SSHAgent, "", "ssh-agent", "-u"); st != 0 {
 		t.Fatalf("-u = %d, %s%s", st, out, errOut)
 	}
 	if exists(dead) || !exists(live) || !exists(young) || !exists(other) {
 		t.Errorf("after -u: dead %t, live %t, young %t, other %t", exists(dead), exists(live), exists(young), exists(other))
 	}
-	if _, _, st := h.run(t, SshAgent, "", "ssh-agent", "-uu"); st != 0 || exists(other) || !exists(live) {
+	if _, _, st := h.run(t, SSHAgent, "", "ssh-agent", "-uu"); st != 0 || exists(other) || !exists(live) {
 		t.Errorf("after -uu: status %d, other %t, live %t", st, exists(other), exists(live))
 	}
 }
@@ -789,10 +789,10 @@ func TestStale(t *testing.T) {
 // TestHelp checks --help and --version.
 func TestHelp(t *testing.T) {
 	h := &host{dir: "/"}
-	if out, _, st := h.run(t, SshAgent, "", "ssh-agent", "--help"); st != 0 || !strings.HasPrefix(out, "Usage: ssh-agent") {
+	if out, _, st := h.run(t, SSHAgent, "", "ssh-agent", "--help"); st != 0 || !strings.HasPrefix(out, "Usage: ssh-agent") {
 		t.Errorf("--help = %d, %q", st, out)
 	}
-	if out, _, st := h.run(t, SshAgent, "", "ssh-agent", "--version"); st != 0 || !strings.HasPrefix(out, "OpenSSH_10.6p2\n") {
+	if out, _, st := h.run(t, SSHAgent, "", "ssh-agent", "--version"); st != 0 || !strings.HasPrefix(out, "OpenSSH_10.6p2\n") {
 		t.Errorf("--version = %d, %q", st, out)
 	}
 }

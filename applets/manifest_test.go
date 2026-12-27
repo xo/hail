@@ -52,6 +52,9 @@ type row struct {
 	// Package is the folder under applets/ that holds the applet, when it
 	// is written (D50).
 	Package string `yaml:"package"`
+	// Ident is the name of the variable of the applet in Go, when it does not
+	// follow from the name, such as SSH for ssh.
+	Ident string `yaml:"ident"`
 	// Job is "always" or "stdin" for an applet that an interactive shell
 	// runs as a job of its own (W83).
 	Job string `yaml:"job"`

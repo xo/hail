@@ -26,8 +26,8 @@ import (
 	"github.com/xo/hail/applets/internal/sshkey"
 )
 
-// SshAdd is the applet ssh-add.
-var SshAdd = &applet.Command{Name: "ssh-add", Run: run}
+// SSHAdd is the applet ssh-add.
+var SSHAdd = &applet.Command{Name: "ssh-add", Run: run}
 
 // optstring holds the flags of ssh-add. A letter before ':' takes a value.
 const optstring = "vkKlLNPCcdDTxXE:e:h:H:M:m:Qqs:S:t:"

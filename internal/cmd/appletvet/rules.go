@@ -373,8 +373,9 @@ var allowImports = set(
 	"github.com/xo/hail/vfs", "github.com/xo/hail/regex",
 	"github.com/xo/hail/pattern", "github.com/xo/hail/internal/cformat",
 	"github.com/xo/hail/internal/errtext",
-	"github.com/xo/hail/internal/idlist",
+	"github.com/xo/hail/internal/idlist", "github.com/xo/hail/internal/ldouble",
 	"github.com/xo/hail/internal/ptrsort",
+	"github.com/xo/hail/internal/winprio",
 	// modules of the go.mod of hail, read on 2026-12-07
 	"github.com/xo/terminfo", "github.com/xo/magic",
 	"github.com/xo/magic/compress/bzip2", "github.com/xo/magic/compress/xz",

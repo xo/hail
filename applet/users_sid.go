@@ -17,6 +17,8 @@ const (
 	sidLabel = 0x60000
 	// sidOther is the base of the SIDs of the other authorities.
 	sidOther = 0x10000
+	// sidLocalSystem is the number of the account SYSTEM.
+	sidLocalSystem = 18
 	// sidLogon is the number of the SID of a logon session.
 	sidLogon = 0xfff
 	// sidCloud is the number of an account of Microsoft Entra ID.

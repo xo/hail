@@ -7,5 +7,5 @@ package all
 import "github.com/xo/hail/applets/sshagent"
 
 func init() {
-	add(sshagent.SshAgent)
+	add(sshagent.SSHAgent)
 }

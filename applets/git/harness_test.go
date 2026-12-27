@@ -48,7 +48,7 @@ func TestMain(m *testing.M) {
 	proc.RunStarter(os.Args)
 	switch strings.TrimSuffix(filepath.Base(os.Args[0]), ".exe") {
 	case "ssh":
-		applet.Main(hailssh.Ssh)
+		applet.Main(hailssh.SSH)
 	case "git":
 		applet.Main(Git)
 	case "sh":

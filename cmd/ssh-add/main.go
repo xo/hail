@@ -9,5 +9,5 @@ import (
 )
 
 func main() {
-	applet.Main(sshadd.SshAdd)
+	applet.Main(sshadd.SSHAdd)
 }

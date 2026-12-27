@@ -746,3 +746,273 @@ cases:
   - path: a.gz
     data64: H4sIAAAAAAAC/8vPS+UqKc/nAgDmC7oSCAAAAA==
     mode: "644"
+- name: a wrong checksum between two files with -n
+  stdout: |
+    a.gz:1:one
+    crc.gz:1:one
+    b.gz:1:two
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: a wrong checksum between two files with -c
+  stdout: |
+    a.gz:1
+    crc.gz:1
+    b.gz:1
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: a wrong checksum between two files with -l
+  stdout: |
+    a.gz
+    crc.gz
+    b.gz
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: a wrong checksum between two files with -L
+  stdout: ""
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: a cut file between two files with -n
+  stdout: |
+    a.gz:1:one
+    cut.gz:1:one
+    b.gz:1:two
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: a cut file between two files with -c
+  stdout: |
+    a.gz:1
+    cut.gz:1
+    b.gz:1
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: a cut file between two files with -l
+  stdout: |
+    a.gz
+    cut.gz
+    b.gz
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: a cut file between two files with -L
+  stdout: ""
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: an unknown method between two files with -n
+  stdout: |
+    a.gz:1:one
+    b.gz:1:two
+  stderr: "gzip: method.gz: unknown method 7 -- not supported\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: method.gz
+    data64: H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: an unknown method between two files with -c
+  stdout: |
+    a.gz:1
+    method.gz:0
+    b.gz:1
+  stderr: "gzip: method.gz: unknown method 7 -- not supported\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: method.gz
+    data64: H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: an unknown method between two files with -l
+  stdout: |
+    a.gz
+    b.gz
+  stderr: "gzip: method.gz: unknown method 7 -- not supported\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: method.gz
+    data64: H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: an unknown method between two files with -L
+  stdout: |
+    method.gz
+  stderr: "gzip: method.gz: unknown method 7 -- not supported\n"
+  status: 2
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: method.gz
+    data64: H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: garbage after the data between two files with -n
+  stdout: |
+    a.gz:1:one
+    junk.gz:1:one
+    b.gz:1:two
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+- name: garbage after the data between two files with -c
+  stdout: |
+    a.gz:1
+    junk.gz:1
+    b.gz:1
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+- name: garbage after the data between two files with -l
+  stdout: |
+    a.gz
+    junk.gz
+    b.gz
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+- name: garbage after the data between two files with -L
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+- name: a damaged file without a match
+  stdout: ""
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"

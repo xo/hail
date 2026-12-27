@@ -183,3 +183,38 @@ func TestSearchLimit(t *testing.T) {
 		}
 	}
 }
+
+// TestWindowsNames checks how a pattern matches the name of a command on
+// Windows: without the suffix ".exe" and in any case.
+func TestWindowsNames(t *testing.T) {
+	for _, tt := range []struct {
+		pat     string
+		exact   bool
+		comm    string
+		want    bool
+		windows bool
+	}{
+		{"ping", true, "PING.EXE", true, true},
+		{"ping.exe", true, "PING.EXE", true, true},
+		{`Ping\.exe$`, false, "PING.EXE", true, true},
+		{"ng$", false, "PING.EXE", true, true},
+		{"pin", true, "PING.EXE", false, true},
+		{"System", true, "System", true, true},
+		{"system", true, "System", true, true},
+		// "exe" does not match every program.
+		{"exe", false, "PING.EXE", false, true},
+		{"e$", false, "PING.EXE", false, true},
+		{"exe", false, "exeter.exe", true, true},
+		{"ping", true, "PING.EXE", false, false},
+		{"ping", true, "ping.exe", false, false},
+		{"exe", false, "ping.exe", true, false},
+	} {
+		m := &matcher{inv: &applet.Invocation{}, o: options{exact: tt.exact}}
+		if err := m.compile(tt.pat, tt.windows); err != nil {
+			t.Fatal(err)
+		}
+		if got := m.matchName(tt.comm); got != tt.want || m.err != nil {
+			t.Errorf("%q, exact %v, windows %v: %s gives %v, %v", tt.pat, tt.exact, tt.windows, tt.comm, got, m.err)
+		}
+	}
+}

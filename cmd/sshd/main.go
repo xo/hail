@@ -9,5 +9,5 @@ import (
 )
 
 func main() {
-	applet.Main(sshd.Sshd)
+	applet.Main(sshd.SSHD)
 }

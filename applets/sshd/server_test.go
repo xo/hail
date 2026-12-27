@@ -1,13 +1,17 @@
 package sshd
 
 import (
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -169,7 +173,7 @@ func TestConfig(t *testing.T) {
 	for _, line := range []string{"ChrootDirectory /x", "AuthenticationMethods publickey,password", "PubkeyAuthOptions verify-required"} {
 		cfg := e.write("strict", line+"\n", 0o600)
 		stderr := &lockedBuffer{}
-		res := Sshd.Run(t.Context(), e.invocation(strings.NewReader(""), io.Discard, stderr, nil, "sshd", "-t", "-f", cfg, "-h", e.path("host")))
+		res := SSHD.Run(t.Context(), e.invocation(strings.NewReader(""), io.Discard, stderr, nil, "sshd", "-t", "-f", cfg, "-h", e.path("host")))
 		if res.Status != statusConfig || !strings.Contains(stderr.String(), "not supported") {
 			t.Errorf("%q: status %d, stderr %q", line, res.Status, stderr)
 		}
@@ -366,12 +370,12 @@ func TestHostKey(t *testing.T) {
 		t.Fatal(err)
 	}
 	stderr := &lockedBuffer{}
-	res := Sshd.Run(t.Context(), e.invocation(strings.NewReader(""), io.Discard, stderr, nil, "sshd", "-D", "-f", "none", "-h", e.path("host")))
+	res := SSHD.Run(t.Context(), e.invocation(strings.NewReader(""), io.Discard, stderr, nil, "sshd", "-D", "-f", "none", "-h", e.path("host")))
 	if res.Status != 1 || !strings.Contains(stderr.String(), "UNPROTECTED") {
 		t.Errorf("status %d, stderr %q", res.Status, stderr)
 	}
 	stderr = &lockedBuffer{}
-	res = Sshd.Run(t.Context(), e.invocation(strings.NewReader(""), io.Discard, stderr, nil, "sshd", "-Z"))
+	res = SSHD.Run(t.Context(), e.invocation(strings.NewReader(""), io.Discard, stderr, nil, "sshd", "-Z"))
 	if res.Status != 1 || !strings.HasPrefix(stderr.String(), "unknown option -- Z\r\n") || !strings.HasSuffix(stderr.String(), usageText) {
 		t.Errorf("status %d, stderr %q", res.Status, stderr)
 	}
@@ -410,7 +414,7 @@ func TestEnd(t *testing.T) {
 	ended := make(chan int, 1)
 	inv := e.invocation(strings.NewReader(""), io.Discard, log, nil, "sshd", "-d", "-f", "none", "-h", e.path("host"),
 		"-o", "ListenAddress=127.0.0.1", "-o", "PidFile=none", "-p", strconv.Itoa(e.port))
-	go func() { ended <- Sshd.Run(t.Context(), inv).Status }()
+	go func() { ended <- SSHD.Run(t.Context(), inv).Status }()
 	for range 200 {
 		if strings.Contains(log.String(), "listening") {
 			break
@@ -425,5 +429,94 @@ func TestEnd(t *testing.T) {
 		}
 	case <-time.After(10 * time.Second):
 		t.Error("-d goes on after one client")
+	}
+}
+
+// TestSignal sends signals to sshd as a process. sshd ends in order: it
+// removes the file of its process ID, and the program of a session gets
+// SIGHUP. The statuses are those of sshd of OpenSSH 10.6p2. That one starts
+// again after SIGHUP, and leaves the file after SIGINT.
+func TestSignal(t *testing.T) {
+	for _, tt := range []struct {
+		name   string
+		sig    syscall.Signal
+		status int
+	}{
+		{"TERM", syscall.SIGTERM, 0},
+		{"QUIT", syscall.SIGQUIT, 255},
+		{"HUP", syscall.SIGHUP, -1},
+		{"INT", syscall.SIGINT, -1},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			e := newEnv(t)
+			self, err := os.Executable()
+			if err != nil {
+				t.Fatal(err)
+			}
+			e.port = freePort(t)
+			e.write("known_hosts", fmt.Sprintf("[127.0.0.1]:%d %s", e.port, e.read("host.pub")), 0o600)
+			pidFile := e.path("pid")
+			cmd := exec.Command(self, "-D", "-e", "-f", "none", "-h", e.path("host"),
+				"-o", "PidFile="+pidFile, "-o", "ListenAddress=127.0.0.1", "-p", strconv.Itoa(e.port))
+			cmd.Args[0], cmd.Env = "sshd", append(os.Environ(), homeVar+"="+e.home)
+			log := &lockedBuffer{}
+			cmd.Stderr, cmd.WaitDelay = log, time.Second
+			if err := cmd.Start(); err != nil {
+				t.Fatal(err)
+			}
+			ended := make(chan struct{})
+			go func() {
+				defer close(ended)
+				_ = cmd.Wait()
+			}()
+			t.Cleanup(func() {
+				_ = cmd.Process.Kill()
+				<-ended
+			})
+			wait := func(what string, ok func() bool) {
+				t.Helper()
+				for range 500 {
+					if ok() {
+						return
+					}
+					time.Sleep(10 * time.Millisecond)
+				}
+				t.Fatalf("%s; the log of sshd:\n%s", what, log)
+			}
+			holds := func(name, want string) func() bool {
+				return func() bool {
+					data, err := os.ReadFile(name)
+					return err == nil && string(data) == want
+				}
+			}
+			wait("no process ID in the file", holds(pidFile, fmt.Sprintf("%d\n", cmd.Process.Pid)))
+			done := make(chan result, 1)
+			go func() {
+				done <- hailSSH(e, "", target, "trap 'echo hup > hup; exit' HUP; echo ready > ready; i=0; while [ $i -lt 200 ]; do sleep 0.1; i=$((i+1)); done")
+			}()
+			wait("the program does not run", holds(filepath.Join(e.home, "ready"), "ready\n"))
+			if err := cmd.Process.Signal(tt.sig); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-ended:
+			case <-time.After(10 * time.Second):
+				t.Fatalf("sshd goes on after the signal; its log:\n%s", log)
+			}
+			// ExitCode is -1 after the end by a signal.
+			if got := cmd.ProcessState.ExitCode(); got != tt.status {
+				t.Errorf("got the end %v, want the status %d", cmd.ProcessState, tt.status)
+			}
+			if want := fmt.Sprintf("Received signal %d; terminating.", int(tt.sig)); !strings.Contains(log.String(), want) {
+				t.Errorf("the log has no line %q:\n%s", want, log)
+			}
+			if _, err := os.Stat(pidFile); !errors.Is(err, fs.ErrNotExist) {
+				t.Errorf("the file of the process ID stays: %v", err)
+			}
+			wait("the program got no SIGHUP", holds(filepath.Join(e.home, "hup"), "hup\n"))
+			if r := <-done; r.status != 255 {
+				t.Errorf("the client got the status %d: %s", r.status, r.stderr)
+			}
+		})
 	}
 }

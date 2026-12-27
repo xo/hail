@@ -208,16 +208,16 @@ func (g *gatherer) process(pid int) (*process, bool) {
 		uid = r.IDs("Uid")[1]
 	}
 	return &process{
-		pid: pid, uid: uid, login: g.login(uid), comm: r.Comm,
+		pid: pid, uid: uid, login: g.login(pid, uid), comm: r.Comm,
 		ppid: int(r.Field(proc.FieldPPID)), pgid: int(r.Field(proc.FieldPGRP)),
 	}, true
 }
 
-// login returns the name of the user uid, or its number.
-func (g *gatherer) login(uid int) string {
+// login returns the name of the user uid of the process pid, or its number.
+func (g *gatherer) login(pid, uid int) string {
 	if uid < 0 {
-		// Windows has no numbers of users.
-		return "?"
+		// Not every user of Windows has a number.
+		return proc.Account(g.procs, pid)
 	}
 	if s, ok := g.logins[uid]; ok {
 		return s

@@ -265,27 +265,3 @@ func (w windowsUsers) LoginName() (string, error) {
 	}
 	return cmp.Or(u.Name, os.Getenv("USERNAME")), nil
 }
-
-// processUID returns the number of the user of the process pid, or noID when
-// Windows does not let hail read it.
-func processUID(pid int) int {
-	a, err := ofProcess()
-	if err != nil {
-		return noID
-	}
-	h, err := openProcess(pid, windows.PROCESS_QUERY_LIMITED_INFORMATION)
-	if err != nil {
-		return noID
-	}
-	defer windows.CloseHandle(h)
-	var token windows.Token
-	if err := windows.OpenProcessToken(h, windows.TOKEN_QUERY, &token); err != nil {
-		return noID
-	}
-	defer token.Close()
-	usr, err := token.GetTokenUser()
-	if err != nil {
-		return noID
-	}
-	return sidNumber(sidOf(usr.User.Sid), a.machine)
-}

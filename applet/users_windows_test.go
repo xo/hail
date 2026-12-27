@@ -3,9 +3,12 @@ package applet
 import (
 	"errors"
 	"os"
+	"os/exec"
 	"os/user"
 	"strings"
 	"testing"
+
+	"golang.org/x/sys/windows"
 )
 
 // TestWindowsUsers compares the part Users with the package os/user for the
@@ -52,7 +55,53 @@ func TestWindowsUsers(t *testing.T) {
 	if _, err := u.LookupUser("", noID, true); !errors.Is(err, ErrNotFound) {
 		t.Errorf("no number: %v", err)
 	}
-	if got := processUID(os.Getpid()); got != ids.UID {
-		t.Errorf("the process has the user %d, want %d", got, ids.UID)
+	if got, name := newProcAccounts().of(os.Getpid()); got != ids.UID || name != "" {
+		t.Errorf("the process has the user %d %q, want %d", got, name, ids.UID)
+	}
+}
+
+// TestWindowsAccounts checks the users of the processes of the system. Each
+// process whose token opens has a number or a name. An administrator can open
+// the token of a service.
+func TestWindowsAccounts(t *testing.T) {
+	infos, err := windowsSource{}.list()
+	if err != nil {
+		t.Fatal(err)
+	}
+	services := 0
+	for _, p := range infos {
+		t.Logf("%6d %-30s %7d %s", p.pid, p.comm, p.uids[0], p.user)
+		if p.uids[0] == noID && p.user == "" && processSID(p.pid) != nil {
+			t.Errorf("%s (%d) has no user", p.comm, p.pid)
+		}
+		if p.pid == windowsSystem && p.uids[0] != sidLocalSystem {
+			t.Errorf("the kernel has the user %d, want %d", p.uids[0], sidLocalSystem)
+		}
+		if p.comm == "svchost.exe" && p.uids[0] == sidLocalSystem {
+			services++
+		}
+	}
+	if windows.GetCurrentProcessToken().IsElevated() && services == 0 {
+		t.Error("no service has the user SYSTEM")
+	}
+}
+
+// TestWindowsPriority sets the lowest nice value on a child.
+func TestWindowsPriority(t *testing.T) {
+	cmd := exec.Command("ping", "-n", "30", "127.0.0.1")
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+	}()
+	for _, tt := range [][2]int{{-20, -15}, {5, 10}, {0, 0}} {
+		if err := (systemPriority{}).SetPriority(PrioProcess, cmd.Process.Pid, tt[0]); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := (systemPriority{}).Priority(PrioProcess, cmd.Process.Pid); err != nil || got != tt[1] {
+			t.Errorf("nice %d: got %d, %v, want %d", tt[0], got, err, tt[1])
+		}
 	}
 }

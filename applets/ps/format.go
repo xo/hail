@@ -143,7 +143,7 @@ func findColumn(name string) *column {
 		if name == "uname" {
 			header = "USER"
 		}
-		c := textColumn(header, 8, left, func(r *row) string { return r.ps.userName(f(r)) })
+		c := textColumn(header, 8, left, func(r *row) string { return r.userName(f(r)) })
 		c.key = func(r *row) int64 { return int64(f(r)) }
 		return c
 	case "group", "egroup", "rgroup", "sgroup", "fgroup":

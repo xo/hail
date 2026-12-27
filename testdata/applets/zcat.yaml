@@ -130,3 +130,33 @@ cases:
     args: ["zcat", "-S", "", "a.gz"]
     files:
       - {"path": "a.gz", "data64": "H4sICADxU2UAA2EAy0jNycnnAgAgMDo2BgAAAA=="}
+  - name: "a wrong checksum between two files"
+    args: ["zcat", "a.gz", "crc.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "crc.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a cut file between two files"
+    args: ["zcat", "a.gz", "cut.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "cut.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oFw=="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "a file of another format between two files"
+    args: ["zcat", "a.gz", "not.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "not.gz", "data64": "dGV4dAo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "garbage after the data between two files"
+    args: ["zcat", "a.gz", "junk.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "junk.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo="}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}
+  - name: "zero bytes after the data between two files"
+    args: ["zcat", "a.gz", "zeros.gz", "b.gz"]
+    files:
+      - {"path": "a.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA"}
+      - {"path": "zeros.gz", "data64": "H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA"}
+      - {"path": "b.gz", "data64": "H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA"}

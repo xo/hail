@@ -49,6 +49,9 @@ type procInfo struct {
 	// uids and gids hold the real, the effective and the saved ID.
 	uids, gids [3]int
 	groups     []int
+	// user is the name of the user when it has no number, as that of a
+	// service of Windows, and the system names it.
+	user string
 	// state is the letter of the state, as proc(5) of Linux gives it.
 	state byte
 	comm  string
@@ -404,6 +407,14 @@ func (h *hostProcs) file(pid int, fd string) (procFile, error) {
 		}
 	}
 	return procFile{}, &fs.PathError{Op: "readlink", Path: procPath(pid, "fd/"+fd), Err: fs.ErrNotExist}
+}
+
+// UserName returns the name of the user of the process pid, when the system
+// has no number for that user but names it. It is not a method of Procs, so
+// an applet asserts it.
+func (h *hostProcs) UserName(pid int) (string, bool) {
+	p, err := h.info(pid, false)
+	return p.user, err == nil && p.user != ""
 }
 
 // ttyDirs are the folders that hold the terminals, and the prefix that a

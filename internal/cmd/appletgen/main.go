@@ -24,6 +24,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"fmt"
 	"go/format"
 	"maps"
@@ -99,6 +100,9 @@ type row struct {
 	// Package is the folder under applets/ that holds the applet, when it
 	// is written. A family, such as sum for md5sum and sha1sum, shares one.
 	Package string `yaml:"package"`
+	// Ident is the name of the variable of the applet in Go, when it is not
+	// the one that Ident makes from the name of the applet, such as SSH for ssh.
+	Ident string `yaml:"ident"`
 	// Job is "always" or "stdin" for an applet that an interactive shell
 	// runs as a job of its own (W83).
 	Job string `yaml:"job"`
@@ -136,6 +140,11 @@ func (r row) dir() string {
 		return "guests"
 	}
 	return "applets"
+}
+
+// ident returns the name of the variable of the row r in Go.
+func (r row) ident() string {
+	return cmp.Or(r.Ident, Ident(r.Name))
 }
 
 // browserLacks reports whether the browser build lists the name of the row
@@ -466,7 +475,7 @@ var oddNames = map[string]struct{ file, ident string }{
 
 // allFile returns applets/all/<name>.go for the row r.
 func allFile(r row) string {
-	return allFileAs(r, Tag(r.Name), Ident(r.Name))
+	return allFileAs(r, Tag(r.Name), r.ident())
 }
 
 // allFileAs returns the file of applets/all that adds the variable ident
@@ -589,7 +598,7 @@ import (
 func main() {
 	applet.Main(%s.%s)
 }
-`, r.Name, r.Name, r.dir(), r.Package, r.Package, Ident(r.Name))
+`, r.Name, r.Name, r.dir(), r.Package, r.Package, r.ident())
 }
 
 // Tag returns the build tag of the applet name, such as applet_cp or

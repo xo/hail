@@ -157,7 +157,7 @@ cases:
       hello
     mode: "644"
   - path: a.gz
-    data64: H4sICCpuLWsAA2EAy0jNycnnAgAgMDo2BgAAAA==
+    data64: H4sICE4iMWsAA2EAy0jNycnnAgAgMDo2BgAAAA==
     mode: "644"
 - name: GZIP does not add -v
   stdout: |
@@ -716,4 +716,1365 @@ cases:
     mode: "755"
   - path: d.gz
     data64: H4sICAAAAAAAA2QAAwAAAAAAAAAAAA==
+    mode: "644"
+- name: a wrong checksum between two files with -d
+  stdout: ""
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: a wrong checksum between two files with -t
+  stdout: ""
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: a wrong checksum before a file with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: a wrong checksum between two files with -dc
+  stdout: |
+    one
+    one
+  stderr: "\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: a wrong length between two files with -d
+  stdout: ""
+  stderr: "\ngzip: len.gz: invalid compressed data--length error\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: len.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gFAAAA
+    mode: "644"
+- name: a wrong length between two files with -t
+  stdout: ""
+  stderr: "\ngzip: len.gz: invalid compressed data--length error\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: len.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gFAAAA
+    mode: "644"
+- name: a wrong length before a file with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "\ngzip: len.gz: invalid compressed data--length error\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: len.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gFAAAA
+    mode: "644"
+- name: a wrong length between two files with -dc
+  stdout: |
+    one
+    one
+  stderr: "\ngzip: len.gz: invalid compressed data--length error\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: len.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gFAAAA
+    mode: "644"
+- name: a cut file between two files with -d
+  stdout: ""
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: a cut file between two files with -t
+  stdout: ""
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: a cut file between two files with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% a\n"
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: a cut file between two files with -dc
+  stdout: |
+    one
+    one
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: damaged data between two files with -d
+  stdout: ""
+  stderr: "\ngzip: form.gz: invalid compressed data--format violated\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: form.gz
+    data64: H4sIAAAAAAAAA////+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: damaged data between two files with -t
+  stdout: ""
+  stderr: "\ngzip: form.gz: invalid compressed data--format violated\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: form.gz
+    data64: H4sIAAAAAAAAA////+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: damaged data between two files with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% a\n"
+  stderr: "\ngzip: form.gz: invalid compressed data--format violated\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: form.gz
+    data64: H4sIAAAAAAAAA////+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: damaged data between two files with -dc
+  stdout: |
+    one
+  stderr: "\ngzip: form.gz: invalid compressed data--format violated\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: form.gz
+    data64: H4sIAAAAAAAAA////+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: an empty file between two files with -d
+  stdout: ""
+  stderr: "\ngzip: empty.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: empty.gz
+    mode: "644"
+- name: an empty file between two files with -t
+  stdout: ""
+  stderr: "\ngzip: empty.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: empty.gz
+    mode: "644"
+- name: an empty file between two files with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% a\n"
+  stderr: "\ngzip: empty.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: empty.gz
+    mode: "644"
+- name: an empty file between two files with -dc
+  stdout: |
+    one
+  stderr: "\ngzip: empty.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: empty.gz
+    mode: "644"
+- name: a damaged file of compress between two files with -d
+  stdout: ""
+  stderr: "\ngzip: bad.Z: corrupt input.\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      one
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: bad.Z
+    data64: H52Q//////8=
+    mode: "644"
+- name: a damaged file of compress between two files with -t
+  stdout: ""
+  stderr: "\ngzip: bad.Z: corrupt input.\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: bad.Z
+    data64: H52Q//////8=
+    mode: "644"
+- name: a damaged file of compress between two files with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% a\n"
+  stderr: "\ngzip: bad.Z: corrupt input.\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: bad.Z
+    data64: H52Q//////8=
+    mode: "644"
+- name: a damaged file of compress between two files with -dc
+  stdout: |
+    one
+  stderr: "\ngzip: bad.Z: corrupt input.\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: bad.Z
+    data64: H52Q//////8=
+    mode: "644"
+- name: a file of another format before a file with -dv
+  stdout: ""
+  stderr: "\ngzip: not.gz: not in gzip format\nb.gz:\t-50.0% -- replaced with b\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: not.gz
+    data: |
+      text
+    mode: "644"
+- name: a file of another format before a file with -tv
+  stdout: ""
+  stderr: "\ngzip: not.gz: not in gzip format\nb.gz:\t OK\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: not.gz
+    data: |
+      text
+    mode: "644"
+- name: a file of another format before a file with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "\ngzip: not.gz: not in gzip format\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: not.gz
+    data: |
+      text
+    mode: "644"
+- name: a file of another format before a file with -dcv
+  stdout: |
+    two
+  stderr: "\ngzip: not.gz: not in gzip format\nb.gz:\t-50.0% -- replaced with stdout\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: not.gz
+    data: |
+      text
+    mode: "644"
+- name: an unknown method before a file with -dv
+  stdout: ""
+  stderr: "gzip: method.gz: unknown method 7 -- not supported\nb.gz:\t-50.0% -- replaced with b\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: method.gz
+    data64: H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: an unknown method before a file with -tv
+  stdout: ""
+  stderr: "gzip: method.gz: unknown method 7 -- not supported\nb.gz:\t OK\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: method.gz
+    data64: H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: an unknown method before a file with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "gzip: method.gz: unknown method 7 -- not supported\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: method.gz
+    data64: H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: an unknown method before a file with -dcv
+  stdout: |
+    two
+  stderr: "gzip: method.gz: unknown method 7 -- not supported\nb.gz:\t-50.0% -- replaced with stdout\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: method.gz
+    data64: H4sHAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: an encrypted file before a file with -dv
+  stdout: ""
+  stderr: "gzip: crypt.gz is encrypted -- not supported\nb.gz:\t-50.0% -- replaced with b\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: crypt.gz
+    data64: H4sIIAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: an encrypted file before a file with -tv
+  stdout: ""
+  stderr: "gzip: crypt.gz is encrypted -- not supported\nb.gz:\t OK\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crypt.gz
+    data64: H4sIIAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: an encrypted file before a file with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "gzip: crypt.gz is encrypted -- not supported\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crypt.gz
+    data64: H4sIIAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: an encrypted file before a file with -dcv
+  stdout: |
+    two
+  stderr: "gzip: crypt.gz is encrypted -- not supported\nb.gz:\t-50.0% -- replaced with stdout\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crypt.gz
+    data64: H4sIIAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: unknown flags before a file with -dv
+  stdout: ""
+  stderr: "gzip: flags.gz has flags 0xc8 -- not supported\nb.gz:\t-50.0% -- replaced with b\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: flags.gz
+    data64: H4sIyAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: unknown flags before a file with -tv
+  stdout: ""
+  stderr: "gzip: flags.gz has flags 0xc8 -- not supported\nb.gz:\t OK\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: flags.gz
+    data64: H4sIyAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: unknown flags before a file with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "gzip: flags.gz has flags 0xc8 -- not supported\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: flags.gz
+    data64: H4sIyAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: unknown flags before a file with -dcv
+  stdout: |
+    two
+  stderr: "gzip: flags.gz has flags 0xc8 -- not supported\nb.gz:\t-50.0% -- replaced with stdout\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: flags.gz
+    data64: H4sIyAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: a header with a wrong checksum before a file with -dv
+  stdout: ""
+  stderr: "gzip: sum.gz: header checksum 0xcfcb != computed checksum 0x77a7\nb.gz:\t-50.0% -- replaced with b\n"
+  status: 1
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: sum.gz
+    data64: H4sIAgAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: a header with a wrong checksum before a file with -tv
+  stdout: ""
+  stderr: "gzip: sum.gz: header checksum 0xcfcb != computed checksum 0x77a7\nb.gz:\t OK\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: sum.gz
+    data64: H4sIAgAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: a header with a wrong checksum before a file with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "gzip: sum.gz: header checksum 0xcfcb != computed checksum 0x77a7\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: sum.gz
+    data64: H4sIAgAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: a header with a wrong checksum before a file with -dcv
+  stdout: |
+    two
+  stderr: "gzip: sum.gz: header checksum 0xcfcb != computed checksum 0x77a7\nb.gz:\t-50.0% -- replaced with stdout\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: sum.gz
+    data64: H4sIAgAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: too many bits before a file with -tv
+  stdout: ""
+  stderr: "bits.Z:\t\ngzip: bits.Z: compressed with 31 bits, can only handle 16 bits\nb.gz:\t OK\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: bits.Z
+    data64: H52fAAA=
+    mode: "644"
+- name: too many bits before a file with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "\ngzip: bits.Z: compressed with 31 bits, can only handle 16 bits\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: bits.Z
+    data64: H52fAAA=
+    mode: "644"
+- name: too many bits before a file with -dcv
+  stdout: |
+    two
+  stderr: "bits.Z:\t\ngzip: bits.Z: compressed with 31 bits, can only handle 16 bits\nb.gz:\t-50.0% -- replaced with stdout\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: bits.Z
+    data64: H52fAAA=
+    mode: "644"
+- name: garbage after the data with -d
+  stdout: ""
+  stderr: "\ngzip: junk.gz: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: junk
+    data: |
+      one
+    mode: "644"
+- name: garbage after the data with -dv
+  stdout: ""
+  stderr: "junk.gz:\t\ngzip: junk.gz: decompression OK, trailing garbage ignored\n-625.0% -- replaced with junk\nb.gz:\t-50.0% -- replaced with b\n"
+  status: 2
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: junk
+    data: |
+      one
+    mode: "644"
+- name: garbage after the data with -tv
+  stdout: ""
+  stderr: "junk.gz:\t\ngzip: junk.gz: decompression OK, trailing garbage ignored\n OK\nb.gz:\t OK\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+- name: garbage after the data with -tq
+  stdout: ""
+  stderr: ""
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+- name: garbage after the data with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "\ngzip: junk.gz: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+- name: garbage after the data with -lv
+  stdout: |
+    method  crc     date  time           compressed        uncompressed  ratio uncompressed_name
+    defla 96170874 Mar  5 06:07                  24                   4 -50.0% b
+                                                 24                   4 -50.0% (totals)
+  stderr: "\ngzip: junk.gz: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+- name: garbage after the data with -dcv
+  stdout: |
+    one
+    two
+  stderr: "junk.gz:\t\ngzip: junk.gz: decompression OK, trailing garbage ignored\n-625.0% -- replaced with stdout\nb.gz:\t-50.0% -- replaced with stdout\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+- name: garbage after the data with -dcf
+  stdout: |
+    one
+    junk
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+- name: zero bytes after the data with -d
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: zeros
+    data: |
+      one
+    mode: "644"
+- name: zero bytes after the data with -dv
+  stdout: ""
+  stderr: "zeros.gz:\t\ngzip: zeros.gz: decompression OK, trailing zero bytes ignored\n-575.0% -- replaced with zeros\nb.gz:\t-50.0% -- replaced with b\n"
+  status: 2
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: zeros
+    data: |
+      one
+    mode: "644"
+- name: zero bytes after the data with -tv
+  stdout: ""
+  stderr: "zeros.gz:\t\ngzip: zeros.gz: decompression OK, trailing zero bytes ignored\n OK\nb.gz:\t OK\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: zeros.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA
+    mode: "644"
+- name: zero bytes after the data with -tq
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: zeros.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA
+    mode: "644"
+- name: zero bytes after the data with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: zeros.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA
+    mode: "644"
+- name: zero bytes after the data with -lv
+  stdout: |
+    method  crc     date  time           compressed        uncompressed  ratio uncompressed_name
+    defla 96170874 Mar  5 06:07                  24                   4 -50.0% b
+                                                 24                   4 -50.0% (totals)
+  stderr: "\ngzip: zeros.gz: decompression OK, trailing zero bytes ignored\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: zeros.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA
+    mode: "644"
+- name: zero bytes after the data with -dcv
+  stdout: |
+    one
+    two
+  stderr: "zeros.gz:\t\ngzip: zeros.gz: decompression OK, trailing zero bytes ignored\n-575.0% -- replaced with stdout\nb.gz:\t-50.0% -- replaced with stdout\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: zeros.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA
+    mode: "644"
+- name: zero bytes after the data with -dcf
+  stdout: |
+    one
+       two
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: zeros.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAAA
+    mode: "644"
+- name: zero bytes and garbage after the data with -d
+  stdout: ""
+  stderr: "\ngzip: mixed.gz: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: mixed
+    data: |
+      one
+    mode: "644"
+- name: zero bytes and garbage after the data with -dv
+  stdout: ""
+  stderr: "mixed.gz:\t\ngzip: mixed.gz: decompression OK, trailing garbage ignored\n-575.0% -- replaced with mixed\nb.gz:\t-50.0% -- replaced with b\n"
+  status: 2
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: mixed
+    data: |
+      one
+    mode: "644"
+- name: zero bytes and garbage after the data with -tv
+  stdout: ""
+  stderr: "mixed.gz:\t\ngzip: mixed.gz: decompression OK, trailing garbage ignored\n OK\nb.gz:\t OK\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: mixed.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4
+    mode: "644"
+- name: zero bytes and garbage after the data with -tq
+  stdout: ""
+  stderr: ""
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: mixed.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4
+    mode: "644"
+- name: zero bytes and garbage after the data with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "\ngzip: mixed.gz: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: mixed.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4
+    mode: "644"
+- name: zero bytes and garbage after the data with -lv
+  stdout: |
+    method  crc     date  time           compressed        uncompressed  ratio uncompressed_name
+    defla 96170874 Mar  5 06:07                  24                   4 -50.0% b
+                                                 24                   4 -50.0% (totals)
+  stderr: "\ngzip: mixed.gz: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: mixed.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4
+    mode: "644"
+- name: zero bytes and garbage after the data with -dcv
+  stdout: |
+    one
+    two
+  stderr: "mixed.gz:\t\ngzip: mixed.gz: decompression OK, trailing garbage ignored\n-575.0% -- replaced with stdout\nb.gz:\t-50.0% -- replaced with stdout\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: mixed.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4
+    mode: "644"
+- name: zero bytes and garbage after the data with -dcf
+  stdout: |
+    one
+      xtwo
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: mixed.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAAAB4
+    mode: "644"
+- name: one byte after the data with -d
+  stdout: ""
+  stderr: "\ngzip: byte.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: byte.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA==
+    mode: "644"
+- name: one byte after the data with -t
+  stdout: ""
+  stderr: "\ngzip: byte.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: byte.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA==
+    mode: "644"
+- name: one byte after the data with -l
+  stdout: ""
+  stderr: "\ngzip: byte.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: byte.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA==
+    mode: "644"
+- name: one byte after the data with -dc
+  stdout: |
+    one
+  stderr: "\ngzip: byte.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: byte.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA==
+    mode: "644"
+- name: one byte after the data with -dcf
+  stdout: |
+    one
+    xtwo
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: byte.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA==
+    mode: "644"
+- name: one byte after the data with -lf
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "\ngzip: byte.gz: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: byte.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA==
+    mode: "644"
+- name: one byte after the data with -tf
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: byte.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAeA==
+    mode: "644"
+- name: a second member with an unknown method with -t
+  stdout: ""
+  stderr: "gzip: next.gz: unknown method 7 -- not supported\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: next.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sHAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: a second member that is cut with -t
+  stdout: ""
+  stderr: "\ngzip: half.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: half.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sIAAAAAAAAAysp
+    mode: "644"
+- name: a second member with an unknown method with -tv
+  stdout: ""
+  stderr: "next.gz:\tgzip: next.gz: unknown method 7 -- not supported\nb.gz:\t OK\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: next.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sHAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: a second member that is cut with -tv
+  stdout: ""
+  stderr: "half.gz:\t\ngzip: half.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: half.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sIAAAAAAAAAysp
+    mode: "644"
+- name: a second member with an unknown method with -dc
+  stdout: |
+    one
+    two
+  stderr: "gzip: next.gz: unknown method 7 -- not supported\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: next.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sHAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: a second member that is cut with -dc
+  stdout: |-
+    one
+    t
+  stderr: "\ngzip: half.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: half.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sIAAAAAAAAAysp
+    mode: "644"
+- name: a second member with an unknown method with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "gzip: next.gz: unknown method 7 -- not supported\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: next.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sHAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: a second member that is cut with -l
+  stdout: ""
+  stderr: "\ngzip: half.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: half.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAH4sIAAAAAAAAAysp
+    mode: "644"
+- name: damaged data with -dv
+  stdout: ""
+  stderr: "crc.gz:\t\ngzip: crc.gz: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: damaged data with -dkf
+  stdout: ""
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: damaged data with -q
+  stdout: ""
+  stderr: "\ngzip: cut.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+- name: a damaged file whose output is there
+  stdout: ""
+  stderr: "gzip: crc already exists;\tnot overwritten\n"
+  status: 2
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+  - path: crc
+    data: |
+      old
+    mode: "644"
+  - path: crc.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAAECF/gEAAAA
+    mode: "644"
+- name: garbage and then damaged data
+  stdout: ""
+  stderr: "\ngzip: junk.gz: decompression OK, trailing garbage ignored\n\ngzip: not.gz: not in gzip format\n\ngzip: cut.gz: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+  - path: cut.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oFw==
+    mode: "644"
+  - path: junk.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAAanVuawo=
+    mode: "644"
+  - path: not.gz
+    data: |
+      text
+    mode: "644"
+- name: -l counts a missing file for the totals
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% a\n                 24                   4 -50.0% (totals)\n"
+  stderr: "gzip: nosuch.gz: No such file or directory\n"
+  status: 1
+  files:
+  - path: a.gz
+    data64: H4sIAAAAAAAAA8vPS+UCAJ+oF/gEAAAA
+    mode: "644"
+- name: a wrong checksum on the standard input before a file with -d
+  stdout: |
+    one
+  stderr: "\ngzip: stdin: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: a wrong checksum on the standard input before a file with -tv
+  stdout: ""
+  stderr: "\ngzip: stdin: invalid compressed data--crc error\nb.gz:\t OK\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: a wrong checksum on the standard input before a file with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "\ngzip: stdin: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: a wrong checksum on the standard input before a file with -dcf
+  stdout: |
+    one
+  stderr: "\ngzip: stdin: invalid compressed data--crc error\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: a cut file on the standard input before a file with -d
+  stdout: |
+    one
+  stderr: "\ngzip: stdin: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: a cut file on the standard input before a file with -tv
+  stdout: ""
+  stderr: "\ngzip: stdin: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: a cut file on the standard input before a file with -l
+  stdout: ""
+  stderr: "\ngzip: stdin: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: a cut file on the standard input before a file with -dcf
+  stdout: |
+    one
+  stderr: "\ngzip: stdin: unexpected end of file\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: another format on the standard input before a file with -d
+  stdout: ""
+  stderr: "\ngzip: stdin: not in gzip format\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: another format on the standard input before a file with -tv
+  stdout: ""
+  stderr: "\ngzip: stdin: not in gzip format\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: another format on the standard input before a file with -l
+  stdout: ""
+  stderr: "\ngzip: stdin: not in gzip format\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: another format on the standard input before a file with -dcf
+  stdout: |
+    text
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: an unknown method on the standard input before a file with -d
+  stdout: ""
+  stderr: "gzip: stdin: unknown method 7 -- not supported\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: an unknown method on the standard input before a file with -tv
+  stdout: ""
+  stderr: "gzip: stdin: unknown method 7 -- not supported\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: an unknown method on the standard input before a file with -l
+  stdout: ""
+  stderr: "gzip: stdin: unknown method 7 -- not supported\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: an unknown method on the standard input before a file with -dcf
+  stdout: ""
+  stderr: "gzip: stdin: unknown method 7 -- not supported\n"
+  status: 1
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: zero bytes at the end on the standard input before a file with -d
+  stdout: |
+    one
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+- name: zero bytes at the end on the standard input before a file with -tv
+  stdout: ""
+  stderr: "\ngzip: stdin: decompression OK, trailing zero bytes ignored\nb.gz:\t OK\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: zero bytes at the end on the standard input before a file with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: zero bytes at the end on the standard input before a file with -dcf
+  stdout: |
+    one
+       two
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: garbage at the end on the standard input before a file with -d
+  stdout: |
+    one
+  stderr: "\ngzip: stdin: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: b
+    data: |
+      two
+    mode: "644"
+- name: garbage at the end on the standard input before a file with -tv
+  stdout: ""
+  stderr: "\ngzip: stdin: decompression OK, trailing garbage ignored\nb.gz:\t OK\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: garbage at the end on the standard input before a file with -l
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 24                   4 -50.0% b\n                 24                   4 -50.0% (totals)\n"
+  stderr: "\ngzip: stdin: decompression OK, trailing garbage ignored\n"
+  status: 2
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
+    mode: "644"
+- name: garbage at the end on the standard input before a file with -dcf
+  stdout: |
+    one
+    junk
+    two
+  stderr: ""
+  status: 0
+  files:
+  - path: b.gz
+    data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
     mode: "644"

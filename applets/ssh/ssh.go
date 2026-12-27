@@ -24,8 +24,8 @@ import (
 	"github.com/xo/hail/vfs"
 )
 
-// Ssh is the applet ssh.
-var Ssh = &applet.Command{Name: "ssh", Run: run}
+// SSH is the applet ssh.
+var SSH = &applet.Command{Name: "ssh", Run: run}
 
 // optstring is the string of getopt of ssh. A letter before ':' takes a
 // value.

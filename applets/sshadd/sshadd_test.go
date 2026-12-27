@@ -27,7 +27,7 @@ func TestMain(m *testing.M) {
 // TestGolden runs the cases of ssh-add and compares the answers with
 // OpenSSH. The tests of the package sshagent run ssh-add against agents.
 func TestGolden(t *testing.T) {
-	applettest.Golden(t, SshAdd)
+	applettest.Golden(t, SSHAdd)
 }
 
 // answers is a connection to an agent that sends the bytes of r, whatever
@@ -81,7 +81,7 @@ func runAgainst(t testing.TB, args []string, file, stdin, answer string) (string
 	inv.Host.Users, inv.Host.Sockets, inv.Host.Terms = users{}, sockets{c: c}, nil
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	res := SshAdd.Run(ctx, inv)
+	res := SSHAdd.Run(ctx, inv)
 	if ctx.Err() != nil {
 		t.Errorf("ssh-add %q does not end", args)
 	}

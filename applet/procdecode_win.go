@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 	"unicode/utf16"
+
+	"github.com/xo/hail/internal/winprio"
 )
 
 // The structures of Windows of 64 bits, from <winternl.h> and <psapi.h>.
@@ -80,7 +82,7 @@ func decodeWindowsProcs(b []byte) (map[int]procInfo, error) {
 		rss := rec.u64(winProcRSS)
 		p := procInfo{
 			pid: rec.i32(winProcPID), session: rec.i32(winProcSession), threads: rec.i32(winProcThreads),
-			nice:  niceOf(rec.i32(winProcPriority)),
+			nice:  winprio.OfBase(rec.i32(winProcPriority)),
 			utime: winTime(rec.u64(winProcUser)), stime: winTime(rec.u64(winProcKernel)),
 			start: fileTime(rec.u64(winProcCreate)), minflt: uint64(rec.u32(winProcFaults)),
 			vsize: rec.u64(winProcVSize), rss: rss, shared: rss - min(rec.u64(winProcPrivate), rss),
@@ -113,65 +115,6 @@ func threadState(r record) byte {
 		return 'T'
 	}
 	return 'S'
-}
-
-// winClass is a priority class of Windows: its number, its base priority,
-// and the nice value that hail gives it.
-type winClass struct {
-	class    uint32
-	priority int
-	nice     int
-}
-
-// winClasses holds the priority classes, from the highest to the lowest.
-func winClasses() []winClass {
-	return []winClass{
-		{0x100, 24, -20}, // REALTIME_PRIORITY_CLASS
-		{0x80, 13, -15},  // HIGH_PRIORITY_CLASS
-		{0x8000, 10, -5}, // ABOVE_NORMAL_PRIORITY_CLASS
-		{0x20, 8, 0},     // NORMAL_PRIORITY_CLASS
-		{0x4000, 6, 10},  // BELOW_NORMAL_PRIORITY_CLASS
-		{0x40, 4, 19},    // IDLE_PRIORITY_CLASS
-	}
-}
-
-// niceOf returns the nice value for the base priority of a process.
-func niceOf(priority int) int {
-	for _, c := range winClasses() {
-		if priority >= c.priority {
-			return c.nice
-		}
-	}
-	return 19
-}
-
-// niceOfClass returns the nice value of the priority class class.
-func niceOfClass(class uint32) int {
-	for _, c := range winClasses() {
-		if c.class == class {
-			return c.nice
-		}
-	}
-	return 0
-}
-
-// classOfNice returns the priority class for the nice value nice. Only 0
-// gives the normal class, and only -20 the class of real time, which can
-// stop the rest of the system.
-func classOfNice(nice int) uint32 {
-	switch {
-	case nice <= -20:
-		return 0x100
-	case nice < -10:
-		return 0x80
-	case nice < 0:
-		return 0x8000
-	case nice == 0:
-		return 0x20
-	case nice < 15:
-		return 0x4000
-	}
-	return 0x40
 }
 
 // windowsCPUSize is the size of a

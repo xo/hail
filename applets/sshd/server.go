@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/xo/hail/applet"
@@ -146,6 +147,52 @@ const maxListen = 64
 // errListen is the error of a server that no client can reach.
 var errListen = errors.New("cannot bind any address")
 
+// exitSignal is the cause of the end of a server that a signal ends.
+type exitSignal syscall.Signal
+
+// Error satisfies the error interface.
+func (e exitSignal) Error() string {
+	return "ended by signal " + strconv.Itoa(int(e))
+}
+
+// result returns the end of sshd after the signal, as in OpenSSH: 0 after
+// SIGTERM and 255 after SIGQUIT. The other signals end sshd as they end any
+// program.
+func (e exitSignal) result() applet.Result {
+	switch syscall.Signal(e) {
+	case syscall.SIGTERM:
+		return applet.Exit(0)
+	case applet.SIGQUIT:
+		return applet.Exit(statusSignal)
+	}
+	return applet.Killed(syscall.Signal(e))
+}
+
+// watch returns a context that ends when a signal ends the server, so that
+// the server ends in order. In the shell no signal arrives here, and the
+// shell ends ctx. SIGHUP ends the server too: it does not read its
+// configuration again, as sshd of OpenSSH does.
+func (s *server) watch(ctx context.Context) (context.Context, func()) {
+	ctx, cancel := context.WithCancelCause(ctx)
+	// OpenSSH takes the first two also when its parent ignores them.
+	sigs := append([]syscall.Signal{syscall.SIGTERM, applet.SIGQUIT}, s.inv.Unignored(applet.SIGINT, applet.SIGHUP)...)
+	ch, stop := s.inv.WatchSignals(sigs...)
+	task := applet.Go(func() {
+		select {
+		case <-ctx.Done():
+		case sig := <-ch:
+			n, _ := sig.(syscall.Signal)
+			s.logf(levelInfo, "Received signal %d; terminating.", int(n))
+			cancel(exitSignal(n))
+		}
+	})
+	return ctx, func() {
+		stop()
+		cancel(nil)
+		_ = task.Wait()
+	}
+}
+
 // serve listens and serves each client, until ctx ends. With once, it
 // serves one client.
 func (s *server) serve(ctx context.Context, once bool) error {
@@ -182,7 +229,7 @@ func (s *server) serve(ctx context.Context, once bool) error {
 		s.logf(levelFatal, "Cannot bind any address.")
 		return errors.Join(errListen, last)
 	}
-	defer s.writePID()()
+	removePID := s.writePID()
 	conns := make(chan net.Conn)
 	var accepts []*applet.Task
 	for _, l := range listeners {
@@ -240,6 +287,9 @@ loop:
 	}
 	end(&applet.SignalCause{Signal: applet.SIGHUP})
 	closeAll()
+	// The next server can write its own file from here on, so this one does
+	// not wait for its sessions first.
+	removePID()
 	cancel()
 	for _, t := range accepts {
 		_ = t.Wait()

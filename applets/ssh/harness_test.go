@@ -164,7 +164,7 @@ func (e *env) ssh(stdin string, args ...string) result {
 	defer cancel()
 	stdout, stderr := &lockedBuffer{}, &lockedBuffer{}
 	argv := append(append([]string{"ssh"}, e.options...), args...)
-	res := Ssh.Run(ctx, e.invocation(strings.NewReader(stdin), stdout, stderr, argv...))
+	res := SSH.Run(ctx, e.invocation(strings.NewReader(stdin), stdout, stderr, argv...))
 	if ctx.Err() != nil {
 		e.t.Fatalf("ssh %q did not end: %s", args, stderr)
 	}

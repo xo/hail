@@ -14,6 +14,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"github.com/xo/hail/internal/winprio"
 	"github.com/xo/hail/vfs"
 )
 
@@ -39,6 +40,7 @@ const (
 	maxConsoleProcs = 1 << 14
 	windowsPIDLimit = 1 << 22
 	windowsConsole  = 0x8800
+	windowsSystem   = 4 // the process of the kernel
 	wordSize        = unsafe.Sizeof(uintptr(0))
 	fileProcessIDs  = 47 // FileProcessIdsUsingFileInformation
 )
@@ -113,7 +115,7 @@ func (windowsSource) snapshot() ([]procInfo, error) {
 			pid: pid, ppid: int(e.ParentProcessID), pgrp: pid, tpgid: noID,
 			uids: [3]int{noID, noID, noID}, gids: [3]int{noID, noID, noID},
 			state: 'S', comm: windows.UTF16ToString(e.ExeFile[:]),
-			threads: int(e.Threads), nice: niceOf(int(e.PriClassBase)),
+			threads: int(e.Threads), nice: winprio.OfBase(int(e.PriClassBase)),
 		})
 	}
 	if !errors.Is(err, windows.ERROR_NO_MORE_FILES) {
@@ -135,6 +137,7 @@ func (w windowsSource) list() ([]procInfo, error) {
 		}
 	}
 	console := consoleProcesses()
+	accounts := newProcAccounts()
 	for i := range infos {
 		p := &infos[i]
 		if c, ok := counters[p.pid]; ok {
@@ -142,8 +145,8 @@ func (w windowsSource) list() ([]procInfo, error) {
 			c.uids, c.gids, c.comm = p.uids, p.gids, p.comm
 			*p = c
 		}
-		uid := processUID(p.pid)
-		p.uids = [3]int{uid, uid, uid}
+		uid, name := accounts.of(p.pid)
+		p.uids, p.user = [3]int{uid, uid, uid}, name
 		if slices.Contains(console, uint32(p.pid)) {
 			p.tty = windowsConsole
 		}
@@ -163,6 +166,67 @@ func (w windowsSource) one(pid int) (procInfo, error) {
 		}
 	}
 	return procInfo{}, syscall.ESRCH
+}
+
+// procAccounts finds the users of processes. names holds the names of the
+// SIDs without a number, by their text.
+type procAccounts struct {
+	names map[string]string
+}
+
+// newProcAccounts returns a procAccounts for one list of processes.
+func newProcAccounts() *procAccounts {
+	return &procAccounts{names: make(map[string]string)}
+}
+
+// of returns the number of the user of the process pid, or noID and the name
+// of the user when it has no number. The name is empty when Windows does not
+// let hail read the user.
+func (a *procAccounts) of(pid int) (int, string) {
+	own, err := ofProcess()
+	if err != nil {
+		return noID, ""
+	}
+	if pid == windowsSystem {
+		// Windows gives the user of the kernel to nobody.
+		return sidLocalSystem, ""
+	}
+	sid := processSID(pid)
+	if sid == nil {
+		return noID, ""
+	}
+	if id := sidNumber(sidOf(sid), own.machine); id != noID {
+		return id, ""
+	}
+	key := sid.String()
+	name, ok := a.names[key]
+	if !ok {
+		if full, _, kind, err := sid.LookupAccount(""); err == nil && isAccount(kind) {
+			name = full
+		}
+		a.names[key] = name
+	}
+	return noID, name
+}
+
+// processSID returns the user of the process pid from its token, or nil when
+// Windows does not let hail read it.
+func processSID(pid int) *windows.SID {
+	h, err := openProcess(pid, windows.PROCESS_QUERY_LIMITED_INFORMATION)
+	if err != nil {
+		return nil
+	}
+	defer windows.CloseHandle(h)
+	var token windows.Token
+	if err := windows.OpenProcessToken(h, windows.TOKEN_QUERY, &token); err != nil {
+		return nil
+	}
+	defer token.Close()
+	usr, err := token.GetTokenUser()
+	if err != nil {
+		return nil
+	}
+	return usr.User.Sid
 }
 
 // consoleProcesses returns the processes on the console of hail, or none
