@@ -351,6 +351,12 @@ func (s *session) run(ctx context.Context, argv []string, arg0 string, env []str
 	} else {
 		srv.logf(levelError, "this build of the applet cannot start a program")
 	}
+	if ctx.Err() != nil {
+		// The server or the connection ends, and ended the program. Its status
+		// is not the answer of the program, and OpenSSH sends none then.
+		_ = s.ch.Close()
+		return
+	}
 	_ = s.ch.CloseWrite()
 	if res.Signal != 0 {
 		name := "TERM"
