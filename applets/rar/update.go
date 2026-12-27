@@ -2,12 +2,10 @@ package rar
 
 import (
 	"cmp"
-	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
 	"io/fs"
-	"maps"
 	"path"
 	"slices"
 	"strings"
@@ -131,6 +129,13 @@ func (p *program) add() error {
 	}
 	p.password, p.hasPassword = o.password, o.hasPassword
 	u := &updater{p: p, path: p.archivePathFor(o.archive), unread: map[string]bool{}}
+	if o.identical >= identicalList {
+		files, err := u.scan()
+		if err != nil {
+			return err
+		}
+		return u.listIdentical(files)
+	}
 	if p.exists(u.path) {
 		old, err := p.openOld(u.path)
 		if err != nil {
@@ -184,6 +189,7 @@ func (p *program) add() error {
 			return err
 		}
 	}
+	u.opts.Goroutines = p.goroutines(u.sizes(), u.opts)
 	if err := u.write(); err != nil {
 		return err
 	}
@@ -199,6 +205,17 @@ func (p *program) add() error {
 		return nil
 	}
 	return u.finish()
+}
+
+// sizes returns the sizes of the files that the update packs.
+func (u *updater) sizes() []int64 {
+	var sizes []int64
+	for _, s := range u.steps {
+		if s.file != nil && s.link == rar.LinkNone && !s.remove && s.file.info != nil && s.file.info.Mode().IsRegular() {
+			sizes = append(sizes, s.file.info.Size())
+		}
+	}
+	return sizes
 }
 
 // archivePathFor returns the path of the archive that a changes or makes.
@@ -405,86 +422,6 @@ func (u *updater) findHardLinks() {
 	}
 }
 
-// findIdentical makes references of the files whose data an earlier file
-// of the archive has, for -oi.
-func (u *updater) findIdentical() error {
-	p := u.p
-	bySize := map[int64][]int{}
-	for i := range u.steps {
-		s := &u.steps[i]
-		if s.file == nil || s.file.info == nil || s.link != 0 || !s.file.info.Mode().IsRegular() || s.file.info.Size() < max(p.o.identicalMin, 1) {
-			continue
-		}
-		size := s.file.info.Size()
-		bySize[size] = append(bySize[size], i)
-	}
-	p.say("\nSearching for identical files")
-	groups := slices.DeleteFunc(slices.Collect(maps.Values(bySize)), func(l []int) bool { return len(l) < 2 })
-	total, done, count := int64(0), int64(0), 0
-	for _, list := range groups {
-		total += 2 * int64(len(list))
-	}
-	if total > 0 {
-		if !p.o.noPercent {
-			p.say("      ")
-		}
-		p.percent(0)
-	}
-	for _, list := range groups {
-		first := map[[sha256.Size]byte]string{}
-		for _, i := range list {
-			s := &u.steps[i]
-			sum, err := p.hashFile(s.file.path)
-			if p.ctx.Err() != nil {
-				return p.ctx.Err()
-			}
-			// RAR reads the start of each file first, and then all of it.
-			p.percent((done + 1) * 100 / total)
-			p.percent((done + 2) * 100 / total)
-			done += 2
-			if err != nil {
-				continue
-			}
-			if name, ok := first[sum]; ok {
-				s.same, s.link = name, rar.LinkCopy
-				u.total -= s.file.info.Size()
-				count++
-				continue
-			}
-			first[sum] = s.file.name
-		}
-	}
-	if total > 0 {
-		p.say("   %d found.", count)
-	}
-	p.say("\n")
-	return nil
-}
-
-// hashFile returns the hash of the data of the file name.
-func (p *program) hashFile(name string) (sum [sha256.Size]byte, err error) {
-	f, err := p.inv.Open(name)
-	if err != nil {
-		return sum, err
-	}
-	defer func() { _ = f.Close() }()
-	h := sha256.New()
-	b := make([]byte, 64<<10)
-	for {
-		if err := p.ctx.Err(); err != nil {
-			return sum, err
-		}
-		n, err := f.Read(b)
-		h.Write(b[:n])
-		if err == io.EOF {
-			return [sha256.Size]byte(h.Sum(nil)), nil
-		}
-		if err != nil {
-			return sum, err
-		}
-	}
-}
-
 // options sets the options of the new archive: those of the old archive,
 // and then those of the switches.
 func (u *updater) options() error {
@@ -531,6 +468,7 @@ func (p *program) writerOptions(old *archive, name string) (*rar.WriterOptions, 
 	case o.level > 0:
 		opts.Level = o.level
 	}
+	o.setCoding(opts)
 	if o.dictionary > 0 {
 		opts.Dictionary = o.dictionary
 		if o.dictionary > 4<<30 {
@@ -556,6 +494,37 @@ func (p *program) writerOptions(old *archive, name string) (*rar.WriterOptions, 
 	}
 	opts.TempFile = p.spool(name)
 	return opts, nil
+}
+
+// setCoding sets the filter and the coding that -mc asks for. The library has
+// one choice of a filter for the whole archive, or its own choice for each
+// part. So a filter that is off turns the other one off too, unless -mc names
+// that one with "+".
+func (o *options) setCoding(opts *rar.WriterOptions) {
+	if opts.Store {
+		return
+	}
+	if opts.Format == rar.RAR29 {
+		switch o.text {
+		case stateOff:
+			opts.Coding = rar.CodingLZ
+		case stateOn:
+			opts.Coding = rar.CodingPPMd
+		}
+	}
+	if opts.Format != 0 && opts.Format < rar.RAR29 {
+		return
+	}
+	// A solid archive of RAR 5 chooses its own filters.
+	named := !opts.Solid || opts.Format == rar.RAR29
+	switch {
+	case o.delta == stateOn && o.deltaChannels > 0 && named:
+		opts.Filter = rar.Filter{Kind: rar.FilterDelta, Channels: o.deltaChannels}
+	case o.x86 == stateOn && named:
+		opts.Filter.Kind = rar.FilterE8E9
+	case o.delta == stateOff || o.x86 == stateOff:
+		opts.Filter.Kind = rar.FilterNone
+	}
 }
 
 // adjust writes the message for a recovery record of n percent that is too
@@ -614,7 +583,7 @@ func (p *program) readComment(name string) (string, error) {
 		p.fail(statusRead, "Cannot read", from, err)
 		return "", errAbort
 	}
-	text := decodeText(b)
+	text := decodeText(b, p.o.commentSet)
 	if i := strings.IndexByte(text, 0); i >= 0 {
 		text = text[:i]
 	}
@@ -652,6 +621,16 @@ func (u *updater) percent(k int) {
 	u.lines[k] += fmt.Sprintf("\b\b\b\b%3d%%", n)
 }
 
+// deleted writes the message of the member s that goes away. As in RAR, only
+// the command d writes its name to the files of -log.
+func (u *updater) deleted(s *step) error {
+	u.p.line("\nDeleting %s", shown(s.old.Name))
+	if u.p.o.command != "d" {
+		return nil
+	}
+	return u.p.logFile(s.old.Name)
+}
+
 // packer is what a new archive takes.
 type packer interface {
 	CreateHeader(h *rar.FileHeader) (io.Writer, error)
@@ -672,7 +651,7 @@ func (u *updater) fill(w packer) error {
 		var err error
 		switch {
 		case s.remove:
-			p.line("\nDeleting %s", shown(s.old.Name))
+			err = u.deleted(s)
 		case s.file != nil:
 			err = u.pack(w, k, s)
 		case s.name != "":
@@ -716,6 +695,9 @@ func (u *updater) pack(w packer, k int, s *step) error {
 	}
 	out, err := w.CreateHeader(h)
 	if err != nil {
+		return err
+	}
+	if err := u.logAdded(f.path); err != nil {
 		return err
 	}
 	verb := "Adding"
@@ -766,6 +748,15 @@ func (u *updater) pack(w packer, k int, s *step) error {
 	return nil
 }
 
+// logAdded writes the name of a file that the update adds to the files of
+// -log. For volumes, volumeMessages does it.
+func (u *updater) logAdded(name string) error {
+	if len(u.p.o.volumes) > 0 {
+		return nil
+	}
+	return u.p.logFile(name)
+}
+
 // endLine writes the end of the line of a member. For volumes, the place
 // of the last volume of the file is in the line.
 func (u *updater) endLine(k int) {
@@ -786,6 +777,9 @@ func (u *updater) packStdin(w packer, k int, s *step) error {
 	h := &rar.FileHeader{Name: s.file.name, HostOS: rar.HostUnix, Attributes: uint64(0o100000 | 0o666&^p.inv.Umask), Modified: p.local(now, u.opts.Format)}
 	out, err := w.CreateHeader(h)
 	if err != nil {
+		return err
+	}
+	if err := u.logAdded(s.file.name); err != nil {
 		return err
 	}
 	verb := "Adding"
@@ -915,7 +909,9 @@ func (u *updater) write() error {
 	kept := slices.ContainsFunc(u.steps, func(s step) bool { return !s.remove })
 	if !kept {
 		for k := range u.steps {
-			p.line("\nDeleting %s", shown(u.steps[k].old.Name))
+			if err := u.deleted(&u.steps[k]); err != nil {
+				return err
+			}
 		}
 		p.say("\nErasing empty archive %s", shown(u.path))
 		if err := p.unlink(u.path); err != nil {
@@ -959,7 +955,10 @@ func (u *updater) write() error {
 	}
 	p.writeRecord(tmp, u.opts)
 	p.lockLine(u.opts)
-	return p.install(tmp, u.path)
+	if err := p.install(tmp, u.path); err != nil || o.command == "d" {
+		return err
+	}
+	return p.logArchive(u.path)
 }
 
 // empty reports whether the program could read none of the files to add.
@@ -1212,6 +1211,9 @@ func (p *program) removeFrom(name string) error {
 	}
 	defer old.close()
 	p.say("\nDeleting from %s", shown(name))
+	if err := p.logArchive(name); err != nil {
+		return err
+	}
 	u := &updater{p: p, path: name, old: old}
 	found := false
 	for _, f := range old.r.Files {

@@ -140,7 +140,10 @@ func (p *program) rewrite(a *archive, name string, opts *rar.WriterOptions, name
 	if p.o.latestTime {
 		p.latestTime(name)
 	}
-	return nil
+	if p.o.command == "rn" {
+		return nil
+	}
+	return p.logArchive(name)
 }
 
 // renameAll changes the names of the files as the pairs of the command rn
@@ -272,7 +275,10 @@ func (p *program) lockVolume(a *archive) error {
 		}
 	}
 	p.say("\nLocking archive")
-	return p.install(tmp, v.path)
+	if err := p.install(tmp, v.path); err != nil {
+		return err
+	}
+	return p.logArchive(v.path)
 }
 
 // contextReader reads until the context of the program ends.
@@ -306,6 +312,11 @@ func (p *program) writeComment(name string) error {
 		return nil
 	}
 	if len(p.o.names) == 0 {
+		if b := encodeText(c, p.o.commentSet); p.o.commentSet > charsetNative {
+			// This is no text for a terminal.
+			p.say("%s", b)
+			return nil
+		}
 		p.say("%s", shownText(c))
 		return nil
 	}
@@ -321,7 +332,7 @@ func (p *program) writeComment(name string) error {
 		p.fail(statusCreate, "Cannot create", to, err)
 		return errAbort
 	}
-	_, err = io.WriteString(f, c)
+	_, err = f.Write(encodeText(c, p.o.commentSet))
 	if cerr := f.Close(); err == nil {
 		err = cerr
 	}
@@ -330,6 +341,18 @@ func (p *program) writeComment(name string) error {
 		return errAbort
 	}
 	return nil
+}
+
+// encodeText returns the text of a comment in the character set set, with the
+// mark of UTF-8 or of UTF-16 when -sc names one of them.
+func encodeText(s string, set charset) []byte {
+	switch set {
+	case charsetUTF8:
+		return []byte("\ufeff" + s)
+	case charsetUTF16:
+		return utf16LE("\ufeff" + s)
+	}
+	return []byte(s)
 }
 
 // maxModule is the size of the largest self-extracting module.

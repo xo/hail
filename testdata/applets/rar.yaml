@@ -853,3 +853,375 @@ cases:
     args: ["rar", "rn", "../a", "t/*", "same"]
     env: [TZ=UTC]
     files: *f24
+  # The archives of these cases come from hail, and hold the files that their
+  # names say. RAR reads UTF-8 only in a locale that has it.
+  - name: "find a text"
+    args: ["rar", "i=needle", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: &f50
+      - &a30 {path: "../f.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKG+uAZhcCAlEGZKSDAqVdDV7T8xTlgAMBA2RvY8HVTjQEMy+TO+YV+AGNmBRE+KNJjgnPEjf6gMj6jsp6/slWCLtOkHaDT1bnjMW+YxXQqIJs5DQGWwrFhzmSEfEK3RkMgsi7O4WD/99UWGm1AA2kb34WAgINBg2kgwKlXQ1eH8S9TgABA3V0ZmNhZsOpIE5FRURMRQqNvjkXFgICCwYLpIMCpV0NXoBs/5QAAQNiaW4BAgNuZWVkbGUEBRFuqsUYAgIABgCkgwKlXQ1eAAAAAAABBWVtcHR5+tvpjRYCAg4GDqSDAqVdDV5MgQJqAAEDZC9mYSBuZWVkbGUgaW4gZApeIAmoGQICeQblC6SDAqVdDV4sOYF3gAMBBGxvbmfF6XY0RkUj9mAznKK6hGd3fAOnBI5/hIXhJr0Dv3SMmKb3YsqXJcofMpPf7amxbj02rb8W91+a9f74dXfmwSIyMzQ8mPjuxiOQSIyMzQ7nccccccccccggggggggggkkkkkkkkkkQhCEIQhCMuTaq23ptbtf5TVbbAMKTKpiACAwgABgP/wwKlXQ1eAAAAAAABBGxpbmsHBQEAA2RvY0q31RoUAgIABwDtgwGlXQ1eAAAAAAABAWQZsjo1AwUAAA=="}
+      - {path: "keep", data: ""}
+  - name: "find a text without an equals sign"
+    args: ["rar", "ineedle", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find a text with its case"
+    args: ["rar", "ic=needle", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find a text in any case"
+    args: ["rar", "ii=NeeDLE", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find a text that is not ASCII"
+    args: ["rar", "i=CAFÉ", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find hexadecimal bytes"
+    args: ["rar", "ih=6e6565", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find hexadecimal bytes with spaces"
+    args: ["rar", "ih=02 03 6E", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find an odd number of hexadecimal digits"
+    args: ["rar", "ih=6e6", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find what is not hexadecimal"
+    args: ["rar", "ih=6g", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find text after the letters c and h"
+    args: ["rar", "ihc=6e65", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find no text"
+    args: ["rar", "i=", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find no bytes"
+    args: ["rar", "ih=", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find the byte 0a after white space"
+    args: ["rar", "ih=0a", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find a text that is not there"
+    args: ["rar", "i=nothing", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find a text in one file"
+    args: ["rar", "i=needle", "../f", "doc"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find a text and leave files out"
+    args: ["rar", "i=needle", "-xd", "-x*o*", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find a text without the names"
+    args: ["rar", "i=needle", "-idn", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find a text in silence"
+    args: ["rar", "i=needle", "-idq", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find a text in an archive that is not there"
+    args: ["rar", "i=needle", "../g"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find a text and log the names"
+    args: ["rar", "i=needle", "-loga=log", "-logf=log", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "find a text below a limit of the memory"
+    args: ["rar", "i=line", "-limm1k", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f50
+  - name: "test above a limit of the memory"
+    args: ["rar", "t", "-idp", "-limm64k", "../f"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "test at a limit of the memory"
+    args: ["rar", "t", "-idp", "-limm128k", "../f"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "extract above a limit of the disk"
+    args: ["rar", "x", "-idp", "-limd99", "../f"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "extract below a limit of the disk"
+    args: ["rar", "x", "-idp", "-limd1K", "../f", "doc"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "log the names of files in a list"
+    args: ["rar", "l", "-logf", "../f"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "log the names of a bare list"
+    args: ["rar", "lb", "-logf=log", "../f", "d"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "log the names in a test"
+    args: ["rar", "t", "-idp", "-loga=log", "-logf=log", "../f"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "log the names in an extraction"
+    args: ["rar", "x", "-idp", "-logf=log", "../f", "d"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "log the names in capitals"
+    args: ["rar", "p", "-inul", "-cu", "-logf=log", "../f"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "log the names of files that are deleted"
+    args: ["rar", "d", "-loga=log", "-logf=log", "../f", "doc", "d/f"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "log the name of an archive that changes"
+    args: ["rar", "ch", "-log=log", "../f"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "log the name of an archive that is locked"
+    args: ["rar", "k", "-log=log", "../f"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "rename without a log"
+    args: ["rar", "rn", "-log=log", "-logf=log", "../f", "doc", "text"]
+    env: [TZ=UTC]
+    files: *f50
+  - name: "find a text in volumes"
+    args: ["rar", "i=needle", "../v.part1"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: &f51
+      - {path: "../v.part3.rar", data64: "UmFyIRoHAQBXBD1OBAEAAwK0Y4svIAILC7YBBNcPpIMC+WfqwQABA2JpZwoDE6okMWuB2egkNTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCm5lZWRsZQoMp9qqFgICZAZkpIMCpV0NXtPzFOUAAQNkb2N0aGUgZmlyc3QgbGluZQp0aGUgU2Vjb25kIGxpbmUgaGFzIGEgbmVlZGxlIGluIGl0LCBhbmQgbW9yZSB0ZXh0IGFmdGVyIGl0IHRvIGZpbGwgdGhlIGxpbmUgdXAKdGhpcmQKvwHabBEDBhwEHADA7TyNAAAEUkFSU3JhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQoZsjo1AwUAAA=="}
+      - {path: "../v.part2.rar", data64: "UmFyIRoHAQDtVTTXBAEAAwHZyiH1IAIbC5AHBNcPpIMC1ucVnAABA2JpZwoDE6okMWuB2egkZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0vwHabBEDBhwEHADA7TyNAAAEUkFSU3JhcnMvMC4xMy42Cm1hcmtlci1zY2hlbWE9MQqPgj1CAwUAAQ=="}
+      - {path: "../v.part1.rar", data64: "UmFyIRoHAQBTKjRFAwEAAb8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKUfUGbyACEwuRBwTXD6SDAqv4U9UAAQNiaWcKAxOqJDFrgdnoJDAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmNkZWZnaGkKMDEyMzQ1Njc4OWFiY2RlZmdoaQowMTIzNDU2Nzg5YWJjZGVmZ2hpCjAxMjM0NTY3ODlhYmOPgj1CAwUAAQ=="}
+      - {path: "keep", data: ""}
+  - name: "find the start of a file in volumes"
+    args: ["rar", "ih=3031", "../v.part1"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f51
+  - name: "log the names in volumes"
+    args: ["rar", "t", "-idp", "-loga=log", "-logf=log", "../v.part2"]
+    env: [TZ=UTC]
+    files: *f51
+  - name: "log the names in the volumes of a file"
+    args: ["rar", "p", "-inul", "-loga=log", "-logf=log", "../v.part1", "doc"]
+    env: [TZ=UTC]
+    files: *f51
+  - name: "add and log the archive"
+    args: ["rar", "a", "-idq", "-log", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and log the files"
+    args: ["rar", "a", "-idq", "-logf", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and log both"
+    args: ["rar", "a", "-loga=log", "-logf=log", "../a", "t/a", "t/x"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add and log in UTF-16"
+    args: ["rar", "a", "-idq", "-logfu=log", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with the letters a and f"
+    args: ["rar", "a", "-idq", "-logaf=log", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with the letters f and a"
+    args: ["rar", "a", "-idq", "-logfa=log", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a log that cannot be made"
+    args: ["rar", "a", "-logf=no/log", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a letter of -log that is not there"
+    args: ["rar", "a", "-logq=log", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "move and log"
+    args: ["rar", "m", "-idq", "-logf=log", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add, test and log"
+    args: ["rar", "a", "-idq", "-t", "-loga=log", "-logf=log", "../a", "t/a"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add after a log"
+    args: ["rar", "a", "-idq", "-logfp=t/a", "../a", "t/x"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with four threads"
+    args: ["rar", "a", "-idp", "-mt4", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with 64 threads"
+    args: ["rar", "a", "-idp", "-mt64", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add without a number of threads"
+    args: ["rar", "a", "-mt", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with no thread"
+    args: ["rar", "a", "-mt0", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with too many threads"
+    args: ["rar", "a", "-mt65", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add without filters"
+    args: ["rar", "a", "-idp", "-mc-", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a delta filter"
+    args: ["rar", "a", "-idp", "-mc4d+", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a filter for x86"
+    args: ["rar", "a", "-idp", "-mce+", "-s", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with the streams of NTFS"
+    skipos: {windows: "on Windows -os is a switch of RARLAB, and hail says that it does not save the streams (W230)"}
+    args: ["rar", "a", "-os", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a limit of nothing"
+    args: ["rar", "a", "-idp", "-limd0", "-limm", "-limt0", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with a limit of the time"
+    args: ["rar", "a", "-idp", "-limt1000", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with an unknown limit"
+    args: ["rar", "a", "-limx1", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with an unknown character set"
+    args: ["rar", "a", "-scx", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add with an unknown object of a character set"
+    args: ["rar", "a", "-scux", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f1
+  - name: "add names from a list in UTF-16"
+    args: ["rar", "a", "-idp", "-scul", "../a", "@l"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: &f52
+      - {path: "t", dir: true}
+      - {path: "t/ü", data: "u\n"}
+      - {path: "t/a", data: "a\n"}
+      - {path: "b8", data: "\uFEFFt/ü\nt/a\n"}
+      - {path: "l8", data: "t/ü\nt/a\n"}
+      - {path: "l", data64: "dAAvAPwACgB0AC8AYQAKAA=="}
+  - name: "add names from a list in UTF-8 with its mark"
+    args: ["rar", "a", "-idp", "-scfl", "../a", "@b8"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f52
+  - name: "add names from a list in the locale"
+    args: ["rar", "a", "-idp", "-scal", "../a", "@l8"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f52
+  - name: "add names from a list with a set for comments"
+    args: ["rar", "a", "-idp", "-scuc", "../a", "@l8"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f52
+  - name: "set a comment from UTF-16"
+    args: ["rar", "c", "-scuc", "-zl", "../f"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: &f53
+      - *a30
+      - {path: "l", data64: "bgBhAO8AdgBlAAoAYwBvAG0AbQBlAG4AdAAKAA=="}
+  - name: "write a comment in UTF-16"
+    args: ["rar", "cw", "-scuc", "../c", "out"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: &f54
+      - {path: "../c.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEK38culhMDAwIPBA8A9J4RZAAAA0NNVAEHbmHDr3ZlCmNvbW1lbnQKG+uAZhcCAlEGZKSDAqVdDV7T8xTlgAMBA2RvY8HVTjQEMy+TO+YV+AGNmBRE+KNJjgnPEjf6gMj6jsp6/slWCLtOkHaDT1bnjMW+YxXQqIJs5DQGWwrFhzmSEfEK3RkMgsi7O4WD/99UWGm1AA2kb34WAgINBg2kgwKlXQ1eH8S9TgABA3V0ZmNhZsOpIE5FRURMRQqNvjkXFgICCwYLpIMCpV0NXoBs/5QAAQNiaW4BAgNuZWVkbGUEBRFuqsUYAgIABgCkgwKlXQ1eAAAAAAABBWVtcHR5+tvpjRYCAg4GDqSDAqVdDV5MgQJqAAEDZC9mYSBuZWVkbGUgaW4gZApeIAmoGQICeQblC6SDAqVdDV4sOYF3gAMBBGxvbmfF6XY0RkUj9mAznKK6hGd3fAOnBI5/hIXhJr0Dv3SMmKb3YsqXJcofMpPf7amxbj02rb8W91+a9f74dXfmwSIyMzQ8mPjuxiOQSIyMzQ7nccccccccccggggggggggkkkkkkkkkkQhCEIQhCMuTaq23ptbtf5TVbbAMKTKpiACAwgABgP/wwKlXQ1eAAAAAAABBGxpbmsHBQEAA2RvY0q31RoUAgIABwDtgwGlXQ1eAAAAAAABAWQZsjo1AwUAAA=="}
+      - {path: "keep", data: ""}
+  - name: "write a comment in UTF-8 with its mark"
+    args: ["rar", "cw", "-scfc", "../c", "out"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f54
+  - name: "write a comment in the locale"
+    args: ["rar", "cw", "-sca", "../c", "out"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f54
+  - name: "write a comment with a set for lists"
+    args: ["rar", "cw", "-scul", "../c", "out"]
+    env: [TZ=UTC, LC_ALL=C.UTF-8]
+    files: *f54
+  - name: "list identical files"
+    args: ["rar", "a", "-idp", "-oi3:1", "../a", "t"]
+    env: [TZ=UTC]
+    files: &f55
+      - {path: "t", dir: true}
+      - {path: "t/z2", data: "zz\n"}
+      - {path: "t/z1", data: "zz\n"}
+      - {path: "t/y3", data: "yyyy\n"}
+      - {path: "t/y2", data: "yyyy\n"}
+      - {path: "t/y1", data: "yyyy\n"}
+      - {path: "t/u", data: "u\n"}
+      - {path: "t/e2", data: ""}
+      - {path: "t/e1", data: ""}
+  - name: "list identical files and percentages"
+    args: ["rar", "a", "-oi3:1", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "list identical files of any size"
+    args: ["rar", "a", "-idp", "-oi3:0", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "list identical files that are too small"
+    args: ["rar", "a", "-oi3", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "list identical files that are not there"
+    args: ["rar", "a", "-oi3:1", "../a", "t/z1", "t/y1"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "list copies"
+    args: ["rar", "a", "-oi4:1", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "list copies in silence"
+    args: ["rar", "a", "-idq", "-oi4:1", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "list copies with a name that is not there"
+    args: ["rar", "a", "-oi4:1", "../a", "nope"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "list identical files and move nothing"
+    args: ["rar", "m", "-idp", "-oi3:1", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "add and show identical files"
+    args: ["rar", "a", "-idp", "-oi2:1", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "add and show no identical files"
+    args: ["rar", "a", "-idp", "-oi2:1", "../a", "t/u", "t/z1"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "add with identical files as they are"
+    args: ["rar", "a", "-idp", "-oi-", "../a", "t/z1", "t/z2"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "add with -oi0"
+    args: ["rar", "a", "-idp", "-oi0", "../a", "t/z1", "t/z2"]
+    env: [TZ=UTC]
+    files: *f55
+  - name: "add identical files and percentages"
+    args: ["rar", "a", "-oi:1", "../a", "t"]
+    env: [TZ=UTC]
+    files: *f55

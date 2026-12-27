@@ -4510,3 +4510,167 @@ cases:
     data: |
       bb
     mode: "600"
+- name: test with four threads
+  stdout: |
+    
+    UNRAR 7.30
+    
+    Testing archive ../f.rar
+    
+    Testing     doc                                                       OK 
+    Testing     utf                                                       OK 
+    Testing     bin                                                       OK 
+    Testing     empty                                                     OK 
+    Testing     d/f                                                       OK 
+    Testing     long                                                      OK 
+    Testing     link                                                      OK 
+    Testing     d                                                         OK
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    data: |-
+      d o c 
+       u t f 
+       
+    mode: "644"
+- name: test with no thread
+  stdout: "\nERROR: Unknown option: mt0\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: l
+    data: |-
+      d o c 
+       u t f 
+       
+    mode: "644"
+- name: test with switches of the packing
+  stdout: |
+    
+    UNRAR 7.30
+    
+    Testing archive ../f.rar
+    
+    Testing     doc                                                       OK 
+    Testing     utf                                                       OK 
+    Testing     bin                                                       OK 
+    Testing     empty                                                     OK 
+    Testing     d/f                                                       OK 
+    Testing     long                                                      OK 
+    Testing     link                                                      OK 
+    Testing     d                                                         OK
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    data: |-
+      d o c 
+       u t f 
+       
+    mode: "644"
+- name: test with -os
+  stdout: "\nERROR: Unknown option: os\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: l
+    data: |-
+      d o c 
+       u t f 
+       
+    mode: "644"
+- name: test with -log
+  stdout: "\nERROR: Unknown option: log\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: l
+    data: |-
+      d o c 
+       u t f 
+       
+    mode: "644"
+- name: extract above a limit of the disk
+  stdout: |
+    
+    UNRAR 7.30
+    
+    Extracting from ../f.rar
+    
+    Extracting  doc                                                     
+    Program aborted
+  stderr: |-
+    
+    Disk write limit exceeded. Allowed 99 bytes, current 100 bytes.
+  status: 15
+  files:
+  - path: l
+    data: |-
+      d o c 
+       u t f 
+       
+    mode: "644"
+- name: print above a limit of the disk
+  stdout: ""
+  stderr: ""
+  status: 15
+  files:
+  - path: l
+    data: |-
+      d o c 
+       u t f 
+       
+    mode: "644"
+- name: test above a limit of the memory
+  stdout: |
+    
+    UNRAR 7.30
+    
+    Testing archive ../f.rar
+    
+    Testing     doc                                                     
+    Program aborted
+  stderr: |-
+    
+    Memory usage limit exceeded. Allowed 65536 bytes, current 131072 bytes.
+  status: 15
+  files:
+  - path: l
+    data: |-
+      d o c 
+       u t f 
+       
+    mode: "644"
+- name: test with an unknown limit
+  stdout: "\nERROR: Unknown option: limx\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: l
+    data: |-
+      d o c 
+       u t f 
+       
+    mode: "644"
+- name: take names from a list in UTF-16
+  stdout: |
+    
+    UNRAR 7.30
+    
+    Testing archive ../f.rar
+    
+    Testing     doc                                                       OK 
+    Testing     utf                                                       OK 
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    data: |-
+      d o c 
+       u t f 
+       
+    mode: "644"

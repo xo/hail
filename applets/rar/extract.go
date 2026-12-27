@@ -129,6 +129,9 @@ func (p *program) extractArchive(name string) (*extractor, error) {
 			p.say("\n%s %s\n", x.title, shown(a.vols[0].path))
 		}
 	}
+	if err := x.logStart(name); err != nil {
+		return x, err
+	}
 	x.dir = p.destination(name)
 	last := 0
 	for i, f := range a.r.Files {
@@ -141,8 +144,10 @@ func (p *program) extractArchive(name string) (*extractor, error) {
 			return x, err
 		}
 		if !p.wants(f, a.r.Format) {
-			if i < last && !f.Dir && !print && a.r.Solid {
-				x.skip(i, f)
+			if i < last && !f.Dir && a.r.Solid {
+				if err := x.skip(i, f); err != nil {
+					return x, err
+				}
 			}
 			continue
 		}
@@ -212,25 +217,53 @@ func (x *extractor) volumesOf(i int) (first, last int) {
 	return first, last
 }
 
-// goTo writes the names of the volumes up to the volume v.
-func (x *extractor) goTo(v int) {
-	for x.vol < v {
-		x.testRecord(x.a.vols[x.vol])
-		x.vol++
-		x.p.say("\n\n%s %s\n", x.title, shown(x.a.vols[x.vol].path))
+// logStart writes the name of the archive to the files of -log, and that of
+// its first volume when it is another file.
+func (x *extractor) logStart(name string) error {
+	if err := x.p.logArchive(name); err != nil {
+		return err
 	}
+	if first := x.a.vols[0].path; first != name {
+		return x.p.logArchive(first)
+	}
+	return nil
+}
+
+// goTo writes the names of the volumes up to the volume v.
+func (x *extractor) goTo(v int) error {
+	for x.vol < v {
+		print := x.p.o.command == "p" || x.p.o.command == "i"
+		if !print {
+			x.testRecord(x.a.vols[x.vol])
+		}
+		x.vol++
+		if !print {
+			x.p.say("\n\n%s %s\n", x.title, shown(x.a.vols[x.vol].path))
+		}
+		if err := x.p.logArchive(x.a.vols[x.vol].path); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // skip writes the line of a file that the program must unpack before it can
 // unpack a later one of a solid archive.
-func (x *extractor) skip(i int, f *rar.File) {
-	x.start("Skipping", testName(f))
+func (x *extractor) skip(i int, f *rar.File) error {
+	if err := x.p.logMember(f.Name); err != nil {
+		return err
+	}
 	v, at := x.place(i)
-	if v > x.vol {
-		x.goTo(v)
+	if x.p.o.command == "p" || x.p.o.command == "i" {
+		return x.goTo(v)
+	}
+	x.start("Skipping", testName(f))
+	if err := x.goTo(v); err != nil {
+		return err
 	}
 	x.p.percent(x.a.percentAt(v, at))
 	x.p.say("\b\b\b\b\b     ")
+	return nil
 }
 
 // start writes the start of the line of a file, with room for a percentage.
@@ -251,8 +284,8 @@ func (x *extractor) file(i int, f *rar.File) error {
 		return nil
 	}
 	first, last := x.volumesOf(i)
-	if p.o.command != "p" && first > x.vol {
-		x.goTo(first)
+	if err := x.goTo(first); err != nil {
+		return err
 	}
 	if x.a.r.Volume && splits(f) && (x.a.missing == "" || last < len(x.a.vols)-1) {
 		p.complain("\nWARNING: You need to start extraction from a previous volume to unpack %s", shown(f.Name))
@@ -273,9 +306,20 @@ func (x *extractor) file(i int, f *rar.File) error {
 		return nil
 	}
 	switch p.o.command {
+	case "p", "i", "t":
+		if err := p.logMember(f.Name); err != nil {
+			return err
+		}
+	}
+	switch p.o.command {
 	case "p":
 		x.count++
-		return x.print(i, f)
+		if err := x.print(i, f); err != nil {
+			return err
+		}
+		return x.goTo(last)
+	case "i":
+		return x.search(i, f)
 	case "t":
 		x.count++
 		x.start(x.verb, testName(f))
@@ -360,13 +404,20 @@ func (x *extractor) print(i int, f *rar.File) error {
 		return nil
 	}
 	_ = p.out.Flush()
-	return x.copy(i, f, &stdout{p.inv.Stdout}, nil)
+	return x.copy(i, f, &stdout{p, p.inv.Stdout}, nil)
 }
 
-// stdout marks the errors of the standard output.
-type stdout struct{ w io.Writer }
+// stdout marks the errors of the standard output. As in RAR, -limd counts
+// what the command p writes.
+type stdout struct {
+	p *program
+	w io.Writer
+}
 
 func (s *stdout) Write(b []byte) (int, error) {
+	if err := s.p.countWrite(len(b)); err != nil {
+		return 0, err
+	}
 	n, err := s.w.Write(b)
 	if err != nil {
 		err = &writeError{err}
@@ -408,6 +459,11 @@ func (x *extractor) copy(i int, f *rar.File, w io.Writer, broken func()) error {
 	}
 	var we *writeError
 	switch {
+	case errors.Is(err, errAbort):
+		if broken != nil {
+			broken()
+		}
+		return errAbort
 	case p.ctx.Err() != nil:
 		if broken != nil {
 			broken()
@@ -464,6 +520,10 @@ func (x *extractor) transfer(i int, f *rar.File, w io.Writer) error {
 	p := x.p
 	quiet := p.o.command == "p"
 	_, last := x.volumesOf(i)
+	if err := p.checkMemory(f); err != nil {
+		return err
+	}
+	var logged error
 	advance := func(v int, at int64) {
 		switch {
 		case quiet:
@@ -480,7 +540,9 @@ func (x *extractor) transfer(i int, f *rar.File, w io.Writer) error {
 				end = ends[len(ends)-1]
 			}
 			p.percent(x.a.percentAt(x.vol, end))
-			x.goTo(x.vol + 1)
+			if err := x.goTo(x.vol + 1); logged == nil {
+				logged = err
+			}
 			x.start("...", f.Name)
 		}
 		p.percent(x.a.percentAt(v, at))
@@ -530,7 +592,7 @@ func (x *extractor) transfer(i int, f *rar.File, w io.Writer) error {
 	}
 	v, at := x.place(i)
 	advance(v, at)
-	return nil
+	return logged
 }
 
 // diskParts returns the parts of the path of a member below the folder of
@@ -633,6 +695,9 @@ func (x *extractor) folder(f *rar.File) error {
 		return nil
 	}
 	target := x.dir + strings.Join(parts, "/")
+	if err := p.logMember(f.Name); err != nil {
+		return err
+	}
 	fi, err := p.lstat(target)
 	if p.o.fresh && err != nil {
 		return nil
@@ -817,6 +882,9 @@ func (x *extractor) write(i int, f *rar.File) error {
 	}
 	if link {
 		x.count++
+		if err := p.logMember(f.Name); err != nil {
+			return err
+		}
 		return x.link(i, f, parts, target)
 	}
 	to, skip, err := x.replace(f, target)
@@ -826,6 +894,9 @@ func (x *extractor) write(i int, f *rar.File) error {
 	if skip {
 		x.skipped = x.skipped || p.overwrite == overwriteNever
 		return nil
+	}
+	if err := p.logMember(f.Name); err != nil {
+		return err
 	}
 	if to != target {
 		target = to

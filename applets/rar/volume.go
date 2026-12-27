@@ -1,6 +1,7 @@
 package rar
 
 import (
+	"cmp"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -103,8 +104,7 @@ func (u *updater) writeVolumes() error {
 		}
 	}
 	u.volumes = names
-	u.volumeMessages()
-	return nil
+	return u.volumeMessages()
 }
 
 // single writes the only volume tmp again as an archive that is no volume,
@@ -166,8 +166,8 @@ func (p *program) askOverwrite(name string) error {
 }
 
 // volumeMessages writes the messages of the members, with a message for
-// each new volume.
-func (u *updater) volumeMessages() {
+// each new volume, and the names of both to the files of -log.
+func (u *updater) volumeMessages() error {
 	p := u.p
 	// lists holds the names of the files in each volume.
 	lists := make([][]string, len(u.volumes))
@@ -184,9 +184,16 @@ func (u *updater) volumeMessages() {
 		_ = v.f.Close()
 	}
 	at := 0
-	next := func() {
+	var err error
+	finish := func() {
 		p.writeRecord(u.volumes[at], u.opts)
 		p.lockLine(u.opts)
+		if err == nil {
+			err = p.logArchive(u.volumes[at])
+		}
+	}
+	next := func() {
+		finish()
 		at++
 		p.say("\n\nCreating archive %s\n", shown(u.volumes[at]))
 	}
@@ -199,6 +206,9 @@ func (u *updater) volumeMessages() {
 		for at+1 < len(u.volumes) && !slices.Contains(lists[at], f.name) {
 			next()
 		}
+		if err == nil {
+			err = p.logFile(cmp.Or(f.path, f.name))
+		}
 		p.line("\n%s", line)
 		for at+1 < len(u.volumes) && slices.Contains(lists[at+1], f.name) {
 			p.say("\b\b\b\b    ")
@@ -210,8 +220,8 @@ func (u *updater) volumeMessages() {
 	for at+1 < len(u.volumes) {
 		next()
 	}
-	p.writeRecord(u.volumes[at], u.opts)
-	p.lockLine(u.opts)
+	finish()
+	return err
 }
 
 // setOf holds the volumes and the recovery volumes of a set that are open. A

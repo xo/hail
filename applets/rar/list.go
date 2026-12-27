@@ -134,6 +134,9 @@ func (p *program) listVolume(name string) (next string, t tally, ok bool, err er
 	}
 	defer a.close()
 	v := a.vols[0]
+	if err := p.logListed(a, name); err != nil {
+		return "", t, false, err
+	}
 	if a.damaged {
 		a.writeDamage()
 	}
@@ -178,6 +181,25 @@ func (p *program) listVolume(name string) (next string, t tally, ok bool, err er
 		}
 	}
 	return next, t, true, nil
+}
+
+// logListed writes the name of an archive and those of its files that the
+// command lists to the files of -log.
+func (p *program) logListed(a *archive, name string) error {
+	if len(p.o.logs) == 0 {
+		return nil
+	}
+	if err := p.logArchive(name); err != nil {
+		return err
+	}
+	for _, f := range a.vols[0].arc.Files {
+		if p.wants(f, a.vols[0].arc.Format) {
+			if err := p.logMember(f.Name); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }
 
 // openFailed sets the status after the error err of an archive. It returns

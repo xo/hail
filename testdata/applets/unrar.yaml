@@ -964,3 +964,47 @@ cases:
     files: &f65
       - {path: "l", data: "t/a\nt/d/*\n"}
       - *a1
+  # This archive comes from hail. Its files are in rar.yaml.
+  - name: "test with four threads"
+    args: ["unrar", "t", "-idp", "-mt4", "../f"]
+    env: [TZ=UTC]
+    files: &g90
+      - {path: "../f.rar", data64: "UmFyIRoHAQDFGjMyAwEAAL8B2mwRAwYcBBwAwO08jQAABFJBUlNyYXJzLzAuMTMuNgptYXJrZXItc2NoZW1hPTEKG+uAZhcCAlEGZKSDAqVdDV7T8xTlgAMBA2RvY8HVTjQEMy+TO+YV+AGNmBRE+KNJjgnPEjf6gMj6jsp6/slWCLtOkHaDT1bnjMW+YxXQqIJs5DQGWwrFhzmSEfEK3RkMgsi7O4WD/99UWGm1AA2kb34WAgINBg2kgwKlXQ1eH8S9TgABA3V0ZmNhZsOpIE5FRURMRQqNvjkXFgICCwYLpIMCpV0NXoBs/5QAAQNiaW4BAgNuZWVkbGUEBRFuqsUYAgIABgCkgwKlXQ1eAAAAAAABBWVtcHR5+tvpjRYCAg4GDqSDAqVdDV5MgQJqAAEDZC9mYSBuZWVkbGUgaW4gZApeIAmoGQICeQblC6SDAqVdDV4sOYF3gAMBBGxvbmfF6XY0RkUj9mAznKK6hGd3fAOnBI5/hIXhJr0Dv3SMmKb3YsqXJcofMpPf7amxbj02rb8W91+a9f74dXfmwSIyMzQ8mPjuxiOQSIyMzQ7nccccccccccggggggggggkkkkkkkkkkQhCEIQhCMuTaq23ptbtf5TVbbAMKTKpiACAwgABgP/wwKlXQ1eAAAAAAABBGxpbmsHBQEAA2RvY0q31RoUAgIABwDtgwGlXQ1eAAAAAAABAWQZsjo1AwUAAA=="}
+      - {path: "l", data64: "ZABvAGMACgB1AHQAZgAKAA=="}
+  - name: "test with no thread"
+    args: ["unrar", "t", "-mt0", "../f"]
+    env: [TZ=UTC]
+    files: *g90
+  - name: "test with switches of the packing"
+    args: ["unrar", "t", "-idp", "-mc4d+", "-mce-", "../f"]
+    env: [TZ=UTC]
+    files: *g90
+  - name: "test with -os"
+    skipos: {windows: "on Windows -os is a switch of RARLAB, and hail says that it does not save the streams (W230)"}
+    args: ["unrar", "t", "-os", "../f"]
+    env: [TZ=UTC]
+    files: *g90
+  - name: "test with -log"
+    args: ["unrar", "t", "-log", "../f"]
+    env: [TZ=UTC]
+    files: *g90
+  - name: "extract above a limit of the disk"
+    args: ["unrar", "x", "-idp", "-limd99", "../f"]
+    env: [TZ=UTC]
+    files: *g90
+  - name: "print above a limit of the disk"
+    args: ["unrar", "p", "-inul", "-limd9", "../f", "utf"]
+    env: [TZ=UTC]
+    files: *g90
+  - name: "test above a limit of the memory"
+    args: ["unrar", "t", "-idp", "-limm64k", "../f"]
+    env: [TZ=UTC]
+    files: *g90
+  - name: "test with an unknown limit"
+    args: ["unrar", "t", "-limx", "../f"]
+    env: [TZ=UTC]
+    files: *g90
+  - name: "take names from a list in UTF-16"
+    args: ["unrar", "t", "-idp", "-scul", "../f", "@l"]
+    env: [TZ=UTC]
+    files: *g90

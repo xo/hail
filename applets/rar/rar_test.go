@@ -8,6 +8,7 @@ import (
 	"hash/crc32"
 	"io"
 	"io/fs"
+	"math/rand/v2"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -222,6 +223,16 @@ func methods() [][]string {
 		{"-v20k", "-m0", "-s", "-rv1"},
 		{"-k", "-qo+"},
 		{"-tsa", "-oh", "-oi:1"},
+		{"-mt1"},
+		{"-mt8"},
+		{"-mt8", "-s", "-md4m"},
+		{"-mt4", "-m5", "-psecret", "-htb", "-rr5"},
+		{"-mc-"},
+		{"-mcd-", "-m5"},
+		{"-mce+"},
+		{"-mc4d+", "-mt4"},
+		{"-mc31d+", "-m1"},
+		{"-mce+", "-s"},
 	}
 }
 
@@ -296,6 +307,26 @@ func TestReference(t *testing.T) {
 				t.Errorf("tree of hail:\n%s\nwant:\n%s", got, want)
 			}
 		})
+	}
+}
+
+// TestReferenceVolumes packs data into volumes on several goroutines, and
+// tests them with RARLAB.
+func TestReferenceVolumes(t *testing.T) {
+	applettest.Reference(t, nil, "unrar", "-iver")
+	dir := t.TempDir()
+	fsys, base, err := vfs.OS().Resolve(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, fsys, base+"/noise", noise(300<<10))
+	writeFile(t, fsys, base+"/text", []byte(strings.Repeat("some text ", 10<<10)))
+	for i, m := range [][]string{{"-m1"}, {"-s"}, {"-mc4d+"}, {"-hpsecret", "-rr5"}} {
+		name := fmt.Sprintf("a%d", i)
+		runRar(t, vfs.OS(), dir, "", 0, append([]string{"rar", "a", "-mt8", "-v100k", name, "noise", "text"}, m...)...)
+		if out, errs, status := reference(t, "unrar", "t", "-psecret", filepath.Join(dir, name+".part1.rar")); status != 0 || strings.Count(string(out), "Testing archive") < 4 {
+			t.Errorf("%q: RAR ends with the status %d: %s%s", m, status, out, errs)
+		}
 	}
 }
 
@@ -926,6 +957,313 @@ func TestLeftovers(t *testing.T) {
 	}
 }
 
+// limitCases are runs that a limit of -lim stops. The data of the file big
+// does not pack.
+func limitCases() []struct {
+	args  []string
+	error string
+} {
+	return []struct {
+		args  []string
+		error string
+	}{
+		{[]string{"rar", "a", "-limd100k", "b", "big"}, "Disk write limit exceeded. Allowed 102400 bytes"},
+		{[]string{"rar", "a", "-limd100k", "-v30k", "b", "big"}, "Disk write limit exceeded"},
+		{[]string{"unrar", "x", "-limd100K", "a", "out/"}, "Disk write limit exceeded. Allowed 100000 bytes"},
+		{[]string{"rar", "rr", "-limd1.5k", "a"}, "Disk write limit exceeded. Allowed 1536 bytes"},
+		{[]string{"unrar", "t", "-limm1m", "a"}, "Memory usage limit exceeded. Allowed 1048576 bytes, current 4194304 bytes."},
+		{[]string{"rar", "p", "-limm1m", "a"}, "Memory usage limit exceeded"},
+		{[]string{"rar", "i=x", "-limm1m", "a"}, "Memory usage limit exceeded"},
+	}
+}
+
+// noise returns n bytes that do not pack.
+func noise(n int) []byte {
+	b := make([]byte, n)
+	r := rand.New(rand.NewPCG(1, 2))
+	for i := range b {
+		b[i] = byte(r.Uint32())
+	}
+	return b
+}
+
+// filesBelow returns the tree of w without the line of w itself, whose time a
+// temporary file changes.
+func filesBelow(t *testing.T, mem *vfs.Mem) string {
+	t.Helper()
+	_, rest, _ := strings.Cut(treeText(t, mem, "w"), "\n")
+	return rest
+}
+
+// TestLimits stops a command at each limit of -lim. It leaves no file.
+func TestLimits(t *testing.T) {
+	mem := newMem(t)
+	writeFile(t, mem, "w/big", append(noise(200<<10), strings.Repeat("text ", 1<<10)...))
+	runRar(t, mem, "/w", "", 0, "rar", "a", "-md4m", "a", "big")
+	before := filesBelow(t, mem)
+	for _, c := range limitCases() {
+		if out := runRar(t, mem, "/w", "", statusLimit, c.args...); !strings.Contains(out, c.error) || strings.Count(out, "exceeded") != 1 || !strings.Contains(out, "Program aborted") {
+			t.Errorf("%q writes %q, want %q once", c.args, out, c.error)
+		}
+		_ = vfs.Remove(mem, "w/out")
+		if after := filesBelow(t, mem); after != before {
+			t.Fatalf("%q changes the files:\n%s\nwant:\n%s", c.args, after, before)
+		}
+	}
+	for _, args := range [][]string{
+		{"rar", "a", "-limd1m", "-limm1k", "-limt100", "b", "big"}, {"unrar", "t", "-limd1", "a"}, {"unrar", "x", "-limd300k", "-limm4m", "a", "out/"},
+	} {
+		runRar(t, mem, "/w", "", 0, args...)
+	}
+}
+
+// endless is an input that never ends.
+type endless struct{}
+
+func (endless) Read(b []byte) (int, error) {
+	time.Sleep(time.Millisecond)
+	return len(b), nil
+}
+
+// TestLimitTime stops a command that packs an input without end after the
+// time of -limt.
+func TestLimitTime(t *testing.T) {
+	mem := newMem(t)
+	before := filesBelow(t, mem)
+	var out bytes.Buffer
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	res := Rar.Run(ctx, invocation(mem, "/w", endless{}, &out, "rar", "a", "-m0", "-idp", "-limt1", "-si", "b"))
+	if want := "Run time limit exceeded. Allowed 1 seconds, current "; res.Status != statusLimit || !strings.Contains(out.String(), want) {
+		t.Errorf("status %d, output %q, want %q", res.Status, out.String(), want)
+	}
+	if after := filesBelow(t, mem); after != before {
+		t.Errorf("the files after the limit:\n%s\nwant:\n%s", after, before)
+	}
+}
+
+// cancelFS cancels a context at the write number left to a file.
+type cancelFS struct {
+	*vfs.Mem
+	cancel context.CancelFunc
+	left   *int
+}
+
+type cancelFile struct {
+	vfs.File
+	fs cancelFS
+}
+
+func (c cancelFS) Resolve(p string) (fs.FS, string, error) {
+	_, name, err := c.Mem.Resolve(p)
+	return c, name, err
+}
+
+func (c cancelFS) OpenFile(name string, flag int, perm fs.FileMode) (vfs.File, error) {
+	f, err := vfs.OpenFile(c.Mem, name, flag, perm)
+	if err != nil {
+		return nil, err
+	}
+	return &cancelFile{f, c}, nil
+}
+
+func (f *cancelFile) Write(b []byte) (int, error) {
+	if *f.fs.left--; *f.fs.left == 0 {
+		f.fs.cancel()
+	}
+	return f.File.Write(b)
+}
+
+// TestCancelWrite ends rar while the library writes the archive, after the
+// program read all of the files.
+func TestCancelWrite(t *testing.T) {
+	mem := newMem(t)
+	writeFile(t, mem, "w/big", noise(4<<20))
+	before := filesBelow(t, mem)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	left := 2
+	res := Rar.Run(ctx, invocation(cancelFS{mem, cancel, &left}, "/w", strings.NewReader(""), io.Discard, "rar", "a", "-m1", "b", "big"))
+	if res.Status == 0 || left > 0 {
+		t.Errorf("status %d after a cancel, with %d writes left", res.Status, left)
+	}
+	if left < -2 {
+		t.Errorf("rar writes %d times after a cancel", -left)
+	}
+	if after := filesBelow(t, mem); after != before {
+		t.Errorf("the files after a cancel:\n%s\nwant:\n%s", after, before)
+	}
+}
+
+// TestThreads packs the same files with each number of goroutines. The
+// archive has the same bytes.
+func TestThreads(t *testing.T) {
+	mem := newMem(t)
+	text := strings.Repeat("some text that packs well, and then some more of it\n", 8000)
+	writeFile(t, mem, "w/t/text", []byte(text))
+	writeFile(t, mem, "w/t/noise", noise(400<<10))
+	for _, m := range [][]string{{}, {"-s"}, {"-m1", "-md1m"}, {"-m5"}, {"-v300k"}, {"-mc2d+"}} {
+		var want []byte
+		for _, mt := range []string{"-mt1", "-mt2", "-mt7", "-mt64", "-y"} {
+			runRar(t, mem, "/w", "", 0, slices.Concat([]string{"rar", "a", "-y", "-tsc-", "-tsa-", mt}, m, []string{"new", "t"})...)
+			name := archiveOf(m)
+			name = "w/" + strings.Replace(name, "a", "new", 1)
+			got := readFile(t, mem, name)
+			if want == nil {
+				want = got
+			}
+			if !bytes.Equal(got, want) {
+				t.Errorf("%q: the archive with %s differs from that with -mt1", m, mt)
+			}
+			if err := vfs.Remove(mem, name); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}
+
+// TestMemory checks how many goroutines fit in the memory.
+func TestMemory(t *testing.T) {
+	const mb = 1 << 20
+	for _, c := range []struct {
+		sizes             []int64
+		dictionary, spare int64
+		want              int
+	}{
+		{nil, 0, 0, 16},
+		{[]int64{500 * mb}, 0, 0, 16},
+		{[]int64{1, 2, 3}, 0, 0, 1},
+		{[]int64{1, 2, 3}, 0, 17 * mb, 2},
+		{[]int64{1, 2, 3}, 0, 33 * mb, 16},
+		{[]int64{10 * mb, 10 * mb, 1}, 0, 100 * mb, 2},
+		{[]int64{1, 10 * mb, 10 * mb}, 0, 90 * mb, 1},
+		{[]int64{100 * mb, 100 * mb, 100 * mb}, mb, 48 * mb, 16},
+	} {
+		if got := fitMemory(16, c.sizes, c.dictionary, c.spare); got != c.want {
+			t.Errorf("fitMemory(16, %v, %d, %d) = %d, want %d", c.sizes, c.dictionary, c.spare, got, c.want)
+		}
+	}
+	mem := newMem(t)
+	for _, d := range []string{"proc", "proc/self", "sys", "sys/fs", "sys/fs/cgroup", "sys/fs/cgroup/a", "sys/fs/cgroup/a/b"} {
+		if err := mem.Mkdir(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	inv := invocation(mem, "/w", strings.NewReader(""), io.Discard, "rar")
+	inv.Host.Procs = &applet.FileProcs{FS: mem}
+	p := &program{inv: inv, o: &options{}}
+	check := func(want int64) {
+		t.Helper()
+		if got := p.spareMemory(); got != want {
+			t.Errorf("spareMemory() = %d, want %d", got, want)
+		}
+	}
+	check(usualMemory)
+	writeFile(t, mem, "proc/meminfo", []byte("MemTotal: 65536 kB\nMemAvailable:   40960 kB\n"))
+	check(10 * mb)
+	writeFile(t, mem, "proc/self/cgroup", []byte("0::/a/b\n"))
+	writeFile(t, mem, "sys/fs/cgroup/a/b/memory.max", []byte("max\n"))
+	writeFile(t, mem, "sys/fs/cgroup/a/memory.max", []byte("8388608\n"))
+	writeFile(t, mem, "sys/fs/cgroup/a/memory.current", []byte("4194304\n"))
+	check(mb)
+	p.o.memoryLimit = 1000
+	check(1000)
+	threads := func(sizes []int64, opts rar.WriterOptions, want int) {
+		t.Helper()
+		if got := p.goroutines(sizes, &opts); got != want {
+			t.Errorf("goroutines(%v, %+v) = %d, want %d", sizes, opts, got, want)
+		}
+	}
+	inv.Host.System = &applet.FixedSystem{Usable: 16, Installed: 16}
+	three := []int64{mb, mb, mb}
+	threads(three, rar.WriterOptions{}, 1)
+	threads(three, rar.WriterOptions{Solid: true}, min(16, usualThreads))
+	p.o.memoryLimit = 0
+	inv.Host.Procs = nil
+	writeFile(t, mem, "sys/fs/cgroup/a/memory.max", []byte("max\n"))
+	threads(three, rar.WriterOptions{}, min(16, usualThreads))
+	inv.Host.System = &applet.FixedSystem{Usable: 1, Installed: 1}
+	threads(three, rar.WriterOptions{}, 1)
+	p.o.threads = 5
+	threads(three, rar.WriterOptions{}, 5)
+}
+
+// TestFind finds text where RAR does not look, and archives in the folders
+// below.
+func TestFind(t *testing.T) {
+	mem := newMem(t)
+	writeFile(t, mem, "w/bin", []byte("\xff\xfe\x00 a Needle \xff"))
+	// The match crosses the parts in which the program reads the file.
+	writeFile(t, mem, "w/long", []byte(strings.Repeat("ü", 100<<10)+"NEEDLE and more"))
+	if err := mem.Mkdir("w/below", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	runRar(t, mem, "/w", "", 0, "rar", "a", "below/a", "bin", "long")
+	for _, args := range [][]string{{"-r", "*"}, {"-r", "a.rar"}, {"below/*.rar"}, {"below/a"}} {
+		out := runRar(t, mem, "/w", "", 0, append([]string{"rar", "i=needle", "-idc"}, args...)...)
+		want := "\nFound  below/a.rar / bin\n  a Needle ? \nFound  below/a.rar / long\n  " + strings.Repeat("ü", 50) + "NEEDLE and more    \nDone\n"
+		if out != want {
+			t.Errorf("%q writes %q, want %q", args, out, want)
+		}
+	}
+	for n := range 9 {
+		for _, c := range []struct{ pattern, text string }{{"ineedle", "x NEEDLE x"}, {"ih=6e65", "x ne x"}, {"i=ßK", "ßk"}} {
+			var lines []string
+			find, _ := parsePattern(c.pattern[1:])
+			f := newFinder(&find, func(line string) { lines = append(lines, line) })
+			for b := []byte(strings.Repeat("-", 700+n) + c.text); len(b) > 0; b = b[min(n+1, len(b)):] {
+				_, _ = f.Write(b[:min(n+1, len(b))])
+			}
+			f.look(true)
+			if len(lines) != 1 {
+				t.Errorf("%q in parts of %d bytes: %d matches", c.pattern, n+1, len(lines))
+			}
+		}
+	}
+}
+
+// TestModules checks what -mc asks of the library.
+func TestModules(t *testing.T) {
+	none, x86 := rar.Filter{Kind: rar.FilterNone}, rar.Filter{Kind: rar.FilterE8E9}
+	for _, c := range []struct {
+		args   string
+		opts   rar.WriterOptions
+		filter rar.Filter
+		coding rar.Coding
+	}{
+		{"mc", rar.WriterOptions{}, rar.Filter{}, 0},
+		{"mc-", rar.WriterOptions{}, none, 0},
+		{"mc4d+", rar.WriterOptions{}, rar.Filter{Kind: rar.FilterDelta, Channels: 4}, 0},
+		{"mc4d+", rar.WriterOptions{Solid: true}, rar.Filter{}, 0},
+		{"mc4d+", rar.WriterOptions{Store: true}, rar.Filter{}, 0},
+		{"mc32d+", rar.WriterOptions{}, rar.Filter{}, 0},
+		{"mcd+", rar.WriterOptions{}, rar.Filter{}, 0},
+		{"mc4d+ mcd-", rar.WriterOptions{}, none, 0},
+		{"mce+", rar.WriterOptions{}, x86, 0},
+		{"mcd- mce+", rar.WriterOptions{}, x86, 0},
+		{"mce-", rar.WriterOptions{Solid: true}, none, 0},
+		{"mc10:40t+", rar.WriterOptions{}, rar.Filter{}, 0},
+		{"mc10:40t+", rar.WriterOptions{Format: rar.RAR29}, rar.Filter{}, rar.CodingPPMd},
+		{"mc-", rar.WriterOptions{Format: rar.RAR29}, none, rar.CodingLZ},
+		{"mc-", rar.WriterOptions{Format: rar.RAR20}, rar.Filter{}, 0},
+	} {
+		o := &options{}
+		for _, a := range strings.Fields(c.args) {
+			if err := o.set("rar", a); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if o.setCoding(&c.opts); c.opts.Filter != c.filter || c.opts.Coding != c.coding {
+			t.Errorf("-%s gives %+v and %d, want %+v and %d", c.args, c.opts.Filter, c.opts.Coding, c.filter, c.coding)
+		}
+	}
+	for _, s := range []string{"mcq", "mc+", "mcdx+", "mcxd", "limd1x", "limt1m", "lim", "limd.", "sc", "sclu", "logx", "logfile", "mt", "mt0", "mt65", "mt4x", "oi5", "oi12", "os"} {
+		if err := new(options).set("rar", s); err == nil {
+			t.Errorf("-%s is no error", s)
+		}
+	}
+}
+
 // TestHelp checks the help of the programs.
 func TestHelp(t *testing.T) {
 	mem := newMem(t)
@@ -1044,7 +1382,7 @@ func TestSwitchValues(t *testing.T) {
 		}
 	}
 	for text, want := range map[string]string{"a\n": "a\n", "\xff\xfea\x00\n\x00": "a\n", "\xfe\xff\x00a": "a", "\xef\xbb\xbfa": "a"} {
-		if got := decodeText([]byte(text)); got != want {
+		if got := decodeText([]byte(text), charsetAuto); got != want {
 			t.Errorf("decodeText(%q) = %q, want %q", text, got, want)
 		}
 	}

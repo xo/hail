@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"path"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -44,6 +45,8 @@ type options struct {
 	// that it is a percentage.
 	count   int
 	percent bool
+	// find is what the command i searches for.
+	find pattern
 	// module is the name after the command s, and sfxOff is true for s-.
 	module  string
 	sfxOff  bool
@@ -55,6 +58,16 @@ type options struct {
 	// The messages.
 	quiet, silent, errOut, noBanner, noDone, noNames, noPercent bool
 	showVersion, noComment, yes                                 bool
+
+	// logs holds the files of -log.
+	logs []*logFile
+
+	// The limits of -lim, or 0 for none: the bytes that the program writes
+	// to the disk, the bytes of a dictionary, and the seconds that it runs.
+	diskLimit, memoryLimit, timeLimit int64
+
+	// The character sets of -sc: those of the list files and of the comments.
+	listSet, commentSet charset
 
 	// Lists.
 	noLists, scanned bool
@@ -127,6 +140,12 @@ type options struct {
 	deleteFiles   bool
 	wipeFiles     bool
 	workDir       string
+	// delta, x86 and text are what -mc says about the parts of the packing.
+	delta, x86, text switchState
+	// deltaChannels is the number of channels of -mcNd.
+	deltaChannels int
+	// threads is the number of goroutines that pack, or 0 for the usual one.
+	threads int
 	// mtime, ctime and atime are the precision of each time that -ts sets:
 	// 0 for no time, 1 for seconds and more for all digits.
 	mtime, ctime, atime int
@@ -136,7 +155,7 @@ type options struct {
 var commands = map[string]bool{
 	"a": false, "u": false, "f": false, "m": false, "mf": false, "d": false,
 	"c": false, "ch": false, "cw": false, "k": false, "r": false,
-	"rc": false, "rn": false, "rr": false, "rv": false, "s": false,
+	"i": false, "rc": false, "rn": false, "rr": false, "rv": false, "s": false,
 	"e": true, "x": true, "t": true, "p": true,
 	"l": true, "lt": true, "lb": true, "v": true, "vt": true, "vb": true,
 }
@@ -236,6 +255,12 @@ func (o *options) setCommand(program, word string) error {
 		o.command, o.sfxOff = "s", true
 	case strings.HasPrefix(c, "s"):
 		o.command, o.module = "s", word[1:]
+	case strings.HasPrefix(c, "i"):
+		o.command = "i"
+		var ok bool
+		if o.find, ok = parsePattern(word[1:]); !ok {
+			return usageError("")
+		}
 	case c == "la", c == "va":
 		o.command = c[:1]
 	default:
@@ -293,12 +318,12 @@ func (p *program) readConfig(o *options) error {
 	return nil
 }
 
-// ignored holds the switches that change nothing in hail. They set how many
-// threads run, how other programs open a file, or a sound.
-var ignored = []string{"mt", "ri", "isnd", "dh", "cfg-", "idv", "vn", "scf", "scu"}
+// ignored holds the switches that change nothing in hail. They set the
+// priority, how other programs open a file, or a sound.
+var ignored = []string{"ri", "isnd", "dh", "cfg-", "idv", "vn"}
 
 // packs holds the first letters of the switches that unrar does not have.
-var packs = []string{"df", "dw", "ma", "oi", "tk", "tl", "sfx"}
+var packs = []string{"df", "dw", "ma", "oi", "tk", "tl", "sfx", "log"}
 
 // set reads one switch, without the "-" before it.
 func (o *options) set(program, s string) error {
@@ -326,15 +351,24 @@ func (o *options) set(program, s string) error {
 		o.setPassword(s[2:])
 	case strings.HasPrefix(l, "id"):
 		ok = o.setMessages(l[2:])
-	case strings.HasPrefix(l, "log"), strings.HasPrefix(l, "lim"):
+	case strings.HasPrefix(l, "log"):
+		ok = o.setLog(s[3:])
+	case strings.HasPrefix(l, "lim"):
+		ok = o.setLimit(s[3:])
+	case strings.HasPrefix(l, "mc"):
+		ok = o.setModule(l[2:])
 	case strings.HasPrefix(l, "md"):
 		ok = o.setDictionary(l[2:])
+	case strings.HasPrefix(l, "mt"):
+		o.threads, ok = parseThreads(l[2:])
 	case strings.HasPrefix(l, "ms"):
 		o.store, ok = parseTypes(l[2:]), true
 	case len(l) == 2 && l[0] == 'm' && l[1] >= '0' && l[1] <= '5':
 		o.level, ok = int(l[1]-'0'), true
 	case strings.HasPrefix(l, "oi"):
 		ok = o.setIdentical(l[2:])
+	case l == "os" && runtime.GOOS == "windows":
+		return usageError("-os: hail does not save the streams of NTFS")
 	case strings.HasPrefix(l, "op"):
 		o.dest, ok = strings.TrimSuffix(s[2:], "/")+"/", len(s) > 2
 	case strings.HasPrefix(l, "n"):
@@ -354,6 +388,8 @@ func (o *options) set(program, s string) error {
 		if n < 0 {
 			o.recVolumes = 10
 		}
+	case strings.HasPrefix(l, "sc"):
+		ok = o.setCharset(l[2:])
 	case strings.HasPrefix(l, "sfx"):
 		o.sfx, o.hasSFX, ok = s[3:], true, true
 	case strings.HasPrefix(l, "si"):
@@ -387,6 +423,15 @@ func (o *options) set(program, s string) error {
 		return unknown
 	}
 	return nil
+}
+
+// maxThreads is the most threads that -mt takes, as in RAR.
+const maxThreads = 64
+
+// parseThreads reads the number of -mt.
+func parseThreads(s string) (int, bool) {
+	n, err := strconv.Atoi(s)
+	return n, err == nil && n >= 1 && n <= maxThreads
 }
 
 // setExact reads a switch without a value. ok is false when l is none.
@@ -543,12 +588,25 @@ func (o *options) setDictionary(l string) bool {
 	return size%(1<<27) == 0
 }
 
+// The modes of -oi that differ from the usual one.
+const (
+	// identicalShow also lists the groups of files with the same data.
+	identicalShow = 2
+	// identicalList only lists them, and identicalNames only the names of the
+	// copies.
+	identicalList  = 3
+	identicalNames = 4
+)
+
 // setIdentical reads the mode and the least size of -oi.
 func (o *options) setIdentical(l string) bool {
 	mode, least, has := strings.Cut(l, ":")
 	o.identical, o.identicalMin = 1, 64<<10
+	if mode == "-" {
+		mode = "0"
+	}
 	if mode != "" {
-		if len(mode) > 1 || mode[0] < '0' || mode[0] > '2' {
+		if len(mode) > 1 || mode[0] < '0' || mode[0] > '4' {
 			return false
 		}
 		o.identical = int(mode[0] - '0')
@@ -704,6 +762,154 @@ func parseSize(s string, unit int64) (int64, bool) {
 	return n * unit, true
 }
 
+// setLimit reads the letter and the value of -lim: d for the disk, m for the
+// memory and t for the time. As in RAR, no value and 0 set no limit.
+func (o *options) setLimit(s string) bool {
+	if s == "" {
+		return false
+	}
+	limit, ok := parseLimit(s[1:])
+	switch s[0] {
+	case 'd', 'D':
+		o.diskLimit = limit
+	case 'm', 'M':
+		o.memoryLimit = limit
+	case 't', 'T':
+		// The time has no unit in RAR, which takes seconds.
+		n, err := strconv.ParseInt(cmp.Or(s[1:], "0"), 10, 32)
+		o.timeLimit, ok = n, err == nil && n >= 0
+	default:
+		return false
+	}
+	return ok
+}
+
+// parseLimit reads the size of -lim in bytes. A lower case unit is a power
+// of 1024, and an upper case unit is a power of 1000.
+func parseLimit(s string) (int64, bool) {
+	if s == "" {
+		return 0, true
+	}
+	unit := 1.0
+	if i := strings.IndexByte("bkmgtBKMGT", s[len(s)-1]); i >= 0 {
+		base := 1024.0
+		if i >= 5 {
+			base = 1000
+		}
+		for range i % 5 {
+			unit *= base
+		}
+		s = s[:len(s)-1]
+	}
+	if strings.Trim(s, "0123456789.") != "" {
+		return 0, false
+	}
+	n, err := strconv.ParseFloat(s, 64)
+	if err != nil || n*unit > 1<<62 {
+		return 0, false
+	}
+	return int64(n * unit), true
+}
+
+// switchState is what a switch says about a part of the packing.
+type switchState int
+
+// The states of a part of the packing.
+const (
+	stateAuto switchState = iota
+	stateOff
+	stateOn
+)
+
+// setModule reads the value of -mc: the numbers of a part of the packing, the
+// letter of the part, and "+" or "-".
+func (o *options) setModule(l string) bool {
+	if l == "-" {
+		o.delta, o.x86, o.text = stateOff, stateOff, stateOff
+		return true
+	}
+	state := stateAuto
+	if t, ok := strings.CutSuffix(l, "+"); ok {
+		l, state = t, stateOn
+	} else if t, ok := strings.CutSuffix(l, "-"); ok {
+		l, state = t, stateOff
+	}
+	if l == "" {
+		return state == stateAuto
+	}
+	numbers, module := l[:len(l)-1], l[len(l)-1]
+	first, second, _ := strings.Cut(numbers, ":")
+	if strings.Trim(first+second, "0123456789") != "" {
+		return false
+	}
+	switch module {
+	case 'd':
+		o.delta, o.deltaChannels = state, 0
+		// As in RAR, a number of channels that is out of range changes nothing.
+		if n, err := strconv.Atoi(first); err == nil && n <= maxChannels {
+			o.deltaChannels = n
+		}
+	case 'e':
+		o.x86 = state
+	case 't':
+		o.text = state
+	case 'a', 'c', 'i', 'l', 'x':
+		// RAR 5 has none of the first three. The last two choose searches of
+		// RAR that the library does not have.
+	default:
+		return false
+	}
+	return true
+}
+
+// maxChannels is the most channels of the delta compression.
+const maxChannels = 31
+
+// charset is a character set of -sc.
+type charset byte
+
+// The character sets of -sc. The zero value finds the set from the first
+// bytes of a file.
+const (
+	charsetAuto charset = iota
+	charsetNative
+	charsetUTF8
+	charsetUTF16
+)
+
+// setCharset reads the letter of the set of -sc and the letters of what it
+// is for.
+func (o *options) setCharset(l string) bool {
+	if l == "" {
+		return false
+	}
+	var set charset
+	switch l[0] {
+	case 'a', 'o':
+		// On Unix, RAR reads both in the locale, which is UTF-8 in hail.
+		set = charsetNative
+	case 'f':
+		set = charsetUTF8
+	case 'u':
+		set = charsetUTF16
+	default:
+		return false
+	}
+	for _, c := range cmp.Or(l[1:], "lc") {
+		switch c {
+		case 'l':
+			o.listSet = set
+		case 'c':
+			o.commentSet = set
+		case 'g':
+			// The log of the errors, which hail does not have.
+		default:
+			return false
+		}
+	}
+	return true
+}
+
 // packedTypes holds the extensions of files that -ms stores: their data is
 // packed already.
 const packedTypes = "7z;ace;arj;bz2;cab;gz;jpeg;jpg;lha;lz;lzh;mp3;rar;taz;tbz;tbz2;tgz;txz;xz;z;zip;zipx;zst;tzst"
@@ -735,7 +941,7 @@ func (p *program) readList(name string) ([]string, error) {
 		return nil, errAbort
 	}
 	var names []string
-	for line := range strings.Lines(decodeText(b)) {
+	for line := range strings.Lines(decodeText(b, p.o.listSet)) {
 		if i := strings.Index(line, "//"); i == 0 || i > 0 && (line[i-1] == ' ' || line[i-1] == '\t') {
 			line = line[:i]
 		}
@@ -750,19 +956,30 @@ func (p *program) readList(name string) ([]string, error) {
 	return names, nil
 }
 
-// decodeText returns the text of a file in UTF-8, or in UTF-16 with the mark
-// of its byte order.
-func decodeText(b []byte) string {
+// decodeText returns the text of a file in the character set set. Without a
+// set, it is UTF-8, or UTF-16 with the mark of its byte order. UTF-16 without
+// a mark has the low byte first.
+func decodeText(b []byte, set charset) string {
 	s := string(b)
-	if t, ok := strings.CutPrefix(s, "\ufeff"); ok {
+	if set == charsetNative {
+		return s
+	}
+	if t, ok := strings.CutPrefix(s, "\ufeff"); ok && set != charsetUTF16 {
 		return t
 	}
+	start := 2
 	little := strings.HasPrefix(s, "\xff\xfe")
 	if !little && !strings.HasPrefix(s, "\xfe\xff") {
+		start, little = 0, true
+		if set == charsetAuto {
+			return s
+		}
+	}
+	if set == charsetUTF8 {
 		return s
 	}
 	u := make([]uint16, 0, len(b)/2)
-	for i := 2; i+1 < len(b); i += 2 {
+	for i := start; i+1 < len(b); i += 2 {
 		if little {
 			u = append(u, uint16(b[i])|uint16(b[i+1])<<8)
 		} else {
@@ -835,6 +1052,7 @@ var helpCommands = []helpLine{
 	{"d", "delete files from the archive", false},
 	{"e", "extract files into one folder, without their paths", true},
 	{"f", "replace the files of the archive that are newer on the disk", false},
+	{"i[c|h]=TEXT", "find TEXT in the files of the archives, with its case (c) or as hexadecimal bytes (h)", false},
 	{"k", "lock the archive, so that nothing changes it", false},
 	{"l[t|b]", "list the archive, with all facts (t) or only the names (b)", true},
 	{"m[f]", "move files, or with f only files and no folders, into the archive", false},
@@ -877,14 +1095,18 @@ var helpSwitches = []helpLine{
 	{"inul", "write no messages", true},
 	{"k", "lock the archive", false},
 	{"kb", "keep a file with an error", true},
+	{"lim[dmt]N", "stop after N bytes on the disk (d), at a dictionary over N bytes (m) or after N seconds (t)", true},
+	{"log[af]=NAME", "write the names of the archives (a) or of the files (f) to the file NAME, -logp after its text, -logu in UTF-16", false},
 	{"mN", "pack from 0 (store) to 5 (best)", false},
+	{"mcNd+, -mce+", "use the filter for N channels of data (d) or for x86 programs (e), or no filter (-mc-)", false},
 	{"mdSIZE", "set the size of the dictionary, such as 64m, or the largest to accept (-mdx)", true},
 	{"msTYPES", "store the files with these extensions", false},
+	{"mtN", "pack with N threads, from 1 to 64", false},
 	{"nMASK", "take only the files that MASK or @LISTFILE names", true},
 	{"o+, -o-", "overwrite all files, or none", true},
 	{"or", "rename a file when the name exists", true},
 	{"oh", "store hard links as links", false},
-	{"oi[MODE][:MIN]", "store files with the same data once", false},
+	{"oi[MODE][:MIN]", "store files with the same data once, or only list them with their sizes (3) or the copies alone (4)", false},
 	{"ol", "store symbolic links as links, -ol- skips them, -ola extracts those that lead out of the folder", true},
 	{"opPATH", "extract into the folder PATH", true},
 	{"ow", "keep the owner and the group", true},
@@ -894,6 +1116,7 @@ var helpSwitches = []helpLine{
 	{"rrN", "add a recovery record of N percent", false},
 	{"rvN", "make N recovery volumes", false},
 	{"s[N|e|v|-]", "make a solid archive", false},
+	{"sc[afu][lc]", "read the list files (l) and the comments (c) in the locale (a), in UTF-8 (f) or in UTF-16 (u)", true},
 	{"sfxNAME", "add the self-extracting module in the file NAME", false},
 	{"siNAME", "read the data of the file NAME from the standard input", false},
 	{"slN, -smN", "take only files smaller or larger than N bytes", true},

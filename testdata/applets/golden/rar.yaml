@@ -4449,3 +4449,2458 @@ cases:
   files:
   - path: keep
     mode: "644"
+- name: find a text
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+      the Second line has a needle in it, and more text after it to fill th
+    Found  ../f.rar / utf
+      café NEEDLE   
+    Found  ../f.rar / bin
+      needle   
+    Found  ../f.rar / d/f
+      a needle in d  
+    Found  ../f.rar / long
+      needle at the end  
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text without an equals sign
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+      the Second line has a needle in it, and more text after it to fill th
+    Found  ../f.rar / utf
+      café NEEDLE   
+    Found  ../f.rar / bin
+      needle   
+    Found  ../f.rar / d/f
+      a needle in d  
+    Found  ../f.rar / long
+      needle at the end  
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text with its case
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+      the Second line has a needle in it, and more text after it to fill th
+    Found  ../f.rar / bin
+      needle   
+    Found  ../f.rar / d/f
+      a needle in d  
+    Found  ../f.rar / long
+      needle at the end  
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text in any case
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+      the Second line has a needle in it, and more text after it to fill th
+    Found  ../f.rar / utf
+      café NEEDLE   
+    Found  ../f.rar / bin
+      needle   
+    Found  ../f.rar / d/f
+      a needle in d  
+    Found  ../f.rar / long
+      needle at the end  
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text that is not ASCII
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / utf
+      café NEEDLE   
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find hexadecimal bytes
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+      as a needle i ( 61 73 20 61 20 6e-65-65 64 6c 65 20 69 )
+    Found  ../f.rar / bin
+      ???needle?? ( 01 02 03 6e-65-65 64 6c 65 04 05 )
+    Found  ../f.rar / d/f
+      a needle i ( 61 20 6e-65-65 64 6c 65 20 69 )
+    Found  ../f.rar / long
+      text needle a ( 74 65 78 74 0a 6e-65-65 64 6c 65 20 61 )
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find hexadecimal bytes with spaces
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / bin
+      ???needle ( 01 02-03-6e 65 65 64 6c 65 )
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find an odd number of hexadecimal digits
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+      st line the ( 73 74 20 6c 69 6e 65 0a 74 68 65 )
+    Found  ../f.rar / bin
+      ???needle ( 01 02 03 6e 65 65 64 6c 65 )
+    Found  ../f.rar / d/f
+      a needle ( 61 20 6e 65 65 64 6c 65 )
+    Found  ../f.rar / long
+      line 1 o ( 6c 69 6e 65 20 31 20 6f )
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find what is not hexadecimal
+  stdout: |
+    
+    RAR 7.30
+    
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find text after the letters c and h
+  stdout: |
+    
+    RAR 7.30
+    
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find no text
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+    Found  ../f.rar / utf
+    Found  ../f.rar / bin
+    Found  ../f.rar / empty
+    Found  ../f.rar / d/f
+    Found  ../f.rar / long
+    Found  ../f.rar / link
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find no bytes
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+    Found  ../f.rar / utf
+    Found  ../f.rar / bin
+    Found  ../f.rar / empty
+    Found  ../f.rar / d/f
+    Found  ../f.rar / long
+    Found  ../f.rar / link
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find the byte 0a after white space
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+       line the S ( 20 6c 69 6e 65 0a 74 68 65 20 53 )
+    Found  ../f.rar / utf
+      EEDLE  ( 45 45 44 4c 45 0a )
+    Found  ../f.rar / d/f
+       in d  ( 20 69 6e 20 64 0a )
+    Found  ../f.rar / long
+       text line  ( 20 74 65 78 74 0a 6c 69 6e 65 20 )
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text in one file
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+      the Second line has a needle in it, and more text after it to fill th
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text and leave files out
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / utf
+      café NEEDLE   
+    Found  ../f.rar / bin
+      needle   
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text without the names
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+      the Second line has a needle in it, and more text after it to fill th
+    Found  ../f.rar / utf
+      café NEEDLE   
+    Found  ../f.rar / bin
+      needle   
+    Found  ../f.rar / d/f
+      a needle in d  
+    Found  ../f.rar / long
+      needle at the end  
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text in silence
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text in an archive that is not there
+  stdout: |
+    
+    RAR 7.30
+    
+    Done
+  stderr: |-
+    
+    Cannot open ../g.rar
+    No such file or directory
+  status: 10
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text and log the names
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../f.rar / doc
+      the Second line has a needle in it, and more text after it to fill th
+    Found  ../f.rar / utf
+      café NEEDLE   
+    Found  ../f.rar / bin
+      needle   
+    Found  ../f.rar / d/f
+      a needle in d  
+    Found  ../f.rar / long
+      needle at the end  
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: log
+    data: |
+      ../f.rar
+      doc
+      utf
+      bin
+      empty
+      d/f
+      long
+      link
+    mode: "644"
+- name: find a text below a limit of the memory
+  stdout: |
+    
+    RAR 7.30
+    
+    Program aborted
+  stderr: |-
+    
+    Memory usage limit exceeded. Allowed 1024 bytes, current 131072 bytes.
+  status: 15
+  files:
+  - path: keep
+    mode: "644"
+- name: test above a limit of the memory
+  stdout: |
+    
+    RAR 7.30
+    
+    Testing archive ../f.rar
+    
+    Testing     doc                                                     
+    Program aborted
+  stderr: |-
+    
+    Memory usage limit exceeded. Allowed 65536 bytes, current 131072 bytes.
+  status: 15
+  files:
+  - path: keep
+    mode: "644"
+- name: test at a limit of the memory
+  stdout: |
+    
+    RAR 7.30
+    
+    Testing archive ../f.rar
+    
+    Testing     doc                                                       OK 
+    Testing     utf                                                       OK 
+    Testing     bin                                                       OK 
+    Testing     empty                                                     OK 
+    Testing     d/f                                                       OK 
+    Testing     long                                                      OK 
+    Testing     link                                                      OK 
+    Testing     d                                                         OK
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: extract above a limit of the disk
+  stdout: |
+    
+    RAR 7.30
+    
+    Extracting from ../f.rar
+    
+    Extracting  doc                                                     
+    Program aborted
+  stderr: |-
+    
+    Disk write limit exceeded. Allowed 99 bytes, current 100 bytes.
+  status: 15
+  files:
+  - path: keep
+    mode: "644"
+- name: extract below a limit of the disk
+  stdout: |
+    
+    RAR 7.30
+    
+    Extracting from ../f.rar
+    
+    Extracting  doc                                                       OK 
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: doc
+    data: |
+      the first line
+      the Second line has a needle in it, and more text after it to fill the line up
+      third
+    mode: "644"
+  - path: keep
+    mode: "644"
+- name: log the names of files in a list
+  stdout: "\nRAR 7.30\n\nArchive: ../f.rar\nDetails: RAR 5\n\n Attributes       Size     Date    Time   Name\n----------- ----------  ---------- -----  ----\n -rw-r--r--        100  2020-01-02 03:04  doc\n -rw-r--r--         13  2020-01-02 03:04  utf\n -rw-r--r--         11  2020-01-02 03:04  bin\n -rw-r--r--          0  2020-01-02 03:04  empty\n -rw-r--r--         14  2020-01-02 03:04  d/f\n -rw-r--r--       1509  2020-01-02 03:04  long\n lrwxrwxrwx          3  2020-01-02 03:04  link\n drwxr-xr-x          0  2020-01-02 03:04  d\n----------- ----------  ---------- -----  ----\n                  1650                    8\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: rarinfo.log
+    data: |
+      doc
+      utf
+      bin
+      empty
+      d/f
+      long
+      link
+      d
+    mode: "644"
+- name: log the names of a bare list
+  stdout: |
+    d/f
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: log
+    data: |
+      d/f
+      d
+    mode: "644"
+- name: log the names in a test
+  stdout: |
+    
+    RAR 7.30
+    
+    Testing archive ../f.rar
+    
+    Testing     doc                                                       OK 
+    Testing     utf                                                       OK 
+    Testing     bin                                                       OK 
+    Testing     empty                                                     OK 
+    Testing     d/f                                                       OK 
+    Testing     long                                                      OK 
+    Testing     link                                                      OK 
+    Testing     d                                                         OK
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: log
+    data: |
+      ../f.rar
+      doc
+      utf
+      bin
+      empty
+      d/f
+      long
+      link
+    mode: "644"
+- name: log the names in an extraction
+  stdout: |
+    
+    RAR 7.30
+    
+    Extracting from ../f.rar
+    
+    Creating    d                                                         OK
+    Extracting  d/f                                                       OK 
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: |
+      a needle in d
+    mode: "644"
+  - path: keep
+    mode: "644"
+  - path: log
+    data: |
+      d/f
+      d
+    mode: "644"
+- name: log the names in capitals
+  stdout: |
+    the first line
+    the Second line has a needle in it, and more text after it to fill the line up
+    third
+    café NEEDLE
+    needlea needle in d
+    line 1 of a longer text
+    line 2 of a longer text
+    line 3 of a longer text
+    line 4 of a longer text
+    line 5 of a longer text
+    line 6 of a longer text
+    line 7 of a longer text
+    line 8 of a longer text
+    line 9 of a longer text
+    line 10 of a longer text
+    line 11 of a longer text
+    line 12 of a longer text
+    line 13 of a longer text
+    line 14 of a longer text
+    line 15 of a longer text
+    line 16 of a longer text
+    line 17 of a longer text
+    line 18 of a longer text
+    line 19 of a longer text
+    line 20 of a longer text
+    line 21 of a longer text
+    line 22 of a longer text
+    line 23 of a longer text
+    line 24 of a longer text
+    line 25 of a longer text
+    line 26 of a longer text
+    line 27 of a longer text
+    line 28 of a longer text
+    line 29 of a longer text
+    line 30 of a longer text
+    line 31 of a longer text
+    line 32 of a longer text
+    line 33 of a longer text
+    line 34 of a longer text
+    line 35 of a longer text
+    line 36 of a longer text
+    line 37 of a longer text
+    line 38 of a longer text
+    line 39 of a longer text
+    line 40 of a longer text
+    line 41 of a longer text
+    line 42 of a longer text
+    line 43 of a longer text
+    line 44 of a longer text
+    line 45 of a longer text
+    line 46 of a longer text
+    line 47 of a longer text
+    line 48 of a longer text
+    line 49 of a longer text
+    line 50 of a longer text
+    line 51 of a longer text
+    line 52 of a longer text
+    line 53 of a longer text
+    line 54 of a longer text
+    line 55 of a longer text
+    line 56 of a longer text
+    line 57 of a longer text
+    line 58 of a longer text
+    line 59 of a longer text
+    line 60 of a longer text
+    needle at the end
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: log
+    data: |
+      DOC
+      UTF
+      BIN
+      EMPTY
+      D/F
+      LONG
+      LINK
+    mode: "644"
+- name: log the names of files that are deleted
+  stdout: |
+    
+    RAR 7.30
+    
+    Deleting from ../f.rar
+    Deleting doc
+    Deleting d/f
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: log
+    data: |
+      ../f.rar
+      doc
+      d/f
+    mode: "644"
+- name: log the name of an archive that changes
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../f.rar
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: log
+    data: |
+      ../f.rar
+    mode: "644"
+- name: log the name of an archive that is locked
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../f.rar
+    Locking archive
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: log
+    data: |
+      ../f.rar
+    mode: "644"
+- name: rename without a log
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../f.rar
+    Renaming doc to text
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find a text in volumes
+  stdout: |
+    
+    RAR 7.30
+    
+    ...         big                                                     
+    ...         big                                                     
+    Found  ../v.part1.rar / big
+      needle  
+    Found  ../v.part3.rar / doc
+      the Second line has a needle in it, and more text after it to fill th
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: find the start of a file in volumes
+  stdout: |
+    
+    RAR 7.30
+    
+    Found  ../v.part1.rar / big
+      0123456 ( 30-31 32 33 34 35 36 )
+    ...         big                                                     
+    ...         big                                                     
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+- name: log the names in volumes
+  stdout: |
+    
+    RAR 7.30
+    
+    Testing archive ../v.part2.rar
+    
+    Testing archive ../v.part1.rar
+    
+    Testing     big                                                     
+    
+    Testing archive ../v.part2.rar
+    
+    ...         big                                                     
+    
+    Testing archive ../v.part3.rar
+    
+    ...         big                                                       OK 
+    Testing     doc                                                       OK 
+    All OK
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: log
+    data: |
+      ../v.part2.rar
+      ../v.part1.rar
+      big
+      ../v.part2.rar
+      ../v.part3.rar
+      doc
+    mode: "644"
+- name: log the names in the volumes of a file
+  stdout: |
+    the first line
+    the Second line has a needle in it, and more text after it to fill the line up
+    third
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: log
+    data: |
+      ../v.part1.rar
+      ../v.part2.rar
+      ../v.part3.rar
+      doc
+    mode: "644"
+- name: add and log the archive
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: rarinfo.log
+    data: |
+      ../a.rar
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and log the files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: rarinfo.log
+    data: |
+      t/a
+      t/d/b
+      t/x
+      t/z
+      t/d
+      t/n
+      t
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and log both
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             16%  OK 
+    Adding    t/x                                                            100%  OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: log
+    data: |
+      t/a
+      t/x
+      ../a.rar
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add and log in UTF-16
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: log
+    data: |-
+      t / a 
+       t / d / b 
+       t / x 
+       t / z 
+       t / d 
+       t / n 
+       t 
+       
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with the letters a and f
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: log
+    data: |
+      t/a
+      t/d/b
+      t/x
+      t/z
+      t/d
+      t/n
+      t
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with the letters f and a
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: log
+    data: |
+      ../a.rar
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a log that cannot be made
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Program aborted
+  stderr: |-
+    
+    Cannot create no/log
+    No such file or directory
+  status: 9
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a letter of -log that is not there
+  stdout: "\nERROR: Unknown option: logq=log\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: move and log
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: log
+    data: |
+      t/a
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add, test and log
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: log
+    data: |
+      t/a
+      ../a.rar
+      ../a.rar
+      t/a
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add after a log
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+      t/x
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with four threads
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with 64 threads
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add without a number of threads
+  stdout: "\nERROR: Unknown option: mt\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with no thread
+  stdout: "\nERROR: Unknown option: mt0\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with too many threads
+  stdout: "\nERROR: Unknown option: mt65\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add without filters
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a delta filter
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a filter for x86
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating solid archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with the streams of NTFS
+  stdout: "\nERROR: Unknown option: os\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a limit of nothing
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with a limit of the time
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/a                                                             OK 
+    Adding    t/d/b                                                           OK 
+    Adding    t/x                                                             OK 
+    Adding    t/z                                                             OK 
+    Adding    t/d                                                             OK 
+    Adding    t/n                                                             OK 
+    Adding    t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with an unknown limit
+  stdout: "\nERROR: Unknown option: limx1\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with an unknown character set
+  stdout: "\nERROR: Unknown option: scx\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add with an unknown object of a character set
+  stdout: "\nERROR: Unknown option: scux\n"
+  stderr: ""
+  status: 7
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/b
+    data: |
+      bb
+    mode: "600"
+  - path: t/n
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: "#!/bin/sh\n"
+    mode: "755"
+  - path: t/z
+    mode: "644"
+- name: add names from a list in UTF-16
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/ü                                                             OK 
+    Adding    t/a                                                             OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: b8
+    data: |
+      ﻿t/ü
+      t/a
+    mode: "644"
+  - path: l
+    data64: dAAvAPwACgB0AC8AYQAKAA==
+    mode: "644"
+  - path: l8
+    data: |
+      t/ü
+      t/a
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/ü
+    data: |
+      u
+    mode: "644"
+- name: add names from a list in UTF-8 with its mark
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/ü                                                             OK 
+    Adding    t/a                                                             OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: b8
+    data: |
+      ﻿t/ü
+      t/a
+    mode: "644"
+  - path: l
+    data64: dAAvAPwACgB0AC8AYQAKAA==
+    mode: "644"
+  - path: l8
+    data: |
+      t/ü
+      t/a
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/ü
+    data: |
+      u
+    mode: "644"
+- name: add names from a list in the locale
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/ü                                                             OK 
+    Adding    t/a                                                             OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: b8
+    data: |
+      ﻿t/ü
+      t/a
+    mode: "644"
+  - path: l
+    data64: dAAvAPwACgB0AC8AYQAKAA==
+    mode: "644"
+  - path: l8
+    data: |
+      t/ü
+      t/a
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/ü
+    data: |
+      u
+    mode: "644"
+- name: add names from a list with a set for comments
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/ü                                                             OK 
+    Adding    t/a                                                             OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: b8
+    data: |
+      ﻿t/ü
+      t/a
+    mode: "644"
+  - path: l
+    data64: dAAvAPwACgB0AC8AYQAKAA==
+    mode: "644"
+  - path: l8
+    data: |
+      t/ü
+      t/a
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      a
+    mode: "644"
+  - path: t/ü
+    data: |
+      u
+    mode: "644"
+- name: set a comment from UTF-16
+  stdout: |
+    
+    RAR 7.30
+    
+    Processing archive ../f.rar
+    Reading comment from l
+    Adding a comment to ../f.rar
+    
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: l
+    data64: bgBhAO8AdgBlAAoAYwBvAG0AbQBlAG4AdAAKAA==
+    mode: "644"
+- name: write a comment in UTF-16
+  stdout: |
+    
+    RAR 7.30
+    
+    Write comment to out
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: out
+    data64: //5uAGEA7wB2AGUACgBjAG8AbQBtAGUAbgB0AAoA
+    mode: "644"
+- name: write a comment in UTF-8 with its mark
+  stdout: |
+    
+    RAR 7.30
+    
+    Write comment to out
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: out
+    data: |
+      ﻿naïve
+      comment
+    mode: "644"
+- name: write a comment in the locale
+  stdout: |
+    
+    RAR 7.30
+    
+    Write comment to out
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: out
+    data: |
+      naïve
+      comment
+    mode: "644"
+- name: write a comment with a set for lists
+  stdout: |
+    
+    RAR 7.30
+    
+    Write comment to out
+  stderr: ""
+  status: 0
+  files:
+  - path: keep
+    mode: "644"
+  - path: out
+    data: |
+      naïve
+      comment
+    mode: "644"
+- name: list identical files
+  stdout: |+
+    
+    RAR 7.30
+    
+    Searching for identical files
+    
+               3  t/z1
+               3  t/z2
+    
+               5  t/y1
+               5  t/y2
+               5  t/y3
+    
+    3 found.
+
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: list identical files and percentages
+  stdout: |+
+    
+    RAR 7.30
+    
+    Searching for identical files        8% 16% 25% 33% 41% 50% 57% 64% 76% 88%100%
+    
+               3  t/z1
+               3  t/z2
+    
+               5  t/y1
+               5  t/y2
+               5  t/y3
+    
+    3 found.
+
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: list identical files of any size
+  stdout: |+
+    
+    RAR 7.30
+    
+    Searching for identical files
+    
+               0  t/e1
+               0  t/e2
+    
+               3  t/z1
+               3  t/z2
+    
+               5  t/y1
+               5  t/y2
+               5  t/y3
+    
+    4 found.
+
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: list identical files that are too small
+  stdout: |+
+    
+    RAR 7.30
+    
+    Searching for identical files
+
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: list identical files that are not there
+  stdout: |+
+    
+    RAR 7.30
+    
+    Searching for identical files      100%
+    
+    0 found.
+
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: list copies
+  stdout: |
+    t/z2
+    t/y2
+    t/y3
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: list copies in silence
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: list copies with a name that is not there
+  stdout: ""
+  stderr: |-
+    
+    Cannot open nope
+    No such file or directory
+  status: 10
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: list identical files and move nothing
+  stdout: |+
+    
+    RAR 7.30
+    
+    Searching for identical files
+    
+               3  t/z1
+               3  t/z2
+    
+               5  t/y1
+               5  t/y2
+               5  t/y3
+    
+    3 found.
+
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: add and show identical files
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Searching for identical files
+    
+               3  t/z1
+               3  t/z2
+    
+               5  t/y1
+               5  t/y2
+               5  t/y3   3 found.
+    
+    Adding    t/e1                                                            OK 
+    Adding    t/e2                                                            OK 
+    Adding    t/u                                                             OK 
+    Adding    t/y1                                                            OK 
+    Adding    t/y2                                                            OK 
+    Adding    t/y3                                                            OK 
+    Adding    t/z1                                                            OK 
+    Adding    t/z2                                                            OK 
+    Adding    t                                                               OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: add and show no identical files
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Searching for identical files   0 found.
+    
+    Adding    t/u                                                             OK 
+    Adding    t/z1                                                            OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: add with identical files as they are
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/z1                                                            OK 
+    Adding    t/z2                                                            OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: add with -oi0
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Adding    t/z1                                                            OK 
+    Adding    t/z2                                                            OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"
+- name: add identical files and percentages
+  stdout: |
+    
+    RAR 7.30
+    
+    Creating archive ../a.rar
+    
+    Searching for identical files        8% 16% 25% 33% 41% 50% 57% 64% 76% 88%100%   3 found.
+    
+    Adding    t/e1                                                             0%  OK 
+    Adding    t/e2                                                             0%  OK 
+    Adding    t/u                                                             20%  OK 
+    Adding    t/y1                                                            70%  OK 
+    Adding    t/y2                                                             OK 
+    Adding    t/y3                                                             OK 
+    Adding    t/z1                                                           100%  OK 
+    Adding    t/z2                                                             OK 
+    Adding    t                                                                OK 
+    Done
+  stderr: ""
+  status: 0
+  files:
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/e1
+    mode: "644"
+  - path: t/e2
+    mode: "644"
+  - path: t/u
+    data: |
+      u
+    mode: "644"
+  - path: t/y1
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y2
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/y3
+    data: |
+      yyyy
+    mode: "644"
+  - path: t/z1
+    data: |
+      zz
+    mode: "644"
+  - path: t/z2
+    data: |
+      zz
+    mode: "644"

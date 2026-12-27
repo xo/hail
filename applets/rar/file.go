@@ -24,11 +24,37 @@ const maxComment = 256 << 10
 // diskFile is a file that the program writes and reads back.
 type diskFile struct {
 	vfs.File
-	mu sync.Mutex
+	p *program
+	// spool is true for a temporary file of the library, which -limd does not
+	// count.
+	spool bool
+	mu    sync.Mutex
+}
+
+// Write writes at the current offset, until the context of the program ends.
+func (d *diskFile) Write(b []byte) (int, error) {
+	if err := d.check(len(b)); err != nil {
+		return 0, err
+	}
+	return d.File.Write(b)
+}
+
+// check returns an error when the program must stop before it writes n bytes.
+func (d *diskFile) check(n int) error {
+	if err := d.p.ctx.Err(); err != nil {
+		return err
+	}
+	if d.spool {
+		return nil
+	}
+	return d.p.countWrite(n)
 }
 
 // WriteAt writes at the offset off.
 func (d *diskFile) WriteAt(b []byte, off int64) (int, error) {
+	if err := d.check(len(b)); err != nil {
+		return 0, err
+	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if w, ok := d.File.(io.WriterAt); ok {
@@ -41,11 +67,14 @@ func (d *diskFile) WriteAt(b []byte, off int64) (int, error) {
 	if _, err := s.Seek(off, io.SeekStart); err != nil {
 		return 0, err
 	}
-	return d.Write(b)
+	return d.File.Write(b)
 }
 
 // ReadAt reads from the offset off.
 func (d *diskFile) ReadAt(b []byte, off int64) (int, error) {
+	if err := d.p.ctx.Err(); err != nil {
+		return 0, err
+	}
 	r, ok := d.File.(io.ReaderAt)
 	if !ok {
 		return 0, errors.ErrUnsupported
@@ -89,7 +118,7 @@ func (p *program) create(name string, perm fs.FileMode) (*diskFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &diskFile{File: f}, nil
+	return &diskFile{File: f, p: p}, nil
 }
 
 // tempBase returns the start of the path of a temporary file for the file
@@ -109,6 +138,7 @@ func (p *program) spool(name string) func() (rar.TempFile, error) {
 		if err != nil {
 			return nil, err
 		}
+		f.spool = true
 		return f, nil
 	}
 }

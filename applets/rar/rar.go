@@ -20,10 +20,12 @@ import (
 	"io"
 	"strings"
 	"syscall"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/vfs"
 )
 
 var (
@@ -48,6 +50,7 @@ const (
 	statusPassword = 11
 	statusRead     = 12
 	statusArchive  = 13
+	statusLimit    = 15
 	statusBreak    = 255
 )
 
@@ -89,6 +92,14 @@ type program struct {
 	skipped int64
 	// temps holds the temporary files to remove.
 	temps []string
+	// logs holds the open files of -log, by their names.
+	logs map[string]vfs.File
+	// started is when the program started, for -limt.
+	started time.Time
+	// written counts the bytes on the disk, for -limd, and overLimit is true
+	// after its error.
+	written   int64
+	overLimit bool
 }
 
 // run runs rar or unrar.
@@ -100,6 +111,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	p := &program{ctx: ctx, inv: inv, name: inv.Applet, in: bufio.NewReader(&input{ctx, inv})}
 	p.out, p.msg = bufio.NewWriter(inv.Stdout), bufio.NewWriter(inv.Stderr)
 	defer p.removeTemps()
+	defer p.closeLogs()
 	o, err := p.parse(inv.Args[1:])
 	p.o = o
 	if err != nil {
@@ -113,6 +125,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		fmt.Fprintln(p.out, strings.TrimPrefix(p.version(), strings.ToUpper(p.name)+" "))
 		return p.finish(nil)
 	}
+	defer p.limitTime()()
 	return p.finish(p.command())
 }
 
@@ -206,7 +219,10 @@ func (p *program) fail(status int, what, name string, err error) {
 
 // finish writes the message of err, and returns the result.
 func (p *program) finish(err error) applet.Result {
-	if p.ctx.Err() != nil {
+	p.closeLogs()
+	if p.ctx.Err() != nil && p.overTime() {
+		err = errAbort
+	} else if p.ctx.Err() != nil {
 		_, _ = p.out.Flush(), p.msg.Flush()
 		return applet.Canceled(p.ctx)
 	}
@@ -260,6 +276,10 @@ func (p *program) command() error {
 	switch o.command {
 	case "p":
 	case "lb", "vb":
+	case "a", "u", "f", "m", "mf":
+		if o.identical != identicalNames {
+			p.banner()
+		}
 	default:
 		p.banner()
 	}
@@ -268,6 +288,8 @@ func (p *program) command() error {
 		return p.add()
 	case "d":
 		return p.remove()
+	case "i":
+		return p.findText()
 	case "e", "x", "t", "p":
 		return p.extract()
 	case "l", "lt", "lb", "v", "vt", "vb":
