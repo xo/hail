@@ -4,6 +4,6 @@ package pciids
 
 // Version is the version of pci.ids that list.gz holds, and Updated is its date.
 const (
-	Version = "2026.12.25"
-	Updated = "2026-12-25"
+	Version = "2026.12.27"
+	Updated = "2026-12-27"
 )
