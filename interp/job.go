@@ -638,9 +638,12 @@ func (j *job) keeperChanged(st proc.Status) proc.Status {
 }
 
 const (
-	// continueWait is how long the shell waits for a program to go on by
-	// itself after its keeper went on.
-	continueWait = 10 * time.Millisecond
+	// continueRounds and continuePause say how long the shell waits for a
+	// program to go on by itself after its keeper went on. The shell counts
+	// rounds and not the time, because a busy system can run the shell late. In
+	// each round, the report of the program gets a chance to run too.
+	continueRounds = 20
+	continuePause  = time.Millisecond
 	// samePause is the longest time between the reports of one SIGCONT by a
 	// program and by the keeper.
 	samePause = 100 * time.Millisecond
@@ -688,19 +691,16 @@ func (j *job) keeperWentOn() {
 }
 
 // continueLate sends SIGCONT to the program p, which was at its stop number
-// stops when the keeper went on, unless p goes on within continueWait or the
+// stops when the keeper went on, unless p goes on within continueRounds or the
 // keeper stops again.
 func (j *job) continueLate(p *program, stops int) {
-	for start := time.Now(); ; time.Sleep(continueWait / 20) {
-		late := time.Since(start) >= continueWait
-		if j.continueOnce(p, stops, late) {
-			return
-		}
+	for i := 0; !j.continueOnce(p, stops, i == continueRounds); i++ {
+		time.Sleep(continuePause)
 	}
 }
 
 // continueOnce does one step of continueLate, and reports whether it was the
-// last one. late is true at the end of continueWait.
+// last one. late is true after continueRounds.
 func (j *job) continueOnce(p *program, stops int, late bool) bool {
 	j.changeMu.Lock()
 	defer j.changeMu.Unlock()

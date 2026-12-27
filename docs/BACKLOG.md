@@ -6374,3 +6374,12 @@ hosts (`-S`) come last, through the applet `ssh`.
 
 The items that the maintainer took out in W260 stay out. `ed`, `dc`, `man`, `telnet` and
 `traceroute` keep the tier Out of the manifest.
+
+## W322. A keeper built by TinyGo can answer a flush too early
+
+On 2026-12-28 `TestKeeperFlush` failed once in CI, in a build by TinyGo: the keeper of a job
+answered 1 of 1000 flushes before it sent the signal that it got before. A thread of the keeper can
+take a signal and run its handler later. The keeper sends itself two signals with a pause of 50
+microseconds between them, and a busy system can run that thread after both. hail then does not see
+that a signal reached the group of the job, and a function in the job can go on. A build by Go can
+do the same in principle, and no test showed it there.
