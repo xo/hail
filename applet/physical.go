@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io/fs"
 	"path"
+	"runtime"
 	"strings"
 	"syscall"
 
@@ -13,14 +14,15 @@ import (
 // PhysicalPath returns the path p, made absolute with the working
 // directory, with every symbolic link followed and no element "." or "..",
 // as realpath(3) gives it. Each element but the last must exist, and the
-// last too when mustExist is true.
+// last too when mustExist is true. On Windows, the result is a path of the
+// shell, such as /c/x for C:\x.
 func (inv *Invocation) PhysicalPath(p string, mustExist bool) (string, error) {
 	abs := inv.Abs(p)
 	if !vfs.IsAbs(abs) {
 		// The working directory is gone.
 		return "", &fs.PathError{Op: "stat", Path: p, Err: syscall.ENOENT}
 	}
-	elems := strings.Split(abs, "/")
+	elems := strings.Split(shellPath(abs), "/")
 	var out []string
 	links := 0
 	for len(elems) > 0 {
@@ -62,7 +64,7 @@ func (inv *Invocation) PhysicalPath(p string, mustExist bool) (string, error) {
 		if err != nil {
 			return "", &fs.PathError{Op: "readlink", Path: p, Err: unwrapPath(err)}
 		}
-		if path.IsAbs(target) {
+		if target = shellPath(target); path.IsAbs(target) {
 			out = nil
 		}
 		elems = append(strings.Split(target, "/"), elems...)
@@ -99,4 +101,13 @@ func (inv *Invocation) IsRoot(p string) bool {
 	}
 	root, err := inv.Stat("/")
 	return err == nil && vfs.SameFile(fi, root)
+}
+
+// shellPath returns p as a path of the shell on Windows, and p itself on every
+// other system, where a name can hold a backslash or a colon.
+func shellPath(p string) string {
+	if runtime.GOOS == "windows" {
+		return vfs.HostMSYS().Shell(p)
+	}
+	return p
 }
