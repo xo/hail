@@ -7,8 +7,7 @@
 // macOS, the BSD systems and Windows give the mounts by a call, which knows
 // no number of a mount. There findmnt makes the tree from the paths.
 //
-// findmnt does not follow the changes of the mounts (--poll), and it has no
-// filter language (--filter). It takes the tags of a device, such as its
+// findmnt does not follow the changes of the mounts (--poll). It takes the tags of a device, such as its
 // UUID, from the links and the database of udev, and reads no device.
 package findmnt
 
@@ -68,7 +67,9 @@ type options struct {
 	hasSource, hasMountpoint, hasTarget bool
 	// operand is true when source holds the only operand, which can name a
 	// mount point too.
-	operand     bool
+	operand bool
+	// filter is the filter of --filter, or nil.
+	filter      *smartcols.Filter
 	unsupported string
 	// seen holds the first flag of each group of excl.
 	seen [len(excl)]string
@@ -202,7 +203,14 @@ func (o *options) flags(inv *applet.Invocation) *ox.FlagSet {
 		Hook("pairs", "write NAME=\"VALUE\" pairs", flag("--pairs", &o.pairs), ox.Short("P")).
 		Var("poll", "follow the changes of the mounts, which hail does not do", ox.HookT, ox.Short("p"), ox.NoArg(true, ""), ox.OptionalValue("LIST"), refuse("--poll")).
 		Hook("pseudo", "show only the pseudo file systems", flag("--pseudo", &o.pseudo)).
-		Var("filter", "show the lines that EXPR matches, which hail does not do", ox.HookT, ox.Short("Q"), ox.Spec("EXPR"), refuse("--filter")).
+		Var("filter", "show only the lines for which EXPR is true", ox.HookT, ox.Short("Q"), ox.Spec("EXPR"), value("--filter", func(s string) error {
+			f, err := smartcols.ParseFilter(s, inv.LocaleUTF8(applet.LCCtype))
+			if err != nil {
+				return stop(inv, "%s", err)
+			}
+			o.filter = f
+			return nil
+		})).
 		Bool("submounts", "show the mounts below each file system found too", ox.Short("R"), ox.Bind(&o.submounts)).
 		Hook("raw", "write raw lines", flag("--raw", &o.raw), ox.Short("r")).
 		Hook("real", "show only the real file systems", flag("--real", &o.real)).
@@ -236,6 +244,8 @@ type finder struct {
 	entries []*entry
 	bad     int
 	form    form
+	// filterErr is the first error of the filter.
+	filterErr error
 	// canon holds the paths without symbolic links, once found.
 	canon map[string]string
 	out   *bufio.Writer
@@ -321,6 +331,9 @@ func (f *finder) run(ctx context.Context, operands []string) error {
 		return f.verifyTable(ctx)
 	}
 	if len(f.entries) == 0 {
+		return errReported
+	}
+	if f.filter != nil && !f.filter.Bind(f.findColumn, f.inv.Errorf) {
 		return errReported
 	}
 	if f.uniq {

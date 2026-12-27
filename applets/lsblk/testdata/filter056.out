@@ -1,0 +1,9 @@
+{"blockdevices":[
+{"name":"sda","ro":false,"size":"238.5G"},
+{"name":"sdb","ro":false,"size":"14.5G"},
+{"name":"sdc","ro":false,"size":"931.5G"},
+{"name":"sdd","ro":false,"size":"931.5G"},
+{"name":"zram0","ro":false,"size":"4G"},
+{"name":"nvme0n1","ro":false,"size":"3.6T"}
+]}
+--- status 0

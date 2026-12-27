@@ -1,6 +1,7 @@
 // Package smartcols writes tables as the library libsmartcols of util-linux
-// writes them, for lsblk, lscpu, lsmem and lsns: as aligned columns, as raw
-// lines, as pairs and as JSON, with the escapes of the library.
+// writes them, for lsblk, lscpu, lsmem, lsns and others: as aligned columns, as
+// raw lines, as pairs and as JSON, with the escapes of the library. It also has
+// the expressions that select the rows of a table.
 package smartcols
 
 import (
@@ -119,6 +120,8 @@ const (
 	// Array is a list of strings with a newline between them, which JSON
 	// writes as an array.
 	Array
+	// Float is a number with a fraction.
+	Float
 )
 
 // Column is a column of a [Table].
@@ -144,6 +147,9 @@ type Column struct {
 type Row struct {
 	Cells []string
 	Kids  []*Row
+	// Color, when it is not empty, is the escape sequence that starts the
+	// color of the lines of the row in aligned columns.
+	Color string
 }
 
 // JSONForm is a layout of JSON.
@@ -184,6 +190,9 @@ type Table struct {
 	Rows    []*Row
 	// NoHeadings leaves out the line of headings.
 	NoHeadings bool
+	// Shell writes each name as [ShellName] gives it. The names keep the
+	// widths that they had, as in the reference.
+	Shell bool
 	// UTF8 says that the locale is of UTF-8.
 	UTF8 bool
 	// Tree is the form of the tree.
@@ -202,6 +211,20 @@ type line struct {
 	// branch is the tree before the first line of the row, and stem that
 	// before the lines after it.
 	branch, stem string
+}
+
+// ShellName returns the name of a column as a variable of the shell: FSUSE% is
+// FSUSE_PCT, and MAJ:MIN is MAJ_MIN.
+func ShellName(name string) string {
+	return strings.NewReplacer("%", "_PCT", ":", "_", "-", "_", ".", "_").Replace(name)
+}
+
+// name returns the name of the column i that t writes.
+func (t *Table) name(i int) string {
+	if t.Shell {
+		return ShellName(t.Columns[i].Name)
+	}
+	return t.Columns[i].Name
 }
 
 // lines returns the rows of t, each before the rows below it.
@@ -283,52 +306,69 @@ func (t *Table) WriteTable(w *bufio.Writer) {
 	if len(list) == 0 || len(t.Columns) == 0 {
 		return
 	}
-	var rows [][]cell
+	head := make([]cell, len(t.Columns))
 	least := make([]int, len(t.Columns))
 	if !t.NoHeadings {
-		head := make([]cell, len(t.Columns))
 		for i, c := range t.Columns {
-			head[i].text, head[i].width = Encode(c.Name, t.UTF8)
-			least[i] = head[i].width
+			_, least[i] = Encode(c.Name, t.UTF8)
+			head[i].text, head[i].width = Encode(t.name(i), t.UTF8)
 			head[i].text = note(head[i].text, c.Note)
 		}
-		rows = append(rows, head)
 	}
+	rows := make([][][]cell, len(list))
 	widths := make([]int, len(t.Columns))
-	for _, l := range list {
-		for _, cells := range t.cells(l) {
+	for k, l := range list {
+		rows[k] = t.cells(l)
+		for _, cells := range rows[k] {
 			for i, c := range cells {
 				widths[i] = max(widths[i], c.width)
 			}
-			rows = append(rows, cells)
 		}
 	}
 	t.fit(widths, least)
-	last := len(t.Columns) - 1
+	if !t.NoHeadings {
+		t.writeLine(w, head, widths)
+		w.WriteByte('\n')
+	}
+	for k, l := range list {
+		for _, cells := range rows[k] {
+			for i, c := range cells {
+				cells[i] = c.cut(widths[i])
+			}
+			w.WriteString(l.row.Color)
+			t.writeLine(w, cells, widths)
+			if l.row.Color != "" {
+				w.WriteString("\x1b[0m")
+			}
+			w.WriteByte('\n')
+		}
+	}
+}
+
+// writeLine writes cells in columns of the widths widths, without the end of
+// the line.
+func (t *Table) writeLine(w *bufio.Writer, cells []cell, widths []int) {
+	last := len(widths) - 1
 	before := 0
 	for _, n := range widths[:last] {
 		before += n + 1
 	}
-	for _, cells := range rows {
-		for i, c := range cells {
-			c = c.cut(widths[i])
-			pad := strings.Repeat(" ", widths[i]-c.width)
-			switch {
-			case i == last && c.text == "":
-			case t.Columns[i].Right:
-				w.WriteString(pad + c.text)
-			case i == last && t.Wrap > 0:
-				t.wrap(w, c.text, before)
-			case i == last:
-				w.WriteString(c.text)
-			default:
-				w.WriteString(c.text + pad)
-			}
-			if i < last {
-				w.WriteByte(' ')
-			}
+	for i, c := range cells {
+		pad := strings.Repeat(" ", max(0, widths[i]-c.width))
+		switch {
+		case i == last && c.text == "":
+		case t.Columns[i].Right:
+			w.WriteString(pad + c.text)
+		case i == last && t.Wrap > 0:
+			t.wrap(w, c.text, before)
+		case i == last:
+			w.WriteString(c.text)
+		default:
+			w.WriteString(c.text + pad)
 		}
-		w.WriteByte('\n')
+		if i < last {
+			w.WriteByte(' ')
+		}
 	}
 }
 
@@ -429,7 +469,7 @@ func (t *Table) WriteRaw(w *bufio.Writer) {
 		w.WriteByte('\n')
 	}
 	if !t.NoHeadings {
-		write(len(t.Columns), func(i int) string { return t.Columns[i].Name })
+		write(len(t.Columns), t.name)
 	}
 	for _, l := range list {
 		write(len(t.Columns), func(i int) string {
@@ -444,11 +484,11 @@ func (t *Table) WriteRaw(w *bufio.Writer) {
 // WritePairs writes t as lines of pairs NAME="VALUE", without the tree.
 func (t *Table) WritePairs(w *bufio.Writer) {
 	for _, l := range t.lines() {
-		for i, c := range t.Columns {
+		for i := range t.Columns {
 			if i > 0 {
 				w.WriteByte(' ')
 			}
-			w.WriteString(c.Name + `="` + Pair(l.row.Cells[i]) + `"`)
+			w.WriteString(t.name(i) + `="` + Pair(l.row.Cells[i]) + `"`)
 		}
 		w.WriteByte('\n')
 	}
@@ -502,7 +542,7 @@ func (t *Table) compact(w *bufio.Writer, r *Row) {
 		if i > 0 {
 			w.WriteByte(',')
 		}
-		w.WriteString(JSONString(strings.ToLower(t.Columns[i].Name)) + ":" + t.jsonValue(i, r.Cells[i], ""))
+		w.WriteString(JSONString(strings.ToLower(t.name(i))) + ":" + t.jsonValue(i, r.Cells[i], ""))
 	}
 	if len(r.Kids) > 0 {
 		w.WriteString(`,"children":[`)
@@ -526,7 +566,7 @@ func (t *Table) pretty(w *bufio.Writer, rows []*Row, indent int) {
 			w.WriteString(pad + "{\n")
 		}
 		for c := range t.Columns {
-			w.WriteString(inner + JSONString(strings.ToLower(t.Columns[c].Name)) + ": " + t.jsonValue(c, r.Cells[c], inner))
+			w.WriteString(inner + JSONString(strings.ToLower(t.name(c))) + ": " + t.jsonValue(c, r.Cells[c], inner))
 			if c < len(t.Columns)-1 || len(r.Kids) > 0 {
 				w.WriteByte(',')
 			}
@@ -566,7 +606,7 @@ func (t *Table) jsonValue(i int, s, indent string) string {
 			return "false"
 		}
 		return "true"
-	case Number:
+	case Number, Float:
 		if number(s) {
 			return s
 		}

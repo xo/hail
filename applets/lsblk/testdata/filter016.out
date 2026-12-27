@@ -1,0 +1,7 @@
+NAME      LABEL FSTYPE
+loop0           squashfs
+sda2            crypto_LUKS
+cryptroot       LVM2_member
+nvme0n1p1       vfat
+nvme0n1p2       swap
+--- status 0

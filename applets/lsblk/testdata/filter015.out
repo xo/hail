@@ -1,0 +1,2 @@
+--- status 1
+lsblk: failed to parse "!RO && (SIZE lt 1G OR SIZE GE 1.5T)": syntax error, unexpected HOLDER

@@ -2,18 +2,22 @@ package lsblk
 
 import (
 	"bufio"
+	"cmp"
 	"context"
+	"fmt"
 	"slices"
-	"strings"
-	"unicode/utf8"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/smartcols"
+	"github.com/xo/hail/applets/internal/termcolors"
 )
 
 // maxDepth bounds the depth of the tree, for a system whose holders hold
 // each other.
 const maxDepth = 64
+
+// highlight is the color of the lines of --highlight.
+const highlight = "\x1b[31m"
 
 // writer writes the devices in the format of the flags.
 type writer struct {
@@ -21,29 +25,27 @@ type writer struct {
 	r    *reader
 	o    *options
 	cols []int
-	// utf8 tells that the locale is of UTF-8, and art that the tree is
-	// drawn with its characters.
-	utf8, art bool
-	out       *bufio.Writer
+	out  *bufio.Writer
 }
 
 // row is one device in the output.
 type row struct {
 	d, parent *device
-	depth     int
-	// next tells, for each level from 1 to depth, whether the line of
-	// that level has a sibling below it.
-	next []bool
-	kids []*row
-	vals []string
+	kids      []*row
+}
+
+// filterError is the error of a filter that cannot compare the values of a
+// device.
+type filterError struct{ err error }
+
+// Error returns the message.
+func (e *filterError) Error() string {
+	return "failed to apply filter: " + applet.ErrorText(e.err)
 }
 
 // newWriter returns a writer of the columns cols.
 func newWriter(inv *applet.Invocation, r *reader, cols []int) *writer {
-	w := &writer{inv: inv, r: r, o: r.o, cols: cols, out: bufio.NewWriter(inv.Stdout)}
-	w.utf8 = inv.LocaleUTF8("LC_CTYPE")
-	w.art = w.utf8 && !w.o.ascii
-	return w
+	return &writer{inv: inv, r: r, o: r.o, cols: cols, out: bufio.NewWriter(inv.Stdout)}
 }
 
 // table reports whether the output is a table with padded columns.
@@ -51,383 +53,192 @@ func (w *writer) table() bool {
 	return !w.o.raw && !w.o.pairs && !w.o.json
 }
 
-// tree reports whether the table draws the tree.
-func (w *writer) tree() bool {
-	return w.table() && !w.o.list
+// bind finds the columns of the filters. It writes a message and returns false
+// when one names no column. The reference looks at --highlight only when it
+// can color a line.
+func (o *options) bind(inv *applet.Invocation) bool {
+	if !termcolors.Enabled(inv, "lsblk", termcolors.Auto) {
+		o.highlight = nil
+	}
+	for _, f := range append([]*smartcols.Filter{o.filter, o.highlight}, o.counters...) {
+		if f != nil && !f.Bind(findColumn, inv.Errorf) {
+			return false
+		}
+	}
+	return true
+}
+
+// findColumn returns the number of the column name and the type of its values
+// for a filter. A size is a number of bytes.
+func findColumn(name string) (int, smartcols.Kind, bool) {
+	id := columnID(name)
+	if id < 0 {
+		return 0, smartcols.String, false
+	}
+	return id, columns[id].dataKind(true), true
+}
+
+// cell returns the function that gives a filter the values of r.
+func (w *writer) cell(r *row) func(id int) string {
+	return func(id int) string { return w.value(r.d, r.parent, id, true) }
 }
 
 // write writes the devices roots and the devices below them.
 func (w *writer) write(ctx context.Context, roots []*device) error {
 	var rows []*row
-	for i, d := range roots {
+	for _, d := range roots {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		rows = append(rows, w.build(d, nil, 0, []bool{i < len(roots)-1}))
+		rows = append(rows, w.build(d, nil, 0))
 	}
 	switch {
-	case w.o.list:
-		rows = w.flatten(rows, true)
+	case w.o.list, w.o.filter != nil && !w.o.raw && !w.o.pairs:
+		rows = sorted(once(all(rows)))
 	case !w.o.raw && !w.o.pairs && !slices.Contains(w.cols, columnID("NAME")):
 		// Without the column NAME there is no tree, and util-linux
 		// writes each line of the tree, sorted.
-		rows = w.flatten(rows, false)
+		rows = sorted(all(rows))
+	}
+	if w.o.filter != nil {
+		var err error
+		if rows, err = w.filter(ctx, rows); err != nil {
+			return err
+		}
+		rows = sorted(rows)
+	}
+	t := &smartcols.Table{
+		Name: "blockdevices", Rows: w.rows(rows), NoHeadings: w.o.noHeadings, Shell: w.o.shell,
+		UTF8: w.inv.LocaleUTF8(applet.LCCtype), Tree: smartcols.ASCIITree,
+	}
+	if t.UTF8 && !w.o.ascii {
+		t.Tree = smartcols.UTF8Tree
+	}
+	tree := w.table() && !w.o.list
+	for _, id := range w.cols {
+		c := columns[id]
+		col := smartcols.Column{Name: c.name, Kind: c.dataKind(w.o.bytes), Right: c.right, Hint: c.hint, Split: c.lines}
+		if tree && c.name == "NAME" {
+			col.Branch = true
+			tree = false
+		}
+		t.Columns = append(t.Columns, col)
 	}
 	switch {
 	case w.o.json:
-		w.writeJSON(rows)
-	case w.o.pairs, w.o.raw:
-		w.writeLines(rows)
+		t.WriteJSON(w.out, smartcols.FormOf(w.inv.Env.Get("LIBSMARTCOLS_JSON")))
+	case w.o.pairs:
+		t.WritePairs(w.out)
+	case w.o.raw:
+		t.WriteRaw(w.out)
 	default:
-		w.writeTable(rows)
+		t.WriteTable(w.out)
 	}
+	w.summary(once(all(rows)))
 	return w.out.Flush()
 }
 
 // build returns the row of d below parent, with the rows of its children.
-func (w *writer) build(d, parent *device, depth int, next []bool) *row {
-	r := &row{d: d, parent: parent, depth: depth, next: next}
-	r.vals = make([]string, len(w.cols))
-	for i, id := range w.cols {
-		r.vals[i] = w.value(d, parent, id)
-	}
-	if depth >= maxDepth {
-		return r
-	}
-	kids := d.children()
-	for i, k := range kids {
-		r.kids = append(r.kids, w.build(k, d, depth+1, append(slices.Clip(next), i < len(kids)-1)))
+func (w *writer) build(d, parent *device, depth int) *row {
+	r := &row{d: d, parent: parent}
+	if depth < maxDepth {
+		for _, k := range d.children() {
+			r.kids = append(r.kids, w.build(k, d, depth+1))
+		}
 	}
 	return r
 }
 
-// flatten returns the rows of the tree rows as a list sorted by device
-// number. With once, it keeps each device once, with the first parent that
-// the tree gives it.
-func (w *writer) flatten(rows []*row, once bool) []*row {
-	var list []*row
-	seen := make(map[*device]bool)
-	for _, r := range all(rows) {
-		if !once || !seen[r.d] {
-			seen[r.d] = true
-			list = append(list, r)
-		}
-	}
-	slices.SortStableFunc(list, func(a, b *row) int {
-		switch {
-		case a.d.maj != b.d.maj:
-			return cmpUint(a.d.maj, b.d.maj)
-		}
-		return cmpUint(a.d.min, b.d.min)
-	})
-	for _, r := range list {
-		r.kids, r.depth = nil, 0
-	}
-	return list
-}
-
-// cmpUint compares a and b.
-func cmpUint(a, b uint64) int {
-	switch {
-	case a < b:
-		return -1
-	case a > b:
-		return 1
-	}
-	return 0
-}
-
-// all returns the rows of the tree rows in their order, each row before
-// the rows below it.
-func all(rows []*row) []*row {
-	var list []*row
-	var walk func([]*row)
-	walk = func(rows []*row) {
+// filter returns the rows of the tree rows that the filter of -Q takes. The
+// rows below a row that it drops move to the top.
+func (w *writer) filter(ctx context.Context, rows []*row) ([]*row, error) {
+	var top []*row
+	var walk func(rows []*row, to *[]*row) error
+	walk = func(rows []*row, to *[]*row) error {
 		for _, r := range rows {
-			list = append(list, r)
-			walk(r.kids)
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			ok, err := w.o.filter.Match(w.cell(r))
+			if err != nil {
+				return &filterError{err}
+			}
+			kids := &top
+			if ok {
+				kept := &row{d: r.d, parent: r.parent}
+				*to = append(*to, kept)
+				kids = &kept.kids
+			}
+			if err := walk(r.kids, kids); err != nil {
+				return err
+			}
 		}
+		return nil
 	}
-	walk(rows)
-	return list
+	err := walk(rows, &top)
+	return top, err
 }
 
-// heading returns the heading of the column id.
-func (w *writer) heading(id int) string {
-	if w.o.shell {
-		return shellName(columns[id].name)
-	}
-	return columns[id].name
-}
-
-// treeColumn returns the index of the column that draws the tree, or -1.
-func (w *writer) treeColumn() int {
-	if !w.tree() {
-		return -1
-	}
-	return slices.Index(w.cols, columnID("NAME"))
-}
-
-// The pieces of the tree, in UTF-8 and in ASCII.
-var (
-	utf8Art  = [4]string{"├─", "└─", "│ ", "  "}
-	asciiArt = [4]string{"|-", "`-", "| ", "  "}
-)
-
-// branch returns the tree before the name of r.
-func (w *writer) branch(r *row) string {
-	art := asciiArt
-	if w.art {
-		art = utf8Art
-	}
-	var b strings.Builder
-	for i := 1; i < r.depth; i++ {
-		if r.next[i] {
-			b.WriteString(art[2])
-		} else {
-			b.WriteString(art[3])
+// rows returns the lines of the table for list.
+func (w *writer) rows(list []*row) []*smartcols.Row {
+	var rows []*smartcols.Row
+	for _, r := range list {
+		line := &smartcols.Row{Cells: make([]string, len(w.cols))}
+		for i, id := range w.cols {
+			line.Cells[i] = w.value(r.d, r.parent, id, w.o.bytes)
 		}
-	}
-	if r.depth > 0 {
-		if r.next[r.depth] {
-			b.WriteString(art[0])
-		} else {
-			b.WriteString(art[1])
+		if w.o.highlight != nil {
+			// A value that the filter cannot compare gives no color.
+			if ok, err := w.o.highlight.Match(w.cell(r)); ok && err == nil {
+				line.Color = highlight
+			}
 		}
+		line.Kids = w.rows(r.kids)
+		rows = append(rows, line)
 	}
-	return b.String()
+	return rows
 }
 
-// stem returns the tree on the lines of r below its first.
-func (w *writer) stem(r *row) string {
-	art := asciiArt
-	if w.art {
-		art = utf8Art
-	}
-	var b strings.Builder
-	for i := 1; i <= r.depth; i++ {
-		if r.next[i] {
-			b.WriteString(art[2])
-		} else {
-			b.WriteString(art[3])
-		}
-	}
-	if len(r.kids) > 0 {
-		b.WriteString(art[2])
-	}
-	return b.String()
-}
-
-// cell is a value of the table, escaped, with its width.
-type cell struct {
-	text  string
-	width int
-}
-
-// writeTable writes the rows as a table.
-func (w *writer) writeTable(rows []*row) {
-	list := all(rows)
-	if len(list) == 0 {
+// summary writes the counters of --ct for the devices of list.
+func (w *writer) summary(list []*row) {
+	if len(w.o.counters) == 0 {
 		return
 	}
-	tc := w.treeColumn()
-	// lines holds the lines of each row, and each line its cells.
-	lines := make([][][]cell, len(list))
-	widths := make([]int, len(w.cols))
-	for i, r := range list {
-		n := 1
-		split := make([][]string, len(w.cols))
-		for c, id := range w.cols {
-			if columns[id].lines && r.vals[c] != "" {
-				split[c] = strings.Split(r.vals[c], "\n")
-			} else {
-				split[c] = []string{r.vals[c]}
-			}
-			n = max(n, len(split[c]))
+	w.out.WriteString("\nSummary:\n")
+	for _, f := range w.o.counters {
+		for _, r := range list {
+			f.Count(w.cell(r))
 		}
-		for l := 0; l < n; l++ {
-			line := make([]cell, len(w.cols))
-			for c := range w.cols {
-				s := ""
-				if l < len(split[c]) {
-					s = split[c][l]
-				}
-				line[c] = w.encode(s)
-				if c == tc {
-					art := w.branch(r)
-					if l > 0 {
-						art = w.stem(r)
-					}
-					line[c].text = art + line[c].text
-					line[c].width += utf8.RuneCountInString(art)
-				}
-				widths[c] = max(widths[c], line[c].width)
-			}
-			lines[i] = append(lines[i], line)
-		}
-	}
-	for c, id := range w.cols {
-		col := &columns[id]
-		least := 1
-		if !w.o.noHeadings {
-			// util-linux measures the heading before -y renames it.
-			least = max(least, w.displayWidth(col.name))
-		}
-		data := widths[c]
-		switch {
-		case data <= least:
-			widths[c] = least
-		case col.hint >= 1 && data < col.hint:
-			widths[c] = col.hint
-		}
-		if data == 0 && w.o.noHeadings && widths[c] <= 1 {
-			widths[c] = 0
-		}
-	}
-	if !w.o.noHeadings {
-		head := make([]cell, len(w.cols))
-		for c, id := range w.cols {
-			head[c] = w.encode(w.heading(id))
-		}
-		w.writeRow(head, widths)
-	}
-	for _, r := range lines {
-		for _, line := range r {
-			w.writeRow(line, widths)
+		for _, c := range f.Counters {
+			fmt.Fprintf(w.out, "%16d %s\n", c.Result, c.Name)
 		}
 	}
 }
 
-// writeRow writes one line of the table.
-func (w *writer) writeRow(line []cell, widths []int) {
-	for c, id := range w.cols {
-		if c > 0 {
-			w.out.WriteByte(' ')
-		}
-		pad := max(0, widths[c]-line[c].width)
-		switch {
-		case c == len(w.cols)-1 && line[c].text == "":
-		case columns[id].right:
-			w.out.WriteString(strings.Repeat(" ", pad))
-			w.out.WriteString(line[c].text)
-		case c == len(w.cols)-1:
-			w.out.WriteString(line[c].text)
-		default:
-			w.out.WriteString(line[c].text)
-			w.out.WriteString(strings.Repeat(" ", pad))
-		}
+// all returns the rows of the tree rows in their order, each row before the
+// rows below it, and without those.
+func all(rows []*row) []*row {
+	var list []*row
+	for _, r := range rows {
+		list = append(append(list, &row{d: r.d, parent: r.parent}), all(r.kids)...)
 	}
-	w.out.WriteByte('\n')
+	return list
 }
 
-// encode escapes s for the table as libsmartcols does.
-func (w *writer) encode(s string) cell {
-	text, n := smartcols.Encode(s, w.utf8)
-	return cell{text: text, width: n}
+// once returns the first row of each device in list.
+func once(list []*row) []*row {
+	seen := make(map[*device]bool)
+	return slices.DeleteFunc(list, func(r *row) bool {
+		again := seen[r.d]
+		seen[r.d] = true
+		return again
+	})
 }
 
-// displayWidth returns the width of s in the table.
-func (w *writer) displayWidth(s string) int {
-	return w.encode(s).width
-}
-
-// writeLines writes the rows as raw lines, or as NAME="VALUE" pairs.
-func (w *writer) writeLines(rows []*row) {
-	list := all(rows)
-	if w.o.raw && !w.o.noHeadings && len(list) > 0 {
-		for c, id := range w.cols {
-			if c > 0 {
-				w.out.WriteByte(' ')
-			}
-			w.out.WriteString(smartcols.Raw(w.heading(id)))
-		}
-		w.out.WriteByte('\n')
-	}
-	for _, r := range list {
-		for c, id := range w.cols {
-			if c > 0 {
-				w.out.WriteByte(' ')
-			}
-			if w.o.pairs {
-				w.out.WriteString(w.heading(id))
-				w.out.WriteString(`="`)
-				w.out.WriteString(smartcols.Pair(r.vals[c]))
-				w.out.WriteByte('"')
-				continue
-			}
-			w.out.WriteString(smartcols.Raw(r.vals[c]))
-		}
-		w.out.WriteByte('\n')
-	}
-}
-
-// writeJSON writes the rows as JSON, with the rows below each row in its
-// children.
-func (w *writer) writeJSON(rows []*row) {
-	w.out.WriteString("{\n   \"blockdevices\": [\n")
-	if len(rows) == 0 {
-		w.out.WriteString("\n")
-	}
-	w.jsonRows(rows, 6)
-	w.out.WriteString("   ]\n}\n")
-}
-
-// jsonRows writes rows as objects whose braces are at the column indent.
-func (w *writer) jsonRows(rows []*row, indent int) {
-	pad := strings.Repeat(" ", indent)
-	inner := pad + "   "
-	for i, r := range rows {
-		if i == 0 {
-			w.out.WriteString(pad + "{\n")
-		}
-		for c, id := range w.cols {
-			key := strings.ToLower(w.heading(id))
-			w.out.WriteString(inner)
-			w.out.WriteString(smartcols.JSONString(key))
-			w.out.WriteString(": ")
-			w.jsonValue(&columns[id], r.vals[c], inner)
-			if c < len(w.cols)-1 || len(r.kids) > 0 {
-				w.out.WriteByte(',')
-			}
-			w.out.WriteByte('\n')
-		}
-		if len(r.kids) > 0 {
-			w.out.WriteString(inner + "\"children\": [\n")
-			w.jsonRows(r.kids, indent+6)
-			w.out.WriteString(inner + "]\n")
-		}
-		if i < len(rows)-1 {
-			w.out.WriteString(pad + "},{\n")
-		} else {
-			w.out.WriteString(pad + "}\n")
-		}
-	}
-}
-
-// jsonValue writes the value v of the column col, whose key is at indent.
-func (w *writer) jsonValue(col *column, v, indent string) {
-	switch {
-	case col.lines:
-		if v == "" {
-			w.out.WriteString("[]")
-			return
-		}
-		var items []string
-		for _, s := range strings.Split(v, "\n") {
-			items = append(items, smartcols.JSONString(s))
-		}
-		w.out.WriteString("[\n" + indent + "    " + strings.Join(items, ", ") + "\n" + indent + "]")
-	case col.kind == kindBool:
-		if v == "" || v[0] == '0' || v[0] == 'N' || v[0] == 'n' {
-			w.out.WriteString("false")
-		} else {
-			w.out.WriteString("true")
-		}
-	case v == "":
-		w.out.WriteString("null")
-	case col.kind == kindNumber, col.kind == kindSize && w.o.bytes:
-		w.out.WriteString(v)
-	default:
-		w.out.WriteString(smartcols.JSONString(v))
-	}
+// sorted sorts list by device number, and returns it.
+func sorted(list []*row) []*row {
+	slices.SortStableFunc(list, func(a, b *row) int {
+		return cmp.Or(cmp.Compare(a.d.maj, b.d.maj), cmp.Compare(a.d.min, b.d.min))
+	})
+	return list
 }

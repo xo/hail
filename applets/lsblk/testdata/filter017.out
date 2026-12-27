@@ -1,0 +1,13 @@
+NAME      MAJ_MIN
+sda         8:0  
+sda2        8:2  
+sdc         8:32 
+sdc1        8:33 
+sdd         8:48 
+sdd1        8:49 
+md0         9:0  
+cryptroot 254:0  
+vg-home   254:2  
+nvme0n1   259:0  
+nvme0n1p3 259:3  
+--- status 0

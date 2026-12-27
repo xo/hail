@@ -79,6 +79,7 @@ func TestReferenceHost(t *testing.T) {
 		"-ro TARGET,ID,PARENT,MAJ:MIN,FSROOT,PROPAGATION,OPT-FIELDS,VFS-OPTIONS,FS-OPTIONS",
 		"-ro TARGET,UUID,LABEL,PARTUUID,PARTLABEL", "-o TARGET,MAJ:MIN,SOURCE", "-Recvruno SOURCE,TARGET,FSTYPE,OPTIONS,FSROOT /",
 		"-N 1 -o TARGET,TID", "-o TARGET,INO.TOTAL -M /proc", "-Do FSTYPE,TARGET", "-s -o TARGET,FREQ,PASSNO,UUID",
+		"-b -o TARGET -Q SIZE>1", "-o TARGET -Q SIZE>1", "-l -b -o TARGET -Q SIZE==0", "-o TARGET -Q USE%=~'0'", "-s -Q PASSNO", "-s -Q !FREQ", "-s -Q PASSNO>=0", "-Q FOO||x", "-Q ID==", "-H -Q )", "-Q ID -o FOO",
 	} {
 		compare(t, dir, strings.Fields(args))
 	}
@@ -105,6 +106,36 @@ func randomTable(r *rand.Rand) string {
 	return b.String()
 }
 
+// randomFilter returns a filter for the entries of randomTable.
+func randomFilter(r *rand.Rand, depth int) string {
+	pick := func(list ...string) string { return list[r.IntN(len(list))] }
+	if depth > 0 {
+		switch r.IntN(4) {
+		case 0:
+			return "!(" + randomFilter(r, depth-1) + ")"
+		case 1:
+			return randomFilter(r, depth-1) + pick(" && ", " || ") + randomFilter(r, depth-1)
+		}
+	}
+	switch r.IntN(7) {
+	case 0:
+		return pick("ID", "PARENT") + pick("==", "!=", "<", ">=") + pick("20", "24", "28", "25.5", "PARENT", "ID")
+	case 1:
+		return "FSTYPE" + pick("==", "!=") + pick("'tmpfs'", "'ext4'", "'btrfs'")
+	case 2:
+		return pick("TARGET", "SOURCE", "SOURCES", "OPTIONS", "FS-OPTIONS", "FSROOT", "OPT-FIELDS", "PROPAGATION") + pick(" =~ ", " !~ ") + pick("'^/'", "'a|d'", "'ro'", "'shared'", "'size=[0-9]k?'")
+	case 3:
+		// The columns that a table of this form does not fill.
+		return pick("", "!") + pick("FREQ", "PASSNO", "ACTION", "OLD-TARGET", "UNIQ-ID")
+	case 4:
+		return "MAJ:MIN" + pick("<", "==", ">") + pick("'0:2'", "'100:1'", "'2'")
+	case 5:
+		// These compare a text with a number, which can fail.
+		return pick("SOURCE==5", "5==TARGET", "FSTYPE==true==5", "SOURCE==1.5")
+	}
+	return pick("TARGET", "SOURCE") + pick("==", "<") + pick("'/a'", "'/'", "'/dev/x'", "SOURCE", "TARGET", "'none'")
+}
+
 // TestReferenceRandom compares findmnt with the reference on random tables.
 func TestReferenceRandom(t *testing.T) {
 	needReference(t)
@@ -129,6 +160,10 @@ func TestReferenceRandom(t *testing.T) {
 		}
 		if r.IntN(2) == 0 {
 			args = append(args, "-o", pick("TARGET,SOURCE,ID", "ID,TARGET,PARENT", "SOURCE,OPTIONS", "MAJ:MIN,TARGET", "FSROOT,PROPAGATION,OPT-FIELDS,TARGET", "+VFS-OPTIONS,FS-OPTIONS"))
+		}
+		// With -f, the reference never ends when the filter takes no entry.
+		if r.IntN(2) == 0 && !slices.Contains(args, "-f") {
+			args = append(args, "-Q", randomFilter(r, 2))
 		}
 		switch r.IntN(4) {
 		case 0:

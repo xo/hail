@@ -1,0 +1,80 @@
+{
+   "blockdevices": [
+      {
+         "name": "loop0"
+      },{
+         "name": "sda",
+         "children": [
+            {
+               "name": "sda1"
+            },{
+               "name": "sda2",
+               "children": [
+                  {
+                     "name": "cryptroot",
+                     "children": [
+                        {
+                           "name": "vg-root"
+                        },{
+                           "name": "vg-home"
+                        }
+                     ]
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdb",
+         "children": [
+            {
+               "name": "sdb1"
+            }
+         ]
+      },{
+         "name": "sdc",
+         "children": [
+            {
+               "name": "sdc1",
+               "children": [
+                  {
+                     "name": "md0"
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdd",
+         "children": [
+            {
+               "name": "sdd1",
+               "children": [
+                  {
+                     "name": "md0"
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sr0"
+      },{
+         "name": "zram0"
+      },{
+         "name": "nvme0n1",
+         "children": [
+            {
+               "name": "nvme0n1p1"
+            },{
+               "name": "nvme0n1p2"
+            },{
+               "name": "nvme0n1p3"
+            }
+         ]
+      }
+   ]
+}
+
+Summary:
+               8 parts
+   6272770646016 partbytes
+               1 ro
+--- status 0

@@ -177,3 +177,51 @@ func TestArray(t *testing.T) {
 		}
 	}
 }
+
+// TestShell checks that the names for a shell keep the widths of the names
+// that they replace.
+func TestShell(t *testing.T) {
+	tab := &Table{
+		Name: "x", Shell: true,
+		Columns: []Column{{Name: "USE%", Right: true}, {Name: "MAJ:MIN"}, {Name: "FS-OPT.X"}},
+		Rows:    []*Row{{Cells: []string{"5", "8:1", "a"}}},
+	}
+	for _, test := range []struct {
+		write func(*bufio.Writer)
+		want  string
+	}{
+		{tab.WriteTable, "USE_PCT MAJ_MIN FS_OPT_X\n   5 8:1     a\n"},
+		{tab.WriteRaw, "USE_PCT MAJ_MIN FS_OPT_X\n5 8:1 a\n"},
+		{tab.WritePairs, "USE_PCT=\"5\" MAJ_MIN=\"8:1\" FS_OPT_X=\"a\"\n"},
+	} {
+		if got := written(test.write); got != test.want {
+			t.Errorf("got:\n%s\nwant:\n%s", got, test.want)
+		}
+	}
+}
+
+// TestColor checks that a color covers each line of its row, with the tree,
+// and that only aligned columns have it.
+func TestColor(t *testing.T) {
+	kid := &Row{Cells: []string{"b", "1\n2"}, Color: "\x1b[31m"}
+	tab := &Table{
+		Name: "x", NoHeadings: true, Tree: ASCIITree,
+		Columns: []Column{{Name: "N", Branch: true}, {Name: "M", Split: true, Kind: Array}},
+		Rows:    []*Row{{Cells: []string{"a", ""}, Kids: []*Row{kid}}},
+	}
+	if got, want := written(tab.WriteTable), "a   \n\x1b[31m`-b 1\x1b[0m\n\x1b[31m    2\x1b[0m\n"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if got := written(tab.WriteRaw); strings.Contains(got, "\x1b") {
+		t.Errorf("raw lines have a color: %q", got)
+	}
+}
+
+// written returns what write writes.
+func written(write func(*bufio.Writer)) string {
+	var b strings.Builder
+	w := bufio.NewWriter(&b)
+	write(w)
+	w.Flush()
+	return b.String()
+}

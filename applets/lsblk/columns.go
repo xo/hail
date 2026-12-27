@@ -125,44 +125,38 @@ var columns = []column{
 	{name: "ZONE-AMAX", kind: kindNumber, hint: 10, right: true, help: "maximum number of active zones"},
 }
 
-// columnID returns the index of the column name, in any case, or -1.
+// columnID returns the index of the column name, in any case, or -1. The name
+// can be the one of -y too, such as FSUSE_PCT.
 func columnID(name string) int {
 	for i := range columns {
-		if strings.EqualFold(columns[i].name, name) {
+		if strings.EqualFold(columns[i].name, name) || strings.EqualFold(smartcols.ShellName(columns[i].name), name) {
 			return i
 		}
 	}
 	return -1
 }
 
-// shellName returns the name of the column name as a variable of the
-// shell, as -y gives it: FSUSE% is FSUSE_PCT, and MAJ:MIN is MAJ_MIN.
-func shellName(name string) string {
-	var b strings.Builder
-	for i := 0; i < len(name); i++ {
-		c := name[i]
-		switch {
-		case c == '%':
-			b.WriteString("_PCT")
-		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9' && i > 0:
-			b.WriteByte(c)
-		case c >= '0' && c <= '9':
-			b.WriteString("_")
-			b.WriteByte(c)
-		default:
-			b.WriteByte('_')
-		}
+// dataKind returns the type of the values of c. bytes says that a size is a
+// number of bytes.
+func (c column) dataKind(bytes bool) smartcols.Kind {
+	switch {
+	case c.lines:
+		return smartcols.Array
+	case c.kind == kindBool:
+		return smartcols.Bool
+	case c.kind == kindNumber, c.kind == kindSize && bytes:
+		return smartcols.Number
 	}
-	return b.String()
+	return smartcols.String
 }
 
 // value returns the value of the column id for the device d below parent,
 // as lsblk writes it before it escapes it. A value of a column of lines
-// holds the lines with a newline between each.
-func (w *writer) value(d, parent *device, id int) string {
+// holds the lines with a newline between each. bytes gives a size in bytes.
+func (w *writer) value(d, parent *device, id int, bytes bool) string {
 	o := w.r.o
 	size := func(n uint64) string {
-		if o.bytes {
+		if bytes {
 			return strconv.FormatUint(n, 10)
 		}
 		return smartcols.Size(n)

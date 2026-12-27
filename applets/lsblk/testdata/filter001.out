@@ -1,0 +1,16 @@
+NAME      MAJ:MIN RM   SIZE RO TYPE  MOUNTPOINTS
+sda         8:0    0 238.5G  0 disk  
+sda2        8:2    0   238G  0 part  
+sdc         8:32   0 931.5G  0 disk  
+sdc1        8:33   0 931.5G  0 part  /hail-test/raid\x09two
+                                     /hail-test/raid\one
+sdd         8:48   0 931.5G  0 disk  
+sdd1        8:49   0 931.5G  0 part  
+md0         9:0    0 931.4G  0 raid1 /hail-test/a-backup
+                                     /hail-test/backup
+cryptroot 254:0    0   238G  0 crypt 
+vg-home   254:2    0   188G  0 lvm   /hail-test/snap
+                                     /hail-test/home
+nvme0n1   259:0    0   3.6T  0 disk  
+nvme0n1p3 259:3    0   3.6T  0 part  
+--- status 0

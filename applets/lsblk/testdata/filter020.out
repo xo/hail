@@ -1,0 +1,2 @@
+--- status 1
+lsblk: failed to parse "SIZE 5": syntax error, unexpected NUMBER, expecting end of file

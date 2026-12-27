@@ -6,8 +6,20 @@ import (
 	"github.com/xo/hail/applets/internal/smartcols"
 )
 
-// row returns the line of n and p with the columns cols.
+// row returns the line of n and p with the columns cols, or nil when the
+// filter does not take it. After an error, which row keeps in o.filterErr, the
+// filter takes nothing.
 func (o *options) row(s *system, n *namespace, p *process, cols []int) *smartcols.Row {
+	if o.filter != nil {
+		if o.filterErr != nil {
+			return nil
+		}
+		ok, err := o.filter.Match(func(id int) string { return o.value(s, n, p, id) })
+		if !ok || err != nil {
+			o.filterErr = err
+			return nil
+		}
+	}
 	r := &smartcols.Row{}
 	for _, id := range cols {
 		r.Cells = append(r.Cells, o.value(s, n, p, id))
@@ -47,18 +59,20 @@ func (o *options) processRows(s *system, n *namespace, list []smartcols.Column, 
 	done := make(map[*process]*smartcols.Row)
 	var add func(p *process) *smartcols.Row
 	add = func(p *process) *smartcols.Row {
-		if r := done[p]; r != nil {
+		if r, ok := done[p]; ok {
 			return r
 		}
 		r := o.row(s, n, p, cols)
 		done[p] = r
 		if up := byPID[p.ppid]; up != nil && up != p && o.tree == processTree {
-			if to := add(up); inTree && !below(r, to) {
+			if to := add(up); inTree && r != nil && to != nil && !below(r, to) {
 				to.Kids = append(to.Kids, r)
 				return r
 			}
 		}
-		rows = append(rows, r)
+		if r != nil {
+			rows = append(rows, r)
+		}
 		return r
 	}
 	for _, p := range n.procs {
@@ -83,7 +97,7 @@ func (o *options) namespaceRows(s *system, list []smartcols.Column, cols []int) 
 	done := make(map[*namespace]*smartcols.Row)
 	var add func(n *namespace) *smartcols.Row
 	add = func(n *namespace) *smartcols.Row {
-		if r := done[n]; r != nil {
+		if r, ok := done[n]; ok {
 			return r
 		}
 		var p *process
@@ -92,7 +106,7 @@ func (o *options) namespaceRows(s *system, list []smartcols.Column, cols []int) 
 		}
 		r := o.row(s, n, p, cols)
 		done[n] = r
-		if byProcess && p != nil {
+		if byProcess && p != nil && r != nil {
 			to := last[p.ppid]
 			last[p.pid] = r
 			if to != nil {
@@ -107,13 +121,15 @@ func (o *options) namespaceRows(s *system, list []smartcols.Column, cols []int) 
 			}
 			if up != nil && o.chosen(up.kind) {
 				to := add(up)
-				if inTree && (o.tree == ownerTree || up == parent) && !below(r, to) {
+				if inTree && r != nil && to != nil && (o.tree == ownerTree || up == parent) && !below(r, to) {
 					to.Kids = append(to.Kids, r)
 					return r
 				}
 			}
 		}
-		rows = append(rows, r)
+		if r != nil {
+			rows = append(rows, r)
+		}
 		return r
 	}
 	for _, n := range s.list {

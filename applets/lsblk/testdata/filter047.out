@@ -1,0 +1,30 @@
+{
+   "blockdevices": [
+      {
+         "name": "loop0",
+         "size": "1G"
+      },{
+         "name": "sda",
+         "size": "238.5G"
+      },{
+         "name": "sdb",
+         "size": "14.5G"
+      },{
+         "name": "sdc",
+         "size": "931.5G"
+      },{
+         "name": "sdd",
+         "size": "931.5G"
+      },{
+         "name": "sr0",
+         "size": "1024M"
+      },{
+         "name": "zram0",
+         "size": "4G"
+      },{
+         "name": "nvme0n1",
+         "size": "3.6T"
+      }
+   ]
+}
+--- status 0

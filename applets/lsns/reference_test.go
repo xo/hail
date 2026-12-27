@@ -141,14 +141,45 @@ func TestRandom(t *testing.T) {
 			// The reference writes only the first mount in JSON.
 			args = append(args, "-J", "-o", "NS,TYPE,PID,PPID,NPROCS,UID,USER,PNS,ONS,NETNSID,COMMAND")
 		case 2:
+			// The reference cannot filter the processes of one namespace.
 			ids := slices.Sorted(maps.Keys(s.ns))
 			args = append(args, fmt.Sprint(ids[r.IntN(len(ids))]))
+		default:
+			args = append(args, "-Q", randomFilter(r, s, 2))
 		}
 		env := []string{fmt.Sprintf("HAIL_COLS=%d", 30+r.IntN(120))}
 		run := fmt.Sprintf("the system %d, %s: %s", i, env[0], strings.Join(args, " "))
 		stdout, stderr, st := runScene(t, s, env, args)
 		compare(t, newAnswer(run, stdout, stderr, st), runReference(t, shim, run, s, env, args))
 	}
+}
+
+// randomFilter returns a filter for the namespaces of s.
+func randomFilter(r *rand.Rand, s *scene, depth int) string {
+	pick := func(list ...string) string { return list[r.IntN(len(list))] }
+	if depth > 0 {
+		switch r.IntN(4) {
+		case 0:
+			return "!(" + randomFilter(r, s, depth-1) + ")"
+		case 1:
+			return randomFilter(r, s, depth-1) + pick(" && ", " || ") + randomFilter(r, s, depth-1)
+		}
+	}
+	op := pick("==", "!=", "<", "<=", ">", ">=")
+	ids := slices.Sorted(maps.Keys(s.ns))
+	switch r.IntN(6) {
+	case 0:
+		return pick("NS", "PNS", "ONS") + op + fmt.Sprint(ids[r.IntN(len(ids))])
+	case 1:
+		return pick("PID", "PPID") + op + fmt.Sprint(s.procs[r.IntN(len(s.procs))].pid)
+	case 2:
+		return pick("NPROCS", "UID") + op + pick("0", "1", "2.5", "7")
+	case 3:
+		return pick("TYPE", "USER", "COMMAND", "PATH", "NSFS", "NETNSID") + pick(" =~ ", " !~ ") + pick("'net|user'", "'bob'", "'word'", "'[0-9]$'", "'^$'")
+	case 4:
+		return pick("", "!") + pick("NSFS", "PATH", "PPID", "UID", "NETNSID", "COMMAND")
+	}
+	return "TYPE" + pick("==", "!=") + pick("'user'", "'net'", "'pid'", "'mnt'")
 }
 
 // randomScene returns a system with a tree of user namespaces, and others that
@@ -286,7 +317,7 @@ func TestLive(t *testing.T) {
 	}
 	runs := []string{
 		"", "--output-all", "-T", "-Tparent", "-T --output-all", "-Tparent -r --output-all", "-P", "-P -T", "-t net", "-t net -W", "-t uts -o NS,NSFS,TYPE", "-t user -T", "-t pid -Tparent",
-		"-J -o NS,TYPE,PATH,NPROCS,PID,PPID,COMMAND,UID,USER,NETNSID,PNS,ONS", "-p $net", "-p $user -T", "-n -p 1", `"$(stat -Lc %i /proc/$net/ns/net)"`, `"$(stat -Lc %i /proc/$user/ns/user)" -J`, "1",
+		"-J -o NS,TYPE,PATH,NPROCS,PID,PPID,COMMAND,UID,USER,NETNSID,PNS,ONS", "-p $net", "-p $user -T", "-n -p 1", "-Q 'NPROCS == 1'", "-T -Q 'TYPE != \"user\"'", "-P -Q 'NSFS =~ \"one\"'", `"$(stat -Lc %i /proc/$net/ns/net)"`, `"$(stat -Lc %i /proc/$user/ns/user)" -J`, "1",
 	}
 	dir := t.TempDir()
 	ctx, cancel := context.WithTimeout(t.Context(), 50*time.Second)

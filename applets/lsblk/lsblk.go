@@ -12,12 +12,14 @@ package lsblk
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
 	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/smartcols"
 	"github.com/xo/ox"
 )
 
@@ -48,6 +50,10 @@ type options struct {
 	hasMajors bool
 	include   bool
 	sysroot   string
+	// filter is that of -Q, and highlight that of --highlight. counters holds
+	// the filters of --ct-filter, each with the counters of --ct after it.
+	filter, highlight *smartcols.Filter
+	counters          []*smartcols.Filter
 	// seen holds the first flag of each group of excl.
 	seen        [len(excl)]byte
 	unsupported string
@@ -117,6 +123,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if st >= 0 {
 		return applet.Exit(st)
 	}
+	if !o.bind(inv) {
+		return applet.Exit(1)
+	}
 	hostBlocks := inv.Host.Blocks != nil && o.sysroot == ""
 	if !o.all && !o.hasMajors && !hostBlocks {
 		// The RAM disks of Linux are hidden by default. The major number 1
@@ -162,6 +171,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		if ctx.Err() != nil {
 			return applet.Canceled(ctx)
 		}
+		if _, ok := errors.AsType[*filterError](err); ok {
+			inv.Errorf("%s", err)
+			return applet.Exit(1)
+		}
 		return inv.WriteError(err)
 	}
 	switch {
@@ -205,6 +218,18 @@ func (o *options) flags(inv *applet.Invocation) *ox.FlagSet {
 			return refuse(name, 0)(c)
 		}
 	}
+	// filter returns a hook that reads a filter for f.
+	filter := func(f func(*smartcols.Filter)) func(*ox.Context, string) error {
+		return func(_ *ox.Context, s string) error {
+			x, err := smartcols.ParseFilter(s, inv.LocaleUTF8(applet.LCCtype))
+			if err != nil {
+				inv.Errorf("%s", err)
+				return &applet.Stop{Status: 1}
+			}
+			f(x)
+			return nil
+		}
+	}
 	majors := func(c byte, include bool) func(*ox.Context, string) error {
 		return func(_ *ox.Context, s string) error {
 			if err := o.check(inv, c); err != nil {
@@ -235,10 +260,22 @@ func (o *options) flags(inv *applet.Invocation) *ox.FlagSet {
 			}
 		}), ox.Short("O")).
 		Hook("pairs", "write NAME=\"VALUE\" pairs", flag('P', func() { o.pairs = true }), ox.Short("P")).
-		Var("filter", "show the lines that EXPR matches, which hail does not do", ox.HookT, ox.Short("Q"), ox.Spec("EXPR"), ox.Default(refuseValue("-Q"))).
-		Var("highlight", "color the lines that EXPR matches, which hail does not do", ox.HookT, ox.Spec("EXPR"), ox.Default(refuseValue("--highlight"))).
-		Var("ct-filter", "restrict the next counter, which hail does not do", ox.HookT, ox.Spec("EXPR"), ox.Default(refuseValue("--ct-filter"))).
-		Var("ct", "define a counter, which hail does not do", ox.HookT, ox.Spec("NAME"), ox.Default(refuseValue("--ct"))).
+		Var("filter", "show only the lines for which EXPR is true", ox.HookT, ox.Short("Q"), ox.Spec("EXPR"), ox.Default(filter(func(f *smartcols.Filter) { o.filter = f }))).
+		Var("highlight", "color the lines for which EXPR is true", ox.HookT, ox.Spec("EXPR"), ox.Default(filter(func(f *smartcols.Filter) { o.highlight = f }))).
+		Var("ct-filter", "let the counters after this flag see only the lines for which EXPR is true", ox.HookT, ox.Spec("EXPR"), ox.Default(filter(func(f *smartcols.Filter) { o.counters = append(o.counters, f) }))).
+		Var("ct", "count the lines, or give the count, min, max or sum of COLUMN", ox.HookT, ox.Spec("NAME[:COLUMN[:FUNC]]"), ox.Default(func(_ *ox.Context, s string) error {
+			c, err := smartcols.ParseCounter(s)
+			if err != nil {
+				inv.Errorf("%s", err)
+				return &applet.Stop{Status: 1}
+			}
+			if len(o.counters) == 0 {
+				o.counters = append(o.counters, &smartcols.Filter{})
+			}
+			f := o.counters[len(o.counters)-1]
+			f.Counters = append(f.Counters, c)
+			return nil
+		})).
 		Hook("scsi", "show the SCSI devices", flag('S', func() {
 			o.nodeps, o.scsi = true, true
 			o.addColumns("NAME", "HCTL", "TYPE", "VENDOR", "MODEL", "REV", "SERIAL", "TRAN")

@@ -1789,6 +1789,350 @@
   - "4026531837 user      3   1 root  /sbin/init splash"
   - "4026532000 user      3  20 alice sh -c box"
   status: 0
+- run: "lsns -Q PID>1"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026532000 user      3  20 alice sh -c box"
+  - "4026532001 mnt       3  20 alice sh -c box"
+  - "4026532002 pid       3  20 alice sh -c box"
+  - "4026532003 net       3  20 alice sh -c box"
+  status: 0
+- run: "lsns -Q TYPE=='net'"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026531833 net       3   1 root  /sbin/init splash"
+  - "4026532003 net       3  20 alice sh -c box"
+  - "4026532004 net       0     root  "
+  status: 0
+- run: "lsns -Q TYPE=~'^(net|user)$'"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026531833 net       3   1 root  /sbin/init splash"
+  - "4026531837 user      3   1 root  /sbin/init splash"
+  - "4026532000 user      3  20 alice sh -c box"
+  - "4026532003 net       3  20 alice sh -c box"
+  - "4026532004 net       0     root  "
+  status: 0
+- run: "lsns -Q TYPE!~'net'"
+  stdout:
+  - "        NS TYPE   NPROCS PID USER  COMMAND"
+  - "4026531834 time        6   1 root  /sbin/init splash"
+  - "4026531835 cgroup      6   1 root  /sbin/init splash"
+  - "4026531836 pid         3   1 root  /sbin/init splash"
+  - "4026531837 user        3   1 root  /sbin/init splash"
+  - "4026531838 uts         6   1 root  /sbin/init splash"
+  - "4026531839 ipc         6   1 root  /sbin/init splash"
+  - "4026531841 mnt         3   1 root  /sbin/init splash"
+  - "4026532000 user        3  20 alice sh -c box"
+  - "4026532001 mnt         3  20 alice sh -c box"
+  - "4026532002 pid         3  20 alice sh -c box"
+  - "4026532005 uts         0     root  "
+  status: 0
+- run: "lsns -l -Q NPROCS>3"
+  stdout:
+  - "        NS TYPE   NPROCS PID USER COMMAND"
+  - "4026531834 time        6   1 root /sbin/init splash"
+  - "4026531835 cgroup      6   1 root /sbin/init splash"
+  - "4026531838 uts         6   1 root /sbin/init splash"
+  - "4026531839 ipc         6   1 root /sbin/init splash"
+  status: 0
+- run: "lsns -T -Q NS>=4026532000"
+  stdout:
+  - "NS           TYPE NPROCS PID USER  COMMAND"
+  - "4026532000   user      3  20 alice sh -c box"
+  - "├─4026532001 mnt       3  20 alice sh -c box"
+  - "├─4026532002 pid       3  20 alice sh -c box"
+  - "├─4026532003 net       3  20 alice sh -c box"
+  - "└─4026532005 uts       0     root  "
+  - "4026532004   net       0     root  "
+  status: 0
+- run: "lsns -Tparent -Q NS>=4026532000"
+  stdout:
+  - "NS         TYPE NPROCS PID USER  COMMAND"
+  - "4026532000 user      3  20 alice sh -c box"
+  - "4026532001 mnt       3  20 alice sh -c box"
+  - "4026532002 pid       3  20 alice sh -c box"
+  - "4026532003 net       3  20 alice sh -c box"
+  - "4026532004 net       0     root  "
+  - "4026532005 uts       0     root  "
+  status: 0
+- run: "lsns -Tprocess -Q PID!=10"
+  stdout:
+  - "        NS TYPE   NPROCS PID USER  COMMAND"
+  - "4026531833 net         3   1 root  /sbin/init splash"
+  - "4026531834 time        6   1 root  /sbin/init splash"
+  - "4026531835 cgroup      6   1 root  /sbin/init splash"
+  - "4026531836 pid         3   1 root  /sbin/init splash"
+  - "4026531837 user        3   1 root  /sbin/init splash"
+  - "4026531838 uts         6   1 root  /sbin/init splash"
+  - "4026531839 ipc         6   1 root  /sbin/init splash"
+  - "4026531841 mnt         3   1 root  /sbin/init splash"
+  - "4026532000 user        3  20 alice sh -c box"
+  - "4026532001 mnt         3  20 alice sh -c box"
+  - "4026532002 pid         3  20 alice sh -c box"
+  - "4026532003 net         3  20 alice sh -c box"
+  status: 0
+- run: "lsns -T -t net -Q PID>1"
+  stdout:
+  - "NS         TYPE NPROCS PID USER  NETNSID NSFS        COMMAND"
+  - "4026532003 net       3  20 alice       7 /run/ns/two sh -c box"
+  status: 0
+- run: "lsns -J -Q PID>1"
+  stdout:
+  - "{"
+  - "   \"namespaces\": ["
+  - "      {"
+  - "         \"ns\": 4026532000,"
+  - "         \"type\": \"user\","
+  - "         \"nprocs\": 3,"
+  - "         \"pid\": 20,"
+  - "         \"user\": \"alice\","
+  - "         \"command\": \"sh -c box\""
+  - "      },{"
+  - "         \"ns\": 4026532001,"
+  - "         \"type\": \"mnt\","
+  - "         \"nprocs\": 3,"
+  - "         \"pid\": 20,"
+  - "         \"user\": \"alice\","
+  - "         \"command\": \"sh -c box\""
+  - "      },{"
+  - "         \"ns\": 4026532002,"
+  - "         \"type\": \"pid\","
+  - "         \"nprocs\": 3,"
+  - "         \"pid\": 20,"
+  - "         \"user\": \"alice\","
+  - "         \"command\": \"sh -c box\""
+  - "      },{"
+  - "         \"ns\": 4026532003,"
+  - "         \"type\": \"net\","
+  - "         \"nprocs\": 3,"
+  - "         \"pid\": 20,"
+  - "         \"user\": \"alice\","
+  - "         \"command\": \"sh -c box\""
+  - "      }"
+  - "   ]"
+  - "}"
+  status: 0
+- run: "lsns -J -Q PID>99"
+  stdout:
+  - "{"
+  - "   \"namespaces\": ["
+  - ""
+  - "   ]"
+  - "}"
+  status: 0
+- run: "lsns -r -Q PID>1"
+  stdout:
+  - "NS TYPE NPROCS PID USER COMMAND"
+  - "4026532000 user 3 20 alice sh\\x20-c\\x20box"
+  - "4026532001 mnt 3 20 alice sh\\x20-c\\x20box"
+  - "4026532002 pid 3 20 alice sh\\x20-c\\x20box"
+  - "4026532003 net 3 20 alice sh\\x20-c\\x20box"
+  status: 0
+- run: "lsns -Q PID>99"
+  status: 0
+- run: "lsns -Q NETNSID==7"
+  stderr:
+  - "lsns: failed to apply filter: Invalid argument"
+  status: 1
+- run: "lsns -Q NETNSID=='7'"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026532003 net       3  20 alice sh -c box"
+  status: 0
+- run: "lsns -Q UID==1000"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026532000 user      3  20 alice sh -c box"
+  - "4026532001 mnt       3  20 alice sh -c box"
+  - "4026532002 pid       3  20 alice sh -c box"
+  - "4026532003 net       3  20 alice sh -c box"
+  status: 0
+- run: "lsns -Q USER=='alice'"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026532000 user      3  20 alice sh -c box"
+  - "4026532001 mnt       3  20 alice sh -c box"
+  - "4026532002 pid       3  20 alice sh -c box"
+  - "4026532003 net       3  20 alice sh -c box"
+  status: 0
+- run: "lsns -Q COMMAND=~'^sh'"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026532000 user      3  20 alice sh -c box"
+  - "4026532001 mnt       3  20 alice sh -c box"
+  - "4026532002 pid       3  20 alice sh -c box"
+  - "4026532003 net       3  20 alice sh -c box"
+  status: 0
+- run: "lsns -Q nprocs"
+  stdout:
+  - "        NS TYPE   NPROCS PID USER  COMMAND"
+  - "4026531833 net         3   1 root  /sbin/init splash"
+  - "4026531834 time        6   1 root  /sbin/init splash"
+  - "4026531835 cgroup      6   1 root  /sbin/init splash"
+  - "4026531836 pid         3   1 root  /sbin/init splash"
+  - "4026531837 user        3   1 root  /sbin/init splash"
+  - "4026531838 uts         6   1 root  /sbin/init splash"
+  - "4026531839 ipc         6   1 root  /sbin/init splash"
+  - "4026531841 mnt         3   1 root  /sbin/init splash"
+  - "4026532000 user        3  20 alice sh -c box"
+  - "4026532001 mnt         3  20 alice sh -c box"
+  - "4026532002 pid         3  20 alice sh -c box"
+  - "4026532003 net         3  20 alice sh -c box"
+  status: 0
+- run: "lsns -Q !NSFS"
+  stdout:
+  - "        NS TYPE   NPROCS PID USER  COMMAND"
+  - "4026531833 net         3   1 root  /sbin/init splash"
+  - "4026531834 time        6   1 root  /sbin/init splash"
+  - "4026531835 cgroup      6   1 root  /sbin/init splash"
+  - "4026531836 pid         3   1 root  /sbin/init splash"
+  - "4026531837 user        3   1 root  /sbin/init splash"
+  - "4026531838 uts         6   1 root  /sbin/init splash"
+  - "4026531839 ipc         6   1 root  /sbin/init splash"
+  - "4026531841 mnt         3   1 root  /sbin/init splash"
+  - "4026532000 user        3  20 alice sh -c box"
+  - "4026532001 mnt         3  20 alice sh -c box"
+  - "4026532002 pid         3  20 alice sh -c box"
+  status: 0
+- run: "lsns -Q NSFS=='/run/ns/blue'"
+  status: 0
+- run: "lsns -Q NSFS=~'^/run/ns/blue$'"
+  status: 0
+- run: "lsns -Q NSFS=~'^/run/ns/blue'"
+  stdout:
+  - "        NS TYPE NPROCS PID USER COMMAND"
+  - "4026532004 net       0     root "
+  status: 0
+- run: "lsns -Q NSFS=~'green$'"
+  stdout:
+  - "        NS TYPE NPROCS PID USER COMMAND"
+  - "4026532004 net       0     root "
+  status: 0
+- run: "lsns -Q NSFS=~'blue,/run'"
+  status: 0
+- run: "lsns -Q NSFS=~'blue./run'"
+  stdout:
+  - "        NS TYPE NPROCS PID USER COMMAND"
+  - "4026532004 net       0     root "
+  status: 0
+- run: "lsns -W -Q NSFS=='/run/ns/blue,/run/ns/green'"
+  stdout:
+  - "        NS TYPE NPROCS PID USER COMMAND"
+  - "4026532004 net       0     root "
+  status: 0
+- run: "lsns -W -Q NSFS=~'green$'"
+  stdout:
+  - "        NS TYPE NPROCS PID USER COMMAND"
+  - "4026532004 net       0     root "
+  status: 0
+- run: "lsns -Q NSFS=='/run/ns/two'"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026532003 net       3  20 alice sh -c box"
+  status: 0
+- run: "lsns -P -Q NSFS"
+  stdout:
+  - "        NS TYPE NPROCS PID USER COMMAND"
+  - "4026532004 net       0     root "
+  - "4026532005 uts       0     root "
+  status: 0
+- run: "lsns -Q PPID"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026532000 user      3  20 alice sh -c box"
+  - "4026532001 mnt       3  20 alice sh -c box"
+  - "4026532002 pid       3  20 alice sh -c box"
+  - "4026532003 net       3  20 alice sh -c box"
+  status: 0
+- run: "lsns -Q ONS&&PNS"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026532000 user      3  20 alice sh -c box"
+  - "4026532002 pid       3  20 alice sh -c box"
+  status: 0
+- run: "lsns -Q FOO"
+  stderr:
+  - "lsns: unknown column: FOO"
+  - "lsns: failed to initialize filter"
+  status: 1
+- run: "lsns -Q FOO||BAR==1"
+  stderr:
+  - "lsns: unknown column: FOO"
+  - "lsns: unknown column: BAR"
+  - "lsns: failed to initialize filter"
+  status: 1
+- run: "lsns -o FOO -Q BAR"
+  stderr:
+  - "lsns: unknown column: FOO"
+  status: 1
+- run: "lsns -Q FOO 4"
+  stderr:
+  - "lsns: not found namespace: 4"
+  status: 1
+- run: "lsns -Q PID>"
+  stderr:
+  - "lsns: failed to parse \"PID>\": syntax error, unexpected end of file"
+  status: 1
+- run: "lsns -Q )"
+  stderr:
+  - "lsns: failed to parse \")\": syntax error, unexpected ')'"
+  status: 1
+- run: "lsns -Q PID=~'1'"
+  stdout:
+  - "        NS TYPE   NPROCS PID USER COMMAND"
+  - "4026531833 net         3   1 root /sbin/init splash"
+  - "4026531834 time        6   1 root /sbin/init splash"
+  - "4026531835 cgroup      6   1 root /sbin/init splash"
+  - "4026531836 pid         3   1 root /sbin/init splash"
+  - "4026531837 user        3   1 root /sbin/init splash"
+  - "4026531838 uts         6   1 root /sbin/init splash"
+  - "4026531839 ipc         6   1 root /sbin/init splash"
+  - "4026531841 mnt         3   1 root /sbin/init splash"
+  status: 0
+- run: "lsns -Q TYPE==5"
+  stderr:
+  - "lsns: failed to apply filter: Invalid argument"
+  status: 1
+- run: "lsns -Q PID==20.0"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026532000 user      3  20 alice sh -c box"
+  - "4026532001 mnt       3  20 alice sh -c box"
+  - "4026532002 pid       3  20 alice sh -c box"
+  - "4026532003 net       3  20 alice sh -c box"
+  status: 0
+- run: "lsns -Q PID<1K"
+  stdout:
+  - "        NS TYPE   NPROCS PID USER  COMMAND"
+  - "4026531833 net         3   1 root  /sbin/init splash"
+  - "4026531834 time        6   1 root  /sbin/init splash"
+  - "4026531835 cgroup      6   1 root  /sbin/init splash"
+  - "4026531836 pid         3   1 root  /sbin/init splash"
+  - "4026531837 user        3   1 root  /sbin/init splash"
+  - "4026531838 uts         6   1 root  /sbin/init splash"
+  - "4026531839 ipc         6   1 root  /sbin/init splash"
+  - "4026531841 mnt         3   1 root  /sbin/init splash"
+  - "4026532000 user        3  20 alice sh -c box"
+  - "4026532001 mnt         3  20 alice sh -c box"
+  - "4026532002 pid         3  20 alice sh -c box"
+  - "4026532003 net         3  20 alice sh -c box"
+  status: 0
+- run: "lsns -Q 99E"
+  stderr:
+  - "lsns: failed to parse \"99E\": \"99E\" token error: Numerical result out of range"
+  status: 1
+- run: "lsns -n -Q PID==20 -Q PID==1"
+  stdout:
+  - "4026531833 net    3 1 root /sbin/init splash"
+  - "4026531834 time   6 1 root /sbin/init splash"
+  - "4026531835 cgroup 6 1 root /sbin/init splash"
+  - "4026531836 pid    3 1 root /sbin/init splash"
+  - "4026531837 user   3 1 root /sbin/init splash"
+  - "4026531838 uts    6 1 root /sbin/init splash"
+  - "4026531839 ipc    6 1 root /sbin/init splash"
+  - "4026531841 mnt    3 1 root /sbin/init splash"
+  status: 0
 - run: "LIBSMARTCOLS_JSON=compact lsns -J -T"
   stdout:
   - "{\"namespaces\":["
@@ -3697,3 +4041,91 @@
   stderr:
   - "lsns: Unsupported ioctl NS_GET_USERNS"
   status: 2
+- run: "sockets: lsns -T -Q TYPE!='user'"
+  stdout:
+  - "NS         TYPE   NPROCS PID USER  COMMAND"
+  - "4026531833 net         5   1 root  /sbin/init splash"
+  - "4026531834 time        7   1 root  /sbin/init splash"
+  - "4026531835 cgroup      7   1 root  /sbin/init splash"
+  - "4026531836 pid         3   1 root  /sbin/init splash"
+  - "4026531838 uts         7   1 root  /sbin/init splash"
+  - "4026531839 ipc         7   1 root  /sbin/init splash"
+  - "4026531841 mnt         4   1 root  /sbin/init splash"
+  - "4026532001 mnt         3  20 alice sh -c box"
+  - "4026532002 pid         3  20 alice sh -c box"
+  - "4026532003 net         3  20 alice sh -c box"
+  - "4026532004 net         0     root  "
+  - "4026532005 uts         0     root  "
+  - "4026533010 net         0     root  "
+  - "4026533011 net         0     root  "
+  - "4026533012 pid         1  30 1234  nocmd"
+  - "4026533013 pid         0     root  "
+  - "4026533014 net         0     root  "
+  status: 0
+- run: "sockets: lsns -Tparent -Q TYPE=='pid'"
+  stdout:
+  - "NS               TYPE NPROCS PID USER  COMMAND"
+  - "4026531836       pid       3   1 root  /sbin/init splash"
+  - "└─4026532002     pid       3  20 alice sh -c box"
+  - "  └─4026533013   pid       0     root  "
+  - "    └─4026533012 pid       1  30 1234  nocmd"
+  status: 0
+- run: "sockets: lsns -Tprocess -Q PID!=31"
+  stdout:
+  - "        NS TYPE   NPROCS PID USER  COMMAND"
+  - "4026531833 net         5   1 root  /sbin/init splash"
+  - "4026531834 time        7   1 root  /sbin/init splash"
+  - "4026531835 cgroup      7   1 root  /sbin/init splash"
+  - "4026531836 pid         3   1 root  /sbin/init splash"
+  - "4026531837 user        3   1 root  /sbin/init splash"
+  - "4026531838 uts         7   1 root  /sbin/init splash"
+  - "4026531839 ipc         7   1 root  /sbin/init splash"
+  - "4026531841 mnt         4   1 root  /sbin/init splash"
+  - "4026532000 user        3  20 alice sh -c box"
+  - "4026532001 mnt         3  20 alice sh -c box"
+  - "4026532002 pid         3  20 alice sh -c box"
+  - "4026532003 net         3  20 alice sh -c box"
+  - "4026533001 user        1  30 1234  nocmd"
+  - "4026533012 pid         1  30 1234  nocmd"
+  status: 0
+- run: "sockets: lsns -Q PID==0"
+  status: 0
+- run: "sockets: lsns -T -Q NS!=4026533000"
+  stdout:
+  - "NS             TYPE   NPROCS PID USER  COMMAND"
+  - "4026531837     user        3   1 root  /sbin/init splash"
+  - "├─4026531833   net         5   1 root  /sbin/init splash"
+  - "├─4026531834   time        7   1 root  /sbin/init splash"
+  - "├─4026531835   cgroup      7   1 root  /sbin/init splash"
+  - "├─4026531836   pid         3   1 root  /sbin/init splash"
+  - "├─4026531838   uts         7   1 root  /sbin/init splash"
+  - "├─4026531839   ipc         7   1 root  /sbin/init splash"
+  - "├─4026531841   mnt         4   1 root  /sbin/init splash"
+  - "├─4026532000   user        3  20 alice sh -c box"
+  - "│ ├─4026532001 mnt         3  20 alice sh -c box"
+  - "│ ├─4026532002 pid         3  20 alice sh -c box"
+  - "│ ├─4026532003 net         3  20 alice sh -c box"
+  - "│ └─4026532005 uts         0     root  "
+  - "├─4026532004   net         0     root  "
+  - "├─4026533014   net         0     root  "
+  - "└─4026533015   user        0     alice "
+  - "4026533001     user        1  30 1234  nocmd"
+  - "├─4026533002   user        0     1234  "
+  - "│ └─4026533011 net         0     root  "
+  - "├─4026533012   pid         1  30 1234  nocmd"
+  - "└─4026533013   pid         0     root  "
+  - "4026533010     net         0     root  "
+  status: 0
+- run: "sockets: lsns -P -Q !PATH"
+  stdout:
+  - "        NS TYPE NPROCS PID USER  COMMAND"
+  - "4026532004 net       0     root  "
+  - "4026532005 uts       0     root  "
+  - "4026533000 user      0     alice "
+  - "4026533002 user      0     1234  "
+  - "4026533010 net       0     root  "
+  - "4026533011 net       0     root  "
+  - "4026533013 pid       0     root  "
+  - "4026533014 net       0     root  "
+  - "4026533015 user      0     alice "
+  status: 0

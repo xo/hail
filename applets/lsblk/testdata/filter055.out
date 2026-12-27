@@ -1,0 +1,6 @@
+NAME       SIZE
+sda1       512M
+sr0       1024M
+nvme0n1    3.6T
+nvme0n1p3  3.6T
+--- status 0

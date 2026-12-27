@@ -1,0 +1,16 @@
+NAME
+loop0
+sda
+sdb
+sdc
+sdd
+sr0
+zram0
+nvme0n1
+
+Summary:
+   6279218691584 bytes
+   4000787030016 big
+      1073741312 small
+               8 all
+--- status 0

@@ -95,13 +95,18 @@ func writeFile(t *testing.T, mem *vfs.Mem, name, data string) {
 	f.Close()
 }
 
-// runLsblk runs lsblk on the file system mem with the variables env.
+// runLsblk runs lsblk on the file system mem with the variables env. With TERM
+// in env, the output is a terminal.
 func runLsblk(mem *vfs.Mem, env []string, args ...string) (string, string, int) {
 	var stdout, stderr bytes.Buffer
 	inv := &applet.Invocation{
 		Args: append([]string{"lsblk"}, args...), Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: &stderr,
 		FS: mem, Dir: "/", Env: append(applet.Environ{"LC_ALL=C"}, env...),
 		Host: applet.Host{Users: &applet.FileUsers{FS: mem, Process: &applet.IDs{}}},
+	}
+	if inv.Env.Get("TERM") != "" {
+		inv.FS = applettest.System(mem)
+		inv.Host.Terms = applettest.NewTerms(applet.WinSize{Rows: 24, Cols: 200}, &stdout)
 	}
 	st := Lsblk.Run(context.Background(), inv).Status
 	return stdout.String(), stderr.String(), st
@@ -142,24 +147,28 @@ func words(line string) []string {
 // standard error. The help and the version of hail differ, so no case
 // asks for them.
 func TestListings(t *testing.T) {
-	buf, err := os.ReadFile(filepath.Join("testdata", "cases.txt"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	testCases(t, "cases.txt", "case")
+}
+
+// TestFilters does the same for the filters and the counters, with
+// testdata/filters.txt and testdata/filterNNN.out, which TestRecordFilters
+// writes. A line with TERM runs on a terminal.
+func TestFilters(t *testing.T) {
+	testCases(t, "filters.txt", "filter")
+}
+
+// testCases runs the lines of the file list in testdata, and compares the
+// answer to line N with the file of prefix and N.
+func testCases(t *testing.T, list, prefix string) {
 	mem := memSys(t, sysroot)
-	lines := strings.Split(strings.TrimSuffix(string(buf), "\n"), "\n")
-	for i, line := range lines {
-		name := fmt.Sprintf("case%03d", i+1)
+	for i, line := range readLines(t, list) {
+		name := fmt.Sprintf("%s%03d", prefix, i+1)
 		t.Run(name, func(t *testing.T) {
 			want, err := os.ReadFile(filepath.Join("testdata", name+".out"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			args := words(line)
-			var env []string
-			for len(args) > 0 && strings.Contains(args[0], "=") && !strings.HasPrefix(args[0], "-") {
-				env, args = append(env, args[0]), args[1:]
-			}
+			env, args := splitCase(line)
 			stdout, stderr, st := runLsblk(mem, env, append([]string{"--sysroot", sysroot}, args...)...)
 			got := fmt.Sprintf("%s--- status %d\n%s", stdout, st, stderr)
 			if got != string(want) {
@@ -167,6 +176,15 @@ func TestListings(t *testing.T) {
 			}
 		})
 	}
+}
+
+// splitCase returns the variables and the arguments of a line of cases.
+func splitCase(line string) (env, args []string) {
+	args = words(line)
+	for len(args) > 0 && strings.Contains(args[0], "=") && !strings.HasPrefix(args[0], "-") {
+		env, args = append(env, args[0]), args[1:]
+	}
+	return env, args
 }
 
 // TestUdev reads the system at the root, with the properties of the
@@ -222,10 +240,20 @@ func TestNoSys(t *testing.T) {
 // TestUnsupported checks the flags that hail does not support.
 func TestUnsupported(t *testing.T) {
 	mem := vfs.NewMem()
-	for _, args := range [][]string{{"-s"}, {"-x", "NAME"}, {"-w", "80"}, {"-M"}, {"-A"}, {"-T"}, {"-E", "NAME"}, {"-Q", "SIZE>0"}} {
+	for _, args := range [][]string{{"-s"}, {"-x", "NAME"}, {"-w", "80"}, {"-M"}, {"-A"}, {"-T"}, {"-E", "NAME"}} {
 		_, stderr, st := runLsblk(mem, nil, args...)
 		if want := "lsblk: " + args[0] + " is not supported by this lsblk\n"; stderr != want || st != 1 {
 			t.Errorf("%v: got %d %q, want %q", args, st, stderr, want)
 		}
 	}
+}
+
+// readLines returns the lines of the file name in testdata.
+func readLines(t *testing.T, name string) []string {
+	t.Helper()
+	buf, err := os.ReadFile(filepath.Join("testdata", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Split(strings.TrimSuffix(string(buf), "\n"), "\n")
 }

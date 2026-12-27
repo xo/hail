@@ -56,7 +56,7 @@ type options struct {
 	hasOutput               bool
 	tree                    tree
 	pid                     int
-	filter                  string
+	filter                  *smartcols.Filter
 	// kinds holds the kinds of -t, or every kind.
 	kinds    [len(kinds)]bool
 	hasKinds bool
@@ -65,6 +65,8 @@ type options struct {
 	hasID bool
 	// first holds the first flag of each group of excl.
 	first [len(excl)]string
+	// filterErr is the first error of the filter.
+	filterErr error
 }
 
 // excl holds the groups of flags that cannot be combined.
@@ -119,8 +121,12 @@ func (o *options) flags(inv *applet.Invocation) *ox.FlagSet {
 			o.pid = int(n)
 			return o.check(inv, "task")
 		})).
-		Var("filter", "show the lines that EXPR matches, which hail does not do", ox.HookT, ox.Short("Q"), ox.Spec("EXPR"), ox.Default(func(_ *ox.Context, s string) error {
-			o.filter = s
+		Var("filter", "show only the lines for which EXPR is true", ox.HookT, ox.Short("Q"), ox.Spec("EXPR"), ox.Default(func(_ *ox.Context, s string) error {
+			f, err := smartcols.ParseFilter(s, inv.LocaleUTF8(applet.LCCtype))
+			if err != nil {
+				return stop("%s", err)
+			}
+			o.filter = f
 			return nil
 		})).
 		Hook("raw", "write raw lines", flag("raw", &o.raw), ox.Short("r")).
@@ -185,7 +191,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	switch {
 	case ctx.Err() != nil:
 		return applet.Canceled(ctx)
-	case err == errNoColumns:
+	case err == errReported:
 		return applet.Exit(exitFailure)
 	case errors.As(err, &call):
 		inv.Errorf("Unsupported ioctl %s", call.Name)
@@ -221,15 +227,21 @@ func (o *options) write(ctx context.Context, inv *applet.Invocation, w *bufio.Wr
 	if err != nil {
 		return err
 	}
-	if o.filter != "" {
-		return errors.New("-Q is not supported by this lsns")
-	}
 	if inv.Host.Namespaces == nil || inv.Host.Procs == nil {
 		return fmt.Errorf("cannot list the namespaces: %w on %s", errors.ErrUnsupported, runtime.GOOS)
 	}
 	s, err := readSystem(ctx, inv, o)
 	if err != nil {
 		return err
+	}
+	var n *namespace
+	if o.hasID {
+		if n = s.byID[o.id]; n == nil || !o.chosen(n.kind) {
+			return fmt.Errorf("not found namespace: %d", o.id)
+		}
+	}
+	if o.filter != nil && !o.filter.Bind(findColumn, inv.Errorf) {
+		return errReported
 	}
 	t := &smartcols.Table{Name: "namespaces"}
 	for _, id := range cols {
@@ -238,14 +250,13 @@ func (o *options) write(ctx context.Context, inv *applet.Invocation, w *bufio.Wr
 		c.Split = c.Split && !o.oneLine()
 		t.Columns = append(t.Columns, c)
 	}
-	if o.hasID {
-		n := s.byID[o.id]
-		if n == nil || !o.chosen(n.kind) {
-			return fmt.Errorf("not found namespace: %d", o.id)
-		}
+	if n != nil {
 		t.Rows = o.processRows(s, n, t.Columns, cols)
 	} else {
 		t.Rows = o.namespaceRows(s, t.Columns, cols)
+	}
+	if o.filterErr != nil {
+		return fmt.Errorf("failed to apply filter: %s", applet.ErrorText(o.filterErr))
 	}
 	o.writeTable(inv, w, t)
 	return nil

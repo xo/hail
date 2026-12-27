@@ -1,0 +1,57 @@
+-Q 'SIZE > 100G'
+-Q 'SIZE > 100G && TYPE == "disk"' -o NAME,SIZE,TYPE
+-Q 'TYPE == "lvm" || NAME =~ "^sd[a-c]$"' -J
+-Q 'NAME == "nosuch"'
+-Q 'NAME == "nosuch"' -J
+-Q ''
+-Q 'SIZE > 100G' -Q RO -o NAME,RO
+-Q 'TYPE == "raid1"' -r -o NAME,TYPE
+-Q 'TYPE == "raid1"' -P -o NAME,TYPE
+-Q 'TYPE == "part"' -d
+-Q 'PARTN == 1' -n -b -o NAME,SIZE
+-Q 'MAJ:MIN == "8:1"' -o NAME
+-Q 'maj_min == "8:1" && fsuse% == ""' -o NAME,FSUSE_PCT
+-Q 'MOUNTPOINTS =~ "raid"' -o NAME,MOUNTPOINTS
+-Q '!RO && (SIZE lt 1G OR SIZE GE 1.5T)' -o NAME,SIZE
+-Q 'LABEL !~ "^[[:alpha:]]" and FSTYPE' -o NAME,LABEL,FSTYPE
+-Q 'SIZE > 100G' -y -o NAME,MAJ:MIN
+-Q SIZE==
+-Q '(SIZE' -Q ')'
+-Q 'SIZE 5'
+-Q 'NAME =~ "("'
+-Q 'SIZE > 20E'
+-Q FOO
+-Q 'FOO || BAR == 1 || NAME'
+-Q FOO -o BAR
+-Q 'NAME == 5'
+-Q 'NAME == 5' /dev/nosuch
+-Q ')' --ct x:y
+--ct x:y:z:w -Q ')'
+--ct disks -o NAME
+--ct bytes:SIZE:sum --ct big:SIZE:max --ct small:SIZE:min --ct all:SIZE:count -d -o NAME
+--ct-filter 'TYPE == "part"' --ct parts --ct partbytes:SIZE:sum --ct-filter RO --ct ro -o NAME -J
+--ct all --ct-filter 'TYPE == "disk"' --ct disks -Q 'TYPE == "disk"' -o NAME
+--ct-filter 'NAME == 5' --ct x -Q 'NAME == "sda"' -o NAME
+--ct-filter RO -Q 'NAME == "sda"' -o NAME
+--ct-filter FOO --ct x -o NAME
+--ct 'x:FOO' -o NAME
+--ct 'x:SIZE:avg' -o NAME
+--ct 'x:NAME:max' --ct 'y:RO:sum' --ct 'z:MIN:max' -r -o NAME
+--ct ''
+--highlight FOO -o NAME
+--highlight ')' -o NAME
+--highlight 'TYPE == "disk"' -o NAME
+TERM=xterm --highlight 'TYPE == "raid1" || NAME == "sda"' -o NAME,MOUNTPOINTS,TYPE
+TERM=xterm LC_ALL=C.UTF-8 --highlight 'TYPE == "raid1" || NAME == "sda"' -o NAME,MOUNTPOINTS,TYPE
+TERM=xterm --highlight 'SIZE > 1T' -Q 'TYPE == "disk"' -o NAME,SIZE
+TERM=xterm --highlight 'SIZE > 1T' -J -d -o NAME,SIZE
+TERM=xterm --highlight 'SIZE > 1T' -r -d -o NAME,SIZE
+TERM=xterm --highlight FOO -r -o NAME
+TERM=xterm --highlight 'NAME == 5' -d -o NAME
+TERM=xterm --highlight '' -d -o NAME
+TERM=xterm NO_COLOR=1 --highlight RO -d -o NAME
+TERM=dumb --highlight RO -d -o NAME
+TERM=dumb --highlight FOO -d -o NAME
+-Q '!RO && (SIZE lt 1G OR SIZE GE 1T)' -o NAME,SIZE
+LIBSMARTCOLS_JSON=compact -J -o NAME,RO,SIZE -Q 'TYPE == "disk"'
+LIBSMARTCOLS_JSON=lines -J -b -o NAME,RO,SIZE -Q 'TYPE == "disk"'

@@ -1,0 +1,12 @@
+NAME
+sda
+sdb
+sdc
+sdd
+zram0
+nvme0n1
+
+Summary:
+               6 all
+               6 disks
+--- status 0

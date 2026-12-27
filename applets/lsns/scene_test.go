@@ -472,15 +472,31 @@ func TestHiddenMount(t *testing.T) {
 	}
 }
 
-// TestLeftOut checks the messages for what lsns does not do.
-func TestLeftOut(t *testing.T) {
-	stdout, stderr, st := runScene(t, mainScene(), nil, []string{"lsns", "-Q", "PID > 1"})
-	if want := "lsns: -Q is not supported by this lsns\n"; stdout != "" || stderr != want || st != 1 {
+// TestFilterProcesses filters the processes of one namespace. The reference
+// ends there with a message, because it does not set the values for a filter.
+func TestFilterProcesses(t *testing.T) {
+	for args, want := range map[string]string{
+		"-n -r -o PID,COMMAND -Q PPID==20":          "21 sleep\\x20100\n22 top\n",
+		"-n -r -Tprocess -o PID -Q PID!=21":         "20\n22\n",
+		"-n -r -o PID -Q COMMAND=='top'||USER=='x'": "22\n",
+		"-n -r -o PID -Q PID>99":                    "",
+	} {
+		stdout, stderr, st := runScene(t, mainScene(), nil, append([]string{"lsns", "4026532000"}, strings.Fields(args)...))
+		if stdout != want || stderr != "" || st != 0 {
+			t.Errorf("lsns %s: got status %d, %q, %q, want %q", args, st, stdout, stderr, want)
+		}
+	}
+	stdout, stderr, st := runScene(t, mainScene(), nil, strings.Fields("lsns 4026532000 -Q COMMAND==5"))
+	if want := "lsns: failed to apply filter: Invalid argument\n"; stdout != "" || stderr != want || st != 1 {
 		t.Errorf("got status %d, %q, %q, want %q", st, stdout, stderr, want)
 	}
+}
+
+// TestLeftOut checks the messages for what lsns does not do.
+func TestLeftOut(t *testing.T) {
 	var out, errs bytes.Buffer
 	inv := &applet.Invocation{Args: []string{"lsns"}, Stdin: strings.NewReader(""), Stdout: &out, Stderr: &errs, FS: vfs.NewMem(), Dir: "/"}
-	st = Lsns.Run(context.Background(), inv).Status
+	st := Lsns.Run(context.Background(), inv).Status
 	if want := "lsns: cannot list the namespaces: " + errors.ErrUnsupported.Error(); out.Len() > 0 || !strings.HasPrefix(errs.String(), want) || st != 1 {
 		t.Errorf("got status %d, %q, %q, want %q", st, out.String(), errs.String(), want)
 	}

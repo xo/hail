@@ -1,0 +1,28 @@
+NAME          MOUNTPOINTS                TYPE
+loop0         /hail-test/snap/core       loop
+[31msda                                      disk[0m
+|-sda1                                   part
+`-sda2                                   part
+  `-cryptroot                            crypt
+    |-vg-root /hail-test                 lvm
+    `-vg-home /hail-test/snap            lvm
+              /hail-test/home            
+sdb                                      disk
+`-sdb1        /hail-test/media/USB STICK part
+sdc                                      disk
+`-sdc1        /hail-test/raid\x09two     part
+  |           /hail-test/raid\one        
+[31m  `-md0       /hail-test/a-backup        raid1[0m
+[31m              /hail-test/backup          [0m
+sdd                                      disk
+`-sdd1                                   part
+[31m  `-md0       /hail-test/a-backup        raid1[0m
+[31m              /hail-test/backup          [0m
+sr0                                      rom
+zram0         [SWAP]                     disk
+nvme0n1                                  disk
+|-nvme0n1p1   /hail-test/efi             part
+|             /hail-test/boot            
+|-nvme0n1p2   [SWAP]                     part
+`-nvme0n1p3                              part
+--- status 0

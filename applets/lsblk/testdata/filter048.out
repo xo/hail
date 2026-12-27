@@ -1,0 +1,10 @@
+NAME SIZE
+loop0 1G
+sda 238.5G
+sdb 14.5G
+sdc 931.5G
+sdd 931.5G
+sr0 1024M
+zram0 4G
+nvme0n1 3.6T
+--- status 0

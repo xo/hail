@@ -56,9 +56,19 @@ func columnID(name string) int {
 	return -1
 }
 
-// errNoColumns is the error of a list that lsns cannot read. util-linux has no
-// message for it.
-var errNoColumns = errors.New("no columns")
+// findColumn returns the number of the column name and the type of its values
+// for a filter.
+func findColumn(name string) (int, smartcols.Kind, bool) {
+	id := columnID(name)
+	if id < 0 {
+		return 0, smartcols.String, false
+	}
+	return id, columns[id].Kind, true
+}
+
+// errReported is the error of a run that wrote its message already, or that
+// has none, such as one with a list of columns that lsns cannot read.
+var errReported = errors.New("reported")
 
 // columns returns the columns to show.
 func (o *options) columns() ([]int, error) {
@@ -89,7 +99,7 @@ func (o *options) columns() ([]int, error) {
 	case unknown != "":
 		return nil, fmt.Errorf("unknown column: %s", unknown)
 	case !ok:
-		return nil, errNoColumns
+		return nil, errReported
 	}
 	return append(cols, ids...), nil
 }

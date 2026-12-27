@@ -1,0 +1,4 @@
+--- status 1
+lsblk: unknown column: FOO
+lsblk: unknown column: BAR
+lsblk: failed to initialize filter

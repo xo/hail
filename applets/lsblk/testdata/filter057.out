@@ -1,0 +1,7 @@
+{"name":"sda","ro":false,"size":256060514304}
+{"name":"sdb","ro":false,"size":15518924800}
+{"name":"sdc","ro":false,"size":1000204886016}
+{"name":"sdd","ro":false,"size":1000204886016}
+{"name":"zram0","ro":false,"size":4294967296}
+{"name":"nvme0n1","ro":false,"size":4000787030016}
+--- status 0

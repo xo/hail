@@ -108,6 +108,17 @@ host:/z /w/x\x20y nfs4 rw,vers=4.2 /
 }
 `, 0},
 		{"-F mi --vfs-all -no VFS-OPTIONS /w", "ro,exec,suid,dev,async,loud,nomand,atime,noiversion,diratime,relatime,nostrictatime,nolazytime,symfollow\n", 0},
+		// The filters, with the answers of util-linux.
+		{"-F mi -o TARGET,ID -Q ID>26&&FSTYPE!='tmpfs'", "TARGET   ID\n/boot    30\n/w       31\n`-/w/x y 35\n", 0},
+		{"-F mi -n -l -o TARGET -Q TARGET=~'a$'", "/w/a\n/w/a\n", 0},
+		{"-F mi -n -r -o TARGET -Q PROPAGATION=='shared' /", "/\n", 0},
+		{"-F mi -n -l -Q ID==99", "", 1},
+		{"-F mi -n -Q ID==99", "", 0},
+		{"-F mi -Q TARGET==5", "findmnt: failed to apply filter: Invalid argument\n", 1},
+		{"-F mi -Q FOO", "findmnt: unknown column: FOO\nfindmnt: failed to initialize filter\n", 1},
+		{"-F mi -Q ID==", "findmnt: failed to parse \"ID==\": syntax error, unexpected end of file\n", 1},
+		// util-linux never ends here.
+		{"-F mi -n -f -Q ID==99 /w", "", 1},
 		// A circle ends, and no control character reaches the output.
 		{"-F loop -no TARGET", "/l1\n`-/l2\n", 0},
 		{"-F esc -no TARGET,SOURCE", "findmnt: esc: parse error at line 2 -- ignored\n/\\x1b[1m a\\x0ab\n", 0},

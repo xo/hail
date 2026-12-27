@@ -1,0 +1,4 @@
+NAME MOUNTPOINTS
+sdc1 /hail-test/raid\x09two
+     /hail-test/raid\one
+--- status 0

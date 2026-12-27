@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"path"
@@ -11,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/mounts"
 	"github.com/xo/hail/applets/internal/smartcols"
 	"github.com/xo/hail/vfs"
@@ -299,8 +301,34 @@ type node struct {
 	kids []*node
 }
 
-// find returns the entries to show. It fails when a list has none.
+// find returns the entries to show. It fails when a list has none, and for a
+// filter that cannot compare the values of an entry.
 func (f *finder) find(ctx context.Context) ([]*node, error) {
+	list, err := f.search(ctx)
+	if f.filterErr != nil {
+		return nil, fmt.Errorf("failed to apply filter: %s", applet.ErrorText(f.filterErr))
+	}
+	return list, err
+}
+
+// takes reports whether the filter of --filter takes e. After an error, which
+// it keeps in f.filterErr, it takes nothing.
+func (f *finder) takes(e *entry) bool {
+	if f.filter == nil {
+		return true
+	}
+	if f.filterErr != nil {
+		return false
+	}
+	v := &values{f: f, e: e}
+	ok, err := f.filter.Match(func(id int) string { return v.value(columns[id].name) })
+	f.filterErr = err
+	return ok
+}
+
+// search returns the entries that the flags and the operands choose. It fails
+// when a list has none.
+func (f *finder) search(ctx context.Context) ([]*node, error) {
 	tree := f.asTree()
 	below := f.below()
 	if tree && !f.named() && !below {
@@ -308,7 +336,7 @@ func (f *finder) find(ctx context.Context) ([]*node, error) {
 		if err != nil {
 			return nil, err
 		}
-		return f.nodes(f.tops(), match, make(map[*entry]bool)), nil
+		return f.nodes(f.tops(), func(e *entry) bool { return match(e) && f.takes(e) }, make(map[*entry]bool)), nil
 	}
 	var found []*entry
 	for _, swap := range [...]bool{false, true} {
@@ -324,7 +352,7 @@ func (f *finder) find(ctx context.Context) ([]*node, error) {
 			if f.backward {
 				e = f.entries[len(f.entries)-1-i]
 			}
-			if match(e) {
+			if match(e) && (below || f.takes(e)) {
 				found = append(found, e)
 				if f.first {
 					break
@@ -343,7 +371,7 @@ func (f *finder) find(ctx context.Context) ([]*node, error) {
 	case below:
 		seen := make(map[*entry]bool)
 		for _, e := range found {
-			list = append(list, f.nodes([]*entry{e}, func(*entry) bool { return true }, seen)...)
+			list = append(list, f.nodes([]*entry{e}, f.takes, seen)...)
 		}
 	case tree:
 		list = f.nodes(f.tops(), func(e *entry) bool { return slices.Contains(found, e) }, make(map[*entry]bool))

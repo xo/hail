@@ -93,6 +93,27 @@ func columnID(name string) int {
 	return -1
 }
 
+// dataKind returns the type of the values of c.
+func (f *finder) dataKind(c *column) smartcols.Kind {
+	switch {
+	case c.kind == kindNumber, c.kind == kindSize && f.bytes:
+		return smartcols.Number
+	case c.kind == kindList:
+		return smartcols.Array
+	}
+	return smartcols.String
+}
+
+// findColumn returns the number of the column name and the type of its values
+// for a filter.
+func (f *finder) findColumn(name string) (int, smartcols.Kind, bool) {
+	id := columnID(name)
+	if id < 0 {
+		return 0, smartcols.String, false
+	}
+	return id, f.dataKind(&columns[id]), true
+}
+
 // columnList returns the columns to show, from the flags.
 func (f *finder) columnList() ([]int, error) {
 	names := defaultColumns
@@ -136,28 +157,13 @@ func (f *finder) columnList() ([]int, error) {
 	return add, nil
 }
 
-// shellName returns the name of the column name as a variable of the shell,
-// as -y gives it: USE% is USE_PCT, and MAJ:MIN is MAJ_MIN.
-func shellName(name string) string {
-	return strings.NewReplacer("%", "_PCT", ":", "_", "-", "_", ".", "_").Replace(name)
-}
-
 // write writes rows with the columns cols in the form of the flags.
 func (f *finder) write(ctx context.Context, cols []int, rows []*node) {
-	t := &smartcols.Table{Name: "filesystems"}
+	t := &smartcols.Table{Name: "filesystems", Shell: f.shell}
 	tree := f.asTree()
 	for _, id := range cols {
 		c := &columns[id]
-		col := smartcols.Column{Name: c.name, Right: c.right, Cut: c.cut && !f.noTruncate}
-		switch {
-		case c.kind == kindNumber, c.kind == kindSize && f.bytes:
-			col.Kind = smartcols.Number
-		case c.kind == kindList:
-			col.Kind = smartcols.Array
-		}
-		if f.shell {
-			col.Name = shellName(c.name)
-		}
+		col := smartcols.Column{Name: c.name, Kind: f.dataKind(c), Right: c.right, Cut: c.cut && !f.noTruncate}
 		if c.name == "TARGET" && tree {
 			col.Branch = true
 			tree = false
