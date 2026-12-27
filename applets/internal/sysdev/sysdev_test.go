@@ -59,18 +59,23 @@ func TestList(t *testing.T) {
 	}
 }
 
-// TestFindList finds a list that gzip packed, and passes one that is broken.
+// TestFindList finds a list that gzip packed, and passes one that is broken and
+// one that is empty. The copy of hail counts only when the system has none.
 func TestFindList(t *testing.T) {
 	var z bytes.Buffer
 	w := gzip.NewWriter(&z)
 	_, _ = w.Write([]byte(list))
 	_ = w.Close()
-	mem := sysdevtest.Parse(t, "usr/share/hwdata/usb.ids.gz = 1f8b0000\nusr/share/misc/usb.ids.gz = "+hex.EncodeToString(z.Bytes()))
-	if got := sysdev.FindList(invocation(mem), "usb.ids").Name("abcd"); got != "Vend B" {
+	mem := sysdevtest.Parse(t, "usr/share/hwdata/usb.ids: # nothing\nusr/share/hwdata/usb.ids.gz = 1f8b0000\nusr/share/misc/usb.ids.gz = "+hex.EncodeToString(z.Bytes()))
+	carried := func() *sysdev.List { return sysdev.ParseList("abcd  Carried\n") }
+	if got := sysdev.FindList(invocation(mem), "usb.ids", carried).Name("abcd"); got != "Vend B" {
 		t.Errorf("got the name %q", got)
 	}
-	if l := sysdev.FindList(invocation(vfs.NewMem()), "usb.ids"); l != nil {
-		t.Errorf("a system without a list has %v", l)
+	if got := sysdev.FindList(invocation(vfs.NewMem()), "usb.ids", carried).Name("abcd"); got != "Carried" {
+		t.Errorf("a system without a list: got the name %q", got)
+	}
+	if l := sysdev.ReadPacked("no list"); l != nil {
+		t.Errorf("a broken copy gives %v", l)
 	}
 }
 

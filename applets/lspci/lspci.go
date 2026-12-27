@@ -20,6 +20,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/sysdev"
+	"github.com/xo/hail/applets/internal/sysdev/pciids"
 	"github.com/xo/ox"
 )
 
@@ -330,7 +331,7 @@ func (l *lister) show(ctx context.Context) error {
 // names reads the list of names.
 func (l *lister) names() (ids, error) {
 	if l.list == "" {
-		return ids{list: sysdev.FindList(l.inv, "pci.ids")}, nil
+		return ids{list: sysdev.FindList(l.inv, "pci.ids", pciids.Read)}, nil
 	}
 	// The reference shows numbers when it cannot read the file of -i.
 	list, err := sysdev.ReadList(l.inv, l.list)

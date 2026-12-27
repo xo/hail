@@ -5348,7 +5348,7 @@ the work, and are not the tiers of D47.
 | A | `iostat`, `mpstat` | Done (W263). `/proc/diskstats` and `/proc/stat`, over time, as `vmstat` reads them. |
 | B | `lsof` | Done (W286). Every kind of open file in `/proc`. `fuser` reads a part of it. |
 | B | `lsns`, `lsmem` | Done (W287). `/proc/PID/ns`, and `/sys/devices/system/memory`. |
-| B | `lspci`, `lsusb`, `lsscsi` | Done (W288). They read `pci.ids` and `usb.ids` of the system, and show numbers without them. Both lists are under GPL-2+ or BSD-3, so hail can hold a copy. With gzip they add 379 kB and 255 kB. The maintainer has not decided. |
+| B | `lspci`, `lsusb`, `lsscsi` | Done (W288, W301). They read `pci.ids` and `usb.ids` of the system, and use the copy in hail when there is none (D125). |
 | C | `mount`, `umount` | Done (W289). The options of util-linux, and `fstab`. Most uses need root. |
 | C | `losetup`, `blkid`, `findfs` | The options of util-linux, and a probe of superblocks. Most uses need root. |
 | C | `nsenter` | A way to call `setns` before Go starts its threads (D57). |
@@ -5716,9 +5716,7 @@ applet read the real system.
 
 Left for later:
 
-- A copy of `pci.ids` and `usb.ids` in hail. Both lists are under the GPL, version
-  2 or later, or the BSD license with three clauses. Packed with gzip, they add
-  379 kB and 255 kB to the binary.
+- A copy of `pci.ids` and `usb.ids` in hail, which came with W301.
 - `lsscsi` on the BSD systems and macOS.
 - The configuration space on Windows and macOS, which needs a driver.
 - The descriptors that only an open device of USB gives.
@@ -5912,3 +5910,14 @@ command, but it can miss a signal whose handler did not run yet. The comment of
 `flushSignals` in `interp/sighub_unix.go` says how. On FreeBSD, `TestTrapOrder` ran 25
 scripts 15 times on 2026-12-27, and 3 scripts printed the trap late or not at all. On
 Linux this needs a heavy load.
+
+## W301. A copy of pci.ids and usb.ids for lspci and lsusb: Done
+
+Done on 2026-12-27, as the maintainer asked. D125 holds the rules, the license and the
+form. `lspci` and `lsusb` show names on a system that has no list, such as macOS,
+Windows and the BSD systems.
+
+- `internal/cmd/deviceids` fetches the two lists, checks them and writes the copies.
+- `internal/idlist` packs and unpacks them.
+- `TestCarried` in `applets/lspci` and `applets/lsusb` makes sure that a list of the
+  system comes first.

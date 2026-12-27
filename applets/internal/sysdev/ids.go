@@ -7,10 +7,12 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/internal/idlist"
 )
 
 // This file reads pci.ids and usb.ids, the lists of the names of devices.
-// hail holds no copy of them. Both have one form:
+// Those of the system come first, because they can be newer than the copy that
+// hail carries (D125). Both have one form:
 //
 //	1234  A vendor
 //		5678  A device of the vendor
@@ -40,20 +42,19 @@ type List struct {
 	blocks map[string]string
 }
 
-// FindList reads the first of the files names that a folder of the system
-// holds. A file can also have the suffix .gz. It returns nil when there is
-// none.
-func FindList(inv *applet.Invocation, names ...string) *List {
+// FindList reads the file name from the first folder of the system that holds
+// it. The file can also have the suffix .gz. A file without a name of a vendor or
+// a class does not count. When there is none, FindList returns what carried
+// gives, which is the copy in hail.
+func FindList(inv *applet.Invocation, name string, carried func() *List) *List {
 	for _, dir := range listDirs {
-		for _, name := range names {
-			for _, suffix := range []string{"", ".gz"} {
-				if l, err := ReadList(inv, dir+"/"+name+suffix); err == nil {
-					return l
-				}
+		for _, suffix := range []string{"", ".gz"} {
+			if l, err := ReadList(inv, dir+"/"+name+suffix); err == nil && len(l.blocks) > 0 {
+				return l
 			}
 		}
 	}
-	return nil
+	return carried()
 }
 
 // ReadList reads the list in the file p.
@@ -77,6 +78,16 @@ func ReadList(inv *applet.Invocation, p string) (*List, error) {
 		}
 	}
 	return ParseList(string(b)), nil
+}
+
+// ReadPacked reads the copy of a list that hail carries. It returns nil when the
+// copy is broken, which a test excludes.
+func ReadPacked(data string) *List {
+	text, err := idlist.Unpack(data)
+	if err != nil {
+		return nil
+	}
+	return ParseList(text)
 }
 
 // ParseList reads the text of a list.

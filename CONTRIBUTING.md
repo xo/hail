@@ -181,6 +181,13 @@ Before a release, take the newest list, and commit `go.mod` and `go.sum`:
 go get golang.org/x/crypto/x509roots/fallback@latest && go mod tidy
 ```
 
+hail also holds the names of devices for a system without a list of them (D125).
+Take the newest lists, and commit the files that change:
+
+```bash
+go run ./internal/cmd/deviceids
+```
+
 `apt.yml`, `rpm.yml` and `homebrew.yml` publish the latest published
 release to `apt.xoxo.sh`, to `rpm.xoxo.sh` and to the formula of hail in
 xo/homebrew-xo (D61). They run every 12 hours, and a maintainer can run
@@ -906,6 +913,15 @@ program, those tests skip.
   ```bash
   PATH=/var/tmp/hail-refs/pinned/bin:$PATH \
     sh applets/internal/sysdev/sysdevtest/record.sh lsusb
+  ```
+
+  hail carries a copy of `pci.ids` and `usb.ids` (D125). To take newer lists, run
+  the command below, and then `go test ./applets/internal/sysdev/...`. It fetches
+  both lists, checks them, and prints their versions. With `--from FOLDER`, it reads
+  the two files from a folder:
+
+  ```bash
+  go run ./internal/cmd/deviceids
   ```
 
 `appletgolden` reads the release of the programs of OpenSSH from `ssh -V`.

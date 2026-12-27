@@ -19,6 +19,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/sysdev"
+	"github.com/xo/hail/applets/internal/sysdev/usbids"
 	"github.com/xo/ox"
 )
 
@@ -169,7 +170,7 @@ func (l *lister) show(ctx context.Context) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	l.list = sysdev.FindList(l.inv, "usb.ids")
+	l.list = sysdev.FindList(l.inv, "usb.ids", usbids.Read)
 	switch {
 	case l.tree:
 		return true, l.showTree(ctx, devs)

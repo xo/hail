@@ -138,7 +138,9 @@ of `docs/PLAN.md`. Ask the maintainers.
     after a change to a build line. `internal/cmd/gnutexts` writes the
     texts of the help of bash for the tag `gnubash` (D38).
     `internal/cmd/ianaports` writes the names of ports of `nmap` from the
-    registry of IANA (D93). `internal/cmd/appletgen` writes the files of the applets from
+    registry of IANA (D93). `internal/cmd/deviceids` fetches the lists of the
+    names of devices for `lspci` and `lsusb` (D125).
+    `internal/cmd/appletgen` writes the files of the applets from
     `applets/manifest.yaml` (D50, D54). Run it after a change to the
     manifest. `internal/cmd/appletgolden` records the answers of the
     reference program of an applet (D51). It also runs the cases through
@@ -149,7 +151,7 @@ of `docs/PLAN.md`. Ask the maintainers.
     under `applet` or `applets`. `internal/cmd/licenses` writes the file
     `LICENSE` of a release (W267). In `guests/tmux/internal/cmd`, `regress` runs
     the scripts of tmux, `ledger` lists the new commits of tmux, and `cmap` the
-    parts of its C code that changed (D101, D104). None of these seventeen is
+    parts of its C code that changed (D101, D104). None of these eighteen is
     part of hail, and rules 4, 12 and 14 do not apply to them.
 14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
     TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the

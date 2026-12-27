@@ -28,12 +28,15 @@ func TestTrees(t *testing.T) {
 // deviceBytes is the descriptor of a device with one configuration.
 var deviceBytes = []byte{18, 1, 0, 2, 0, 0, 0, 64, 0x34, 0x12, 7, 0, 0, 1, 1, 2, 3, 1}
 
+// ownList is a list of the system without a name for the devices of the tests.
+const ownList = "usr/share/hwdata/usb.ids: fffe  None\n"
+
 // oneDevice returns a system with one device, with the descriptors b. more
 // holds other files, and @ stands for the folder of the device.
 func oneDevice(t testing.TB, b []byte, more string) *vfs.Mem {
 	t.Helper()
 	const dir = "sys/bus/usb/devices/1-1/"
-	return sysdevtest.Parse(t, strings.ReplaceAll(`@busnum: 1
+	return sysdevtest.Parse(t, ownList+strings.ReplaceAll(`@busnum: 1
 @devnum: 4
 @idVendor: 1234
 @idProduct: 0007
@@ -125,7 +128,7 @@ func TestHost(t *testing.T) {
 		{Bus: 1, Address: 1, VendorID: 0, ProductID: 0, Class: 9, Path: "0", Speed: "480", Ports: 4, Driver: "uhub"},
 	}
 	host := applet.Host{USB: fakeBus{devs: devs}}
-	out, _, st := sysdevtest.Run(Lsusb, vfs.NewMem(), host)
+	out, _, st := sysdevtest.Run(Lsusb, sysdevtest.Parse(t, ownList), host)
 	if want := "Bus 001 Device 001: ID 0000:0000  \nBus 001 Device 005: ID 1234:0007 Man Prod\n"; st != 0 || out != want {
 		t.Errorf("got the status %d and %q, want %q", st, out, want)
 	}
@@ -154,6 +157,20 @@ func TestHost(t *testing.T) {
 	for name, h := range map[string]applet.Host{"an error": {USB: fakeBus{err: errors.New("no way in")}}, "no part": {}} {
 		if _, stderr, st := sysdevtest.Run(Lsusb, vfs.NewMem(), h); st == 0 || stderr == "" {
 			t.Errorf("%s: got the status %d and %q", name, st, stderr)
+		}
+	}
+}
+
+// TestCarried shows the names of the copy that hail carries when the system has
+// no list, and never otherwise.
+func TestCarried(t *testing.T) {
+	host := applet.Host{USB: fakeBus{devs: []applet.USBDevice{{Bus: 1, Address: 2, VendorID: 0x1d6b, ProductID: 2, Path: "0"}}}}
+	for name, c := range map[string]struct{ tree, want string }{
+		"no list":              {"", "Bus 001 Device 002: ID 1d6b:0002 Linux Foundation 2.0 root hub\n"},
+		"a list of the system": {ownList, "Bus 001 Device 002: ID 1d6b:0002  \n"},
+	} {
+		if out, stderr, st := sysdevtest.Run(Lsusb, sysdevtest.Parse(t, c.tree), host); st != 0 || out != c.want {
+			t.Errorf("%s: got the status %d, %q and %q, want %q", name, st, out, stderr, c.want)
 		}
 	}
 }

@@ -137,3 +137,4 @@ number means a decision of hail.
 | [D121](D121-one-function-finds-the-local-time-zone.md) | One function finds the local time zone | Decided |
 | [D122](D122-perl-starts-programs-on-windows-through-hail.md) | Perl starts programs on Windows through hail | Decided |
 | [D124](D124-git-is-a-thin-command-line-over-go-git.md) | git is a thin command line over go-git | Decided |
+| [D125](D125-hail-carries-the-names-of-devices-for-a-system-with-no-list.md) | hail carries the names of devices for a system with no list | Decided |

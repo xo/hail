@@ -47,12 +47,15 @@ func lineWith(text, part string) string {
 	return out.String()
 }
 
+// ownList is a list of the system without a name for the devices of the tests.
+const ownList = "usr/share/hwdata/pci.ids: fffe  None\n"
+
 // sysfs returns a system with one device, whose configuration space is conf.
 func sysfs(t testing.TB, conf []byte, more string) *vfs.Mem {
 	t.Helper()
 	const dir = "sys/bus/pci/devices/0000:00:01.0/"
 	text := dir + "config = " + hex.EncodeToString(conf) + "\n" + strings.ReplaceAll(more, "@", dir)
-	return sysdevtest.Parse(t, text)
+	return sysdevtest.Parse(t, ownList+text)
 }
 
 // TestPin writes the right letter of a pin of an interrupt. The reference
@@ -213,6 +216,25 @@ func TestHost(t *testing.T) {
 	}
 }
 
+// TestCarried shows the names of the copy that hail carries when the system has
+// no list, and never otherwise.
+func TestCarried(t *testing.T) {
+	host := applet.Host{PCI: fakeBus{devs: []applet.PCIDevice{{VendorID: 0x8086, DeviceID: 0x1237, Class: 0x0600}}}}
+	const none = "00:00.0 Class 0600: Device 8086:1237\n"
+	for _, c := range []struct{ name, tree, flags, want string }{
+		{"no list", "", "", "00:00.0 Host bridge: Intel Corporation 440FX - 82441FX PMC [Natoma]\n"},
+		{"no list, numbers", "", "-n", "00:00.0 0600: 8086:1237\n"},
+		{"a list of the system", ownList, "", none},
+		{"a list of -i", "w/ids: 8086  Own\n", "-i /w/ids", "00:00.0 Class 0600: Own Device 1237\n"},
+		{"no file of -i", "", "-i /w/ids", none},
+	} {
+		out, stderr, st := sysdevtest.Run(Lspci, sysdevtest.Parse(t, c.tree), host, strings.Fields(c.flags)...)
+		if st != 0 || out != c.want {
+			t.Errorf("%s: got the status %d, %q and %q, want %q", c.name, st, out, stderr, c.want)
+		}
+	}
+}
+
 // TestLive lists the devices of the system of the test. A system can have
 // none, or refuse, and then lspci says so.
 func TestLive(t *testing.T) {
@@ -283,7 +305,7 @@ func FuzzText(f *testing.F) {
 		newDevice(address{}, header(64)).resources(text)
 		list := moduleList{parseAliases(strings.NewReader(text)), parseBuiltin(strings.NewReader(text))}
 		_ = list.find("pci:v00001234d00005678sv0sd0bc02sc00i00")
-		mem := sysdevtest.Parse(t, "w/dump = "+hex.EncodeToString([]byte(text))+"\nproc/bus/pci/devices = "+hex.EncodeToString([]byte(text))+"\n")
+		mem := sysdevtest.Parse(t, ownList+"w/dump = "+hex.EncodeToString([]byte(text))+"\nproc/bus/pci/devices = "+hex.EncodeToString([]byte(text))+"\n")
 		sysdevtest.Run(Lspci, mem, applet.Host{}, "-F", "/w/dump", "-tv")
 		sysdevtest.Run(Lspci, mem, applet.Host{}, "-F", "/w/dump", "-PP")
 		sysdevtest.Run(Lspci, mem, applet.Host{}, "-A", "linux-proc", "-v")

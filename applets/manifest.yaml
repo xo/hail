@@ -1817,7 +1817,7 @@ applets:
     browser: false
     reference: pciutils
     package: lspci
-    reason: "The devices of PCI from `/sys/bus/pci`, `/proc/bus/pci`, a dump or the calls of the system, with the names of the list of the system."
+    reason: "The devices of PCI from `/sys/bus/pci`, `/proc/bus/pci`, a dump or the calls of the system, with the names of the list of the system or of the copy in hail (D125)."
   - name: lsscsi
     lists: [busybox]
     tier: "3"
@@ -1831,7 +1831,7 @@ applets:
     browser: false
     reference: usbutils
     package: lsusb
-    reason: "The devices of USB and their descriptors from `/sys/bus/usb` or the calls of the system, with the names of the list of the system."
+    reason: "The devices of USB and their descriptors from `/sys/bus/usb` or the calls of the system, with the names of the list of the system or of the copy in hail (D125)."
   - name: lz4
     lists: [other]
     tier: "2"

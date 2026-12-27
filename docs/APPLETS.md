@@ -316,7 +316,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `getfattr`, `setfattr` | 2 | Extended attributes through vfs, with the format of the attr package. OpenBSD and Windows have none that hail can reach. "getfattr and setfattr" below says what differs (W264). |
 | `iostat`, `mpstat` | 3 | The text and the JSON of sysstat, with intervals. "iostat and mpstat" below says what is off (W263). |
 | `lsof` | 3 | The open files of the processes, with the format of lsof. It reads them with the reader that `fuser` has, and the sockets through the part `SocketTable` of the host. "lsof" below lists what each system has (W286). |
-| `lspci`, `lsscsi`, `lsusb` | 3 | They read `/sys` and binary data of the devices. Names come from the lists `pci.ids` and `usb.ids` of the system, and without a list the applets show the numbers. "lspci, lsusb and lsscsi" below says what is off (W288). |
+| `lspci`, `lsscsi`, `lsusb` | 3 | They read `/sys` and binary data of the devices. Names come from the lists `pci.ids` and `usb.ids` of the system, or from the copies that hail carries (D125). "lspci, lsusb and lsscsi" below says what is off (W288). |
 | `lzopcat`, `unlzop` | Later | Each needs a format that Go does not have, as for `lzop` (W260, tier C). |
 | `xzcat` | 2 | `xz -dc` of the applet `xz` (W121, W156). |
 | `pstree` | 2 | The tree of processes, drawn with the characters of the terminal, as psmisc does (W155). |
@@ -849,10 +849,13 @@ Neither has an answer outside Linux, so each fails there with a message and stat
 
 `lspci` follows pciutils 3.15.0, `lsusb` follows usbutils 020, and `lsscsi`
 follows lsscsi 0.32 (W288). They share `applets/internal/sysdev`, which reads
-the files of `/sys` and the lists of names. hail holds no copy of `pci.ids` or
-`usb.ids`. It looks for the lists of the system in `/usr/share/hwdata`,
-`/usr/share/misc` and the folders of the packages of the BSD systems and macOS.
-A list can be packed with gzip.
+the files of `/sys` and the lists of names. `lspci` reads `pci.ids`, and `lsusb`
+reads `usb.ids`. They look for the list of the system in `/usr/share/hwdata`,
+`/usr/share/misc` and the folders of the packages of the BSD systems and macOS. A
+list can be packed with gzip. When the system has no list, they use the copy that
+hail carries (D125, W301). The list of the system always comes first, because it
+can be newer. `lspci -n` without `-v` reads no list, and `lspci -i FILE`
+reads only that file.
 
 All three read data that a device chooses. Each offset has a bound, and a chain
 of capabilities or of bridges that goes around ends. On a terminal, a control
@@ -4270,6 +4273,9 @@ When the tests run:
 - `nmap` takes nothing from Nmap, whose license hail cannot take (D93). Its names
   of ports are a copy of the registry of IANA, which is under CC0 1.0, in
   `applets/internal/services/iana` (W265).
+- `lspci` and `lsusb` carry copies of `pci.ids` and `usb.ids`, under the 3-clause BSD
+  license, in `applets/internal/sysdev/pciids` and `applets/internal/sysdev/usbids`.
+  Each folder holds the license (D125).
 - The applet awk runs a copy of GoAWK, under the MIT license, in
   `applets/awk/internal/goawk` (W137, D60).
   GNU programs only give the answers to compare.
