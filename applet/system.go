@@ -52,6 +52,8 @@ func SystemHost() Host {
 		Fetch:       systemFetcher(),
 		Logins:      systemLogins(),
 		Namespaces:  hostNamespaces(),
+		// nil on the systems without namespaces.
+		NamespaceFiles: hostNamespaceFiles(),
 	}
 }
 

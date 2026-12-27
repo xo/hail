@@ -164,6 +164,7 @@ var known = map[string]Info{
 	"nohup":         {Program: "GNU coreutils", Release: "9.13", Line: "nohup (GNU coreutils) 9.13"},
 	"nologin":       {Program: "util-linux", Release: "2.42.4", Line: "nologin from util-linux 2.42.4"},
 	"nproc":         {Program: "GNU coreutils", Release: "9.13", Line: "nproc (GNU coreutils) 9.13"},
+	"nsenter":       {Program: "util-linux", Release: "2.42.4", Line: "nsenter from util-linux 2.42.4"},
 	"nslookup":      {Program: "BIND", Release: "9.20.32", Line: "nslookup 9.20.32", Job: JobAlways},
 	"numfmt":        {Program: "GNU coreutils", Release: "9.13", Line: "numfmt (GNU coreutils) 9.13"},
 	"od":            {Program: "GNU coreutils", Release: "9.13", Line: "od (GNU coreutils) 9.13", Job: JobStdin},

@@ -1013,6 +1013,9 @@ a build of Go uses `os/exec` (D24). The spawner gives the promise of
 error of `execve`. Linux uses raw system calls, as the probe does. A build
 of TinyGo needs to work only on Linux and on WebAssembly (D30), so Linux is
 the only system with a spawner. The WebAssembly builds start no process.
+D127 proposes the same code for one kind of child in a build of Go: a child of
+`nsenter`, which enters the namespaces of another process. The starter makes it,
+and not the shell.
 
 The spawner blocks every signal across the fork, and it allocates nothing
 while they are blocked. The collector of TinyGo stops each thread with a

@@ -58,6 +58,9 @@ type Namespaces struct {
 	// TimeOffsets holds the offsets of the clocks of a new time namespace
 	// of Unshare.
 	TimeOffsets []TimeOffset
+	// Enter is not nil when the child enters namespaces that exist
+	// (ns_enter.go).
+	Enter *Enter
 }
 
 // The flags of mount(2) for a propagation.
@@ -104,6 +107,8 @@ const (
 type NSError struct {
 	Step NSStep
 	Err  error
+	// Space is the index in Spaces of [Enter] for the step NSEnter.
+	Space int
 }
 
 func (e *NSError) Error() string {

@@ -12,6 +12,9 @@
 // function of a DLL, which golang.org/x/sys/windows and CreateProcess need,
 // so no spawner is written for it.
 //
+// A build by Go uses the spawner for one kind of child, which enters the
+// namespaces of another process (D127, [Enter]). os/exec cannot do that.
+//
 // Only the files that start a child carry a build constraint on tinygo. The
 // API is the same for both compilers, and so is the behavior that the tests
 // of this package check.

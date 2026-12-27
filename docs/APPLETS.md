@@ -312,7 +312,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `uuidgen` | 2 | Random UUIDs with the options and the format of util-linux. |
 | `ipneigh` | 3 | Part of the family of `ip`. |
 | `unshare`, `setpriv` | Wrapper | Each sets namespaces or privileges of a process for the program that it runs. `unshare` starts its program as a child with the clone flags (D57). |
-| `nsenter` | Later | `setns` fails in a process with more than one thread, and Go has no `setns` between the fork and `execve` (D57). W260, tier C. |
+| `nsenter` | Wrapper | It runs its program in the namespaces of another process. The program enters them between a clone and `execve` (D127, W303). "nsenter" below says what differs. |
 | `add-shell`, `remove-shell` | Out | They edit `/etc/shells`, a file of the system. The maintainer took them out on 2026-12-26. |
 | `getfattr`, `setfattr` | 2 | Extended attributes through vfs, with the format of the attr package. OpenBSD and Windows have none that hail can reach. "getfattr and setfattr" below says what differs (W264). |
 | `iostat`, `mpstat` | 3 | The text and the JSON of sysstat, with intervals. "iostat and mpstat" below says what is off (W263). |
@@ -772,6 +772,38 @@ These parts differ from util-linux:
 - When `newgidmap` does not exist, the applet says so before it runs
   `newuidmap`.
 - A line of `/etc/subuid` with letters after a number is no entry.
+
+### nsenter
+
+`nsenter` follows util-linux 2.42.4 (W303). It works on Linux only. It has every option
+of util-linux but `--follow-context`, which needs SELinux. A user who is not root can
+enter a user namespace that they own, and then the other namespaces that it owns. D127
+says how a program of Go enters them.
+
+These parts differ from util-linux:
+
+- The applet starts the program as a new process and waits for it. `nsenter` of
+  util-linux becomes the program when it does not enter a PID namespace. So the process
+  ID of the program is another one.
+- As a process of its own, the applet passes SIGHUP, SIGTERM, SIGUSR1 and SIGUSR2 on to
+  the program. It drops SIGINT and SIGQUIT, because the terminal sends them to the
+  program too. With a PID namespace it passes nothing on, as util-linux does.
+- With a PID namespace, util-linux waits in the process between the shell and the
+  program. The applet needs no such process, so the shell sees the program itself stop
+  and go on.
+- With `--all --user=FILE`, the applet enters the user namespace of the file first. It
+  then has the right to enter the others. util-linux fails there.
+- With `--user-parent` and no `--user`, the applet enters the parent before the
+  namespaces of the target. util-linux tries those first, so its message for a failure
+  can be another one.
+- `--all` leaves out a namespace that the kernel does not have.
+- The shell that runs without a program is `$SHELL`, or the one in the database of
+  users outside the namespaces. util-linux reads the database inside them.
+- When the kernel refuses to run `$SHELL` because it has no `#!`, `/bin/sh` runs it.
+- `--join-cgroup` says when the host does not have version 2 of cgroups.
+- The number of the descriptor in a message of `--net-socket` can be another one.
+- The option `:NSID` needs a kernel with handles of namespaces. A kernel without them
+  gives an error.
 
 ### lscpu
 
@@ -3346,6 +3378,9 @@ these rules:
   and `newgidmap` in that time, and then sends the request. If a map fails, or
   if hail ends, the request ends too, and the starter ends without the
   program.
+- For `nsenter`, the open namespaces come after the files of the child, and the request
+  says what each one is. The starter makes the program with a clone, writes its process
+  ID to the pipe of errors, and ends. The program is a child of hail (D127).
 - The check of the parent is not proof of who asked. So the request of the
   starter comes on a pipe that hail opens for it on descriptor 3, and the
   arguments hold only `--hail-starter` (D56). The files of the child come

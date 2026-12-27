@@ -2146,10 +2146,12 @@ applets:
     reason: "One system call each. `tty` names the terminal of the real descriptor behind the virtual one."
   - name: nsenter
     lists: [busybox]
-    tier: Later
+    tier: Wrapper
+    browser: false
     reference: util-linux
+    package: nsenter
     suites: [util-linux]
-    reason: "setns fails in a process with more than one thread, and Go has no setns between the fork and execve (D57). W260, tier C."
+    reason: It runs its program in the namespaces of another process.
   - name: nslookup
     lists: [busybox]
     tier: "3"

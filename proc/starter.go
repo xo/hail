@@ -110,7 +110,15 @@ func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
 	}
 	req = append(req, attr.Settings.args()...)
 	sa := *attr
-	if ns := attr.Namespaces; nsStarter(attr) {
+	var enterFiles []*os.File
+	if ns := attr.Namespaces; ns != nil && ns.Enter != nil {
+		// The starter itself starts in the namespaces of hail, where its
+		// file is.
+		var args []string
+		args, enterFiles = enterArgs(ns)
+		req = append(req, args...)
+		sa.Namespaces = nil
+	} else if nsStarter(attr) {
 		req = append(req, nsArgs(ns)...)
 		sa.Namespaces = starterNamespaces(ns)
 	}
@@ -126,7 +134,7 @@ func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
 		_ = errW.Close()
 		return nil, err
 	}
-	sa.Files = append(append(files[:3:3], reqR, errW), files[3:]...)
+	sa.Files = append(append(append(files[:3:3], reqR, errW), files[3:]...), enterFiles...)
 	p, err := start(starterPath(attr.Starter), []string{starterName, starterArg}, &sa)
 	_ = reqR.Close()
 	_ = errW.Close()
@@ -147,29 +155,71 @@ func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
 	// tells why.
 	_, _ = reqW.Write(encodeRequest(req))
 	_ = reqW.Close()
-	var msg [starterMsg]byte
-	n, _ := readAll(errR, msg[:])
-	if n == 0 {
-		return p, nil
+	p, step, value, err := readStarted(p, errR)
+	if err != nil || step == 0 {
+		return p, err
 	}
-	_, _ = p.Wait()
-	if n < starterMsg {
-		return nil, errors.New("the copy of hail that starts the child failed")
-	}
-	errno := syscall.Errno(uint32(msg[1]) | uint32(msg[2])<<8 | uint32(msg[3])<<16 | uint32(msg[4])<<24)
-	if s, ok := codeSetting(msg[0]); ok {
+	errno := syscall.Errno(value)
+	if s, ok := codeSetting(step); ok {
 		return nil, &AttrError{Setting: s, Pid: p.Pid, Err: errno}
 	}
-	if s, ok := nsCodes[msg[0]]; ok {
-		return nil, &NSError{Step: s, Err: errno}
+	if s, ok := nsCodes[step]; ok {
+		return nil, &NSError{Step: s, Err: errno & (1<<spaceShift - 1), Space: int(value >> spaceShift)}
 	}
-	switch msg[0] {
+	switch step {
 	case starterLimit:
 		return nil, fmt.Errorf("setting a limit: %w", errno)
 	case starterUsage:
 		return nil, errors.New("the copy of hail that starts the child got a wrong request")
 	}
 	return nil, errno
+}
+
+// readStarted reads the pipe of errors errR of the starter p until it closes. It
+// returns the process of the program, which is p, or the last process whose ID
+// came on the pipe (ns_enter.go). It waits for every other process, and for all
+// of them when a step failed. It then returns the code of the step and the number
+// that came with it.
+func readStarted(p *Process, errR *os.File) (*Process, byte, uint32, error) {
+	var msg [starterMsg]byte
+	var step byte
+	var value uint32
+	list := []*Process{p, nil, nil}
+	short := false
+	// The starter, its child and the fork of the child write one message each,
+	// and one of them writes the step that failed.
+	for range 4 {
+		n, _ := readAll(errR, msg[:])
+		if n == 0 {
+			break
+		}
+		if n < starterMsg {
+			short = true
+			break
+		}
+		v := uint32(msg[1]) | uint32(msg[2])<<8 | uint32(msg[3])<<16 | uint32(msg[4])<<24
+		switch msg[0] {
+		case starterChild, starterFork:
+			list[msg[0]-starterChild+1] = &Process{Pid: int(v)}
+		default:
+			step, value = msg[0], v
+		}
+	}
+	last := p
+	for _, q := range list {
+		if q != nil {
+			last = q
+		}
+	}
+	for _, q := range list {
+		if q != nil && (q != last || step != 0 || short) {
+			_, _ = q.Wait()
+		}
+	}
+	if short {
+		return nil, 0, 0, errors.New("the copy of hail that starts the child failed")
+	}
+	return last, step, value, nil
 }
 
 // encodeRequest returns the request req of a starter as the starter reads
@@ -278,6 +328,8 @@ type starter struct {
 	// these steps.
 	ns     Namespaces
 	nsDrop bool
+	// enterFiles names the files of ns.Enter that follow its Spaces.
+	enterFiles []string
 }
 
 // parseStarter reads the elements of the request of a starter.
@@ -342,7 +394,10 @@ func parseStarter(args []string) (starter, error) {
 				return st, err
 			}
 		default:
-			ok, err := st.settings.parseSetting(key, value)
+			ok, err := st.parseEnter(key, value)
+			if !ok && err == nil {
+				ok, err = st.settings.parseSetting(key, value)
+			}
 			if err != nil {
 				return st, err
 			}

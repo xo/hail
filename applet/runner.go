@@ -66,7 +66,8 @@ type ProcAttr struct {
 	// than one thread, so a program with namespaces always starts as a
 	// new process, and never replaces the wrapper (D57). With a Root, the
 	// program is found in the new root, and Dir of Namespaces is its
-	// directory there.
+	// directory there. With Enter, the program is found in the namespaces
+	// that it enters (D127).
 	Namespaces *proc.Namespaces
 }
 
@@ -122,7 +123,10 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 	}
 	settings := attr.Settings
 	file := argv[0]
-	if ns := attr.Namespaces; ns != nil && ns.Root != "" {
+	entered := attr.Namespaces != nil && attr.Namespaces.Enter != nil
+	if entered {
+		// The child finds the program, in the PATH of inv.Env.
+	} else if ns := attr.Namespaces; ns != nil && ns.Root != "" {
 		f, err := inv.lookPathIn(ns.Root, argv[0])
 		if err != nil {
 			return Result{}, err
@@ -177,7 +181,7 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 		pa.OwnUmask = r.Replace && r.Starter == ""
 	}
 	p, err := proc.Start(file, argv, pa)
-	if errors.Is(err, syscall.ENOEXEC) && !settings.Search {
+	if errors.Is(err, syscall.ENOEXEC) && !settings.Search && !entered {
 		// execvp runs a file that the kernel does not take with the shell.
 		p, err = proc.Start("/bin/sh", append([]string{argv[0], inv.Abs(file)}, argv[1:]...), pa)
 	}

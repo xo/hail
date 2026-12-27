@@ -6,3 +6,8 @@ package applet
 func hostNamespaces() Namespaces {
 	return nil
 }
+
+// hostNamespaceFiles returns nil, because only Linux has namespaces.
+func hostNamespaceFiles() NamespaceFiles {
+	return nil
+}

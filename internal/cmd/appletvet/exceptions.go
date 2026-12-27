@@ -131,6 +131,13 @@ var hail = &policy{
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",
+			files: []string{"namespacefiles_linux.go"},
+			rules: []string{"system", "files"},
+			reason: "the part NamespaceFiles of Host opens the namespaces that have no path, for nsenter (D49, W303). " +
+				"os.NewFile gives such a descriptor to proc, and no path goes around vfs",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
 			files: []string{"session_unix.go", "session_windows.go"},
 			rules: []string{"signal", "system", "process", "import", "state"},
 			reason: "the session of the terminal is the part of Host that waits for the keys and the changes of a terminal (W128). " +

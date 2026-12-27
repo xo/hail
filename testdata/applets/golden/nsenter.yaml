@@ -1,0 +1,268 @@
+# The answers of nsenter from util-linux 2.42.4 to the cases in testdata/applets/nsenter.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: nsenter from util-linux 2.42.4
+cases:
+- name: nothing
+  stdout: ""
+  stderr: "nsenter: no namespace specified\n"
+  status: 1
+- name: an unknown option
+  stdout: ""
+  stderr: "nsenter: invalid option -- 'x'\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: an unknown long option
+  stdout: ""
+  stderr: "nsenter: unrecognized option '--foo'\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: a missing value of -t
+  stdout: ""
+  stderr: "nsenter: option requires an argument -- 't'\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: a missing value of --setuid
+  stdout: ""
+  stderr: "nsenter: option '--setuid' requires an argument\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: a missing value of -N
+  stdout: ""
+  stderr: "nsenter: option requires an argument -- 'N'\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: a value of --all
+  stdout: ""
+  stderr: "nsenter: option '--all' doesn't allow an argument\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: a value of --env
+  stdout: ""
+  stderr: "nsenter: option '--env' doesn't allow an argument\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of u
+  stdout: ""
+  stderr: "nsenter: option '--u' is ambiguous; possibilities: '--uts' '--user' '--user-parent'\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of us
+  stdout: ""
+  stderr: "nsenter: option '--us' is ambiguous; possibilities: '--user' '--user-parent'\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of n
+  stdout: ""
+  stderr: "nsenter: option '--n' is ambiguous; possibilities: '--net' '--net-socket' '--no-fork'\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of p
+  stdout: ""
+  stderr: "nsenter: option '--p' is ambiguous; possibilities: '--pid' '--preserve-credentials'\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of set
+  stdout: ""
+  stderr: "nsenter: option '--set' is ambiguous; possibilities: '--setuid' '--setgid'\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: an ambiguous abbreviation of t
+  stdout: ""
+  stderr: "nsenter: option '--t' is ambiguous; possibilities: '--target' '--time'\nTry 'nsenter --help' for more information.\n"
+  status: 1
+- name: an abbreviation of user-parent
+  stdout: ""
+  stderr: "nsenter: no target PID specified\n"
+  status: 1
+- name: a namespace without a target
+  stdout: ""
+  stderr: "nsenter: no target PID specified\n"
+  status: 1
+- name: every namespace without a target
+  stdout: ""
+  stderr: "nsenter: stat of /proc/0/ns/user failed: No such file or directory\n"
+  status: 1
+- name: the parent without a target
+  stdout: ""
+  stderr: "nsenter: no target PID specified\n"
+  status: 1
+- name: a socket without a target
+  stdout: ""
+  stderr: "nsenter: no target PID specified\n"
+  status: 1
+- name: a socket that is no number
+  stdout: ""
+  stderr: "nsenter: failed to parse file descriptor: 'x'\n"
+  status: 1
+- name: a socket of -1
+  stdout: ""
+  stderr: "nsenter: no namespace specified\n"
+  status: 1
+- name: a root without a target
+  stdout: ""
+  stderr: "nsenter: neither filename nor target pid supplied for root\n"
+  status: 1
+- name: a directory without a target
+  stdout: ""
+  stderr: "nsenter: neither filename nor target pid supplied for cwd\n"
+  status: 1
+- name: an environment without a target
+  stdout: ""
+  stderr: "nsenter: neither filename nor target pid supplied for environ\n"
+  status: 1
+- name: a cgroup without a target
+  stdout: ""
+  stderr: "nsenter: neither filename nor target pid supplied for cgroup\n"
+  status: 1
+- name: the user of no target
+  stdout: ""
+  stderr: "nsenter: neither filename nor target pid supplied for \n"
+  status: 1
+- name: the group of no target
+  stdout: ""
+  stderr: "nsenter: neither filename nor target pid supplied for \n"
+  status: 1
+- name: the root comes before the environment
+  stdout: ""
+  stderr: "nsenter: neither filename nor target pid supplied for root\n"
+  status: 1
+- name: the namespaces come before the root
+  stdout: ""
+  stderr: "nsenter: no target PID specified\n"
+  status: 1
+- name: the user comes before the cgroup
+  stdout: ""
+  stderr: "nsenter: neither filename nor target pid supplied for \n"
+  status: 1
+- name: a target that is no number
+  stdout: ""
+  stderr: "nsenter: invalid PID argument\n"
+  status: 1
+- name: an empty target
+  stdout: ""
+  stderr: "nsenter: invalid PID argument\n"
+  status: 1
+- name: a target of 0
+  stdout: ""
+  stderr: "nsenter: invalid PID argument\n"
+  status: 1
+- name: a negative target
+  stdout: ""
+  stderr: "nsenter: invalid PID argument\n"
+  status: 1
+- name: a target with a space at its end
+  stdout: ""
+  stderr: "nsenter: invalid PID argument\n"
+  status: 1
+- name: a target that is too large
+  stdout: ""
+  stderr: "nsenter: invalid PID argument\n"
+  status: 1
+- name: a target with an empty inode
+  stdout: ""
+  stderr: "nsenter: invalid PID argument\n"
+  status: 1
+- name: a target with an inode of 0
+  stdout: ""
+  stderr: "nsenter: invalid PID argument\n"
+  status: 1
+- name: a target with an inode that is no number
+  stdout: ""
+  stderr: "nsenter: invalid PID argument\n"
+  status: 1
+- name: an inode alone
+  stdout: ""
+  stderr: "nsenter: invalid PID argument\n"
+  status: 1
+- name: a target and no namespace
+  stdout: ""
+  stderr: "nsenter: no namespace specified\n"
+  status: 1
+- name: a user that is no number
+  stdout: ""
+  stderr: "nsenter: failed to parse uid: 'x'\n"
+  status: 1
+- name: an empty user
+  stdout: ""
+  stderr: "nsenter: failed to parse uid: ''\n"
+  status: 1
+- name: a negative user
+  stdout: ""
+  stderr: "nsenter: failed to parse uid: '-1': Numerical result out of range\n"
+  status: 1
+- name: a user with a space at its end
+  stdout: ""
+  stderr: "nsenter: failed to parse uid: '5 '\n"
+  status: 1
+- name: a user in hexadecimal
+  stdout: ""
+  stderr: "nsenter: failed to parse uid: '0x5'\n"
+  status: 1
+- name: a group that is no number
+  stdout: ""
+  stderr: "nsenter: failed to parse gid: 'x'\n"
+  status: 1
+- name: a user and no namespace
+  stdout: ""
+  stderr: "nsenter: no namespace specified\n"
+  status: 1
+- name: a group and no namespace
+  stdout: ""
+  stderr: "nsenter: no namespace specified\n"
+  status: 1
+- name: the first error of the options
+  stdout: ""
+  stderr: "nsenter: invalid PID argument\n"
+  status: 1
+- name: a file that is missing
+  stdout: ""
+  stderr: "nsenter: cannot open /nonexistent: No such file or directory\n"
+  status: 1
+- name: a file after an equals sign
+  stdout: ""
+  stderr: "nsenter: cannot open /nonexistent: No such file or directory\n"
+  status: 1
+- name: a file of a long option
+  stdout: ""
+  stderr: "nsenter: cannot open /nonexistent: No such file or directory\n"
+  status: 1
+- name: an empty file
+  stdout: ""
+  stderr: "nsenter: cannot open : No such file or directory\n"
+  status: 1
+- name: the letters after a namespace are a file
+  stdout: ""
+  stderr: "nsenter: cannot open U: No such file or directory\n"
+  status: 1
+- name: an empty ID of a namespace
+  stdout: ""
+  stderr: "nsenter: failed to parse nsid: \n"
+  status: 1
+- name: an ID of a namespace that is no number
+  stdout: ""
+  stderr: "nsenter: failed to parse nsid: x\n"
+  status: 1
+- name: a negative ID of a namespace
+  stdout: ""
+  stderr: "nsenter: failed to parse nsid: -1\n"
+  status: 1
+- name: an ID of a namespace that is too large
+  stdout: ""
+  stderr: "nsenter: failed to parse nsid: 18446744073709551616\n"
+  status: 1
+- name: a root that is missing
+  stdout: ""
+  stderr: "nsenter: cannot open /nonexistent: No such file or directory\n"
+  status: 1
+- name: a directory that is missing
+  stdout: ""
+  stderr: "nsenter: cannot open /nonexistent: No such file or directory\n"
+  status: 1
+- name: an empty root
+  stdout: ""
+  stderr: "nsenter: cannot open : No such file or directory\n"
+  status: 1
+- name: a directory in the namespaces and no namespace
+  stdout: ""
+  stderr: "nsenter: no namespace specified\n"
+  status: 1
+- name: two directories
+  stdout: ""
+  stderr: "nsenter: options --wd and --wdns cannot be combined\n"
+  status: 1
+- name: two directories in the other order
+  stdout: ""
+  stderr: "nsenter: options --wdns and --wd cannot be combined\n"
+  status: 1
+- name: the credentials and no namespace
+  stdout: ""
+  stderr: "nsenter: no namespace specified\n"
+  status: 1

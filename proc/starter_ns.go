@@ -27,6 +27,13 @@ var nsCodes = map[byte]NSStep{
 	't': NSTime,
 	'k': NSCaps,
 	'x': NSPdeathsig,
+	'a': NSEnter,
+	'f': NSFork,
+	'h': NSCgroup,
+	'o': NSDirPath,
+	'v': NSRootDir,
+	'y': NSWorkDir,
+	'b': NSOwner,
 }
 
 // nsCode returns the code of the step s.
@@ -47,6 +54,10 @@ func nsStarter(attr *Attr) bool {
 	ns := attr.Namespaces
 	if ns == nil || runtime.Compiler == "tinygo" || runtime.GOOS != "linux" {
 		return false
+	}
+	if ns.Enter != nil {
+		// Without a starter, the process makes the child itself.
+		return attr.Starter != ""
 	}
 	return ns.MountProc != "" || ns.Propagation != 0 && ns.Propagation != msRec|msPrivate ||
 		len(ns.TimeOffsets) > 0 || ns.Outer != nil && (attr.Starter != "" || ns.Outer.needsWait(ns))

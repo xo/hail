@@ -138,3 +138,4 @@ number means a decision of hail.
 | [D122](D122-perl-starts-programs-on-windows-through-hail.md) | Perl starts programs on Windows through hail | Decided |
 | [D124](D124-git-is-a-thin-command-line-over-go-git.md) | git is a thin command line over go-git | Decided |
 | [D125](D125-hail-carries-the-names-of-devices-for-a-system-with-no-list.md) | hail carries the names of devices for a system with no list | Decided |
+| [D127](D127-a-child-enters-namespaces-between-a-raw-clone-and-execve.md) | A child enters namespaces between a raw clone and execve | Proposed |

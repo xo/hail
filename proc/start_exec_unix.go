@@ -108,7 +108,7 @@ func (p *Process) nextChange(wait bool) (Status, bool, error) {
 		break
 	}
 	st := waitStatus(ws)
-	if !st.Stopped && !st.Continued {
+	if !st.Stopped && !st.Continued && p.sys.cmd != nil {
 		_ = p.sys.cmd.Process.Release()
 	}
 	return st, true, nil

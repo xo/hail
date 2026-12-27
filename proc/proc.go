@@ -321,6 +321,9 @@ func Start(path string, argv []string, attr *Attr) (*Process, error) {
 	if err := checkNamespaces(attr.Namespaces); err != nil {
 		return nil, fmt.Errorf("starting %s: %w", path, err)
 	}
+	if err := checkEnter(attr); err != nil {
+		return nil, fmt.Errorf("starting %s: %w", path, err)
+	}
 	var p *Process
 	var err error
 	if needsStarter(path, argv, attr) {

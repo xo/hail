@@ -1,0 +1,137 @@
+# The cases of the applet nsenter (D51). internal/cmd/appletgolden records the
+# answers of nsenter of util-linux to them in golden/nsenter.yaml. No case enters a
+# namespace or names a process, because the answer then depends on the host. The
+# unit tests of the applet enter namespaces that they make themselves.
+cases:
+  - name: nothing
+    args: ["nsenter"]
+  - name: an unknown option
+    args: ["nsenter", "-x"]
+  - name: an unknown long option
+    args: ["nsenter", "--foo"]
+  - name: a missing value of -t
+    args: ["nsenter", "-t"]
+  - name: a missing value of --setuid
+    args: ["nsenter", "--setuid"]
+  - name: a missing value of -N
+    args: ["nsenter", "-N"]
+  - name: a value of --all
+    args: ["nsenter", "--all=x", "true"]
+  - name: a value of --env
+    args: ["nsenter", "--env=x", "true"]
+  - name: an ambiguous abbreviation of u
+    args: ["nsenter", "--u", "true"]
+  - name: an ambiguous abbreviation of us
+    args: ["nsenter", "--us", "true"]
+  - name: an ambiguous abbreviation of n
+    args: ["nsenter", "--n", "true"]
+  - name: an ambiguous abbreviation of p
+    args: ["nsenter", "--p", "true"]
+  - name: an ambiguous abbreviation of set
+    args: ["nsenter", "--set", "5", "true"]
+  - name: an ambiguous abbreviation of t
+    args: ["nsenter", "--t", "5", "true"]
+  - name: an abbreviation of user-parent
+    args: ["nsenter", "--user-", "true"]
+  - name: a namespace without a target
+    args: ["nsenter", "-m", "true"]
+  - name: every namespace without a target
+    args: ["nsenter", "-a", "true"]
+  - name: the parent without a target
+    args: ["nsenter", "--user-parent", "true"]
+  - name: a socket without a target
+    args: ["nsenter", "-N", "5", "true"]
+  - name: a socket that is no number
+    args: ["nsenter", "-N", "x", "true"]
+  - name: a socket of -1
+    args: ["nsenter", "-N", "-1", "true"]
+  - name: a root without a target
+    args: ["nsenter", "-r", "true"]
+  - name: a directory without a target
+    args: ["nsenter", "-w", "true"]
+  - name: an environment without a target
+    args: ["nsenter", "-e", "true"]
+  - name: a cgroup without a target
+    args: ["nsenter", "-c", "true"]
+  - name: the user of no target
+    args: ["nsenter", "-S", "follow", "true"]
+  - name: the group of no target
+    args: ["nsenter", "-G", "follow", "true"]
+  - name: the root comes before the environment
+    args: ["nsenter", "-e", "-r", "true"]
+  - name: the namespaces come before the root
+    args: ["nsenter", "-r", "-m", "true"]
+  - name: the user comes before the cgroup
+    args: ["nsenter", "-c", "-S", "follow", "true"]
+  - name: a target that is no number
+    args: ["nsenter", "-t", "x", "true"]
+  - name: an empty target
+    args: ["nsenter", "-t", "", "true"]
+  - name: a target of 0
+    args: ["nsenter", "-t", "0", "true"]
+  - name: a negative target
+    args: ["nsenter", "-t", "-1", "true"]
+  - name: a target with a space at its end
+    args: ["nsenter", "-t", "5 ", "true"]
+  - name: a target that is too large
+    args: ["nsenter", "-t", "99999999999999999999", "true"]
+  - name: a target with an empty inode
+    args: ["nsenter", "-t", "5:", "true"]
+  - name: a target with an inode of 0
+    args: ["nsenter", "-t", "5:0", "true"]
+  - name: a target with an inode that is no number
+    args: ["nsenter", "-t", "5:x", "true"]
+  - name: an inode alone
+    args: ["nsenter", "-t", ":5", "true"]
+  - name: a target and no namespace
+    args: ["nsenter", "-t", "5", "true"]
+  - name: a user that is no number
+    args: ["nsenter", "-S", "x", "true"]
+  - name: an empty user
+    args: ["nsenter", "-S", "", "true"]
+  - name: a negative user
+    args: ["nsenter", "-S", "-1", "true"]
+  - name: a user with a space at its end
+    args: ["nsenter", "-S5 ", "true"]
+  - name: a user in hexadecimal
+    args: ["nsenter", "-S0x5", "true"]
+  - name: a group that is no number
+    args: ["nsenter", "-G", "x", "true"]
+  - name: a user and no namespace
+    args: ["nsenter", "-S", "5", "true"]
+  - name: a group and no namespace
+    args: ["nsenter", "-G", "5", "true"]
+  - name: the first error of the options
+    args: ["nsenter", "-t", "x", "-h"]
+  - name: a file that is missing
+    args: ["nsenter", "-n/nonexistent", "true"]
+  - name: a file after an equals sign
+    args: ["nsenter", "-n=/nonexistent", "true"]
+  - name: a file of a long option
+    args: ["nsenter", "--user=/nonexistent", "true"]
+  - name: an empty file
+    args: ["nsenter", "--net=", "true"]
+  - name: the letters after a namespace are a file
+    args: ["nsenter", "-mU", "true"]
+  - name: an empty ID of a namespace
+    args: ["nsenter", "-n:", "true"]
+  - name: an ID of a namespace that is no number
+    args: ["nsenter", "-n:x", "true"]
+  - name: a negative ID of a namespace
+    args: ["nsenter", "--uts=:-1", "true"]
+  - name: an ID of a namespace that is too large
+    args: ["nsenter", "-n:18446744073709551616", "true"]
+  - name: a root that is missing
+    args: ["nsenter", "-r/nonexistent", "true"]
+  - name: a directory that is missing
+    args: ["nsenter", "--wd=/nonexistent", "true"]
+  - name: an empty root
+    args: ["nsenter", "--root=", "true"]
+  - name: a directory in the namespaces and no namespace
+    args: ["nsenter", "-W/nonexistent", "true"]
+  - name: two directories
+    args: ["nsenter", "-w", "-W/", "true"]
+  - name: two directories in the other order
+    args: ["nsenter", "-W/", "-w/", "true"]
+  - name: the credentials and no namespace
+    args: ["nsenter", "--preserve-credentials", "--keep-caps", "true"]

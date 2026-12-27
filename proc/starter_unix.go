@@ -146,9 +146,14 @@ func runStarter(st starter) {
 	// Linux keeps some settings for each thread. The thread that sets
 	// them calls execve.
 	runtime.LockOSThread()
-	runNS(&st)
+	if st.ns.Enter == nil {
+		runNS(&st)
+	}
 	if s, err := applySettings(&st.settings); err != nil {
 		failStarter(st.fd, settingCode(s), errnoOf(err))
+	}
+	if st.ns.Enter != nil {
+		runEnter(&st)
 	}
 	err := execSearch(st.path, st.argv, os.Environ(), st.settings.Search)
 	failStarter(st.fd, starterExec, errnoOf(err))

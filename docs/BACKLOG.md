@@ -5351,7 +5351,7 @@ the work, and are not the tiers of D47.
 | B | `lspci`, `lsusb`, `lsscsi` | Done (W288, W301). They read `pci.ids` and `usb.ids` of the system, and use the copy in hail when there is none (D125). |
 | C | `mount`, `umount` | Done (W289). The options of util-linux, and `fstab`. Most uses need root. |
 | C | `losetup`, `blkid`, `findfs` | Done (W302). The options of util-linux, and one probe of superblocks that `mount` and `lsblk` share. |
-| C | `nsenter` | A way to call `setns` before Go starts its threads (D57). |
+| C | `nsenter` | Done (W303). A child with one thread enters the namespaces (D127). |
 | C | `lzop`, `unlzop`, `lzopcat` | A compressor of LZO in pure Go. |
 
 D93 holds the design of `nmap`, and W265 its work.
@@ -5950,3 +5950,23 @@ Left for later:
   a host in memory.
 - No test read a real disk. That needs root too.
 - The types that APPLETS.md lists as missing.
+
+## W303. The applet nsenter: Done
+
+`nsenter` runs a program in the namespaces of another process. The applet follows
+util-linux 2.42.4, and "nsenter" in [APPLETS.md](APPLETS.md) says what differs. D127 is
+the proposal for the hard part: `setns` fails in a process with more than one thread.
+
+- `proc.Enter` holds the namespaces that a child enters. `proc/spawn_linux.go` is the
+  child of both compilers now.
+- The part `NamespaceFiles` of the host opens a process, a namespace by its number, the
+  namespace of a socket and the parent of a user namespace.
+- The golden cases hold the messages for the options. `TestEnter` makes a target in new
+  namespaces, and compares the applet with the `nsenter` of the host when that is
+  util-linux 2.42.4. It runs the applet as a link to hail and as a standalone binary.
+
+Left for later:
+
+- A whole process can keep its process ID when it enters no user, time or PID namespace.
+  D127 says how.
+- `--follow-context` needs SELinux.

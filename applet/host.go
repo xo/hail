@@ -101,6 +101,9 @@ type Host struct {
 	// Namespaces describes the namespaces of Linux, for lsns. It is nil on
 	// the other systems.
 	Namespaces Namespaces
+	// NamespaceFiles opens namespaces that have no path, for nsenter. It is
+	// nil on the systems without namespaces.
+	NamespaceFiles NamespaceFiles
 }
 
 // Clock gives the time and sleeps.

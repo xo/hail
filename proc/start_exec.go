@@ -10,6 +10,7 @@ import (
 
 // sysProcess is what a build by Go keeps of a child.
 type sysProcess struct {
+	// cmd is nil for a child that enters namespaces (ns_enter.go).
 	cmd *exec.Cmd
 }
 
@@ -18,6 +19,9 @@ type sysProcess struct {
 // exec.Cmd returns after the child called execve, which gives the promise of
 // [Start].
 func start(path string, argv []string, attr *Attr) (*Process, error) {
+	if attr.Namespaces != nil && attr.Namespaces.Enter != nil {
+		return startEnter(path, argv, attr)
+	}
 	env := attr.Env
 	if env == nil {
 		// os/exec gives the child the environment of hail for a nil Env.
