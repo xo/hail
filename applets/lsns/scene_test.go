@@ -31,20 +31,25 @@ var cloneFlags = map[string]int{
 // The numbers in place of an owner or a parent that the kernel does not show,
 // and of one for which it lacks the call.
 const (
-	hidden = -int(syscall.EPERM)
+	hidden = -int64(syscall.EPERM)
 	noCall = -25
 )
+
+// largeUID is a user ID that an int of a 32-bit system holds as a negative
+// number.
+var largeUID uint32 = 4000000000
 
 // testNS is a namespace of a scene. netID is the number of a namespace of the
 // network, or -1.
 type testNS struct {
-	kind                      string
-	owner, parent, uid, netID int
+	kind          string
+	owner, parent int64
+	uid, netID    int
 }
 
 // text returns the text of the file that stands for the namespace id. The
 // library testdata/shim.c reads it too.
-func (n testNS) text(id int) string {
+func (n testNS) text(id int64) string {
 	return fmt.Sprintf("namespace %d %d %d %d %d %d\n", cloneFlags[n.kind], id, n.owner, n.parent, n.uid, n.netID)
 }
 
@@ -54,19 +59,19 @@ func (n testNS) text(id int) string {
 type testProc struct {
 	pid, ppid, uid int
 	comm, cmd      string
-	ns, socks      []int
+	ns, socks      []int64
 }
 
 // testMount is a mount that keeps the namespace ns. at is as mountinfo writes
 // it.
 type testMount struct {
-	ns int
+	ns int64
 	at string
 }
 
 // scene is a system.
 type scene struct {
-	ns     map[int]testNS
+	ns     map[int64]testNS
 	procs  []testProc
 	mounts []testMount
 	passwd string
@@ -87,10 +92,10 @@ const (
 
 // mainScene returns a system with a container and three mounts of namespaces.
 func mainScene() *scene {
-	box := []int{4026532000, 4026532001, 4026532002, 4026532003, rootUTS, rootIPC, rootCgroup, rootTime}
-	all := []int{rootNet, rootTime, rootCgroup, rootPID, rootUser, rootUTS, rootIPC, rootMnt}
+	box := []int64{4026532000, 4026532001, 4026532002, 4026532003, rootUTS, rootIPC, rootCgroup, rootTime}
+	all := []int64{rootNet, rootTime, rootCgroup, rootPID, rootUser, rootUTS, rootIPC, rootMnt}
 	return &scene{
-		ns: map[int]testNS{
+		ns: map[int64]testNS{
 			rootNet: {"net", rootUser, hidden, 0, -1}, rootTime: {"time", rootUser, hidden, 0, -1}, rootCgroup: {"cgroup", rootUser, hidden, 0, -1},
 			rootPID: {"pid", rootUser, hidden, 0, -1}, rootUser: {"user", hidden, hidden, 0, -1}, rootUTS: {"uts", rootUser, hidden, 0, -1},
 			rootIPC: {"ipc", rootUser, hidden, 0, -1}, rootMnt: {"mnt", rootUser, hidden, 0, -1},
@@ -117,33 +122,33 @@ func scenes() map[string]*scene {
 	// A system with namespaces that only a socket or a mount keeps, and with
 	// some that nothing but another namespace names.
 	sockets := mainScene()
-	maps.Copy(sockets.ns, map[int]testNS{
+	maps.Copy(sockets.ns, map[int64]testNS{
 		4026533000: {"user", 4026532000, 4026532000, 1000, -1}, 4026533001: {"user", 4026533000, 4026533000, 1234, -1}, 4026533002: {"user", 4026533001, 4026533001, 1234, -1},
 		4026533010: {"net", 4026533000, hidden, 0, -1}, 4026533011: {"net", 4026533002, hidden, 0, 5}, 4026533012: {"pid", 4026533001, 4026533013, 0, -1},
 		4026533013: {"pid", 4026533001, 4026532002, 0, -1}, 4026533014: {"net", rootUser, hidden, 0, 2}, 4026533015: {"user", rootUser, rootUser, 1000, -1},
 	})
 	sockets.procs = append(sockets.procs,
-		testProc{pid: 30, ppid: 2, uid: 1234, comm: "nocmd", ns: []int{4026533001, rootMnt, 4026533012, rootNet, rootUTS, rootIPC, rootCgroup, rootTime}, socks: []int{4026533010, 4026533011, 4026533011, rootNet}},
-		testProc{pid: 31, ppid: 999, cmd: "orphan", ns: []int{rootNet}, socks: []int{4026533014}},
-		testProc{pid: 32, ppid: 31, uid: 1000, cmd: "two", socks: []int{4026533014}})
+		testProc{pid: 30, ppid: 2, uid: 1234, comm: "nocmd", ns: []int64{4026533001, rootMnt, 4026533012, rootNet, rootUTS, rootIPC, rootCgroup, rootTime}, socks: []int64{4026533010, 4026533011, 4026533011, rootNet}},
+		testProc{pid: 31, ppid: 999, cmd: "orphan", ns: []int64{rootNet}, socks: []int64{4026533014}},
+		testProc{pid: 32, ppid: 31, uid: 1000, cmd: "two", socks: []int64{4026533014}})
 	sockets.mounts = append(sockets.mounts, testMount{4026533015, "/run/ns/user"}, testMount{4026533014, "/run/ns/sock"}, testMount{4026533013, `/run/ns/pid\040x`})
 
 	// Numbers of namespaces that do not follow the order of the trees, a
 	// parent with a higher number than its child, and strange command lines.
 	order := &scene{
-		ns: map[int]testNS{
+		ns: map[int64]testNS{
 			5: {"uts", 10, hidden, 0, -1}, 10: {"user", hidden, hidden, 0, -1}, 11: {"pid", hidden, hidden, 0, -1}, 12: {"mnt", 10, hidden, 0, -1},
 			20: {"user", 10, 10, 1000, -1}, 21: {"pid", 20, 11, 0, -1}, 22: {"pid", 20, 23, 0, -1}, 23: {"pid", 20, 24, 0, -1}, 24: {"pid", 30, 11, 0, -1},
 			30: {"user", 20, 20, 1001, -1}, 31: {"user", 30, 30, 1002, -1}, 32: {"net", 31, hidden, 0, -1}, 40: {"user", 20, 20, 7, -1}, 41: {"uts", 40, hidden, 0, -1},
 			70: {"net", 71, hidden, 0, 9}, 71: {"user", 72, 72, 5, -1}, 72: {"user", 10, 10, 5, -1}, 80: {"pid", 81, 82, 0, -1}, 81: {"user", 10, 10, 3, -1}, 82: {"pid", 81, 11, 0, -1},
 		},
 		procs: []testProc{
-			{pid: 5, ppid: 9, cmd: "/bin/child -x", ns: []int{10, 11, 12}},
-			{pid: 9, ppid: 5000, comm: "par ent)", ns: []int{10, 11, 12}},
-			{pid: 100, ppid: 7, comm: "zombie", socks: []int{70}},
-			{pid: 101, ppid: 9, cmd: "tab\there new\nline esc\x1b[31m uni\u00e9 \\x41 back\\slash", ns: []int{12, 80}},
-			{pid: 102, ppid: 101, uid: 4000000000, cmd: strings.Repeat("a", 300) + " end", ns: []int{12}},
-			{pid: 103, ppid: 102, cmd: strings.Repeat("x", 9000) + " y", ns: []int{12}},
+			{pid: 5, ppid: 9, cmd: "/bin/child -x", ns: []int64{10, 11, 12}},
+			{pid: 9, ppid: 5000, comm: "par ent)", ns: []int64{10, 11, 12}},
+			{pid: 100, ppid: 7, comm: "zombie", socks: []int64{70}},
+			{pid: 101, ppid: 9, cmd: "tab\there new\nline esc\x1b[31m uni\u00e9 \\x41 back\\slash", ns: []int64{12, 80}},
+			{pid: 102, ppid: 101, uid: int(largeUID), cmd: strings.Repeat("a", 300) + " end", ns: []int64{12}},
+			{pid: 103, ppid: 102, cmd: strings.Repeat("x", 9000) + " y", ns: []int64{12}},
 		},
 		mounts: []testMount{{21, "/run/ns/p"}, {32, "/run/ns/n"}, {41, "/run/ns/uts"}, {22, "/run/ns/p2"}},
 		passwd: "root:x:0:0::/root:/bin/sh\n",
@@ -151,11 +156,11 @@ func scenes() map[string]*scene {
 
 	// Wide characters.
 	wide := &scene{
-		ns: map[int]testNS{10: {"user", hidden, hidden, 0, -1}, 12: {"mnt", 10, hidden, 0, -1}, 13: {"net", 10, hidden, 0, 5}},
+		ns: map[int64]testNS{10: {"user", hidden, hidden, 0, -1}, 12: {"mnt", 10, hidden, 0, -1}, 13: {"net", 10, hidden, 0, 5}},
 		procs: []testProc{
-			{pid: 5, cmd: "日本語テキスト command", ns: []int{10, 12}},
-			{pid: 9, ppid: 5, cmd: "x日本語 a\tb\\x41 é long enough to cut", ns: []int{12}},
-			{pid: 10, ppid: 9, cmd: "x日本語 a\tb\\x41 é long enough to cut", ns: []int{12}},
+			{pid: 5, cmd: "日本語テキスト command", ns: []int64{10, 12}},
+			{pid: 9, ppid: 5, cmd: "x日本語 a\tb\\x41 é long enough to cut", ns: []int64{12}},
+			{pid: 10, ppid: 9, cmd: "x日本語 a\tb\\x41 é long enough to cut", ns: []int64{12}},
 		},
 		mounts: []testMount{{13, "/run/ns/日本"}, {13, `/run/ns/a\040b`}, {13, "/run/ns/c,d"}},
 		passwd: "root:x:0:0::/root:/bin/sh\n",
@@ -163,11 +168,11 @@ func scenes() map[string]*scene {
 
 	// An owner that comes after its namespace, for the trees by parent.
 	above := &scene{
-		ns: map[int]testNS{
+		ns: map[int64]testNS{
 			40: {"uts", 300, hidden, 0, -1}, 50: {"pid", hidden, hidden, 0, -1}, 60: {"pid", 100, 50, 0, -1}, 70: {"pid", 300, 60, 0, -1},
 			100: {"user", hidden, hidden, 0, -1}, 300: {"user", 100, 100, 0, -1},
 		},
-		procs:  []testProc{{pid: 5, cmd: "x", ns: []int{50, 100}}, {pid: 6, ppid: 5, cmd: "y", ns: []int{300, 60}}},
+		procs:  []testProc{{pid: 5, cmd: "x", ns: []int64{50, 100}}, {pid: 6, ppid: 5, cmd: "y", ns: []int64{300, 60}}},
 		mounts: []testMount{{70, "/run/ns/a"}, {40, "/run/ns/u"}},
 	}
 
@@ -175,26 +180,26 @@ func scenes() map[string]*scene {
 	// process, and namespaces that only others below them name.
 	nested := func(mounts ...testMount) *scene {
 		return &scene{
-			ns: map[int]testNS{
+			ns: map[int64]testNS{
 				100: {"user", hidden, hidden, 0, -1}, 200: {"user", 100, 100, 0, -1}, 300: {"user", 200, 200, 0, -1}, 400: {"user", 300, 300, 0, -1},
 				10: {"pid", 100, hidden, 0, -1}, 20: {"pid", 100, 10, 0, -1}, 30: {"pid", 100, 20, 0, -1}, 40: {"pid", 400, 30, 0, -1},
 				500: {"net", 400, hidden, 0, -1}, 501: {"net", 100, hidden, 0, -1}, 502: {"uts", 100, hidden, 0, -1},
 			},
 			procs: []testProc{
-				{pid: 1, cmd: "one", ns: []int{100, 10}}, {pid: 5, ppid: 1, cmd: "five", ns: []int{300, 30, 501}}, {pid: 6, ppid: 1, cmd: "six", ns: []int{300, 30, 502}},
-				{pid: 7, ppid: 6, cmd: "seven", ns: []int{300, 30, 500}},
+				{pid: 1, cmd: "one", ns: []int64{100, 10}}, {pid: 5, ppid: 1, cmd: "five", ns: []int64{300, 30, 501}}, {pid: 6, ppid: 1, cmd: "six", ns: []int64{300, 30, 502}},
+				{pid: 7, ppid: 6, cmd: "seven", ns: []int64{300, 30, 500}},
 			},
 			mounts: mounts, passwd: "root:x:0:0::/root:/bin/sh\n",
 		}
 	}
 	socket := nested()
-	socket.procs[1].socks = []int{500}
+	socket.procs[1].socks = []int64{500}
 
 	return map[string]*scene{
 		"nested": nested(), "nested mount": nested(testMount{40, "/run/ns/p"}), "nested socket": socket,
 		"": mainScene(), "sockets": sockets, "order": order, "wide": wide, "above": above,
 		// A kernel without the call for the owner.
-		"old": {ns: map[int]testNS{61: {"cgroup", noCall, hidden, 0, -1}}, procs: []testProc{{pid: 5, cmd: "x", ns: []int{61}}}},
+		"old": {ns: map[int64]testNS{61: {"cgroup", noCall, hidden, 0, -1}}, procs: []testProc{{pid: 5, cmd: "x", ns: []int64{61}}}},
 	}
 }
 
@@ -215,7 +220,7 @@ func (s *scene) files() map[string]string {
 		if p.cmd != "" {
 			files[dir+"cmdline"] = strings.ReplaceAll(p.cmd, " ", "\x00") + "\x00"
 		}
-		files[dir+".uid"] = strconv.Itoa(p.uid)
+		files[dir+".uid"] = strconv.FormatUint(uint64(uint32(p.uid)), 10)
 		files[dir+"fd/0"], files[dir+"ns/keep"] = "", ""
 		for _, id := range p.ns {
 			files[dir+"ns/"+s.ns[id].kind] = s.ns[id].text(id)
@@ -242,7 +247,7 @@ func (s *scene) memory(t testing.TB) *vfs.Mem {
 		dir, base := path.Split(name)
 		switch text := files[name]; {
 		case strings.HasSuffix(dir, "/ns/") && strings.HasPrefix(name, "proc/") && base != "keep":
-			var id int
+			var id int64
 			_, _ = fmt.Sscanf(text, "namespace %d %d", new(int), &id)
 			link := fmt.Sprintf("%s:[%d]", base, id)
 			delete(files, name)
@@ -297,7 +302,7 @@ func (s fakeNamespaces) Namespace(f any) (*applet.Namespace, error) {
 	if err != nil {
 		return nil, err
 	}
-	var id int
+	var id int64
 	if _, err := fmt.Sscanf(string(b), "namespace %d %d", new(int), &id); err != nil {
 		return nil, err
 	}
@@ -314,7 +319,7 @@ func (s fakeNamespaces) SocketNamespace(pid, fd int) (*applet.Namespace, error) 
 }
 
 // describe describes the namespace id and no more than depth above it.
-func (s fakeNamespaces) describe(id, depth int) (*applet.Namespace, error) {
+func (s fakeNamespaces) describe(id int64, depth int) (*applet.Namespace, error) {
 	switch {
 	case id == noCall:
 		return nil, &applet.NamespaceCallError{Name: "NS_GET_USERNS"}
@@ -429,13 +434,13 @@ func TestGolden(t *testing.T) {
 // kernel never makes. The reference ends with a signal there.
 func TestLoop(t *testing.T) {
 	s := &scene{
-		ns: map[int]testNS{
+		ns: map[int64]testNS{
 			50: {"user", 51, 51, 0, -1}, 51: {"user", 52, 52, 0, -1}, 52: {"user", 50, 50, 0, -1}, 53: {"user", 53, 53, 0, -1},
 			60: {"mnt", 50, hidden, 0, -1},
 		},
 		procs: []testProc{
-			{pid: 5, ppid: 6, cmd: "five", ns: []int{50, 60}}, {pid: 6, ppid: 7, cmd: "six", ns: []int{51, 60}}, {pid: 7, ppid: 5, cmd: "seven", ns: []int{52, 60}},
-			{pid: 8, ppid: 8, cmd: "eight", ns: []int{53, 60}},
+			{pid: 5, ppid: 6, cmd: "five", ns: []int64{50, 60}}, {pid: 6, ppid: 7, cmd: "six", ns: []int64{51, 60}}, {pid: 7, ppid: 5, cmd: "seven", ns: []int64{52, 60}},
+			{pid: 8, ppid: 8, cmd: "eight", ns: []int64{53, 60}},
 		},
 	}
 	for args, want := range map[string]int{"-n": 5, "-nTowner": 5, "-nTparent": 5, "-n 60": 4, "-J -Towner": -1} {

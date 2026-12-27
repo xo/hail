@@ -154,15 +154,15 @@ func TestRandom(t *testing.T) {
 // randomScene returns a system with a tree of user namespaces, and others that
 // they own.
 func randomScene(r *rand.Rand) *scene {
-	s := &scene{ns: make(map[int]testNS), passwd: "root:x:0:0::/root:/bin/sh\nbob:x:7:7::/:/bin/sh\n"}
+	s := &scene{ns: make(map[int64]testNS), passwd: "root:x:0:0::/root:/bin/sh\nbob:x:7:7::/:/bin/sh\n"}
 	ids := r.Perm(200)
-	next := func() int {
-		id := 1000 + ids[0]
+	next := func() int64 {
+		id := int64(1000 + ids[0])
 		ids = ids[1:]
 		return id
 	}
-	pick := func(list []int) int { return list[r.IntN(len(list))] }
-	users, pids := []int{next()}, []int{next()}
+	pick := func(list []int64) int64 { return list[r.IntN(len(list))] }
+	users, pids := []int64{next()}, []int64{next()}
 	s.ns[users[0]] = testNS{"user", hidden, hidden, 0, -1}
 	s.ns[pids[0]] = testNS{"pid", users[0], hidden, 0, -1}
 	for range r.IntN(6) {
@@ -175,7 +175,7 @@ func randomScene(r *rand.Rand) *scene {
 		s.ns[id] = testNS{"pid", pick(users), pick(pids), 0, -1}
 		pids = append(pids, id)
 	}
-	byKind := map[string][]int{"user": users, "pid": pids}
+	byKind := map[string][]int64{"user": users, "pid": pids}
 	for range 3 + r.IntN(12) {
 		id, kind := next(), []string{"mnt", "net", "net", "uts", "ipc", "cgroup", "time"}[r.IntN(7)]
 		s.ns[id] = testNS{kind, pick(users), hidden, 0, r.IntN(4) - 1}
