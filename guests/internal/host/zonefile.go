@@ -33,7 +33,8 @@ func OffsetAt(loc *time.Location, sec int64) Offset {
 	t := time.Unix(sec, 0).In(loc)
 	o := Offset{Start: math.MinInt64, End: math.MaxInt64, Summer: t.IsDST()}
 	o.Name, o.East = t.Zone()
-	start, end := t.ZoneBounds()
+	start, _ := t.ZoneBounds()
+	end := boundAfter(t)
 	if !start.IsZero() {
 		o.Start = start.Unix()
 	}

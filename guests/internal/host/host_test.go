@@ -66,7 +66,7 @@ func TestZoneFile(t *testing.T) {
 					t.Fatalf("%s: got %v, want %v", name, g, w)
 				}
 			}
-			_, end := at.In(want).ZoneBounds()
+			end := boundAfter(at.In(want))
 			if end.IsZero() || end.Sub(at) > 100*24*time.Hour {
 				end = at.Add(100 * 24 * time.Hour)
 			}

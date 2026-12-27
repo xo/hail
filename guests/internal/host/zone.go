@@ -44,7 +44,7 @@ func Zone(now time.Time, loc *time.Location) string {
 func transitions(from, to time.Time) []time.Time {
 	var out []time.Time
 	for t := from; ; {
-		_, end := t.ZoneBounds()
+		end := boundAfter(t)
 		if end.IsZero() || !end.Before(to) {
 			return out
 		}
@@ -54,6 +54,20 @@ func transitions(from, to time.Time) []time.Time {
 		}
 		t = end
 	}
+}
+
+// boundAfter returns the end of the range of t, as ZoneBounds gives it, or the
+// zero time when the range has no end. The end is always after t.
+//
+// Up to Go 1.27.4, ZoneBounds gives the start of December 31 as the end of a leap
+// year, also for a time on that day. No zone with a rule changes its offset on
+// that day, so the range then ends one day later.
+func boundAfter(t time.Time) time.Time {
+	_, end := t.ZoneBounds()
+	if !end.IsZero() && !end.After(t) {
+		return t.Add(24 * time.Hour)
+	}
+	return end
 }
 
 // offsetText returns the name and the offset of the zone at t, as in EST5 or
