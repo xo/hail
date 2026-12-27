@@ -365,6 +365,10 @@ func TestEnterThread(t *testing.T) {
 			t.Skipf("this host allows no user namespace: %v", err)
 		}
 		out, _ := io.ReadAll(io.LimitReader(r, 1<<20))
+		if bytes.Contains(out, []byte("--- SKIP: TestEnterThread")) {
+			_, _ = p.Wait()
+			t.Skipf("the inner test skipped:\n%s", out)
+		}
 		if st, err := p.Wait(); err != nil || st.Code != 0 || !bytes.Contains(out, []byte("--- PASS: TestEnterThread")) {
 			t.Errorf("%v, %v\n%s", st, err, out)
 		}
@@ -376,6 +380,10 @@ func TestEnterThread(t *testing.T) {
 		t.Fatal(err)
 	}
 	target, err := Start("/bin/sh", []string{"sh", "-c", "read x"}, &Attr{Files: []*os.File{r, w, os.Stderr}, Namespaces: &Namespaces{Clone: unix.CLONE_NEWNET | cloneNewNS | unix.CLONE_NEWUTS | cloneNewPID}})
+	if errors.Is(err, syscall.EPERM) {
+		// Ubuntu gives a user namespace no rights through AppArmor.
+		t.Skipf("this host gives a user namespace no rights: %v", err)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
