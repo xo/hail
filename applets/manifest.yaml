@@ -583,10 +583,11 @@ applets:
     reason: They write disks or change devices of storage.
   - name: blkid
     lists: [busybox]
-    tier: Later
+    tier: "3"
     reference: util-linux
+    package: blkid
     suites: [util-linux, toybox]
-    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks (W260, tier C)."
+    reason: "What a file or a device holds: the superblocks of 31 types and the tables dos and gpt, each read with bounds from the description of its format. It keeps no cache file. `mount`, `umount` and `findfs` find a device with the same package (W302)."
   - name: blockdev
     lists: [busybox]
     tier: Out
@@ -1170,10 +1171,12 @@ applets:
     reason: "`find` walks and evaluates a fixed expression. `-exec` and `xargs` run programs through the dispatch of D48."
   - name: findfs
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: util-linux
+    package: findfs
     suites: [util-linux]
-    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks (W260, tier C)."
+    reason: "The device with a label or a UUID, from the links of udev or from the superblocks that `blkid` reads (W302)."
   - name: findmnt
     lists: [other]
     tier: "3"
@@ -1735,10 +1738,12 @@ applets:
     reason: "A binary search of a sorted file. It follows util-linux, which has -a and no -b. It reads the dictionary through the file system of the invocation (W151)."
   - name: losetup
     lists: [busybox]
-    tier: Later
+    tier: "3"
+    browser: false
     reference: util-linux
+    package: losetup
     suites: [util-linux, toybox]
-    reason: "`mount` and `losetup` are simple system calls, and util-linux adds option parsing, `fstab` and helpers. `blkid` probes superblocks (W260, tier C)."
+    reason: "The loop devices of Linux, from `/sys/block`, with the calls that `mount -o loop` uses. No other system has them (W302)."
   - name: lpd
     lists: [busybox]
     tier: Out

@@ -1,0 +1,38 @@
+# The answers of findfs from util-linux 2.42.4 to the cases in testdata/applets/findfs.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: findfs from util-linux 2.42.4
+cases:
+- name: no operand
+  stdout: ""
+  stderr: "findfs: bad usage\nTry 'findfs --help' for more information.\n"
+  status: 2
+- name: two operands
+  stdout: ""
+  stderr: "findfs: bad usage\nTry 'findfs --help' for more information.\n"
+  status: 2
+- name: the name of a device
+  stdout: |
+    /dev/hail-none
+  stderr: ""
+  status: 0
+- name: a word
+  stdout: |
+    hail
+  stderr: ""
+  status: 0
+- name: an empty label
+  stdout: ""
+  stderr: "findfs: unable to resolve 'LABEL='\n"
+  status: 1
+- name: a tag that is not known
+  stdout: ""
+  stderr: "findfs: unable to resolve 'FOO=hail'\n"
+  status: 1
+- name: an option that is not known
+  stdout: ""
+  stderr: "findfs: invalid option -- 'x'\nTry 'findfs --help' for more information.\n"
+  status: 2
+- name: a long option that is not known
+  stdout: ""
+  stderr: "findfs: unrecognized option '--foo'\nTry 'findfs --help' for more information.\n"
+  status: 2

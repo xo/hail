@@ -1,0 +1,301 @@
+# The answers of blkid from util-linux 2.42.4  (libblkid 2.42.4, 21-Sep-2026) to the cases in testdata/applets/blkid.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: blkid from util-linux 2.42.4  (libblkid 2.42.4, 21-Sep-2026)
+cases:
+- name: format full
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\nodd: LABEL=\" a\\\"\\\\$^AM-CM-)M-^?^`<\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\nesc: LABEL=\"^[[31mred  x'>#\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\ndos: PTUUID=\"1234abcd\" PTTYPE=\"dos\"\n"
+  stderr: ""
+  status: 0
+- name: format full with -p
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" VERSION=\"1.0\" FSBLOCKSIZE=\"4096\" BLOCK_SIZE=\"4096\" FSLASTBLOCK=\"256\" FSSIZE=\"1048576\" TYPE=\"ext2\" USAGE=\"filesystem\"\nodd: LABEL=\" a\\\"\\\\$^AM-CM-)M-^?^`<\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" VERSION=\"1.0\" FSBLOCKSIZE=\"4096\" BLOCK_SIZE=\"4096\" FSLASTBLOCK=\"256\" FSSIZE=\"1048576\" TYPE=\"ext2\" USAGE=\"filesystem\"\nesc: LABEL=\"^[[31mred  x'>#\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" VERSION=\"1.0\" FSBLOCKSIZE=\"4096\" BLOCK_SIZE=\"4096\" FSLASTBLOCK=\"256\" FSSIZE=\"1048576\" TYPE=\"ext2\" USAGE=\"filesystem\"\ndos: PTUUID=\"1234abcd\" PTTYPE=\"dos\"\n"
+  stderr: ""
+  status: 0
+- name: format value
+  stdout: ""
+  stdout64: bXlfZXh0MgoxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAKNDA5NgpleHQyCiBhIlwkAcOp/15gPAoxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAKNDA5NgpleHQyChtbMzFtcmVkICB4Jz4jCjEyMzQ1Njc4LTlhYmMtZGVmMC0xMjM0LTU2Nzg5YWJjZGVmMAo0MDk2CmV4dDIKMTIzNGFiY2QKZG9zCg==
+  stderr: ""
+  status: 0
+- name: format value with -p
+  stdout: ""
+  stdout64: bXlfZXh0MgoxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAKMS4wCjQwOTYKNDA5NgoyNTYKMTA0ODU3NgpleHQyCmZpbGVzeXN0ZW0KIGEiXCQBw6n/XmA8CjEyMzQ1Njc4LTlhYmMtZGVmMC0xMjM0LTU2Nzg5YWJjZGVmMAoxLjAKNDA5Ngo0MDk2CjI1NgoxMDQ4NTc2CmV4dDIKZmlsZXN5c3RlbQobWzMxbXJlZCAgeCc+IwoxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAKMS4wCjQwOTYKNDA5NgoyNTYKMTA0ODU3NgpleHQyCmZpbGVzeXN0ZW0KMTIzNGFiY2QKZG9zCg==
+  stderr: ""
+  status: 0
+- name: format device
+  stdout: |
+    ext2
+    odd
+    esc
+    dos
+  stderr: ""
+  status: 0
+- name: format device with -p
+  stdout: |
+    ext2
+    odd
+    esc
+    dos
+  stderr: ""
+  status: 0
+- name: format export
+  stdout: "DEVNAME=ext2\nLABEL=my_ext2\nUUID=12345678-9abc-def0-1234-56789abcdef0\nBLOCK_SIZE=4096\nTYPE=ext2\n\nDEVNAME=odd\nLABEL=\\ a\\\"\\\\\\$^AM-CM-)M-^?^\\`\\<\nUUID=12345678-9abc-def0-1234-56789abcdef0\nBLOCK_SIZE=4096\nTYPE=ext2\n\nDEVNAME=esc\nLABEL=^[[31mred\\ \\ x\\'\\>#\nUUID=12345678-9abc-def0-1234-56789abcdef0\nBLOCK_SIZE=4096\nTYPE=ext2\n\nDEVNAME=dos\nPTUUID=1234abcd\nPTTYPE=dos\n"
+  stderr: ""
+  status: 0
+- name: format export with -p
+  stdout: "DEVNAME=ext2\nLABEL=my_ext2\nUUID=12345678-9abc-def0-1234-56789abcdef0\nVERSION=1.0\nFSBLOCKSIZE=4096\nBLOCK_SIZE=4096\nFSLASTBLOCK=256\nFSSIZE=1048576\nTYPE=ext2\nUSAGE=filesystem\n\nDEVNAME=odd\nLABEL=\\ a\\\"\\\\\\$^AM-CM-)M-^?^\\`\\<\nUUID=12345678-9abc-def0-1234-56789abcdef0\nVERSION=1.0\nFSBLOCKSIZE=4096\nBLOCK_SIZE=4096\nFSLASTBLOCK=256\nFSSIZE=1048576\nTYPE=ext2\nUSAGE=filesystem\n\nDEVNAME=esc\nLABEL=^[[31mred\\ \\ x\\'\\>#\nUUID=12345678-9abc-def0-1234-56789abcdef0\nVERSION=1.0\nFSBLOCKSIZE=4096\nBLOCK_SIZE=4096\nFSLASTBLOCK=256\nFSSIZE=1048576\nTYPE=ext2\nUSAGE=filesystem\n\nDEVNAME=dos\nPTUUID=1234abcd\nPTTYPE=dos\n"
+  stderr: ""
+  status: 0
+- name: format udev
+  stdout: "ID_FS_LABEL=my_ext2\nID_FS_LABEL_ENC=my_ext2\nID_FS_UUID=12345678-9abc-def0-1234-56789abcdef0\nID_FS_UUID_ENC=12345678-9abc-def0-1234-56789abcdef0\nID_FS_BLOCK_SIZE=4096\nID_FS_TYPE=ext2\n\nID_FS_LABEL=a\"\\$\x01é_^`<\nID_FS_LABEL_ENC=\\x20a\\x22\\x5c\\x24\\x01é\\xff\\x5e\\x60\\x3c\nID_FS_UUID=12345678-9abc-def0-1234-56789abcdef0\nID_FS_UUID_ENC=12345678-9abc-def0-1234-56789abcdef0\nID_FS_BLOCK_SIZE=4096\nID_FS_TYPE=ext2\n\nID_FS_LABEL=\x1b[31mred_x'>#\nID_FS_LABEL_ENC=\\x1b\\x5b31mred\\x20\\x20x\\x27\\x3e#\nID_FS_UUID=12345678-9abc-def0-1234-56789abcdef0\nID_FS_UUID_ENC=12345678-9abc-def0-1234-56789abcdef0\nID_FS_BLOCK_SIZE=4096\nID_FS_TYPE=ext2\n\nID_PART_TABLE_UUID=1234abcd\nID_PART_TABLE_TYPE=dos\n"
+  stderr: ""
+  status: 0
+- name: format udev with -p
+  stdout: "ID_FS_LABEL=my_ext2\nID_FS_LABEL_ENC=my_ext2\nID_FS_UUID=12345678-9abc-def0-1234-56789abcdef0\nID_FS_UUID_ENC=12345678-9abc-def0-1234-56789abcdef0\nID_FS_VERSION=1.0\nID_FS_FSBLOCKSIZE=4096\nID_FS_BLOCK_SIZE=4096\nID_FS_FSLASTBLOCK=256\nID_FS_FSSIZE=1048576\nID_FS_TYPE=ext2\nID_FS_USAGE=filesystem\n\nID_FS_LABEL=a\"\\$\x01é_^`<\nID_FS_LABEL_ENC=\\x20a\\x22\\x5c\\x24\\x01é\\xff\\x5e\\x60\\x3c\nID_FS_UUID=12345678-9abc-def0-1234-56789abcdef0\nID_FS_UUID_ENC=12345678-9abc-def0-1234-56789abcdef0\nID_FS_VERSION=1.0\nID_FS_FSBLOCKSIZE=4096\nID_FS_BLOCK_SIZE=4096\nID_FS_FSLASTBLOCK=256\nID_FS_FSSIZE=1048576\nID_FS_TYPE=ext2\nID_FS_USAGE=filesystem\n\nID_FS_LABEL=\x1b[31mred_x'>#\nID_FS_LABEL_ENC=\\x1b\\x5b31mred\\x20\\x20x\\x27\\x3e#\nID_FS_UUID=12345678-9abc-def0-1234-56789abcdef0\nID_FS_UUID_ENC=12345678-9abc-def0-1234-56789abcdef0\nID_FS_VERSION=1.0\nID_FS_FSBLOCKSIZE=4096\nID_FS_BLOCK_SIZE=4096\nID_FS_FSLASTBLOCK=256\nID_FS_FSSIZE=1048576\nID_FS_TYPE=ext2\nID_FS_USAGE=filesystem\n\nID_PART_TABLE_UUID=1234abcd\nID_PART_TABLE_TYPE=dos\n"
+  stderr: ""
+  status: 0
+- name: format json
+  stdout: ""
+  stdout64: ewogICAiYmxraWQiOiBbCiAgICAgIHsKICAgICAgICAgImRldmljZSI6ICJleHQyIiwKICAgICAgICAgImxhYmVsIjogIm15X2V4dDIiLAogICAgICAgICAidXVpZCI6ICIxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAiLAogICAgICAgICAiYmxvY2tfc2l6ZSI6ICI0MDk2IiwKICAgICAgICAgInR5cGUiOiAiZXh0MiIKICAgICAgfSx7CiAgICAgICAgICJkZXZpY2UiOiAib2RkIiwKICAgICAgICAgImxhYmVsIjogIiBhXCJcXCRcdTAwMDHDqf9eYDwiLAogICAgICAgICAidXVpZCI6ICIxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAiLAogICAgICAgICAiYmxvY2tfc2l6ZSI6ICI0MDk2IiwKICAgICAgICAgInR5cGUiOiAiZXh0MiIKICAgICAgfSx7CiAgICAgICAgICJkZXZpY2UiOiAiZXNjIiwKICAgICAgICAgImxhYmVsIjogIlx1MDAxYlszMW1yZWQgIHgnPiMiLAogICAgICAgICAidXVpZCI6ICIxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAiLAogICAgICAgICAiYmxvY2tfc2l6ZSI6ICI0MDk2IiwKICAgICAgICAgInR5cGUiOiAiZXh0MiIKICAgICAgfSx7CiAgICAgICAgICJkZXZpY2UiOiAiZG9zIiwKICAgICAgICAgInB0dXVpZCI6ICIxMjM0YWJjZCIsCiAgICAgICAgICJwdHR5cGUiOiAiZG9zIgogICAgICB9CiAgIF0KfQo=
+  stderr: ""
+  status: 0
+- name: format json with -p
+  stdout: ""
+  stdout64: ewogICAiYmxraWQiOiBbCiAgICAgIHsKICAgICAgICAgImRldmljZSI6ICJleHQyIiwKICAgICAgICAgImxhYmVsIjogIm15X2V4dDIiLAogICAgICAgICAidXVpZCI6ICIxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAiLAogICAgICAgICAidmVyc2lvbiI6ICIxLjAiLAogICAgICAgICAiZnNibG9ja3NpemUiOiAiNDA5NiIsCiAgICAgICAgICJibG9ja19zaXplIjogIjQwOTYiLAogICAgICAgICAiZnNsYXN0YmxvY2siOiAiMjU2IiwKICAgICAgICAgImZzc2l6ZSI6ICIxMDQ4NTc2IiwKICAgICAgICAgInR5cGUiOiAiZXh0MiIsCiAgICAgICAgICJ1c2FnZSI6ICJmaWxlc3lzdGVtIgogICAgICB9LHsKICAgICAgICAgImRldmljZSI6ICJvZGQiLAogICAgICAgICAibGFiZWwiOiAiIGFcIlxcJFx1MDAwMcOp/15gPCIsCiAgICAgICAgICJ1dWlkIjogIjEyMzQ1Njc4LTlhYmMtZGVmMC0xMjM0LTU2Nzg5YWJjZGVmMCIsCiAgICAgICAgICJ2ZXJzaW9uIjogIjEuMCIsCiAgICAgICAgICJmc2Jsb2Nrc2l6ZSI6ICI0MDk2IiwKICAgICAgICAgImJsb2NrX3NpemUiOiAiNDA5NiIsCiAgICAgICAgICJmc2xhc3RibG9jayI6ICIyNTYiLAogICAgICAgICAiZnNzaXplIjogIjEwNDg1NzYiLAogICAgICAgICAidHlwZSI6ICJleHQyIiwKICAgICAgICAgInVzYWdlIjogImZpbGVzeXN0ZW0iCiAgICAgIH0sewogICAgICAgICAiZGV2aWNlIjogImVzYyIsCiAgICAgICAgICJsYWJlbCI6ICJcdTAwMWJbMzFtcmVkICB4Jz4jIiwKICAgICAgICAgInV1aWQiOiAiMTIzNDU2NzgtOWFiYy1kZWYwLTEyMzQtNTY3ODlhYmNkZWYwIiwKICAgICAgICAgInZlcnNpb24iOiAiMS4wIiwKICAgICAgICAgImZzYmxvY2tzaXplIjogIjQwOTYiLAogICAgICAgICAiYmxvY2tfc2l6ZSI6ICI0MDk2IiwKICAgICAgICAgImZzbGFzdGJsb2NrIjogIjI1NiIsCiAgICAgICAgICJmc3NpemUiOiAiMTA0ODU3NiIsCiAgICAgICAgICJ0eXBlIjogImV4dDIiLAogICAgICAgICAidXNhZ2UiOiAiZmlsZXN5c3RlbSIKICAgICAgfSx7CiAgICAgICAgICJkZXZpY2UiOiAiZG9zIiwKICAgICAgICAgInB0dXVpZCI6ICIxMjM0YWJjZCIsCiAgICAgICAgICJwdHR5cGUiOiAiZG9zIgogICAgICB9CiAgIF0KfQo=
+  stderr: ""
+  status: 0
+- name: format list
+  stdout: ""
+  stdout64: ZGV2aWNlICAgICBmc190eXBlIGxhYmVsICAgIG1vdW50IHBvaW50ICAgIFVVSUQKCmV4dDIgICAgICAgZXh0MiAgICBteV9leHQyICAobm90IG1vdW50ZWQpICAxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAKb2RkICAgICAgICBleHQyICAgICBhIlwkAcOp/15gPCAobm90IG1vdW50ZWQpIDEyMzQ1Njc4LTlhYmMtZGVmMC0xMjM0LTU2Nzg5YWJjZGVmMAplc2MgICAgICAgIGV4dDIgICAgG1szMW1yZWQgIHgnPiMgKG5vdCBtb3VudGVkKSAxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAKZG9zICAgICAgICAgICAgICAgICAgICAgICAgIChub3QgbW91bnRlZCkgIAo=
+  stderr: ""
+  status: 0
+- name: no format
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\nodd: LABEL=\" a\\\"\\\\$^AM-CM-)M-^?^`<\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\nesc: LABEL=\"^[[31mred  x'>#\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\ndos: PTUUID=\"1234abcd\" PTTYPE=\"dos\"\n"
+  stderr: ""
+  status: 0
+- name: list with a long name
+  stdout: |
+    device     fs_type label    mount point    UUID
+    
+    ext2-with-a-long-name
+               ext2    my_ext2  (not mounted)  12345678-9abc-def0-1234-56789abcdef0
+    ext2       ext2    my_ext2  (not mounted)  12345678-9abc-def0-1234-56789abcdef0
+  stderr: ""
+  status: 0
+- name: no encoding
+  stdout: ""
+  stdout64: b2RkOiBMQUJFTD0iIGEiXCQBw6n/XmA8IiBVVUlEPSIxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAiIEJMT0NLX1NJWkU9IjQwOTYiIFRZUEU9ImV4dDIiCmVzYzogTEFCRUw9IhtbMzFtcmVkICB4Jz4jIiBVVUlEPSIxMjM0NTY3OC05YWJjLWRlZjAtMTIzNC01Njc4OWFiY2RlZjAiIEJMT0NLX1NJWkU9IjQwOTYiIFRZUEU9ImV4dDIiCg==
+  stderr: ""
+  status: 0
+- name: no encoding in export
+  stdout: ""
+  stdout64: REVWTkFNRT1vZGQKTEFCRUw9IGEiXCQBw6n/XmA8ClVVSUQ9MTIzNDU2NzgtOWFiYy1kZWYwLTEyMzQtNTY3ODlhYmNkZWYwCkJMT0NLX1NJWkU9NDA5NgpUWVBFPWV4dDIK
+  stderr: ""
+  status: 0
+- name: one tag
+  stdout: "ext2: LABEL=\"my_ext2\"\nodd: LABEL=\" a\\\"\\\\$^AM-CM-)M-^?^`<\"\nesc: LABEL=\"^[[31mred  x'>#\"\n"
+  stderr: ""
+  status: 0
+- name: two tags
+  stdout: "ext2: LABEL=\"my_ext2\"\nodd: LABEL=\" a\\\"\\\\$^AM-CM-)M-^?^`<\"\nesc: LABEL=\"^[[31mred  x'>#\"\ndos: PTTYPE=\"dos\"\n"
+  stderr: ""
+  status: 0
+- name: a tag that no file has
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: one tag in JSON
+  stdout: ""
+  stdout64: ewogICAiYmxraWQiOiBbCiAgICAgIHsKICAgICAgICAgImRldmljZSI6ICJleHQyIiwKICAgICAgICAgImxhYmVsIjogIm15X2V4dDIiCiAgICAgIH0sewogICAgICAgICAiZGV2aWNlIjogIm9kZCIsCiAgICAgICAgICJsYWJlbCI6ICIgYVwiXFwkXHUwMDAxw6n/XmA8IgogICAgICB9LHsKICAgICAgICAgImRldmljZSI6ICJlc2MiLAogICAgICAgICAibGFiZWwiOiAiXHUwMDFiWzMxbXJlZCAgeCc+IyIKICAgICAgfSx7CgogICAgICB9CiAgIF0KfQo=
+  stderr: ""
+  status: 0
+- name: one tag with -p
+  stdout: "ext2: LABEL=\"my_ext2\"\nodd: LABEL=\" a\\\"\\\\$^AM-CM-)M-^?^`<\"\nesc: LABEL=\"^[[31mred  x'>#\"\n\n"
+  stderr: ""
+  status: 0
+- name: one tag with -p in udev
+  stdout: "ID_FS_LABEL=my_ext2\nID_FS_LABEL_ENC=my_ext2\n\nID_FS_LABEL=a\"\\$\x01é_^`<\nID_FS_LABEL_ENC=\\x20a\\x22\\x5c\\x24\\x01é\\xff\\x5e\\x60\\x3c\n\nID_FS_LABEL=\x1b[31mred_x'>#\nID_FS_LABEL_ENC=\\x1b\\x5b31mred\\x20\\x20x\\x27\\x3e#\n\n"
+  stderr: ""
+  status: 0
+- name: one tag with -p as a value
+  stdout: |
+    12345678-9abc-def0-1234-56789abcdef0
+    12345678-9abc-def0-1234-56789abcdef0
+    12345678-9abc-def0-1234-56789abcdef0
+  stderr: ""
+  status: 0
+- name: a tag in lower case
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a token
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\nodd: LABEL=\" a\\\"\\\\$^AM-CM-)M-^?^`<\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\nesc: LABEL=\"^[[31mred  x'>#\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\n"
+  stderr: ""
+  status: 0
+- name: a token with quotes
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\n"
+  stderr: ""
+  status: 0
+- name: a token that no file has
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: a token of a tag that only -p shows
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: the first of a token
+  stdout: |
+    ext2
+  stderr: ""
+  status: 0
+- name: a token with no value
+  stdout: ""
+  stderr: "blkid: -t needs NAME=value pair\nTry 'blkid --help' for more information.\n"
+  status: 4
+- name: a token with no name
+  stdout: ""
+  stderr: "blkid: -t needs NAME=value pair\nTry 'blkid --help' for more information.\n"
+  status: 4
+- name: two tokens
+  stdout: ""
+  stderr: "blkid: Can only search for one NAME=value pair\nTry 'blkid --help' for more information.\n"
+  status: 4
+- name: -l without a token
+  stdout: ""
+  stderr: "blkid: The lookup option requires a search type specified using -t\n"
+  status: 4
+- name: no file
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: one file is missing
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\n"
+  stderr: ""
+  status: 0
+- name: a text
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: a text and a file system
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" BLOCK_SIZE=\"4096\" TYPE=\"ext2\"\n"
+  stderr: ""
+  status: 0
+- name: a folder
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: -p with a missing file
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: -p with a missing file and another
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" VERSION=\"1.0\" FSBLOCKSIZE=\"4096\" BLOCK_SIZE=\"4096\" FSLASTBLOCK=\"256\" FSSIZE=\"1048576\" TYPE=\"ext2\" USAGE=\"filesystem\"\n"
+  stderr: ""
+  status: 0
+- name: -p ends at a text
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" VERSION=\"1.0\" FSBLOCKSIZE=\"4096\" BLOCK_SIZE=\"4096\" FSLASTBLOCK=\"256\" FSSIZE=\"1048576\" TYPE=\"ext2\" USAGE=\"filesystem\"\n"
+  stderr: ""
+  status: 2
+- name: -p with a folder
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: -p without a device
+  stdout: ""
+  stderr: "blkid: The low-level probing mode requires a device\n"
+  status: 4
+- name: -p with list
+  stdout: ""
+  stderr: "blkid: The low-level probing mode does not support 'list' output format\n"
+  status: 4
+- name: a format that is not known
+  stdout: ""
+  stderr: "blkid: unsupported output format xml\n"
+  status: 4
+- name: usages
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" VERSION=\"1.0\" FSBLOCKSIZE=\"4096\" BLOCK_SIZE=\"4096\" FSLASTBLOCK=\"256\" FSSIZE=\"1048576\" TYPE=\"ext2\" USAGE=\"filesystem\"\n"
+  stderr: ""
+  status: 0
+- name: other usages
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: no usages
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" VERSION=\"1.0\" FSBLOCKSIZE=\"4096\" BLOCK_SIZE=\"4096\" FSLASTBLOCK=\"256\" FSSIZE=\"1048576\" TYPE=\"ext2\" USAGE=\"filesystem\"\n"
+  stderr: ""
+  status: 0
+- name: no file systems
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: a usage that is not known
+  stdout: ""
+  stderr: "blkid: unknown keyword in -u <list> argument: 'foo'\n"
+  status: 4
+- name: types
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" VERSION=\"1.0\" FSBLOCKSIZE=\"4096\" BLOCK_SIZE=\"4096\" FSLASTBLOCK=\"256\" FSSIZE=\"1048576\" TYPE=\"ext2\" USAGE=\"filesystem\"\n"
+  stderr: ""
+  status: 0
+- name: other types
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: no types
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: no other types
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" VERSION=\"1.0\" FSBLOCKSIZE=\"4096\" BLOCK_SIZE=\"4096\" FSLASTBLOCK=\"256\" FSSIZE=\"1048576\" TYPE=\"ext2\" USAGE=\"filesystem\"\n"
+  stderr: ""
+  status: 0
+- name: an empty list of types
+  stdout: ""
+  stderr: "blkid: invalid argument: \n"
+  status: 4
+- name: usages and types
+  stdout: ""
+  stderr: "blkid: options --usages and --match-types cannot be combined\n"
+  status: 4
+- name: an offset
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: an offset that is no number
+  stdout: ""
+  stderr: "blkid: invalid offset: 'x': Invalid argument\n"
+  status: 4
+- name: an offset that is too large
+  stdout: ""
+  stderr: "blkid: invalid offset: '16E': Numerical result out of range\n"
+  status: 4
+- name: a size
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: a size that is no number
+  stdout: ""
+  stderr: "blkid: invalid size: '1Q': Invalid argument\n"
+  status: 4
+- name: a hint
+  stdout: "ext2: LABEL=\"my_ext2\" UUID=\"12345678-9abc-def0-1234-56789abcdef0\" VERSION=\"1.0\" FSBLOCKSIZE=\"4096\" BLOCK_SIZE=\"4096\" FSLASTBLOCK=\"256\" FSSIZE=\"1048576\" TYPE=\"ext2\" USAGE=\"filesystem\"\n"
+  stderr: ""
+  status: 0
+- name: the garbage of the cache
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -i on a file
+  stdout: ""
+  stderr: ""
+  status: 2
+- name: an option that is not known
+  stdout: ""
+  stderr: "blkid: invalid option -- 'x'\nTry 'blkid --help' for more information.\n"
+  status: 1
+- name: an option without its value
+  stdout: ""
+  stderr: "blkid: option requires an argument -- 'o'\nTry 'blkid --help' for more information.\n"
+  status: 1
+- name: a long option that is not known
+  stdout: ""
+  stderr: "blkid: unrecognized option '--foo'\nTry 'blkid --help' for more information.\n"
+  status: 1

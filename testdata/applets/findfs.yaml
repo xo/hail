@@ -1,0 +1,13 @@
+# The cases of the applet findfs (D51). internal/cmd/appletgolden records the
+# answers of findfs of util-linux to them in golden/findfs.yaml. The devices of
+# a host differ, so no case looks for one. findfs_test.go checks the devices of
+# a fake system.
+cases:
+  - {name: no operand, args: [findfs]}
+  - {name: two operands, args: [findfs, LABEL=a, LABEL=b]}
+  - {name: the name of a device, args: [findfs, /dev/hail-none]}
+  - {name: a word, args: [findfs, hail]}
+  - {name: an empty label, args: [findfs, LABEL=]}
+  - {name: a tag that is not known, args: [findfs, FOO=hail]}
+  - {name: an option that is not known, args: [findfs, -x]}
+  - {name: a long option that is not known, args: [findfs, --foo]}

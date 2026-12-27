@@ -1,6 +1,7 @@
 package mounts
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -9,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/disks"
 	"github.com/xo/hail/applets/realpath"
 	"github.com/xo/hail/vfs"
 )
@@ -57,13 +59,43 @@ func udevName(s string) string {
 	return b.String()
 }
 
-// TagDevice returns the device that has the value of the tag.
+// TagDevice returns the device that has the value of the tag, from the links
+// of udev.
 func TagDevice(inv *applet.Invocation, tag, value string) (string, error) {
 	p, err := Canonical(inv, path.Join("/dev/disk", tagFolders[tag], udevName(value)))
 	if err != nil {
 		return "", ErrNoTag
 	}
 	return p, nil
+}
+
+// FindTag returns the device that has the value of the tag. It looks for the
+// link of udev first, and then reads the devices with r. The case of a UUID
+// does not count. The error is ErrNoTag, the one of ctx, or one that wraps
+// [errors.ErrUnsupported] on a system that has no list of its devices.
+func FindTag(ctx context.Context, inv *applet.Invocation, r *disks.Reader, tag, value string) (string, error) {
+	if value == "" || tagFolders[tag] == "" {
+		return "", ErrNoTag
+	}
+	names := []string{value}
+	if tag == "UUID" || tag == "PARTUUID" {
+		names = append(names, strings.ToLower(value), strings.ToUpper(value))
+	}
+	for _, name := range names {
+		if p, err := TagDevice(inv, tag, name); err == nil {
+			return p, nil
+		}
+	}
+	if tag == "ID" {
+		// Only udev gives this name.
+		return "", ErrNoTag
+	}
+	p, err := r.Find(ctx, tag, value)
+	switch {
+	case err == nil, ctx.Err() != nil, errors.Is(err, errors.ErrUnsupported):
+		return p, err
+	}
+	return "", ErrNoTag
 }
 
 // Canonical returns the path p with no symbolic link in it. It names a device

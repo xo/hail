@@ -22,7 +22,7 @@ func (c *caller) bsd() bool {
 	return false
 }
 
-// bsdNames holds the names that the systems have for the types of probe.
+// bsdNames holds the names that the systems have for the types of probeFile.
 var bsdNames = map[string]string{
 	"ext2": "ext2fs", "ext3": "ext2fs", "ext4": "ext2fs",
 	"iso9660": "cd9660", "vfat": "msdos", "hfsplus": "hfs",
@@ -37,7 +37,7 @@ func (c *caller) bsdType(t *task) string {
 	if t.fstype != "" && t.fstype != "auto" {
 		return t.fstype
 	}
-	found, err := probeFile(c.inv, t.device, 0)
+	found, err := c.probeFile(t.device, 0, nil)
 	if err != nil || len(found) != 1 {
 		return ""
 	}

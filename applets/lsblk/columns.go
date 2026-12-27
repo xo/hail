@@ -176,6 +176,10 @@ func (w *writer) value(d, parent *device, id int) string {
 	}
 	p := d.properties()
 	switch columns[id].name {
+	case "FSTYPE", "FSVER", "LABEL", "UUID", "PTUUID", "PTTYPE", "PARTTYPE", "PARTTYPENAME", "PARTLABEL", "PARTUUID", "PARTN", "PARTFLAGS":
+		p = d.content()
+	}
+	switch columns[id].name {
 	case "NAME":
 		if o.paths {
 			return d.path()

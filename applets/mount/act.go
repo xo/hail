@@ -11,6 +11,7 @@ import (
 	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/loops"
 	"github.com/xo/hail/applets/internal/mounts"
 	"github.com/xo/hail/vfs"
 )
@@ -403,8 +404,7 @@ func (c *caller) findTypes(t *task) error {
 			return &applet.MountError{Step: applet.StepSource, Err: err}
 		}
 		if !info.IsDir() {
-			found, err := probeFile(c.inv, t.device, 0)
-			found = slices.DeleteFunc(found, func(name string) bool { return !allowed(name) })
+			found, err := c.probeFile(t.device, 0, func(name string) bool { return !allowed(name) })
 			switch {
 			case len(found) > 1:
 				return errManyTypes
@@ -437,7 +437,7 @@ func (c *caller) loopFor(t *task) (failed bool, status int) {
 			return false, 0
 		}
 		// A file that holds no known file system is not one to mount.
-		if found, err := probeFile(c.inv, t.device, p.offset); err != nil || len(found) == 0 {
+		if found, err := c.probeFile(t.device, p.offset, nil); err != nil || len(found) == 0 {
 			return false, 0
 		}
 	}
@@ -446,7 +446,7 @@ func (c *caller) loopFor(t *task) (failed bool, status int) {
 	}
 	file := t.device
 	loop, err := c.attachLoop(file, p)
-	if errors.Is(err, errOverlap) {
+	if errors.Is(err, loops.ErrOverlap) {
 		c.fail(t.path, "overlapping loop device exists for %s", c.show(file))
 		return true, statusFail
 	}
@@ -700,7 +700,7 @@ func (c *caller) backingFile(device string) string {
 	if !ok || strings.Contains(name, "/") {
 		return ""
 	}
-	file, _ := c.loopAttr("loop"+name, "loop/backing_file")
+	file, _ := loops.BackingFile(c.inv, "loop"+name)
 	return file
 }
 

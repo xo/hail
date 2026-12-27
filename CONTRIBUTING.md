@@ -1089,7 +1089,8 @@ user, and it skips the comparison where the programs on `PATH` are others.
 contrib/contain.sh go test -v -run TestNamespace ./applets/mount
 ```
 
-Two tests need root, and run only with `HAIL_TEST_MOUNT=1`. Use them in a VM only.
+Two tests need root, and run only with `HAIL_TEST_MOUNT=1`. Use them in a VM only. The
+job for Linux in `.github/workflows/test.yml` runs the first one.
 On Linux, `TestLoopDevice` mounts a file through a loop device, and needs
 `mkfs.ext4`. On macOS and the BSD systems, `TestRealMount` mounts a file system in
 memory on the system itself, and takes it away:
@@ -1105,6 +1106,36 @@ mounts of the host:
 
 ```sh
 unshare --map-root-user --mount go run ./internal/cmd/appletgolden mount umount
+```
+
+### Testing blkid and losetup
+
+The samples in `applets/internal/superblock/samples` are images of file systems, packed
+with gzip. `TestSamples` compares the answers for them with `testdata/blkid.txt`, and
+`TestReference` with `blkid` of util-linux 2.42.4 when it is on `PATH`. After a change to the samples,
+record the answers again:
+
+```sh
+contrib/contain.sh go test ./applets/internal/superblock -run TestReference -record
+```
+
+To compare 100 random changes of each sample, which takes about 20 seconds:
+
+```sh
+HAIL_TEST_DAMAGE=100 contrib/contain.sh go test -v -run Damage ./applets/internal/superblock
+```
+
+Some answers differ for damaged data. The test fails when the type differs in more than one
+of ten changes.
+
+`TestRealDevice` in `applets/losetup` sets up a loop device of the kernel. It needs root,
+and runs only with `HAIL_TEST_LOOP=1`. Use it in a VM only. The job for Linux in
+`.github/workflows/test.yml` runs it. Record the golden file of `losetup` in namespaces, so
+that a wrong case cannot reach a loop device of the host:
+
+```sh
+contrib/contain.sh unshare --map-root-user --mount \
+	go run ./internal/cmd/appletgolden losetup
 ```
 
 ### Testing gpgv against GnuPG

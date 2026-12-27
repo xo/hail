@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"io/fs"
 	"os"
 	"runtime"
@@ -14,6 +15,8 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/applets/internal/disks/diskstest"
+	"github.com/xo/hail/applets/internal/superblock/samples"
 	"github.com/xo/hail/proc"
 	"github.com/xo/hail/vfs"
 )
@@ -77,21 +80,28 @@ func (m *fakeMounter) Unmount(target string, how applet.UnmountFlags) error {
 	return nil
 }
 
-func (m *fakeMounter) AttachLoop(r applet.LoopRequest) (applet.Loop, error) {
+// fakeLoops records the loop devices that mount asks for.
+type fakeLoops struct {
+	applet.Loops
+	m *fakeMounter
+}
+
+func (l fakeLoops) Attach(r applet.LoopRequest) (applet.Loop, error) {
+	m := l.m
 	m.loops = append(m.loops, r)
 	if m.loopErr != nil {
 		return applet.Loop{}, m.loopErr
 	}
-	l := m.loop
-	if l.Path == "" {
-		l.Path = "/dev/loop7"
+	loop := m.loop
+	if loop.Path == "" {
+		loop.Path = "/dev/loop7"
 	}
-	l.Close = func() error { m.closed++; return nil }
-	return l, nil
+	loop.Close = func() error { m.closed++; return nil }
+	return loop, nil
 }
 
-func (m *fakeMounter) DetachLoop(path string) error {
-	m.detached = append(m.detached, path)
+func (l fakeLoops) Detach(path string) error {
+	l.m.detached = append(l.m.detached, path)
 	return nil
 }
 
@@ -109,7 +119,7 @@ func (r *fakeRunner) Run(_ context.Context, _ *applet.Invocation, argv []string)
 // world is a system in memory.
 type world struct {
 	t      *testing.T
-	mem    *vfs.Mem
+	mem    *diskstest.FS
 	m      *fakeMounter
 	run    *fakeRunner
 	system string
@@ -133,7 +143,7 @@ const table = `20 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw,errors=remo
 
 func newWorld(t *testing.T) *world {
 	t.Helper()
-	w := &world{t: t, mem: vfs.NewMemAs(0, 0, nil), m: &fakeMounter{}, run: &fakeRunner{}, system: "Linux"}
+	w := &world{t: t, mem: diskstest.New(), m: &fakeMounter{}, run: &fakeRunner{}, system: "Linux"}
 	for _, d := range []string{"/proc/self", "/etc", "/dev/disk/by-label", "/dev/disk/by-uuid", "/dev/disk/by-partuuid", "/dev/mapper", "/sbin", "/usr/sbin", "/run/mount", "/tmp/a b", "/mnt/bind", "/mnt/image/x", "/mnt/remote", "/mnt/new", "/srv/data", "/sys/block/loop3/loop", "/home"} {
 		for i, r := range d + "/" {
 			if r != '/' || i == 0 {
@@ -166,14 +176,14 @@ func newWorld(t *testing.T) *world {
 
 func (w *world) write(name, data string) {
 	w.t.Helper()
-	f, err := vfs.OpenFile(w.mem, name[1:], vfs.O_WRONLY|vfs.O_CREATE|vfs.O_TRUNC, 0o644)
-	if err != nil {
-		w.t.Fatal(err)
-	}
-	if _, err := f.Write([]byte(data)); err != nil {
-		w.t.Fatal(err)
-	}
-	f.Close()
+	w.mem.Write(name[1:], data)
+}
+
+// disk adds the partition name1 of the disk name, with the content data.
+func (w *world) disk(name, data string) {
+	w.t.Helper()
+	w.mem.Disk(name, 8, 32, strings.NewReader(""), 0)
+	w.mem.Partition(name, name+"1", 1, 8, 33, 2048, strings.NewReader(data), int64(len(data)))
 }
 
 func (w *world) link(to, name string) {
@@ -202,7 +212,7 @@ func (w *world) do(args ...string) (string, string, int) {
 		Host: applet.Host{
 			Users:  &applet.FileUsers{FS: w.mem, Process: &applet.IDs{EUID: w.uid}},
 			System: &applet.FixedSystem{Info: applet.Uname{Sysname: w.system}},
-			Mounts: w.points, Mounter: w.m,
+			Mounts: w.points, Mounter: w.m, Loops: fakeLoops{m: w.m},
 		},
 	}
 	if w.terminal {
@@ -528,59 +538,75 @@ func TestWriteProtected(t *testing.T) {
 	}
 }
 
-// image returns the start of a file system of the type.
-func image(t *testing.T, fstype string) string {
+// image returns the content of a sample.
+func image(t testing.TB, name string) string {
 	t.Helper()
-	b := make([]byte, probeSize)
-	for _, s := range signatures {
-		if s.fstype == fstype {
-			copy(b[s.at:], s.text)
-			return string(b)
-		}
+	img, err := samples.Open(name)
+	if err != nil {
+		t.Fatal(err)
 	}
-	super := b[0x400:]
-	if strings.HasPrefix(fstype, "ext") {
-		super[0x38], super[0x39] = 0x53, 0xef
-	}
-	switch fstype {
-	case "ext2":
-	case "ext3":
-		super[0x5c] = 4
-	case "ext4":
-		super[0x5c], super[0x60] = 4, 0x40
-	case "iso9660":
-		copy(b[0x8001:], "CD001")
-	case "udf":
-		copy(b[0x8001:], "BEA01")
-		copy(b[0x8801:], "NSR02")
-	default:
-		t.Fatalf("no image of %s", fstype)
+	b := make([]byte, img.Size)
+	if _, err := img.ReadAt(b, 0); err != nil && !errors.Is(err, io.EOF) {
+		t.Fatal(err)
 	}
 	return string(b)
 }
 
-// TestProbe checks the types that the content of a device tells.
-func TestProbe(t *testing.T) {
-	names := []string{"ext2", "ext3", "ext4", "iso9660", "udf"}
-	for _, s := range signatures {
-		if !slices.Contains(names, s.fstype) {
-			names = append(names, s.fstype)
+// TestGuess checks the type that mount finds on a device without -t.
+func TestGuess(t *testing.T) {
+	for _, tt := range []struct{ sample, fstype string }{
+		{"ext2", "ext2"}, {"ext4c", "ext4"}, {"fat12", "vfat"}, {"sqfs", "squashfs"}, {"erofs", "erofs"}, {"iso", "iso9660"}, {"udfcd", "udf"},
+	} {
+		w := newWorld(t)
+		w.disk("sdc", image(t, tt.sample))
+		if _, errs, st := w.do("mount", "/dev/sdc1", "/mnt/new"); errs != "" || st != 0 {
+			t.Errorf("%s: got %q, %d", tt.sample, errs, st)
+			continue
+		}
+		if got := w.last().Type; got != tt.fstype {
+			t.Errorf("%s: got the type %q, want %q", tt.sample, got, tt.fstype)
 		}
 	}
-	for _, name := range names {
-		if got := probe([]byte(image(t, name))); !slices.Equal(got, []string{name}) {
-			t.Errorf("%s: got %q", name, got)
+	// A device with two file systems is not one to guess about.
+	w := newWorld(t)
+	both := []byte(image(t, "iso"))
+	copy(both, image(t, "fat12")[:512])
+	copy(both[1024:], image(t, "ext2")[1024:4096])
+	w.disk("sdc", string(both))
+	if _, errs, st := w.do("mount", "/dev/sdc1", "/mnt/new"); !strings.Contains(errs, "more") || st != 32 {
+		t.Errorf("two file systems: got %q, %d", errs, st)
+	}
+	// The types of -o X-mount.auto-fstypes leave one of them.
+	if _, errs, st := w.do("mount", "-o", "X-mount.auto-fstypes=ext2", "/dev/sdc1", "/mnt/new"); errs != "" || st != 0 || w.last().Type != "ext2" {
+		t.Errorf("one type of two: got %q, %d", errs, st)
+	}
+}
+
+// TestTagWithoutLinks checks LABEL= and UUID= on a system without the links of
+// udev in /dev/disk.
+func TestTagWithoutLinks(t *testing.T) {
+	w := newWorld(t)
+	w.disk("sdc", image(t, "ext2"))
+	w.write("/etc/fstab", "LABEL=my_ext2 /mnt/new ext2 noauto 0 0\n")
+	for _, args := range [][]string{
+		{"mount", "LABEL=my_ext2", "/mnt/new"},
+		{"mount", "-L", "my_ext2", "/mnt/new"},
+		{"mount", "UUID=12345678-9ABC-DEF0-1234-56789ABCDEF0", "/mnt/new"},
+		{"mount", "-U", "12345678-9abc-def0-1234-56789abcdef0", "/mnt/new"},
+		{"mount", "/mnt/new"},
+	} {
+		w.m.requests = nil
+		if _, errs, st := w.do(args...); errs != "" || st != 0 || len(w.m.requests) != 1 {
+			t.Errorf("%q: got %q, %d, %+v", args, errs, st, w.m.requests)
+			continue
+		}
+		if r := w.last(); r.Source != "/dev/sdc1" || r.Type != "ext2" {
+			t.Errorf("%q: got %+v", args, r)
 		}
 	}
-	// A short or an empty content must not panic.
-	full := image(t, "ext4")
-	for _, n := range []int{0, 1, 3, 0x400, 0x43a, 0x467, 0x468, 0x8003} {
-		probe([]byte(full[:n]))
-	}
-	both := []byte(image(t, "ext4"))
-	copy(both, "XFSB")
-	if got := probe(both); len(got) != 2 {
-		t.Errorf("two file systems: got %q", got)
+	w.write("/proc/self/mountinfo", table+"99 25 8:33 / /mnt/new rw - ext2 /dev/sdc1 rw\n")
+	if _, errs, st := w.do("umount", "LABEL=my_ext2"); errs != "" || st != 0 || !slices.Equal(w.m.unmounts, []string{"/mnt/new"}) {
+		t.Errorf("umount: got %q, %d, %q", errs, st, w.m.unmounts)
 	}
 }
 
@@ -588,14 +614,14 @@ func TestProbe(t *testing.T) {
 func TestLoop(t *testing.T) {
 	setup := func(t *testing.T) *world {
 		w := newWorld(t)
-		w.write("/srv/image", image(t, "squashfs"))
-		w.write("/srv/disk", image(t, "ext4"))
+		w.write("/srv/image", image(t, "sqfs"))
+		w.write("/srv/disk", image(t, "ext4c"))
 		w.write("/srv/text", "hello")
 		return w
 	}
 	t.Run("a file with a file system", func(t *testing.T) {
 		w := setup(t)
-		w.write("/dev/loop7", image(t, "ext4"))
+		w.write("/dev/loop7", image(t, "ext4c"))
 		if out, errs, st := w.do("mount", "/srv/disk", "/mnt/new", "-v"); out != "mount: /srv/disk mounted on /mnt/new.\n" || errs != "" || st != 0 {
 			t.Fatalf("got %q, %q, %d", out, errs, st)
 		}
@@ -791,7 +817,7 @@ func TestBSD(t *testing.T) {
 		if err := w.mem.Remove("dev/sdb1"); err != nil {
 			t.Fatal(err)
 		}
-		w.write("/dev/sdb1", image(t, "vfat"))
+		w.write("/dev/sdb1", image(t, "fat12"))
 		if out, errs, st := w.do(test.args...); out != "" || errs != "" || st != 0 {
 			t.Errorf("%s, %q: got %q, %q, %d", test.system, test.args, out, errs, st)
 		}

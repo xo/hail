@@ -1,0 +1,46 @@
+# The cases of the applet losetup (D51). internal/cmd/appletgolden records the
+# answers of losetup of util-linux to them in golden/losetup.yaml. No case
+# reaches a loop device of the host: each one stops at a wrong use of the
+# flags. losetup_test.go sets up and lists the devices of a fake system, and
+# reference_test.go compares the lists with util-linux on a fake /sys.
+cases:
+  - {name: a find without a file and with --show, args: [losetup, -f, --show]}
+  - {name: a find with -r, args: [losetup, -f, -r]}
+  - {name: a find with -P, args: [losetup, -f, -P]}
+  - {name: a find with an offset, args: [losetup, -f, -o, "5"]}
+  - {name: a find with a size, args: [losetup, -f, --sizelimit, 5K]}
+  - {name: a find with two files, args: [losetup, -f, x, y]}
+  - {name: all and an offset, args: [losetup, -a, -o, "5"]}
+  - {name: a list and an offset, args: [losetup, -l, -o, "5"]}
+  - {name: a list and -r, args: [losetup, -l, -r]}
+  - {name: the devices of a file and a size, args: [losetup, -j, hail-none, --sizelimit, "5"]}
+  - {name: direct I/O and another action, args: [losetup, --direct-io, -c, hail-none]}
+  - {name: no device for -d, args: [losetup, -d]}
+  - {name: no device for -c, args: [losetup, -c]}
+  - {name: no device for --remove, args: [losetup, --remove]}
+  - {name: no device for -o, args: [losetup, -o, 1K]}
+  - {name: no device for -n, args: [losetup, -n]}
+  - {name: no device for -J and -n, args: [losetup, -J, -n]}
+  - {name: no device for -L, args: [losetup, -L]}
+  - {name: no device for --show, args: [losetup, --show]}
+  - {name: an offset that is no number, args: [losetup, -o, x]}
+  - {name: a size that is no number, args: [losetup, --sizelimit, 5Q]}
+  - {name: a size of a sector that is no number, args: [losetup, -b, x]}
+  - {name: an offset that is too large, args: [losetup, -o, 16E]}
+  - {name: a value of --direct-io that is not known, args: [losetup, --direct-io=x]}
+  - {name: --find and --all, args: [losetup, -f, -a]}
+  - {name: --find and --associated, args: [losetup, -f, -j, x]}
+  - {name: --associated and --all, args: [losetup, -j, x, -a]}
+  - {name: --detach and --detach-all, args: [losetup, -d, -D]}
+  - {name: --set-capacity and --detach, args: [losetup, -c, -d, x]}
+  - {name: --list and --find, args: [losetup, -l, -f]}
+  - {name: --list and --detach, args: [losetup, -l, -d, x]}
+  - {name: --find and --output, args: [losetup, -f, -O, NAME]}
+  - {name: --output and --set-capacity, args: [losetup, -O, NAME, -c, x]}
+  - {name: --remove and --all, args: [losetup, --remove, -a]}
+  - {name: --raw and --json, args: [losetup, -l, --raw, -J]}
+  - {name: an option that is not known, args: [losetup, -x]}
+  - {name: a long option that is not known, args: [losetup, --foo]}
+  - {name: a long option with two meanings, args: [losetup, --no]}
+  - {name: an option without its value, args: [losetup, -j]}
+  - {name: a long option without its value, args: [losetup, --loop-ref]}

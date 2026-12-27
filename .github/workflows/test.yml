@@ -147,6 +147,19 @@ jobs:
           (cd pattern && go test ./...)
           (cd regex && go test ./...)
 
+      # a loop device needs real root, which the machine of the job has. The
+      # machine is gone after the job (W289, W302). A test that skips is a
+      # fault here
+      - name: Test the loop devices as root
+        if: runner.os == 'Linux'
+        run: |
+          go test -c -o "$RUNNER_TEMP/losetup.test" ./applets/losetup
+          go test -c -o "$RUNNER_TEMP/mount.test" ./applets/mount
+          (cd applets/losetup && ../../contrib/contain.sh sudo HAIL_TEST_LOOP=1 timeout 120 "$RUNNER_TEMP/losetup.test" -test.v -test.run '^TestRealDevice$') | tee "$RUNNER_TEMP/loops.txt"
+          (cd applets/mount && ../../contrib/contain.sh sudo HAIL_TEST_MOUNT=1 timeout 120 "$RUNNER_TEMP/mount.test" -test.v -test.run '^TestLoopDevice$') | tee -a "$RUNNER_TEMP/loops.txt"
+          grep -q '^--- PASS: TestRealDevice' "$RUNNER_TEMP/loops.txt"
+          grep -q '^--- PASS: TestLoopDevice' "$RUNNER_TEMP/loops.txt"
+
       # the cases of scp and sftp start the sftp-server of OpenSSH by its
       # path in Arch Linux. Ubuntu has the program in another folder
       - name: Link the server of sftp

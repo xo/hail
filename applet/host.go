@@ -47,7 +47,9 @@ type Host struct {
 	Mounts Mounts
 	// Mounter mounts and unmounts file systems, for mount and umount.
 	Mounter Mounter
-	// Blocks lists the block devices, for lsblk. It is nil on Linux, which
+	// Loops sets up loop devices, for losetup and mount.
+	Loops Loops
+	// Blocks lists the block devices, for lsblk, blkid and findfs. It is nil on Linux, which
 	// has /sys/block.
 	Blocks Blocks
 	// PCI reads the devices of PCI, for lspci. It is nil on Linux, which has

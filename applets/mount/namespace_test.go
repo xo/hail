@@ -29,12 +29,16 @@ import (
 const (
 	stepsArg = "hail-mount-steps"
 	loopArg  = "hail-mount-loop"
+	tagArg   = "hail-mount-tag"
 )
 
 func init() {
 	runSteps = func(args []string) {
 		if len(args) == 5 && args[1] == loopArg {
 			os.Exit(loopSteps(args[2], args[3], args[4]))
+		}
+		if len(args) == 5 && args[1] == tagArg {
+			os.Exit(tagSteps(args[2], args[3], args[4]))
 		}
 		if len(args) == 5 && args[1] == stepsArg {
 			os.Exit(steps(args[2], args[3], args[4]))
@@ -222,6 +226,91 @@ func loopSteps(image, dir, outside string) int {
 	return 0
 }
 
+// tagSteps mounts the entries of an fstab that name a device by its label and
+// its UUID. The folder has a fake /sys and an image of an ext2. A user cannot
+// mount a block device in a namespace, so the entries have the type tmpfs,
+// which takes any device as its name.
+func tagSteps(which, dir, outside string) int {
+	ns, err := os.Readlink("/proc/self/ns/mnt")
+	if err != nil || ns == outside || os.Getpid() != 1 {
+		fmt.Fprintln(os.Stderr, "not in new namespaces")
+		return 2
+	}
+	enc := json.NewEncoder(os.Stdout)
+	for _, s := range tagCommands {
+		a := runStep(which, dir, s)
+		if a.Err == "" && s.do != nil {
+			if err := s.do(dir); err != nil {
+				a.Err = err.Error()
+			}
+		}
+		if enc.Encode(a) != nil {
+			return 1
+		}
+	}
+	return 0
+}
+
+// tagCommands are the commands of tagSteps. A function do runs after its
+// command here.
+var tagCommands = []step{
+	{args: words("mount -t tmpfs dev /dev"), do: func(dir string) error {
+		b, err := os.ReadFile(filepath.Join(dir, "image"))
+		if err != nil {
+			return err
+		}
+		return os.WriteFile("/dev/hail1", b, 0o600)
+	}},
+	{args: words("mount --rbind $D/sys /sys")},
+	{args: words("mount -a -T $D/fstab"), mounts: []string{"$D/label rw,relatime tmpfs /dev/hail1", "$D/uuid rw,relatime tmpfs /dev/hail1"}},
+	{args: words("umount UUID=12345678-9ABC-DEF0-1234-56789abcdef0"), mounts: []string{"$D/label rw,relatime tmpfs /dev/hail1"}},
+	{args: words("umount LABEL=my_ext2"), mounts: nil},
+	{args: words("mount -T $D/fstab $D/uuid"), mounts: []string{"$D/uuid rw,relatime tmpfs /dev/hail1"}},
+	{args: words("mount LABEL=none $D/label -t tmpfs"), status: 1, mounts: []string{"$D/uuid rw,relatime tmpfs /dev/hail1"}},
+}
+
+// TestTagInNamespace mounts LABEL= and UUID= of an fstab with the calls of the
+// kernel, on a system without /dev/disk.
+func TestTagInNamespace(t *testing.T) {
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := mkdirs("sys/block/hail1", "label", "uuid")(dir); err != nil {
+		t.Fatal(err)
+	}
+	for name, data := range map[string]string{
+		"image": image(t, "ext2"), "sys/block/hail1/size": "2048\n",
+		"fstab": "LABEL=my_ext2 " + dir + "/label tmpfs size=1m 0 0\nUUID=12345678-9abc-def0-1234-56789abcdef0 " + dir + "/uuid tmpfs size=1m 0 0\n",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dec := json.NewDecoder(startIn(t, userNamespace(), tagArg, "applets", dir))
+	for i, s := range tagCommands {
+		var a answer
+		if err := dec.Decode(&a); err != nil {
+			t.Fatal(err)
+		}
+		if i == 0 && a.Status == 32 && strings.Contains(a.Output, "permission denied") {
+			t.Skipf("this host lets no user mount in a namespace: %s", a.Output)
+		}
+		if a.Err != "" || a.Status != s.status || !slices.Equal(a.Mounts, s.mounts) {
+			t.Errorf("%q: got %+v, want the status %d and the mounts %q", s.args, a, s.status, s.mounts)
+		}
+	}
+}
+
+// userNamespace returns a new user namespace in which the user is root.
+func userNamespace() *proc.Namespaces {
+	return &proc.Namespaces{
+		Clone:  syscall.CLONE_NEWUSER,
+		UIDMap: []proc.IDMap{{Inner: 0, Outer: os.Geteuid(), Count: 1}},
+		GIDMap: []proc.IDMap{{Inner: 0, Outer: os.Getegid(), Count: 1}},
+	}
+}
+
 func runStep(which, dir string, s step) (a answer) {
 	args := slices.Clone(s.args)
 	for i := range args {
@@ -313,11 +402,7 @@ func inNamespaces(t *testing.T, which string) []answer {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dec := json.NewDecoder(startIn(t, &proc.Namespaces{
-		Clone:  syscall.CLONE_NEWUSER,
-		UIDMap: []proc.IDMap{{Inner: 0, Outer: os.Geteuid(), Count: 1}},
-		GIDMap: []proc.IDMap{{Inner: 0, Outer: os.Getegid(), Count: 1}},
-	}, stepsArg, which, dir))
+	dec := json.NewDecoder(startIn(t, userNamespace(), stepsArg, which, dir))
 	var list []answer
 	for range realSteps {
 		var a answer

@@ -11,7 +11,9 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/disks"
 	"github.com/xo/hail/applets/internal/mounts"
+	"github.com/xo/hail/applets/internal/superblock"
 	"github.com/xo/hail/vfs"
 )
 
@@ -24,6 +26,8 @@ type reader struct {
 	o   *options
 	// root is the folder of --sysroot, or "".
 	root string
+	// disks reads the content of a device.
+	disks *disks.Reader
 	// devs holds the whole devices, by their names in the kernel.
 	devs map[string]*device
 	// mounts and swaps hold the mounts and the swaps, once read.
@@ -62,7 +66,7 @@ type device struct {
 
 // newReader returns a reader for the flags o.
 func newReader(inv *applet.Invocation, o *options) *reader {
-	return &reader{inv: inv, o: o, root: o.sysroot, devs: make(map[string]*device)}
+	return &reader{inv: inv, o: o, root: o.sysroot, disks: disks.New(inv), devs: make(map[string]*device)}
 }
 
 // sys returns the path p of the system, under the root.
@@ -688,6 +692,9 @@ type props struct {
 	partType, partUUID, partFlags, partN                      string
 	model, wwn, serial, idLink                                string
 	mode, owner, group                                        string
+	// unread is true when udev knows nothing about the device, and lsblk did
+	// not read its content.
+	unread bool
 }
 
 // properties returns the properties of d, once read.
@@ -709,8 +716,40 @@ func (d *device) properties() *props {
 	b, err := d.r.readFile("/run/udev/data/b" + strconv.FormatUint(d.maj, 10) + ":" + strconv.FormatUint(d.min, 10))
 	if err == nil {
 		d.props.readUdev(b)
+	} else {
+		d.props.unread = true
 	}
 	return d.props
+}
+
+// content returns the properties of d with those of its content. Without the
+// database of udev it reads the device itself, when the user can read it.
+func (d *device) content() *props {
+	p := d.properties()
+	if !p.unread {
+		return p
+	}
+	p.unread = false
+	disk, err := d.r.disks.Open(d.path())
+	if err != nil {
+		return p
+	}
+	defer disk.Close()
+	tags, _ := disk.Tags()
+	p.fsType, p.fsVersion = superblock.Get(tags, "TYPE"), superblock.Get(tags, "VERSION")
+	p.label, p.uuid = superblock.Get(tags, "LABEL"), superblock.Get(tags, "UUID")
+	p.ptType, p.ptUUID = superblock.Get(tags, "PTTYPE"), superblock.Get(tags, "PTUUID")
+	if e, ok := disk.Entry(); ok {
+		p.partLabel, p.partUUID, p.partType = e.Name, e.UUID, e.Type
+		p.partN = strconv.Itoa(e.Number)
+		if e.Flags != 0 {
+			p.partFlags = "0x" + strconv.FormatUint(e.Flags, 16)
+		}
+		if p.ptType == "" {
+			p.ptType = e.Scheme
+		}
+	}
+	return p
 }
 
 // readFile reads the lines KEY=VALUE of the file of a device. The first

@@ -4,11 +4,9 @@ package applet
 
 import (
 	"errors"
-	"fmt"
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"golang.org/x/sys/unix"
 )
@@ -20,12 +18,6 @@ const (
 	msNoSymFollow        = 0x100
 	maxFsconfigValue     = 255
 	maxMountMessages     = 16
-	maxLoopTries         = 16
-	loopRetryWait        = 20 * time.Millisecond
-	loopFlagReadOnly     = 1
-	loopFlagAutoclear    = 4
-	loopDirectory        = "/dev/loop"
-	loopControl          = "/dev/loop-control"
 	emptyPathNoAutomount = unix.AT_EMPTY_PATH | unix.AT_NO_AUTOMOUNT
 )
 
@@ -502,112 +494,4 @@ func (systemMounter) Unmount(target string, how UnmountFlags) error {
 		flags |= unix.MNT_DETACH
 	}
 	return unix.Unmount(target, flags)
-}
-
-// AttachLoop takes a free loop device and connects the file to it.
-func (systemMounter) AttachLoop(r LoopRequest) (Loop, error) {
-	readOnly := r.ReadOnly
-	how := unix.OpenHow{Flags: unix.O_RDWR | unix.O_CLOEXEC, Resolve: unix.RESOLVE_NO_SYMLINKS}
-	if readOnly {
-		how.Flags = unix.O_RDONLY | unix.O_CLOEXEC
-	}
-	open := func() (int, error) {
-		fd, err := unix.Openat2(unix.AT_FDCWD, r.File, &how)
-		if errors.Is(err, unix.ENOSYS) {
-			return unix.Open(r.File, int(how.Flags)|unix.O_NOFOLLOW, 0)
-		}
-		return fd, err
-	}
-	file, err := retryInt(open)
-	if !readOnly && (errors.Is(err, unix.EROFS) || errors.Is(err, unix.EACCES)) {
-		readOnly = true
-		how.Flags = unix.O_RDONLY | unix.O_CLOEXEC
-		file, err = retryInt(open)
-	}
-	if err != nil {
-		return Loop{}, fmt.Errorf("open: %w", err)
-	}
-	defer unix.Close(file)
-	// Another process can take the free device first, so this tries again.
-	for try := range maxLoopTries {
-		if try > 0 {
-			time.Sleep(loopRetryWait)
-		}
-		device := r.Device
-		if device == "" {
-			if device, err = freeLoop(); err != nil {
-				return Loop{}, err
-			}
-		}
-		var fd int
-		if fd, err = connectLoop(device, file, readOnly, r); err == nil {
-			return Loop{Path: device, ReadOnly: readOnly, Close: func() error { return unix.Close(fd) }}, nil
-		}
-		if !errors.Is(err, unix.EBUSY) || r.Device != "" {
-			break
-		}
-	}
-	return Loop{}, err
-}
-
-// freeLoop returns the path of a loop device that no file is connected to.
-func freeLoop() (string, error) {
-	fd, err := unix.Open(loopControl, unix.O_RDWR|unix.O_CLOEXEC, 0)
-	if err != nil {
-		return "", fmt.Errorf("%s: %w", loopControl, err)
-	}
-	defer unix.Close(fd)
-	n, err := unix.IoctlRetInt(fd, unix.LOOP_CTL_GET_FREE)
-	if err != nil {
-		return "", fmt.Errorf("LOOP_CTL_GET_FREE: %w", err)
-	}
-	return loopDirectory + strconv.Itoa(n), nil
-}
-
-// connectLoop connects the open file to the loop device, and returns the open
-// device. The device disconnects itself after its last user.
-func connectLoop(device string, file int, readOnly bool, r LoopRequest) (int, error) {
-	mode := unix.O_RDWR
-	if readOnly {
-		mode = unix.O_RDONLY
-	}
-	fd, err := unix.Open(device, mode|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
-	if err != nil {
-		return -1, fmt.Errorf("%s: %w", device, err)
-	}
-	config := unix.LoopConfig{Fd: uint32(file)}
-	config.Info.Offset, config.Info.Sizelimit = r.Offset, r.SizeLimit
-	config.Info.Flags = loopFlagAutoclear
-	if readOnly {
-		config.Info.Flags |= loopFlagReadOnly
-	}
-	copy(config.Info.File_name[:len(config.Info.File_name)-1], r.File)
-	err = unix.IoctlLoopConfigure(fd, &config)
-	// Linux 5.8 added LOOP_CONFIGURE. An older kernel needs two calls.
-	if errors.Is(err, unix.EINVAL) || errors.Is(err, unix.ENOTTY) || errors.Is(err, unix.ENOSYS) {
-		if err = unix.IoctlSetInt(fd, unix.LOOP_SET_FD, file); err == nil {
-			if err = unix.IoctlLoopSetStatus64(fd, &config.Info); err != nil {
-				_ = unix.IoctlSetInt(fd, unix.LOOP_CLR_FD, 0)
-			}
-		}
-	}
-	if err != nil {
-		unix.Close(fd)
-		return -1, fmt.Errorf("%s: %w", device, err)
-	}
-	return fd, nil
-}
-
-// DetachLoop sends LOOP_CLR_FD. A device that the kernel cleared itself has
-// no file, which is no error.
-func (systemMounter) DetachLoop(path string) error {
-	fd, err := unix.Open(path, unix.O_RDONLY|unix.O_CLOEXEC|unix.O_NOFOLLOW, 0)
-	if err != nil {
-		return fmt.Errorf("open: %w", err)
-	}
-	defer unix.Close(fd)
-	if err := unix.IoctlSetInt(fd, unix.LOOP_CLR_FD, 0); err != nil && !errors.Is(err, unix.ENXIO) {
-		return fmt.Errorf("LOOP_CLR_FD: %w", err)
-	}
-	return nil
 }

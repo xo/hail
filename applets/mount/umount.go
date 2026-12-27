@@ -9,6 +9,7 @@ import (
 	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/loops"
 	"github.com/xo/hail/applets/internal/mounts"
 	"github.com/xo/ox"
 )
@@ -300,7 +301,7 @@ func (u *umounter) umount(p place) int {
 		return u.explain(p, err)
 	}
 	if u.detach && !u.fake && strings.HasPrefix(source, "/dev/loop") {
-		if err := u.inv.Host.Mounter.DetachLoop(source); err != nil {
+		if err := loops.Detach(u.inv, source); err != nil {
 			u.inv.Errorf("%s: failed to free the loop device: %s.", u.show(source), applet.ErrorText(applet.Unwrap(err)))
 			return statusUsage
 		}

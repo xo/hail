@@ -30,6 +30,7 @@ func SystemHost() Host {
 		Params:   hostParams(),
 		Mounts:   hostMounts(),
 		Mounter:  hostMounter(),
+		Loops:    hostLoops(),
 		Blocks:   hostBlocks(),
 		PCI:      hostPCI(),
 		USB:      hostUSB(),

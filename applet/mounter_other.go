@@ -20,11 +20,3 @@ func (systemMounter) Mount(MountRequest) error {
 func (systemMounter) Unmount(string, UnmountFlags) error {
 	return fmt.Errorf("unmount: %w", unsupported)
 }
-
-func (systemMounter) AttachLoop(LoopRequest) (Loop, error) {
-	return Loop{}, fmt.Errorf("loop device: %w", unsupported)
-}
-
-func (systemMounter) DetachLoop(string) error {
-	return fmt.Errorf("loop device: %w", unsupported)
-}

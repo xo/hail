@@ -1,0 +1,164 @@
+# The answers of losetup from util-linux 2.42.4 to the cases in testdata/applets/losetup.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: losetup from util-linux 2.42.4
+cases:
+- name: a find without a file and with --show
+  stdout: ""
+  stderr: "losetup: the options --{sizelimit,partscan,read-only,show} are allowed during loop device setup only\n"
+  status: 1
+- name: a find with -r
+  stdout: ""
+  stderr: "losetup: the options --{sizelimit,partscan,read-only,show} are allowed during loop device setup only\n"
+  status: 1
+- name: a find with -P
+  stdout: ""
+  stderr: "losetup: the options --{sizelimit,partscan,read-only,show} are allowed during loop device setup only\n"
+  status: 1
+- name: a find with an offset
+  stdout: ""
+  stderr: "losetup: the option --offset is not allowed in this context\n"
+  status: 1
+- name: a find with a size
+  stdout: ""
+  stderr: "losetup: the options --{sizelimit,partscan,read-only,show} are allowed during loop device setup only\n"
+  status: 1
+- name: a find with two files
+  stdout: ""
+  stderr: "losetup: unexpected arguments\n"
+  status: 1
+- name: all and an offset
+  stdout: ""
+  stderr: "losetup: the option --offset is not allowed in this context\n"
+  status: 1
+- name: a list and an offset
+  stdout: ""
+  stderr: "losetup: the option --offset is not allowed in this context\n"
+  status: 1
+- name: a list and -r
+  stdout: ""
+  stderr: "losetup: the options --{sizelimit,partscan,read-only,show} are allowed during loop device setup only\n"
+  status: 1
+- name: the devices of a file and a size
+  stdout: ""
+  stderr: "losetup: the options --{sizelimit,partscan,read-only,show} are allowed during loop device setup only\n"
+  status: 1
+- name: direct I/O and another action
+  stdout: ""
+  stderr: "losetup: the options --{sizelimit,partscan,read-only,show} are allowed during loop device setup only\n"
+  status: 1
+- name: no device for -d
+  stdout: ""
+  stderr: "losetup: no loop device specified\n"
+  status: 1
+- name: no device for -c
+  stdout: ""
+  stderr: "losetup: no loop device specified\n"
+  status: 1
+- name: no device for --remove
+  stdout: ""
+  stderr: "losetup: no loop device specified\n"
+  status: 1
+- name: no device for -o
+  stdout: ""
+  stderr: "losetup: no loop device specified\n"
+  status: 1
+- name: no device for -n
+  stdout: ""
+  stderr: "losetup: no loop device specified\n"
+  status: 1
+- name: no device for -J and -n
+  stdout: ""
+  stderr: "losetup: no loop device specified\n"
+  status: 1
+- name: no device for -L
+  stdout: ""
+  stderr: "losetup: no loop device specified\n"
+  status: 1
+- name: no device for --show
+  stdout: ""
+  stderr: "losetup: no loop device specified\n"
+  status: 1
+- name: an offset that is no number
+  stdout: ""
+  stderr: "losetup: failed to parse offset: 'x': Invalid argument\n"
+  status: 1
+- name: a size that is no number
+  stdout: ""
+  stderr: "losetup: failed to parse size: '5Q': Invalid argument\n"
+  status: 1
+- name: a size of a sector that is no number
+  stdout: ""
+  stderr: "losetup: failed to parse logical block size: 'x': Invalid argument\n"
+  status: 1
+- name: an offset that is too large
+  stdout: ""
+  stderr: "losetup: failed to parse offset: '16E': Numerical result out of range\n"
+  status: 1
+- name: a value of --direct-io that is not known
+  stdout: ""
+  stderr: "losetup: unsupported argument: x\n"
+  status: 1
+- name: --find and --all
+  stdout: ""
+  stderr: "losetup: options --find and --all cannot be combined\n"
+  status: 1
+- name: --find and --associated
+  stdout: ""
+  stderr: "losetup: options --find and --associated cannot be combined\n"
+  status: 1
+- name: --associated and --all
+  stdout: ""
+  stderr: "losetup: options --associated and --all cannot be combined\n"
+  status: 1
+- name: --detach and --detach-all
+  stdout: ""
+  stderr: "losetup: options --detach and --detach-all cannot be combined\n"
+  status: 1
+- name: --set-capacity and --detach
+  stdout: ""
+  stderr: "losetup: options --set-capacity and --detach cannot be combined\n"
+  status: 1
+- name: --list and --find
+  stdout: ""
+  stderr: "losetup: options --list and --find cannot be combined\n"
+  status: 1
+- name: --list and --detach
+  stdout: ""
+  stderr: "losetup: options --list and --detach cannot be combined\n"
+  status: 1
+- name: --find and --output
+  stdout: ""
+  stderr: "losetup: options --find and --output cannot be combined\n"
+  status: 1
+- name: --output and --set-capacity
+  stdout: ""
+  stderr: "losetup: options --output and --set-capacity cannot be combined\n"
+  status: 1
+- name: --remove and --all
+  stdout: ""
+  stderr: "losetup: options --remove and --all cannot be combined\n"
+  status: 1
+- name: --raw and --json
+  stdout: ""
+  stderr: "losetup: options --raw and --json cannot be combined\n"
+  status: 1
+- name: an option that is not known
+  stdout: ""
+  stderr: "losetup: invalid option -- 'x'\nTry 'losetup --help' for more information.\n"
+  status: 1
+- name: a long option that is not known
+  stdout: ""
+  stderr: "losetup: unrecognized option '--foo'\nTry 'losetup --help' for more information.\n"
+  status: 1
+- name: a long option with two meanings
+  stdout: ""
+  stderr: "losetup: option '--no' is ambiguous; possibilities: '--nooverlap' '--noheadings'\nTry 'losetup --help' for more information.\n"
+  status: 1
+- name: an option without its value
+  stdout: ""
+  stderr: "losetup: option requires an argument -- 'j'\nTry 'losetup --help' for more information.\n"
+  status: 1
+- name: a long option without its value
+  stdout: ""
+  stderr: "losetup: option '--loop-ref' requires an argument\nTry 'losetup --help' for more information.\n"
+  status: 1

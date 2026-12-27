@@ -1,16 +1,15 @@
 package mount
 
 import (
-	"encoding/binary"
 	"errors"
-	"io"
-	"io/fs"
-	"slices"
-	"strconv"
+	"math"
 	"strings"
+	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/loops"
 	"github.com/xo/hail/applets/internal/mounts"
+	"github.com/xo/hail/applets/internal/superblock"
 	"github.com/xo/hail/applets/realpath"
 )
 
@@ -26,16 +25,7 @@ func (c *caller) resolveTag(s string) (string, error) {
 	if !ok {
 		return s, nil
 	}
-	names := []string{value}
-	if tag == "UUID" || tag == "PARTUUID" {
-		names = append(names, strings.ToLower(value), strings.ToUpper(value))
-	}
-	for _, name := range names {
-		if p, err := mounts.TagDevice(c.inv, tag, name); err == nil {
-			return p, nil
-		}
-	}
-	return "", mounts.ErrNoTag
+	return mounts.FindTag(c.ctx, c.inv, c.disks, tag, value)
 }
 
 // devicePath returns the path of the device or of the file s without a
@@ -59,109 +49,39 @@ func remoteType(source string) string {
 	return ""
 }
 
-// signature is a fixed text at a fixed place of a file system.
-type signature struct {
-	fstype string
-	at     int
-	text   string
-}
-
-// signatures holds the texts that name a file system or another content.
-var signatures = []signature{
-	{"xfs", 0, "XFSB"},
-	{"btrfs", 0x10040, "_BHRfS_M"},
-	{"squashfs", 0, "hsqs"},
-	{"erofs", 0x400, "\xe2\xe1\xf5\xe0"},
-	{"f2fs", 0x400, "\x10\x20\xf5\xf2"},
-	{"exfat", 3, "EXFAT   "},
-	{"ntfs", 3, "NTFS    "},
-	{"vfat", 82, "FAT32   "},
-	{"vfat", 54, "FAT16   "},
-	{"vfat", 54, "FAT12   "},
-	{"jfs", 0x8000, "JFS1"},
-	{"hfsplus", 0x400, "H+\x00\x04"},
-	{"hfsplus", 0x400, "HX\x00\x05"},
-	{"apfs", 32, "NXSB"},
-	{"romfs", 0, "-rom1fs-"},
-	{"cramfs", 0, "\x45\x3d\xcd\x28"},
-	{"crypto_LUKS", 0, "LUKS\xba\xbe"},
-	{"swap", 4086, "SWAPSPACE2"},
-}
-
-// probeSize is how much of a device probe reads.
-const probeSize = 0x10000 + 0x1000
-
-// The features of ext2 that ext3 and ext4 add to. An unknown feature makes
-// the file system an ext4.
-const (
-	extCompatJournal = 0x4
-	extIncompatOld   = 0x2 | 0x4 | 0x10
-	extROCompatOld   = 0x1 | 0x2 | 0x4
-	extJournalDevice = 0x8
-)
-
-// probe returns the types whose signature the content b has. A device with
-// the rest of an old file system can have two.
-func probe(b []byte) []string {
-	var list []string
-	has := func(at int, text string) bool {
-		return at+len(text) <= len(b) && string(b[at:at+len(text)]) == text
+// probeFile returns the types of what the file or the device p holds, from
+// offset. A device with the rest of an old file system can have two. skip
+// reports whether a type does not count.
+func (c *caller) probeFile(p string, offset uint64, skip func(fstype string) bool) ([]string, error) {
+	if offset > math.MaxInt64 {
+		return nil, syscall.EINVAL
 	}
-	for _, s := range signatures {
-		if has(s.at, s.text) && !slices.Contains(list, s.fstype) {
-			list = append(list, s.fstype)
-		}
-	}
-	const super = 0x400
-	if len(b) >= super+0x68 && binary.LittleEndian.Uint16(b[super+0x38:]) == 0xef53 {
-		compat := binary.LittleEndian.Uint32(b[super+0x5c:])
-		incompat := binary.LittleEndian.Uint32(b[super+0x60:])
-		roCompat := binary.LittleEndian.Uint32(b[super+0x64:])
-		switch {
-		case incompat&extJournalDevice != 0:
-			list = append(list, "jbd")
-		case incompat&^extIncompatOld != 0, roCompat&^extROCompatOld != 0:
-			list = append(list, "ext4")
-		case compat&extCompatJournal != 0:
-			list = append(list, "ext3")
-		default:
-			list = append(list, "ext2")
-		}
-	}
-	// A disc starts with a list of descriptors of 2048 bytes. A disc with
-	// both formats is read as UDF.
-	disc := ""
-	for at := 0x8001; has(at, "CD001") || has(at, "BEA01") || has(at, "NSR02") || has(at, "NSR03") || has(at, "TEA01"); at += 2048 {
-		if has(at, "NSR0") {
-			disc = "udf"
-		} else if disc == "" && has(at, "CD001") {
-			disc = "iso9660"
-		}
-	}
-	if disc != "" {
-		list = append(list, disc)
-	}
-	return list
-}
-
-// probeFile reads the start of the file system in the file p, from offset.
-func probeFile(inv *applet.Invocation, p string, offset uint64) ([]string, error) {
-	f, err := inv.Open(p)
+	d, err := c.disks.Open(p)
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
-	b := make([]byte, probeSize)
-	n := 0
-	if r, ok := f.(io.ReaderAt); ok && offset <= 1<<62 {
-		n, err = r.ReadAt(b, int64(offset))
-	} else if offset == 0 {
-		n, err = io.ReadFull(f, b)
+	defer d.Close()
+	o := superblock.Options{Offset: int64(offset)}
+	if skip != nil {
+		o.Skip = func(fstype, _ string) bool { return skip(fstype) }
 	}
-	if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
+	res, err := d.Probe(o)
+	many, isMany := errors.AsType[*superblock.AmbiguousError](err)
+	switch {
+	case isMany:
+		var list []string
+		for _, content := range many.Contents {
+			list = append(list, content.Type)
+		}
+		return list, nil
+	case errors.Is(err, superblock.ErrNone):
+		return nil, nil
+	case err != nil:
 		return nil, err
+	case res.Content == nil:
+		return nil, nil
 	}
-	return probe(b[:n]), nil
+	return []string{res.Content.Type}, nil
 }
 
 // kernelTypes returns the types that mount tries when the device does not
@@ -220,77 +140,12 @@ func (c *caller) needsNoDevice(fstype string) bool {
 // attachLoop connects the file p to a loop device for the plan, or finds the
 // device that shows the same part of the file already.
 func (c *caller) attachLoop(p string, pl *plan) (applet.Loop, error) {
-	used, err := c.usedLoop(p, pl)
+	used, err := loops.Find(c.inv, p, pl.offset, pl.sizeLimit)
 	if err != nil || used.Path != "" {
 		return used, err
 	}
-	m := c.inv.Host.Mounter
-	if m == nil {
+	if c.inv.Host.Loops == nil {
 		return applet.Loop{}, errors.ErrUnsupported
 	}
-	return m.AttachLoop(applet.LoopRequest{File: p, Device: pl.loopDevice, Offset: pl.offset, SizeLimit: pl.sizeLimit, ReadOnly: pl.readOnly})
-}
-
-// errOverlap is the error of a file with another loop device on a part of
-// it. Two file systems on the same bytes destroy each other.
-var errOverlap = errors.New("overlapping loop device")
-
-// loopDevices calls f with the name, such as loop0, of each loop device that
-// has a file, and with the path of the file, until f returns false.
-func (c *caller) loopDevices(f func(name, file string) bool) {
-	fsys, name, err := c.inv.Resolve("/sys/block")
-	if err != nil {
-		return
-	}
-	entries, err := fs.ReadDir(fsys, name)
-	if err != nil {
-		return
-	}
-	for _, e := range entries {
-		if !strings.HasPrefix(e.Name(), "loop") {
-			continue
-		}
-		if file, ok := c.loopAttr(e.Name(), "loop/backing_file"); ok && !f(e.Name(), file) {
-			return
-		}
-	}
-}
-
-func (c *caller) loopAttr(device, name string) (string, bool) {
-	s, err := readFile(c.inv, "/sys/block/"+device+"/"+name, 1<<16)
-	return strings.TrimSuffix(s, "\n"), err == nil
-}
-
-func (c *caller) usedLoop(p string, pl *plan) (found applet.Loop, err error) {
-	number := func(device, name string) uint64 {
-		s, _ := c.loopAttr(device, name)
-		n, _ := strconv.ParseUint(s, 10, 64)
-		return n
-	}
-	c.loopDevices(func(device, file string) bool {
-		if file != p {
-			return true
-		}
-		offset, size := number(device, "loop/offset"), number(device, "loop/sizelimit")
-		if offset != pl.offset || size != pl.sizeLimit {
-			if (size == 0 || pl.offset < offset+size) && (pl.sizeLimit == 0 || offset < pl.offset+pl.sizeLimit) {
-				err = errOverlap
-				return false
-			}
-			return true
-		}
-		// The open device keeps its file until the mount holds it.
-		f, openErr := c.inv.Open("/dev/" + device)
-		if openErr != nil {
-			err = openErr
-			return false
-		}
-		if again, ok := c.loopAttr(device, "loop/backing_file"); !ok || again != p {
-			f.Close()
-			return true
-		}
-		found = applet.Loop{Path: "/dev/" + device, ReadOnly: number(device, "ro") == 1, Close: f.Close}
-		return false
-	})
-	return found, err
+	return c.inv.Host.Loops.Attach(applet.LoopRequest{File: p, Device: pl.loopDevice, Offset: pl.offset, SizeLimit: pl.sizeLimit, ReadOnly: pl.readOnly})
 }

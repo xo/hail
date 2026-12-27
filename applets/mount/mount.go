@@ -25,6 +25,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/disks"
 	"github.com/xo/hail/applets/internal/mounts"
 	"github.com/xo/ox"
 )
@@ -43,6 +44,8 @@ const (
 type caller struct {
 	ctx context.Context
 	inv *applet.Invocation
+	// disks reads the devices for a tag and for the type auto.
+	disks *disks.Reader
 	// system is the name of the system, as uname gives it.
 	system string
 	// table holds the mounts, once read.
@@ -66,7 +69,7 @@ type caller struct {
 }
 
 func newCaller(ctx context.Context, inv *applet.Invocation) *caller {
-	c := &caller{ctx: ctx, inv: inv, outTTY: inv.IsTerminal(1), errTTY: inv.IsTerminal(2)}
+	c := &caller{ctx: ctx, inv: inv, disks: disks.New(inv), outTTY: inv.IsTerminal(1), errTTY: inv.IsTerminal(2)}
 	if s := inv.Host.System; s != nil {
 		if u, err := s.Uname(); err == nil {
 			c.system = u.Sysname

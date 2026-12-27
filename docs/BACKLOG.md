@@ -5350,7 +5350,7 @@ the work, and are not the tiers of D47.
 | B | `lsns`, `lsmem` | Done (W287). `/proc/PID/ns`, and `/sys/devices/system/memory`. |
 | B | `lspci`, `lsusb`, `lsscsi` | Done (W288, W301). They read `pci.ids` and `usb.ids` of the system, and use the copy in hail when there is none (D125). |
 | C | `mount`, `umount` | Done (W289). The options of util-linux, and `fstab`. Most uses need root. |
-| C | `losetup`, `blkid`, `findfs` | The options of util-linux, and a probe of superblocks. Most uses need root. |
+| C | `losetup`, `blkid`, `findfs` | Done (W302). The options of util-linux, and one probe of superblocks that `mount` and `lsblk` share. |
 | C | `nsenter` | A way to call `setns` before Go starts its threads (D57). |
 | C | `lzop`, `unlzop`, `lzopcat` | A compressor of LZO in pure Go. |
 
@@ -5737,8 +5737,10 @@ Left for later:
 Left for later:
 
 - Loop devices and real disks need root. `TestLoopDevice` runs only as root with
-  `HAIL_TEST_MOUNT=1`, and did not run yet. The other tests use a host in memory.
-- `TestRealMount` does the same for macOS and the BSD systems, and did not run yet.
+  `HAIL_TEST_MOUNT=1`, which the job for Linux in `test.yml` does. The other tests use
+  a host in memory.
+- `TestRealMount` does the same for macOS and the BSD systems. It passed on FreeBSD,
+  NetBSD and OpenBSD on 2026-12-27, and did not run on macOS.
 - `X-mount.subdir`, `X-mount.idmap`, `-N` and the file `/run/mount/utab`.
 
 ## W290. The applet gpgv: Done
@@ -5921,3 +5923,30 @@ Windows and the BSD systems.
 - `internal/idlist` packs and unpacks them.
 - `TestCarried` in `applets/lspci` and `applets/lsusb` makes sure that a list of the
   system comes first.
+
+## W302. The applets blkid, findfs and losetup: Done
+
+The three applets are from tier C of W260, and follow util-linux 2.42.4. "blkid, findfs
+and losetup" in [APPLETS.md](APPLETS.md) says what each does on each system, which types
+`blkid` knows, and what differs.
+
+- `applets/internal/superblock` finds what a disk or an image holds. The folder
+  `samples` holds 58 small images, packed. Most come from the `mkfs` programs of Arch
+  Linux. The images of LVM2, md, ZFS, romfs, HFS+ and APFS are written by hand, because
+  their programs need root or do not exist for Linux.
+- `TestReference` compares each sample with `blkid` of util-linux. `TestReferenceDamage`
+  does this for random changes of the samples.
+- `applets/internal/disks` lists the devices and finds a tag. `mount`, `umount` and
+  `findfs` no longer need the links of udev for `LABEL=` and `UUID=`. `lsblk` reads the
+  content of a device that udev does not know.
+- `mount` had a small probe of its own, which is gone.
+- `applet.Host` has the new part `Loops`, which holds the calls of the loop devices.
+  `mount -o loop` made them through `Mounter` before.
+
+Left for later:
+
+- `TestRealDevice` in `applets/losetup` sets up a loop device of the kernel. It needs root
+  and `HAIL_TEST_LOOP=1`, which the job for Linux in `test.yml` does. The other tests use
+  a host in memory.
+- No test read a real disk. That needs root too.
+- The types that APPLETS.md lists as missing.

@@ -233,8 +233,15 @@ var hail = &policy{
 			pkg:   "github.com/xo/hail/applet",
 			files: []string{"mounter_bsd.go", "mounter_freebsd.go", "mounter_linux.go", "mounter_other.go", "mountflags_darwin.go", "mountflags_dragonfly.go", "mountflags_freebsd.go", "mountflags_netbsd.go", "mountflags_openbsd.go"},
 			rules: []string{"system", "process", "import", "unsafe", "clock"},
-			reason: "these files are the part Mounter of Host (W289), which a test replaces. They make the calls that mount, unmount and set up a loop device. " +
-				"The calls fsconfig and nmount take pointers that golang.org/x/sys/unix has no wrapper for, and a loop device that another process took needs a short wait",
+			reason: "these files are the part Mounter of Host (W289), which a test replaces. They make the calls that mount and unmount. " +
+				"The calls fsconfig and nmount take pointers that golang.org/x/sys/unix has no wrapper for",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"loops_linux.go"},
+			rules: []string{"system", "process", "import", "clock"},
+			reason: "this file is the part Loops of Host (W302), which a test replaces. It makes the calls that set up a loop device for losetup and mount, " +
+				"and a device that another process took needs a short wait",
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",

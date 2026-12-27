@@ -14,12 +14,6 @@ type Mounter interface {
 	// Unmount unmounts the file system on target. It does not follow a
 	// symbolic link at the end of target.
 	Unmount(target string, how UnmountFlags) error
-	// AttachLoop connects a file to a free loop device. The device goes
-	// away with its last user, so the caller keeps the device open with the
-	// result until the file system is mounted.
-	AttachLoop(r LoopRequest) (Loop, error)
-	// DetachLoop disconnects the file of the loop device at path.
-	DetachLoop(path string) error
 }
 
 // MountOp is what a [MountRequest] does.
@@ -180,26 +174,3 @@ const (
 	// kernel finish when nothing uses it.
 	UnmountLazy
 )
-
-// LoopRequest asks for a loop device: a block device whose content is a file.
-type LoopRequest struct {
-	// File is the path of the file, without a symbolic link.
-	File string
-	// Device is the path of the device to use, or empty for a free one.
-	Device string
-	// Offset is where the content starts in the file, and SizeLimit is its
-	// size, or 0 for all of it.
-	Offset, SizeLimit uint64
-	// ReadOnly opens the file only to read it.
-	ReadOnly bool
-}
-
-// Loop is a loop device that the process holds open.
-type Loop struct {
-	// Path is the path of the device.
-	Path string
-	// ReadOnly is true when the device cannot be written.
-	ReadOnly bool
-	// Close lets the device go.
-	Close func() error
-}

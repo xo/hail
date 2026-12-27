@@ -11,6 +11,7 @@ import (
 	"errors"
 	"io"
 	"math"
+	"strconv"
 	"strings"
 	"syscall"
 
@@ -102,4 +103,77 @@ func NumberError(inv *applet.Invocation, what, s string, err error) {
 		return
 	}
 	inv.Errorf("%s: '%s'", what, s)
+}
+
+// Size reads s as a number of bytes, as strtosize of util-linux reads it. A
+// suffix such as K, KiB or kb follows the number, where KB is 1000. A fraction
+// is only good with a suffix, as in 1.5K. It fails with syscall.ERANGE for a
+// number that is too large, and with syscall.EINVAL for one that it cannot
+// read.
+func Size(s string) (uint64, error) {
+	t := strings.TrimLeft(s, " \t\n\v\f\r")
+	t = strings.TrimPrefix(t, "+")
+	end := strings.IndexFunc(t, func(r rune) bool { return r < '0' || r > '9' })
+	base := 10
+	switch {
+	case len(t) > 2 && (t[:2] == "0x" || t[:2] == "0X"):
+		base, t = 16, t[2:]
+		end = strings.IndexFunc(t, func(r rune) bool { return !strings.ContainsRune("0123456789abcdefABCDEF", r) })
+	case len(t) > 1 && t[0] == '0' && t[1] >= '0' && t[1] <= '9':
+		base = 8
+		end = strings.IndexFunc(t, func(r rune) bool { return r < '0' || r > '7' })
+	}
+	if end < 0 {
+		end = len(t)
+	}
+	n, err := strconv.ParseUint(t[:end], base, 64)
+	if errors.Is(err, strconv.ErrRange) {
+		return 0, syscall.ERANGE
+	}
+	if err != nil {
+		return 0, syscall.EINVAL
+	}
+	t = t[end:]
+	fraction := ""
+	if strings.HasPrefix(t, ".") {
+		t = t[1:]
+		end := strings.IndexFunc(t, func(r rune) bool { return r < '0' || r > '9' })
+		if end < 0 {
+			// No suffix follows.
+			return 0, syscall.EINVAL
+		}
+		fraction, t = t[:min(end, 18)], t[end:]
+	}
+	if t == "" {
+		return n, nil
+	}
+	power := strings.IndexByte("KMGTPEZY", strings.ToUpper(t[:1])[0]) + 1
+	unit := uint64(1024)
+	switch t[1:] {
+	case "", "iB", "ib":
+	case "B", "b":
+		unit = 1000
+	default:
+		return 0, syscall.EINVAL
+	}
+	if power == 0 {
+		return 0, syscall.EINVAL
+	}
+	size := uint64(1)
+	for range power {
+		if size > math.MaxUint64/unit {
+			return 0, syscall.ERANGE
+		}
+		size *= unit
+	}
+	if n > math.MaxUint64/size {
+		return 0, syscall.ERANGE
+	}
+	n *= size
+	if fraction != "" {
+		// The digits after the point are a number, so this cannot fail.
+		f, _ := strconv.ParseFloat("0."+fraction, 64)
+		n += uint64(f * float64(size))
+	}
+	return n, nil
 }

@@ -167,6 +167,7 @@ On 2026-12-27 `lsof` (W286), `lsns` and `lsmem` (W287), `lspci`, `lsusb` and
 On 2026-12-27 the maintainer added `git` to that list, as a thin command line over
 a library (D124, W295).
 On 2026-12-27 the list `other` got `gpgv` (W290).
+The same day `blkid`, `findfs` and `losetup` moved from later to tier 3 (W302).
 `applets/manifest_test.go` fails on a name of either release with no row, when
 the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
 sources.
@@ -286,7 +287,7 @@ of coreutils are not repeated.
 | `ifconfig`, `route`, `arp`, `nameif`, `iptunnel` | Out | The older tools of net-tools, which iproute2 replaced. hail has `ip`. The maintainer took them out on 2026-12-26. |
 | `uuencode`, `uudecode` | 2 | The maintainer moved them to later on 2026-12-06, and asked for them on 2026-12-19 (W152). They follow GNU sharutils 4.15.2: the forms of uuencode and of base64, the mode in the header, and the messages of AutoOpts. "uuencode and uudecode" below lists what differs. |
 | `mount`, `umount` | 3 | They follow util-linux 2.42.4: the options, `fstab`, the helpers of a type, loop devices and the messages. "mount and umount" below says what each system has and what is off (W289). |
-| `blkid`, `findfs`, `losetup` | Later | `losetup` is a few system calls. `blkid` probes superblocks (W260, tier C). |
+| `blkid`, `findfs`, `losetup` | 3 | They follow util-linux 2.42.4. `blkid` reads the superblocks of 31 types and the tables dos and gpt, also of a file in the browser. `losetup` needs Linux. "blkid, findfs and losetup" below says what is off (W302). |
 | `lsblk` | 3 | It reads `/sys` and `/proc/self/mountinfo`, and has many columns and the formats of libsmartcols. "pstree and lsblk" below says what is off (W155). Outside Linux it is partial (W211). |
 | `init`, `linuxrc`, `runlevel`, `getty`, `login`, `su`, `sulogin`, `passwd`, `chpasswd`, `cryptpw`, `mkpasswd`, `adduser`, `addgroup`, `deluser`, `delgroup` | Out | Login, users and the first process. A fault there locks a system. |
 | `crond`, `crontab`, `syslogd`, `klogd`, `logread`, `httpd`, `ftpd`, `telnetd`, `tftpd`, `dnsd`, `inetd`, `tcpsvd`, `udpsvd`, `udhcpc`, `udhcpd`, `dhcprelay`, `dumpleases`, `zcip`, `fakeidentd`, `lpd`, `acpid`, `inotifyd`, `watchdog`, `ifplugd` | Out | Daemons. They run once, for a long time, so the shell saves nothing. |
@@ -703,10 +704,10 @@ need SELinux and the namespaces of a process.
 
 `lsblk` differs from util-linux in these ways:
 
-- It does not probe the superblocks with libblkid. The labels, the UUIDs
-  and the types of file systems come from the database of udev in
-  `/run/udev/data`, or from the files in `dev` under `--sysroot`, as
-  util-linux reads them there.
+- The labels, the UUIDs and the types of file systems come from the database
+  of udev in `/run/udev/data`, or from the files in `dev` under `--sysroot`,
+  as util-linux reads them there. Without udev, `lsblk` reads the superblocks
+  with the package of `blkid`, for a user who can read the device (W302).
 - It does not cut the columns to the width of the terminal.
 - It does not support `-A`, `-E`, `-M`, `-Q`, `-s`, `-T`, `-w`, `-x`,
   `--highlight`, `--ct`, `--ct-filter`, `--hyperlink` and
@@ -2131,12 +2132,12 @@ The applets differ from util-linux in these points:
 - They do not write `/run/mount/utab`. An option that only `mount` knows, such as
   `x-systemd.automount` or `uhelper=udisks2`, does not show in the list later. The
   applets read the file, so they know what `mount` of util-linux wrote there.
-- `LABEL=`, `UUID=`, `PARTLABEL=`, `PARTUUID=` and `ID=` need the links of udev in
-  `/dev/disk`. Without udev, `mount` does not find the device.
-- Without `-t`, `mount` knows the common file systems by their first bytes: ext2,
-  ext3, ext4, xfs, btrfs, squashfs, erofs, f2fs, exfat, ntfs, vfat, jfs, hfsplus,
-  apfs, romfs, cramfs, iso9660 and udf. For another one it tries each type of
-  `/etc/filesystems` and `/proc/filesystems`.
+- `ID=` needs the links of udev in `/dev/disk`. `LABEL=`, `UUID=`, `PARTLABEL=` and
+  `PARTUUID=` use these links too. Without a link, the applets read the devices, as
+  `findfs` does, which needs the right to read them.
+- Without `-t`, `mount` finds the type with the package of `blkid`. For a content
+  that this package does not know, it tries each type of `/etc/filesystems` and
+  `/proc/filesystems`.
 - `-N`, `--map-users`, `--map-groups`, `X-mount.subdir` and `X-mount.idmap` give an
   error. The contexts of SELinux go to the kernel as they are, and the options of
   dm-verity do not work.
@@ -2145,6 +2146,69 @@ The applets differ from util-linux in these points:
   `permission denied`, for a user without rights.
 - `umount -r` of a busy file system writes `remounted read-only` with `-v`.
   util-linux writes `unmounted`, although the mount is still there.
+
+### blkid, findfs and losetup
+
+The three follow util-linux 2.42.4 (W302). `blkid` shows the label, the UUID and the
+type of what a device or a file holds. `findfs` finds the device with a tag such as
+`LABEL=root`. `losetup` lists and sets up loop devices.
+
+`applets/internal/superblock` reads the content, from any `io.ReaderAt`. Each format is
+written from its public description. A disk is hostile data, so the package reads at most
+2048 pages of 4 KiB, never outside the part that the caller names, and checks each offset
+that it finds. `applets/internal/disks` lists the devices of the system and finds a tag.
+`mount`, `umount` and `lsblk` use both packages.
+
+The package knows these types:
+
+| Kind | Types |
+| --- | --- |
+| File system | ext2, ext3, ext4, xfs, btrfs, bcachefs, f2fs, vfat, exfat, ntfs, iso9660, udf, squashfs, squashfs3, erofs, jfs, nilfs2, minix, cramfs, romfs, bfs, hfsplus, apfs |
+| Member of a RAID or a volume | linux_raid_member, LVM2_member, zfs_member |
+| Encrypted or checked | crypto_LUKS, versions 1 and 2, and DM_verity_hash |
+| Other | swap, swsuspend, jbd |
+| Table of partitions | dos, with logical partitions, and gpt |
+
+These are missing, and a device with one of them shows no type:
+
+- The tables bsd, sun, sgi, mac, aix and the others of util-linux.
+- BitLocker, ReFS, hfs, ufs, reiserfs, reiser4, befs, gfs, ocfs, zonefs and VMFS.
+- bcache, drbd, LVM1, DM_integrity, ubi, vdo, and the RAID of a controller, such as
+  isw_raid_member and ddf_raid_member.
+- A btrfs on a zoned disk, and High Sierra, the format before ISO 9660.
+
+| System | `blkid` on a file | `blkid` on the devices, and `findfs` | `losetup` |
+| --- | --- | --- | --- |
+| Linux | yes | yes, from `/sys/block` | yes |
+| macOS, FreeBSD, NetBSD, OpenBSD, DragonFly BSD, Windows | yes | the devices that `lsblk` lists | It says that the system has no loop devices of Linux, and names `hdiutil`, `mdconfig` or `vnconfig` where the system has one |
+| The browser and WASI | yes | no, with a message | no, with a message |
+
+Outside Linux, a user who cannot read a device still sees what the system tells about it,
+such as the label of a mounted volume.
+
+`blkid` differs from util-linux in these points:
+
+- It keeps no cache. `-c` and `-g` do nothing, so each run reads the devices again, and a
+  user without rights does not see what root found before.
+- For a device with two contents, `-p` writes a message and gives the status 8, and
+  `-o udev` writes `ID_FS_AMBIVALENT`, as the manual says. The program of util-linux
+  2.42.4 gives the status 2 and writes nothing.
+- It says when the user cannot read a device. util-linux says it only with `-p` and `-i`.
+  The status is the same.
+- On a terminal, `?` stands for a control character that a format writes as it is (D82).
+- `-o json` is correct JSON also after an error of `-p`.
+- `-k` lists the types of the first table.
+- It leaves out a disk whose partitions it lists, as util-linux does without a cache.
+
+`findfs` and `mount` find a UUID in upper and in lower case. util-linux does not. Both use
+the links of udev first, and `findfs` reads the devices only when no link fits.
+
+`losetup` differs in these points:
+
+- The devices are in the order of their numbers. util-linux gives the order of the folder
+  `/sys/block`.
+- `--remove` gives the status 1 when the kernel refuses. util-linux gives 0.
+- A wrong path never gets a call: the applet checks that the device is a loop device first.
 
 ### last and lastb
 
@@ -3049,11 +3113,11 @@ in memory after the applet clears it.
 ### The system commands outside Linux
 
 `uname`, `arch`, `hostid`, `df`, `findmnt`, `sysctl`, `dmesg`, `setarch`, `lsblk`,
-`mount`, `umount` and `mountpoint` run on Linux, macOS, Windows and the BSD
-systems (W211, W289, W294). Linux keeps its
+`mount`, `umount`, `mountpoint`, `blkid` and `findfs` run on Linux, macOS, Windows
+and the BSD systems (W211, W289, W294, W302). Linux keeps its
 files in `/proc` and `/sys`. Elsewhere three parts of `applet.Host` serve
 the applets: `Params` for `sysctl`, `Mounts` for `df`, `findmnt`, `lsblk`, `mount`,
-`umount` and `mountpoint`, and `Blocks` for `lsblk`. Each part is nil on Linux. The flags and the form of
+`umount` and `mountpoint`, and `Blocks` for `lsblk`, `blkid` and `findfs`. Each part is nil on Linux. The flags and the form of
 the output stay those of the reference on Linux (D51), and the facts come
 from the system. W212 holds the results on the real systems.
 
@@ -3065,6 +3129,8 @@ from the system. W212 holds the results on the real systems.
 | `sysctl` | read and set | read and set | reads a fixed table of names | read and set | read and set | no |
 | `dmesg` | yes, with `-a` | yes | yes, without `-C` | yes, with `-a` | as root, without `-C` | no |
 | `lsblk` | partial | partial | partial | partial | partial | partial |
+| `blkid`, `findfs` | the devices of `lsblk` | the same | the same | the same | the same | the same |
+| `losetup` | no | no | no | no | no | no |
 | `findmnt` | without the numbers of a mount | the same | the same | the same | the same | the same |
 | `setarch` | the machine itself, and `-R` on 64 bits | the machine itself | the machine itself | the machine itself | the machine itself, and `x86_64` on arm64 | the machine itself |
 
@@ -3464,7 +3530,8 @@ type Host struct {
 	Params Params // the parameters of the kernel, for sysctl outside Linux
 	Mounts Mounts // the table of mounts, for df, lsblk, mount and mountpoint outside Linux
 	Mounter Mounter // the calls that mount and unmount, for mount and umount
-	Blocks Blocks // the block devices, for lsblk outside Linux
+	Loops Loops // the calls of the loop devices, for losetup and mount
+	Blocks Blocks // the block devices, for lsblk, blkid and findfs outside Linux
 	Logins Logins // the log of logins, for last on macOS
 	// Counters gives the counters of the disks and of the network
 	// interfaces, and the state of the machine, for btop.
@@ -3730,8 +3797,7 @@ same tags, which adds a command of that name that fails. It writes
 status 126 (W142), which bash gives to a command that it finds and
 cannot run. The name keeps its link in `/usr/bin`, so a user who types
 `ps aux` learns why it fails. A row of tier "Later" or "Out" can have the
-field too, such as `uptime`, `w` and `losetup`. Its tag adds only the command
-that fails. A row with `tinygo: false`, such as `curl`, does the same for a
+field too. Its tag then adds only the command that fails. A row with `tinygo: false`, such as `curl`, does the same for a
 build by TinyGo, in `applets/all/<name>_tinygo.go` (D78). Its tags leave out
 the browser build, where TinyGo builds the applet too (D80). A row with
 `wasip1: false`, such as `dig`, has the other two fields too. The file for
