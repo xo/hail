@@ -9,6 +9,7 @@ package interp
 import (
 	"errors"
 	"math"
+	"math/big"
 	"strconv"
 	"strings"
 	"time"
@@ -16,6 +17,7 @@ import (
 
 	"github.com/xo/hail/expand"
 	"github.com/xo/hail/internal/cformat"
+	"github.com/xo/hail/internal/ldouble"
 	"github.com/xo/hail/syntax"
 )
 
@@ -435,10 +437,12 @@ func (p *printer) spec(f string) (int, bool) {
 		}
 	}
 	// The modifiers of length of C mean nothing here, but l, which makes
-	// %c and %s count characters.
-	long := false
+	// %c and %s count characters, and L, which gives a long double in POSIX
+	// mode.
+	long, longDouble := false, false
 	for i < len(f) && strings.IndexByte("hlLjzt", f[i]) >= 0 {
 		long = long || f[i] == 'l'
+		longDouble = longDouble || f[i] == 'L'
 		i++
 	}
 	if i >= len(f) {
@@ -472,7 +476,16 @@ func (p *printer) spec(f string) (int, bool) {
 	case 'o', 'u', 'x', 'X':
 		p.pad(spec, cformat.Uint(spec, conv, p.uintArg()))
 	case 'e', 'E', 'f', 'F', 'g', 'G', 'a', 'A':
-		p.pad(spec, cformat.Float(spec, conv, p.floatArg()))
+		kind := ldouble.Long
+		if !longDouble && p.s.opts.on("posix") {
+			kind = ldouble.Double
+		}
+		v, nan := p.floatArg(kind)
+		if nan {
+			p.out.WriteString(ldouble.FormatNaN(spec, conv, v.Signbit()))
+			break
+		}
+		p.out.WriteString(kind.Format(spec, conv, v))
 	case 'c', 'C':
 		a, _ := p.arg()
 		switch {
@@ -812,37 +825,34 @@ func isDigitOf(c byte, base int) bool {
 	return c >= '0' && c <= '9'
 }
 
-// floatArg reads the next argument as a floating point number.
-func (p *printer) floatArg() float64 {
+// floatArg reads the next argument as a floating point number of the kind
+// kind, as getfloatmax and getdouble of bash do. nan is true for a value
+// that is not a number, such as "nan", and the value then holds only its
+// sign.
+func (p *printer) floatArg(kind ldouble.Kind) (v *big.Float, nan bool) {
 	a, ok := p.arg()
 	if !ok {
-		return 0
+		return ldouble.New(), false
 	}
-	if len(a) > 0 && (a[0] == '\'' || a[0] == '"') {
+	if a != "" && (a[0] == '\'' || a[0] == '"') {
 		n, _ := p.parseInt(a)
-		return float64(n)
+		return ldouble.New().SetInt64(n), false
 	}
-	t := strings.TrimLeft(a, " \t\n\v\f\r")
-	end := cformat.FloatPrefix(t)
-	if end == 0 {
-		p.errorf("%s: invalid number", a)
-		p.status = 1
-		return 0
+	v, n, err := kind.Scan(a)
+	msg := ""
+	switch {
+	case n == 0 || n < len(a):
+		msg = invalidNumber(a)
+	case errors.Is(err, ldouble.ErrRange):
+		msg = rangeOr("")
 	}
-	v, err := strconv.ParseFloat(t[:end], 64)
-	if err != nil && !errors.Is(err, strconv.ErrRange) {
-		p.errorf("%s: invalid number", a)
-		p.status = 1
-		return 0
-	}
-	if end < len(t) {
-		p.errorf("%s: invalid number", a)
+	if msg != "" {
+		p.errorf("%s: %s", a, msg)
 		p.status = 1
 	}
-	return v
+	return v, errors.Is(err, ldouble.ErrNaN)
 }
 
-// formatInt formats n as %d does in C.
 // printfB expands the escapes of an argument of %b, as echo -e does, with
 // an octal number after \ or \0. It returns whether the text held \c,
 // which ends the output of printf.

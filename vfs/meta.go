@@ -68,12 +68,37 @@ func Lchown(fsys fs.FS, name string, uid, gid int) error {
 	return unsupported("lchown", name)
 }
 
+// Now is a time for [ChtimesFS.Chtimes] that stands for the time at which
+// the file system sets it, as UTIME_NOW does for utimensat(2). A user who can
+// write a file and does not own it can set both of its times to Now, and to
+// no other time. It is not the time of any clock.
+var Now = time.Unix(1<<62, 0)
+
+// isNow reports whether t is [Now].
+func isNow(t time.Time) bool {
+	return t.Equal(Now)
+}
+
+// clockTimes returns atime and mtime, with the time of the clock in place of
+// [Now].
+func clockTimes(atime, mtime time.Time) (time.Time, time.Time) {
+	now := time.Now()
+	if isNow(atime) {
+		atime = now
+	}
+	if isNow(mtime) {
+		mtime = now
+	}
+	return atime, mtime
+}
+
 // ChtimesFS is a file system that changes the times of a file.
 type ChtimesFS interface {
 	fs.FS
 
 	// Chtimes sets the time of the last access and the time of the last
-	// modification of the named file. A zero time stays as it is. When
+	// modification of the named file. A zero time stays as it is, and
+	// [Now] is the time at which the file system sets it. When
 	// follow is false, Chtimes changes a symbolic link in the last element
 	// of name, and not the file that the link names.
 	//

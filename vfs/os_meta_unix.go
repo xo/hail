@@ -14,7 +14,8 @@ import (
 // meta.go that need the system calls of Unix. It is part of the os backend.
 // See os.go.
 
-// Chtimes sets the times of the named file. A zero time stays as it is.
+// Chtimes sets the times of the named file. A zero time stays as it is, and
+// the kernel gives the time for [Now].
 func (f *osFS) Chtimes(name string, atime, mtime time.Time, follow bool) error {
 	p, err := f.path("chtimes", name)
 	if err != nil {
@@ -24,9 +25,13 @@ func (f *osFS) Chtimes(name string, atime, mtime time.Time, follow bool) error {
 	if !follow {
 		flags = unix.AT_SYMLINK_NOFOLLOW
 	}
-	ts, err := times(p, atime, mtime, flags)
-	if err != nil {
-		return &fs.PathError{Op: "chtimes", Path: name, Err: err}
+	// Without times, the kernel sets both to now, and asks only for the
+	// right to write the file.
+	var ts []unix.Timespec
+	if !isNow(atime) || !isNow(mtime) {
+		if ts, err = times(p, atime, mtime, flags); err != nil {
+			return &fs.PathError{Op: "chtimes", Path: name, Err: err}
+		}
 	}
 	if err := unix.UtimesNanoAt(unix.AT_FDCWD, p, ts, flags); err != nil {
 		return &fs.PathError{Op: "chtimes", Path: name, Err: err}

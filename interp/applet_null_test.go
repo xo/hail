@@ -55,9 +55,8 @@ func TestAppletsNullDevice(t *testing.T) {
 		{script: "sort -o /dev/null f", want: "0\n"},
 		{script: "sort f /dev/null", want: "a\nb\n0\n"},
 		{script: "grep a /dev/null f", want: "f:a\n0\n"},
-		// On a Unix system, touch of hail fails for a user who does not own
-		// the device (W246).
-		{script: "touch /dev/null", want: "0\n", windows: true},
+		{script: "touch /dev/null", want: "0\n"},
+		{script: "touch -c -d now /dev/null", want: "0\n"},
 		{script: "[ -c /dev/null ] && [ ! -f /dev/null ] && [ ! -s /dev/null ]", want: "0\n"},
 		{script: "rm -f /dev/null", want: "rm: cannot remove '/dev/null': Permission denied\n1\n", windows: true},
 		{script: "mv f /dev/null; s=$?; cat f; (exit $s)", want: "mv: inter-device move failed: 'f' to '/dev/null'; unable to remove target: Permission denied\nb\na\n1\n", windows: true},

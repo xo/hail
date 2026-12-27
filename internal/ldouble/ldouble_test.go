@@ -167,3 +167,116 @@ func TestArithmetic(t *testing.T) {
 		t.Errorf("1e4932*3 = %s, want inf", Format(Spec{}, 'g', got))
 	}
 }
+
+// TestScan compares the numbers that Scan reads for each Kind with those of
+// the printf of bash 5.3 on Linux on amd64, which formats a double in POSIX
+// mode. A number too small or too large is ErrRange.
+func TestScan(t *testing.T) {
+	formats := []string{"%.20Le", "%La", "%.0La", "%.3La"}
+	for _, tt := range []struct {
+		kind string
+		in   string
+		err  error
+		want []string
+	}{
+		{"long", "0.1", nil, []string{"1.00000000000000000001e-01", "0xc.ccccccccccccccdp-7", "0xdp-7", "0xc.ccdp-7"}},
+		{"long", "9.5", nil, []string{"9.50000000000000000000e+00", "0x9.8p+0", "0xap+0", "0x9.800p+0"}},
+		{"long", "1e400", nil, []string{"1.00000000000000000003e+400", "0xd.a763fc8cb9ff9e6p+1325", "0xep+1325", "0xd.a76p+1325"}},
+		{"long", "1e-310", nil, []string{"9.99999999999999999955e-311", "0x9.3445b8731587ea3p-1033", "0x9p-1033", "0x9.344p-1033"}},
+		{"long", "0x1.921fb54442d18469898cc51701b839p+1", nil, []string{"3.14159265358979323851e+00", "0xc.90fdaa22168c235p-2", "0xdp-2", "0xc.910p-2"}},
+		{"long", "0x1.fffffffffffff8p1023", nil, []string{"1.79769313486231580794e+308", "0xf.ffffffffffffcp+1020", "0x1p+1024", "0x1.000p+1024"}},
+		{"long", "0x1.fffffffffffff7p1023", nil, []string{"1.79769313486231579546e+308", "0xf.ffffffffffffb8p+1020", "0x1p+1024", "0x1.000p+1024"}},
+		{"long", "0x1.fffffffffffffffep16383", nil, []string{"1.18973149535723176502e+4932", "0xf.fffffffffffffffp+16380", "0x1p+16384", "0x1.000p+16384"}},
+		{"long", "0x1.ffffffffffffffffp16383", ErrRange, []string{"inf", "inf", "inf", "inf"}},
+		{"long", "4.9406564584124654e-324", nil, []string{"4.94065645841246539998e-324", "0xf.fffffffffffff64p-1078", "0x1p-1074", "0x1.000p-1074"}},
+		{"long", "0x1.8p-1074", nil, []string{"7.41098468761869816265e-324", "0xcp-1077", "0xcp-1077", "0xc.000p-1077"}},
+		{"long", "0x1p-1075", nil, []string{"2.47032822920623272088e-324", "0x8p-1078", "0x8p-1078", "0x8.000p-1078"}},
+		{"long", "0x1.00000000000000001p-1075", nil, []string{"2.47032822920623272088e-324", "0x8p-1078", "0x8p-1078", "0x8.000p-1078"}},
+		{"long", "0x1.ffffffffffffffp-1023", nil, []string{"2.22507385850720136765e-308", "0xf.fffffffffffff8p-1026", "0x1p-1022", "0x1.000p-1022"}},
+		{"long", "3.6451995318824746025e-4951", ErrRange, []string{"3.64519953188247460253e-4951", "0x0.000000000000001p-16385", "0x0p-16385", "0x0.000p-16385"}},
+		{"long", "0x1.8p-16445", ErrRange, []string{"7.29039906376494920506e-4951", "0x0.000000000000002p-16385", "0x0p-16385", "0x0.000p-16385"}},
+		{"long", "0x1p-16446", ErrRange, []string{"0.00000000000000000000e+00", "0x0p+0", "0x0p+0", "0x0.000p+0"}},
+		{"long", "0x1.00000000000000001p-16446", ErrRange, []string{"3.64519953188247460253e-4951", "0x0.000000000000001p-16385", "0x0p-16385", "0x0.000p-16385"}},
+		{"long", "0x1p-16400", nil, []string{"1.28254056667789211512e-4937", "0x0.0002p-16385", "0x0p-16385", "0x0.000p-16385"}},
+		{"long", "1e-5000", ErrRange, []string{"0.00000000000000000000e+00", "0x0p+0", "0x0p+0", "0x0.000p+0"}},
+		{"long", "1.0000000000000000000542101086242752217003726400434970855712890625001", nil, []string{"1.00000000000000000011e+00", "0x8.000000000000001p-3", "0x8p-3", "0x8.000p-3"}},
+		{"long", "1.0000000000000000000542101086242752217003726400434970855712890625", nil, []string{"1.00000000000000000000e+00", "0x8p-3", "0x8p-3", "0x8.000p-3"}},
+		{"double", "0.1", nil, []string{"1.00000000000000005551e-01", "0x1.999999999999ap-4", "0x2p-4", "0x1.99ap-4"}},
+		{"double", "9.5", nil, []string{"9.50000000000000000000e+00", "0x1.3p+3", "0x1p+3", "0x1.300p+3"}},
+		{"double", "1e400", ErrRange, []string{"inf", "inf", "inf", "inf"}},
+		{"double", "1e-310", ErrRange, []string{"9.99999999999996944933e-311", "0x0.012688b70e62bp-1022", "0x0p-1022", "0x0.012p-1022"}},
+		{"double", "0x1.921fb54442d18469898cc51701b839p+1", nil, []string{"3.14159265358979311600e+00", "0x1.921fb54442d18p+1", "0x2p+1", "0x1.922p+1"}},
+		{"double", "0x1.fffffffffffff8p1023", ErrRange, []string{"inf", "inf", "inf", "inf"}},
+		{"double", "0x1.fffffffffffff7p1023", nil, []string{"1.79769313486231570815e+308", "0x1.fffffffffffffp+1023", "0x2p+1023", "0x2.000p+1023"}},
+		{"double", "0x1.fffffffffffffffep16383", ErrRange, []string{"inf", "inf", "inf", "inf"}},
+		{"double", "0x1.ffffffffffffffffp16383", ErrRange, []string{"inf", "inf", "inf", "inf"}},
+		{"double", "4.9406564584124654e-324", ErrRange, []string{"4.94065645841246544177e-324", "0x0.0000000000001p-1022", "0x0p-1022", "0x0.000p-1022"}},
+		{"double", "0x1.8p-1074", ErrRange, []string{"9.88131291682493088353e-324", "0x0.0000000000002p-1022", "0x0p-1022", "0x0.000p-1022"}},
+		{"double", "0x1p-1075", ErrRange, []string{"0.00000000000000000000e+00", "0x0p+0", "0x0p+0", "0x0.000p+0"}},
+		{"double", "0x1.00000000000000001p-1075", ErrRange, []string{"4.94065645841246544177e-324", "0x0.0000000000001p-1022", "0x0p-1022", "0x0.000p-1022"}},
+		{"double", "0x1.ffffffffffffffp-1023", nil, []string{"2.22507385850720138309e-308", "0x1p-1022", "0x1p-1022", "0x1.000p-1022"}},
+		{"double", "3.6451995318824746025e-4951", ErrRange, []string{"0.00000000000000000000e+00", "0x0p+0", "0x0p+0", "0x0.000p+0"}},
+		{"double", "0x1.8p-16445", ErrRange, []string{"0.00000000000000000000e+00", "0x0p+0", "0x0p+0", "0x0.000p+0"}},
+		{"double", "0x1p-16446", ErrRange, []string{"0.00000000000000000000e+00", "0x0p+0", "0x0p+0", "0x0.000p+0"}},
+		{"double", "0x1.00000000000000001p-16446", ErrRange, []string{"0.00000000000000000000e+00", "0x0p+0", "0x0p+0", "0x0.000p+0"}},
+		{"double", "0x1p-16400", ErrRange, []string{"0.00000000000000000000e+00", "0x0p+0", "0x0p+0", "0x0.000p+0"}},
+		{"double", "1e-5000", ErrRange, []string{"0.00000000000000000000e+00", "0x0p+0", "0x0p+0", "0x0.000p+0"}},
+		{"double", "1.0000000000000000000542101086242752217003726400434970855712890625001", nil, []string{"1.00000000000000000000e+00", "0x1p+0", "0x1p+0", "0x1.000p+0"}},
+		{"double", "1.0000000000000000000542101086242752217003726400434970855712890625", nil, []string{"1.00000000000000000000e+00", "0x1p+0", "0x1p+0", "0x1.000p+0"}},
+	} {
+		kind := Long
+		if tt.kind == "double" {
+			kind = Double
+		}
+		v, n, err := kind.Scan(tt.in)
+		if err != tt.err || n != len(tt.in) {
+			t.Errorf("Scan(%q) of a %s gives the length %d and the error %v, want %d and %v", tt.in, tt.kind, n, err, len(tt.in), tt.err)
+		}
+		for i, f := range formats {
+			s, conv, _ := spec(t, f)
+			if got := kind.Format(s, conv, v); got != tt.want[i] {
+				t.Errorf("%s of the %s %s = %q, want %q", f, tt.kind, tt.in, got, tt.want[i])
+			}
+		}
+	}
+}
+
+// TestScanLength checks how much of a string Scan reads.
+func TestScanLength(t *testing.T) {
+	for in, want := range map[string]int{
+		"": 0, " ": 0, "x": 0, ".": 0, "+": 0, "--1": 0, "0x": 1, "0x.p1": 1,
+		"1e": 1, "1e+": 1, " 12.5x": 5, "0x1.8p": 5, "0b1": 1, "1,5": 1,
+		"infin": 3, "infinity1": 8, "nano": 3, "nan(a_1)": 8, "-nan()x": 6,
+		"nan(": 3, "nan(a-b)": 3,
+	} {
+		if _, n, _ := Long.Scan(in); n != want {
+			t.Errorf("Scan(%q) reads %d bytes, want %d", in, n, want)
+		}
+	}
+}
+
+// TestScanLong checks a number with more digits than Scan keeps.
+func TestScanLong(t *testing.T) {
+	// 1 + 2^-64 is halfway between two long doubles, and rounds down to the
+	// even one, 1. A digit far behind it raises the number.
+	half := "1.0000000000000000000542101086242752217003726400434970855712890625"
+	zeros := strings.Repeat("0", 2*maxDigits)
+	for in, want := range map[string]string{
+		half + zeros:                 "0x8p-3",
+		half + zeros + "1":           "0x8.000000000000001p-3",
+		"1" + zeros + "e-" + "24000": "0x8p-3",
+	} {
+		v, _, err := Long.Scan(in)
+		if got := Format(Spec{}, 'a', v); got != want || err != nil {
+			t.Errorf("Scan of %d digits gives %s and the error %v, want %s", len(in), got, err, want)
+		}
+	}
+}
+
+// TestFormatHugePrecision checks that %g makes no zeros that it drops.
+func TestFormatHugePrecision(t *testing.T) {
+	v, _, _ := Long.Scan("1.5")
+	if got := Format(Spec{Prec: 1<<31 - 1, HasPrec: true}, 'g', v); got != "1.5" {
+		t.Errorf("Format gives %d bytes, want 1.5", len(got))
+	}
+}

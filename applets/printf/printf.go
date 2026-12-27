@@ -1,14 +1,14 @@
 // Package printf is the applet printf, which follows printf of GNU
 // coreutils (D47, D51). The shell keeps its builtin printf, which follows
 // bash. This applet runs for a link to hail or as a standalone binary. The
-// two share the formatting of numbers in internal/cformat (W81).
+// two share the formatting of numbers in internal/cformat (W81) and
+// internal/ldouble.
 //
 // GNU printf takes no flags. --help and --version count only as the sole
 // argument, and a first argument -- is skipped. The format is used again
 // while arguments are left. A conversion can name its argument, as in
-// %2$s. GNU reads floating point numbers as a long double, and this applet
-// reads them as a float64, so a number beyond the range or the precision
-// of a float64 prints otherwise.
+// %2$s. GNU reads and formats floating point numbers as a long double, and
+// so does this applet.
 package printf
 
 import (
@@ -22,8 +22,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/xo/hail/applet"
-	"github.com/xo/hail/applets/internal/ldouble"
 	"github.com/xo/hail/internal/cformat"
+	"github.com/xo/hail/internal/ldouble"
 )
 
 // Printf is the applet printf.
@@ -408,12 +408,12 @@ func (p *printer) conversion(f string) (int, error) {
 	case 'o', 'u', 'x', 'X':
 		p.pad(spec, cformat.Uint(spec, conv, p.uintArg(a, have)))
 	case 'f', 'F', 'e', 'E', 'g', 'G', 'a', 'A':
-		v := p.floatArg(a, have)
-		if v == nil {
-			p.pad(spec, cformat.Float(spec, conv, math.NaN()))
+		v, nan := p.floatArg(a, have)
+		if nan {
+			p.out.WriteString(ldouble.FormatNaN(spec, conv, v.Signbit()))
 			break
 		}
-		p.out.WriteString(ldouble.Format(ldouble.Spec{Flags: spec.Flags, Width: spec.Width, Prec: spec.Prec, HasPrec: spec.HasPrec}, conv, v))
+		p.out.WriteString(ldouble.Format(spec, conv, v))
 	case 'c':
 		c := "\x00"
 		if a != "" {
@@ -631,46 +631,21 @@ func scanInt(a string) (neg bool, u uint64, end int, over bool) {
 	return neg, u, i, over
 }
 
-// floatArg reads the argument a as a long double, as strtold reads it. It
-// returns nil for a value that is not a number, such as "nan".
-func (p *printer) floatArg(a string, have bool) *big.Float {
-	zero := ldouble.New()
+// floatArg reads the argument a as a long double, as strtold reads it. nan
+// is true for a value that is not a number, such as "nan", and the value
+// then holds only its sign.
+func (p *printer) floatArg(a string, have bool) (v *big.Float, nan bool) {
 	if !have {
-		return zero
+		return ldouble.New(), false
 	}
 	if a != "" && (a[0] == '\'' || a[0] == '"') {
-		v, ok := p.charValue(a)
+		c, ok := p.charValue(a)
 		if !ok {
 			p.fail(a, "expected a numeric value")
 		}
-		return zero.SetInt64(int64(v))
+		return ldouble.New().SetInt64(c), false
 	}
-	i := 0
-	for i < len(a) && strings.IndexByte(" \t\n\v\f\r", a[i]) >= 0 {
-		i++
-	}
-	n := cformat.FloatPrefix(a[i:])
-	if n == 0 {
-		p.fail(a, "expected a numeric value")
-		return zero
-	}
-	num := a[i : i+n]
-	v, err := ldouble.Parse(num)
-	switch {
-	case errors.Is(err, ldouble.ErrNaN):
-		v = nil
-	case errors.Is(err, ldouble.ErrRange):
-		p.fail(a, "Numerical result out of range")
-		return ldouble.New().SetInf(num[0] == '-')
-	case err != nil:
-		p.fail(a, "expected a numeric value")
-		return zero
-	case ldouble.Tiny(v, num):
-		p.fail(a, "Numerical result out of range")
-		return v
-	}
-	if i+n < len(a) {
-		p.fail(a, "value not completely converted")
-	}
-	return v
+	v, n, err := ldouble.Long.Scan(a)
+	p.check(a, n, errors.Is(err, ldouble.ErrRange))
+	return v, errors.Is(err, ldouble.ErrNaN)
 }

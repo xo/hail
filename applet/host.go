@@ -5,6 +5,8 @@ import (
 	"errors"
 	"runtime"
 	"time"
+
+	"github.com/xo/hail/vfs"
 )
 
 // Host groups the parts of the system that an applet can ask about. Each
@@ -192,6 +194,17 @@ func (h Host) clock() Clock {
 // Now returns the time of the clock of inv.
 func (inv *Invocation) Now() time.Time {
 	return inv.Host.clock().Now()
+}
+
+// FileNow returns the time that sets a time of a file to now through
+// [vfs.Chtimes]. It is [vfs.Now] with the clock of the system, so that a user
+// who can write a file and does not own it can set its times. With another
+// clock, it is the time of that clock.
+func (inv *Invocation) FileNow() time.Time {
+	if _, ok := inv.Host.clock().(systemClock); ok {
+		return vfs.Now
+	}
+	return inv.Now()
 }
 
 // Sleep waits for d on the clock of inv, or until ctx ends.

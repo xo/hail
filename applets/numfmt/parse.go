@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/xo/hail/applets/internal/ldouble"
+	"github.com/xo/hail/internal/ldouble"
 )
 
 // The limits of the digits of a number in the input. A part of a number,

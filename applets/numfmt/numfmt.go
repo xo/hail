@@ -22,8 +22,8 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/argmatch"
-	"github.com/xo/hail/applets/internal/ldouble"
 	"github.com/xo/hail/applets/internal/ranges"
+	"github.com/xo/hail/internal/ldouble"
 	"github.com/xo/ox"
 )
 

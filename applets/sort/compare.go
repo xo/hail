@@ -7,8 +7,8 @@ import (
 	"math/big"
 	"strings"
 
-	"github.com/xo/hail/applets/internal/ldouble"
 	"github.com/xo/hail/applets/internal/vercmp"
+	"github.com/xo/hail/internal/ldouble"
 )
 
 // comparer compares lines by the keys of the options.

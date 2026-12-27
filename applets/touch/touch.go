@@ -80,7 +80,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return inv.LoadZone(tz, true)
 	}
 	now := inv.Now()
-	atime, mtime := now, now
+	atime, mtime := inv.FileNow(), inv.FileNow()
 	// Under a release of POSIX before 2001, a first operand MMDDhhmm[YY]
 	// of two or more is the time, as -t gives it.
 	if !stampSet && !dateSet && ref == "" && len(files) >= 2 && oldopt.Posix2Version(inv) < oldopt.Posix2001 {
@@ -119,7 +119,14 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			inv.Errorf("invalid date format %s", inv.Quote(dateText))
 			return applet.Exit(1)
 		}
-		atime, mtime = d, d
+		// GNU asks the system for now when the text describes no other
+		// time, as "now" and "0 days" do, and -a or -m does not leave one of
+		// the times as it is. Such a text follows any clock.
+		other := now.Add(time.Hour)
+		o, err := dt.Parse(dateText, other, loc, zone)
+		if which != changeAtime|changeMtime || err != nil || !d.Equal(now) || !o.Equal(other) {
+			atime, mtime = d, d
+		}
 	case stampSet:
 		d, ok := Stamp(stamp, now, loc)
 		if !ok {

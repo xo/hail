@@ -134,3 +134,9 @@ cases:
     args: [printf, 'a%jq\n', "x"]
   - name: a size before %s
     args: [printf, '%zs|%ld|%Lf\n', "x", "5", "1.5"]
+  - name: the sign and the letters of nan
+    args: [printf, '%f|%5g|%F|%f|%f\n', "-nan", "-nan", "-nan(1)", "nan(ab_1)", "nan(1"]
+  - name: hexadecimal numbers halfway between two digits
+    args: [printf, '%.0a %.0a %.1a %.1a\n', "8.5", "9.5", "8.53125", "8.59375"]
+  - name: numbers below the normal long doubles, exact and not
+    args: [printf, '%g\n', "0x1p-16400", "0x1p-16446", "0x1.8p-16446", "0x1.8p-16445"]

@@ -3,6 +3,7 @@ package touch
 import (
 	"bytes"
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -153,5 +154,52 @@ func check(t *testing.T, mem *vfs.Mem, p string, atime, mtime time.Time) {
 	}
 	if !st.Atime.Equal(atime) || !info.ModTime().Equal(mtime) {
 		t.Errorf("%s: times %v, %v, want %v, %v", p, st.Atime, info.ModTime(), atime, mtime)
+	}
+}
+
+// TestOtherOwner runs touch as a user who can write the file f and does not
+// own it. The answers are those of GNU touch on /dev/null.
+func TestOtherOwner(t *testing.T) {
+	const refused = "touch: setting times of 'f': Operation not permitted\n"
+	for args, want := range map[string]string{
+		"f":                 "",
+		"-c f":              "",
+		"-a -m f":           "",
+		"-h f":              "",
+		"-d now f":          "",
+		"-d today f":        "",
+		"-c -d 0days f":     "",
+		"-a f":              refused,
+		"-m f":              refused,
+		"-a -d now f":       refused,
+		"-d 1sec f":         refused,
+		"-d @5 f":           refused,
+		"-r f f":            refused,
+		"-r f -d now f":     refused,
+		"-t 200001010000 f": refused,
+	} {
+		t.Run(args, func(t *testing.T) {
+			root := vfs.NewMemAs(0, 0, nil)
+			if err := applettest.MakeTree(root, ".", []applettest.File{{Path: "f", Data: "x"}}, 0); err != nil {
+				t.Fatal(err)
+			}
+			if err := root.Chmod("f", 0o666); err != nil {
+				t.Fatal(err)
+			}
+			var stderr bytes.Buffer
+			inv := &applet.Invocation{
+				Args:   append([]string{"touch"}, strings.Fields(args)...),
+				Stdout: &bytes.Buffer{},
+				Stderr: &stderr,
+				FS:     root.As(1000, 1000, nil),
+				Dir:    "/",
+				Env:    applet.Environ([]string{"TZ=UTC", "LC_ALL=C"}),
+				Applet: "touch",
+			}
+			Touch.Run(context.Background(), inv)
+			if got := stderr.String(); got != want {
+				t.Errorf("the message is %q, want %q", got, want)
+			}
+		})
 	}
 }

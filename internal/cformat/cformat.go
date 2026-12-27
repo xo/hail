@@ -1,11 +1,11 @@
-// Package cformat formats numbers as the printf of C does, for the printf
+// Package cformat formats integers as the printf of C does, for the printf
 // builtin of the shell and the printf applet (W81). Both bash and GNU
 // coreutils format a number with the printf of glibc, so the two share this
-// code. Each caller reads its own arguments and gives its own messages.
+// code. Each caller reads its own arguments and gives its own messages. The
+// package ldouble formats floating point numbers.
 package cformat
 
 import (
-	"math"
 	"strconv"
 	"strings"
 )
@@ -24,17 +24,21 @@ func (c Spec) Has(flag byte) bool {
 }
 
 // FloatPrefix returns the length of the number at the start of t, as
-// strtod reads it: a decimal or hex number with an exponent, inf, or nan.
+// strtod reads it: a decimal or hex number with an exponent, inf, or nan,
+// which can have letters, digits and _ in parentheses after it.
 func FloatPrefix(t string) int {
 	i := 0
 	if i < len(t) && (t[i] == '+' || t[i] == '-') {
 		i++
 	}
 	lower := strings.ToLower(t[i:])
-	for _, word := range []string{"infinity", "inf", "nan"} {
+	for _, word := range []string{"infinity", "inf"} {
 		if strings.HasPrefix(lower, word) {
 			return i + len(word)
 		}
+	}
+	if strings.HasPrefix(lower, "nan") {
+		return i + 3 + nanChars(lower[3:])
 	}
 	base := 10
 	if strings.HasPrefix(lower, "0x") {
@@ -77,6 +81,23 @@ func FloatPrefix(t string) int {
 	return i
 }
 
+// nanChars returns the length of the part in parentheses at the start of t,
+// which follows "nan", or 0. The letters of t are in lower case.
+func nanChars(t string) int {
+	if t == "" || t[0] != '(' {
+		return 0
+	}
+	i := 1
+	for i < len(t) && (isDigit(t[i], 10) || t[i] >= 'a' && t[i] <= 'z' || t[i] == '_') {
+		i++
+	}
+	if i == len(t) || t[i] != ')' {
+		return 0
+	}
+	return i + 1
+}
+
+// Int formats n as %d does in C.
 func Int(spec Spec, n int64) string {
 	if spec.HasPrec && spec.Prec == 0 && n == 0 {
 		return signOf(spec, false)
@@ -144,147 +165,6 @@ func Uint(spec Spec, conv byte, n uint64) string {
 		}
 	}
 	return zeroPad(spec, prefix, digits)
-}
-
-// Float formats v as a conversion of a floating point number does
-// in C.
-func Float(spec Spec, conv byte, v float64) string {
-	upper := conv == 'E' || conv == 'F' || conv == 'G' || conv == 'A'
-	neg := math.Signbit(v)
-	sign := signOf(spec, neg)
-	if math.IsInf(v, 0) || math.IsNaN(v) {
-		text := "inf"
-		if math.IsNaN(v) {
-			text = "nan"
-		}
-		if upper {
-			text = strings.ToUpper(text)
-		}
-		return sign + text
-	}
-	a := math.Abs(v)
-	prec := 6
-	if spec.HasPrec {
-		prec = spec.Prec
-	}
-	var body string
-	switch conv | 0x20 {
-	case 'f':
-		body = strconv.FormatFloat(a, 'f', prec, 64)
-		if spec.Has('#') && prec == 0 {
-			body += "."
-		}
-	case 'e':
-		body = formatExp(a, prec, spec.Has('#'))
-	case 'g':
-		body = formatG(a, prec, spec.Has('#'))
-	case 'a':
-		body = formatHexFloat(a, spec)
-	}
-	if upper {
-		body = strings.ToUpper(body)
-	}
-	if spec.Has('0') && !spec.Has('-') && spec.HasWidth {
-		if n := spec.Width - len(sign) - len(body); n > 0 {
-			prefix := ""
-			if conv|0x20 == 'a' {
-				prefix, body = body[:2], body[2:]
-			}
-			body = prefix + strings.Repeat("0", n) + body
-		}
-	}
-	return sign + body
-}
-
-// formatExp formats a as %e does in C, with at least two digits in the
-// exponent.
-func formatExp(a float64, prec int, alt bool) string {
-	body := strconv.FormatFloat(a, 'e', prec, 64)
-	if alt && prec == 0 {
-		mant, exp, _ := strings.Cut(body, "e")
-		body = mant + ".e" + exp
-	}
-	return body
-}
-
-// formatG formats a as %g does in C: as %e when the exponent is below -4
-// or not below the precision, and as %f otherwise, without the zeros at
-// the end unless alt is true.
-func formatG(a float64, prec int, alt bool) string {
-	if prec == 0 {
-		prec = 1
-	}
-	exp := 0
-	if a != 0 {
-		e := strconv.FormatFloat(a, 'e', prec-1, 64)
-		_, es, _ := strings.Cut(e, "e")
-		exp, _ = strconv.Atoi(es)
-	}
-	var body string
-	if exp < -4 || exp >= prec {
-		body = strconv.FormatFloat(a, 'e', prec-1, 64)
-		if !alt {
-			mant, e, _ := strings.Cut(body, "e")
-			body = trimZeros(mant) + "e" + e
-		} else if !strings.Contains(body, ".") {
-			mant, e, _ := strings.Cut(body, "e")
-			body = mant + ".e" + e
-		}
-		return body
-	}
-	body = strconv.FormatFloat(a, 'f', prec-1-exp, 64)
-	if !alt {
-		return trimZeros(body)
-	}
-	if !strings.Contains(body, ".") {
-		body += "."
-	}
-	return body
-}
-
-// trimZeros removes the zeros at the end of the fraction of a number, and
-// the point when nothing follows it.
-func trimZeros(s string) string {
-	if !strings.Contains(s, ".") {
-		return s
-	}
-	s = strings.TrimRight(s, "0")
-	return strings.TrimSuffix(s, ".")
-}
-
-// formatHexFloat formats a as %a does in bash, whose numbers are the long
-// double of x86: the first hex digit holds the top four bits of the
-// mantissa, from 8 to f.
-func formatHexFloat(a float64, spec Spec) string {
-	if a == 0 {
-		if spec.HasPrec && spec.Prec > 0 {
-			return "0x0." + strings.Repeat("0", spec.Prec) + "p+0"
-		}
-		return "0x0p+0"
-	}
-	frac, exp := math.Frexp(a)
-	// frac is in [0.5, 1). Its first hex digit holds four bits, from 8 to
-	// f, and the exponent counts the other ones.
-	mant := uint64(math.Ldexp(frac, 64))
-	exp -= 4
-	digits := strconv.FormatUint(mant, 16)
-	first, rest := digits[:1], strings.TrimRight(digits[1:], "0")
-	if spec.HasPrec {
-		if spec.Prec < len(rest) {
-			rest = rest[:spec.Prec]
-		} else {
-			rest += strings.Repeat("0", spec.Prec-len(rest))
-		}
-	}
-	body := "0x" + first
-	if rest != "" || spec.Has('#') {
-		body += "." + rest
-	}
-	sign := "+"
-	if exp < 0 {
-		sign, exp = "-", -exp
-	}
-	return body + "p" + sign + strconv.Itoa(exp)
 }
 
 // isDigit reports whether c is a digit in base.

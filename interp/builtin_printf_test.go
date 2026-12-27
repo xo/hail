@@ -21,6 +21,27 @@ func TestPrintf(t *testing.T) {
 		{name: "floats", script: `printf '%5.2f|%e|%g|%G|%g\n' 3.14159 1234.5 0.0001 1e20 1234567`,
 			stdout: " 3.14|1.234500e+03|0.0001|1E+20|1.23457e+06\n"},
 		{name: "hex float", script: `printf '%a\n' 1`, stdout: "0x8p-3\n"},
+		{name: "long double", script: `printf '%.0f|%g|%.20f|%.0a\n' 18446744073709551615 1e400 0.1 9.5`,
+			stdout: "18446744073709551615|1e+400|0.10000000000000000000|0xap+0\n"},
+		{name: "double in POSIX mode", script: `set -o posix; printf '%.0f|%.20f|%.20Lf|%a\n' 18446744073709551615 0.1 0.1 1; printf '%g\n' 1e400`,
+			stdout: "18446744073709551616|0.10000000000000000555|0.10000000000000000000|0x1p+0\ninf\n", status: 1,
+			stderr: "bash: line 1: printf: 1e400: Numerical result out of range\n"},
+		{name: "float out of range", script: `printf '%g|' 1e5000 -1e5000 1e-5000 0x1p-16400; echo $?`,
+			stdout: "inf|-inf|0|1.28254e-4937|1\n",
+			stderr: "bash: line 1: printf: 1e5000: Numerical result out of range\n" +
+				"bash: line 1: printf: -1e5000: Numerical result out of range\n" +
+				"bash: line 1: printf: 1e-5000: Numerical result out of range\n"},
+		{name: "invalid float", script: `printf '%g|' 1.5x 0x1p 08x 1,5 '' "'a"; echo $?`,
+			stdout: "1.5|1|8|1|0|97|1\n",
+			stderr: "bash: line 1: printf: 1.5x: invalid number\n" +
+				"bash: line 1: printf: 0x1p: invalid hex number\n" +
+				"bash: line 1: printf: 08x: invalid octal number\n" +
+				"bash: line 1: printf: 1,5: invalid number\n" +
+				"bash: line 1: printf: : invalid number\n"},
+		{name: "inf and nan", script: `printf '%f|%5g|%-5F|%+f|%05f|%g\n' -nan 'nan(1)' inf nan -INFINITY +inf`,
+			stdout: "-nan|  nan|INF  |+nan| -inf|inf\n"},
+		{name: "float with a star", script: `printf '%*.*f|%-*.*f|\n' 10 3 3.14159 -10 -3 3.14159`,
+			stdout: "     3.142|3.141590  |\n"},
 		{name: "strings", script: `printf '%s|%10s|%-10s|%.2s|\n' abc def ghi jklmn`,
 			stdout: "abc|       def|ghi       |jk|\n"},
 		{name: "reuse of the format", script: `printf '%s %s\n' 1 2 3`, stdout: "1 2\n3 \n"},

@@ -145,6 +145,52 @@ var meta = []struct {
 			t.Errorf("time of the file under the link = %v, want %v", st.Mtime, at)
 		}
 	}},
+	{"chtimes to now", func(t *testing.T, e env) {
+		needUnix(t, e)
+		writeFile(t, e.fsys, e.name("f"), "x", O_CREATE)
+		old := time.Date(2001, 2, 3, 4, 5, 6, 0, time.UTC)
+		// recent reports whether got is a time of this test. A file system
+		// can round a time down, and the clock of the kernel can be a little
+		// behind.
+		start := time.Now().Add(-3 * time.Second)
+		recent := func(got time.Time) bool {
+			return got.After(start) && got.Before(time.Now().Add(3*time.Second))
+		}
+		for _, tt := range []struct{ atime, mtime time.Time }{
+			{Now, Now}, {Now, time.Time{}}, {time.Time{}, Now}, {Now, old}, {old, Now},
+		} {
+			if err := Chtimes(e.fsys, e.name("f"), old, old, true); err != nil {
+				t.Fatal(err)
+			}
+			if err := Chtimes(e.fsys, e.name("f"), tt.atime, tt.mtime, true); err != nil {
+				t.Fatal(err)
+			}
+			_, st := statOf(t, e.fsys, e.name("f"))
+			if a, m := isNow(tt.atime), isNow(tt.mtime); recent(st.Atime) != a || recent(st.Mtime) != m ||
+				!a && !st.Atime.Equal(old) || !m && !st.Mtime.Equal(old) {
+				t.Errorf("times = %v %v, want now %t %t", st.Atime, st.Mtime, a, m)
+			}
+		}
+		needSymlink(t, e)
+		if err := Chtimes(e.fsys, e.name("f"), old, old, true); err != nil {
+			t.Fatal(err)
+		}
+		if err := Symlink(e.fsys, "f", e.name("l")); err != nil {
+			t.Fatal(err)
+		}
+		if err := Chtimes(e.fsys, e.name("l"), old, old, false); err != nil {
+			t.Fatal(err)
+		}
+		if err := Chtimes(e.fsys, e.name("l"), Now, Now, false); err != nil {
+			t.Fatal(err)
+		}
+		if _, st := statOf(t, e.fsys, e.name("l")); !recent(st.Mtime) {
+			t.Errorf("time of the link = %v, want now", st.Mtime)
+		}
+		if _, st := statOf(t, e.fsys, e.name("f")); !st.Mtime.Equal(old) {
+			t.Errorf("time of the file under the link = %v, want %v", st.Mtime, old)
+		}
+	}},
 	{"link", func(t *testing.T, e env) {
 		needUnix(t, e)
 		writeFile(t, e.fsys, e.name("f"), "data", O_CREATE)
@@ -506,4 +552,46 @@ func TestSameFile(t *testing.T) {
 			t.Error("f is not the same file as its link h")
 		}
 	})
+}
+
+// TestChtimesOtherOwner checks which times a user can set for a file of
+// another user: both to now with the right to write, and nothing else. macOS
+// gives EACCES for the rest, and the other systems give EPERM.
+func TestChtimesOtherOwner(t *testing.T) {
+	root := NewMemAs(0, 0, nil)
+	for name, mode := range map[string]fs.FileMode{"open": 0o666, "closed": 0o644} {
+		writeFile(t, root, name, "x", O_CREATE)
+		if err := Chmod(root, name, mode); err != nil {
+			t.Fatal(err)
+		}
+	}
+	type file struct {
+		fsys fs.FS
+		name string
+	}
+	files := map[string]file{"Mem, open": {root.As(1000, 1000, nil), "open"}, "Mem, closed": {root.As(1000, 1000, nil), "closed"}}
+	if runtime.GOOS != "windows" && runtime.GOOS != "js" && runtime.GOOS != "wasip1" && !isRoot() {
+		fsys, name, err := OS().Resolve("/dev/null")
+		if err != nil {
+			t.Fatal(err)
+		}
+		files["the device null, open"] = file{fsys, name}
+	}
+	when := time.Date(2001, 2, 3, 4, 5, 6, 0, time.UTC)
+	for title, f := range files {
+		t.Run(title, func(t *testing.T) {
+			var want error
+			if f.name == "closed" {
+				want = syscall.EACCES
+			}
+			if err := Chtimes(f.fsys, f.name, Now, Now, true); !errors.Is(err, want) {
+				t.Errorf("both now: error = %v, want %v", err, want)
+			}
+			for _, times := range [][2]time.Time{{when, when}, {Now, time.Time{}}, {time.Time{}, Now}, {Now, when}} {
+				if err := Chtimes(f.fsys, f.name, times[0], times[1], true); !errors.Is(err, fs.ErrPermission) {
+					t.Errorf("the times %v: error = %v, want a refusal", times, err)
+				}
+			}
+		})
+	}
 }

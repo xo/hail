@@ -872,12 +872,19 @@ func (m *Mem) chown(n *memNode, uid, gid int) error {
 }
 
 // Chtimes sets the times of the named file. A zero time stays as it is.
-// Only the owner and the user 0 can set them.
+// Only the owner and the user 0 can set them, but each user who can write the
+// file can set both to [Now].
 func (m *Mem) Chtimes(name string, atime, mtime time.Time, follow bool) error {
 	return m.change("chtimes", name, follow, func(n *memNode) error {
 		if m.uid != 0 && n.uid != m.uid {
-			return syscall.EPERM
+			if !isNow(atime) || !isNow(mtime) {
+				return syscall.EPERM
+			}
+			if !m.can(n, permWrite) {
+				return syscall.EACCES
+			}
 		}
+		atime, mtime := clockTimes(atime, mtime)
 		if !atime.IsZero() {
 			n.atime = atime
 		}

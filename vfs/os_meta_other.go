@@ -12,7 +12,9 @@ import (
 // meta.go on platforms other than Unix. It is part of the os backend. See
 // os.go.
 
-// Chtimes sets the times of the named file. A zero time stays as it is.
+// Chtimes sets the times of the named file. A zero time stays as it is, and
+// [Now] is the time of the clock, because these platforms have no call that
+// asks the system for it.
 // Without follow it sets the times of a symbolic link itself on Windows,
 // and fails elsewhere with an error that wraps [errors.ErrUnsupported].
 func (f *osFS) Chtimes(name string, atime, mtime time.Time, follow bool) error {
@@ -25,6 +27,7 @@ func (f *osFS) Chtimes(name string, atime, mtime time.Time, follow bool) error {
 		// /dev/null, so this is no error.
 		return nil
 	}
+	atime, mtime = clockTimes(atime, mtime)
 	if !follow {
 		return lchtimes(p, name, atime, mtime)
 	}
