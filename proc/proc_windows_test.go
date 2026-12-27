@@ -236,8 +236,18 @@ func TestWindowsGroup(t *testing.T) {
 }
 
 // TestWindowsNice checks the priority class of a child with a niceness, which
-// is never that of real time.
+// is never that of real time. The niceness counts from the class of the test,
+// which is below the normal one on a runner of GitHub.
 func TestWindowsNice(t *testing.T) {
+	self := windows.CurrentProcess()
+	class, err := windows.GetPriorityClass(self)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := windows.SetPriorityClass(self, windows.NORMAL_PRIORITY_CLASS); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = windows.SetPriorityClass(self, class) }()
 	for n, want := range map[int]uint32{0: windows.NORMAL_PRIORITY_CLASS, -20: windows.HIGH_PRIORITY_CLASS, -40: windows.HIGH_PRIORITY_CLASS, 10: windows.BELOW_NORMAL_PRIORITY_CLASS, 19: windows.IDLE_PRIORITY_CLASS} {
 		p, _ := startHelper(t, "sleep", nil, func(a *Attr) { a.Settings.Nice = n })
 		h, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, uint32(p.Pid))
@@ -252,7 +262,7 @@ func TestWindowsNice(t *testing.T) {
 		_ = Kill(p.Pid, syscall.SIGKILL)
 		_, _ = p.Wait()
 	}
-	_, err := Start("ping", []string{"ping"}, &Attr{Settings: Settings{Nice: 1, SetUID: true}})
+	_, err = Start("ping", []string{"ping"}, &Attr{Settings: Settings{Nice: 1, SetUID: true}})
 	var ae *AttrError
 	if !errors.As(err, &ae) || ae.Setting != SettingUID {
 		t.Errorf("a user ID: got %v", err)
