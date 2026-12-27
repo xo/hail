@@ -1,12 +1,13 @@
 # D52. A guest program runs as a copy of hail
 
-Status: Proposed. Amended on 2026-12-11 for builds that cannot start a process, and by D76 for the module. Amended by D95 for the standalone binaries.
+Status: Decided. Amended on 2026-12-11 for builds that cannot start a process, and by D76 for the module. Amended by D95 for the standalone binaries.
 
 A guest is a large Go program, such as `usql`, `kubectl` or
 `podman-remote`, that a build links into hail. The maintainer proposed on
 2026-12-06 that hail gives only the front end of such a tool, with ox or
 with the tool's own parser, and calls into its packages. This decision
-holds where that front end runs. A maintainer accepts or changes it.
+holds where that front end runs. The maintainer accepted it on
+2026-12-27.
 
 ## The rules
 

@@ -24,9 +24,10 @@ bash. bash itself matches its own expected output on 81 of the 86 files on
 this host. The YAML count leaves out the 125 cases of features that only
 brush has (D37). A build of TinyGo passes 3,731 cases. The cases and the
 tests that hail still fails are in W72 of BACKLOG.md: the bash tests
-comsub2 and history, and 10 YAML cases. Since 2026-12-25, the bash
-test quotearray also differs, because hail gives the answer of bash with its
-patch 3 there ([PORT.md](PORT.md)).
+comsub2 and history, and 10 YAML cases. From 2026-12-25 to 2026-12-27, the
+bash test quotearray also differed, because hail gave the answer of bash with
+its patch 3 there. The pin now has that patch ([PORT.md](PORT.md)), and
+quotearray is the same again.
 
 The suites of other projects (D42) compare hail with the same bash. A
 test that passes only when a subshell is a process of its own is skipped
@@ -37,15 +38,15 @@ test that passes only when a subshell is a process of its own is skipped
 | Oils spec tests 0.38.0 | 2,727 of 2,735 | 1 |
 | yash 2.62, POSIX tests | 7,684 of 9,070 | 1,873 |
 | smoosh | 176 of 183 | 3 |
-| modernish 0.16.5 | 528 of 528 | 4 |
+| modernish, the commit 4888713 | 549 of 549 | 4 |
 | bats-core 1.14.0 | 476 of 479 | 1 |
 | git 2.98.0 | 32,691 of 32,692 | 8 |
 | bash-completion 2.19.0 | 1,765 of 1,773 | 0 |
 
 Most of the cases of yash that differ are signals. W79 sorts them by
 cause, and a build of TinyGo passes 9,003 cases of yash 2.61. The counts
-of yash, smoosh, git and bash-completion are from 2026-12-25. W78 holds what
-is left of bash-completion.
+of yash, smoosh, git and bash-completion are from 2026-12-25, and those of
+modernish from 2026-12-27. W78 holds what is left of bash-completion.
 
 The design is in [DESIGN.md](DESIGN.md). CONTRIBUTING.md says how to run
 each measure, and BACKLOG.md holds what is left.
@@ -139,8 +140,8 @@ early:
    simple editor, and not a full replacement of GNU nano.
 
 The work of 2026-12-25 (W200 to W224) asks these questions. Each names what
-hail does now, and what the agent that wrote it recommends. None of it is
-decided. The number 4 belongs to an old question that D36 answered.
+hail does now, and what the agent that wrote it recommends. The maintainer
+answered most of them on 2026-12-27. The number 4 belongs to an old question that D36 answered.
 
 5. When does a release hold the fix of security of `tar` and `unzip` (W200)?
    Answered on 2026-12-25: v0.2.1 holds that fix alone, before the rest of
@@ -148,47 +149,65 @@ decided. The number 4 belongs to an old question that D36 answered.
 6. Can `github.com/klauspost/compress` and `github.com/andybalholm/brotli` be
    direct modules of hail (W203, W204)? They are in `go.mod` now.
    Recommended: yes.
+   Answered on 2026-12-27: yes.
 7. Is an applet right to be safer than its reference, where the reference
    can write outside its folder or lose a file? hail does so in `cpio`,
    `scp`, `uncompress -f`, `7z` and `unrar`, as [APPLETS.md](APPLETS.md) lists.
    Recommended: yes.
+   Answered on 2026-12-27: yes.
 8. Must `gzip` end at the first damaged file, as GNU gzip does? The applet
    goes on with the next file. Recommended: follow GNU gzip.
+   Answered on 2026-12-27: follow GNU gzip (W312).
 9. Can `zgrep` take flags after the pattern, where the script stops there
    when `sh` is bash? The applet takes them. Recommended: keep it.
+   Answered on 2026-12-27: keep it.
 10. D47 keeps daemons out. Can it have an exception for `sshd` (W209)?
     Recommended: yes, for one user and with keys only, as it is now.
+    Answered on 2026-12-27: yes.
 11. Can `Invocation.Self`, `WatchSignals` and `GuardMemory` be parts of the
     package `applet`, as an exception to D49 for an applet that goes on in
     the background? `ssh-agent` uses them. `sshd` ends at once on SIGTERM
     and leaves the file of its process ID. Recommended: yes, and use
     `WatchSignals` in `sshd` too.
+    Answered on 2026-12-27: yes, and `sshd` uses
+    `WatchSignals` too (W312).
 12. Can the terminal of `sshd` wait for W214? Recommended: yes.
+    Answered on 2026-12-27: yes.
 13. On Windows, is the priority class of real time right for `nice -n -20`?
     A program with it can stop the rest of the machine. Recommended: the
     class high.
+    Answered on 2026-12-27: the class high (W312).
 14. On Windows, must `ps` show the name of the account in place of `?`? And
     is `.exe` right in the names that `ps` and `top` show? With it,
     `pgrep -x ping` does not find `PING.EXE`, and `pidof ping` does.
     Recommended: yes to both, and `pgrep` and `pkill` compare a name without
     `.exe` and without its case, as `killall` does.
+    Answered on 2026-12-27: yes to all of it (W312).
 15. Must `uptime`, `w` and `top` read the logged-in users of the BSD systems
     and of macOS? They count none now. This changes the rule of
     `applets/internal/utmp`.
+    Answered on 2026-12-27: yes (W311).
 16. Is the first part of `MachineGuid` right for `hostid` on Windows, which
     has no such number?
+    Answered on 2026-12-27: yes.
 17. Are the limits of memory right? `brotli` refuses a window above 28 bits.
     `lzip` has no limit below the 512 MiB that its format allows.
+    Answered on 2026-12-27: yes.
 18. `scp` and `sftp` follow a symbolic link that the local target already
     holds, as OpenSSH does. Must they refuse it? Recommended: keep it.
+    Answered on 2026-12-27: keep it.
 19. The generator names the Go variables `SshKeygen`, `SshAgent` and `Sshd`.
     Go style asks for `SSHKeygen`. Does the generator need a field for the
     name?
+    Answered on 2026-12-27: yes. The field `ident` holds it, and the names are
+    `SSHKeygen`, `SSHAgent`, `SSHAdd`, `SSH` and `SSHD`.
 20. Are VMs for DragonFly BSD and OmniOS wanted? [VMS.md](VMS.md) says why
     there are none.
+    Answered on 2026-12-27: yes, try both (W313).
 21. Are the numbers from D73 and W200 right? D66 to D72 and W162 to W199
     are not in use.
 22. Must `type` and `command -v` find an applet that has no file on `PATH`,
     in a shell with the name `hail` (W226)? Recommended: yes, with an answer
     such as `cat is an applet of hail`, and the name alone for `command -v`,
     as for a builtin.
+    Answered on 2026-12-27: yes.

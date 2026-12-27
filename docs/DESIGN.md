@@ -382,7 +382,8 @@ and `main`:
   goroutines.
 - The runtime of Go replaces the action of a signal that hail started with
   ignored, except for `SIGHUP` and `SIGINT`. So a build by Go does not know
-  that hail started with `SIGUSR1` ignored, and a trap on it works. A build
+  that hail started with `SIGUSR1` ignored, and a trap on it works. A copy
+  of hail that hail itself starts gets the list in a variable (D128). A build
   by TinyGo reads the actions as hail starts, and keeps them.
 - A program that must start with a signal ignored, or with the default
   action of a signal that hail ignores, starts through the starter under
@@ -422,6 +423,20 @@ and `main`:
   lock while it records a stop, and first asks for a later change with
   `proc.Process.PollChange`. So the shell loses no stop, and no old stop stops a
   job that runs (W249).
+- Another process can also send `SIGCONT` (W307). The job then goes on when none
+  of its programs is stopped and its keeper is not. In bash, a job of one command
+  is one process. In hail, it has a program and a keeper, so the shell stops the
+  keeper when the program stops, and makes it go on with the program. `ps` then
+  shows the stop at `$!`, and `SIGCONT` to `$!` or to the group reaches the
+  program. The group can hold both, so the shell first waits 10 ms for the
+  program to go on by itself. A second `SIGCONT` could end its next stop.
+- `kill -STOP $BASHPID` in a subshell that is a job stops the keeper, and the
+  subshell waits until the keeper goes on. When the shell ends, it ends each
+  stopped keeper.
+- On FreeBSD, `proc` never blocks in `wait4`. When two threads wait in `wait4`,
+  the kernel can lose the wakeup of one of them, because one flag of the process
+  tells all threads that a child changed. `proc` asks with `WNOHANG` after each
+  `SIGCHLD` (W306).
 - Ctrl-Z makes the command of the foreground a job of the table, and the
   shell goes on with the next command of the line, as bash does. A loop
   around the command ends, but only after `SIGTSTP`. `jobs`, `fg`, `bg`,
@@ -723,7 +738,7 @@ W15 keeps them in step on 2026-11-28:
   newline, so the output of the trap goes after `^C` or over the start of
   the line, as in bash. A trap that ends the shell gets no newline.
 - display-shell-version, on Ctrl-X Ctrl-V, writes the line of bash, such as
-  "GNU bash, version 5.3.0(1)-release (x86_64-pc-linux-gnu)", below the
+  "GNU bash, version 5.3.20(1)-release (x86_64-pc-linux-gnu)", below the
   line through `Line.Print` (rline's D85). rline keeps the line above it
   and draws it again below, as bash does. hail gives the release of bash
   that it follows, `interp.BashVersion`.
@@ -985,7 +1000,7 @@ The models agreed on which parts need an engine of their own:
 | Globbing and extglob | Hand written. hail reads directories with `os.ReadDir`. A pattern does not become a regular expression for `regexp`. |
 | `[[ =~ ]]` | Go's `regexp` has no back references. bash uses the ERE of the C library. Astra and DeepSeek said that a small engine with back references is needed. Gemini said to start with `regexp`. The package `regex` of W93 is that engine, and `=~` uses it. |
 | Arithmetic | Hand written, with bash's order of operators and 64-bit integers that wrap. |
-| `printf` | Hand written. `fmt` does not give `%b`, `%q`, `-v` or the reuse of the format for more arguments. |
+| `printf` | Hand written. `fmt` does not give `%b`, `%q`, `-v` or the reuse of the format for more arguments. `%f`, `%e`, `%g` and `%a` compute as the `long double` of x86 does, on every system, and as a `double` in POSIX mode (W241). |
 | Locale | The C locale only, at first. TinyGo has no `strcoll`. |
 
 The project starts `=~` on `regexp`, with a test that fails on a back

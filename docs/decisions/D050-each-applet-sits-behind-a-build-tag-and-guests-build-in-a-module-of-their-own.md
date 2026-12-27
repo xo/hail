@@ -1,11 +1,11 @@
 # D50. Each applet sits behind a build tag, and guests build in a module of their own
 
-Status: Proposed. Amended by D76 for the tags and the module of the guests. Amended by D78 for a build by TinyGo, and by D80 for the browser build. Amended by D95 for the folder of the standalone binaries.
+Status: Decided. Amended by D76 for the tags and the module of the guests. Amended by D78 for a build by TinyGo, and by D80 for the browser build. Amended by D95 for the folder of the standalone binaries.
 
 The maintainer asked on 2026-12-06 that each applet sits behind a build
 tag, that one build holds them all, and that a build can also link in Go
-programs such as `usql`. This decision holds the layout. A maintainer
-accepts or changes it.
+programs such as `usql`. This decision holds the layout. The maintainer
+accepted it on 2026-12-27.
 
 ## The rules
 

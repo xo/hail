@@ -46,16 +46,16 @@ number means a decision of hail.
 | [D21](D021-the-plumbing-of-a-browser-build-lives-in-a-shared-xo-repository.md) | The plumbing of a browser build lives in a shared xo repository | Decided. Amended by D31 |
 | [D22](D022-both-compilers-build-the-browser-build-and-the-page-ships-tinygo.md) | Both compilers build the browser build, and the page ships TinyGo | Decided |
 | [D23](D023-hail-reaches-files-through-an-interface-built-on-io-fs.md) | hail reaches files through an interface built on io/fs | Decided |
-| [D24](D024-under-tinygo-hail-starts-a-child-with-a-spawner-of-its-own.md) | Under TinyGo, hail starts a child with a spawner of its own | Decided. Amended by D30 |
+| [D24](D024-under-tinygo-hail-starts-a-child-with-a-spawner-of-its-own.md) | Under TinyGo, hail starts a child with a spawner of its own | Decided. Amended by D30 and D127 |
 | [D25](D025-the-answers-of-bash-to-the-yaml-cases-are-golden-files.md) | The answers of bash to the YAML cases are golden files | Decided. Amends D8 |
 | [D26](D026-a-word-in-the-tree-holds-its-text-and-expansion-reads-its-parts.md) | A word in the tree holds its text, and expansion reads its parts | Decided. Amends D5 |
-| [D27](D027-config-yaml-holds-key-bindings-as-lines-of-an-inputrc-file.md) | config.yaml holds key bindings as lines of an inputrc file | Proposed |
+| [D27](D027-config-yaml-holds-key-bindings-as-lines-of-an-inputrc-file.md) | config.yaml holds key bindings as lines of an inputrc file | Decided |
 | [D28](D028-a-build-of-tinygo-gives-each-goroutine-a-stack-of-8-mb.md) | A build of TinyGo gives each goroutine a stack of 8 MB | Decided |
-| [D29](D029-a-job-that-another-process-can-signal-runs-under-a-keeper.md) | A job that another process can signal runs under a keeper | Proposed. Amends D6 |
+| [D29](D029-a-job-that-another-process-can-signal-runs-under-a-keeper.md) | A job that another process can signal runs under a keeper | Decided. Amends D6 |
 | [D30](D030-tinygo-builds-of-hail-are-supported-on-linux-and-webassembly-only.md) | TinyGo builds of hail are supported on Linux and WebAssembly only | Decided. Amends D4 and D24. Amended by D75 |
 | [D31](D031-the-browser-page-is-built-in-hail-until-the-shared-repository-has-a-name.md) | The browser page is built in hail until the shared repository has a name | Decided. Amends D21 |
 | [D32](D032-ci-tests-the-webassembly-builds.md) | CI tests the WebAssembly builds | Decided. Amends D17 |
-| [D33](D033-the-line-takes-the-colors-of-a-style-of-transit-and-onedark-is-the-default.md) | The line takes the colors of a style of transit, and onedark is the default | Proposed |
+| [D33](D033-the-line-takes-the-colors-of-a-style-of-transit-and-onedark-is-the-default.md) | The line takes the colors of a style of transit, and onedark is the default | Decided |
 | [D34](D034-hail-follows-gnu-bash-where-it-differs-from-brush.md) | hail follows GNU bash where it differs from brush | Decided. Amends D11. Amended by D43 |
 | [D35](D035-under-go-ulimit-n-shows-the-limit-that-the-runtime-set.md) | Under Go, ulimit -n shows the limit that the runtime set | Decided |
 | [D36](D036-on-windows-the-shell-shows-a-path-as-git-bash-does-as-in-c-users.md) | On Windows, the shell shows a path as Git Bash does, as in /c/Users | Decided. Amends D12 |
@@ -69,17 +69,17 @@ number means a decision of hail.
 | [D44](D044-tests-that-need-a-subshell-to-be-a-process-are-skipped.md) | Tests that need a subshell to be a process are skipped | Decided |
 | [D45](D045-ci-pins-tinygo-0-45-0-and-the-go-line-follows-it.md) | CI pins TinyGo 0.45.0, and the go line follows it | Decided. Supersedes D16 |
 | [D46](D046-a-coprocess-ends-for-its-variables-after-1-ms.md) | A coprocess ends for its variables after 1 ms | Decided |
-| [D47](D047-the-applets-of-hail-are-the-simple-commands-whose-answers-can-match-gnu.md) | The applets of hail are the simple commands whose answers can match GNU | Proposed. Amended by D84 for the scope of patch and by D90 for the systems other than Linux |
-| [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Proposed. Amended by D76 for the name hail, by D79 for making the links, and by D118 for the option hailapplets |
-| [D49](D049-an-applet-takes-its-whole-world-from-its-invocation.md) | An applet takes its whole world from its invocation | Proposed |
-| [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Proposed. Amended by D76 for the tags and the module of the guests. Amended by D78 for a build by TinyGo, and by D80 for the browser build. Amended by D95 for the folder of the standalone binaries |
-| [D51](D051-gnu-on-linux-amd64-is-the-reference-for-every-applet-through-golden-files.md) | GNU on Linux amd64 is the reference for every applet, through golden files | Proposed. Amended by D58 for hail nano, by D73 for dmesg on two BSD systems, by D81 for wget, by D82 for ar, cpio and more on a terminal, and on 2026-12-11 for commands that GNU does not have |
-| [D52](D052-a-guest-program-runs-as-a-copy-of-hail.md) | A guest program runs as a copy of hail | Proposed. Amended on 2026-12-11 for builds that cannot start a process, and by D76 for the module. Amended by D95 for the standalone binaries |
+| [D47](D047-the-applets-of-hail-are-the-simple-commands-whose-answers-can-match-gnu.md) | The applets of hail are the simple commands whose answers can match GNU | Decided. Amended by D84 for the scope of patch and by D90 for the systems other than Linux |
+| [D48](D048-hail-runs-an-applet-in-its-own-process-when-the-file-that-the-search-finds-is-hail.md) | hail runs an applet in its own process when the file that the search finds is hail | Decided. Amended by D76 for the name hail, by D79 for making the links, and by D118 for the option hailapplets |
+| [D49](D049-an-applet-takes-its-whole-world-from-its-invocation.md) | An applet takes its whole world from its invocation | Decided |
+| [D50](D050-each-applet-sits-behind-a-build-tag-and-guests-build-in-a-module-of-their-own.md) | Each applet sits behind a build tag, and guests build in a module of their own | Decided. Amended by D76 for the tags and the module of the guests. Amended by D78 for a build by TinyGo, and by D80 for the browser build. Amended by D95 for the folder of the standalone binaries |
+| [D51](D051-gnu-on-linux-amd64-is-the-reference-for-every-applet-through-golden-files.md) | GNU on Linux amd64 is the reference for every applet, through golden files | Decided. Amended by D58 for hail nano, by D73 for dmesg on two BSD systems, by D81 for wget, by D82 for ar, cpio and more on a terminal, and on 2026-12-11 for commands that GNU does not have |
+| [D52](D052-a-guest-program-runs-as-a-copy-of-hail.md) | A guest program runs as a copy of hail | Decided. Amended on 2026-12-11 for builds that cannot start a process, and by D76 for the module. Amended by D95 for the standalone binaries |
 | [D53](D053-an-applet-gives-its-help-and-its-version-as-hail-gives-them.md) | An applet gives its help and its version as hail gives them | Decided |
-| [D54](D054-each-applet-also-builds-as-a-standalone-binary-from-applets-cmd.md) | Each applet also builds as a standalone binary from applets/cmd | Proposed. Amended by D95 for the folder and for the guests |
-| [D55](D055-every-applet-has-a-fuzz-target-and-every-run-holds-the-same-properties.md) | Every applet has a fuzz target, and every run holds the same properties | Proposed |
-| [D56](D056-an-applet-gives-no-user-more-than-the-gnu-program-and-bash-give.md) | An applet gives no user more than the GNU program and bash give | Proposed. Amended by D58 for hail nano |
-| [D57](D057-a-wrapper-that-runs-as-a-whole-process-sets-the-attribute-on-itself-and-then-executes-its-program.md) | A wrapper that runs as a whole process sets the attribute on itself and then executes its program | Decided |
+| [D54](D054-each-applet-also-builds-as-a-standalone-binary-from-applets-cmd.md) | Each applet also builds as a standalone binary from applets/cmd | Decided. Amended by D95 for the folder and for the guests |
+| [D55](D055-every-applet-has-a-fuzz-target-and-every-run-holds-the-same-properties.md) | Every applet has a fuzz target, and every run holds the same properties | Decided |
+| [D56](D056-an-applet-gives-no-user-more-than-the-gnu-program-and-bash-give.md) | An applet gives no user more than the GNU program and bash give | Decided. Amended by D58 for hail nano |
+| [D57](D057-a-wrapper-that-runs-as-a-whole-process-sets-the-attribute-on-itself-and-then-executes-its-program.md) | A wrapper that runs as a whole process sets the attribute on itself and then executes its program | Decided. Amended by D127 |
 | [D58](D058-hail-nano-is-an-applet-with-its-own-specification.md) | hail nano is an applet with its own specification | Decided. Amends D51 and D56 for this applet only |
 | [D59](D059-hail-writes-a-commented-config-yaml-at-its-first-start-and-a-page-turns-on-z.md) | hail writes a commented config.yaml at its first start, and a page turns on z | Decided. Amends D19 |
 | [D60](D060-hail-keeps-a-copy-of-goawk-and-follows-its-commits.md) | hail keeps a copy of GoAWK and follows its commits | Decided. Amends the decision of 2026-12-12 on awk in docs/APPLETS.md (W137) |
@@ -138,4 +138,7 @@ number means a decision of hail.
 | [D122](D122-perl-starts-programs-on-windows-through-hail.md) | Perl starts programs on Windows through hail | Decided |
 | [D124](D124-git-is-a-thin-command-line-over-go-git.md) | git is a thin command line over go-git | Decided |
 | [D125](D125-hail-carries-the-names-of-devices-for-a-system-with-no-list.md) | hail carries the names of devices for a system with no list | Decided |
-| [D127](D127-a-child-enters-namespaces-between-a-raw-clone-and-execve.md) | A child enters namespaces between a raw clone and execve | Proposed |
+| [D127](D127-a-child-enters-namespaces-between-a-raw-clone-and-execve.md) | A child enters namespaces between a raw clone and execve | Decided. Amends D24 and D57 |
+| [D128](D128-hail-tells-a-copy-of-itself-which-signals-it-ignores.md) | hail tells a copy of itself which signals it ignores | Decided |
+| [D129](D129-lscpu-carries-its-own-table-of-the-processors-of-arm.md) | lscpu carries its own table of the processors of ARM | Decided |
+| [D130](D130-hail-manual-shows-a-manual-that-hail-holds.md) | hail --manual=NAME shows a manual that hail holds | Decided |

@@ -1,6 +1,6 @@
 # D57. A wrapper that runs as a whole process sets the attribute on itself and then executes its program
 
-Status: Decided.
+Status: Decided. Amended by D127.
 
 The maintainer decided on 2026-12-06 how a wrapper works when the process
 holds only that wrapper. Such a process is a standalone binary of D54, or a
@@ -42,7 +42,7 @@ attribute to its program.
   flags, which the child sets between the fork and `execve`. Then it waits
   and exits with the status of the program. Go has no `setns` at that
   step, so `nsenter` moves to the list for later. The maintainer decided
-  both on 2026-12-06.
+  both on 2026-12-06. D127 gave `nsenter` a way on 2026-12-27.
 
 ## Why
 

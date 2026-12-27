@@ -1,11 +1,11 @@
 # D54. Each applet also builds as a standalone binary from applets/cmd
 
-Status: Proposed. Amended by D95 for the folder and for the guests.
+Status: Decided. Amended by D95 for the folder and for the guests.
 
 The maintainer asked on 2026-12-06 that each applet has its own equivalent
 of `main.go`, which builds a standalone binary, at the path
-`applets/cmd/<name>`. This decision holds the rules for those binaries. A
-maintainer accepts or changes it.
+`applets/cmd/<name>`. This decision holds the rules for those binaries.
+The maintainer accepted it on 2026-12-27.
 
 ## The rules
 

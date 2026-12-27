@@ -1,11 +1,11 @@
 # D49. An applet takes its whole world from its invocation
 
-Status: Proposed.
+Status: Decided.
 
 An applet runs on a goroutine in the process of the shell, as a subshell of
 D6 runs. This decision holds what it can see, what it never touches, and
-how it ends. [APPLETS.md](../APPLETS.md) has a sketch of the interface. A
-maintainer accepts or changes it.
+how it ends. [APPLETS.md](../APPLETS.md) has a sketch of the interface. The
+maintainer accepted it on 2026-12-27.
 
 ## The rules
 
@@ -43,6 +43,11 @@ maintainer accepts or changes it.
   141, unless the shell ignores SIGPIPE.
 - A signal to the job of an applet cancels its context with the signal as
   the cause. The status is 128 plus the number of the signal.
+- An applet that goes on in the background, such as `ssh-agent` or `sshd`,
+  runs there as a whole process. It can start itself again through
+  `Invocation.Self`, take signals through `WatchSignals`, and limit its
+  memory through `GuardMemory`. The maintainer accepted this exception on
+  2026-12-27.
 - SIGTSTP and SIGSTOP stop an applet at its next read, write or sleep,
   until SIGCONT. A job of an applet gets a keeper where a job of a program
   gets one (D29).

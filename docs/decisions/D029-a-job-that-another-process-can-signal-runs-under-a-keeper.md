@@ -1,12 +1,12 @@
 # D29. A job that another process can signal runs under a keeper
 
-Status: Proposed. Amends D6.
+Status: Decided. Amends D6.
 
 W11 proposed on 2026-11-28 that a job of `&` and a coprocess run under a
 keeper. A keeper is a copy of hail that `proc` starts through the starter of
 W9. It runs no shell code. It holds a real process ID and a process group for
-a job that hail runs on a goroutine (D6). A maintainer accepts or changes
-this.
+a job that hail runs on a goroutine (D6). The maintainer accepted this on
+2026-12-27.
 
 ## What a keeper does
 

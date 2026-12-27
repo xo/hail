@@ -1,6 +1,6 @@
 # D127. A child enters namespaces between a raw clone and execve
 
-Status: Proposed.
+Status: Decided. Amends D24 and D57.
 
 `nsenter` runs a program in the namespaces of another process. Linux has the call
 `setns` for this, and refuses it for a user namespace and a time namespace when the
@@ -78,5 +78,5 @@ the program. "nsenter" in [APPLETS.md](../APPLETS.md) says how it passes signals
 whole process, rule 4 can also work without the starter, and the program then keeps the
 process ID. That is not built.
 
-If the maintainer accepts this decision, it amends D24 for rule 2, and the last rule of
-D57 for `nsenter`.
+The maintainer accepted this decision on 2026-12-27. It amends D24 for rule 2, and the
+last rule of D57 for `nsenter`.

@@ -1,9 +1,9 @@
 # D27. config.yaml holds key bindings as lines of an inputrc file
 
-Status: Proposed.
+Status: Decided.
 
-An agent proposed this on 2026-11-28, in W15. A maintainer accepts it or
-changes it.
+An agent proposed this on 2026-11-28, in W15. The maintainer accepted it
+on 2026-12-27.
 
 D19 says when hail reads `config.yaml`, and D14 says that its key bindings
 apply after the inputrc file of the user. This decision names the keys of

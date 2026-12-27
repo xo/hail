@@ -2,8 +2,9 @@
 
 hail runs on Linux, macOS and Windows (D17), and builds of Go also run on
 FreeBSD, NetBSD and OpenBSD. Four virtual machines test it on Windows, FreeBSD,
-NetBSD and OpenBSD. They run on the cluster of the maintainer, which is
-managed by incus, in a project that other work shares.
+NetBSD and OpenBSD. One more has Linux, for the tests that need real root. They
+run on the cluster of the maintainer, which is managed by incus, in a project
+that other work shares.
 `contrib/vm/hail-vm.sh` starts and stops them, runs a command in them, and
 runs the tests of hail in them.
 
@@ -13,13 +14,15 @@ runs the tests of hail in them.
 | `hail-freebsd` | FreeBSD 14.5-RELEASE-p5 on amd64 | 4 | 4 GiB | 32 GiB |
 | `hail-netbsd` | NetBSD 11.1 on amd64 | 4 | 4 GiB | 32 GiB |
 | `hail-openbsd` | OpenBSD 8.0 on amd64 | 2 | 4 GiB | 32 GiB |
+| `hail-linux` | Ubuntu 24.04 on amd64 | 2 | 4 GiB | 16 GiB |
 
-The user of each VM is `user`. Each VM has the snapshot `setup`, which holds
-the VM stopped, after the setup that this document describes.
+The user of each VM is `user`, and `root` in `hail-linux`. Each VM except
+`hail-linux` has the snapshot `setup`, which holds the VM stopped, after the setup
+that this document describes.
 `boot.autostart` is `false` on each VM, so a restart of the cluster starts
 none.
 
-The VMs were made new on 2026-12-25. The VMs before them, on the development
+The VMs were made new on 2026-12-25, and `hail-linux` on 2026-12-27. The VMs before them, on the development
 host of the maintainer, are gone. A fifth VM runs macOS. It is not a VM of
 hail alone, and the section on macOS describes it.
 
@@ -57,7 +60,8 @@ with the one that `hail-vm.sh status` prints.
 
 The incus agent does not run in these VMs, so `incus exec` fails with "VM
 agent isn't currently running". `hail-vm.sh` uses incus to start and to
-stop a VM, and SSH for the rest.
+stop a VM, and SSH for the rest. `hail-linux` is the exception. Its agent runs, and
+`hail-vm.sh` reaches it through incus, without SSH.
 
 The VMs reach the internet and the KMS server of the maintainer. They do not
 reach the development host, its network or each other.
@@ -186,6 +190,15 @@ This command writes a picture of the screen, as PNG:
 
 ```bash
 incus query "$HAIL_VM_REMOTE:/1.0/instances/hail-win11/console?project=$HAIL_VM_PROJECT&type=vga" --raw > /tmp/win11.png
+```
+
+### Linux
+
+`hail-linux` is the image `images:ubuntu/24.04` with no change, because CI tests on
+Ubuntu 24.04. The image has every tool that the tests need, such as `mkfs.ext4`:
+
+```bash
+incus launch images:ubuntu/24.04 "$HAIL_VM_REMOTE:hail-linux" --vm --project "$HAIL_VM_PROJECT" -c limits.cpu=2 -c limits.memory=4GiB -c boot.autostart=false -d root,size=16GiB
 ```
 
 ### The activation of Windows
@@ -413,6 +426,17 @@ GOOS=windows GOARCH=amd64 go build -o /tmp/hail.exe . && scp -F ~/.config/hail-v
 
 ```bash
 contrib/vm/hail-vm.sh exec win 'C:\hail\hail.exe' -c 'echo hi'
+```
+
+### Tests as root on Linux
+
+A loop device needs real root and belongs to the whole host, so its tests skip
+everywhere else (W302). `hail-vm.sh test linux` runs them in `hail-linux`, with the
+other tests of the applets that mount or enter namespaces. CI runs the two tests of
+the loop devices too.
+
+```bash
+contrib/vm/hail-vm.sh test linux
 ```
 
 ### Tests in the BSD systems

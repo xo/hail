@@ -242,7 +242,7 @@ reach many programs:
 | `tail -f`, `tail -F` | 3 | Rotation, truncation, `--pid`, and inotify with polling as the fallback. |
 | `stty` | 3 | The table of settings is long. `stty` changes the terminal, which the shell shares, as it does today. |
 | `fmt`, `pr`, `ptx` | 3 | Each has an algorithm of layout that the output depends on. |
-| `who`, `users`, `pinky` | 2 | They read the utmp file of glibc, as GNU reads it when it is built without systemd, as Arch Linux builds it. A system without a utmp file gives no users. "utmp and the sessions of systemd-logind" below gives the design (W154). |
+| `who`, `users`, `pinky` | 2 | They read the utmp file of the system, as GNU reads it when it is built without systemd, as Arch Linux builds it (W311). A system without a utmp file gives no users. "utmp and the sessions of systemd-logind" below gives the design (W154). |
 | `uptime` | 2 | It follows procps-ng, as the manifest says. It reads `/proc/uptime` and `/proc/loadavg`, and counts the users as `w` does (W154). |
 | `chcon`, `runcon` | Out | SELinux, through libselinux. |
 | `kill`, `hostname` | 2 | Not in coreutils on most systems. `kill` is a builtin. `hostname` follows the GNU inetutils program, which Arch Linux installs (D51). |
@@ -683,8 +683,23 @@ ways:
   files of those programs.
 - `gzexe`, `bzegrep` and `bzfgrep` are not applets.
 
-`gzip` goes on with the next file after damaged data. GNU gzip ends there.
-It does not read the formats of pack, lzh and zip.
+`gzip` ends at the first damaged file, as GNU gzip does (W312). The files
+after it stay as they are, and the status is 1. A file is damaged when it
+ends too early, or when its data does not follow the format. A wrong checksum
+or length also ends `gzip -d`, but `-t` and `-l` go on. After a header that
+`gzip` does not know, such as that of a file that is not compressed, it goes
+on with the next file. Bytes after the end of the data give a warning and
+the status 2. `gunzip` and `zcat` do the same. `zgrep` starts one `gzip` for
+each file, so it goes on.
+
+`gzip` differs from GNU gzip in these ways:
+
+- It does not read the formats of pack, lzh and zip.
+- `-l` writes one line of totals, at the end. GNU gzip writes another one
+  for each file that it leaves out.
+- It keeps the input and the old output when the data is damaged. GNU gzip
+  removes one of them in some of these cases.
+- `-dc` can write a part of the damaged block before it ends.
 
 ### lzop
 
@@ -770,10 +785,9 @@ need SELinux and the namespaces of a process.
   of udev in `/run/udev/data`, or from the files in `dev` under `--sysroot`,
   as util-linux reads them there. Without udev, `lsblk` reads the superblocks
   with the package of `blkid`, for a user who can read the device (W302).
-- It does not cut the columns to the width of the terminal.
-- It does not support `-A`, `-E`, `-M`, `-Q`, `-s`, `-T`, `-w`, `-x`,
-  `--highlight`, `--ct`, `--ct-filter`, `--hyperlink` and
-  `--properties-by`. Each gives an error with status 1.
+- It does not fit the columns to the width of the terminal.
+- It does not support `-A`, `-E`, `-M`, `-s`, `-T`, `-w`, `-x`,
+  `--hyperlink` and `--properties-by`. Each gives an error with status 1.
 - util-linux applies `-I` and `-e` to the entries of `/sys/block` in the
   order that the directory gives them. When it drops a holder, such as a
   RAID, it drops it from the parents that it read before, but a parent
@@ -781,6 +795,49 @@ need SELinux and the namespaces of a process.
   under every parent.
 - Without `--sysroot`, a system with no `/sys/block` is an error with
   status 32. util-linux shows nothing there.
+
+`-Q`, `--highlight`, `--ct-filter` and `--ct` work as in util-linux 2.42.4
+(W309). "The filters of lsblk, lsns and findmnt" below describes the language.
+With `-Q`, the table and the JSON are lists, as with `-l`. A counter sees each
+device once, and the counters come after the output, also after JSON.
+`--highlight` colors a line only on a terminal with colors.
+
+### The filters of lsblk, lsns and findmnt
+
+`-Q EXPR` shows only the rows for which `EXPR` is true (W309). The manual page
+scols-filter(5) of util-linux describes the language. The package
+`applets/internal/smartcols` has it, and util-linux 2.42.4 is the reference. The
+library libsmartcols is under the LGPL, so the code comes from the manual and from
+runs of the programs, and not from the source of the library.
+
+The real programs differ from the manual here, and hail does what they do:
+
+- `&&` and `||` have the same rank, and the left one comes first. Write
+  parentheses in an expression with both.
+- A name of an operator, such as `and` or `GE`, has only small or only capital
+  letters.
+- A string has no escapes. A string and the value of a column lose the blanks at
+  their ends.
+- A size in `lsblk` is a number of bytes. A size in `findmnt` is a text such as
+  `1.5G`, and a number only with `-b`.
+- A column of `lsblk` with more than one line, such as `MOUNTPOINTS`, gives only
+  its first line.
+- An expression that compares a text such as `ext4` with a number ends the program
+  with status 1 and no rows.
+
+These parts differ from the reference:
+
+- A character that the language does not know is a syntax error. The reference writes
+  that character to the standard output and goes on.
+- The right side of `=~` and `!~` must be a string in quotes, and anything else is a
+  syntax error. The reference crashes on a number there, and takes the name of a
+  column as the text `(null)`.
+- `lsns -Q EXPR NAMESPACE` filters the processes of the namespace. The reference
+  ends with an error for every filter that names a column.
+- `findmnt -f -Q EXPR` with an operand ends when no mount fits. The reference
+  never ends there.
+- When a filter cannot compare a value, the message says `Invalid argument`. The
+  reference can name the last error of another call, or `Success`.
 
 ### findmnt
 
@@ -797,7 +854,7 @@ number of a mount. There `findmnt` makes the tree from the paths. The columns
 
 These parts differ from util-linux:
 
-- It does not support `--poll`, `--filter`, `--hyperlink`, `--uniq-id` and
+- It does not support `--poll`, `--hyperlink`, `--uniq-id` and
   `--kernel=listmount`. Each gives an error with status 1.
 - It reads no device. The UUIDs, the labels and the types come from the links
   in `/dev/disk` and from `/run/udev/data`. The column `SOURCES` holds one
@@ -904,8 +961,8 @@ system gives the line `Flags`.
 ### lsns and lsmem
 
 Both follow util-linux 2.42.4 (W287), and share the tables and the JSON with
-`lscpu`. They have all the columns and the options of the reference, except the
-filter `-Q` of `lsns`.
+`lscpu`. They have all the columns and the options of the reference. "The filters of
+lsblk, lsns and findmnt" above describes `lsns -Q`.
 
 `lsns` reads `/proc`. The part `Namespaces` of the host gives the owner and the
 parent of a namespace, its number for `NETNSID`, and the namespaces that only a
@@ -918,7 +975,6 @@ machine that can add memory.
 
 These parts differ from the reference:
 
-- `lsns -Q EXPR` is an error with status 1. An empty expression is no filter.
 - `lsns -J` writes every mount of a namespace in `nsfs`, with a comma between
   them. The reference writes the first one and an empty line.
 - When a mount hides the file of a namespace, `lsns` leaves that namespace out.
@@ -1337,7 +1393,7 @@ limit, and data that `7z` holds in memory has a limit of 1 GiB.
 
 | Part | What works |
 | --- | --- |
-| Commands of `rar` | `a`, `u`, `f`, `m`, `mf`, `d`, `c`, `cw`, `ch`, `k`, `r`, `rc`, `rn`, `rr`, `rv`, `s` and every command of `unrar` |
+| Commands of `rar` | `a`, `u`, `f`, `m`, `mf`, `d`, `c`, `cw`, `ch`, `k`, `r`, `rc`, `rn`, `rr`, `rv`, `s`, `i` and every command of `unrar` |
 | Commands of `unrar` | `e`, `x`, `t`, `p`, `l`, `lt`, `lb`, `v`, `vt` and `vb` |
 | Read | RAR 1.3 to 7, solid and encrypted archives, volumes, recovery records, recovery volumes, comments, links and self-extracting archives |
 | Write | RAR 5, with all of these. A change keeps the format of an archive of RAR 1.5 to 4. |
@@ -1365,19 +1421,34 @@ they keep every file when the test of the new archive finds an error.
 
 They also differ from RARLAB in these ways:
 
-- The packed bytes differ (D63). The output at the default level is about
-  9 % larger for a large tar file and more than twice as large for a small
-  text, and packing takes about 6 times as long.
+- The packed bytes differ (D63). The tables below show the size and the
+  time.
 - A new archive holds a service block with the name `RARS`, which `lt`
   shows. The module writes it.
 - hail has no self-extracting module. `-sfxNAME` and `sNAME` take the module
   from the file NAME, such as the `default.sfx` of RARLAB.
 - The first lines show the version, and no copyright and no state of a
   license. The help is the help of hail (D53).
-- The switches `-log`, `-lim`, `-ilog`, `-mc`, `-me`, `-e`, `-scc`, `-sca`,
-  `-vp`, `-os`, `-oi3` and `-oi4` and the command `i` end
-  with the status 7. `-mt`, `-ri`, `-isnd`, `-dh`, `-idv`, `-vn`, `-scf` and
-  `-scu` are read and change nothing.
+- The switches `-ilog`, `-me`, `-e` and `-vp` end with the status 7. `-ri`,
+  `-isnd`, `-dh`, `-idv` and `-vn` are read and change nothing.
+- `-os` ends with the status 7. On Unix, RARLAB does the same. On Windows, a
+  message says that hail does not save the streams of NTFS (W230).
+- `-mc` names one filter for the whole archive: delta with 1 to 31 channels,
+  or x86. The module cannot turn off only one of the filters that it chooses.
+  So `-mcd-` and `-mce-` each turn off all filters. A solid archive of RAR 5
+  ignores `-mc4d+` and `-mce+`. Only an archive of RAR 2.9 to 4 takes text
+  compression (`-mct+`), and the order and the memory of it change nothing.
+  The other letters of `-mc` change nothing.
+- `-limm` also sets the most memory that the goroutines after the first one
+  take. `-limd` does not count the temporary files of the module.
+- `-sca` and `-sco` read UTF-8 in every locale.
+- `i` finds a text also after bytes that are not UTF-8. RARLAB stops there.
+  `i` ends with the status 7 for a letter that it does not know, and RARLAB
+  ignores the letter.
+- With `-r`, only `i` looks for archives in the folders below. RARLAB does it
+  for `t` too.
+- `-oi2`, `-oi3` and `-oi4` write groups of the same size in the order of
+  their names.
 - A percentage can differ for volumes with recovery records or encrypted
   headers, for old volumes, for more than one archive in a run, and in `r`.
 - A member with a damaged header is not in the list, and `a` and `u` refuse
@@ -1390,6 +1461,46 @@ They also differ from RARLAB in these ways:
   it about 40 times.
 - Volumes of about 10 to 40 kB with a recovery record can fail with "the
   volumes are too small for the headers". The fault is in the module.
+
+`-mtN` packs on N goroutines, from 1 to 64 as in RARLAB. Without it, `rar`
+takes one for each processor. The archive has the same bytes for every number.
+With RARLAB, the bytes depend on the number.
+
+A goroutine that packs a file takes about 16 MB and 8 times the size of the
+file, or of the dictionary when that is smaller. So without `-mt`, the
+goroutines after the first one take at most a quarter of the memory that the
+system has left, and at most 1 GiB. On Linux, the limit of the control group
+counts too. A number after `-mt` holds as it is.
+
+These runs are of 2026-12-27, on 16 processors of a machine that was busy with
+other work, so the times are rough. "One" is `-mt1`, which is how hail packed
+before.
+
+| Data | hail, one | hail, no `-mt` | RARLAB, `-mt1` | RARLAB, `-mt16` |
+| --- | --- | --- | --- | --- |
+| Text, one file of 36 MB | 20.3 s, 152 MB | 14.6 s, 160 MB | 9.1 s, 288 MB | 1.5 s, 311 MB |
+| Programs, one file of 40 MB | 28.2 s, 214 MB | 20.9 s, 236 MB | 11.8 s, 288 MB | 2.1 s, 311 MB |
+| Random bytes, 40 MB | 0.6 s, 80 MB | 0.4 s, 79 MB | 17.5 s, 292 MB | 4.7 s, 316 MB |
+| 24 files of 1 MB | 17.3 s, 119 MB | 3.5 s, 509 MB | 4.5 s, 34 MB | 1.6 s, 49 MB |
+| Small Go files, 4.5 MB | 2.6 s, 37 MB | 0.5 s, 295 MB | 0.7 s, 20 MB | 0.7 s, 24 MB |
+| 8 files of 12 MB | 67.1 s, 209 MB | 11.6 s, 992 MB | not measured | not measured |
+
+In a control group of 200 MB, the 24 files of 1 MB take 13.0 s and 152 MB.
+
+| Data | hail | RARLAB, `-mt1` |
+| --- | --- | --- |
+| Text, one file of 36 MB | 5,222,098 bytes | 5,039,708 bytes |
+| Programs, one file of 40 MB | 12,301,273 bytes | 10,085,218 bytes |
+| Random bytes, 40 MB | 40,000,200 bytes | 40,000,156 bytes |
+| 24 files of 1 MB | 7,885,305 bytes | 8,083,821 bytes |
+| Small Go files, 4.5 MB | 1,254,732 bytes | 1,264,629 bytes |
+
+A build of TinyGo takes at most two goroutines without `-mt`, because more of
+them wait for each other in its memory manager. There, the 24 files of 1 MB
+take 21 s with one goroutine, 16 s with two, 17 s with four and 26 s with 16.
+
+One large file gains little from more goroutines, because the module then codes
+its blocks one after the other.
 
 ### column, colrm, look and rename
 
@@ -2378,37 +2489,49 @@ The applet differs from the reference in these points:
 
 ### utmp and the sessions of systemd-logind
 
-`who`, `users`, `pinky`, `uptime` and `w` share the package
-`applets/internal/utmp`. It reads the utmp file of glibc, a file of records
-of 384 bytes, through the file system of the invocation. It also reads the
-sessions of systemd-logind, the files in `/run/systemd/sessions`.
+`who`, `users`, `pinky`, `uptime`, `w` and `top` share the package
+`applets/internal/utmp`. It reads the files of the logged-in users of each
+system through the file system of the invocation. It also reads the sessions
+of systemd-logind, the files in `/run/systemd/sessions`.
+
+| System | The file | A record |
+| --- | --- | --- |
+| Linux | `/var/run/utmp` | 384 bytes, or 400 bytes on arm64 and loong64 |
+| FreeBSD | `/var/run/utx.active` | 197 bytes, with numbers in big-endian order |
+| NetBSD | `/var/run/utmpx`, and `/var/run/utmp` for a user on a terminal that utmpx does not have | 520 or 516 bytes, and 40 bytes |
+| OpenBSD | `/var/run/utmp` | 304 bytes, with no type, no process and no record of the boot |
+| macOS | `/var/run/utmpx` | 628 bytes |
+| Windows | None, so it has no users. | |
 
 - `who`, `users` and `pinky` read only the utmp file, as GNU coreutils
   does when it is built without systemd. Arch Linux builds it so (D51).
-  The default file is `/var/run/utmp`. A file that is missing or that
-  cannot be read gives no records and no error, as glibc gives. On a
-  system with only systemd-logind they print no users and end with
-  status 0.
-- In the default file, a user process whose process does not exist is
-  left out, as gnulib does. On Linux, a file with no record of the boot
-  gets one with the time of the first boot file of gnulib, such as
-  `/var/lib/systemd/random-seed`.
+  A file that is missing or that cannot be read gives no records and no
+  error, as glibc gives. On a system with only systemd-logind they print
+  no users and end with status 0.
+- In the file of the system, `who` and `users` leave out a user process
+  whose process does not exist, as gnulib does. On Linux and OpenBSD, a
+  file with no record of the boot gets one with the time of a file that
+  the boot writes. That is the first boot file of gnulib on Linux, such as
+  `/var/lib/systemd/random-seed`, and `/var/db/host.random` on OpenBSD.
 - `uptime` and `w` follow procps-ng built with systemd. When
   `/run/systemd/sessions` has a session, they read the sessions and not
   utmp. `uptime` counts the sessions whose class starts with `user`. When
   there is no session, they read the user processes of the utmp file.
+  `top` counts the users as `uptime` does.
+- `w` leaves out a user whose process does not exist. A record of OpenBSD
+  names no process, so there the user shows while the terminal exists, and
+  `-p` gives the process -1.
 - On Linux, `pinky` and `w` find a user in `/etc/passwd` only. NSS modules,
   such as that of systemd for the user `nobody`, are not read.
 
-macOS and the BSD systems keep their records in other files with other
-layouts, and NetBSD and OpenBSD have a `/var/run/utmp` of another layout.
-`last` reads the logs in these layouts, and the five applets here do not.
-So on a system other than Linux the default file gives no records, and
-`who`, `users` and `pinky` print nothing. A file named as an operand is
-read as glibc records on every system. On FreeBSD, NetBSD, OpenBSD, macOS
-and Windows, `uptime`, `w` and `top` take the rest of their answer from the
-host, and count no users (W210, W220). On DragonFly BSD, which has no such
-part, `uptime` and `w` fail with the messages of procps-ng.
+On Linux, a file named as an operand is read as records of glibc. On the
+other systems, the applet finds the form from the records, and tries the form
+of its own system first, as `last` does. It leaves out the records of a
+shutdown and the empty records. A part of a record at the end does not count.
+
+On FreeBSD, NetBSD, OpenBSD, macOS and Windows, `uptime`, `w` and `top` take
+the rest of their answer from the host (W210, W220). On DragonFly BSD, which
+has no such part, `uptime` and `w` fail with the messages of procps-ng.
 
 ### wget
 
@@ -3196,8 +3319,12 @@ again.
   only in `/bin`.
 - Certificates, X11, `~/.ssh/rc`, `PerSourcePenalties`, and `-R` to a
   socket of Unix do not work.
-- SIGTERM ends `sshd` at once. The file of the process ID stays, and the
-  programs of the sessions get no SIGHUP. PLAN.md asks about it.
+- SIGTERM and SIGQUIT end `sshd` in order, as in OpenSSH, with the statuses
+  0 and 255. It removes the file of its process ID, and the programs of the
+  sessions get SIGHUP. In OpenSSH, the sessions go on.
+- SIGHUP and SIGINT end `sshd` in the same order. OpenSSH starts again and
+  reads its files again after SIGHUP, and leaves the file of the process ID
+  after SIGINT.
 
 #### scp, sftp and sftp-server
 
@@ -3346,12 +3473,18 @@ sockets or the open files. Each system has more limits:
 | NetBSD | `fuser` sees the working folder, the program and the maps of a process, and no other open files. `pmap -x` shows no resident pages. |
 | OpenBSD | `fuser` sees only the working folder of a process. `killall` cannot find a process by the path of its program, and says so. `pidof` compares such a path with the first argument only. `pmap` needs root, and shows a map of a file as `[ anon ]` and no resident pages. Only root sees the working folder and the environment of another user. |
 | macOS | The times, sizes and files of a process show only to its user and to root. |
-| Windows | The user of a process shows only when Windows lets hail read it, and is `?` otherwise. Without elevation, that is the processes of the user. The load is 0. Most signals end the process, and STOP and CONT fail. `fuser -m` does not find every open file. |
+| Windows | The user of a process shows only when Windows lets hail read it, and is `?` otherwise. Without elevation, that is the processes of the user, and `System`. With it, that is most processes, and every process when the right to debug programs is on, as in a session of SSH. A user without a number, such as `DWM-1`, shows by its name, and `ps -o uid` gives -1. The load is 0. Most signals end the process, and STOP and CONT fail. `fuser -m` does not find every open file. |
 
-On Windows, a nice value becomes a priority class: -20 is real time, -19 to
--11 high, -10 to -1 above normal, 0 normal, 1 to 14 below normal, and 15 to
-19 idle. `ps` and `top` show a name with `.exe`. `kill`, `killall`, `pidof`
-and `fuser` compare a name without `.exe` and without its case.
+On Windows, a nice value becomes a priority class: -20 to -11 is high, -10 to
+-1 above normal, 0 normal, 1 to 14 below normal, and 15 to 19 idle. `nice` and
+`renice` never give the class of real time, because a program with it can stop
+the rest of the system (W312). `ps` shows -20 for a program that has it.
+
+`ps` and `top` show a name with `.exe`. `kill`, `killall`, `pidof`, `pgrep`,
+`pkill` and `fuser` compare a name without `.exe` and without its case. A
+pattern of `pgrep` and `pkill` that holds `.exe` matches the whole name too,
+so `pkill exe` does not match every program. With `-f`, they compare the
+command line as it is.
 
 `pgrep` and `killall` cut a name at 15 characters on Linux. FreeBSD keeps
 19, and OpenBSD keeps 23. The message of `pgrep` about a long pattern names
@@ -3370,7 +3503,9 @@ details that the models and the code added.
 1. The order of the search stays as in bash: a function, then a builtin,
    then a file. An applet is not a builtin. `type cp`, `command -v cp`,
    `type -t cp` and `hash` show what they show for any file, such as
-   `/usr/bin/cp`.
+   `/usr/bin/cp`. When no file has the name and `applet_fallback` is on,
+   `type cp` prints `cp is an applet of hail`, `type -t cp` prints `applet`,
+   and `command -v cp` prints `cp` (W226).
 2. When the search finds a file, or a command names a path such as
    `/bin/cp`, hail compares that file with its own binary. The identity of a
    file is its device and inode, as `os.SameFile` compares them, so a chain
@@ -3449,13 +3584,13 @@ These parts differ from bash:
 - With job control and `applet_process` off, as after `set -m` in a script, a program of
   the foreground stays in the process group of hail. SIGTSTP does not stop it, because its
   applet has no job. bash gives the program a group of its own.
-- A copy of hail, a link and a standalone binary built with Go lose the signals that they
-  started with ignored, other than SIGHUP and SIGINT, because the runtime of Go replaces
-  the action. So their programs do not ignore those signals. This also holds for an
-  applet that the shell runs as a process, with `applet_process` or `exec`, and for `env`
-  in `nice env sh` when `env` is a link to hail. A build by TinyGo keeps the signals. Its links and standalone
-  binaries close the descriptors above 2 of their programs, and give them the raised soft
-  limit of open files.
+- hail tells a copy of itself which signals it ignores (D128), because the runtime of Go
+  replaces the action of every signal except SIGHUP and SIGINT. Another program does not
+  do this. So a link to hail that `make` starts, and a standalone binary built with Go, do not
+  ignore the signals that they started with ignored. The same holds for a copy of hail that is
+  the first process of a new PID namespace. A build by TinyGo keeps the signals. Its links and
+  standalone binaries close the descriptors above 2 of their programs, and give them the raised
+  soft limit of open files.
 - An applet that runs in the shell obeys the umask, and no limit of `ulimit`. The limits
   belong to a process, and hail does not set them on its own (D7). So `ulimit -f`, `-t`,
   `-v` and `-n` do not end `head` or `sort` in the shell. They count for an applet that
@@ -4101,6 +4236,8 @@ tmux set-option -g default-shell /usr/local/bin/hail
 
 On Windows a new pane opens hail, unless `SHELL` holds a path of Windows. [TMUX.md](TMUX.md) lists what differs on each system.
 
+`hail --manual=tmux` shows the manual, with what differs in hail (D130).
+
 `TestTmux` in the root runs the guest from the shell, through a link and with
 `--applet=tmux`. `TestStandalone` does the same with the standalone binary.
 
@@ -4146,7 +4283,9 @@ where CPython gives 2.
 ID, its signals, its descriptors and its user are those of the copy of
 hail, and `fork` makes a pseudo-process in that copy. `system`, `exec`,
 `qx` and pipes start the programs of the host. A command line that perl
-refuses ends with status 255.
+refuses ends with status 255. `utime undef, undef, path` needs the owner of the
+file, where perl needs only the right to write it, because the module reads the
+clock and gives the system that time (W246).
 
 On Windows, both interpreters name a path as the shell does, as in `/c/x`
 (D36). A path of Windows, such as `C:\x`, also opens, but the interpreters take

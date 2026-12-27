@@ -1,11 +1,11 @@
 # D51. GNU on Linux amd64 is the reference for every applet, through golden files
 
-Status: Proposed. Amended by D58 for hail nano, by D73 for dmesg on two BSD systems, by D81 for wget, by D82 for ar, cpio and more on a terminal, and on 2026-12-11 for commands that GNU does not have.
+Status: Decided. Amended by D58 for hail nano, by D73 for dmesg on two BSD systems, by D81 for wget, by D82 for ar, cpio and more on a terminal, and on 2026-12-11 for commands that GNU does not have.
 
 The maintainer asked on 2026-12-06 that an applet behaves as the command
 does on Linux, and that tests run on Linux, FreeBSD, Windows, macOS, NetBSD
-and OpenBSD. This decision holds the reference and the tests. A maintainer
-accepts or changes it.
+and OpenBSD. This decision holds the reference and the tests. The
+maintainer accepted it on 2026-12-27.
 
 ## The rules
 

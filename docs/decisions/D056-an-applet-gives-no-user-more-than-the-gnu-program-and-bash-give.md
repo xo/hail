@@ -1,13 +1,13 @@
 # D56. An applet gives no user more than the GNU program and bash give
 
-Status: Proposed. Amended by D58 for hail nano.
+Status: Decided. Amended by D58 for hail nano.
 
 The maintainer asked on 2026-12-06 for a plan for the security of the
 applets, so that no one can hijack or take over a system through them, and
 for tests of nested `sudo`, `su` and the like in VMs. This decision holds
 the rules. [APPLETS.md](../APPLETS.md) holds the plan and the tests. GPT-6
-Astra and Gemini 3.1 Pro reviewed the plan on 2026-12-06. A maintainer
-accepts or changes this decision.
+Astra and Gemini 3.1 Pro reviewed the plan on 2026-12-06. The maintainer
+accepted this decision on 2026-12-27.
 
 The oracle of every rule is the same system with GNU coreutils and GNU bash
 in place of hail. A run that gives a user more than that system gives is a

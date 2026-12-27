@@ -1,13 +1,13 @@
 # D55. Every applet has a fuzz target, and every run holds the same properties
 
-Status: Proposed.
+Status: Decided.
 
 The maintainer asked on 2026-12-06 for a plan to fuzz the applets, so that
 bad options, bad arguments and bad behavior cannot easily be used to abuse
 an applet. An applet runs in the process of the shell, and a link to hail
 can run under `sudo`, so an applet takes arguments from a user with fewer
 rights. This decision holds the rules. [APPLETS.md](../APPLETS.md) holds
-the plan. A maintainer accepts or changes it.
+the plan. The maintainer accepted it on 2026-12-27.
 
 ## The rules
 

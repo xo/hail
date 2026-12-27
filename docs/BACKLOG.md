@@ -1889,7 +1889,7 @@ Go, and 9,003 under TinyGo. These cases are left:
   fail in some runs only.
 - 1 case of SIGTSTP.
 
-## W80. The inventory of the applets
+## W80. The inventory of the applets: Done
 
 Make the list of candidates of D47 from the pinned releases: the commands
 that GNU coreutils builds, and the applets in the source of BusyBox, such as
@@ -1909,7 +1909,7 @@ BusyBox 1.38.0 and toybox 0.8.15, and "The pinned releases" in
 from the sources as text, and runs no script of them. The tags and the
 sizes of D50 wait for the generator (W81) and for W88.
 
-## W81. The package applet and its generator
+## W81. The package applet and its generator: Done
 
 Write the package `applet` of D49: `Command`, `Invocation`, `Result`, the
 files, the parts of `Host`, the runner and the registry. Write the shared
@@ -1959,7 +1959,7 @@ system in `applet`. Two problems remain. The goroutines of top and watch
 that read the standard input can outlive the applet, which D49 does not
 allow. The `Clock` of `Host` has no timer, which timeout needs.
 
-## W82. Dispatch by the identity of the file
+## W82. Dispatch by the identity of the file: Done
 
 Do D48 in `runExternal` and `lookPathIn` of `interp/command.go`: record the
 identity of the binary at start-up, compare each file that the search finds
@@ -2329,20 +2329,20 @@ Run in it `make`, `git`, a GNU `xargs` and the external suites of D42 over
 the links. Record the size of the image beside one of the same tools on
 BusyBox and on GNU coreutils with bash.
 
-## W90. The applets of tier 1
+## W90. The applets of tier 1: Done
 
 Write the applets of tier 1 in APPLETS.md, and the applets of the builtins
 of bash, with their cases, under Go and TinyGo. Each passes its golden cases
 on Linux and on each VM, and its part of the suite of GNU coreutils.
 
-## W91. The text applets of tier 2
+## W91. The text applets of tier 2: Done
 
 `seq`, `od`, `split`, `join`, `comm`, `tsort`, `factor`, `numfmt`,
 `cksum`, `strings`, `hexdump`, `xxd`, `uuencode`, `uudecode`, `dos2unix`,
 `unix2dos`, `getopt`, `gunzip`, `zcat`, `bunzip2` and `bzcat`, with their
 cases. `join` and `comm` follow the C locale.
 
-## W92. The file and system applets of tier 2
+## W92. The file and system applets of tier 2: Done
 
 `truncate`, `mknod`, `shred`, `touch` without `-d`, `chmod`, `chown`,
 `chgrp`, `rm`, `ln`, `readlink`, `realpath`, `id`, `groups`, `stat`, `du`,
@@ -2353,7 +2353,7 @@ in the table of BusyBox: `pgrep`, `pkill`, `pidof`, `killall`, `free`,
 `renice`, `clear`, `reset` and `time`. `rm -r` walks with operations
 relative to an open directory (W84).
 
-## W93. An engine for POSIX regular expressions with back references
+## W93. An engine for POSIX regular expressions with back references: Done
 
 `grep`, `expr`, `csplit`, `nl -b p`, `tac -r` and `find -regex` need BRE and
 ERE of POSIX with back references, matched leftmost longest, with the
@@ -2369,7 +2369,7 @@ it is a package of the main module, with no module and no tag of its own,
 so that `go install` of hail needs no `replace` line. `=~`, `grep`, `expr`
 and `find -regex` use it.
 
-## W94. ls, dir, vdir and dircolors
+## W94. ls, dir, vdir and dircolors: Done
 
 Columns for the width of the terminal, the quoting styles, `--color` and
 `LS_COLORS`, the formats of time, `-l` with users and groups, and sorting in
@@ -2380,51 +2380,51 @@ The database is under the GNU all-permissive license: copying, with or
 without changes, is allowed if the notice stays. `applets/internal/colordb`
 holds it with its notice.
 
-## W95. cp, mv and install
+## W95. cp, mv and install: Done
 
 Sparse files, reflinks, hard links, `-a` and `--preserve`, `--backup`, the
 same file twice, `-r` with links, and `mv` across file systems. `install -s`
 runs `strip` through `proc`. A preserve that a file system cannot do fails
 as GNU fails, and never reports success.
 
-## W96. sort
+## W96. sort: Done
 
 Keys, `-n`, `-g`, `-h`, `-V`, `-M`, `-R`, stability, `-S` with temporary
 files, `--merge` and `--check`, in the C locale. A locale other than C and
 UTF-8 prints a message, and never sorts by bytes without one.
 
-## W97. date, and touch -d
+## W97. date, and touch -d: Done
 
 The grammar of `-d` of GNU, the extensions to `strftime` such as `%-d`,
 `%:z` and `%N`, `TZ`, and `--rfc-3339`. Share the parser with `touch -d`.
 
-## W98. grep, egrep and fgrep
+## W98. grep, egrep and fgrep: Done
 
 On the engine of W93: `-r`, context, binary files, `-o`, `-c`, `-l`, the
 colors of `GREP_COLORS`, and the exit statuses.
 
-## W99. find and xargs
+## W99. find and xargs: Done
 
 The walk and the expression of `find`, `-exec`, `-execdir` and `-ok`
 through the dispatch of D48, and `-printf`. `xargs` with `-0`, `-n`, `-L`,
 `-I`, `-P` and the limits of the command line.
 
-## W100. The archivers
+## W100. The archivers: Done
 
 `gzip`, which compresses to bytes that differ from GNU gzip, and `tar` with
 the formats of GNU, `--transform`, sparse files and safe extraction.
 
-## W101. The processes
+## W101. The processes: Done
 
 `ps` with its three syntaxes of options, `top`, `vmstat` and `watch`, from
 procps-ng.
 
-## W102. ip
+## W102. ip: Done
 
 Netlink in pure Go, and the output and `-json` of iproute2, for `ip addr`,
 `ip link`, `ip route`, `ip rule` and `ip neigh`, then the others.
 
-## W103. The wrappers and the other applets of tier 3
+## W103. The wrappers and the other applets of tier 3: Done
 
 `env` and `timeout`, which run their program through the dispatch of D48.
 `nice`, `nohup`, `chroot`, `setsid`, `chrt`, `taskset`, `ionice`,
@@ -2443,7 +2443,7 @@ tag `noblitz` so that it has no cgo, and it parses with ox already. Draft
 each other front end with oximport. Audit the `init` functions of a program
 before it goes into hail (D56). Record the size that each adds (W88).
 
-## W105. A VM for OpenBSD
+## W105. A VM for OpenBSD: Done
 
 Add `hail-openbsd` to the incus project `hail`, to `contrib/vm/hail-vm.sh`
 and to [VMS.md](VMS.md), as the VM for NetBSD is. Run the tests of hail and
@@ -2452,7 +2452,9 @@ the golden cases of the applets there.
 On 2026-12-25 the VM `hail-openbsd` exists, and VMS.md says how it was made.
 No run of hail is in this item yet. W212 holds the runs of the applets.
 
-## W106. patch
+`hail-vm.sh test openbsd` runs the tests and the golden cases there.
+
+## W106. patch: Done
 
 Write the applet `patch` with the scope that "patch" of APPLETS.md lists:
 unified diffs, the creation and removal of a file against `/dev/null`, and
@@ -4716,11 +4718,13 @@ hand, from the source and the headers of each system. Record the same data in
 each VM of [VMS.md](VMS.md), and put it in the tests. Remove the names and the
 addresses of the host first.
 
-## W222. go vet fails for Windows on 386
+## W222. go vet fails for Windows on 386: Done
 
 `GOOS=windows GOARCH=386 go vet` fails in `proc/proc_windows_test.go` and
 `interp/sighub_windows.go`. The status 0xC000013A does not fit an `int` of 32
 bits there. No release holds a build for this system.
+
+On 2026-12-27, `go vet ./...` passes for this system, and CI builds hail for it.
 
 ## W223. The time of a TinyGo build with the programs of SSH
 
@@ -4755,12 +4759,16 @@ Done on 2026-12-25:
 The tests cover each name of the shell, a restricted shell, and the lists of
 `shopt`. The YAML cases give the same count as before, 3,730.
 
-## W226. An applet that type and command -v can find
+## W226. An applet that type and command -v can find: Done
 
 Under the name `hail`, an applet runs with no file on `PATH`, and `type cat`
 and `command -v cat` still say that there is none (D48, D76). So a script that
-asks `command -v python3` first does not use the applet. A maintainer decides
-what the two print. PLAN.md asks.
+asks `command -v python3` first does not use the applet.
+
+The maintainer decided on 2026-12-27 that `type cat` prints `cat is an applet of
+hail`, and that `command -v cat` prints the name alone, as for a builtin. This
+holds where the shell runs the applet and `PATH` has no file for the name. An
+applet that the build does not hold is still not found.
 
 ## W227. The users of macOS: Done
 
@@ -4806,11 +4814,26 @@ find the `*os.File` in it, to give the file to a child.
 
 ## W230. What rar lacks
 
-- Packing is slower and gives larger files than RARLAB. magic v0.13.0 can
-  pack on several goroutines, with `WriterOptions.Goroutines`. hail does not
-  use it, and ignores `-mt`.
-- The switches `-log`, `-lim`, `-mc`, `-oi3`, `-oi4`, `-os` and `-sc`, and
-  the command `i`.
+Done on 2026-12-27:
+
+- `-mt` sets `WriterOptions.Goroutines` of magic. Without it, `rar` takes as
+  many goroutines as the processors and the memory allow. 24 files of 1 MB
+  pack in a fifth of the time, and one large file in about three quarters of
+  it. The archive has the same bytes for every number.
+- The switches `-log`, `-lim`, `-mc`, `-oi3`, `-oi4` and `-sc`, and the command
+  `i`. "rar and unrar" in [APPLETS.md](APPLETS.md) says what differs from
+  RARLAB, and holds the measurements.
+
+What is left:
+
+- `-os` on Windows, which saves the streams of NTFS. magic can write them with
+  `CreateStream`. It needs a way to read the streams, and a test on Windows.
+- One large file. RARLAB with 16 threads packs it about 10 times as fast. The
+  archive of a file of programs is 22 % larger with hail. The work is in magic:
+  code the blocks of one file at the same time at the default level, and take
+  less memory for each goroutine.
+- `-mcd-` or `-mce-` alone, a named filter in a solid archive of RAR 5, and the
+  order and the memory of text compression. magic has no option for them.
 
 ## W231. shasum and gzcat: Done
 
@@ -4971,17 +4994,29 @@ two. Find out where the time goes, and start with `grep`, because it runs
 the most often on large files. `contrib/bench-turtle.sh` repeats the
 measurement.
 
-## W241. The builtin printf computes with 64 bits
+## W241. The builtin printf computes with 64 bits: Done
 
-bash computes the conversions `%f`, `%e`, `%g` and `%a` of its builtin
-`printf` with a `long double`, and hail with a `float64`. On 2026-12-25,
-`printf '%.0f' 18446744073709551615` gave 18446744073709551616 in hail,
-`printf '%g' 1e400` gave `inf`, and `printf '%.20f' 0.1` gave
-0.10000000000000000555. bash gave 18446744073709551615, `1e+400` and
-0.10000000000000000000. The applet `printf` has the right answers, from
-`applets/internal/ldouble`. Move that package to `internal`, use it in
-`interp/builtin_printf.go`, and measure what `math/big` adds to the shell
-alone and to the WebAssembly builds.
+Until 2026-12-27, the builtin `printf` of hail computed the conversions `%f`,
+`%e`, `%g` and `%a` with a `float64`. bash uses the `long double` of C. So
+`printf '%.0f' 18446744073709551615` gave 18446744073709551616 in hail, and
+`printf '%g' 1e400` gave `inf`.
+
+The builtin now computes with `internal/ldouble`, as the applet `printf` does. In
+POSIX mode it computes with a `double`, unless the conversion has an `L`, as
+bash 5.3 does. A number that is too small for its type is now an error too. hail
+gives the answers of bash on Linux on amd64 on every system, also where the
+`long double` of C has 64 bits.
+
+On 2026-12-27, bash 5.3.20 and hail gave the same output, messages and status for
+320,000 random calls, each in both modes and in the locales C and C.UTF-8. hail
+reads and writes a point in every locale, and bash follows `LC_NUMERIC`, so the
+two differ in a locale with a comma, such as `de_DE.UTF-8`.
+
+The shell alone held `math/big` before, for the certificates (D83). So the change
+adds at most 14 kB to it: 14 kB to the WASI build of TinyGo, 7 kB to that of Go
+and 7 kB to the build of TinyGo for Linux. The build of Go for Linux became 16 kB
+smaller. A `printf -v x '%.2f'` in a loop took 21 µs of processor time in place of
+18 µs, and bash took 6 µs. The host was busy during this measurement.
 
 ## W242. curl and wget in the browser build: Done
 
@@ -5067,13 +5102,21 @@ runs applets on it in a shell on every system.
 Only the name `/dev/null` works. The other devices of Linux, such as
 `/dev/zero`, do not exist on Windows.
 
-## W246. touch on a file of another user
+## W246. touch on a file of another user: Done
 
 `touch /dev/null` of GNU works for every user who can write the file, because
-it asks the system for the time of now. `touch` of hail gives the system a
-time, which only the owner of a file can set. So it fails with `Operation not
-permitted` for a file that the user can write and does not own. `ChtimesFS`
-of `vfs` needs a way to say now, as `UTIME_NOW` does. Found on 2026-12-26.
+it asks the system for the time of now. Until 2026-12-27, `touch` of hail gave the
+system a time, which only the owner of a file can set.
+
+`vfs.Now` is a time that `Chtimes` of `vfs` takes for the time of now. On Linux,
+macOS and the BSD systems, the kernel sets it. On the other systems, `vfs` reads
+the clock. `touch` uses it without `-d`, `-r` and `-t`, and for a `-d` that
+describes now, such as `now` or `0 days`, as GNU does. With `-a` or `-m` alone,
+each system asks for the owner of the file, and GNU fails too. No other applet sets
+both times of a file to now.
+
+The module of Perl gives hail a time and not the wish for now, so
+`utime undef, undef, path` of Perl still needs the owner of the file.
 
 ## W247. Python and Perl on Windows: Done
 
@@ -5244,7 +5287,7 @@ The answers did not change:
   searches for a difference. `REGEX_RANDOM` and `REGEX_SEED` set the number and
   the seed.
 
-## W254. glibc differs from regex for a ^ or a $ in a group
+## W254. glibc differs from regex for a ^ or a $ in a group: Dropped
 
 On 2026-12-26, a comparison with `regexec` of glibc 2.44 on 80,500 random
 expressions gave another match for 279 of them, and another group for 856. Each
@@ -5254,7 +5297,7 @@ Go gives the answer of hail there, and it looks like a fault of glibc. The
 shortest expression with another group is `(a?$)*` on an empty text, where glibc
 sets no group.
 
-Decide whether hail follows glibc here.
+The maintainer decided on 2026-12-27 that hail does not follow glibc here.
 
 ## W255. The applet whois: Done
 
@@ -5540,22 +5583,34 @@ The job `regress` of `test.yml` runs all of them on Linux on amd64, in four
 parts. It gets only the scripts of C tmux and does not build C tmux, so the
 tests that compare the port with it still skip in CI.
 
-## W275. Test on the BSDs and on Windows in virtual machines
+## W275. Test on the BSDs and on Windows in virtual machines: Done
 
 tmux shares the machines of hail (D105), which has the script
 `contrib/vm/hail-vm.sh`. Agree each use with the hail session first. Go builds the tests on Linux, and
 the machines need no Go.
 
-## W276. Publish releases
+The port is part of hail, and its tests run in the VMs of hail.
+
+## W276. Publish releases: Dropped
 
 A tag starts a workflow that builds the program for each system and publishes
 the release, as in hail. It waits until there is a program to release.
 
-## W277. Ship the manual
+## W277. Ship the manual: Done
 
-`tmux.1` is the manual of tmux. Decide how a user reads it on Windows, which
-has no `man`, and how it names the differences of
-[TMUX.md](TMUX.md).
+`tmux.1` is the manual of tmux. The maintainer decided on 2026-12-27 that hail
+shows the manual itself, also on Windows, which has no `man`, and that the
+manual names the differences of [TMUX.md](TMUX.md).
+
+`hail --manual=tmux` shows it (D130). "The manual" in [TMUX.md](TMUX.md) says how
+the text is made and what it adds to hail. The standalone binary `cmd/tmux` does not
+show it.
+
+`less` did not work on a console of Windows. It read its keys from the standard error,
+and took each terminal without an entry in a database as a dumb one. Now it reads the
+keys from the console. On every system, a terminal without an entry whose name starts
+with `xterm`, `screen` or `tmux` takes the strings of xterm, and so does a terminal of
+Windows without `TERM`.
 
 ## W278. Correct the faults of `xo/terminfo` that the tests found: Done
 
@@ -5563,26 +5618,26 @@ has no `man`, and how it names the differences of
 `Decode` read an empty `acsc` as an absent one. v1.3.2 corrects both, as
 terminfo D31 says, and the tests of `guests/tmux/internal/termcap` have no exception.
 
-## W279. Read the database of terminals on each BSD: Partly done
+## W279. Read the database of terminals on each BSD: Done
 
-The program holds about 30 terminals from ncurses, and takes them when no
-database has the terminal. The files of the two systems are still not read, so
-a terminal that only they have is missing.
-
-Only OpenBSD 8.0 has `/usr/share/terminfo`. `xo/terminfo` does not read what
-the other two have in their base systems:
+Only OpenBSD 8.0 has `/usr/share/terminfo`. The other two have these files in
+their base systems:
 
 | System | Files in `/usr/share/misc` |
 | --- | --- |
 | FreeBSD 14.5 | `termcap` and `termcap.db` |
 | NetBSD 11.1 | `terminfo` and `terminfo.cdb` |
 
-Decide whether the port reads each one.
+The maintainer decided on 2026-12-27 that the port reads them. `xo/terminfo`
+v1.4.0 reads the two text files, and `guests/tmux/internal/termcap` takes a
+terminal from them before one of its own about 30.
+`TestLoadAgreesWithTput` compares seven terminals with `tput` of the system.
 
-## W280. Decide what to do with the faults of C tmux
+## W280. Decide what to do with the faults of C tmux: Done
 
 The tests that compare the port with C tmux found these faults of C at the
-base. Nobody reported them to tmux. A maintainer decides whether to.
+base. The maintainer decided on 2026-12-27 that nobody reports a fault to a
+project that hail follows. This list keeps them.
 
 - Some layouts crash the server. One way is to split a floating pane that is
   larger than its window: `new-pane -x 9 -Y 3`, then `resize-window -x 1 -y 20`,
@@ -5607,8 +5662,6 @@ base. Nobody reported them to tmux. A maintainer decides whether to.
   does the same, because W281 follows C.
 - customize-mode with its preview in a pane of 12 rows or less draws a list
   that is higher than its screen.
-
-Each needs a small script that shows it before it is reported.
 
 ## W281. Close the small gaps: Done
 
@@ -5693,9 +5746,7 @@ Linux.
 
 Left for later:
 
-- The filter `-Q` of `lsns`. It is a language of its own, which `lsblk` has too.
-- `lsblk` still has its own writer of tables. It can move to `smartcols`, and then
-  fit its columns to the terminal.
+- The filter `-Q` of `lsns`, and the move of `lsblk` to `smartcols`. W309 did both.
 
 ## W288. The applets lspci, lsusb and lsscsi: Done
 
@@ -6044,20 +6095,282 @@ Left for later:
 
 - `env --list-signal-handling` lists only the signals that its own options change, and not
   those that the shell ignores.
-- An applet that runs as a process of a hail built with Go does not know which signals it
-  started with ignored, other than SIGHUP and SIGINT. So in an interactive shell, where
-  `applet_process` is on, `trap '' USR1; nice sh` still loses the signal.
+- An applet that runs as a process of a hail built with Go did not know which signals it
+  started with ignored, other than SIGHUP and SIGINT. D128 solves this.
 
-## W306. FreeBSD can lose the stop of a job that fg continued
+## W306. FreeBSD can lose the stop of a job that fg continued: Done
 
-On FreeBSD 14.5, `fg` can wait without end for a job that stops again at once. On
+On FreeBSD 14.5, `fg` could wait without end for a job that stops again at once. On
 2026-12-27, 5 of 465 runs of the first script of `TestStopsAgain` hung. A run holds up to
-1000 stops.
+1000 stops. The kernel sent `SIGCHLD` with `CLD_STOPPED`, but the `wait4` that waited did not
+return.
 
-`ktrace` shows the cause. hail waits in `wait4` with `WUNTRACED` and sends `SIGCONT` to the
-job. The program goes on and stops again before `kill` returns to hail. The kernel sends
-`SIGCHLD` with `CLD_STOPPED`, but the `wait4` that waits does not return.
+The cause is a race between two threads that wait in `wait4`. One flag of the process,
+`P_STATCHILD`, says that a child changed. Each thread clears it before it looks at its child.
+Thread A looks at its child, and the child then stops. Thread B starts to look at another
+child, and clears the flag. A finds no flag and sleeps, with the stop in place. hail has such
+a thread for each program and for each keeper. The source of the kernel
+(`sys/kern/kern_exit.c`) shows this order.
 
-W249 has the same symptom, but its cause was in hail. Linux, macOS, NetBSD and OpenBSD do
-not show this fault. One way around it is to ask with `WNOHANG` after each `SIGCHLD` on
-FreeBSD. First find out whether the kernel still gives the stop to that call.
+A probe in the VM saw 1,220,000 stops with one thread in `wait4`, and lost none. With one or
+three more threads that waited for children that did not change, it lost 15 of 160,000. A
+call with `WNOHANG` gave the stop each time. The same order in the source lets the race lose
+the end of a child too, but no run showed that.
+
+On FreeBSD, `proc` now asks with `WNOHANG` after each `SIGCHLD`, and does not block in
+`wait4`. The kernel can send `SIGCHLD` up to about 1 ms before `wait4` gives the stop, so
+`proc` asks again after pauses that grow. In the VM, the first script of `TestStopsAgain` then
+ran 2400 times and did not hang. In the same round, the old code hung in 3 of 1200 runs.
+`TestStopsWithOtherWaiters` checks this. One handler of `SIGCHLD` serves the whole process. A
+first version called `signal.Notify` and `signal.Stop` for each change. With four runs at a
+time, some runs of the script then took up to 17 seconds. They take about half a second now.
+
+## W307. SIGCONT from another process does not reach a job that stopped itself: Done
+
+A job that stops itself, as `sh -c 'kill -STOP $$'` does, runs under a keeper (D29). When
+another process sent `SIGCONT`, the program went on, and the job stayed stopped: `jobs` showed
+the old state, and the subshell of the job never ran its next command. `SIGCONT` to the `$!`
+of a job of one command did not even reach the program. Also, hail ignored
+`kill -STOP $BASHPID` in a subshell.
+
+The section on job control in `docs/DESIGN.md` says how the job goes on now.
+`TestOutsideContinue` sends one `SIGCONT` for each of 200 stops of a job, to its group and to
+its `$!`. The job goes on once for each signal, as in bash. `TestOutsideContinueJobs` compares
+the states with bash on a pseudo-terminal.
+
+One difference to bash stays. When only a program of a list stops, as in
+`{ sh -c 'kill -STOP $$'; echo; } &`, `jobs` of hail shows the job as stopped, and `wait`
+warns about it. bash shows it as running, because its subshell runs.
+
+## W308. One SIGINT from outside can run the trap of INT twice
+
+When an interactive hail waits for a key and another process sends it one `SIGINT`, the trap
+of `INT` can run twice. bash runs it once. On 2026-12-27, 80 of 100 signals did this, each the
+first signal of a new line. `SIGTERM` and `SIGHUP` do the same.
+
+The cause is in rline v0.19.4. While it reads a line, rline catches the signals that end or
+stop a program, besides hail. It takes the terminal out of raw mode, and then sends the
+signal to the process again. hail gets the first copy and the second one. The terminal also
+stays out of raw mode until the end of the line, so after one `SIGTERM`, which hail ignores,
+the arrow keys and Tab do not edit the line. And because rline catches `SIGTTIN` and
+`SIGTTOU`, hail no longer ignores them after its first prompt.
+
+rline needs an option that names the signals that the program handles itself. With a trial of
+such a change, 100 of 100 `SIGINT` ran the trap once, and 600 of 600 under load. hail must
+then put the terminal back itself before a signal ends it. The change belongs in rline
+(rule 7).
+
+## W309. Expressions that select the rows of a table: Done
+
+`lsns`, `lsblk` and `findmnt` of util-linux take `-Q EXPR`, which shows only the rows for
+which the expression is true. The maintainer asked for it on 2026-12-27, and for the move of
+`lsblk` to `applets/internal/smartcols`. "The filters of lsblk, lsns and findmnt" in
+`docs/APPLETS.md` describes the language and the differences.
+
+- `lsblk` writes its tables with `applets/internal/smartcols`, and its own code for them is
+  gone. No recorded answer changed. `LIBSMARTCOLS_JSON` now works there too.
+- `applets/internal/smartcols` reads the expressions and applies them. It also has the
+  counters, the color of a row and the names for a shell of `-y`.
+- `lsblk` has `-Q`, `--highlight`, `--ct` and `--ct-filter`. `lsns` and `findmnt` have `-Q`.
+  Those two have no counters in util-linux 2.42.4.
+- The tests hold recorded answers. They also compare random expressions with
+  libsmartcols, through a small program in C, and random runs with `lsblk --sysroot`,
+  `findmnt -F` and `lsns`. A fuzz target covers the parser.
+
+Left for later:
+
+- `lsblk` does not fit its columns to the terminal (W317).
+- `lsblk -T`, `-s`, `-x`, `-M`, `-E`, `-A`, `-w`, `--hyperlink` and `--properties-by`.
+
+## W310. Move the pinned bash from 5.3.0 to 5.3.20: Done
+
+The golden files hold the answers of bash 5.3.0. The systems have 5.3.15 to 5.3.20, and some
+answers differ. The maintainer decided on 2026-12-27 to record the answers again with 5.3.20.
+The maintainer sees each answer that changes before hail follows it.
+
+The pin moved first, without a change of hail. `contrib/build-bash.sh` builds bash with its 20
+patches, and CI uses it. [PORT.md](PORT.md) lists what each patch changes.
+
+- No answer of the YAML cases changed, apart from the name of the release in each file. hail
+  passes and fails the same cases as before: 3,730 passed, 9 failed.
+- The answers of z.sh and the texts of the help are also the same.
+- The test quotearray of bash now gives the same answer under hail, because hail followed
+  patch 3 before.
+- hail already gives the answers of bash with patches 1, 3, 4, 6, 7, 10, 11, 12, 14 and 18, where a
+  script or a session shows a change.
+- With patch 5, `( trap - INT; kill -INT $BASHPID; echo x ) &` ends by the signal, with status
+  130. bash 5.3.0 crashed there, and hail went on. The maintainer decided on 2026-12-27 that hail
+  follows 5.3.20. `TestAsyncIntAsBash` holds the answers.
+- hail reports `5.3.20(1)-release` in `$BASH_VERSION`, as D9 asks. `${BASH_VERSINFO[2]}`, `\V` in
+  a prompt, `help`, `--version` and Ctrl-X Ctrl-V follow it.
+
+A SIGINT that reaches a subshell while it waits for a program does not end it now, unless the
+program dies of SIGINT too. bash does the same. After this change, 3,731 YAML cases pass and 8 fail.
+W316 holds what is left.
+
+## W311. The logged-in users of the BSD systems and of macOS: Done
+
+`who`, `users`, `pinky`, `uptime`, `w` and `top` read the logged-in users of FreeBSD, NetBSD,
+OpenBSD and macOS. The maintainer decided on 2026-12-27 that they do. Before that,
+`applets/internal/utmp` knew the file of Linux only, and the applets found no user there.
+
+- `applets/internal/utmp` reads the file of each system, with the forms of the records that
+  `last` already had (W264). `utx.active` of FreeBSD has one form more. "utmp and the sessions
+  of systemd-logind" in [APPLETS.md](APPLETS.md) has a table of the files.
+- `top` had a reader of its own for the file of Linux. It now uses the package, and counts the
+  sessions of systemd-logind first, as `uptime` does. `top` of procps-ng 4.0.8 calls the same
+  function of its library as `uptime`.
+- The samples in `applets/internal/utmp/testdata` came from the real systems on 2026-12-27,
+  with other names and addresses. `FuzzRead` reads random bytes as the file of each system.
+
+On 2026-12-27, with two sessions of SSH, the applets gave the users, the terminals, the times
+and the hosts that `who`, `w`, `uptime` and `last` of FreeBSD 14.5, NetBSD 11.1, OpenBSD 8.0
+and macOS 15.8.3 gave.
+
+These parts are not done:
+
+- DragonFly BSD, which has no part for the processes yet (W220).
+- NetBSD on big-endian machines. The numbers of its files have the order of the machine.
+
+## W312. What the answers of 2026-12-27 change in the applets: Done
+
+- `gzip` ends at the first damaged file, as GNU gzip does. `gunzip` and `zcat` do the same,
+  and `zgrep` starts one `gzip` for each file. [APPLETS.md](APPLETS.md) says which error ends it.
+- `nice -n -20` on Windows gives the priority class high, and not real time. The package
+  `internal/winprio` holds the classes. Before, `nice` with a program failed on Windows, because
+  `proc` had no niceness there. `proc` now starts the child in the class.
+- `ps` and `top` on Windows show the name of the account of each process that Windows lets hail
+  read. A user without a number, such as `DWM-1`, shows by its name. The names of the processes
+  keep `.exe`. `pgrep` and `pkill` compare a name without `.exe` and without its case, as
+  `killall` does. On 2026-12-27 in the VM, 11 of 135 processes hid their user from an
+  administrator without the right to debug programs. `WTSEnumerateProcessesW` hid the same ones.
+- `sshd` uses `WatchSignals`. It ends in order on SIGTERM, SIGQUIT, SIGINT and SIGHUP, removes the
+  file of its process ID, and hangs up the sessions. It does not start again after SIGHUP, as
+  OpenSSH does.
+
+## W313. A VM with Linux, and VMs for DragonFly BSD and OmniOS
+
+`hail-linux` runs Ubuntu 24.04, as CI does. It runs the tests that need real root, such as
+those of the loop devices. `hail-vm.sh test linux` runs them ([VMS.md](VMS.md)).
+
+The maintainer decided on 2026-12-27 to try VMs for DragonFly BSD and OmniOS:
+
+- DragonFly BSD 6.4.2 has no driver for the network card of the cluster. The project allows
+  another card through `raw.qemu.conf`, which is not tried yet. hail does not build there:
+  `proc` misses `Getpgrp`, and the module of DNS misses `SO_REUSEPORT`.
+- On 2026-12-27, no server of OmniOS answered again, so there is no image to install. hail does
+  not build for illumos: the port of tmux misses the calls for the terminal.
+- The project of the VMs has a limit of 32 CPUs, and the VMs use all of them. A VM can give one
+  up while it is stopped.
+
+## W314. The applets read the terminals of FreeBSD and NetBSD
+
+`applets/internal/tinfo` finds a terminal only in a folder of compiled entries.
+FreeBSD 14.5 and NetBSD 11.1 have none (W279). So `clear`, `reset`, `less`,
+`more`, `nano` and `pstree` know no terminal there, unless the user installs a
+database.
+
+An applet reads a file through its invocation (D23), and `OpenSource` of
+`xo/terminfo` opens the file itself. So the applets need a function there that
+takes the text of the file. That change belongs in `xo/terminfo` (rule 7 of
+AGENTS.md).
+
+## W315. os.utime of Python changes nothing
+
+On 2026-12-27 on Linux, `os.utime(path, (5, 5))` in `python3` of hail returned
+without an error and left the times of the file as they were. The same holds for
+a file of another user, where CPython gives an error. The file system that
+go-python 0.4.0 makes with `NewHostFS` has no `Chtimes`, and the module then
+reports success. `guests/internal/host` has a `Chtimes`, but `guests/python`
+uses that package on Windows only.
+
+## W316. Small differences from bash, found with 5.3.20
+
+Both 5.3.0 and 5.3.20 give these answers, and hail gives others. Found on 2026-12-27:
+
+- `x=$(kill -INT $BASHPID); echo after` ends the shell in bash, because the substitution died of
+  SIGINT. hail goes on, with the status 130.
+- A SIGINT to a subshell that waits for a pipeline or for another subshell ends it in hail, also
+  when that one goes on. In bash it ends only when that one dies of SIGINT.
+- `trap 'echo t' QUIT; ( trap - QUIT; kill -QUIT $BASHPID; echo x )`: bash goes on, and hail ends
+  with 131.
+- In a subshell, `trap - INT; trap -p` prints no trap of the parent in bash. hail prints the
+  others.
+- With `LC_ALL=C`, `${s@Q}`, `${s@A}` and `declare -p` write bytes past ASCII as `\303\251` in
+  bash. hail writes them as they are.
+- In POSIX mode, `wait $a` after `wait -n` took the job gives 127 in bash, and the status in hail.
+- `${ exec 3>f; }` leaves descriptor 3 closed after a command with a redirection in bash, and open
+  in hail.
+- `sleep 0.5 & wait` at a prompt prints the notice that the job is done in bash. hail prints none.
+
+## W317. Fit the columns of lsblk to the terminal
+
+On a terminal, `lsblk` of util-linux 2.42.4 makes narrow columns wider, cuts some
+columns, and starts a new line after a long name. hail writes each column as wide as
+its values, on a terminal too. Its tables come from `applets/internal/smartcols`,
+which can make columns wider and cut them for `findmnt`. A long name on two lines
+needs new code there.
+
+## W318. Remove the temporary files after a signal
+
+An applet that runs as a process of its own dies of SIGINT, SIGTERM or SIGHUP at once, and
+leaves the files that it did not finish. On 2026-12-27 on Linux, SIGTERM left files of `sort`,
+`sed -i`, `7z`, `rar`, `zip`, `bzip2`, `xz`, `lzip`, `ar`, `dos2unix` and `compress`. `sort` of a
+file of 80 MB with `-S 1M` left more than 100. GNU `sort`, GNU `sed`, `bzip2`, `xz`, `lzip`,
+Info-ZIP and `7z` removed theirs. `zstd`, `lz4` and `brotli` leave the file in the reference
+too. In the process of the shell, a signal ends the context, and the applet removes its files.
+
+A context is not enough for a process of its own, because an applet that waits for its input
+does not see the end of the context. The GNU programs keep a list of their files. On a signal
+they remove the files and then die of the signal. A function of `applet.Invocation` can do the
+same: an applet gives it each file, and takes the file off the list when the file is complete.
+An applet that asks for no signal keeps the default action.
+
+## W319. SIGINT from outside does not give up the line at the prompt
+
+When an interactive hail waits for a key and another process sends it `SIGINT`, and `INT` has
+no trap, hail draws the prompt and the line again, and the line goes on. bash gives up the
+line and shows a new prompt, as after Ctrl-C. Found on 2026-12-27.
+
+## W320. SIGSTOP from another process to `$!` does not stop the program
+
+When another process sends `SIGSTOP` to the `$!` of a job of one command, only the keeper
+stops. `jobs` shows the job as stopped, but its program runs on and can end. In bash, `$!` is
+the program, and it stops. A `SIGSTOP` to the group of the job stops both. Found on
+2026-12-27.
+
+## W321. The next applets, tiers D to I
+
+The maintainer chose these commands on 2026-12-28, after a comparison of hail with the packages
+of Arch Linux. The letters go on from W260 and give the order of the work. They are not the tiers
+of D47. An applet starts with a row in `applets/manifest.yaml`.
+
+| Tier | Commands | What the work needs |
+| --- | --- | --- |
+| D | `tput`, `tset`, `tabs`, `toe`, `infocmp`, `tic` | The programs of ncurses 6.6. `tset` is `reset` under another name. `tic` needs a writer of terminfo entries, which `xo/terminfo` does not have (rule 7 of AGENTS.md). `clear`, `reset` and `less` then also use the built-in terminals of `guests/tmux/internal/termcap` when no database has the terminal. `captoinfo` and `infotocap` stay out. |
+| E | `chronic`, `ifne`, `pee`, `errno`, `combine`, `isutf8`, `mispipe`, `vipe`, `vidir`, `zrun` | The programs of moreutils. `sponge` and `ts` are applets already. |
+| F | `iconv`, `getconf`, `locale`, `gettext`, `ngettext`, `diff3`, `pv`, `whereis`, `ranlib`, `zipgrep` | Commands that scripts use often. `iconv` needs the tables of the character sets, and their size decides which ones hail holds. |
+| G | `namei`, `mcookie`, `hardlink`, `prlimit`, `choom`, `waitpid`, `pidwait`, `lslocks`, `lsipc`, `ipcmk`, `utmpdump`, `ul`, `col`, `tracepath` | Small tools of util-linux, procps-ng and iputils. `pidwait` belongs to `pgrep`. |
+| H | `rsync`, `parallel` | Two large programs. See below. |
+| I | `getfacl`, `setfacl`, `getcap`, `setcap`, `slabtop`, `lsfd`, `entr`, `inotifywait`, `nm`, `size`, `readelf` | Rights of files, mostly on Linux, and tools that need more work. |
+
+D90 says how far the work for the other systems goes. `lsipc`, `ipcmk`, `lslocks`, `choom`,
+`slabtop`, `lsfd`, `getcap` and `setcap` read parts of Linux that other systems do not have.
+
+`rsync` can use what hail has: the client of `ssh`, the walk over a tree, MD5, and the
+compressors zstd, lz4 and zlib. What is missing is the protocol, the list of the files, the search
+for the parts that changed, MD4, xxHash and the server that `rsync --server` starts on the other
+host. rsync is under the GPLv3, so its code is not a source for hail. The module
+`github.com/gokrazy/rsync` has a client, a server and a daemon in pure Go under a BSD license. Its
+README names protocol 27, without extended attributes and without a choice of the checksum, where
+rsync 3 speaks 30 and later. A maintainer chooses between that module and code of hail. The module
+is a new dependency.
+
+`parallel` is the program of GNU, which is in Perl and under the GPLv3. moreutils has another
+program of that name, which stays out. The applet follows the documentation and the answers of GNU
+parallel: the sources of arguments (`:::`, `::::` and the standard input), the replacement strings,
+`-j`, `-k`, `--tag`, `--joblog`, `--resume`, `--halt`, `--retries` and `--pipe`. The jobs on other
+hosts (`-S`) come last, through the applet `ssh`.
+
+The items that the maintainer took out in W260 stay out. `ed`, `dc`, `man`, `telnet` and
+`traceroute` keep the tier Out of the manifest.

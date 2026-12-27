@@ -1,12 +1,12 @@
 # D47. The applets of hail are the simple commands whose answers can match GNU
 
-Status: Proposed. Amended by D84 for the scope of patch and by D90 for the systems other than Linux.
+Status: Decided. Amended by D84 for the scope of patch and by D90 for the systems other than Linux.
 
 The maintainer asked on 2026-12-06 for a build of hail for small images of
 embedded Linux, in which one binary runs the standard commands in its own
 process. An applet is such a command. [APPLETS.md](../APPLETS.md) holds the
-plan. This decision holds the rules that choose the applets. A maintainer
-accepts or changes it.
+plan. This decision holds the rules that choose the applets. The maintainer
+accepted it on 2026-12-27.
 
 ## The rules
 

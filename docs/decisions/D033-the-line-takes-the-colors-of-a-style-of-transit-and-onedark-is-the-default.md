@@ -1,11 +1,11 @@
 # D33. The line takes the colors of a style of transit, and onedark is the default
 
-Status: Proposed.
+Status: Decided.
 
 The maintainer asked on 2026-11-29 that hail use the styles of transit, with
 onedark as the default, and show them in the documentation. An agent chose
-the keys and the options below on the same day. A maintainer accepts or
-changes them.
+the keys and the options below on the same day. The maintainer accepted them
+on 2026-12-27.
 
 hail colors the line with a style of the module `github.com/xo/transit/styles`.
 `config.yaml` names the style under `editor.style`, by the name of a bundled

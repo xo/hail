@@ -1,14 +1,14 @@
 # D48. hail runs an applet in its own process when the file that the search finds is hail
 
-Status: Proposed. Amended by D76 for the name hail, by D79 for making the links, and by D118 for the option hailapplets.
+Status: Decided. Amended by D76 for the name hail, by D79 for making the links, and by D118 for the option hailapplets.
 
-The maintainer proposed on 2026-12-06 that each applet is also a link on
-the disk, such as `/usr/bin/cp` to `hail`. Another program that runs the
-link starts hail, which runs the applet by the name of the binary. When hail
-itself runs a command and the file that it finds is hail, it runs the
-applet in its own process. When the file is another program, hail runs that
+The maintainer proposed on 2026-12-06 that each applet is also a link on the
+disk, such as `/usr/bin/cp` to `hail`. Another program that runs the link
+starts hail, which runs the applet by the name of the binary. When hail
+itself runs a command and the file that it finds is hail, it runs the applet
+in its own process. When the file is another program, hail runs that
 program. This decision holds that rule with the details that the code and
-two models added. A maintainer accepts or changes it.
+two models added. The maintainer accepted it on 2026-12-27.
 
 ## The rules
 
