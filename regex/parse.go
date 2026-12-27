@@ -542,9 +542,8 @@ func (p *parser) bracket() (*node, error) {
 		cc.negate = true
 		p.i++
 	}
-	if p.i >= len(p.src) && (p.grep() || p.emacs()) {
-		// GNU grep and glibc in the syntax of Emacs read a bracket
-		// that holds nothing at all so.
+	if p.i >= len(p.src) {
+		// glibc has this message for a bracket that holds nothing at all.
 		return nil, errInvalid
 	}
 	first := true
