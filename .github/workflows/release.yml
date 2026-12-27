@@ -183,7 +183,7 @@ jobs:
         if: matrix.goos == 'wasip2'
         run: |
           mkdir -p "$RUNNER_TEMP/bin"
-          curl -fsSL "https://github.com/bytecodealliance/wasm-tools/releases/download/v${WASM_TOOLS_VERSION}/wasm-tools-${WASM_TOOLS_VERSION}-x86_64-linux.tar.gz" |
+          curl -fsSL --retry 5 --retry-all-errors "https://github.com/bytecodealliance/wasm-tools/releases/download/v${WASM_TOOLS_VERSION}/wasm-tools-${WASM_TOOLS_VERSION}-x86_64-linux.tar.gz" |
             tar -xz -C "$RUNNER_TEMP/bin" --strip-components=1 "wasm-tools-${WASM_TOOLS_VERSION}-x86_64-linux/wasm-tools"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       # the browser build runs only with the wasm_exec.js of the TinyGo that
@@ -194,7 +194,7 @@ jobs:
           mkdir -p "$dir"
           tinygo build -tags ${{ matrix.tags }} -stack-size=8MB -no-debug -target ${{ matrix.target }} -o "$dir/$APP.wasm" .
           # the archive of TinyGo holds no license
-          curl -fsSL -o "$RUNNER_TEMP/LICENSE.tinygo" "https://raw.githubusercontent.com/tinygo-org/tinygo/v$TINYGO_VERSION/LICENSE"
+          curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/LICENSE.tinygo" "https://raw.githubusercontent.com/tinygo-org/tinygo/v$TINYGO_VERSION/LICENSE"
           go run ./internal/cmd/licenses --extra "go=$(go env GOROOT)/LICENSE" \
             --extra "tinygo=$RUNNER_TEMP/LICENSE.tinygo" > "$dir/LICENSE"
           files=("$APP.wasm" LICENSE)

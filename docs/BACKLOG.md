@@ -6395,3 +6395,11 @@ once in CI, and in about 1 of 650 tries on a host under a heavy load. The test n
 On Linux, `/proc/self/task/*/status` can show such a thread: while the handler of Go is about to run,
 `SigBlk` of the thread holds every signal. Measure what this look costs after each program before
 you build it.
+
+## W324. The library of git makes every start of hail slower
+
+On 2026-12-28, v0.4.0 took 8.7 ms at best to run `true` with every applet, and v0.3.1 took 7.8 ms on
+the same host. `GODEBUG=inittrace=1` shows two new packages that work at the start of every hail:
+`encoding/gob` with 0.8 ms, and the curves of `ProtonMail/go-crypto/openpgp` with 0.3 ms. Both come with
+go-git (D124). Find which parts of go-git need them, and whether `git` can do without those parts, as
+D124 already replaces other parts of go-git. `mattn/go-runewidth` takes 0.6 ms, and did so before.
