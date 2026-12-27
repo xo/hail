@@ -1,0 +1,131 @@
+# The answers of lzop 1.04 to the cases in testdata/applets/unlzop.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: lzop 1.04
+cases:
+- name: one file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: several files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: the standard input
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: a dash
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: a missing file
+  stdout: ""
+  stderr: "unlzop: no: can't open input file: No such file or directory\n"
+  status: 1
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a file that is not of lzop
+  stdout: ""
+  stderr: "unlzop: a: not a lzop file\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: several members
+  stdout: ""
+  stderr: "unlzop: c.lzo: warning: multipart archive -- restoring file names\n"
+  status: 2
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+  - path: "y"
+    data: |
+      why
+    mode: "644"
+- name: another suffix
+  stdout: ""
+  stderr: "unlzop: c.x: unknown suffix -- ignored\nskipping c.x [c.x.raw]\n"
+  status: 1
+  files:
+  - path: c.x
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: -t
+  stdout: ""
+  stderr: |
+    testing c.lzo OK
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: -l
+  stdout: |
+    method      compressed  uncompr. ratio uncompressed_name
+    LZO1X-1             6         6 100.0% c
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: -v
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into c
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a bad checksum
+  stdout: ""
+  stderr: "unlzop: c.lzo: Checksum error\n"
+  status: 1
+  files:
+  - path: c
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBgGWTfSUAAAAAAW46HARuAAAABgAAAAYISwIeaGVsbG8KAAAAAA==
+    mode: "644"

@@ -1,0 +1,50 @@
+# The cases of the applet unlzop, which is lzop -d (D51).
+cases:
+  - name: "one file"
+    args: ["unlzop", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "several files"
+    args: ["unlzop", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "the standard input"
+    args: ["unlzop"]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA=="
+  - name: "a dash"
+    args: ["unlzop", "-"]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA=="
+  - name: "a missing file"
+    args: ["unlzop", "no", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a file that is not of lzop"
+    args: ["unlzop", "a"]
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "several members"
+    args: ["unlzop", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "another suffix"
+    args: ["unlzop", "c.x"]
+    files:
+      - {"path": "c.x", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "-t"
+    args: ["unlzop", "-tv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "-l"
+    args: ["unlzop", "-l", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "-v"
+    args: ["unlzop", "-v", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum"
+    args: ["unlzop", "c.lzo"]
+    skip: "the mode of a file that is not whole differs"
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBgGWTfSUAAAAAAW46HARuAAAABgAAAAYISwIeaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}

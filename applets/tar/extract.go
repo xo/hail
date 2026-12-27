@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/lzo"
 	"github.com/xo/hail/vfs"
 )
 
@@ -33,8 +34,8 @@ func (t *tarrer) openInput() (io.Reader, func(), applet.Result, bool) {
 		r, closeIt = f, func() { _ = f.Close() }
 	}
 	br := bufio.NewReaderSize(r, 64*1024)
-	magic, _ := br.Peek(6)
-	if o.file == "-" && !o.gzip && !o.bzip2 && !o.xz {
+	magic, _ := br.Peek(len(lzo.Magic))
+	if o.file == "-" && !o.gzip && !o.bzip2 && !o.xz && !o.lzop {
 		// GNU tar cannot look ahead in a pipe, and asks for the flag.
 		flag := ""
 		switch {
@@ -44,6 +45,8 @@ func (t *tarrer) openInput() (io.Reader, func(), applet.Result, bool) {
 			flag = "-j"
 		case bytes.HasPrefix(magic, []byte{0xfd, '7', 'z', 'X', 'Z', 0}):
 			flag = "-J"
+		case bytes.HasPrefix(magic, []byte(lzo.Magic)):
+			flag = "--lzop"
 		}
 		if flag != "" {
 			return nil, nil, t.fatal("Archive is compressed. Use %s option", flag), false
@@ -51,6 +54,7 @@ func (t *tarrer) openInput() (io.Reader, func(), applet.Result, bool) {
 	}
 	isGzip := bytes.HasPrefix(magic, []byte{0x1f, 0x8b})
 	isBzip2 := bytes.HasPrefix(magic, []byte("BZh"))
+	isLzop := bytes.HasPrefix(magic, []byte(lzo.Magic))
 	// A flag of compression names the program that GNU tar runs, which
 	// fails on another format.
 	var child string
@@ -59,6 +63,8 @@ func (t *tarrer) openInput() (io.Reader, func(), applet.Result, bool) {
 		child = "\ngzip: stdin: not in gzip format|1"
 	case o.bzip2 && !isBzip2:
 		child = "bzip2: (stdin) is not a bzip2 file.|2"
+	case o.lzop && !isLzop:
+		child = "lzop: <stdin>: not a lzop file|1"
 	case o.xz:
 		closeIt()
 		return nil, nil, t.fatal("xz: Cannot exec: %s", applet.ErrorText(errors.ErrUnsupported)), false
@@ -82,6 +88,13 @@ func (t *tarrer) openInput() (io.Reader, func(), applet.Result, bool) {
 		return zr, closeIt, applet.Result{}, true
 	case isBzip2:
 		return bzip2.NewReader(br), closeIt, applet.Result{}, true
+	case isLzop:
+		zr, err := lzo.NewReader(br)
+		if err != nil {
+			closeIt()
+			return nil, nil, t.fatal("%s: Cannot read: %s", t.esc(o.file), applet.ErrorText(err)), false
+		}
+		return zr, closeIt, applet.Result{}, true
 	case bytes.HasPrefix(magic, []byte{0xfd, '7', 'z', 'X', 'Z', 0}):
 		closeIt()
 		return nil, nil, t.fatal("xz: Cannot exec: %s", applet.ErrorText(errors.ErrUnsupported)), false
@@ -744,6 +757,11 @@ func archiveEnd(b []byte) []byte {
 			break
 		}
 		size := parseNumber(h[124:136])
+		if size < 0 || size > int64(len(b)-off) {
+			// The member does not end in b, as in a file that is no
+			// archive. A size near the limit of its type wraps below.
+			return b
+		}
 		off += blockSize + int((size+blockSize-1)/blockSize)*blockSize
 	}
 	return b[:min(off, len(b))]
@@ -782,7 +800,7 @@ func (t *tarrer) readArchive(name string) ([]byte, applet.Result, bool) {
 	if err != nil {
 		return nil, t.fatal("%s: Cannot read: %s", t.esc(name), applet.ErrorText(err)), false
 	}
-	if bytes.HasPrefix(b, []byte{0x1f, 0x8b}) || bytes.HasPrefix(b, []byte("BZh")) {
+	if bytes.HasPrefix(b, []byte{0x1f, 0x8b}) || bytes.HasPrefix(b, []byte("BZh")) || bytes.HasPrefix(b, []byte(lzo.Magic)) {
 		return nil, t.fatal("Cannot update compressed archives"), false
 	}
 	return b, applet.Result{}, true
@@ -794,8 +812,8 @@ func (t *tarrer) appendTo() applet.Result {
 	if t.o.file == "-" {
 		return t.inv.Usage(statusFail, "Options '-Aru' are incompatible with '-f -'")
 	}
-	if t.o.gzip || t.o.bzip2 || t.o.xz {
-		return t.fatal("Cannot update compressed archives")
+	if t.o.gzip || t.o.bzip2 || t.o.xz || t.o.lzop {
+		return t.inv.Usage(statusFail, "Cannot update compressed archives")
 	}
 	b, res, ok := t.readArchive(t.o.file)
 	if !ok {

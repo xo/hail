@@ -1,0 +1,110 @@
+# The answers of lzop 1.04 to the cases in testdata/applets/lzopcat.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: lzop 1.04
+cases:
+- name: one file
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: several files
+  stdout: |-
+    hello
+    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  stderr: ""
+  status: 0
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: the standard input
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: a dash
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: a missing file
+  stdout: |
+    hello
+  stderr: "lzopcat: no: can't open input file: No such file or directory\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a file that is not of lzop
+  stdout: ""
+  stderr: "lzopcat: a: not a lzop file\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: several members
+  stdout: |
+    hello
+    why
+  stderr: "lzopcat: c.lzo: warning: this is a multipart archive (try option '-N')\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: another suffix
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: c.x
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: -t
+  stdout: ""
+  stderr: |
+    testing c.lzo OK
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: -l
+  stdout: |
+    method      compressed  uncompr. ratio uncompressed_name
+    LZO1X-1             6         6 100.0% <stdout>
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: -v
+  stdout: |
+    hello
+  stderr: |
+    decompressing c.lzo into <stdout>
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a bad checksum
+  stdout: ""
+  stderr: "lzopcat: c.lzo: Checksum error\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==
+    mode: "644"

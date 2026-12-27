@@ -1876,14 +1876,18 @@ applets:
     reason: "xz with the .lzma format. The compressed bytes differ from those of xz, which D63 allows. Each program reads what the other writes (W156)."
   - name: lzop
     lists: [busybox]
-    tier: Later
+    tier: "3"
     reference: lzop
-    reason: "The format needs a compressor that Go does not have, or a pure Go module whose output is not yet compared (W260, tier C)."
+    package: lzop
+    job: stdin
+    reason: "It reads and writes the format of lzop with a package of hail, applets/internal/lzo, which holds no code of LZO. The compressed bytes differ from those of lzop, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of lzop (W304)."
   - name: lzopcat
     lists: [busybox]
-    tier: Later
+    tier: "3"
     reference: lzop
-    reason: "The format needs a compressor that Go does not have, or a pure Go module whose output is not yet compared (W260, tier C)."
+    package: lzop
+    job: stdin
+    reason: "It is lzop -dc, as in BusyBox. lzop itself does not know the name (W304)."
   - name: makedevs
     lists: [busybox]
     tier: Out
@@ -3254,9 +3258,11 @@ applets:
     reason: "A decompressor on github.com/ulikunitz/xz, the module that github.com/xo/magic uses, which streams the exact bytes in bounded memory (W121). The applet reads the containers itself, for the messages of xz. It compresses as `xz` does (W156)."
   - name: unlzop
     lists: [busybox]
-    tier: Later
+    tier: "3"
     reference: lzop
-    reason: "The format needs a compressor that Go does not have, or a pure Go module whose output is not yet compared (W260, tier C)."
+    package: lzop
+    job: stdin
+    reason: "It is lzop -d (W304)."
   - name: unrar
     lists: [other]
     tier: "3"

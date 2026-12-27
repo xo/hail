@@ -5352,7 +5352,7 @@ the work, and are not the tiers of D47.
 | C | `mount`, `umount` | Done (W289). The options of util-linux, and `fstab`. Most uses need root. |
 | C | `losetup`, `blkid`, `findfs` | Done (W302). The options of util-linux, and one probe of superblocks that `mount` and `lsblk` share. |
 | C | `nsenter` | Done (W303). A child with one thread enters the namespaces (D127). |
-| C | `lzop`, `unlzop`, `lzopcat` | A compressor of LZO in pure Go. |
+| C | `lzop`, `unlzop`, `lzopcat` | Done (W304). A compressor of LZO in pure Go, which `tar --lzop` uses too. |
 
 D93 holds the design of `nmap`, and W265 its work.
 
@@ -5970,3 +5970,23 @@ Left for later:
 - A whole process can keep its process ID when it enters no user, time or PID namespace.
   D127 says how.
 - `--follow-context` needs SELinux.
+
+## W304. The applets lzop, unlzop and lzopcat: Done
+
+Done on 2026-12-27, from tier C of W260. The applets follow lzop 1.04. The package
+`applets/internal/lzo` reads and writes the format, and holds no code of LZO, which is
+under the GPL. "lzop" in [APPLETS.md](APPLETS.md) names its sources, its levels and what
+differs from lzop.
+
+`tar` got `--lzop`, and reads an archive of lzop without the option. Three other changes
+went into `tar`:
+
+- `tar -A` and `tar -r` ended with a panic on a file with a size below zero in a header.
+- `tar -zrf` and the like write the line "Try 'tar --help'" after the message, as GNU
+  tar does.
+- Two different options of compression give "Conflicting compression options" when one
+  of them is `--lzop`.
+
+The tests compare the applet with lzop where lzop 1.04 is on `PATH`: a round trip for
+each level, the sizes around the end of a block, and 400 damaged files. There are fuzz
+targets for the decoder, the header, the file, the round trip and the applet.

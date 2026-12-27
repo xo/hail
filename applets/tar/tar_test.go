@@ -12,6 +12,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/applets/internal/lzo"
 	"github.com/xo/hail/applets/internal/mode"
 	"github.com/xo/hail/vfs"
 )
@@ -124,6 +125,50 @@ func TestGzip(t *testing.T) {
 	b, _ := fs.ReadFile(mem, "w/a.tar.gz")
 	if len(b) < 2 || b[0] != 0x1f || b[1] != 0x8b {
 		t.Errorf("-ca wrote no gzip file: % x", b[:min(len(b), 4)])
+	}
+}
+
+// TestLzop checks that an archive that tar compressed with lzop lists with
+// --lzop and without it, and which command lines tar refuses.
+func TestLzop(t *testing.T) {
+	mem := newTree(t)
+	for _, args := range [][]string{{"--lzop", "-cf", "a.x", "d"}, {"-caf", "a.tar.lzo", "d"}, {"-cf", "b", "d"}} {
+		if out, status := tarRun(mem, args...); out != "" || status != 0 {
+			t.Fatalf("%q: %q, %d", args, out, status)
+		}
+	}
+	for _, name := range []string{"a.x", "a.tar.lzo"} {
+		if b, _ := fs.ReadFile(mem, "w/"+name); !bytes.HasPrefix(b, []byte(lzo.Magic)) {
+			t.Errorf("%s is no lzop file: %q", name, b[:min(len(b), 9)])
+		}
+	}
+	for _, test := range []struct {
+		args, want string
+		status     int
+	}{
+		{"--lzop -tf a.x", "d/\nd/a\n", 0},
+		{"-tf a.x", "d/\nd/a\n", 0},
+		{"-taf a.tar.lzo", "d/\nd/a\n", 0},
+		{"--lzop -tf b", "lzop: <stdin>: not a lzop file\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now\n", 2},
+		{"-rf a.x d", "tar: Cannot update compressed archives\ntar: Error is not recoverable: exiting now\n", 2},
+		{"--lzop -rf b d", "tar: Cannot update compressed archives\n", 2},
+		{"--lzop -ztf a.x", "tar: Conflicting compression options\n", 2},
+	} {
+		if out, status := tarRun(mem, strings.Fields(test.args)...); !strings.HasPrefix(out, test.want) || status != test.status {
+			t.Errorf("%s: %q, %d, want %q, %d", test.args, out, status, test.want, test.status)
+		}
+	}
+}
+
+// TestArchiveEnd checks a member whose size is below zero or past the end of
+// the file. The size must not move the position back, or out of the file.
+func TestArchiveEnd(t *testing.T) {
+	for _, size := range []string{"\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff", "\x80\x00\x00\x00\x7f\xff\xff\xff\xff\xff\xff\xff", "\x80\x00\x00\x00\x80\x00\x00\x00\x00\x00\x00\x00", "77777777777"} {
+		b := bytes.Repeat([]byte("x"), 3*blockSize)
+		copy(b[124:136], size)
+		if got := archiveEnd(b); !bytes.Equal(got, b) {
+			t.Errorf("size %q: %d bytes, want %d", size, len(got), len(b))
+		}
 	}
 }
 

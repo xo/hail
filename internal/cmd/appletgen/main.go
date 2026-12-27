@@ -447,6 +447,10 @@ func versionLine(r row, ref reference) string {
 	case r.Reference == "brotli" || r.Reference == "lzip":
 		// each names itself and its release alone
 		return fmt.Sprintf("%s %s", ref.Program, ref.Release)
+	case r.Reference == "lzop":
+		// every name of lzop prints the name lzop, and then the release of
+		// LZO and the copyright
+		return fmt.Sprintf("lzop %s", ref.Release)
 	case r.Reference == "ncompress":
 		// every name of ncompress prints this line for -V
 		return fmt.Sprintf("Compress version: (N)compress %s", ref.Release)

@@ -1,0 +1,1953 @@
+# The answers of lzop 1.04 to the cases in testdata/applets/lzop.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: lzop 1.04
+cases:
+- name: compress a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "640"
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBoGY4gdkAAAAAAWE9UgTfAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "640"
+- name: compress several files
+  stdout: ""
+  stderr: |
+    compressing a into a.lzo
+    compressing b into b.lzo
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWE9fgTjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: b
+    data: |
+      hi
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWI9fwTkAAAAAwAAAAMCFwDcaGkKAAAAAA==
+    mode: "644"
+- name: compress an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: e
+    mode: "644"
+  - path: e.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWU9ggTnAAAAAA==
+    mode: "644"
+- name: compress to the standard output
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAAJAACBpGY4gdkAAAAAAWE99gTrAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: compress two files to the standard output
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAQJAACBpGY4gdkAAAAAAWE+NgTvAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAECQAAgaRmOIHZAAAAAAFiPjcE8AAAAAMAAAADAhcA3GhpCgAAAAA=
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      hi
+    mode: "644"
+- name: compress two files into a name
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: b
+    data: |
+      hi
+    mode: "644"
+  - path: z
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGY4gdkAAAAAAWE9vgTnAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRmOIHZAAAAAAFiPb8E6AAAAAMAAAADAhcA3GhpCgAAAAA=
+    mode: "644"
+- name: compress a file into a name
+  stdout: ""
+  stderr: |
+    compressing a into z
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: z
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWE9fgTjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: level 1
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAgEDAAAJAACBpGY4gdkAAAAAAWE9vgToAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: level 2
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAAJAACBpGY4gdkAAAAAAWE99gTrAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: level 3
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAAJAACBpGY4gdkAAAAAAWE99gTrAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: level 4
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAAJAACBpGY4gdkAAAAAAWE99gTrAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: level 5
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAAJAACBpGY4gdkAAAAAAWE99gTrAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: level 6
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAAJAACBpGY4gdkAAAAAAWE99gTrAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: level 7
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAwcDAAAJAACBpGY4gdkAAAAAAWE+RATvAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: level 8
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAwgDAAAJAACBpGY4gdkAAAAAAWE+VwTwAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: level 9
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAwkDAAAJAACBpGY4gdkAAAAAAWE+agTxAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --fast and --best
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAwkDAAAJAACBpGY4gdkAAAAAAWE+agTxAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: no checksum
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAAIAACBpGY4gdkAAAAAAWE95wTqAAAABgAAAAZoZWxsbwoAAAAA
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: no checksum at level 9
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAwkDAAAJAACBpGY4gdkAAAAAAWE+agTxAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a checksum of the compressed data
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAALAACBpGY4gdkAAAAAAWE+FATtAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --crc32
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoBABAQUDABEIAACBpGY4gdkAAAAAAWE4BiAdAAAABgAAAAY2OjAgaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: --crc32 -CC
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoBABAQUDABMIAACBpGY4gdkAAAAAAWG/pgV+AAAABgAAAAY2OjAgaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a filter
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlQAQUDAAgJAAAAAQAAgaRmOIHZAAAAAAFhReUFBAAAAAYAAAAGCEsCH2j9BwADmwAAAAA=
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a filter of 16
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlQAQUDAAgJAAAAEAAAgaRmOIHZAAAAAAFhRsYFEwAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a filter of 0
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAAJAACBpGY4gdkAAAAAAWE99gTrAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: store the path
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoBABAQUDACAJAACBpGY4gdkAAAAAA2QvYUXbBWgAAAAGAAAABghLAh9oZWxsbwoAAAAA
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+- name: store a path that leads up
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoBABAQUDACAJAACBpGY4gdkAAAAAA2QvYUXbBWgAAAAGAAAABghLAh9oZWxsbwoAAAAA
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+- name: store no path
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAAJAACBpGY4gdkAAAAAAWE99gTrAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+- name: another suffix
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.x
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWE9fgTjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: another suffix with no dot
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.x
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWE9fgTjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: into a directory
+  stdout: ""
+  stderr: |
+    compressing a into d/a.lzo
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWE9fgTjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: into the working directory
+  stdout: ""
+  stderr: |
+    compressing d/a into a.lzo
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWE9fgTjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      hello
+    mode: "644"
+- name: remove the input
+  stdout: ""
+  stderr: |
+    replacing a with a.lzo
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWE9fgTjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: keep the input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWE9fgTjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a file that exists
+  stdout: ""
+  stderr: "lzop: a.lzo: already exists; not overwritten\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lzo
+    data: old
+    mode: "644"
+- name: a file that exists with -f
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWE9fgTjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a missing file
+  stdout: ""
+  stderr: "lzop: no: can't open input file: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWE9fgTjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a directory
+  stdout: ""
+  stderr: "lzop: d: warning: not a regular file -- skipped\n"
+  status: 2
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWE9fgTjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory with -q
+  stdout: ""
+  stderr: ""
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory with --ignore-warn
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a directory with --no-warn
+  stdout: ""
+  stderr: ""
+  status: 2
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: a link to no file
+  stdout: ""
+  stderr: "lzop: l: can't open input file: Dangling symlink\n"
+  status: 1
+  files:
+  - path: l
+    link: "no"
+- name: a link to a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: l
+    link: a
+  - path: l.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAAAWw9iQTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a file with the suffix .lzo
+  stdout: ""
+  stderr: "lzop: a.lzo: warning: already has .lzo suffix -- unchanged\n"
+  status: 2
+  files:
+  - path: a.lzo
+    data: |
+      hello
+    mode: "644"
+- name: a file with the suffix .LZO
+  stdout: ""
+  stderr: "lzop: a.LZO: warning: already has .lzo suffix -- unchanged\n"
+  status: 2
+  files:
+  - path: a.LZO
+    data: |
+      hello
+    mode: "644"
+- name: a file with the suffix .lzop
+  stdout: ""
+  stderr: "lzop: a.lzop: warning: already has .lzop suffix -- unchanged\n"
+  status: 2
+  files:
+  - path: a.lzop
+    data: |
+      hello
+    mode: "644"
+- name: a file with the suffix .tzo
+  stdout: ""
+  stderr: "lzop: a.tzo: warning: already has .tzo suffix -- unchanged\n"
+  status: 2
+  files:
+  - path: a.tzo
+    data: |
+      hello
+    mode: "644"
+- name: a file with the suffix .nrv
+  stdout: ""
+  stderr: "lzop: a.nrv: warning: already has .nrv suffix -- unchanged\n"
+  status: 2
+  files:
+  - path: a.nrv
+    data: |
+      hello
+    mode: "644"
+- name: a compressed file with -ff
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data: |
+      hello
+    mode: "644"
+  - path: a.lzo.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGY4gdkAAAAABWEubHpvVIEGagAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=
+    mode: "644"
+- name: a compressed file with -c
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAQUDAAAJAACBpGY4gdkAAAAABWEubHpvVRkGcgAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data: |
+      hello
+    mode: "644"
+- name: a file with the suffix of -S
+  stdout: ""
+  stderr: "lzop: a.x: warning: already has user suffix -- unchanged\n"
+  status: 2
+  files:
+  - path: a.x
+    data: |
+      hello
+    mode: "644"
+- name: a missing directory of the output
+  stdout: ""
+  stderr: "lzop: no/z: can't open output file: No such file or directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: a directory as the output
+  stdout: ""
+  stderr: "lzop: d: can't open output file: Is a directory\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+- name: the output is the input
+  stdout: ""
+  stderr: "lzop: a: can't compress to same file\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: decompress a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: decompress a file with another mode and time
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "640"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBoDuaygAAAAAAAW47fASTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: decompress without the mode and the time
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "600"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBoDuaygAAAAAAAW47fASTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "600"
+- name: decompress a header with no mode and no time
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "600"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAAAAAAAAAAAAAAAAAW4giAHTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "600"
+- name: decompress to the standard output
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: decompress into a name
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into z
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: z
+    data: |
+      hello
+    mode: "644"
+- name: decompress with the stored name
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into n
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: "n"
+    data: |
+      hello
+    mode: "644"
+- name: decompress a .tzo file
+  stdout: ""
+  stderr: |
+    decompressing c.tzo into c.tar
+  status: 0
+  files:
+  - path: c.tar
+    data: |
+      hello
+    mode: "644"
+  - path: c.tzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: decompress a file with the suffix of -S
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.x
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: decompress a file with another suffix
+  stdout: ""
+  stderr: "lzop: c.x: unknown suffix -- ignored\nskipping c.x [c.x.raw]\n"
+  status: 1
+  files:
+  - path: c.x
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: decompress a file with another suffix and -ff
+  stdout: ""
+  stderr: |
+    decompressing c.x into c.x.raw
+  status: 0
+  files:
+  - path: c.x
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.x.raw
+    data: |
+      hello
+    mode: "644"
+- name: decompress and remove the input
+  stdout: ""
+  stderr: |
+    restoring c.lzo into c
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+- name: decompress onto a file
+  stdout: ""
+  stderr: "lzop: c: already exists; not overwritten\nskipping c.lzo [c]\n"
+  status: 1
+  files:
+  - path: c
+    data: old
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: decompress onto a file with -q
+  stdout: ""
+  stderr: "lzop: c: already exists; not overwritten\n"
+  status: 1
+  files:
+  - path: c
+    data: old
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: decompress onto a file with -f
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: extract a path
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into p/q
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoBABAQUDACABAACBpGWTfSUAAAAAA3AvcULoBR4AAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+  - path: p
+    dir: true
+    mode: "755"
+  - path: p/q
+    data: |
+      hello
+    mode: "644"
+- name: extract a path into a directory
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into d/p/q
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoBABAQUDACABAACBpGWTfSUAAAAAA3AvcULoBR4AAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/p
+    dir: true
+    mode: "755"
+  - path: d/p/q
+    data: |
+      hello
+    mode: "644"
+- name: the last part of a path
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/c.lzo
+    data64: iUxaTwANChoKEEAgoBABAQUDACABAACBpGWTfSUAAAAAA3AvcULoBR4AAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+  - path: d/q
+    data: |
+      hello
+    mode: "644"
+- name: a path without its flag
+  stdout: ""
+  stderr: "lzop: p/q: can't open output file: No such file or directory\nskipping c.lzo [p/q]\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAA3AvcUWpBTYAAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+- name: "a stored name: up"
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into c
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAABC4uL3lJzgUrAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "a stored name: here"
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into c
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAABXgvLi95UFcFpQAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=
+    mode: "644"
+- name: "a stored name: absolute"
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into y
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAi95QDgEzQAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=
+    mode: "644"
+  - path: "y"
+    data: |
+      hello
+    mode: "644"
+- name: "a stored name: empty"
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into c
+  status: 0
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAADcVBCMAAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+- name: "a stored name: slashes"
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into x
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAA3gvL0V/BPwAAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+  - path: x
+    data: |
+      hello
+    mode: "644"
+- name: "a stored name: zero"
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into a
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAA2EAYkUPBOkAAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+- name: extract the standard input
+  stdout: ""
+  stderr: |
+    decompressing <stdin> into p/q
+  status: 0
+  files:
+  - path: p
+    dir: true
+    mode: "755"
+  - path: p/q
+    data: |
+      hello
+    mode: "644"
+- name: decompress the standard input
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+- name: extract the standard input with no name
+  stdout: ""
+  stderr: "lzop: <stdin>: can't determine name of output file (use option '-o')\nskipping <stdin> [<unknown>]\n"
+  status: 1
+- name: decompress the standard input into a directory
+  stdout: ""
+  stderr: "lzop: <stdin>: can't determine name of output file (try option '-N')\nskipping <stdin> [<unknown>]\n"
+  status: 1
+- name: a run
+  stdout: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+- name: several blocks
+  stdout: |
+    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaxyz
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAABAAAAAQETQF2eHl6CgAAAAA=
+    mode: "644"
+- name: no block
+  stdout: ""
+  stderr: |
+    decompressing c.lzo into c
+  status: 0
+  files:
+  - path: c
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAAA==
+    mode: "644"
+- name: each checksum
+  stdout: ""
+  stderr: |
+    testing c.lzo OK
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoBABAQUDABMDAACBpGWTfSUAAAAAAW53MUiLAAAAZAAAAAl6RyXlr3B6ZAZSAOfot4XAEmEgQgAAEQAAAAAAAQAAAAEAeQB5jNwWg3gAAAAA
+    mode: "644"
+- name: decompress a filter
+  stdout: ababab
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAgBAAAAAgAAgaRlk30lAAAAAAFuQfYEnAAAAAYAAAAGBDYAxGFiAAAAAAAAAAA=
+    mode: "644"
+- name: an old version
+  stdout: "LZO1X-1             6         6 100.0%  2024-01-02 03:04  c\n   0.900 2.0a0 0.900  Fl: 0x03000001  Mo: 000000100644  Me: 1/3  OS:  3\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKCQAgoAEDAAABAACBpGWTfSUBbh22A/0AAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+- name: an extra field
+  stdout: ""
+  stderr: "lzop: c.lzo: ignoring extra field\ntesting c.lzo OK\n"
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAABBAACBpGWTfSUAAAAAAW4/aATSAAAAAnh4AXQA8wAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=
+    mode: "644"
+- name: "two members: -d"
+  stdout: ""
+  stderr: "lzop: c.lzo: warning: multipart archive -- restoring file names\n"
+  status: 2
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+  - path: "y"
+    data: |
+      why
+    mode: "644"
+- name: "two members: -dN"
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+  - path: x
+    data: |
+      hello
+    mode: "644"
+  - path: "y"
+    data: |
+      why
+    mode: "644"
+- name: "two members: -dc"
+  stdout: |
+    hello
+    why
+  stderr: "lzop: c.lzo: warning: this is a multipart archive (try option '-N')\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members: -t"
+  stdout: ""
+  stderr: "testing c.lzo OK\nlzop: c.lzo: warning: this is a multipart archive (try option '-N')\ntesting c.lzo OK\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members: -tN"
+  stdout: ""
+  stderr: |
+    testing c.lzo OK
+    testing c.lzo OK
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members: -tvv"
+  stdout: ""
+  stderr: "testing c.lzo [c] OK\nlzop: c.lzo: warning: this is a multipart archive (try option '-N')\ntesting c.lzo [y] OK\n1 file was successfully tested [containing 2 files]\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members: -l"
+  stdout: "method      compressed  uncompr. ratio uncompressed_name\nLZO1X-1             6         6 100.0% c\nLZO1X-1             4         4 100.0% y\n                   10        10 100.0% (totals -- 2 files)\n"
+  stderr: "lzop: c.lzo: warning: multipart archive -- restoring file names\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members: -lN"
+  stdout: "method      compressed  uncompr. ratio uncompressed_name\nLZO1X-1             6         6 100.0% x\nLZO1X-1             4         4 100.0% y\n                   10        10 100.0% (totals -- 2 files)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members: -lv"
+  stdout: "Method         Length    Packed  Ratio     Date    Time   Name\n------         ------    ------  -----     ----    ----   ----\nLZO1X-1             6         6 100.0%  2024-01-02 03:04  c\nLZO1X-1             4         4 100.0%  2024-01-02 03:04  y\n              -------   -------  -----                    ----\n                   10        10 100.0%                    2 files\n"
+  stderr: "lzop: c.lzo: warning: multipart archive -- restoring file names\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members with the flag: -d"
+  stdout: ""
+  stderr: "lzop: c.lzo: warning: multipart archive -- restoring file names\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+  - path: x
+    data: |
+      hello
+    mode: "644"
+  - path: "y"
+    data: |
+      why
+    mode: "644"
+- name: "two members with the flag: -dN"
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+  - path: x
+    data: |
+      hello
+    mode: "644"
+  - path: "y"
+    data: |
+      why
+    mode: "644"
+- name: "two members with the flag: -dc"
+  stdout: |
+    hello
+    why
+  stderr: "lzop: c.lzo: warning: this is a multipart archive (try option '-N')\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members with the flag: -t"
+  stdout: ""
+  stderr: "lzop: c.lzo: warning: this is a multipart archive (try option '-N')\ntesting c.lzo OK\ntesting c.lzo OK\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members with the flag: -tN"
+  stdout: ""
+  stderr: |
+    testing c.lzo OK
+    testing c.lzo OK
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members with the flag: -tvv"
+  stdout: ""
+  stderr: "lzop: c.lzo: warning: this is a multipart archive (try option '-N')\ntesting c.lzo [x] OK\ntesting c.lzo [y] OK\n1 file was successfully tested [containing 2 files]\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members with the flag: -l"
+  stdout: "method      compressed  uncompr. ratio uncompressed_name\nLZO1X-1             6         6 100.0% x\nLZO1X-1             4         4 100.0% y\n                   10        10 100.0% (totals -- 2 files)\n"
+  stderr: "lzop: c.lzo: warning: multipart archive -- restoring file names\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members with the flag: -lN"
+  stdout: "method      compressed  uncompr. ratio uncompressed_name\nLZO1X-1             6         6 100.0% x\nLZO1X-1             4         4 100.0% y\n                   10        10 100.0% (totals -- 2 files)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: "two members with the flag: -lv"
+  stdout: "Method         Length    Packed  Ratio     Date    Time   Name\n------         ------    ------  -----     ----    ----   ----\nLZO1X-1             6         6 100.0%  2024-01-02 03:04  x\nLZO1X-1             4         4 100.0%  2024-01-02 03:04  y\n              -------   -------  -----                    ----\n                   10        10 100.0%                    2 files\n"
+  stderr: "lzop: c.lzo: warning: multipart archive -- restoring file names\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: two members with no name
+  stdout: ""
+  stderr: "lzop: c.lzo: multipart archive, but no filename stored (use option '-o')\n"
+  status: 1
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAA3FQQjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: two members in the standard input
+  stdout: |
+    hello
+    why
+  stderr: "lzop: <stdin>: warning: this is a multipart archive (try option '-N')\n"
+  status: 2
+- name: two members and --ignore-warn
+  stdout: |
+    hello
+    why
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA
+    mode: "644"
+- name: two members and -U
+  stdout: ""
+  stderr: "lzop: c.lzo: warning: multipart archive -- restoring file names\n"
+  status: 2
+  files:
+  - path: c
+    data: |
+      hello
+    mode: "644"
+  - path: "y"
+    data: |
+      why
+    mode: "644"
+- name: "garbage after the end: -dc"
+  stdout: |
+    hello
+  stderr: "lzop: c.lzo: warning: ignoring trailing garbage in lzop file\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAGp1bms=
+    mode: "644"
+- name: "garbage after the end: -tv"
+  stdout: ""
+  stderr: "testing c.lzo OK\nlzop: c.lzo: warning: ignoring trailing garbage in lzop file\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAGp1bms=
+    mode: "644"
+- name: "garbage after the end: -lq"
+  stdout: |
+    LZO1X-1             6         6 100.0% c
+  stderr: ""
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAGp1bms=
+    mode: "644"
+- name: "zeros after the end: -dc"
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAAAAAAAAAAA==
+    mode: "644"
+- name: "zeros after the end: -tv"
+  stdout: ""
+  stderr: "testing c.lzo OK\nlzop: c.lzo: warning: ignoring trailing zero bytes in lzop file\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAAAAAAAAAAA==
+    mode: "644"
+- name: "zeros after the end: -lq"
+  stdout: |
+    LZO1X-1             6         6 100.0% c
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAAAAAAAAAAA==
+    mode: "644"
+- name: "zeros and garbage after the end: -dc"
+  stdout: |
+    hello
+  stderr: "lzop: c.lzo: warning: ignoring trailing garbage in lzop file\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAeA==
+    mode: "644"
+- name: "zeros and garbage after the end: -tv"
+  stdout: ""
+  stderr: "testing c.lzo OK\nlzop: c.lzo: warning: ignoring trailing garbage in lzop file\n"
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAeA==
+    mode: "644"
+- name: "zeros and garbage after the end: -lq"
+  stdout: |
+    LZO1X-1             6         6 100.0% c
+  stderr: ""
+  status: 2
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAeA==
+    mode: "644"
+- name: "a bad checksum of the header: -t"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted (checksum error)\ntesting b.lzo OK\n"
+  status: 1
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "a bad checksum of the header: -dc"
+  stdout: |
+    hello
+  stderr: "lzop: c.lzo: header corrupted (checksum error)\n"
+  status: 1
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "a bad checksum of the header: -l"
+  stdout: |
+    method      compressed  uncompr. ratio uncompressed_name
+    LZO1X-1             6         6 100.0% b
+  stderr: "lzop: c.lzo: header corrupted (checksum error)\n"
+  status: 1
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "a bad checksum of the data: -t"
+  stdout: ""
+  stderr: "testing c.lzo\nlzop: c.lzo: Checksum error\n FAILED\ntesting b.lzo OK\n"
+  status: 1
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "a bad checksum of the data: -dc"
+  stdout: |
+    hello
+  stderr: "lzop: c.lzo: Checksum error\n"
+  status: 1
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "a bad checksum of the data: -l"
+  stdout: "method      compressed  uncompr. ratio uncompressed_name\nLZO1X-1             6         6 100.0% c\nLZO1X-1             6         6 100.0% b\n                   12        12 100.0% (totals -- 2 files)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "a bad checksum of the compressed data: -t"
+  stdout: ""
+  stderr: "testing c.lzo\nlzop: c.lzo: Checksum error (lzop file corrupted)\n FAILED\ntesting b.lzo OK\n"
+  status: 1
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAADAACBpGWTfSUAAAAAAW47xgSUAAAAZAAAAAl6RyXlBlIA5hJhIEIAABEAAAAAAAA=
+    mode: "644"
+- name: "a bad checksum of the compressed data: -dc"
+  stdout: |
+    hello
+  stderr: "lzop: c.lzo: Checksum error (lzop file corrupted)\n"
+  status: 1
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAADAACBpGWTfSUAAAAAAW47xgSUAAAAZAAAAAl6RyXlBlIA5hJhIEIAABEAAAAAAAA=
+    mode: "644"
+- name: "a bad checksum of the compressed data: -l"
+  stdout: "method      compressed  uncompr. ratio uncompressed_name\nLZO1X-1             9       100   9.0% c\nLZO1X-1             6         6 100.0% b\n                   15       106  14.2% (totals -- 2 files)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAADAACBpGWTfSUAAAAAAW47xgSUAAAAZAAAAAl6RyXlBlIA5hJhIEIAABEAAAAAAAA=
+    mode: "644"
+- name: "a bad checksum of an extra field: -t"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted\ntesting b.lzo OK\n"
+  status: 1
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAABBAACBpGWTfSUAAAAAAW4/aATSAAAAAnh4AXQA8gAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=
+    mode: "644"
+- name: "a bad checksum of an extra field: -dc"
+  stdout: |
+    hello
+  stderr: "lzop: c.lzo: header corrupted\n"
+  status: 1
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAABBAACBpGWTfSUAAAAAAW4/aATSAAAAAnh4AXQA8gAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=
+    mode: "644"
+- name: "a bad checksum of an extra field: -l"
+  stdout: |
+    method      compressed  uncompr. ratio uncompressed_name
+    LZO1X-1             6         6 100.0% b
+  stderr: "lzop: c.lzo: header corrupted\n"
+  status: 1
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAABBAACBpGWTfSUAAAAAAW4/aATSAAAAAnh4AXQA8gAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=
+    mode: "644"
+- name: a bad checksum and -F
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a bad checksum and -v
+  stdout: ""
+  stderr: "testing c.lzo\nlzop: c.lzo: Checksum error\n FAILED\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "fault: an old version"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKCP8goAEDAAABAACBpGWTfSUBbi+RBPsAAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+- name: "fault: an old needed version"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAj/AQUDAAABAACBpGWTfSUAAAAAAW5LPQVQAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "fault: a new needed version"
+  stdout: ""
+  stderr: "lzop: c.lzo: you need a newer version of lzop\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoBBBAQUDAAABAACBpGWTfSUAAAAAAW48VwSaAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "fault: method 0"
+  stdout: ""
+  stderr: "lzop: c.lzo: unknown compression method -- get a newer version of lzop\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAAUDAAABAACBpGWTfSUAAAAAAW47lASRAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "fault: method 4"
+  stdout: ""
+  stderr: "lzop: c.lzo: unknown compression method -- get a newer version of lzop\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlABAUDAAABAACBpGWTfSUAAAAAAW475ASVAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "fault: level 10"
+  stdout: ""
+  stderr: "lzop: c.lzo: unknown compression level -- get a newer version of lzop\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQoDAAABAACBpGWTfSUAAAAAAW48BwSXAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "fault: an unknown flag"
+  stdout: ""
+  stderr: "lzop: c.lzo: unknown header flags -- get a newer version of lzop\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAEABAACBpGWTfSUAAAAAAW4/qATSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "fault: a packed size above the size"
+  stdout: ""
+  stderr: "testing c.lzo\nlzop: c.lzo: lzop file corrupted\n FAILED\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAAgAAAAMAAAAAYWJjAAAAAA==
+    mode: "644"
+- name: "fault: a packed size of 0"
+  stdout: ""
+  stderr: "testing c.lzo\nlzop: c.lzo: lzop file corrupted\n FAILED\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAAgAAAAAAAAAAAAAAAA==
+    mode: "644"
+- name: "fault: a block above the limit"
+  stdout: ""
+  stderr: "testing c.lzo\nlzop: c.lzo: lzop file corrupted\n FAILED\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSBAAAAQAAAAMAAAAAYWJjAAAAAA==
+    mode: "644"
+- name: "fault: a split file"
+  stdout: ""
+  stderr: "testing c.lzo\nlzop: c.lzo: this file is a split lzop file\n FAILED\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASS/////wAAAAMAAAAAYWJjAAAAAA==
+    mode: "644"
+- name: "fault: a bad stream"
+  stdout: ""
+  stderr: "testing c.lzo\nlzop: c.lzo: Compressed data violation\n FAILED\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAt6RyXlEmEgQgAAEQAAenoAAAAA
+    mode: "644"
+- name: "fault: no block at the end"
+  stdout: ""
+  stderr: "testing c.lzo\nlzop: unexpected end of file: c.lzo\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8K
+    mode: "644"
+- name: "not a lzop file: nothing"
+  stdout: ""
+  stderr: "lzop: c.lzo: not a lzop file\n"
+  status: 1
+  files:
+  - path: c.lzo
+    mode: "644"
+- name: "not a lzop file: text"
+  stdout: ""
+  stderr: "lzop: c.lzo: not a lzop file\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data: |
+      this is not lzop
+    mode: "644"
+- name: "not a lzop file: a short file"
+  stdout: ""
+  stderr: "lzop: c.lzo: not a lzop file\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTw==
+    mode: "644"
+- name: "changed ends of lines: Mac to Unix"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted (Mac -> UNIX conversion ?)\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwAKChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "changed ends of lines: Unix to Mac"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted (UNIX -> Mac conversion ?)\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANDRoNEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "changed ends of lines: DOS to Unix"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted (DOS -> UNIX conversion ?)\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwAKGgoQQCCgCUABBQMAAAEAAIGkZZN9JQAAAAABbjuoBJIAAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+- name: "changed ends of lines: DOS to Mac"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted (DOS -> Mac conversion ?)\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANGgoQQCCgCUABBQMAAAEAAIGkZZN9JQAAAAABbjuoBJIAAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+- name: "changed ends of lines: Unix to DOS"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted (UNIX -> DOS conversion ?)\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANDQoaDQoQQCCgCUABBQMAAAEAAIGkZZN9JQAAAAABbjuoBJIAAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+- name: "changed ends of lines: the end of DOS"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted (DOS EOF conversion ?)\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANCgoQQCCgCUABBQMAAAEAAIGkZZN9JQAAAAABbjuoBJIAAAAGAAAABghLAh9oZWxsbwoAAAAA
+    mode: "644"
+- name: "changed ends of lines: other"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted (transmitted in text mode ?)\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoLEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: "changed ends of lines: seven bits"
+  stdout: ""
+  stderr: "lzop: c.lzo: header corrupted (end of line conversion ?)\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: CUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a cut file ends the run
+  stdout: ""
+  stderr: "testing c.lzo\nlzop: unexpected end of file: c.lzo\n"
+  status: 1
+  files:
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbA==
+    mode: "644"
+- name: a cut header
+  stdout: ""
+  stderr: "lzop: unexpected end of file: c.lzo\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUA
+    mode: "644"
+- name: list -l
+  stdout: "method      compressed  uncompr. ratio uncompressed_name\nLZO1X-1             9       100   9.0% a\nLZO1X-999/9         6         6 100.0% b\n                   15       106  14.2% (totals -- 2 files)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list -lv
+  stdout: "Method         Length    Packed  Ratio     Date    Time   Name\n------         ------    ------  -----     ----    ----   ----\nLZO1X-1           100         9   9.0%  2024-01-02 03:04  a\nLZO1X-999/9         6         6 100.0%  2001-09-09 01:46  b\n              -------   -------  -----                    ----\n                  106        15  14.2%                    2 files\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list -lvv
+  stdout: "-rw-r--r--  2024-01-02 03:04:05  a.lzo                a\n-rwsr-xr-x  2001-09-09 01:46:40  b.lzo                b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list -lq
+  stdout: |
+    LZO1X-1             9       100   9.0% a
+    LZO1X-999/9         6         6 100.0% b
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list -lvq
+  stdout: |
+    LZO1X-1             9       100   9.0% a
+    LZO1X-999/9         6         6 100.0% b
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list --info
+  stdout: "LZO1X-1           100         9   9.0%  2024-01-02 03:04  a\n   1.040 2.0a0 0.940  Fl: 0x03000001  Mo: 000000100644  Me: 1/5  OS:  3\nLZO1X-999/9         6         6 100.0%  2001-09-09 01:46  b\n   1.040 2.0a0 0.940  Fl: 0x03000001  Mo: 000000104755  Me: 3/9  OS:  3\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list -lN
+  stdout: "method      compressed  uncompr. ratio uncompressed_name\nLZO1X-1             9       100   9.0% n\nLZO1X-999/9         6         6 100.0% n\n                   15       106  14.2% (totals -- 2 files)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list -lc
+  stdout: "method      compressed  uncompr. ratio uncompressed_name\nLZO1X-1             9       100   9.0% <stdout>\nLZO1X-999/9         6         6 100.0% <stdout>\n                   15       106  14.2% (totals -- 2 files)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list in another zone
+  stdout: "-rw-r--r--  2024-01-01 22:04:05  a.lzo                a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list the standard input with -lv
+  stdout: "Method         Length    Packed  Ratio     Date    Time   Name\n------         ------    ------  -----     ----    ----   ----\nLZO1X-1             6         6 100.0%  2024-01-02 03:04  <stdout>\n"
+  stderr: ""
+  status: 0
+- name: list the standard input with --ls
+  stdout: "-rw-r--r--   1 user     group           6 Jan  2  2024 <stdout>\n"
+  stderr: ""
+  status: 0
+- name: list a header with a filter
+  stdout: "LZO1X-1             6         6 100.0%  2024-01-02 03:04  c\n   1.040 2.0a0 0.940  Fl: 0x03000801  Mo: 000000100644  Me: 1/5  OS:  3  Fi:   3\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAgBAAAAAwAAgaRlk30lAAAAAAFuQgUEnQAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=
+    mode: "644"
+- name: list a header with no time
+  stdout: "-rw-r--r--                       c.lzo                c\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpAAAAAAAAAAAAW4toAL4AAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list methods
+  stdout: "method      compressed  uncompr. ratio uncompressed_name\nLZO1X-1(15)         6         6 100.0% a\nLZO1X-999           6         6 100.0% b\n                   12        12 100.0% (totals -- 2 files)\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAgEDAAABAACBpGWTfSUAAAAAAW47cASPAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwADAAABAACBpGWTfSUAAAAAAW47cQSPAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list an empty file
+  stdout: |
+    method      compressed  uncompr. ratio uncompressed_name
+    LZO1X-1             0         0   0.0% c
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAAA==
+    mode: "644"
+- name: list a file that is not of lzop
+  stdout: ""
+  stderr: "lzop: a: not a lzop file\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: test several files
+  stdout: ""
+  stderr: |
+    testing a.lzo OK
+    testing b.lzo OK
+    2 files were successfully tested
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: test several files with -tq
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==
+    mode: "644"
+  - path: b.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: test the standard input
+  stdout: ""
+  stderr: |
+    testing <stdin> OK
+  status: 0
+- name: LZOP sets flags
+  stdout: ""
+  stderr: |
+    replacing a with a.lzo
+  status: 0
+  files:
+  - path: a.lzo
+    data64: iUxaTwANChoKEEAgoAlAAwkDAAABAACBpGY4gdkAAAAAAWE98gTpAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: LZOP holds a word
+  stdout: ""
+  stderr: "lzop: invalid string 'foo' in environment variable 'LZOP'\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: the command line wins over LZOP
+  stdout: ""
+  stdout64: iUxaTwANChoKEEAgoAlAAgEDAAAJAACBpGY4gdkAAAAAAWE9vgToAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: compress to a terminal
+  stdout: ""
+  stderr: "lzop: <stdout>: compressed data not written to a terminal\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      hello
+    mode: "644"
+- name: decompress to a terminal
+  stdout: ""
+  stderr: "lzop: <stdout>: uncompressed data not written to a terminal\n"
+  status: 1
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: decompress to a terminal with -f
+  stdout: |
+    hello
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: list on a terminal
+  stdout: |
+    method      compressed  uncompr. ratio uncompressed_name
+    LZO1X-1             6         6 100.0% c
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: read a terminal
+  stdout: ""
+  stderr: "lzop: <stdin>: uncompressed data not read from a terminal\n"
+  status: 1
+- name: read a terminal with -d
+  stdout: ""
+  stderr: "lzop: <stdin>: compressed data not read from a terminal\n"
+  status: 1
+- name: test on a terminal
+  stdout: ""
+  stderr: |
+    testing c.lzo OK
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a stored name with an escape on a terminal
+  stdout: |
+    method      compressed  uncompr. ratio uncompressed_name
+    LZO1X-1             6         6 100.0% a[31mb
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAB2EbWzMxbWJb7QY0AAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"
+- name: a stored name with an escape in a pipe
+  stdout: |
+    method      compressed  uncompr. ratio uncompressed_name
+    LZO1X-1             6         6 100.0% a[31mb
+  stderr: ""
+  status: 0
+  files:
+  - path: c.lzo
+    data64: iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAB2EbWzMxbWJb7QY0AAAABgAAAAYISwIfaGVsbG8KAAAAAA==
+    mode: "644"

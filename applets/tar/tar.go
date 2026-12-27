@@ -1,13 +1,13 @@
 // Package tar is the applet tar, which follows GNU tar 1.35 (D47, D51). It
 // creates, lists, extracts and appends to archives in the formats gnu,
-// oldgnu, ustar, posix and v7. It reads archives that gzip and bzip2
-// compressed, and writes archives that gzip compresses. It never writes
+// oldgnu, ustar, posix and v7. It reads archives that gzip, bzip2 and lzop
+// compressed, and writes archives that gzip or lzop compresses. It never writes
 // outside the folder of the extraction: a member whose name holds ".."
 // is skipped, a leading "/" is removed, and a symbolic link is made only
 // at the end, as GNU tar does (D56).
 //
 // GNU tar runs an external program for each compression. The applet has
-// gzip in Go, and bzip2 for reading only. It cannot write bzip2 or xz, and
+// gzip and lzop in Go, and bzip2 for reading only. It cannot write bzip2 or xz, and
 // cannot read xz. GNU tar applies -C to the names that follow it. The
 // applet applies it to every name. GNU tar walks a folder in the order of
 // the file system, unless --sort=name is given. The applet always walks in
@@ -45,6 +45,7 @@ type options struct {
 	dir             string
 	verbose         int
 	gzip, bzip2, xz bool
+	lzop            bool
 	auto            bool
 	toStdout        bool
 	preserve        bool
@@ -189,6 +190,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				Bool("ungzip", "the same as --gzip", ox.Bind(&o.gzip)).
 				Bool("bzip2", "compress the archive with bzip2", ox.Short("j"), ox.Bind(&o.bzip2)).
 				Bool("xz", "compress the archive with xz", ox.Short("J"), ox.Bind(&o.xz)).
+				Bool("lzop", "compress the archive with lzop", ox.Bind(&o.lzop)).
 				Bool("auto-compress", "choose the compression from the suffix of the archive", ox.Short("a"), ox.Bind(&o.auto)).
 				Bool("to-stdout", "extract the files to the standard output", ox.Short("O"), ox.Bind(&o.toStdout)).
 				Bool("preserve-permissions", "extract the modes of the archive, without the umask", ox.Short("p"), ox.Bind(&o.preserve)).
@@ -276,6 +278,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			o.file = "-"
 		}
 	}
+	if o.lzop && (o.gzip || o.bzip2 || o.xz) {
+		return inv.Usage(statusFail, "Conflicting compression options")
+	}
 	if o.auto && o.file != "-" {
 		switch {
 		case hasSuffix(o.file, ".gz", ".tgz", ".taz"):
@@ -284,6 +289,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			o.bzip2 = true
 		case hasSuffix(o.file, ".xz", ".txz"):
 			o.xz = true
+		case hasSuffix(o.file, ".lzo"):
+			o.lzop = true
 		}
 	}
 	names, ok := t.readNames(operands)

@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/lzo"
 	"github.com/xo/hail/vfs"
 )
 
@@ -67,6 +68,12 @@ func (t *tarrer) openOutput(head []byte) (*archiveWriter, applet.Result, bool) {
 	switch {
 	case o.gzip:
 		zw := gzip.NewWriter(w)
+		w, closers = zw, append(closers, zw)
+	case o.lzop:
+		zw, err := lzo.NewWriter(w, t.inv.Now().Unix())
+		if err != nil {
+			return nil, t.fatal("%s: Cannot write: %s", t.esc(o.file), applet.ErrorText(err)), false
+		}
 		w, closers = zw, append(closers, zw)
 	case o.bzip2, o.xz:
 		prog := "bzip2"

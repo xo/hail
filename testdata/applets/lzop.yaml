@@ -1,0 +1,908 @@
+# The cases of the applet lzop (D51). internal/cmd/appletgolden records the
+# answers of lzop 1.04 to them in golden/lzop.yaml. The compressed bytes of the
+# applet can differ from those of lzop (D63), but they are the same for the short
+# inputs here. The files that the cases decompress are made by hand, from the
+# description of the format.
+cases:
+  - name: "compress a file"
+    args: ["lzop", "a"]
+    skiprealos: {windows: "Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mode": "640", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "compress several files"
+    args: ["lzop", "-v", "a", "b"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b", "data": "hi\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "compress an empty file"
+    args: ["lzop", "e"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "e", "data": "", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "compress to the standard output"
+    args: ["lzop", "-c", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "compress two files to the standard output"
+    args: ["lzop", "-c", "a", "b"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b", "data": "hi\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "compress two files into a name"
+    args: ["lzop", "-oz", "a", "b"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b", "data": "hi\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "compress a file into a name"
+    args: ["lzop", "-v", "-o", "z", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "level 1"
+    args: ["lzop", "-c", "-1", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "level 2"
+    args: ["lzop", "-c", "-2", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "level 3"
+    args: ["lzop", "-c", "-3", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "level 4"
+    args: ["lzop", "-c", "-4", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "level 5"
+    args: ["lzop", "-c", "-5", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "level 6"
+    args: ["lzop", "-c", "-6", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "level 7"
+    args: ["lzop", "-c", "-7", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "level 8"
+    args: ["lzop", "-c", "-8", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "level 9"
+    args: ["lzop", "-c", "-9", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "--fast and --best"
+    args: ["lzop", "-c", "--fast", "--best", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "no checksum"
+    args: ["lzop", "-cF", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "no checksum at level 9"
+    args: ["lzop", "-c9F", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a checksum of the compressed data"
+    args: ["lzop", "-cCC", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "--crc32"
+    args: ["lzop", "-c", "--crc32", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "--crc32 -CC"
+    args: ["lzop", "-c", "--crc32", "-C", "--checksum", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a filter"
+    args: ["lzop", "-c", "--filter=1", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a filter of 16"
+    args: ["lzop", "-c", "--filter=16", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a filter of 0"
+    args: ["lzop", "-c", "--filter=0", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "store the path"
+    args: ["lzop", "-cP", "./d//a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "store a path that leads up"
+    args: ["lzop", "-cP", "d/../d/a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "store no path"
+    args: ["lzop", "-c", "d/a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "another suffix"
+    args: ["lzop", "-S.x", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "another suffix with no dot"
+    args: ["lzop", "-Sx", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "into a directory"
+    args: ["lzop", "-v", "-pd", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "d", "dir": true}
+  - name: "into the working directory"
+    args: ["lzop", "-v", "-p", "d/a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "remove the input"
+    args: ["lzop", "-vU", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "keep the input"
+    args: ["lzop", "-kU", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a file that exists"
+    args: ["lzop", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "a.lzo", "data": "old", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a file that exists with -f"
+    args: ["lzop", "-f", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "a.lzo", "data": "old", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a missing file"
+    args: ["lzop", "no", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a directory"
+    args: ["lzop", "d", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "d", "dir": true}
+  - name: "a directory with -q"
+    args: ["lzop", "-q", "d"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "d", "dir": true}
+  - name: "a directory with --ignore-warn"
+    args: ["lzop", "--ignore-warn", "d"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "d", "dir": true}
+  - name: "a directory with --no-warn"
+    args: ["lzop", "--no-warn", "d"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "d", "dir": true}
+  - name: "a link to no file"
+    args: ["lzop", "l"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "l", "link": "no"}
+  - name: "a link to a file"
+    args: ["lzop", "l"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "l", "link": "a"}
+  - name: "a file with the suffix .lzo"
+    args: ["lzop", "a.lzo"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a.lzo", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a file with the suffix .LZO"
+    args: ["lzop", "a.LZO"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a.LZO", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a file with the suffix .lzop"
+    args: ["lzop", "a.lzop"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a.lzop", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a file with the suffix .tzo"
+    args: ["lzop", "a.tzo"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a.tzo", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a file with the suffix .nrv"
+    args: ["lzop", "a.nrv"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a.nrv", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a compressed file with -ff"
+    args: ["lzop", "-ff", "a.lzo"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a.lzo", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a compressed file with -c"
+    args: ["lzop", "-c", "a.lzo"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a.lzo", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a file with the suffix of -S"
+    args: ["lzop", "-S.x", "a.x"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a.x", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a missing directory of the output"
+    args: ["lzop", "-ono/z", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a directory as the output"
+    args: ["lzop", "-fod", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "d", "dir": true}
+  - name: "the output is the input"
+    args: ["lzop", "-foa", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress a file"
+    args: ["lzop", "-d", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress a file with another mode and time"
+    args: ["lzop", "-d", "c.lzo"]
+    skiprealos: {windows: "Windows keeps no mode of Unix"}
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBoDuaygAAAAAAAW47fASTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress without the mode and the time"
+    args: ["lzop", "-d", "--no-mode", "--no-time", "c.lzo"]
+    skiprealos: {windows: "Windows keeps no mode of Unix"}
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBoDuaygAAAAAAAW47fASTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mode": "600", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress a header with no mode and no time"
+    args: ["lzop", "-d", "c.lzo"]
+    skiprealos: {windows: "Windows keeps no mode of Unix"}
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAAAAAAAAAAAAAAAAAW4giAHTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mode": "600", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress to the standard output"
+    args: ["lzop", "-dc", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress into a name"
+    args: ["lzop", "-dvoz", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress with the stored name"
+    args: ["lzop", "-dNv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress a .tzo file"
+    args: ["lzop", "-dv", "c.tzo"]
+    files:
+      - {"path": "c.tzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress a file with the suffix of -S"
+    args: ["lzop", "-dS.x", "c.x"]
+    files:
+      - {"path": "c.x", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress a file with another suffix"
+    args: ["lzop", "-dv", "c.x"]
+    files:
+      - {"path": "c.x", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress a file with another suffix and -ff"
+    args: ["lzop", "-dvff", "c.x"]
+    files:
+      - {"path": "c.x", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress and remove the input"
+    args: ["lzop", "-dvU", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress onto a file"
+    args: ["lzop", "-d", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "c", "data": "old", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress onto a file with -q"
+    args: ["lzop", "-dq", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "c", "data": "old", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress onto a file with -f"
+    args: ["lzop", "-df", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "c", "data": "old", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "extract a path"
+    args: ["lzop", "-xv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoBABAQUDACABAACBpGWTfSUAAAAAA3AvcULoBR4AAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "extract a path into a directory"
+    args: ["lzop", "-dvP", "-pd", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoBABAQUDACABAACBpGWTfSUAAAAAA3AvcULoBR4AAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "d", "dir": true}
+  - name: "the last part of a path"
+    args: ["lzop", "-dN", "d/c.lzo"]
+    files:
+      - {"path": "d", "dir": true}
+      - {"path": "d/c.lzo", "data64": "iUxaTwANChoKEEAgoBABAQUDACABAACBpGWTfSUAAAAAA3AvcULoBR4AAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a path without its flag"
+    args: ["lzop", "-dP", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAA3AvcUWpBTYAAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a stored name: up"
+    args: ["lzop", "-dPv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAABC4uL3lJzgUrAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a stored name: here"
+    args: ["lzop", "-dPv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAABXgvLi95UFcFpQAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a stored name: absolute"
+    args: ["lzop", "-dPv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAi95QDgEzQAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a stored name: empty"
+    args: ["lzop", "-dPv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAADcVBCMAAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a stored name: slashes"
+    args: ["lzop", "-dPv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAA3gvL0V/BPwAAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a stored name: zero"
+    args: ["lzop", "-dPv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAA2EAYkUPBOkAAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "extract the standard input"
+    args: ["lzop", "-xv"]
+    stdin64: "iUxaTwANChoKEEAgoBABAQUDACABAACBpGWTfSUAAAAAA3AvcULoBR4AAAAGAAAABghLAh9oZWxsbwoAAAAA"
+  - name: "decompress the standard input"
+    args: ["lzop", "-d"]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA=="
+  - name: "extract the standard input with no name"
+    args: ["lzop", "-x"]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAADcVBCMAAAAGAAAABghLAh9oZWxsbwoAAAAA"
+  - name: "decompress the standard input into a directory"
+    args: ["lzop", "-dp"]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA=="
+  - name: "a run"
+    args: ["lzop", "-dc", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "several blocks"
+    args: ["lzop", "-dc", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAABAAAAAQETQF2eHl6CgAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "no block"
+    args: ["lzop", "-dv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "each checksum"
+    args: ["lzop", "-tv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoBABAQUDABMDAACBpGWTfSUAAAAAAW53MUiLAAAAZAAAAAl6RyXlr3B6ZAZSAOfot4XAEmEgQgAAEQAAAAAAAQAAAAEAeQB5jNwWg3gAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress a filter"
+    args: ["lzop", "-dcF", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAgBAAAAAgAAgaRlk30lAAAAAAFuQfYEnAAAAAYAAAAGBDYAxGFiAAAAAAAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "an old version"
+    args: ["lzop", "--info", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKCQAgoAEDAAABAACBpGWTfSUBbh22A/0AAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "an extra field"
+    args: ["lzop", "-tv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAABBAACBpGWTfSUAAAAAAW4/aATSAAAAAnh4AXQA8wAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members: -d"
+    args: ["lzop", "-d", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members: -dN"
+    args: ["lzop", "-dN", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members: -dc"
+    args: ["lzop", "-dc", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members: -t"
+    args: ["lzop", "-t", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members: -tN"
+    args: ["lzop", "-tN", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members: -tvv"
+    args: ["lzop", "-tvv", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members: -l"
+    args: ["lzop", "-l", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members: -lN"
+    args: ["lzop", "-lN", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members: -lv"
+    args: ["lzop", "-lv", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members with the flag: -d"
+    args: ["lzop", "-d", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members with the flag: -dN"
+    args: ["lzop", "-dN", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members with the flag: -dc"
+    args: ["lzop", "-dc", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members with the flag: -t"
+    args: ["lzop", "-t", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members with the flag: -tN"
+    args: ["lzop", "-tN", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members with the flag: -tvv"
+    args: ["lzop", "-tvv", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members with the flag: -l"
+    args: ["lzop", "-l", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members with the flag: -lN"
+    args: ["lzop", "-lN", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members with the flag: -lv"
+    args: ["lzop", "-lv", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAQBAACBpGWTfSUAAAAAAXg78gSgAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAEAQAAgaRlk30lAAAAAAF5O/MEoQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members with no name"
+    args: ["lzop", "-d", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAA3FQQjAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members in the standard input"
+    args: ["lzop", "-d"]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA"
+  - name: "two members and --ignore-warn"
+    args: ["lzop", "-dc", "--ignore-warn", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "two members and -U"
+    args: ["lzop", "-dU", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "garbage after the end: -dc"
+    args: ["lzop", "-dc", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAGp1bms=", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "garbage after the end: -tv"
+    args: ["lzop", "-tv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAGp1bms=", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "garbage after the end: -lq"
+    args: ["lzop", "-lq", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAGp1bms=", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "zeros after the end: -dc"
+    args: ["lzop", "-dc", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAAAAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "zeros after the end: -tv"
+    args: ["lzop", "-tv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAAAAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "zeros after the end: -lq"
+    args: ["lzop", "-lq", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAAAAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "zeros and garbage after the end: -dc"
+    args: ["lzop", "-dc", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAeA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "zeros and garbage after the end: -tv"
+    args: ["lzop", "-tv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAeA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "zeros and garbage after the end: -lq"
+    args: ["lzop", "-lq", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAAAAeA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of the header: -t"
+    args: ["lzop", "-t", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of the header: -dc"
+    args: ["lzop", "-dc", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of the header: -l"
+    args: ["lzop", "-l", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASTAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of the data: -t"
+    args: ["lzop", "-t", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of the data: -dc"
+    args: ["lzop", "-dc", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of the data: -l"
+    args: ["lzop", "-l", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of the compressed data: -t"
+    args: ["lzop", "-t", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAADAACBpGWTfSUAAAAAAW47xgSUAAAAZAAAAAl6RyXlBlIA5hJhIEIAABEAAAAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of the compressed data: -dc"
+    args: ["lzop", "-dc", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAADAACBpGWTfSUAAAAAAW47xgSUAAAAZAAAAAl6RyXlBlIA5hJhIEIAABEAAAAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of the compressed data: -l"
+    args: ["lzop", "-l", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAADAACBpGWTfSUAAAAAAW47xgSUAAAAZAAAAAl6RyXlBlIA5hJhIEIAABEAAAAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of an extra field: -t"
+    args: ["lzop", "-t", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAABBAACBpGWTfSUAAAAAAW4/aATSAAAAAnh4AXQA8gAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of an extra field: -dc"
+    args: ["lzop", "-dc", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAABBAACBpGWTfSUAAAAAAW4/aATSAAAAAnh4AXQA8gAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum of an extra field: -l"
+    args: ["lzop", "-l", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAABBAACBpGWTfSUAAAAAAW4/aATSAAAAAnh4AXQA8gAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum and -F"
+    args: ["lzop", "-dcF", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum and -v"
+    args: ["lzop", "-tv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: an old version"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKCP8goAEDAAABAACBpGWTfSUBbi+RBPsAAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: an old needed version"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAj/AQUDAAABAACBpGWTfSUAAAAAAW5LPQVQAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: a new needed version"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoBBBAQUDAAABAACBpGWTfSUAAAAAAW48VwSaAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: method 0"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAAUDAAABAACBpGWTfSUAAAAAAW47lASRAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: method 4"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlABAUDAAABAACBpGWTfSUAAAAAAW475ASVAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: level 10"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQoDAAABAACBpGWTfSUAAAAAAW48BwSXAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: an unknown flag"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAEABAACBpGWTfSUAAAAAAW4/qATSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: a packed size above the size"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAAgAAAAMAAAAAYWJjAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: a packed size of 0"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAAgAAAAAAAAAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: a block above the limit"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSBAAAAQAAAAMAAAAAYWJjAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: a split file"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASS/////wAAAAMAAAAAYWJjAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: a bad stream"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAt6RyXlEmEgQgAAEQAAenoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "fault: no block at the end"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8K", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "not a lzop file: nothing"
+    args: ["lzop", "-d", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data": "", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "not a lzop file: text"
+    args: ["lzop", "-d", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data": "this is not lzop\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "not a lzop file: a short file"
+    args: ["lzop", "-d", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTw==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "changed ends of lines: Mac to Unix"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwAKChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "changed ends of lines: Unix to Mac"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANDRoNEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "changed ends of lines: DOS to Unix"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwAKGgoQQCCgCUABBQMAAAEAAIGkZZN9JQAAAAABbjuoBJIAAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "changed ends of lines: DOS to Mac"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANGgoQQCCgCUABBQMAAAEAAIGkZZN9JQAAAAABbjuoBJIAAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "changed ends of lines: Unix to DOS"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANDQoaDQoQQCCgCUABBQMAAAEAAIGkZZN9JQAAAAABbjuoBJIAAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "changed ends of lines: the end of DOS"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANCgoQQCCgCUABBQMAAAEAAIGkZZN9JQAAAAABbjuoBJIAAAAGAAAABghLAh9oZWxsbwoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "changed ends of lines: other"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoLEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "changed ends of lines: seven bits"
+    args: ["lzop", "-t", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "CUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a cut file ends the run"
+    args: ["lzop", "-t", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a cut header"
+    args: ["lzop", "-dc", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list -l"
+    args: ["lzop", "-l", "a.lzo", "b.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list -lv"
+    args: ["lzop", "-lv", "a.lzo", "b.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list -lvv"
+    args: ["lzop", "-lvv", "a.lzo", "b.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list -lq"
+    args: ["lzop", "-lq", "a.lzo", "b.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list -lvq"
+    args: ["lzop", "-lvq", "a.lzo", "b.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list --info"
+    args: ["lzop", "--info", "a.lzo", "b.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list -lN"
+    args: ["lzop", "-lN", "a.lzo", "b.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list -lc"
+    args: ["lzop", "-lc", "a.lzo", "b.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list in another zone"
+    args: ["lzop", "-lvv", "a.lzo"]
+    env: ["TZ=EST5"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list the standard input with -lv"
+    args: ["lzop", "-lv"]
+    env: ["TZ=UTC0"]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA=="
+  - name: "list the standard input with --ls"
+    args: ["lzop", "--ls"]
+    env: ["TZ=UTC0"]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA=="
+  - name: "list a header with a filter"
+    args: ["lzop", "--info", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAgBAAAAAwAAgaRlk30lAAAAAAFuQgUEnQAAAAYAAAAGCEsCH2hlbGxvCgAAAAA=", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list a header with no time"
+    args: ["lzop", "-lvv", "c.lzo"]
+    env: ["TZ=UTC0"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpAAAAAAAAAAAAW4toAL4AAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list methods"
+    args: ["lzop", "-l", "a.lzo", "b.lzo"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAgEDAAABAACBpGWTfSUAAAAAAW47cASPAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwADAAABAACBpGWTfSUAAAAAAW47cQSPAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list an empty file"
+    args: ["lzop", "-l", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list a file that is not of lzop"
+    args: ["lzop", "-l", "a"]
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "test several files"
+    args: ["lzop", "-tv", "a.lzo", "b.lzo"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "test several files with -tq"
+    args: ["lzop", "-tq", "a.lzo", "b.lzo"]
+    files:
+      - {"path": "a.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAwkDAAABAACJ7TuaygAAAAAAAW4/nwTuAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "test the standard input"
+    args: ["lzop", "-tv"]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA=="
+  - name: "LZOP sets flags"
+    args: ["lzop", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    env: ["LZOP=-v  -9 -U"]
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "LZOP holds a word"
+    args: ["lzop", "a"]
+    env: ["LZOP=-v foo"]
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "the command line wins over LZOP"
+    args: ["lzop", "-c1", "a"]
+    skiprealos: {windows: "the header holds the mode, and Windows keeps no mode of Unix"}
+    env: ["LZOP=-9"]
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "compress to a terminal"
+    args: ["lzop", "-c", "a"]
+    terminal: {stdout: true}
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress to a terminal"
+    args: ["lzop", "-dc", "c.lzo"]
+    terminal: {stdout: true}
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "decompress to a terminal with -f"
+    args: ["lzop", "-dcf", "c.lzo"]
+    terminal: {stdout: true}
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "list on a terminal"
+    args: ["lzop", "-l", "c.lzo"]
+    terminal: {stdout: true}
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "read a terminal"
+    args: ["lzop", "-"]
+    terminal: {stdin: true}
+  - name: "read a terminal with -d"
+    args: ["lzop", "-d", "-"]
+    terminal: {stdin: true}
+  - name: "test on a terminal"
+    args: ["lzop", "-t", "c.lzo"]
+    terminal: {stderr: true}
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a stored name with an escape on a terminal"
+    args: ["lzop", "-lN", "c.lzo"]
+    terminal: {stdout: true}
+    skip: "the applet sends no control character to a terminal (D82)"
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAB2EbWzMxbWJb7QY0AAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a stored name with an escape in a pipe"
+    args: ["lzop", "-lN", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAB2EbWzMxbWJb7QY0AAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}

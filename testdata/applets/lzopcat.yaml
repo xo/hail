@@ -1,0 +1,51 @@
+# The cases of the applet lzopcat, which is lzop -dc (D51).
+# lzop does not know the name, so the reference is a script that runs
+# lzop -dc under the name lzopcat. See CONTRIBUTING.md.
+cases:
+  - name: "one file"
+    args: ["lzopcat", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "several files"
+    args: ["lzopcat", "c.lzo", "b.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+      - {"path": "b.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAAZAAAAAl6RyXlEmEgQgAAEQAAAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "the standard input"
+    args: ["lzopcat"]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA=="
+  - name: "a dash"
+    args: ["lzopcat", "-"]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA=="
+  - name: "a missing file"
+    args: ["lzopcat", "no", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a file that is not of lzop"
+    args: ["lzopcat", "a"]
+    files:
+      - {"path": "a", "data": "hello\n", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "several members"
+    args: ["lzopcat", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAXg7sgScAAAABgAAAAYISwIfaGVsbG8KAAAAAIlMWk8ADQoaChBAIKAJQAEFAwAAAQAAgaRlk30lAAAAAAF5O7MEnQAAAAQAAAAEBBQBY3doeQoAAAAA", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "another suffix"
+    args: ["lzopcat", "c.x"]
+    files:
+      - {"path": "c.x", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "-t"
+    args: ["lzopcat", "-tv", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "-l"
+    args: ["lzopcat", "-l", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "-v"
+    args: ["lzopcat", "-v", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIfaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}
+  - name: "a bad checksum"
+    args: ["lzopcat", "c.lzo"]
+    files:
+      - {"path": "c.lzo", "data64": "iUxaTwANChoKEEAgoAlAAQUDAAABAACBpGWTfSUAAAAAAW47qASSAAAABgAAAAYISwIeaGVsbG8KAAAAAA==", "mtime": "2024-05-06T07:08:09Z"}

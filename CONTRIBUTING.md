@@ -780,8 +780,8 @@ compares the answer with the golden one.
    ```
 
    The section "References that are not on PATH" below says where the
-   programs for `7z`, `rar`, `lzip`, `compress`, `sftp-server`, `gzcat`, `shasum`
-   and `bzcmp` come from.
+   programs for `7z`, `rar`, `lzip`, `compress`, `sftp-server`, `gzcat`, `lzopcat`,
+   `shasum` and `bzcmp` come from.
 3. Write the applet, and add `package: NAME` to its row in the manifest.
 4. Write the files that the manifest implies: `cmd/NAME/main.go`,
    `applets/all/NAME.go` and `applet/known.go`:
@@ -872,6 +872,15 @@ program, those tests skip.
   ```bash
   #!/bin/bash
   exec -a gzcat gzip -cd "$@"
+  ```
+
+- lzop 1.04 does not know the name `lzopcat`. Its reference is `lzop -dc` under
+  that name, in a file `lzopcat` as for `gzcat`. `unlzop` is a link to `lzop`,
+  which knows that name. Make both in a folder that is on `PATH`:
+
+  ```bash
+  #!/bin/bash
+  exec -a lzopcat lzop -dc "$@"
   ```
 
 - The reference of `shasum` is the program of Perl. On Arch Linux it is in

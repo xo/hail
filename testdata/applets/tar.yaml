@@ -347,6 +347,27 @@ cases:
   - name: list with bzip2 a file that bzip2 did not write
     args: [tar, -tjf, a.tgz]
     files: *plain
+  - name: list with lzop
+    args: [tar, --lzop, -tvf, a.tar.lzo]
+    env: [TZ=UTC0]
+    files:
+      - {path: a.tar.lzo, data64: "iUxaTwANChoKEEAgoAlAAQUDAAANAAAAAGswYFgAAAAAAClPAsMAACgAAAAAhoQ6DXADZC9hAAAAID0AAAUwMDAwNjQ0AH8AMDAwLhwAATAwMDLsAmgEBwAwMDYyNjMAIDAgPVgCtAsEdXN0YXIgILABINEWAGEKINHMAyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/xAMNAAAAAAAAAAAAAAAAAAAAABEAAAAAAAA="}
+  - name: list a file that lzop compressed
+    args: [tar, -tf, a.tzo]
+    files:
+      - {path: a.tzo, data64: "iUxaTwANChoKEEAgoAlAAQUDAAANAAAAAGswYFgAAAAAAClPAsMAACgAAAAAhoQ6DXADZC9hAAAAID0AAAUwMDAwNjQ0AH8AMDAwLhwAATAwMDLsAmgEBwAwMDYyNjMAIDAgPVgCtAsEdXN0YXIgILABINEWAGEKINHMAyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/xAMNAAAAAAAAAAAAAAAAAAAAABEAAAAAAAA="}
+  - name: list the standard input that lzop compressed
+    args: [tar, -t]
+    stdin64: "iUxaTwANChoKEEAgoAlAAQUDAAANAAAAAGswYFgAAAAAAClPAsMAACgAAAAAhoQ6DXADZC9hAAAAID0AAAUwMDAwNjQ0AH8AMDAwLhwAATAwMDLsAmgEBwAwMDYyNjMAIDAgPVgCtAsEdXN0YXIgILABINEWAGEKINHMAyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/xAMNAAAAAAAAAAAAAAAAAAAAABEAAAAAAAA="
+  - name: list with lzop a file that lzop did not write
+    args: [tar, --lzop, -tf, one.tar]
+    files: *one
+  - name: append with lzop
+    args: [tar, --lzop, -rf, one.tar, d/a]
+    files: *one
+  - name: two options of compression
+    args: [tar, --lzop, -ztf, one.tar]
+    files: *one
   - name: extract with patterns of a file
     args: [tar, -xvf, a.tgz, -X, pats]
     files:

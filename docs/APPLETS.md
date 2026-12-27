@@ -274,7 +274,7 @@ of coreutils are not repeated.
 | `unzip` | 3 | archive/zip of Go reads the format. The applet follows Info-ZIP UnZip 6.00, and extracts as safely as `tar`. "unzip and zip" below gives the design (W153). |
 | `ar`, `cpio` | 3 | Each format is small, and the applet reads and writes it itself. "ar and cpio" below says what differs (W202). |
 | `uncompress` | 2 | It is `compress -d` of ncompress 5.0. The `uncompress` that Arch Linux installs is a script of GNU gzip. "Compressors" below says what differs (W204). |
-| `lzop` | Later | It needs a format that Go does not have, or a pure Go module whose output is not yet compared (W260, tier C). |
+| `lzop` | 3 | A package of hail holds the format and LZO1X, with no code of LZO. The compressed bytes differ from those of lzop 1.04, which D63 allows. "lzop" below says what differs (W304). |
 | `rpm`, `rpm2cpio`, `dpkg`, `dpkg-deb`, `makemime`, `reformime` | Out | Package managers and mail tools. |
 | `ps`, `top`, `vmstat`, `watch` | 3 | `ps` has three syntaxes of options and many formats. `top` and `watch` draw the screen. |
 | `pgrep`, `pkill`, `pidof`, `killall`, `free`, `fuser`, `sysctl`, `dmesg`, `lsmod`, `chattr`, `lsattr`, `ipcs`, `ipcrm`, `renice`, `clear`, `reset`, `time` | 2 | Each reads `/proc`, `/sys` or one system call, and has one format. Outside Linux, the host gives what `/proc` gives there (W210, W211). `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program. |
@@ -318,7 +318,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `iostat`, `mpstat` | 3 | The text and the JSON of sysstat, with intervals. "iostat and mpstat" below says what is off (W263). |
 | `lsof` | 3 | The open files of the processes, with the format of lsof. It reads them with the reader that `fuser` has, and the sockets through the part `SocketTable` of the host. "lsof" below lists what each system has (W286). |
 | `lspci`, `lsscsi`, `lsusb` | 3 | They read `/sys` and binary data of the devices. Names come from the lists `pci.ids` and `usb.ids` of the system, or from the copies that hail carries (D125). "lspci, lsusb and lsscsi" below says what is off (W288). |
-| `lzopcat`, `unlzop` | Later | Each needs a format that Go does not have, as for `lzop` (W260, tier C). |
+| `lzopcat`, `unlzop` | 3 | They are `lzop -dc` and `lzop -d` (W304). |
 | `xzcat` | 2 | `xz -dc` of the applet `xz` (W121, W156). |
 | `pstree` | 2 | The tree of processes, drawn with the characters of the terminal, as psmisc does (W155). |
 | `mtr` | 3 | It shows the routers on the way to a host, with the part `Pinger` of the host. The maintainer asked for it on 2026-12-26 (D88). "mtr" below lists what is off (W257). |
@@ -685,6 +685,68 @@ ways:
 
 `gzip` goes on with the next file after damaged data. GNU gzip ends there.
 It does not read the formats of pack, lzh and zip.
+
+### lzop
+
+`lzop`, `unlzop` and `lzopcat` follow lzop 1.04 (W304). lzop and its library LZO
+are under the GPL, and hail is not, so the package `applets/internal/lzo` holds
+no code of them and no port of them. Its sources are:
+
+- the description of the stream LZO1X in the documentation of the Linux kernel,
+  `Documentation/staging/lzo.rst`
+- the reader of libarchive for the format of the file, under the BSD license
+- the answers of lzop to files that were made for this
+
+The compressor is of hail, and so are its levels:
+
+| Level | What it does |
+| --- | --- |
+| `-1` | One table of 8192 positions. |
+| `-2` to `-6` | One table of 32768 positions. All of them write the same bytes, as in lzop. |
+| `-7` to `-9` | Chains of positions, and a search for the shortest block. A higher level looks at more positions. |
+
+On 9.5 MB of source code and on 3 MB of programs, on a host with other work, the
+applet and lzop gave these sizes and speeds, with the start of the process:
+
+| Run | Source, applet | Source, lzop | Programs, applet | Programs, lzop |
+| --- | --- | --- | --- | --- |
+| `-1` | 42.7%, 83 MB/s | 46.6%, 148 MB/s | 24.7%, 92 MB/s | 23.4%, 187 MB/s |
+| `-3` | 42.2%, 83 MB/s | 46.2%, 148 MB/s | 22.4%, 93 MB/s | 23.3%, 190 MB/s |
+| `-7` | 32.2%, 4 MB/s | 33.1%, 8 MB/s | 18.7%, 10 MB/s | 18.2%, 18 MB/s |
+| `-9` | 31.7%, 2 MB/s | 32.7%, 5 MB/s | 17.9%, 2 MB/s | 18.1%, 5 MB/s |
+
+The applet differs from lzop in these ways:
+
+- The compressed bytes, and the sizes and ratios that depend on them.
+- `--filter` with `-CC` writes only the checksum of the data. lzop writes the
+  checksum of the compressed data too, and then it cannot read its own file when
+  a block did not get smaller. The applet reads such a file.
+- It reads blocks of up to 64 MiB, which is the limit of the format. lzop reads
+  no block above 256 KiB. Both write blocks of 256 KiB. The memory for a block
+  grows with the data that is there, and not with the size that a header names.
+- It does not take the bits for setuid, setgid and the sticky bit from a file.
+- `-I` ends with a message. `-T` is checked, and the applet uses one thread.
+- `-N`, `-P` and `-x` refuse a stored name that is empty or has a part `.` or
+  `..`, as lzop does. On Windows they also refuse a name with a backslash or a
+  colon.
+- An output that is a link to the input is refused. lzop empties the input, or
+  reads its own output without end.
+- A file with a filter that does not exist fails alone, and the next file
+  follows. lzop ends there.
+- `-t` counts only the files that passed.
+- A standard input that ends too soon gives "unexpected end of file". lzop writes
+  the text of an error from before.
+- A file that is not a regular file, such as `/dev/null`, gets no time and no
+  mode, and there is no warning.
+- A partial output that stays after an error has the mode of the header.
+- A stored time after the year 9999 shows no date, and is not set.
+- Some headers end lzop with a signal. The applet writes a message, or reads
+  the file.
+
+`tar` has `--lzop`, and `-a` uses it for a name that ends in `.lzo`. As in GNU
+tar, `-a` does not know `.tzo`. tar finds the format by its first bytes when it
+reads an archive, so it reads every name, and it needs `--lzop` only for an
+archive that comes through a pipe. It does not start the program `lzop`.
 
 ### pstree and lsblk
 
