@@ -92,17 +92,30 @@ func moveFiles(st *starter) {
 		// A descriptor that closes on execve is not a file of the child.
 		// The runtime of Go can open such a descriptor as it starts.
 		src := fd + starterShift
-		flags, err := unix.FcntlInt(uintptr(src), unix.F_GETFD, 0)
-		if err != nil || flags&unix.FD_CLOEXEC != 0 || unix.Dup2(src, fd) != nil {
-			_ = syscall.Close(fd)
+		if !passes(src) || unix.Dup2(src, fd) != nil {
+			closePlace(fd)
 		}
 	}
 	for fd := max(st.files, starterReqFd); fd < st.files+starterShift; fd++ {
-		if fd != st.fd {
-			_ = syscall.Close(fd)
-		}
+		closePlace(fd)
 	}
 	for _, fd := range st.closed {
+		_ = syscall.Close(fd)
+	}
+}
+
+// passes reports whether the descriptor fd is open and stays open on execve.
+func passes(fd int) bool {
+	flags, err := unix.FcntlInt(uintptr(fd), unix.F_GETFD, 0)
+	return err == nil && flags&unix.FD_CLOEXEC == 0
+}
+
+// closePlace closes the descriptor fd, which is not a file of the child. One
+// that closes on execve stays open until then, because it can belong to the
+// runtime of Go. The runtime ends the process when the descriptor that it
+// waits on is closed.
+func closePlace(fd int) {
+	if passes(fd) {
 		_ = syscall.Close(fd)
 	}
 }

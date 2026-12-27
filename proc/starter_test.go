@@ -9,6 +9,8 @@ import (
 	"strings"
 	"syscall"
 	"testing"
+
+	"golang.org/x/sys/unix"
 )
 
 // starterAttr returns an Attr whose child writes its output to w, and
@@ -112,6 +114,26 @@ func TestStarterFiles(t *testing.T) {
 	run(t, sh, []string{"sh", "-c", script}, attr)
 	if got, want := read(t, r, w), "0:closed\n2:closed\n3:closed\n4:open\n"; got != want {
 		t.Errorf("descriptors = %q, want %q", got, want)
+	}
+}
+
+// TestClosePlace makes sure that the starter leaves a descriptor open that
+// closes on execve. The runtime of Go waits on such a descriptor, and ends the
+// starter when it is closed.
+func TestClosePlace(t *testing.T) {
+	stays, passed := pipe(t)
+	// F_DUPFD gives a copy that stays open on execve.
+	fd, err := unix.FcntlInt(passed.Fd(), unix.F_DUPFD, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	closePlace(fd)
+	if _, err := unix.FcntlInt(uintptr(fd), unix.F_GETFD, 0); !errors.Is(err, syscall.EBADF) {
+		t.Errorf("a descriptor of the child: got %v, want EBADF", err)
+	}
+	closePlace(int(stays.Fd()))
+	if _, err := unix.FcntlInt(stays.Fd(), unix.F_GETFD, 0); err != nil {
+		t.Errorf("a descriptor that closes on execve: %v", err)
 	}
 }
 
