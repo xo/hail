@@ -14,7 +14,7 @@ import (
 // keptSignals are the signals that a keeper catches and sends to hail. A
 // signal that stops a process stops the keeper, which hail sees. Any other
 // signal ends the keeper, which hail also sees.
-var keptSignals = []os.Signal{
+var keptSignals = []syscall.Signal{
 	syscall.SIGHUP, syscall.SIGINT, syscall.SIGQUIT, syscall.SIGUSR1,
 	syscall.SIGUSR2, syscall.SIGPIPE, syscall.SIGALRM, syscall.SIGTERM,
 }
@@ -88,7 +88,9 @@ func runKeeper() {
 	out := os.NewFile(3, "signals")
 	in := os.NewFile(4, "control")
 	ch := make(chan os.Signal, 16)
-	signal.Notify(ch, keptSignals...)
+	for _, sig := range keptSignals {
+		signal.Notify(ch, sig)
+	}
 	own := make(chan os.Signal, 1)
 	signal.Notify(own, ownSignal)
 	if _, err := out.Write([]byte{0}); err != nil {
@@ -115,11 +117,16 @@ func runKeeper() {
 					<-own
 				}
 			}
+			// On Linux, this waits for a handler that did not run yet,
+			// however long the pause was (W322).
+			SettleSignals(keptSignals...)
 			// signal.Stop returns after os/signal sent each signal that
 			// the runtime took to its channels, ch too. The mark then
 			// goes on ch after them.
 			idle := make(chan os.Signal, 1)
-			signal.Notify(idle, keptSignals...)
+			for _, sig := range keptSignals {
+				signal.Notify(idle, sig)
+			}
 			signal.Stop(idle)
 			ch <- keeperMark{}
 		}

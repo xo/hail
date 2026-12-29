@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/internal/sigdie"
+	"github.com/xo/hail/proc"
 )
 
 // sigHub is the receiver of signals of a process of hail. Only the shell at
@@ -338,16 +339,16 @@ func (sigMark) Signal() {}
 // goes on. The race hid some of these cases. The wait makes them fail each
 // time, and makes more cases of yash pass under Go in all.
 //
-// flushSignals cannot see a signal that the kernel took from its queue for
-// a thread of hail whose handler did not run yet. Such a signal still
-// reaches the shell late. On a host under a heavy load, this happened in
-// about 1 run in 1000 of a program that sends hail a signal and ends.
+// The signal can also wait in the kernel, or in a thread of hail whose handler
+// did not run yet. On Linux, [proc.SettleSignals] waits for it. On the other
+// systems, such a signal can reach the shell late on a busy host.
 func (s *Shell) flushSignals() {
 	h := s.fam.hub
 	if h == nil || !s.isTop() {
 		return
 	}
 	var sigs []os.Signal
+	var nums []syscall.Signal
 	var chans []chan os.Signal
 	h.mu.Lock()
 	for sig, ch := range h.caught {
@@ -356,6 +357,7 @@ func (s *Shell) flushSignals() {
 		t := s.traps[int(sig)]
 		if t != nil && t.action != "" && !t.inherited || t == nil && !s.opts.interactive {
 			sigs = append(sigs, sig)
+			nums = append(nums, sig)
 			chans = append(chans, ch)
 		}
 	}
@@ -363,6 +365,7 @@ func (s *Shell) flushSignals() {
 	if len(chans) == 0 {
 		return
 	}
+	proc.SettleSignals(nums...)
 	// signal.Stop returns after os/signal sent each signal that the
 	// runtime took to the channels of that signal. Under TinyGo, it
 	// returns after os/signal took each signal from the runtime, and a
@@ -400,6 +403,7 @@ func (s *Shell) receivedSignal(n int) bool {
 	ch := h.caught[sig]
 	h.mu.Unlock()
 	if ch != nil {
+		proc.SettleSignals(sig)
 		idle := make(chan os.Signal, 1)
 		signal.Notify(idle, sig)
 		signal.Stop(idle)

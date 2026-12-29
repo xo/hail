@@ -2030,7 +2030,7 @@ These parts are still to do:
 - `timeout` runs its program as a process, also when the program is an
   applet, until W83 makes a read of an applet end with its context.
 
-## W83. Applets as jobs: signals, stops, statuses and panics
+## W83. Applets as jobs: signals, stops, statuses and panics: Done
 
 Give an applet a context that a signal to its job cancels, with the signal
 as the cause. Make the descriptors that only the applet holds unblock a read
@@ -2124,7 +2124,7 @@ The test of a short applet at the prompt now runs `tac </dev/null` before
 `tac` on the terminal, so that the keeper of the job of `tac` is not
 still in the session when the other counts, as in a build with `-race`.
 
-## W84. The parts of vfs that applets need
+## W84. The parts of vfs that applets need: Done
 
 Add the small interfaces of D49 to `vfs`, on the backend on `os`, the
 backend in memory and the backend of the browser: change of mode, owner and
@@ -2133,6 +2133,10 @@ statistics of a file system, `O_NOFOLLOW` and `O_DIRECTORY`, and operations
 relative to an open directory. Find out whether TinyGo builds `os.Root`, and
 use it on `os` where it does. Give the files of an applet `Stat`, `Seek`,
 `Truncate`, `Sync` and the test for a terminal.
+
+On 2026-12-29 every interface of the list is in `vfs`, and the applets use them. `OpenDir` gives the
+operations relative to an open folder. TinyGo 0.45 has no `os.Root`, so only the backend on Windows
+uses it, and the others call the functions of the system that end in "at".
 
 ## W85. The changes to ox for GNU programs
 
@@ -2146,6 +2150,9 @@ command of each applet of tier 1 with `ox/_tools/oximport`, and keep only
 the names and kinds of the flags. Write the help of each applet in the
 words of hail, and the tool that writes the texts of the reference programs
 for the tag `gnuapplets` into files that git ignores (D53).
+
+On 2026-12-29 ox has these changes, such as `Getopt`, `ShortOnly` and `Abbrev`, and its parser has fuzz
+targets. Still to do: the tool that writes the texts of the reference programs for the tag `gnuapplets`.
 
 ## W86. The main function as a package, and a build with Python and Perl: Done
 
@@ -2545,6 +2552,9 @@ Add a job of CI on a schedule that runs each target for a short time, and
 keep each input that broke a property under `testdata/fuzz`. Make sure
 that TinyGo runs the seeds as normal tests.
 
+On 2026-12-29 some applets have fuzz targets of their own, for the formats that they read. Still to do:
+the harness for every applet, the check of the nine properties, and the job of CI on a schedule.
+
 ## W109. Fuzzing the applets against GNU
 
 Write a tool beside `internal/cmd/golden` that runs the same arguments,
@@ -2554,6 +2564,9 @@ the status and the tree after the run (D55). Run it on Linux as a user
 without rights, through `contrib/contain.sh` or in the image of W89, with
 the golden cases as seeds. Turn each answer that differs into a YAML case
 with a golden answer, after a review.
+
+On 2026-12-29 `appletgolden -fuzz` does this for the applets that it knows. W87 lists the faults that it
+found, and what is still to do.
 
 ## W110. The privileged mode of bash
 
@@ -2674,7 +2687,7 @@ browser runs no process, so the copy of hail of D52 does not apply there.
 usql makes the changes that it needs in its own repository (rule 7 of
 AGENTS.md).
 
-## W120. The applet file on xo/magic
+## W120. The applet file on xo/magic: Done
 
 Write the applet `file` on `github.com/xo/magic`, which the maintainer
 chose on 2026-12-06. The reference is file 5.48. The command line of
@@ -2746,7 +2759,7 @@ and `--extension`. `-P indir=0` and `-P name=0` make file fail on any
 text, and the applet ignores both, because magic gives no option for those
 limits. file 5.48 does the same, so this is not new.
 
-## W121. The applets of compression that Go lacks
+## W121. The applets of compression that Go lacks: Done
 
 The maintainer said on 2026-12-06 that the formats of compression that Go
 lacks can have applets: `unxz`, `xzcat`, `unlzma`, `lzcat` and `unzstd`,
@@ -2767,7 +2780,7 @@ reference. No zstd applet is in the manifest yet.
 D63 changed the rule for a compressor on 2026-12-19. `xz` and `lzma`
 compress since W156, and W203 added `zstd`.
 
-## W122. The inputs of an applet beyond its flags
+## W122. The inputs of an applet beyond its flags: Done
 
 The maintainer asked on 2026-12-06 that the tests check what the reference
 does on a terminal, in a UTF-8 locale, with a time zone and with its files
@@ -2799,7 +2812,7 @@ Part 3 was done on 2026-12-07. The colors of `ls`, `grep`, `diff`,
 files of configuration (such as the toprc of `top`) were checked against
 the references, with cases for each.
 
-## W123. Benchmarks of the applets
+## W123. Benchmarks of the applets: Done
 
 The maintainer asked on 2026-12-06 that every applet where it makes sense
 is measured against its reference when the applets are written, and made
@@ -3166,7 +3179,7 @@ Ctrl-Z, and a read that ends when the context ends. On 2026-12-10 `less`
 moved to the session of W128, which sets the raw mode on every system with
 a terminal.
 
-## W128. A session of the terminal in Host
+## W128. A session of the terminal in Host: Done
 
 Give an applet a session of its terminal in `Host`: a read with a deadline,
 and the events of a resize, a hang up and a resume. A test gives a session
@@ -3209,7 +3222,7 @@ Left out:
 - `watch` runs its command again at once after a resume, and does not
   draw the last screen again.
 
-## W129. hail nano
+## W129. hail nano: Done
 
 The maintainer decided on 2026-12-09 that hail gives a small editor in
 the manner of GNU nano, as the applet `nano` (D58). On 2026-12-10 the
@@ -6160,6 +6173,9 @@ such a change, 100 of 100 `SIGINT` ran the trap once, and 600 of 600 under load.
 then put the terminal back itself before a signal ends it. The change belongs in rline
 (rule 7).
 
+On 2026-12-29 `rline` has `WithHandledSignals`, not released yet. A program that ends on such a signal
+must call `Close` first, and the function must not call a method of the session.
+
 ## W309. Expressions that select the rows of a table: Done
 
 `lsns`, `lsblk` and `findmnt` of util-linux take `-Q EXPR`, which shows only the rows for
@@ -6275,6 +6291,8 @@ An applet reads a file through its invocation (D23), and `OpenSource` of
 takes the text of the file. That change belongs in `xo/terminfo` (rule 7 of
 AGENTS.md).
 
+On 2026-12-29 `xo/terminfo` has `DecodeSource(buf []byte, name string)`, not released yet.
+
 ## W315. os.utime of Python changes nothing
 
 On 2026-12-27 on Linux, `os.utime(path, (5, 5))` in `python3` of hail returned
@@ -6375,7 +6393,7 @@ hosts (`-S`) come last, through the applet `ssh`.
 The items that the maintainer took out in W260 stay out. `ed`, `dc`, `man`, `telnet` and
 `traceroute` keep the tier Out of the manifest.
 
-## W322. A keeper built by TinyGo can answer a flush too early
+## W322. A keeper built by TinyGo can answer a flush too early: Done
 
 On 2026-12-28 `TestKeeperFlush` failed once in CI, in a build by TinyGo: the keeper of a job
 answered 1 of 1000 flushes before it sent the signal that it got before. A thread of the keeper can
@@ -6384,22 +6402,45 @@ microseconds between them, and a busy system can run that thread after both. hai
 that a signal reached the group of the job, and a function in the job can go on. A build by Go can
 do the same in principle, and no test showed it there.
 
-## W323. hail can see a signal of a child too late
+On 2026-12-29 a build by Go did it too, in 3 of 32 processes that ran the test under load. The keeper now
+calls `proc.SettleSignals` (W323) before it answers. On Linux, 64 runs of 1000 flushes then had no late
+signal.
+
+## W323. hail can see a signal of a child too late: Done
 
 A program can send hail a signal and then end, as `sh -c 'kill -USR1 $PPID'` does. bash runs the
-trap before its next command. hail waits for the signal after the program ends, but it cannot see a
-signal that a thread of hail took and whose handler did not run yet. The next command then runs
-first, or a copy of hail that must end goes on. On 2026-12-28 this failed `TestChildOfSubshellTrap`
-once in CI, and in about 1 of 650 tries on a host under a heavy load. The test now tries three times.
+trap before its next command. hail waits for the signal after the program ends, but it did not see a
+signal that a thread of hail took and whose handler did not run yet. The next command then ran
+first, or a copy of hail that must end went on. On 2026-12-28 this failed `TestChildOfSubshellTrap`
+once in CI, and in about 1 of 650 tries on a host under a heavy load.
 
-On Linux, `/proc/self/task/*/status` can show such a thread: while the handler of Go is about to run,
-`SigBlk` of the thread holds every signal. Measure what this look costs after each program before
-you build it.
+On 2026-12-29 `proc.SettleSignals` fixed it on Linux. It reads `/proc/self/status` for a signal that the
+kernel holds, and `/proc/self/task/*/stat` for a thread that runs a handler, and waits for both. One look
+at the main thread is not enough, because the end of the program also causes SIGCHLD, and a second
+thread can then take the first signal. The files of the threads stay open, because opening them takes
+four times as long as reading them. The wait adds about 0.1 ms to each program that a script starts,
+where such a program takes about 1.6 ms. The test tries only once again. Under load, 2 of 48 processes
+that ran it 12 times failed before, and none of 48 after.
 
-## W324. The library of git makes every start of hail slower
+The other systems show no such state at a low cost, so the race stays there. No test failed for it on
+them.
+
+## W324. Three libraries make every start of hail slower
 
 On 2026-12-28, v0.4.0 took 8.7 ms at best to run `true` with every applet, and v0.3.1 took 7.8 ms on
-the same host. `GODEBUG=inittrace=1` shows two new packages that work at the start of every hail:
-`encoding/gob` with 0.8 ms, and the curves of `ProtonMail/go-crypto/openpgp` with 0.3 ms. Both come with
-go-git (D124). Find which parts of go-git need them, and whether `git` can do without those parts, as
-D124 already replaces other parts of go-git. `mattn/go-runewidth` takes 0.6 ms, and did so before.
+the same host. `GODEBUG=inittrace=1` shows the packages that work at the start of every hail:
+
+| Package | Time | What needs it |
+| --- | --- | --- |
+| `mattn/go-runewidth` | 0.5 to 3 ms | `rline`, and the applets `btop` and `nano`. It was there before v0.4.0. |
+| `encoding/gob` | 0.5 to 1 ms | `go-git/gcfg`, which reads the configuration for go-git. It copies one value with gob. |
+| `ProtonMail/go-crypto/openpgp` | 0.2 to 0.4 ms | go-git, for `Verify` of a commit and a tag. `git` of hail does not call it. |
+
+The time of the first one is one page fault. Its init writes to a table of 2.2 MB, and with transparent
+huge pages Linux then clears 2 MB. On 2026-12-29 the init took 0.5 ms on Linux, and 0.08 ms in a process
+that turned huge pages off. `rline` keeps the package, because its widths must stay the same as those of
+`tblfmt`. So a change of `btop` and `nano` alone gives nothing. A change of `go-runewidth` that fills the
+table at the first use can remove the time, and a maintainer decides about it.
+
+The other two come with go-git (D124), and hail cannot leave them out while it
+imports go-git as it is. A maintainer decides whether hail accepts that.
