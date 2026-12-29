@@ -33,8 +33,8 @@ require (
 	github.com/xo/magic/compress/zstd v0.6.0
 	github.com/xo/ox v0.10.4
 	github.com/xo/ox/yaml v0.2.0
-	github.com/xo/rline v0.19.4
-	github.com/xo/terminfo v1.4.0
+	github.com/xo/rline v0.20.0
+	github.com/xo/terminfo v1.5.0
 	github.com/xo/transit v0.14.0
 	github.com/xo/transit/grammars/bash v0.14.0
 	github.com/xo/transit/styles v0.14.0

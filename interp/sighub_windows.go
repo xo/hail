@@ -103,3 +103,6 @@ func (h *sigHub) procIgnores(int) bool { return false }
 // receivedSignal reports true: the shell cannot tell here whether a signal
 // that ended a program reached hail too.
 func (s *Shell) receivedSignal(int) bool { return true }
+
+// HandlesSignal reports false: the line editor catches no signal here.
+func (s *Shell) HandlesSignal(os.Signal) bool { return false }

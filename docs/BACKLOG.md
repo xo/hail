@@ -6155,7 +6155,7 @@ One difference to bash stays. When only a program of a list stops, as in
 `{ sh -c 'kill -STOP $$'; echo; } &`, `jobs` of hail shows the job as stopped, and `wait`
 warns about it. bash shows it as running, because its subshell runs.
 
-## W308. One SIGINT from outside can run the trap of INT twice
+## W308. One SIGINT from outside can run the trap of INT twice: Done
 
 When an interactive hail waits for a key and another process sends it one `SIGINT`, the trap
 of `INT` can run twice. bash runs it once. On 2026-12-27, 80 of 100 signals did this, each the
@@ -6173,8 +6173,9 @@ such a change, 100 of 100 `SIGINT` ran the trap once, and 600 of 600 under load.
 then put the terminal back itself before a signal ends it. The change belongs in rline
 (rule 7).
 
-On 2026-12-29 `rline` has `WithHandledSignals`, not released yet. A program that ends on such a signal
-must call `Close` first, and the function must not call a method of the session.
+On 2026-12-29 rline v0.20.0 brought `WithHandledSignals`, and hail names each signal that it catches or
+ignores. A trap then runs once for each signal, and the arrow keys edit the line after it. When a signal
+ends hail at the prompt, hail closes rline first, so that the terminal gets its mode back.
 
 ## W309. Expressions that select the rows of a table: Done
 
@@ -6291,7 +6292,7 @@ An applet reads a file through its invocation (D23), and `OpenSource` of
 takes the text of the file. That change belongs in `xo/terminfo` (rule 7 of
 AGENTS.md).
 
-On 2026-12-29 `xo/terminfo` has `DecodeSource(buf []byte, name string)`, not released yet.
+On 2026-12-29 terminfo v1.5.0 brought `DecodeSource(buf []byte, name string)`.
 
 ## W315. os.utime of Python changes nothing
 
@@ -6443,4 +6444,4 @@ that turned huge pages off. `rline` keeps the package, because its widths must s
 table at the first use can remove the time, and a maintainer decides about it.
 
 The other two come with go-git (D124), and hail cannot leave them out while it
-imports go-git as it is. A maintainer decides whether hail accepts that.
+imports go-git as it is. The maintainer accepted this cost on 2026-12-29.

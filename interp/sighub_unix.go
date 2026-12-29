@@ -235,6 +235,20 @@ func (h *sigHub) procIgnores(n int) bool {
 	return h.ignored[sig] || h.entry[sig]
 }
 
+// HandlesSignal reports whether the shell at the top catches or ignores the
+// signal sig of the process itself, so that the line editor must leave it alone.
+func (s *Shell) HandlesSignal(sig os.Signal) bool {
+	h := s.fam.hub
+	n, ok := sig.(syscall.Signal)
+	if h == nil || !ok {
+		return false
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	_, caught := h.caught[n]
+	return caught || h.ignored[n] || h.entry[n]
+}
+
 // receive gives each signal n that arrives on ch to the shell at the top.
 // It closes each mark of flushSignals that arrives on ch.
 func (h *sigHub) receive(n int, ch chan os.Signal) {

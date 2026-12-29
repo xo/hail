@@ -88,6 +88,9 @@ type family struct {
 	// pipe, as /dev/fd names only the standard descriptors
 	// (devFdNamesAll). New sets it on FreeBSD without fdescfs.
 	fifo bool
+	// closeEditor gives the terminal back from the line editor, or is nil
+	// (Shell.SetEditorCloser).
+	closeEditor func()
 	// passEnv holds the variables of the environment of hail whose names
 	// no shell variable can hold. Each child gets them.
 	passEnv []string

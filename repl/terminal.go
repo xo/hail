@@ -73,6 +73,10 @@ func newTerminal(sh *interp.Shell, cfg Config) (*terminal, error) {
 		// After Ctrl-C gives a line up, the shell runs the trap of SIGINT
 		// and then writes the newline, as bash does (rline's D121).
 		rline.WithManualInterruptNewline(true),
+		// The shell acts on the signals that arrive while rline waits for a
+		// key (interp.Shell.AtPrompt). rline must not catch them too: it
+		// sends each one again, and a trap then runs two times (W308).
+		rline.WithHandledSignals(sh.HandlesSignal),
 		// bash pairs no brace and no quote as the user types.
 		rline.WithBraceInsertion(false),
 		rline.WithAutoPairs(""),
@@ -104,6 +108,9 @@ func newTerminal(sh *interp.Shell, cfg Config) (*terminal, error) {
 		return nil, err
 	}
 	t.p = p
+	// rline does not see a signal that ends the shell, so the shell puts the
+	// terminal back.
+	sh.SetEditorCloser(t.close)
 	// bash draws the prompt in no color of its own: PS1 gives its colors.
 	p.DefineStyle("rline-prompt", "")
 	if hl != nil {

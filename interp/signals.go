@@ -383,6 +383,9 @@ func (s *Shell) topDefault(n int) error {
 // dieOfSignal ends hail with the signal n, after the trap EXIT and the
 // history, as bash ends when a signal that it does not trap ends it.
 func (s *Shell) dieOfSignal(n int) {
+	if s.fam.closeEditor != nil {
+		s.fam.closeEditor()
+	}
 	s.end(128 + n)
 	s.fam.hub.die(n)
 }

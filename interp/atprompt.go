@@ -29,6 +29,13 @@ func (s *Shell) SetPromptWaker(wake func() bool) {
 	s.fam.ctl.prompt.Store(&wake)
 }
 
+// SetEditorCloser gives the shell the function that gives the terminal back from
+// the line editor. The shell calls it before a signal ends it, because the
+// terminal can be in raw mode then.
+func (s *Shell) SetEditorCloser(closeEditor func()) {
+	s.fam.closeEditor = closeEditor
+}
+
 // AtPrompt runs what waits for the shell at the top while the line editor
 // waits for a key, as bash runs it while readline waits. With set -b, it
 // writes to w the notices of the jobs that changed. It then acts on the
