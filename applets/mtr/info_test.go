@@ -253,9 +253,22 @@ func infoScreen(t *testing.T, n *applettest.PingNet, o applet.Resolver, args str
 	c := applettest.NewConsole(applet.WinSize{Rows: 24, Cols: 80})
 	inv := invocation(n, 0, c, io.Discard, strings.Fields(args)...)
 	inv.Stdin, inv.Host.Terms, inv.Host.Resolver = c, c.Terms, o
-	i, tries := 0, 0
+	// keyWait is how long the test gives the task of the keyboard, on the real
+	// clock.
+	const keyWait = 20 * time.Millisecond
+	i, tries, late := 0, 0, 0
 	var press func()
 	press = func() {
+		// A name that comes from a task ends the same wait as a key, so mtr can
+		// be here before it took the last key.
+		if i > 0 && c.WaitIdle(keyWait) != nil {
+			if late++; late > 100 {
+				t.Errorf("mtr did not take the key %d", i-1)
+				return
+			}
+			n.At(2*frameWait, press)
+			return
+		}
 		frame := showing(c.Output())
 		if tries++; i < len(wants) && !strings.Contains(frame, wants[i]) && tries < 10 {
 			// The next answer ends the wait, and mtr draws it after frameWait.
