@@ -177,7 +177,9 @@ var jobSignalSteps = []step{
 	{send: keyCtrlC, expect: "test$ "},
 	{send: "echo fg=$?" + keyEnter, expect: "fg=130"},
 	{send: "sleep 30 &" + keyEnter, expect: "test$ "},
-	{send: "kill %1; wait %1; echo kill=$?" + keyEnter, expect: "kill=143"},
+	// && and not ; before wait: at each ; an interactive shell reports a job
+	// that ended and forgets it, so wait finds no job when sleep ends fast.
+	{send: "kill %1 && wait %1; echo kill=$?" + keyEnter, expect: "kill=143"},
 	{send: "cat /dev/zero | head -c 1 | wc -c; echo pipe=${PIPESTATUS[*]}" + keyEnter, expect: "pipe="},
 	{send: "exit" + keyEnter, expect: ended},
 }
