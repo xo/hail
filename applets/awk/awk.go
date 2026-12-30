@@ -26,6 +26,7 @@ import (
 	"github.com/xo/hail/applets/awk/internal/goawk/interp"
 	"github.com/xo/hail/applets/awk/internal/goawk/lexer"
 	"github.com/xo/hail/applets/awk/internal/goawk/parser"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
@@ -179,6 +180,7 @@ func execute(ctx context.Context, inv *applet.Invocation, o *options, args []str
 	}
 	fsys := &files{inv: inv}
 	cfg := &interp.Config{
+		Numbers:    func() numeric.Locale { return inv.Numbers() },
 		Stdin:      inv.Stdin,
 		Output:     output,
 		Error:      inv.Stderr,

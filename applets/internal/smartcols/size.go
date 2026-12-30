@@ -7,7 +7,9 @@ import (
 )
 
 // Size returns the size n in bytes with a unit of one letter, as
-// size_to_human_string of util-linux writes it: 0B, 512M, 238.5G.
+// size_to_human_string of util-linux writes it: 0B, 512M, 238.5G. The sign of
+// the fraction is a point. A caller changes it for a locale with a comma, and
+// keeps it in JSON.
 func Size(n uint64) string {
 	const letters = "BKMGTPE"
 	exp := 0

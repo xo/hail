@@ -10,6 +10,7 @@ import (
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/smartcols"
 	"github.com/xo/hail/applets/internal/termcolors"
+	"github.com/xo/hail/internal/numeric"
 )
 
 // maxDepth bounds the depth of the tree, for a system whose holders hold
@@ -26,6 +27,8 @@ type writer struct {
 	o    *options
 	cols []int
 	out  *bufio.Writer
+	// numbers gives the decimal sign of the sizes. It is a point in JSON.
+	numbers numeric.Locale
 }
 
 // row is one device in the output.
@@ -45,7 +48,11 @@ func (e *filterError) Error() string {
 
 // newWriter returns a writer of the columns cols.
 func newWriter(inv *applet.Invocation, r *reader, cols []int) *writer {
-	return &writer{inv: inv, r: r, o: r.o, cols: cols, out: bufio.NewWriter(inv.Stdout)}
+	w := &writer{inv: inv, r: r, o: r.o, cols: cols, out: bufio.NewWriter(inv.Stdout)}
+	if !r.o.json {
+		w.numbers = inv.Numbers()
+	}
+	return w
 }
 
 // table reports whether the output is a table with padded columns.

@@ -62,3 +62,11 @@ cases:
   stdout: ""
   stderr: "sleep: unrecognized option '--x'\nTry 'sleep --help' for more information.\n"
   status: 1
+- name: a comma and a point
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: both signs
+  stdout: ""
+  stderr: "sleep: invalid time interval '0.0,1'\nTry 'sleep --help' for more information.\n"
+  status: 1

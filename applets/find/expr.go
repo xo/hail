@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/cfloat"
 	"github.com/xo/hail/applets/internal/date"
 	"github.com/xo/hail/applets/internal/mode"
 	"github.com/xo/hail/pattern"
@@ -758,6 +759,20 @@ func numArg(a string) (int, float64, bool) {
 	return cmp, n, err == nil
 }
 
+// floatArg reads a numeric argument that can have a fraction, with the decimal
+// sign of the locale: N, +N or -N.
+func (f *finder) floatArg(a string) (int, float64, bool) {
+	cmp, s := cmpEqual, a
+	switch {
+	case strings.HasPrefix(s, "+"):
+		cmp, s = cmpMore, s[1:]
+	case strings.HasPrefix(s, "-"):
+		cmp, s = cmpLess, s[1:]
+	}
+	n, ok := cfloat.Parse(f.inv.Numbers().Swap(s))
+	return cmp, n, ok
+}
+
 // compare compares v with n as cmp asks.
 func compare(cmp int, v, n float64) bool {
 	switch cmp {
@@ -826,9 +841,12 @@ func fileTime(info fs.FileInfo, which byte) time.Time {
 
 // timeTest reads the argument of -mtime and its kin.
 func (p *parser) timeTest(name, a string) (node, error) {
-	cmp, n, ok := numArg(a)
+	cmp, n, ok := p.f.floatArg(a)
 	if !ok {
 		return nil, errorf("invalid argument %s to %s", quoteTick(a), quoteTick(name))
+	}
+	if math.IsNaN(n) {
+		return nil, errorf("invalid not-a-number argument: %s", quoteTick(a))
 	}
 	which := name[1]
 	period := 24 * time.Hour
@@ -843,12 +861,19 @@ func (p *parser) timeTest(name, a string) (node, error) {
 			now = time.Date(y, m, d, 0, 0, 0, 0, f.loc).Add(24 * time.Hour)
 		}
 		age := float64(now.Sub(fileTime(e.info, which))) / float64(period)
-		if period == time.Minute {
-			// -mmin rounds up a part of a minute.
-			age = math.Ceil(age)
-			return compare(cmp, age, n)
+		// N of -mmin is the minute that ends at N, and N of -mtime the day
+		// that starts at N.
+		switch {
+		case cmp == cmpLess:
+			return age < n
+		case period == time.Minute && cmp == cmpMore:
+			return age > n
+		case period == time.Minute:
+			return age > n-1 && age <= n
+		case cmp == cmpMore:
+			return age >= n+1
 		}
-		return compare(cmp, math.Floor(age), n)
+		return age >= n && age < n+1
 	}), nil
 }
 
@@ -970,15 +995,8 @@ func (p *parser) newerTest(name string) (node, error) {
 // the change of its status, more than N days with +N, and less with -N. A
 // file read before the change of its status never matches.
 func (p *parser) usedTest(a string) (node, error) {
-	cmp, s := cmpEqual, a
-	switch {
-	case strings.HasPrefix(s, "+"):
-		cmp, s = cmpMore, s[1:]
-	case strings.HasPrefix(s, "-"):
-		cmp, s = cmpLess, s[1:]
-	}
-	n, err := strconv.ParseFloat(strings.TrimLeft(s, " \t\n\v\f\r"), 64)
-	if err != nil || math.IsNaN(n) {
+	cmp, n, ok := p.f.floatArg(a)
+	if !ok || math.IsNaN(n) {
 		return nil, errorf("Invalid argument %s to -used", a)
 	}
 	const day = float64(24 * time.Hour)

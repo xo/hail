@@ -2078,3 +2078,11 @@ cases:
   - path: b.gz
     data64: H4sIAAAAAAAAAyspz+cCAHQIF5YEAAAA
     mode: "644"
+- name: the ratio with a comma
+  stdout: "         compressed        uncompressed  ratio uncompressed_name\n                 28                   6 -33,3% a\n"
+  stderr: ""
+  status: 0
+- name: the ratio of -v with a comma
+  stdout: ""
+  stderr: "a.gz:\t-33,3% -- replaced with a\n"
+  status: 0

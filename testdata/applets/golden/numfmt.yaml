@@ -947,3 +947,36 @@ cases:
   stdout: ""
   stderr: "numfmt: value too large to be converted: '1298074214633706907132624082305023'\n"
   status: 2
+- name: a comma as the decimal sign
+  stdout: |
+    1,5k
+    1,3k
+    1,3k
+  stderr: ""
+  status: 0
+- name: from a unit with a comma
+  stdout: |
+    1536
+  stderr: ""
+  status: 0
+- name: grouping
+  stdout: |
+    1.234.567
+    1.234,5
+  stderr: ""
+  status: 0
+- name: grouping with a format
+  stdout: |
+    0000001.234.567|
+  stderr: ""
+  status: 0
+- name: a wrong decimal sign
+  stdout: |
+    155
+  stderr: ""
+  status: 0
+- name: grouping with --debug
+  stdout: |
+    5
+  stderr: ""
+  status: 0

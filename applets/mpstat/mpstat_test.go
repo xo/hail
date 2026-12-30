@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applet/applettest"
 	"github.com/xo/hail/vfs"
 )
 
@@ -57,7 +58,7 @@ func runMpstat(ctx context.Context, fsys vfs.Namespace, host applet.Host, args .
 	var stdout, stderr bytes.Buffer
 	inv := &applet.Invocation{
 		Args: append([]string{"mpstat"}, args...), Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: &stderr,
-		FS: fsys, Dir: "/", Env: applet.Environ{"LC_ALL=C", "TZ=UTC", "S_COLORS=never"}, Host: host,
+		FS: fsys, Dir: "/", Env: append(applet.Environ{"LC_ALL=C", "TZ=UTC", "S_COLORS=never"}, applettest.NumericEnv(fsys)...), Host: host,
 	}
 	st := Mpstat.Run(ctx, inv).Status
 	return stdout.String(), stderr.String(), st
@@ -192,6 +193,24 @@ func TestSystem(t *testing.T) {
 		got := rows(stdout)
 		if st != 0 || stderr != "" || len(got) == 0 || !strings.HasPrefix(got[0], "all ") || args != nil && len(got) < 2 {
 			t.Errorf("%q: got status %d, %q, %q", args, st, stdout, stderr)
+		}
+	}
+}
+
+// TestNumeric checks the decimal sign of a locale with a comma. JSON keeps the
+// point.
+func TestNumeric(t *testing.T) {
+	mem := newFS(t, "cpu  200 0 200 1600 0 0 0 0 0 0\nintr 500\n")
+	applettest.CommaLocale(t, mem)
+	host := applet.Host{System: fakeSystem{}, Procs: &applet.FileProcs{FS: mem}}
+	for _, tt := range []struct{ args, want string }{
+		{"", "all 10,00 0,00 10,00 0,00 0,00 0,00 0,00 0,00 0,00 80,00"},
+		{"-I SUM", "all 5,00"},
+		{"-o JSON", `"idle": 80.00`},
+	} {
+		stdout, stderr, st := runMpstat(context.Background(), mem, host, strings.Fields(tt.args)...)
+		if got := strings.Join(strings.Fields(stdout), " "); st != 0 || stderr != "" || !strings.Contains(got, tt.want) {
+			t.Errorf("%s: got status %d, %q, %q, want %q", tt.args, st, stdout, stderr, tt.want)
 		}
 	}
 }

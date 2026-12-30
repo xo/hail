@@ -29,8 +29,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return inv.Usage(1, "missing operand")
 	}
 	total, bad := 0.0, false
+	l := inv.Numbers()
 	for _, s := range operands {
-		v, ok := Interval(s)
+		v, ok := Interval(l.Either(s))
 		if !ok {
 			inv.Errorf("invalid time interval %s", inv.Quote(s))
 			bad = true

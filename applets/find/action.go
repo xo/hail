@@ -393,7 +393,7 @@ func (f *finder) printf(w *bufio.Writer, format string, e *entry) {
 				i = j
 				continue
 			} else if d == 'S' {
-				w.WriteString(sparseness(spec, e))
+				w.WriteString(f.inv.Numbers().Swap(sparseness(spec, e)))
 				i = j
 				continue
 			} else if d == 'Z' {

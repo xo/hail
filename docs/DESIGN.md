@@ -770,8 +770,10 @@ tests run on Linux too.
 
 - PATH and CDPATH are lists split by ":", of paths in the form of Git Bash,
   as the section on D36 below says. The environment names PATH as `Path`,
-  and hail imports it as PATH, as bash on Windows does. Any other name keeps its case. A variable whose name no shell
-  variable can hold, such as `ProgramFiles(x86)`, still reaches each child.
+  and hail imports it as PATH, as bash on Windows does. `CommonProgramFiles`, `ComSpec`,
+  `ProgramFiles`, `SystemDrive`, `SystemRoot` and `windir` also become upper case. Any other
+  name keeps its case. A variable whose name no shell variable can hold, such as
+  `ProgramFiles(x86)`, still reaches each child.
   Without HOME, `~` is `USERPROFILE`.
 - A name with "/", "\" or a drive is a path. Any other name is looked up in
   each directory of PATH as written, and then with each extension of
@@ -1014,7 +1016,7 @@ The models agreed on which parts need an engine of their own:
 | `[[ =~ ]]` | Go's `regexp` has no back references. bash uses the ERE of the C library. Astra and DeepSeek said that a small engine with back references is needed. Gemini said to start with `regexp`. The package `regex` of W93 is that engine, and `=~` uses it. |
 | Arithmetic | Hand written, with bash's order of operators and 64-bit integers that wrap. |
 | `printf` | Hand written. `fmt` does not give `%b`, `%q`, `-v` or the reuse of the format for more arguments. `%f`, `%e`, `%g` and `%a` compute as the `long double` of x86 does, on every system, and as a `double` in POSIX mode (W241). |
-| Locale | The C locale only, at first. TinyGo has no `strcoll`. |
+| Locale | The C locale, UTF-8, Big5 (D41), and the signs in a number of every locale (D132). TinyGo has no `strcoll`. |
 
 The project starts `=~` on `regexp`, with a test that fails on a back
 reference, and decides on an engine when the tests of bash show the need.

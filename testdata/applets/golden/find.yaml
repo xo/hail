@@ -686,6 +686,22 @@ cases:
     data: |
       hi
     mode: "644"
+- name: the last minute
+  stdout: |
+    a/b/c
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    dir: true
+    mode: "755"
+  - path: a/b
+    dir: true
+    mode: "755"
+  - path: a/b/c
+    data: |
+      hi
+    mode: "644"
 - name: an invalid mtime
   stdout: ""
   stderr: "find: invalid argument `x' to `-mtime'\n"
@@ -2454,3 +2470,16 @@ cases:
     mode: "644"
   - path: a{2}
     mode: "644"
+- name: a time test with a comma
+  stdout: |
+    f
+  stderr: ""
+  status: 0
+- name: a time test with a point
+  stdout: ""
+  stderr: "find: invalid argument `+1.5' to `-mmin'\n"
+  status: 1
+- name: -used with a point
+  stdout: ""
+  stderr: "find: Invalid argument 1.5 to -used\n"
+  status: 1

@@ -405,7 +405,7 @@ func (g *gz) decompressed(name string, err error) error {
 
 // ratio returns the part of out that compression saved, in percent, as
 // GNU gzip writes it in "%5.1f%%".
-func ratio(in, out int64) string {
+func (g *gz) ratio(in, out int64) string {
 	r := float64(out-in) / float64(out) * 100
 	if out == 0 {
 		r = float64(-in) / 0
@@ -413,7 +413,7 @@ func ratio(in, out int64) string {
 			r = 0
 		}
 	}
-	return fmt.Sprintf("%5.1f%%", r)
+	return g.inv.Numbers().Swap(fmt.Sprintf("%5.1f%%", r))
 }
 
 // listOne writes the line of -l for the result r of the file name, whose
@@ -450,7 +450,7 @@ func (g *gz) listOne(r result, name string, mtime time.Time) {
 
 // listLine writes a line of -l.
 func (g *gz) listLine(in, out, data int64, name string) {
-	fmt.Fprintf(g.out, "%19d %19d %s %s\n", in, out, ratio(data, out), name)
+	fmt.Fprintf(g.out, "%19d %19d %s %s\n", in, out, g.ratio(data, out), name)
 }
 
 // decompressFile decompresses the file name.
@@ -503,7 +503,7 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 		}
 		if g.o.verbose && (err == nil || isTrailing(err)) {
 			_ = g.out.Flush()
-			fmt.Fprintf(g.inv.Stderr, "%s -- replaced with stdout\n", ratio(r.data(), r.out))
+			fmt.Fprintf(g.inv.Stderr, "%s -- replaced with stdout\n", g.ratio(r.data(), r.out))
 		}
 		return nil
 	}
@@ -547,7 +547,7 @@ func (g *gz) decompressFile(ctx context.Context, name string, fi fs.FileInfo) er
 	}
 	// Windows refuses to remove a file that is open.
 	_ = f.Close()
-	g.done(name, outName, ratio(r.data(), r.out))
+	g.done(name, outName, g.ratio(r.data(), r.out))
 	return nil
 }
 
@@ -595,7 +595,7 @@ func (g *gz) compressFile(ctx context.Context, name string, fi fs.FileInfo) erro
 	if g.o.verbose {
 		fmt.Fprintf(g.inv.Stderr, "%s:\t", g.inv.QuoteFile(name))
 	}
-	g.done(name, outName, ratio(int64(buf.Len())-headerLen(h)-8, n))
+	g.done(name, outName, g.ratio(int64(buf.Len())-headerLen(h)-8, n))
 	return nil
 }
 

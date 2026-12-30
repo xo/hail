@@ -8,11 +8,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/big"
+	"math"
 	"strconv"
-	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/ulopt"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
@@ -44,21 +44,22 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return res
 	}
 	var length, offset int64
+	l := inv.Numbers()
 	if lengthSet {
-		v, err := parseSize(lengthText)
-		if err != nil || v <= 0 {
+		v, err := ulopt.Size(l.Swap(lengthText))
+		if err != nil || v == 0 || v > math.MaxInt64 {
 			inv.Errorf("invalid length")
 			return applet.Exit(1)
 		}
-		length = v
+		length = int64(v)
 	}
 	if offsetSet {
-		v, err := parseSize(offsetText)
-		if err != nil || v < 0 {
+		v, err := ulopt.Size(l.Swap(offsetText))
+		if err != nil || v > math.MaxInt64 {
 			inv.Errorf("invalid offset")
 			return applet.Exit(1)
 		}
-		offset = v
+		offset = int64(v)
 	}
 	if !lengthSet && !dig {
 		inv.Errorf("no length argument specified")
@@ -106,54 +107,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return applet.Exit(1)
 	}
 	if verbose {
-		fmt.Fprintf(inv.Stdout, "%s: %s (%d bytes) %s.\n", p, Human(uint64(length)), length, what)
+		fmt.Fprintf(inv.Stdout, "%s: %s (%d bytes) %s.\n", p, l.Swap(Human(uint64(length))), length, what)
 	}
 	return applet.Exit(0)
-}
-
-// parseSize reads a size of util-linux: a number with an optional suffix
-// K, M, G, T, P, E, Z or Y, or KiB and so on for powers of 1024, and KB
-// and so on for powers of 1000.
-func parseSize(s string) (int64, error) {
-	i := 0
-	for i < len(s) && s[i] >= '0' && s[i] <= '9' {
-		i++
-	}
-	if i == 0 {
-		return 0, strconv.ErrSyntax
-	}
-	n, ok := new(big.Int).SetString(s[:i], 10)
-	if !ok {
-		return 0, strconv.ErrSyntax
-	}
-	suffix := s[i:]
-	if suffix != "" {
-		p := strings.IndexByte("KMGTPEZY", upper(suffix[0]))
-		if p < 0 {
-			return 0, strconv.ErrSyntax
-		}
-		base := int64(1024)
-		switch suffix[1:] {
-		case "", "iB":
-		case "B":
-			base = 1000
-		default:
-			return 0, strconv.ErrSyntax
-		}
-		n.Mul(n, new(big.Int).Exp(big.NewInt(base), big.NewInt(int64(p+1)), nil))
-	}
-	if !n.IsInt64() {
-		return 0, strconv.ErrRange
-	}
-	return n.Int64(), nil
-}
-
-// upper returns the letter c in upper case.
-func upper(c byte) byte {
-	if c >= 'a' && c <= 'z' {
-		return c - 'a' + 'A'
-	}
-	return c
 }
 
 // Human returns the size n as util-linux shows it: a power of 1024 with
@@ -241,11 +197,12 @@ func digHoles(ctx context.Context, inv *applet.Invocation, f vfs.File, p string,
 		}
 	}
 	if verbose {
+		l := inv.Numbers()
 		pct := 0.0
 		if size > 0 {
 			pct = float64(bytes) * 100 / float64(size)
 		}
-		fmt.Fprintf(inv.Stdout, "%s: %d holes, %s (%d bytes, %.2f%% of the file) converted to sparse holes.\n", p, holes, Human(uint64(bytes)), bytes, pct)
+		fmt.Fprintf(inv.Stdout, "%s: %d holes, %s (%d bytes, %s%% of the file) converted to sparse holes.\n", p, holes, l.Swap(Human(uint64(bytes))), bytes, l.Fixed(pct, 2))
 	}
 	return applet.Exit(0)
 }

@@ -133,7 +133,7 @@ func (o *options) flags(inv *applet.Invocation) *ox.FlagSet {
 	}
 	size := func(name string, to *uint64) ox.Option {
 		return value(func(s string) error {
-			n, err := ulopt.Size(s)
+			n, err := ulopt.Size(inv.Numbers().Swap(s))
 			if err != nil {
 				return stop(inv, false, "invalid %s: '%s': %s", name, s, applet.ErrorText(err))
 			}

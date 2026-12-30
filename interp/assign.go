@@ -134,6 +134,9 @@ func (s *Shell) setValue(v *variable, name, value string, appendTo bool) error {
 	if name == "OPTIND" {
 		s.optindSet()
 	}
+	if isLocaleVar(name) {
+		s.localeChanged(name)
+	}
 	if name == "POSIXLY_CORRECT" {
 		// A value turns the POSIX mode on, as sv_strict_posix of bash
 		// does.

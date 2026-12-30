@@ -91,15 +91,15 @@ func (c *comparer) key(k *key, a, b []byte) int {
 		}
 		return text(k, a, b)
 	case k.numeric:
-		return numeric(skipBlanks(a), skipBlanks(b))
+		return compareNumbers(c.o.number(skipBlanks(a)), c.o.number(skipBlanks(b)))
 	case k.human:
-		a, b = skipBlanks(a), skipBlanks(b)
+		a, b = c.o.number(skipBlanks(a)), c.o.number(skipBlanks(b))
 		if d := unitOrder(a) - unitOrder(b); d != 0 {
 			return d
 		}
-		return numeric(a, b)
+		return compareNumbers(a, b)
 	case k.general:
-		return general(a, b)
+		return compareFloats(c.o.float(a), c.o.float(b))
 	case k.month:
 		return month(a) - month(b)
 	case k.version:
@@ -197,6 +197,67 @@ func skipBlanks(s []byte) []byte {
 	return s
 }
 
+// number returns the key s of -n or -h in the form of the locale C. s starts at
+// its number. In the locale of the options, a number can have the sign of the
+// thousands between its digits, and a comma as the decimal sign.
+//
+// As in GNU sort, a sign of the thousands counts only when it is one byte, and
+// it can stand anywhere before the decimal sign. A number with one that is not
+// between two digits has no unit for -h.
+func (o *options) number(s []byte) []byte {
+	l := o.numbers
+	sep := -1
+	if len(l.Thousands) == 1 {
+		sep = int(l.Thousands[0])
+	}
+	point := byte('.')
+	if len(l.Point) == 1 {
+		point = l.Point[0]
+	}
+	if point == '.' && sep < 0 {
+		return s
+	}
+	i := 0
+	if len(s) > 0 && s[0] == '-' {
+		i++
+	}
+	for i < len(s) && isDigit(s[i]) {
+		i++
+	}
+	if i == len(s) || s[i] != '.' && s[i] != point && int(s[i]) != sep {
+		return s
+	}
+	out := append(make([]byte, 0, len(s)), s[:i]...)
+	// digit is true after a digit, and bad after a sign of the thousands that is
+	// not between two digits.
+	digit, bad := i > 0 && isDigit(s[i-1]), false
+	for ; i < len(s); i++ {
+		if int(s[i]) == sep {
+			bad = bad || !digit || i+1 == len(s) || !isDigit(s[i+1])
+			digit = false
+			continue
+		}
+		if !isDigit(s[i]) {
+			break
+		}
+		out = append(out, s[i])
+		digit = true
+	}
+	if i < len(s) && s[i] == point {
+		out = append(out, '.')
+		for i++; i < len(s) && isDigit(s[i]); i++ {
+			out = append(out, s[i])
+		}
+	}
+	if !bad && i < len(s) && s[i] != '.' {
+		out = append(out, s[i])
+	}
+	return out
+}
+
+// isDigit reports whether ch is a digit.
+func isDigit(ch byte) bool { return '0' <= ch && ch <= '9' }
+
 // number is a number of -n, split into its parts.
 type number struct {
 	neg bool
@@ -237,8 +298,8 @@ func parseNumber(s []byte) number {
 	return n
 }
 
-// numeric compares the numbers at the start of a and b.
-func numeric(a, b []byte) int {
+// compareNumbers compares the numbers at the start of a and b.
+func compareNumbers(a, b []byte) int {
 	na, nb := parseNumber(a), parseNumber(b)
 	if na.neg != nb.neg {
 		if na.neg {
@@ -318,6 +379,17 @@ const (
 	classNumber
 )
 
+// float returns the number of the key s of -g, with the decimal sign of the
+// locale. A sign of the thousands ends the number.
+func (o *options) float(s []byte) floatKey {
+	if o.numbers.Point != "" {
+		s = []byte(o.numbers.Swap(string(s)))
+	}
+	var f floatKey
+	f.class, f.v = float(s)
+	return f
+}
+
 // float reads the number at the start of s as strtold reads it, and
 // returns its class and its value.
 func float(s []byte) (int, *big.Float) {
@@ -338,16 +410,8 @@ func float(s []byte) (int, *big.Float) {
 	return classNumber, v
 }
 
-// general compares a and b as -g does: no number first, then NaN, then the
-// numbers.
-func general(a, b []byte) int {
-	var x, y floatKey
-	x.class, x.v = float(a)
-	y.class, y.v = float(b)
-	return compareFloats(x, y)
-}
-
-// compareFloats compares the numbers of two keys as general does.
+// compareFloats compares the numbers of two keys as -g does: no number first,
+// then NaN, then the numbers.
 func compareFloats(x, y floatKey) int {
 	if x.class != y.class || x.class != classNumber {
 		return x.class - y.class
@@ -385,7 +449,6 @@ func floatPrefix(s []byte) string {
 		}
 		return string(s[start:j])
 	}
-	isDigit := func(c byte) bool { return '0' <= c && c <= '9' }
 	isHex := func(c byte) bool { return isDigit(c) || 'a' <= c|0x20 && c|0x20 <= 'f' }
 	digit, exp := isDigit, byte('e')
 	if i+1 < len(s) && s[i] == '0' && s[i+1]|0x20 == 'x' {

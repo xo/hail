@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -101,7 +102,7 @@ func runLsblk(mem *vfs.Mem, env []string, args ...string) (string, string, int) 
 	var stdout, stderr bytes.Buffer
 	inv := &applet.Invocation{
 		Args: append([]string{"lsblk"}, args...), Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: &stderr,
-		FS: mem, Dir: "/", Env: append(applet.Environ{"LC_ALL=C"}, env...),
+		FS: mem, Dir: "/", Env: slices.Concat(applet.Environ{"LC_ALL=C"}, applettest.NumericEnv(mem), env),
 		Host: applet.Host{Users: &applet.FileUsers{FS: mem, Process: &applet.IDs{}}},
 	}
 	if inv.Env.Get("TERM") != "" {
@@ -256,4 +257,28 @@ func readLines(t *testing.T, name string) []string {
 		t.Fatal(err)
 	}
 	return strings.Split(strings.TrimSuffix(string(buf), "\n"), "\n")
+}
+
+// TestNumeric checks the decimal sign of a locale with a comma. JSON keeps the
+// point.
+func TestNumeric(t *testing.T) {
+	mem := memSys(t, "/")
+	sizes := func(args ...string) string {
+		stdout, stderr, st := runLsblk(mem, nil, append([]string{"-n", "-o", "SIZE"}, args...)...)
+		if stderr != "" || st != 0 {
+			t.Fatalf("%q: got status %d, %q", args, st, stderr)
+		}
+		return stdout
+	}
+	text, asJSON := sizes(), sizes("-J")
+	if !strings.Contains(text, ".") || !strings.Contains(asJSON, ".") {
+		t.Fatalf("no size has a point: %q", text)
+	}
+	applettest.CommaLocale(t, mem)
+	if got, want := sizes(), strings.ReplaceAll(text, ".", ","); got != want {
+		t.Errorf("got\n%s\nwant\n%s", got, want)
+	}
+	if got := sizes("-J"); got != asJSON {
+		t.Errorf("-J: got\n%s\nwant\n%s", got, asJSON)
+	}
 }

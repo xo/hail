@@ -637,3 +637,32 @@ cases:
     args: ["sort", "a", "-o", "x/"]
     files:
       - {path: a, data: "a"}
+  # A locale with a comma (W328). The file is the category LC_NUMERIC of a
+  # locale of glibc with the decimal sign "," and "." between the thousands.
+  - name: "numbers with a comma"
+    args: ["sort", "-s", "-n"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    stdin: "1,5\n1.7\n1,2\n1.1\n1.234,5\n1.234\n1.000.000\n-5\n-1,5\n,5\n"
+    notree: true
+    skipos: &numericos {darwin: "the locale is one of glibc", windows: "the locale is one of glibc", freebsd: "the locale is one of glibc", netbsd: "the locale is one of glibc", openbsd: "the locale is one of glibc", js: "the locale is one of glibc", wasip1: "the locale is one of glibc"}
+    skiprealos: *numericos
+    files: &numeric
+      - {path: loc, dir: true}
+      - {path: loc/de_DE.UTF-8, dir: true}
+      - {path: loc/de_DE.UTF-8/LC_NUMERIC, data64: "FBEDIAYAAAAgAAAAIgAAACQAAAAoAAAALAAAADAAAAAsAC4AAwMAACwAAAAuAAAAVVRGLTgA"}
+  - name: "general numbers with a comma"
+    args: ["sort", "-s", "-g"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    stdin: "1,5\n1.7\n1,2\n1.1\n1.234,5\n1.234\n1.000.000\n-5\n-1,5\n,5\n"
+    notree: true
+    skipos: *numericos
+    skiprealos: *numericos
+    files: *numeric
+  - name: "sizes with a comma"
+    args: ["sort", "-s", "-h"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    stdin: "1,5K\n1.7K\n1,2K\n1M\n1.1K\n-5K\n-1,5G\n1..2K\n1.M\n"
+    notree: true
+    skipos: *numericos
+    skiprealos: *numericos
+    files: *numeric

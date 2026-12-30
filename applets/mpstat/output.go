@@ -105,7 +105,7 @@ func (v *view) row(name string) {
 
 // number writes a number in a column of width characters.
 func (v *view) number(n float64, width int, kind sysstat.Kind) {
-	v.out.WriteString(v.colors.Number(fmt.Sprintf(" %*.*f", width-1, v.o.Decimals, n), n, kind))
+	v.out.WriteString(v.colors.Number(v.numbers.Swap(fmt.Sprintf(" %*.*f", width-1, v.o.Decimals, n)), n, kind))
 }
 
 // array writes the rows of a table of the JSON.

@@ -68,7 +68,7 @@ func (k *keyer) set(lk *lineKey, line []byte) {
 		if k.general {
 			var f floatKey
 			if ky.general && !ky.random {
-				f.class, f.v = float(line[begin:end])
+				f = k.s.o.float(line[begin:end])
 			}
 			lk.floats = append(lk.floats, f)
 		}

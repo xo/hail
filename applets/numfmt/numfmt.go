@@ -4,8 +4,8 @@
 // them again.
 //
 // numfmt computes in the long double of x86, as the reference does,
-// through the package ldouble. It knows only the C locale, in which
-// --grouping does nothing.
+// through the package ldouble. The locale gives the decimal sign and the sign
+// of the thousands, which --grouping writes. The locale C has none.
 package numfmt
 
 import (
@@ -24,6 +24,7 @@ import (
 	"github.com/xo/hail/applets/internal/argmatch"
 	"github.com/xo/hail/applets/internal/ranges"
 	"github.com/xo/hail/internal/ldouble"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -103,6 +104,8 @@ type numfmt struct {
 	out *bufio.Writer
 	// utf8 is true when the locale has characters of more than one byte.
 	utf8 bool
+	// numbers holds the signs of the locale of numbers.
+	numbers numeric.Locale
 	// failed is set when a number could not be converted.
 	failed bool
 }
@@ -200,7 +203,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				ox.Default(choice("--from", fromWords, fromValues, func(v int) { o.from = scale(v) })), ox.Spec("UNIT")).
 			Var("from-unit", "count each number of the input in units of N", ox.HookT,
 				ox.Default(unitSize(&o.fromUnit)), ox.Spec("N")).
-			Bool("grouping", "group the digits as the locale does, which the C locale does not", ox.Bind(&o.grouping)).
+			Bool("grouping", "put the sign of the locale between the thousands", ox.Bind(&o.grouping)).
 			Var("header", "copy the first N lines, 1 by default, without a change", ox.HookT,
 				ox.Default(header), ox.NoArg(true, ""), ox.OptionalValue("N"), ox.Spec("N")).
 			Var("invalid", "on a number that numfmt cannot convert: abort, fail, warn or ignore", ox.HookT,
@@ -238,6 +241,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		n.f = f
 	}
 	group := n.o.grouping || n.f.group
+	n.numbers = inv.Numbers()
 	if group && n.o.to != scaleNone {
 		inv.Errorf("grouping cannot be combined with --to")
 		return applet.Exit(1)
@@ -249,7 +253,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		if n.o.unitSepSet && !n.o.delimSet {
 			inv.Errorf("field delimiters have higher precedence than unit separators")
 		}
-		if group {
+		if group && n.numbers.Thousands == "" {
 			inv.Errorf("grouping has no effect in this locale")
 		}
 		if n.f.width != 0 && !n.f.zero && n.o.paddingSet {
@@ -525,9 +529,10 @@ type number struct {
 	unit        string
 }
 
-// length returns the number of bytes of x.
+// length returns the number of characters of x, where the sign of the thousands
+// can have more than one byte. It counts the bytes of the unit.
 func (x number) length() int64 {
-	l := int64(len(x.digits)+len(x.unit)) + x.zeros + x.more
+	l := int64(utf8.RuneCountInString(x.digits)+len(x.unit)) + x.zeros + x.more
 	if x.neg {
 		l++
 	}
@@ -599,9 +604,22 @@ const maxPrintPrec = 4096
 func (n *numfmt) digitsOf(v *big.Float, prec int64) number {
 	x := number{neg: v.Signbit()}
 	p := min(prec, maxPrintPrec)
-	x.digits = new(big.Float).Abs(v).Text('f', int(p))
+	x.digits = n.localize(new(big.Float).Abs(v).Text('f', int(p)))
 	x.more = prec - p
 	return n.padZeros(x)
+}
+
+// localize returns digits, a number with a point, with the signs of the locale.
+// It puts the digits in groups when --grouping or the flag ' asks for it.
+func (n *numfmt) localize(digits string) string {
+	whole, frac, point := strings.Cut(digits, ".")
+	if n.o.grouping || n.f.group {
+		whole = n.numbers.Group(whole)
+	}
+	if !point {
+		return whole
+	}
+	return whole + n.numbers.Decimal() + frac
 }
 
 // padZeros returns x with the zeros of the flag 0 of --format.
@@ -630,7 +648,7 @@ func (n *numfmt) renderPlain(v *big.Float, prec int64) (number, string) {
 		prec = n.f.prec
 	}
 	if tooLarge(v, prec) {
-		g := ldouble.Format(ldouble.Spec{}, 'g', v)
+		g := ldouble.Format(ldouble.Spec{Locale: n.numbers}, 'g', v)
 		if prec == 0 {
 			return number{}, "value too large to be printed: " + n.inv.QuoteAlways(g) + " (consider using --to)"
 		}
@@ -666,7 +684,7 @@ func (n *numfmt) renderScaled(v *big.Float) (number, string) {
 	fb := ldouble.New().SetInt64(base)
 	orig := v
 	tooBig := func() (number, string) {
-		g := ldouble.Format(ldouble.Spec{}, 'g', orig)
+		g := ldouble.Format(ldouble.Spec{Locale: n.numbers}, 'g', orig)
 		return number{}, "value too large to be printed: " + n.inv.QuoteAlways(g) + " (cannot handle values > 999Q)"
 	}
 	if new(big.Float).Abs(v).Cmp(maxScaled()) >= 0 {

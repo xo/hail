@@ -159,7 +159,7 @@ func (w *writer) value(d, parent *device, id int, bytes bool) string {
 		if bytes {
 			return strconv.FormatUint(n, 10)
 		}
-		return smartcols.Size(n)
+		return w.numbers.Swap(smartcols.Size(n))
 	}
 	attrSize := func(s string, unit uint64) string {
 		n, err := strconv.ParseUint(strings.TrimSpace(s), 10, 64)

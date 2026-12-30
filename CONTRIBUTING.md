@@ -1028,6 +1028,23 @@ go run ./internal/cmd/ianaports /usr/share/iana-etc/port-numbers.iana
 Do not open the data files or the source of Nmap for this work, and do not make
 the list in `applets/nmap/common.go` from the output of Nmap (D93).
 
+### The signs in a number
+
+hail writes a number with the signs of the locale of the user (D132). It reads them
+from the system, and on Windows from a table. After a change to the version of
+`golang.org/x/text` in `go.mod`, write the table again:
+
+```bash
+go run ./internal/cmd/numericgen
+```
+
+A test of the command fails when the table is old. After a change to the readers of
+the files, run their fuzz test:
+
+```bash
+contrib/contain.sh go test -run '^$' -fuzz FuzzArchive -fuzztime 60s ./internal/numeric
+```
+
 ### Testing ss and netstat
 
 The sockets of a host change all the time. So the cases of these two applets are
@@ -1205,7 +1222,11 @@ with `applettest.NewTerms`.
 
 The environment of a case holds `LC_ALL=C` unless the case sets `LC_ALL`.
 To test a UTF-8 locale, give `LC_ALL=` and `LANG=C.UTF-8`. hail gives the C
-locale and a UTF-8 locale only. A case that prints a time sets `TZ`,
+locale and a UTF-8 locale only. The signs in a number are the exception
+(D132). To test them, give `LC_NUMERIC=de_DE.UTF-8` and `LOCPATH=loc`, with
+the file `loc/de_DE.UTF-8/LC_NUMERIC`, as the last cases of
+`testdata/applets/printf.yaml` do. A Go test calls `applettest.CommaLocale`.
+A case that prints a time sets `TZ`,
 because the recorder runs in the zone of the host and the harness in UTC.
 A variable whose value is `/w` or starts with `/w/`, such as
 `XDG_CONFIG_HOME=/w/cfg`, names the temporary folder in the recorder.

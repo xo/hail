@@ -283,3 +283,15 @@ cases:
   - name: the version
     args: [awk, --version]
     skip: "the version of hail names hail, and the applet does not name GNU Awk"
+  # A locale with a comma (W328). The file is the category LC_NUMERIC of a
+  # locale of glibc with the decimal sign "," and "." between the thousands.
+  - name: "only the flag of the thousands follows the locale"
+    args: ["awk", "BEGIN { x = 1.5; print x, \"1,5\" + 1; printf \"%.1f %'d %'.2f %'15d|%'e\\n\", x, 1234567, 1234567.5, 1234567, x }"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    notree: true
+    skipos: &numericos {darwin: "the locale is one of glibc", windows: "the locale is one of glibc", freebsd: "the locale is one of glibc", netbsd: "the locale is one of glibc", openbsd: "the locale is one of glibc", js: "the locale is one of glibc", wasip1: "the locale is one of glibc"}
+    skiprealos: *numericos
+    files: &numeric
+      - {path: loc, dir: true}
+      - {path: loc/de_DE.UTF-8, dir: true}
+      - {path: loc/de_DE.UTF-8/LC_NUMERIC, data64: "FBEDIAYAAAAgAAAAIgAAACQAAAAoAAAALAAAADAAAAAsAC4AAwMAACwAAAAuAAAAVVRGLTgA"}

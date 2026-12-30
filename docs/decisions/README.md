@@ -63,7 +63,7 @@ number means a decision of hail.
 | [D38](D038-the-texts-of-the-help-of-gnu-bash-are-only-in-a-build-with-the-tag-gnubash.md) | The texts of the help of GNU bash are only in a build with the tag gnubash | Decided |
 | [D39](D039-hail-has-the-restricted-shell-of-bash-and-the-name-rbash.md) | hail has the restricted shell of bash, and the name rbash | Decided |
 | [D40](D040-the-package-pattern-is-a-module-of-its-own.md) | The package pattern is a module of its own | Decided |
-| [D41](D041-hail-gives-the-loadable-builtin-strmatch-and-follows-a-big5-locale.md) | hail gives the loadable builtin strmatch, and follows a Big5 locale | Decided |
+| [D41](D041-hail-gives-the-loadable-builtin-strmatch-and-follows-a-big5-locale.md) | hail gives the loadable builtin strmatch, and follows a Big5 locale | Decided. Amended by D132 |
 | [D42](D042-external-test-suites-are-fetched-at-test-time-and-compared-with-bash.md) | External test suites are fetched at test time, and compared with bash | Decided |
 | [D43](D043-bash-on-linux-amd64-is-the-reference-on-every-unix-system.md) | bash on Linux amd64 is the reference on every Unix system | Decided. Amends D34 |
 | [D44](D044-tests-that-need-a-subshell-to-be-a-process-are-skipped.md) | Tests that need a subshell to be a process are skipped | Decided |
@@ -143,4 +143,5 @@ number means a decision of hail.
 | [D129](D129-lscpu-carries-its-own-table-of-the-processors-of-arm.md) | lscpu carries its own table of the processors of ARM | Decided |
 | [D130](D130-hail-manual-shows-a-manual-that-hail-holds.md) | hail --manual=NAME shows a manual that hail holds | Decided |
 | [D131](D131-an-applet-on-windows-is-on-an-xterm-256color-by-default.md) | An applet on Windows is on an xterm-256color by default | Decided |
+| [D132](D132-hail-writes-numbers-as-the-locale-of-the-user-does.md) | hail writes numbers as the locale of the user does | Decided. Amends D41 |
 | [D133](D133-a-signal-removes-the-files-that-an-applet-did-not-finish.md) | A signal removes the files that an applet did not finish | Decided |

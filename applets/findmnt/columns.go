@@ -414,7 +414,7 @@ func (v *values) bytes(n uint64) string {
 	if v.f.bytes || n == 0 {
 		return strconv.FormatUint(n, 10)
 	}
-	return smartcols.Size(n)
+	return v.f.numbers.Swap(smartcols.Size(n))
 }
 
 // percent returns n of all in percent, or "-" when all is 0.

@@ -31,6 +31,7 @@ import (
 	"github.com/xo/hail/applets/awk/internal/goawk/internal/compiler"
 	"github.com/xo/hail/applets/awk/internal/goawk/internal/resolver"
 	"github.com/xo/hail/applets/awk/internal/goawk/parser"
+	"github.com/xo/hail/internal/numeric"
 )
 
 var (
@@ -187,6 +188,8 @@ type interp struct {
 	formatBuf         []byte // reused by interp.format
 	csvJoinFieldsBuf  bytes.Buffer
 	chars             bool
+	locale            *numeric.Locale       // hail: the answer of numbers, once known
+	numbers           func() numeric.Locale // hail: see Config.Numbers
 	newlineOutputCRLF bool
 }
 
@@ -371,6 +374,10 @@ type Config struct {
 	// index(), length(), match() positions, substr(), printf %c, and the
 	// width and precision of printf %s.
 	Chars bool
+
+	// Numbers returns the signs of the locale for the flag ' of printf (hail).
+	// nil stands for the locale C.
+	Numbers func() numeric.Locale
 
 	// NewlineOutput specifies how newline characters are handled when writing
 	// output. The default is "smart", meaning no translation on Linux/Unix
@@ -599,6 +606,7 @@ func (p *interp) setExecuteConfig(config *Config) error {
 		}
 	}
 	p.chars = config.Chars
+	p.numbers = config.Numbers
 
 	// After Vars has been handled, validate CSV configuration.
 	err := validateCSVInputConfig(p.inputMode, p.csvInputConfig)

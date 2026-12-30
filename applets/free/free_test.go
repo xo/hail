@@ -103,3 +103,37 @@ func TestReports(t *testing.T) {
 		}
 	}
 }
+
+// TestNumeric checks the sizes and the seconds of -s in a locale with a comma
+// as the decimal sign.
+func TestNumeric(t *testing.T) {
+	mem := vfs.NewMem()
+	if err := mem.Mkdir("proc", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	f, err := vfs.OpenFile(mem, "proc/meminfo", vfs.O_WRONLY|vfs.O_CREATE, 0o644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Write([]byte(hostMeminfo)); err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+	applettest.CommaLocale(t, mem)
+	for _, seconds := range []string{"0,5", "0.5"} {
+		var out bytes.Buffer
+		clock := &fakeClock{}
+		inv := &applet.Invocation{
+			Args: []string{"free", "-h", "-s", seconds, "-c", "2"}, Stdin: strings.NewReader(""), Stdout: &out, Stderr: &out,
+			FS: mem, Dir: "/", Env: applettest.NumericEnv(mem),
+			Host: applet.Host{Procs: &applet.FileProcs{FS: mem}, Clock: clock},
+		}
+		st := Free.Run(context.Background(), inv).Status
+		if got := out.String(); st != 0 || strings.Count(got, " 5,7Gi ") != 2 || strings.Contains(got, ".") {
+			t.Errorf("-s %s: got status %d, %q", seconds, st, got)
+		}
+		if d := clock.now.Sub(time.Time{}); d != 500*time.Millisecond {
+			t.Errorf("-s %s: slept %v", seconds, d)
+		}
+	}
+}

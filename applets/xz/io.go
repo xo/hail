@@ -8,6 +8,7 @@ import (
 	"hash/crc32"
 	"io"
 	"io/fs"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -517,20 +518,20 @@ func (x *xzer) progress(name string, in, out, pos, size int64, start time.Time, 
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s: ", x.mask(name))
 	if !finished && size > 0 && pos <= size {
-		fmt.Fprintf(&b, "%.1f %%, ", float64(pos)/float64(size)*99.9)
+		b.WriteString(x.signs().Fixed(float64(pos)/float64(size)*99.9, 1) + " %, ")
 	}
 	ratio := 16.0
 	if out > 0 {
 		ratio = float64(in) / float64(out)
 	}
-	fmt.Fprintf(&b, "%s / %s", niceSize(in), niceSize(out))
+	fmt.Fprintf(&b, "%s / %s", x.niceSize(in), x.niceSize(out))
 	if ratio > 9.999 {
-		b.WriteString(" > 9.999")
+		b.WriteString(" > " + x.signs().Swap("9.999"))
 	} else {
-		fmt.Fprintf(&b, " = %.3f", ratio)
+		b.WriteString(" = " + x.signs().Fixed(ratio, 3))
 	}
 	elapsed := x.inv.Now().Sub(start)
-	if s := speed(out, elapsed); s != "" {
+	if s := x.speed(out, elapsed); s != "" {
 		b.WriteString(", " + s)
 	}
 	if t := elapsedText(elapsed); t != "" {
@@ -541,9 +542,9 @@ func (x *xzer) progress(name string, in, out, pos, size int64, start time.Time, 
 
 // niceSize writes a number of bytes as uint64_to_nicestr of xz does with
 // the smallest unit B.
-func niceSize(v int64) string {
+func (x *xzer) niceSize(v int64) string {
 	if v < 10000 {
-		return fmt.Sprintf("%d B", v)
+		return x.group(v) + " B"
 	}
 	units := []string{"B", "KiB", "MiB", "GiB", "TiB"}
 	d := float64(v)
@@ -555,11 +556,13 @@ func niceSize(v int64) string {
 			break
 		}
 	}
-	return fmt.Sprintf("%.1f %s", d, units[u])
+	whole, frac, _ := strings.Cut(strconv.FormatFloat(d, 'f', 1, 64), ".")
+	l := x.signs()
+	return l.Group(whole) + l.Decimal() + frac + " " + units[u]
 }
 
 // speed writes the speed of decompression, after three seconds.
-func speed(out int64, elapsed time.Duration) string {
+func (x *xzer) speed(out int64, elapsed time.Duration) string {
 	ms := elapsed.Milliseconds()
 	if ms < 3000 {
 		return ""
@@ -578,7 +581,7 @@ func speed(out int64, elapsed time.Duration) string {
 	if s > 9.9 {
 		prec = 0
 	}
-	return fmt.Sprintf("%.*f %ciB/s", prec, s, units[u])
+	return x.signs().Fixed(s, prec) + " " + units[u:u+1] + "iB/s"
 }
 
 // elapsedText writes the time since the start, from one second, as

@@ -1,6 +1,6 @@
 # D41. hail gives the loadable builtin strmatch, and follows a Big5 locale
 
-Status: Decided.
+Status: Decided. Amended by D132.
 
 The maintainer decided on 2026-11-30 that hail passes the tests
 glob-bracket and glob-test of bash 5.3, which need two things that hail
@@ -38,7 +38,8 @@ a trail byte can be `\` or `|`.
 - The module `pattern` has the mode bit `Big5` and a table made from the
   BIG5 charmap of glibc 2.44, 13,911 characters.
 - hail does not check whether the system has the locale, and prints no
-  warning about one that is missing.
+  warning about one that is missing. For the signs in a number, hail does
+  check it since 2026-12-30, still without a warning (D132).
 
 ## Where hail still differs
 

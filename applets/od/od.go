@@ -302,7 +302,9 @@ func newDumper(inv *applet.Invocation, o *options) (*dumper, applet.Result, bool
 		d.specs = []*spec{newSpec('o', 2, false)}
 	}
 	d.block = 1
+	numbers := inv.Numbers()
 	for _, s := range d.specs {
+		s.numbers = numbers
 		d.block = lcm(d.block, s.size)
 	}
 	d.width = 16

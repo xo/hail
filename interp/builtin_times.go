@@ -21,5 +21,6 @@ func builtinTimes(s *Shell, args []string) (int, error) {
 		ms := d.Milliseconds()
 		return fmt.Sprintf("%dm%d.%03ds", ms/60000, ms/1000%60, ms%1000)
 	}
-	return s.writeOut("times", f(user)+" "+f(sys)+"\n"+f(cuser)+" "+f(csys)+"\n")
+	text := f(user) + " " + f(sys) + "\n" + f(cuser) + " " + f(csys) + "\n"
+	return s.writeOut("times", s.numberLocale().Swap(text))
 }

@@ -21,6 +21,7 @@ import (
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/proc"
 	"github.com/xo/hail/applets/internal/utmp"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -87,7 +88,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return &applet.Stop{Status: 1}
 	}
 	delay := func(_ *ox.Context, s string) error {
-		v, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
+		v, err := strconv.ParseFloat(strings.Replace(strings.TrimSpace(s), ",", ".", 1), 64)
 		switch {
 		case err != nil:
 			return bad("bad delay interval '%s'", s)
@@ -208,7 +209,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	o.cmdline = o.cmdline != r.cmdline
 	o.idle = o.idle != !r.idle
 	o.cumulative = o.cumulative != r.cumulative
-	t := &topper{inv: inv, o: o, out: bufio.NewWriter(inv.Stdout), uid: -1, rc: r}
+	t := &topper{inv: inv, o: o, numbers: inv.Numbers(), out: bufio.NewWriter(inv.Stdout), uid: -1, rc: r}
 	if o.user != "" {
 		if !t.lookupUser(o.user) {
 			inv.Errorf("Invalid user")
@@ -221,10 +222,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 // topper holds a run of top.
 type topper struct {
 	inv *applet.Invocation
-	o   options
-	out *bufio.Writer
-	loc *time.Location
-	uid int
+	// numbers gives the decimal sign of the output, except in the times.
+	numbers numeric.Locale
+	o       options
+	out     *bufio.Writer
+	loc     *time.Location
+	uid     int
 	// users caches the names of users.
 	users map[int]string
 	// screen says that the frames go to a terminal of rows rows.
@@ -536,7 +539,7 @@ func (t *topper) frame(ctx context.Context, procs applet.Procs, prev, cur *sampl
 		plural = ""
 	}
 	t.line(fmt.Sprintf("top - %s up %s,  %d user%s,  load average: %s, %s, %s",
-		cur.at.In(t.loc).Format("15:04:05"), upText(int64(uptime)), users, plural, load[0], load[1], load[2]))
+		cur.at.In(t.loc).Format("15:04:05"), upText(int64(uptime)), users, plural, t.numbers.Swap(load[0]), t.numbers.Swap(load[1]), t.numbers.Swap(load[2])))
 	rows := t.select_(cur.procs)
 	var counts [5]int
 	for _, p := range rows {
@@ -557,7 +560,7 @@ func (t *topper) frame(ctx context.Context, procs applet.Procs, prev, cur *sampl
 	if summary >= 3 {
 		t.line(fmt.Sprintf("Tasks: %d total, %d running, %d sleep, %d d-sleep, %d stopped, %d zombie",
 			len(rows), counts[0], counts[1], counts[2], counts[3], counts[4]))
-		t.line(cpuLine(prev, cur))
+		t.line(t.cpuLine(prev, cur))
 	}
 	m := meminfo(procs)
 	scale := float64(int64(1) << (10 * t.o.unit))
@@ -572,11 +575,12 @@ func (t *topper) frame(ctx context.Context, procs applet.Procs, prev, cur *sampl
 	if t.o.unit == 0 {
 		prec = 0
 	}
+	num := func(v float64) string { return t.numbers.Fixed(v, prec) }
 	if summary >= 5 {
-		t.line(fmt.Sprintf("%s Mem :%9.*f total,%9.*f free,%9.*f used,%9.*f buff/cache     ",
-			unit, prec, total/scale, prec, m["MemFree"]/scale, prec, (total-avail)/scale, prec, cache/scale))
-		t.line(fmt.Sprintf("%s Swap:%9.*f total,%9.*f free,%9.*f used.%9.*f avail Mem ",
-			unit, prec, m["SwapTotal"]/scale, prec, m["SwapFree"]/scale, prec, (m["SwapTotal"]-m["SwapFree"])/scale, prec, avail/scale))
+		t.line(fmt.Sprintf("%s Mem :%9s total,%9s free,%9s used,%9s buff/cache     ",
+			unit, num(total/scale), num(m["MemFree"]/scale), num((total-avail)/scale), num(cache/scale)))
+		t.line(fmt.Sprintf("%s Swap:%9s total,%9s free,%9s used.%9s avail Mem ",
+			unit, num(m["SwapTotal"]/scale), num(m["SwapFree"]/scale), num((m["SwapTotal"]-m["SwapFree"])/scale), num(avail/scale)))
 	}
 	// The line of messages shows a message once, in reverse video.
 	if t.msg != "" {
@@ -619,7 +623,7 @@ func upText(s int64) string {
 
 // cpuLine returns the line of the processors: the share of each kind of
 // time since prev, or since the boot in the first frame.
-func cpuLine(prev, cur *sample) string {
+func (t *topper) cpuLine(prev, cur *sample) string {
 	c := slices.Clone(cur.cpu)
 	for len(c) < 10 {
 		c = append(c, 0)
@@ -636,13 +640,13 @@ func cpuLine(prev, cur *sample) string {
 	for _, v := range parts {
 		total += v
 	}
-	pct := func(v int64) float64 {
+	pct := func(v int64) string {
 		if total == 0 {
-			return 0
+			return t.numbers.Fixed(0, 1)
 		}
-		return float64(v) * 100 / float64(total)
+		return t.numbers.Fixed(float64(v)*100/float64(total), 1)
 	}
-	return fmt.Sprintf("%%Cpu(s):%5.1f us,%5.1f sy,%5.1f ni,%5.1f id,%5.1f wa,%5.1f hi,%5.1f si,%5.1f st ",
+	return fmt.Sprintf("%%Cpu(s):%5s us,%5s sy,%5s ni,%5s id,%5s wa,%5s hi,%5s si,%5s st ",
 		pct(user), pct(c[2]), pct(nice), pct(c[3]), pct(c[4]), pct(c[5]), pct(c[6]), pct(c[7]))
 }
 
@@ -747,13 +751,13 @@ func (t *topper) processes(procs applet.Procs, prev, cur *sample, ps []*proc.Pro
 	if t.o.maxTasks > 0 {
 		limit = min(limit, t.o.maxTasks)
 	}
-	u := t.o.taskUnit
+	mem := func(kib int64, width int) string { return t.numbers.Swap(scaleMem(kib, width, t.o.taskUnit)) }
 	for _, r := range rows[:limit] {
 		ni := strconv.FormatInt(r.p.Field(proc.FieldNice), 10)
 		t.columns(widths, []string{
 			strconv.Itoa(r.p.PID), userText(r.user), r.prio, ni,
-			scaleMem(r.virt, 7, u), scaleMem(r.res, 6, u), scaleMem(r.shr, 6, u), string(r.p.State()),
-			fmt.Sprintf("%.1f", r.pcpu), fmt.Sprintf("%.1f", r.pmem), timeText(r.time), r.command,
+			mem(r.virt, 7), mem(r.res, 6), mem(r.shr, 6), string(r.p.State()),
+			t.numbers.Fixed(r.pcpu, 1), t.numbers.Fixed(r.pmem, 1), timeText(r.time), r.command,
 		})
 	}
 	if !t.screen {

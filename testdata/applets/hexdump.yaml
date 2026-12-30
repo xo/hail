@@ -234,3 +234,38 @@ cases:
     args: [hexdump, -z]
   - name: a missing value
     args: [hexdump, -e]
+  # A locale with a comma (W328). The file is the category LC_NUMERIC of a
+  # locale of glibc with the decimal sign "," and "." between the thousands.
+  - name: "floats with a comma"
+    args: ["hexdump", "-e", "1/8 \"%.3f\\n\""]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    stdin: "\u0000\u0000\u0000\u0000\u0000\u0000\u0004@"
+    notree: true
+    skipos: &numericos {darwin: "the locale is one of glibc", windows: "the locale is one of glibc", freebsd: "the locale is one of glibc", netbsd: "the locale is one of glibc", openbsd: "the locale is one of glibc", js: "the locale is one of glibc", wasip1: "the locale is one of glibc"}
+    skiprealos: *numericos
+    files: &numeric
+      - {path: loc, dir: true}
+      - {path: loc/de_DE.UTF-8, dir: true}
+      - {path: loc/de_DE.UTF-8/LC_NUMERIC, data64: "FBEDIAYAAAAgAAAAIgAAACQAAAAoAAAALAAAADAAAAAsAC4AAwMAACwAAAAuAAAAVVRGLTgA"}
+  - name: "a size with a comma"
+    args: ["hexdump", "-s", "0,001k", "-C", "f"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    notree: true
+    skipos: *numericos
+    skiprealos: *numericos
+    files:
+      - {path: loc, dir: true}
+      - {path: loc/de_DE.UTF-8, dir: true}
+      - {path: loc/de_DE.UTF-8/LC_NUMERIC, data64: "FBEDIAYAAAAgAAAAIgAAACQAAAAoAAAALAAAADAAAAAsAC4AAwMAACwAAAAuAAAAVVRGLTgA"}
+      - {path: f, data: "abcdef"}
+  - name: "a size with a point"
+    args: ["hexdump", "-s", "0.001k", "-C", "f"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    notree: true
+    skipos: *numericos
+    skiprealos: *numericos
+    files:
+      - {path: loc, dir: true}
+      - {path: loc/de_DE.UTF-8, dir: true}
+      - {path: loc/de_DE.UTF-8/LC_NUMERIC, data64: "FBEDIAYAAAAgAAAAIgAAACQAAAAoAAAALAAAADAAAAAsAC4AAwMAACwAAAAuAAAAVVRGLTgA"}
+      - {path: f, data: "abcdef"}

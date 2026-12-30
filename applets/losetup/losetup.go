@@ -115,7 +115,7 @@ func (o *options) flags(inv *applet.Invocation) *ox.FlagSet {
 	}
 	size := func(what string, to *uint64, has *bool) ox.Option {
 		return value(func(s string) error {
-			n, err := ulopt.Size(s)
+			n, err := ulopt.Size(inv.Numbers().Swap(s))
 			if err != nil {
 				return stop(inv, "failed to parse %s: '%s': %s", what, s, applet.ErrorText(err))
 			}

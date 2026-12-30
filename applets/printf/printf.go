@@ -24,6 +24,7 @@ import (
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/internal/cformat"
 	"github.com/xo/hail/internal/ldouble"
+	"github.com/xo/hail/internal/numeric"
 )
 
 // Printf is the applet printf.
@@ -87,6 +88,9 @@ type printer struct {
 	out  *bufio.Writer
 	args []string
 	utf8 bool
+	// signs holds the signs of the locale of numbers, once a conversion needs
+	// them.
+	signs *numeric.Locale
 	// base is the index of the first argument of the current pass of the
 	// format, next the index of the next argument without a number, from
 	// base, and used the count of arguments that the pass used.
@@ -401,6 +405,9 @@ func (p *printer) conversion(f string) (int, error) {
 			spec.Prec = 0
 		}
 	}
+	if strings.IndexByte("fFeEgGaA", conv) >= 0 || spec.Has('\'') {
+		spec.Locale = p.numbers()
+	}
 	a, have := p.arg(argNum)
 	switch conv {
 	case 'd', 'i':
@@ -408,7 +415,7 @@ func (p *printer) conversion(f string) (int, error) {
 	case 'o', 'u', 'x', 'X':
 		p.pad(spec, cformat.Uint(spec, conv, p.uintArg(a, have)))
 	case 'f', 'F', 'e', 'E', 'g', 'G', 'a', 'A':
-		v, nan := p.floatArg(a, have)
+		v, nan := p.floatArg(a, have, spec.Locale)
 		if nan {
 			p.out.WriteString(ldouble.FormatNaN(spec, conv, v.Signbit()))
 			break
@@ -469,6 +476,15 @@ func atoiClamp(s string) int {
 		}
 	}
 	return n
+}
+
+// numbers returns the signs of the locale of numbers. It asks for them once.
+func (p *printer) numbers() numeric.Locale {
+	if p.signs == nil {
+		l := p.inv.Numbers()
+		p.signs = &l
+	}
+	return *p.signs
 }
 
 // starValue reads the argument a of a width or a precision of *. It is not
@@ -633,8 +649,9 @@ func scanInt(a string) (neg bool, u uint64, end int, over bool) {
 
 // floatArg reads the argument a as a long double, as strtold reads it. nan
 // is true for a value that is not a number, such as "nan", and the value
-// then holds only its sign.
-func (p *printer) floatArg(a string, have bool) (v *big.Float, nan bool) {
+// then holds only its sign. The number has the decimal sign of the locale l, or a
+// point.
+func (p *printer) floatArg(a string, have bool, l numeric.Locale) (v *big.Float, nan bool) {
 	if !have {
 		return ldouble.New(), false
 	}
@@ -645,7 +662,15 @@ func (p *printer) floatArg(a string, have bool) (v *big.Float, nan bool) {
 		}
 		return ldouble.New().SetInt64(c), false
 	}
-	v, n, err := ldouble.Long.Scan(a)
+	v, n, err := ldouble.Long.Scan(l.Swap(a))
+	n = l.Offset(a, n)
+	if n < len(a) && l.Point != "" {
+		// GNU printf then reads the argument with a point, and takes the
+		// reading that ends later.
+		if v2, n2, err2 := ldouble.Long.Scan(a); n2 > n {
+			v, n, err = v2, n2, err2
+		}
+	}
 	p.check(a, n, errors.Is(err, ldouble.ErrRange))
 	return v, errors.Is(err, ldouble.ErrNaN)
 }

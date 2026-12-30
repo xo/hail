@@ -179,7 +179,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	default:
 		o.method = "GET"
 	}
-	w.log = &logger{w: inv.Stderr, level: o.level, utf8: inv.LocaleUTF8("LC_MESSAGES"), inv: inv}
+	w.log = &logger{w: inv.Stderr, level: o.level, utf8: inv.LocaleUTF8("LC_MESSAGES"), inv: inv, numbers: inv.Numbers()}
 	if o.logFile != "" {
 		flag := vfs.O_WRONLY | vfs.O_CREATE | vfs.O_TRUNC
 		if o.logAppend {
@@ -226,7 +226,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if (n > 1 || o.inputFile != "") && w.bytes != 0 {
 		elapsed := inv.Now().Sub(w.start)
 		w.log.nvf("FINISHED --%s--\nTotal wall clock time: %s\nDownloaded: %d files, %s in %s (%s)\n",
-			w.stamp(), wallTime(elapsed), w.files, humanSize(w.bytes), wallTime(w.spent), rate(w.bytes, w.spent, false))
+			w.stamp(), w.log.wallTime(elapsed), w.files, w.log.humanSize(w.bytes), w.log.wallTime(w.spent), w.log.rate(w.bytes, w.spent, false))
 	}
 	if ctx.Err() != nil {
 		return applet.Canceled(ctx)

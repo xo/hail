@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/internal/numeric"
 )
 
 // TestGolden runs the cases of dd and compares the answers with GNU dd.
@@ -26,7 +27,7 @@ func TestTransfer(t *testing.T) {
 		{1048576, 0.5, "1048576 bytes (1.0 MB, 1.0 MiB) copied, 0.5 s, 2.1 MB/s\n"},
 		{1048576, 0.000390752, "1048576 bytes (1.0 MB, 1.0 MiB) copied, 0.000390752 s, 2.7 GB/s\n"},
 	} {
-		if got := transfer(tt.n, time.Duration(tt.secs*float64(time.Second))); got != tt.want {
+		if got := transfer(tt.n, time.Duration(tt.secs*float64(time.Second)), numeric.Locale{}); got != tt.want {
 			t.Errorf("transfer(%d, %g) = %q, want %q", tt.n, tt.secs, got, tt.want)
 		}
 	}

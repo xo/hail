@@ -151,3 +151,40 @@ func TestHelp(t *testing.T) {
 		}
 	}
 }
+
+// TestNumeric checks --list in a locale with a comma as the decimal sign and a
+// point between the thousands. --robot keeps the point.
+func TestNumeric(t *testing.T) {
+	fsys := vfs.NewMem()
+	applettest.CommaLocale(t, fsys)
+	run := func(stdin []byte, args ...string) string {
+		t.Helper()
+		var out, errOut bytes.Buffer
+		inv := &applet.Invocation{
+			Args: append([]string{"xz"}, args...), Stdin: bytes.NewReader(stdin), Stdout: &out, Stderr: &errOut,
+			FS: fsys, Dir: "/", Env: applettest.NumericEnv(fsys),
+		}
+		if res := Xz.Run(context.Background(), inv); res.Status != 0 || errOut.Len() > 0 {
+			t.Fatalf("%q: got status %d, %q", args, res.Status, errOut.String())
+		}
+		return out.String()
+	}
+	packed := run(bytes.Repeat([]byte("the data of the test\n"), 10_000), "-c", "-0", "-C", "none", "--block-size=200")
+	f, err := fsys.OpenFile("a.xz", vfs.O_WRONLY|vfs.O_CREATE, 0o644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.Write([]byte(packed)); err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+	text := run(nil, "-l", "a.xz")
+	for _, want := range []string{" 1.050 ", ",1 KiB "} {
+		if !strings.Contains(text, want) {
+			t.Errorf("-l: got %q without %q", text, want)
+		}
+	}
+	if robot := run(nil, "-l", "--robot", "a.xz"); strings.Contains(robot, ",") || !strings.Contains(robot, "\t1050\t") {
+		t.Errorf("-l --robot: got %q", robot)
+	}
+}

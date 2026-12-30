@@ -9,12 +9,14 @@ import (
 	"errors"
 	"io"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/argmatch"
 	"github.com/xo/hail/applets/internal/num"
 	"github.com/xo/hail/applets/internal/oldopt"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -56,6 +58,8 @@ type options struct {
 	random string
 	files0 string
 	debug  bool
+	// numbers holds the signs of the locale of numbers, for -g, -h and -n.
+	numbers numeric.Locale
 }
 
 // The default memory and the default number of runs that one merge reads.
@@ -271,6 +275,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	if len(files) == 0 {
 		files = []string{"-"}
+	}
+	if slices.ContainsFunc(o.keys, func(k *key) bool { return k.numeric || k.human || k.general }) {
+		o.numbers = inv.Numbers()
 	}
 	if o.check != checkNone {
 		if len(files) > 1 {

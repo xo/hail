@@ -210,7 +210,7 @@ func (l *lister) section(kind applet.IPCKind) {
 // tables print it.
 func (l *lister) size(n uint64, width int) string {
 	if l.unit == unitHuman {
-		return fmt.Sprintf("%-*s", width, fmt.Sprintf("%6s", human(n)))
+		return fmt.Sprintf("%-*s", width, fmt.Sprintf("%6s", l.human(n)))
 	}
 	return fmt.Sprintf("%-*d", width, n)
 }
@@ -397,8 +397,8 @@ func (l *lister) limits(kind applet.IPCKind) {
 	case applet.IPCQueue:
 		fmt.Fprintf(w, "max queues system wide = %d\n", l.kernelNumber("msgmni"))
 		if l.unit == unitHuman {
-			fmt.Fprintf(w, "max size of message = %s\n", human(l.kernelNumber("msgmax")))
-			fmt.Fprintf(w, "default max size of queue = %s\n", human(l.kernelNumber("msgmnb")))
+			fmt.Fprintf(w, "max size of message = %s\n", l.human(l.kernelNumber("msgmax")))
+			fmt.Fprintf(w, "default max size of queue = %s\n", l.human(l.kernelNumber("msgmnb")))
 		} else {
 			fmt.Fprintf(w, "max size of message (bytes) = %d\n", l.kernelNumber("msgmax"))
 			fmt.Fprintf(w, "default max size of queue (bytes) = %d\n", l.kernelNumber("msgmnb"))
@@ -409,8 +409,8 @@ func (l *lister) limits(kind applet.IPCKind) {
 		total := min(shmall, math.MaxUint64/l.pageSize) * l.pageSize
 		switch l.unit {
 		case unitHuman:
-			fmt.Fprintf(w, "max seg size = %s\n", human(shmmax))
-			fmt.Fprintf(w, "max total shared memory = %s\n", human(total))
+			fmt.Fprintf(w, "max seg size = %s\n", l.human(shmmax))
+			fmt.Fprintf(w, "max total shared memory = %s\n", l.human(total))
 			w.WriteString("min seg size = 1B\n")
 		case unitBytes:
 			fmt.Fprintf(w, "max seg size (bytes) = %d\n", shmmax)
@@ -450,7 +450,7 @@ func (l *lister) summary(kind applet.IPCKind) {
 		fmt.Fprintf(w, "used headers = %d\n", headers)
 		switch l.unit {
 		case unitHuman:
-			fmt.Fprintf(w, "used space = %s\n", human(space))
+			fmt.Fprintf(w, "used space = %s\n", l.human(space))
 		case unitBytes:
 			fmt.Fprintf(w, "used space (bytes) = %d\n", space)
 		default:
@@ -507,7 +507,7 @@ func (l *lister) details(ctx context.Context, kind applet.IPCKind, id int64) {
 			}
 		}
 		if l.unit == unitHuman {
-			fmt.Fprintf(w, "csize=%s\tqsize=%s", human(o.unum("cbytes")), human(qbytes))
+			fmt.Fprintf(w, "csize=%s\tqsize=%s", l.human(o.unum("cbytes")), l.human(qbytes))
 		} else {
 			fmt.Fprintf(w, "cbytes=%d\tqbytes=%d", o.unum("cbytes"), qbytes)
 		}
@@ -520,7 +520,7 @@ func (l *lister) details(ctx context.Context, kind applet.IPCKind, id int64) {
 		fmt.Fprintf(w, "uid=%d\tgid=%d\tcuid=%d\tcgid=%d\n", o.num("uid"), o.num("gid"), o.num("cuid"), o.num("cgid"))
 		fmt.Fprintf(w, "mode=%#o\taccess_perms=%#o\n", mode, mode&0o777)
 		if l.unit == unitHuman {
-			fmt.Fprintf(w, "size=%s", human(o.unum("size")))
+			fmt.Fprintf(w, "size=%s", l.human(o.unum("size")))
 		} else {
 			fmt.Fprintf(w, "bytes=%d", o.unum("size"))
 		}
@@ -547,6 +547,9 @@ func (l *lister) details(ctx context.Context, kind applet.IPCKind, id int64) {
 	}
 	w.WriteString("\n")
 }
+
+// human returns the size n with a unit and with the decimal sign of the locale.
+func (l *lister) human(n uint64) string { return l.inv.Numbers().Swap(human(n)) }
 
 // human returns the size n with a unit of one letter, as util-linux writes
 // it: 1000B, 12K, 1.5M.

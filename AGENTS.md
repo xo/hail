@@ -48,6 +48,7 @@ every other agent read the same rules. Edit this file, not that one.
 | Testing the programs of SSH against OpenSSH | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing dig, drill and nslookup against BIND and ldns | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing ss and netstat against iproute2 and net-tools | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Writing the table of the signs in a number (D132) | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing lsof against its reference | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing the applet git against Git | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing gpgv against GnuPG | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -142,7 +143,9 @@ of `docs/PLAN.md`. Ask the maintainers.
     texts of the help of bash for the tag `gnubash` (D38).
     `internal/cmd/ianaports` writes the names of ports of `nmap` from the
     registry of IANA (D93). `internal/cmd/deviceids` fetches the lists of the
-    names of devices for `lspci` and `lsusb` (D125).
+    names of devices for `lspci` and `lsusb` (D125). `internal/cmd/numericgen`
+    writes the signs of the numbers of each locale from `golang.org/x/text`
+    (D132). Run it after a change to the version of that module.
     `internal/cmd/appletgen` writes the files of the applets from
     `applets/manifest.yaml` (D50, D54). Run it after a change to the
     manifest. `internal/cmd/appletgolden` records the answers of the
@@ -155,7 +158,7 @@ of `docs/PLAN.md`. Ask the maintainers.
     `LICENSE` of a release (W267). In `guests/tmux/internal/cmd`, `regress` runs
     the scripts of tmux, `ledger` lists the new commits of tmux, `cmap` the
     parts of its C code that changed (D101, D104), and `manual` makes the
-    manual that hail shows (D130). None of these nineteen is
+    manual that hail shows (D130). None of these twenty is
     part of hail, and rules 4, 12 and 14 do not apply to them.
 14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
     TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the

@@ -17,6 +17,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/xo/hail/internal/numeric"
 )
 
 // printfFormat is a parsed printf format string. Parsed formats are cached
@@ -45,8 +47,10 @@ type fmtSpec struct {
 	space bool // ' ' flag: print a space if there's no sign
 	hash  bool // '#' flag: alternate form
 	zero  bool // '0' flag: pad with zeros instead of spaces
+	group bool // ' flag: write the number with the signs of the locale (hail)
 	width int
 	prec  int
+	signs *numeric.Locale // the signs of the locale with the ' flag, or nil (hail)
 }
 
 // Maximum width or precision, the same limit Go's fmt uses. A larger one is
@@ -101,7 +105,7 @@ func parseFormat(s string) (*printfFormat, error) {
 			case '0':
 				conv.zero = true
 			case '\'':
-				// Thousands grouping: there's none in the C locale.
+				conv.group = true // hail: the sign of the thousands of the locale
 			default:
 				break flags
 			}
@@ -208,6 +212,9 @@ func (p *interp) format(f *printfFormat, args []value) (string, error) {
 		conv := &f.convs[i] // not "for _, conv := range": copying the struct is measurably slower
 		buf = append(buf, conv.prefix...)
 		spec := conv.fmtSpec
+		if spec.group {
+			spec.signs = p.signs()
+		}
 		if conv.starWidth {
 			w, ok, err := starArg(args[0].num())
 			if err != nil {
@@ -386,6 +393,9 @@ func appendInt(dst []byte, n float64, spec fmtSpec) []byte {
 	if spec.verb == 'X' {
 		upper(dst[digits:])
 	}
+	if spec.signs != nil && base == 10 {
+		dst = append(dst[:digits], spec.signs.Group(string(dst[digits:]))...)
+	}
 	// The precision is the minimum number of digits.
 	if nd := len(dst) - digits; spec.prec > nd {
 		dst = insertRepeat(dst, digits, '0', spec.prec-nd)
@@ -464,8 +474,38 @@ func appendFloat(dst []byte, n float64, spec fmtSpec) []byte {
 	zeroAt := num
 	if spec.verb == 'a' || spec.verb == 'A' {
 		zeroAt += 2 // zeros go after the "0x"
+	} else if spec.signs != nil {
+		// Like gawk, the width counts the characters of a sign.
+		text := localize(string(dst[num:]), *spec.signs)
+		dst = append(dst[:num], text...)
+		return pad(dst, start, zeroAt, num-start+utf8.RuneCountInString(text), spec, spec.zero)
 	}
 	return pad(dst, start, zeroAt, len(dst)-start, spec, spec.zero)
+}
+
+// signs returns the signs of the locale of numbers. It asks for them once.
+func (p *interp) signs() *numeric.Locale {
+	if p.locale == nil {
+		p.locale = new(numeric.Locale)
+		if p.numbers != nil {
+			*p.locale = p.numbers()
+		}
+	}
+	return p.locale
+}
+
+// localize returns s, a number with a point, with the signs of the locale l.
+// A number with an exponent has no groups.
+func localize(s string, l numeric.Locale) string {
+	if strings.ContainsAny(s, "eE") {
+		return l.Swap(s)
+	}
+	whole, frac, point := strings.Cut(s, ".")
+	whole = l.Group(whole)
+	if !point {
+		return whole
+	}
+	return whole + l.Decimal() + frac
 }
 
 // Append n (which is finite and not negative) formatted with %g. As C

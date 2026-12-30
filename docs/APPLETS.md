@@ -1219,6 +1219,26 @@ answered the questions of the applet on the same day:
   `ICDIFF_OPTIONS` is only the name that the script gives to the value of
   `icdiff.options`. icdiff reads no variable of that name.
 
+### tar
+
+`tar` follows GNU tar 1.35. An archive can hold two members with one name. The
+last one wins, except in one case: of two symbolic links whose targets are
+absolute or hold `..`, the first one wins, as in GNU tar (W328).
+
+A symbolic link can lead a later member out of the folder. So `tar` puts an
+empty file in the place of each link, and makes the links at the end. GNU tar
+does this only for the targets above, and not with `-P`.
+
+These options say what happens to a file that is there before:
+
+| Option | The old file |
+| --- | --- |
+| none | `tar` removes it, and makes the member anew. |
+| `--overwrite` | `tar` writes into it. It does not go through a symbolic link. |
+| `-U`, `--unlink-first` | `tar` removes it before it reads the member. |
+| `-k`, `--keep-old-files` | It stays, with an error. |
+| `--skip-old-files` | It stays, without an error. |
+
 ### unzip and zip
 
 The maintainer decided on 2026-12-19 that `unzip` and `zip` are applets on
@@ -2347,8 +2367,12 @@ says so.
 
 `locale` follows locale of glibc 2.44 (W327). hail has the locale C and a UTF-8 locale, and the applet
 answers for these two and not for the system, because every applet and builtin of hail follows them.
+Only the signs in a number come from the locale of the system (D132), so `decimal_point`,
+`thousands_sep` and `grouping` do too.
+For a locale with an old character set, such as `fr_FR` in ISO 8859-1, `numeric-thousands-sep-wc` is the
+number of the byte. glibc gives the number of the character before it was converted.
 Without operands, it writes the variables of the environment as glibc does. `-a` lists `C`, `C.utf8` and
-`POSIX`, and `-m` lists the two character sets. A keyword such as `decimal_point`, `d_fmt` or `charmap`
+`POSIX`, and `-m` lists the two character sets. A keyword such as `d_fmt` or `charmap`
 gives the value of C, with the character set of the locale. The first name that is not known is an error,
 and ends the applet.
 
@@ -4748,7 +4772,10 @@ work. An applet reads these inputs:
 - The variables that add options before the command line: `GZIP`, `BZIP2`,
   `XZ_DEFAULTS`, `XZ_OPT`, `TAR_OPTIONS`, `TIME` and `GETOPT_COMPATIBLE`.
 - The locale: `LC_ALL`, then each `LC_*`, then `LANG`. hail gives the C
-  locale and a UTF-8 locale, and no other.
+  locale and a UTF-8 locale, and no other. Only the signs in a number follow
+  the language and the country too (D132). An applet asks
+  `applet.Invocation.Numbers` for them, and only where its reference follows
+  `LC_NUMERIC`.
 - The time zone, from `TZ` or `/etc/localtime`, through vfs. Windows has no
   such file, and the zone comes from Go there (D121). When vfs has
   no file for a zone name, the applet takes the zone from the database
@@ -5042,7 +5069,7 @@ When the tests run:
 
 - Byte-for-byte output in every locale. Locales other than C and UTF-8, and
   the order of glibc for `sort`, `join` and `comm` in them, come later or
-  never.
+  never. The signs in a number are the exception (D132).
 - The same compressed bytes as a reference (D63).
 - An `sshd` for a whole system. It serves the user that runs it, and no
   other user.

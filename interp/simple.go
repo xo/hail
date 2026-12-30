@@ -392,6 +392,7 @@ func (s *Shell) noteErrLine() {
 func (s *Shell) popTemp() {
 	sc := s.vars.scopes[len(s.vars.scopes)-1]
 	s.vars.pop()
+	s.localeRestored(sc)
 	if sc.vars["POSIXLY_CORRECT"] != nil {
 		// The POSIX mode follows POSIXLY_CORRECT again, as
 		// dispose_temporary_env of bash makes it.
@@ -1014,6 +1015,9 @@ func (s *Shell) call(fn *function, args []string) error {
 			s.getopt = savedGetopt
 		}
 		s.vars.pop()
+		if sc != nil {
+			s.localeRestored(sc)
+		}
 		if sc != nil && sc.vars["POSIXLY_CORRECT"] != nil {
 			// A local POSIXLY_CORRECT ends with the function, and the POSIX
 			// mode follows the variable around it.

@@ -182,7 +182,7 @@ func TestHumanSize(t *testing.T) {
 		{0, "0"}, {1023, "1023"}, {1024, "1.0K"}, {2048, "2.0K"}, {128000, "125K"}, {5 << 20, "5.0M"},
 	}
 	for _, tt := range tests {
-		if got := humanSize(tt.in); got != tt.out {
+		if got := new(logger).humanSize(tt.in); got != tt.out {
 			t.Errorf("humanSize(%d) = %q, want %q", tt.in, got, tt.out)
 		}
 	}

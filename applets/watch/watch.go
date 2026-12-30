@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -147,7 +148,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if o.exec {
 		argv = operands
 	}
-	w := &watcher{inv: inv, o: o, argv: argv, title: strings.Join(operands, " "), out: bufio.NewWriter(inv.Stdout)}
+	w := &watcher{inv: inv, o: o, argv: argv, title: strings.Join(operands, " "), out: bufio.NewWriter(inv.Stdout), numbers: inv.Numbers()}
 	return w.loop(ctx)
 }
 
@@ -157,9 +158,11 @@ type watcher struct {
 	o     options
 	argv  []string
 	title string
-	out   *bufio.Writer
-	loc   *time.Location
-	host  string
+	// numbers gives the decimal sign of the title.
+	numbers numeric.Locale
+	out     *bufio.Writer
+	loc     *time.Location
+	host    string
 	// screen says that the output is a terminal of cols columns and
 	// rows rows.
 	screen     bool
@@ -337,7 +340,7 @@ func (b *lockedBuffer) Write(p []byte) (int, error) {
 // the left, and the host and the time on the right, in width columns, or
 // apart by two spaces when width is 0.
 func (w *watcher) header(now time.Time, width int) string {
-	left := fmt.Sprintf("Every %.1fs: %s", w.o.interval, w.title)
+	left := "Every " + w.numbers.Fixed(w.o.interval, 1) + "s: " + w.title
 	right := now.In(w.loc).Format("Mon Jan _2 15:04:05 2006")
 	if w.host != "" {
 		right = w.host + ": " + right
@@ -389,9 +392,9 @@ func (w *watcher) draw(now time.Time, took time.Duration, output, last []byte, s
 	if !w.o.noTitle {
 		w.out.WriteString(truncate(w.header(now, w.cols), w.cols*4))
 		w.out.WriteString("\r\n")
-		run := fmt.Sprintf("in %.3fs (%d)", took.Seconds(), status)
+		run := fmt.Sprintf("in %ss (%d)", w.numbers.Fixed(took.Seconds(), 3), status)
 		if took < time.Millisecond {
-			run = fmt.Sprintf("in <0.001s (%d)", status)
+			run = fmt.Sprintf("in <0%s001s (%d)", w.numbers.Decimal(), status)
 		}
 		w.out.WriteString(strings.Repeat(" ", max(w.cols-len(run), 0)) + truncate(run, w.cols))
 		w.out.WriteString("\r\n")

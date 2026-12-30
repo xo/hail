@@ -338,10 +338,14 @@ func (s *Shell) funcSubstitute(text string, value bool) (string, error) {
 	} else {
 		result = s.substOutput(out.bytes())
 	}
-	if sc := s.vars.localScope(); sc != nil && sc.vars["OPTIND"] != nil {
+	sc := s.vars.localScope()
+	if sc != nil && sc.vars["OPTIND"] != nil {
 		s.getopt = savedGetopt
 	}
 	s.vars.pop()
+	if sc != nil {
+		s.localeRestored(sc)
+	}
 	s.funcDepth--
 	if err != nil {
 		return "", err

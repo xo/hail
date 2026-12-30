@@ -4405,8 +4405,8 @@ was the same as that of a control run without hail. The control run took
   search of 56 MB went from 12.6 s to 1.3 s. The whole run took 397 s before
   this change.
 
-One difference is left. When an archive holds two links with one name, GNU
-tar keeps the first and hail keeps the last.
+One difference was left then. When an archive holds two links with one name, GNU
+tar keeps the first and hail kept the last. W328 closed it.
 
 ## W202. The applets ar and cpio: Done
 
@@ -5022,8 +5022,8 @@ gives the answers of bash on Linux on amd64 on every system, also where the
 
 On 2026-12-27, bash 5.3.20 and hail gave the same output, messages and status for
 320,000 random calls, each in both modes and in the locales C and C.UTF-8. hail
-reads and writes a point in every locale, and bash follows `LC_NUMERIC`, so the
-two differ in a locale with a comma, such as `de_DE.UTF-8`.
+read and wrote a point in every locale then. Since W328 it follows `LC_NUMERIC`, as
+bash does.
 
 The shell alone held `math/big` before, for the certificates (D83). So the change
 adds at most 14 kB to it: 14 kB to the WASI build of TinyGo, 7 kB to that of Go
@@ -5361,6 +5361,8 @@ off. These parts are open:
   (RFC 4884, RFC 4950), which `Pinger` gives back only in part.
 - A service for `-y` and `-z` that puts each field in a string of its own, in
   place of the character `|`. The resolver of Go joins these strings.
+- mtr 0.97 is out (seen on 2026-12-30). Compare its changes with the applet, and move the pinned
+  release.
 
 ## W258. The applets dig and drill: Done
 
@@ -6525,6 +6527,39 @@ Left for later:
   know a value, the applet says so.
 - The formats of `pv` (`-F`), and the flags that watch another process (`-d`).
 
+## W328. Numbers in the locale of the user, and two links of one name in tar: Done
+
+bash and many programs write a number in the locale of `LC_NUMERIC`, and hail wrote a point
+in every locale. The maintainer decided on 2026-12-30 that hail follows the locale. The
+shell and 34 applets now do. D132 holds the rule, the list, and what keeps the point.
+
+- `internal/numeric` finds the locale and reads its signs from the files of the system.
+  `internal/cmd/numericgen` writes a table from `golang.org/x/text`, which serves Windows.
+  `applet.Invocation.Numbers` gives the answer to an applet.
+- hail gave the output of bash in every locale of glibc 2.44 and of macOS 15. Each applet
+  gave that of its reference in `de_DE` and `en_US`, in what concerns the signs. 15 of them
+  were also compared in 10 locales with rarer signs. The cases in `testdata/applets` bring
+  a small file `LC_NUMERIC` of their own, so they do not depend on the locales of the host.
+- One difference from bash stays. bash warns when a script names a locale that the system
+  lacks, and hail does not (D41).
+- Three faults of other kinds came out. `find -mmin -1` did not find a file of the last
+  minute, and each `-mmin -N` was one minute short. `find` refused a fraction, such as
+  `-mmin 1.5`. `fallocate` refused one in a size.
+
+The second part is `tar`. The maintainer decided on the same day that hail follows GNU tar
+1.35. When the target of a symbolic link is absolute or holds `..`, GNU tar makes the link at
+the end of its run, and until then an empty file stands in its place. Of two such links with
+one name, it keeps the first. A hard link to such a file becomes that link too. For every
+other pair of members, the last one wins. hail does the same now, with the options
+`--keep-old-files`, `--skip-old-files`, `--overwrite` and `--unlink-first`, which are new.
+
+hail is stricter in one point. It makes every symbolic link at the end, also one that stays
+inside the folder and also with `-P`. So no member of an archive goes through a link of the
+same archive. The files are the same in every case that was compared but one, and some
+messages differ. In that case, `-U` removes a waiting link that also has a hard link. GNU
+tar then leaves an empty file, and hail makes the link. `tar` has no `--keep-newer-files`,
+`--recursive-unlink` or `--no-overwrite-dir`.
+
 ## W329. The name /dev/tty on Windows: Done
 
 On Windows, a program that asked the user through `/dev/tty` failed with `No such file or directory`,
@@ -6558,13 +6593,18 @@ they are corrected with this:
 A `read` from a standard input that is a console kept the CR of each line. It now drops it, as Git Bash
 does. An applet that runs as a whole process still gets CR LF from such an input.
 
+On 2026-12-30 the tests ran in the VM hail-win11, and showed two differences from Git Bash that are
+corrected now. An argument `/dev/tty` of a program of Windows stays as it is, and became
+`C:/hail/dev/tty` before. The shell gives `ComSpec`, `CommonProgramFiles`, `ProgramFiles`,
+`SystemDrive`, `SystemRoot` and `windir` of Windows their names in upper case. Before, `$SYSTEMROOT`
+was empty in hail.
+
 These parts stay as they are:
 
 - `python3` and `perl` open `/dev/tty` to read or to write, and not for both, because their modules take
   one file. A line then ends with CR LF.
 - hail does not see a terminal of mintty when both outputs go to other files. The open then gives the
   hidden console, and a read waits.
-- An argument `/dev/tty` of a program of Windows becomes `C:/hail/dev/tty`.
 - `git` asks for a password only through `GIT_ASKPASS` on every system.
 
 `TestDevTTY` runs hail in a terminal on Unix and in a pseudo console on Windows, through the package

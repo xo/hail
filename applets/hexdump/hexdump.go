@@ -18,6 +18,7 @@ import (
 	"syscall"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -90,10 +91,11 @@ func run(ctx context.Context, inv *applet.Invocation, canonical bool) applet.Res
 		inv.Errorf("unsupported color mode: %s", o.color)
 		return applet.Exit(1)
 	}
-	d := &dumper{inv: inv, all: o.all, limit: -1}
+	l := inv.Numbers()
+	d := &dumper{inv: inv, all: o.all, limit: -1, numbers: l}
 	var err error
 	if o.lenSet {
-		n, err := parseSize(o.length)
+		n, err := parseSize(l.Swap(o.length))
 		if err != nil {
 			inv.Errorf("failed to parse length: '%s': %s", o.length, applet.ErrorText(err))
 			return applet.Exit(1)
@@ -101,7 +103,7 @@ func run(ctx context.Context, inv *applet.Invocation, canonical bool) applet.Res
 		d.limit = int64(min(n, math.MaxInt64))
 	}
 	if o.skipSet {
-		if d.skip, err = parseSize(o.skip); err != nil {
+		if d.skip, err = parseSize(l.Swap(o.skip)); err != nil {
 			inv.Errorf("failed to parse offset: '%s': %s", o.skip, applet.ErrorText(err))
 			return applet.Exit(1)
 		}
@@ -348,7 +350,9 @@ type dumper struct {
 	block int
 	all   bool
 	skip  uint64
-	limit int64
+	// numbers gives the decimal sign of the output.
+	numbers numeric.Locale
+	limit   int64
 }
 
 // dump writes the dump of in.
@@ -481,7 +485,7 @@ func (d *dumper) display(addr uint64, data []byte) error {
 						unit := make([]byte, p.bcnt)
 						copy(unit, data[pos:])
 						avail := min(p.bcnt, len(data)-pos)
-						b = append(b, convert(p, unit, avail)...)
+						b = append(b, d.convert(p, unit, avail)...)
 					}
 					b = append(b, post...)
 					pos += p.bcnt
@@ -495,7 +499,7 @@ func (d *dumper) display(addr uint64, data []byte) error {
 
 // convert formats the unit u of the print unit p. avail is the number of
 // bytes of u that came from the input.
-func convert(p *pr, u []byte, avail int) string {
+func (d *dumper) convert(p *pr, u []byte, avail int) string {
 	switch p.kind {
 	case kChar:
 		return pad(p.flags, p.width, "", string(u[:1]), false)
@@ -518,7 +522,7 @@ func convert(p *pr, u []byte, avail int) string {
 		} else {
 			v = math.Float64frombits(binary.LittleEndian.Uint64(u))
 		}
-		return cFloat(p.flags, p.width, p.prec, p.verb, v)
+		return d.numbers.Swap(cFloat(p.flags, p.width, p.prec, p.verb, v))
 	}
 	var v uint64
 	switch p.bcnt {

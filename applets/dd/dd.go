@@ -18,6 +18,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/num"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/hail/vfs"
 )
 
@@ -636,27 +637,28 @@ func (d *copier) summary() {
 		fmt.Fprintf(&b, "%d truncated record%s\n", d.st.truncated, s)
 	}
 	if d.o.status != "noxfer" {
-		b.WriteString(transfer(d.st.bytes, d.inv.Now().Sub(d.start)))
+		b.WriteString(transfer(d.st.bytes, d.inv.Now().Sub(d.start), d.inv.Numbers()))
 	}
 	_, _ = io.WriteString(d.inv.Stderr, b.String())
 }
 
-// transfer returns the line of the bytes, the time and the rate.
-func transfer(n int64, elapsed time.Duration) string {
+// transfer returns the line of the bytes, the time and the rate, with the
+// decimal sign of the locale l.
+func transfer(n int64, elapsed time.Duration, l numeric.Locale) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%d byte", n)
 	if n != 1 {
 		b.WriteString("s")
 	}
 	if n >= 1000 {
-		fmt.Fprintf(&b, " (%s, %s)", human(float64(n), 1000, "B"), human(float64(n), 1024, "iB"))
+		fmt.Fprintf(&b, " (%s, %s)", l.Swap(human(float64(n), 1000, "B")), l.Swap(human(float64(n), 1024, "iB")))
 	}
 	secs := elapsed.Seconds()
 	rate := "Infinity B"
 	if secs > 0 {
 		rate = human(float64(n)/secs, 1000, "B")
 	}
-	fmt.Fprintf(&b, " copied, %s s, %s/s\n", strconv.FormatFloat(secs, 'g', 6, 64), rate)
+	fmt.Fprintf(&b, " copied, %s s, %s/s\n", l.Swap(strconv.FormatFloat(secs, 'g', 6, 64)), l.Swap(rate))
 	return b.String()
 }
 

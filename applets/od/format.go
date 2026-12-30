@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/xo/hail/internal/numeric"
 )
 
 // spec is one output format, such as x2 or fD.
@@ -26,6 +28,8 @@ type spec struct {
 	// pad is the number of spaces that each block of the line adds, so
 	// that the fields of every format line up.
 	pad int
+	// numbers gives the decimal sign of the kind f.
+	numbers numeric.Locale
 }
 
 // newSpec returns the format of the kind kind and the size size.
@@ -288,6 +292,7 @@ func (d *dumper) field(b []byte, s *spec, u []byte) []byte {
 		case 'L':
 			text = formatLong(u)
 		}
+		text = s.numbers.Swap(text)
 	}
 	return appendPadded(b, []byte(text), s.width, ' ')
 }

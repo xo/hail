@@ -227,7 +227,7 @@ func (s *Shell) refresh(v *variable) {
 		v.value = strconv.FormatInt(time.Now().Unix(), 10)
 	case dynEpochRealtime:
 		now := time.Now()
-		v.value = strconv.FormatInt(now.Unix(), 10) + "." + leftPad(strconv.Itoa(now.Nanosecond()/1000), 6)
+		v.value = strconv.FormatInt(now.Unix(), 10) + s.numberLocale().Decimal() + leftPad(strconv.Itoa(now.Nanosecond()/1000), 6)
 	case dynBashPid:
 		v.value = strconv.Itoa(s.bashPid)
 	case dynHistCmd:

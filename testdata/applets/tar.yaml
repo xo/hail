@@ -580,3 +580,134 @@ cases:
     env: [TZ=UTC0]
     files:
       - {path: "b\nc", data: "x"}
+  # An archive with two members of one name (W201, W328). GNU tar waits with a
+  # symbolic link that can lead out of the folder, and keeps the first of two
+  # such links. In all other pairs the last member stays.
+  - name: "two links with an absolute target"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3ROwqAMBAE0BzFGyiK5jwWthH84PUNKSWtIPheM9vNwqTwvi6LMZbMnlm5p9iNoenbNS1vP3fux7zlyvBP6aP7D2X/41rtDwAAAAAAAAAAUHUD+CGgHgAoAAA="}
+  - name: "two links with a target above the folder"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3RMQqEQBAEwH2KL/D0EOY9BqYreCt+/xYxElNBsCrpyXqgc7pfV0XEntU5L+7ohj4137b9zHm697n1V8alVqZ3yg/dP479yzbbHwAAAAAAAAAA4MIf7AoMcAAoAAA="}
+  - name: "two relative links"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3ROwqAMBAE0BzFI4hgch4L2wT84PWNlpJWEHyvme1mYXJ4X1+llO6sntm4Yxxi6IaS59ef29dtWmpl+Kf80f3Ha//tKPYHAAAAAAAAAABoOwH8qUdEACgAAA=="}
+  - name: "a relative link after an absolute one"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3ROwqAMBAE0BzFGyiCyXksbBPwg9c3WIptQPC9ZrabhcmhvaFKKd1ZPfPljmmYQjf2JS+tnzu2fV5rZfin/M394xTr/vtZgv0BAAAAAAAAAABeXZQhH+4AKAAA"}
+  - name: "an absolute link after a relative one"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3RMQqAMBAEwDzFHyiKyXssbCNoxO8bLMVWEJxp9ro92Bze11UppSurez7cMfYxNP2S59ef27cyrbUy/FP+5v5pGOv+bTkW+wMAAAAAAAAAADw6AZCp+LQAKAAA"}
+  - name: "two absolute links with a file between them"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3UvQ6CMBSA0c4+hW/Aj0ifx8G1JAjRx7dhJIbEgS49Z7nd2uRLbwrna7MY4zaz/fxxHmN7D9e+mdLz7Metr+Ux5ytDnVKh/uMwHPTv9/27Lvcv0qTy/p9LoGKl/v+/+/+27f/lPfn/AAAAAAAAAACHvmYbx+4AKAAA"}
+  - name: "two names of one place"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3RsQ2DQBAEwC+FCgzCxlePA9JHwiDa501okRBAwkyyl+1J+6hzOltTRMSWxX/u3NG82lS19ZD7s5+bv9NnLJXpnvIFHcf3f8ez++0/LYP9AQAAAAAAAAAAdq3eEBBdACgAAA=="}
+  - name: "a hard link to an absolute link, and a link in its place"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3TMQ6CQBAF0D0KNxBwYc5jYQkkgvH6LJZGCwuIie81f7qZ5GeGtL+6iIhnFq/5Zu6jzqlqT9N43fu4+7xcbmVl+k/jQf33OX/TfxtNqprhgOP0/5P/f+62/18ek/4BAAAAAAAAAOCjFbmLlOwAKAAA"}
+  - name: "two hard links"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3TTQqAIBCG4Vl3Co+gpd5HoW1BP3T9plbRqk0i+D6bGWaj8PEl+Z9V0ft7qvdU/rFf9+hsL8YW+Jvs65YWfVLaNE9jJ2hWrrX/A/0vYTtm+t+wqYr+v/fYhyDGJfrfbP5R88/kDwAAAAAAAAAAAABfnW2OmpEAKAAA"}
+  - name: "a file and then an absolute link"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3TMQ7CQAwEQNe8gh9wicLdeyhoDymAxPMxVCgSdKTJTLOWG7vZHv9XUp2md6ZlpvFjfu3rMBxjX1b4Le7X22nOk7FNj12wYX2l/rfWfvR/OddWsv/j4dLP+g8AAAAAAAAAAF89AcN2pjQAKAAA"}
+  - name: "two absolute links with -P"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, -P]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3ROwqAMBAE0BzFGyiK5jwWthH84PUNKSWtIPheM9vNwqTwvi6LMZbMnlm5p9iNoenbNS1vP3fux7zlyvBP6aP7D2X/41rtDwAAAAAAAAAAUHUD+CGgHgAoAAA="}
+  - name: "two absolute links with --unlink-first"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, -U]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3ROwqAMBAE0BzFGyiK5jwWthH84PUNKSWtIPheM9vNwqTwvi6LMZbMnlm5p9iNoenbNS1vP3fux7zlyvBP6aP7D2X/41rtDwAAAAAAAAAAUHUD+CGgHgAoAAA="}
+  - name: "two absolute links with --overwrite"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, --overwrite]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3ROwqAMBAE0BzFGyiK5jwWthH84PUNKSWtIPheM9vNwqTwvi6LMZbMnlm5p9iNoenbNS1vP3fux7zlyvBP6aP7D2X/41rtDwAAAAAAAAAAUHUD+CGgHgAoAAA="}
+      - {path: n, data: "old\n"}
+  - name: "two absolute links with --keep-old-files"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, -k]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3ROwqAMBAE0BzFGyiK5jwWthH84PUNKSWtIPheM9vNwqTwvi6LMZbMnlm5p9iNoenbNS1vP3fux7zlyvBP6aP7D2X/41rtDwAAAAAAAAAAUHUD+CGgHgAoAAA="}
+  - name: "two absolute links over a file with --keep-old-files"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, -k]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3ROwqAMBAE0BzFGyiK5jwWthH84PUNKSWtIPheM9vNwqTwvi6LMZbMnlm5p9iNoenbNS1vP3fux7zlyvBP6aP7D2X/41rtDwAAAAAAAAAAUHUD+CGgHgAoAAA="}
+      - {path: n, data: "old\n"}
+  - name: "two absolute links with --skip-old-files"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, --skip-old-files, -v]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3ROwqAMBAE0BzFGyiK5jwWthH84PUNKSWtIPheM9vNwqTwvi6LMZbMnlm5p9iNoenbNS1vP3fux7zlyvBP6aP7D2X/41rtDwAAAAAAAAAAUHUD+CGgHgAoAAA="}
+  - name: "links over a file with --skip-old-files"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, --skip-old-files, -v]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3RMQ7CMAxA0RylN6CNSnweBkaCVOD+jToiFoZGoL632Jst/Zr2NzYRsc3mfX7YS4znNOTTvV73fu71eF6WdjIdU/3N/iWX1r9Dfv379C/z/E3/HFMapluH5w7eHwAAAAAAAACA/7YCngaAFgAoAAA="}
+      - {path: n, data: "old\n"}
+  - name: "a hard link over a file with --keep-old-files"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, -k]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3TMQ6DMAwFUM89BUdIUBTO0wPAUEDq8Rs6VQxsoEq8t3zLi738Mc6XmlrKN5t9Nv3PvO1rziW6dMFvsc7L89VOxj29H8GNTX/R//1c+yFHl0f9BwAAAAAAAACAIx/qloweACgAAA=="}
+      - {path: n, data: "old\n"}
+  - name: "a file over a hard link with --overwrite"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, --overwrite]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3UPQ6AIAyG4c6egiMAAe7D4IqJP4nHtzoZnCUa3mdpw0KTpl+W91mVQriqqqsKt/58T856MbbBbLIta571S+nTVMZB0K3yifuv++RjFOMy99/H/v0j/10k/1vYSX8AAAAAAAAAAAAAAH7vAHBGlh0AKAAA"}
+  - name: "a file over a relative link with --overwrite"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, --overwrite]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3RMQqDQBBA0alzCo+gi9k9T4q0K5gEPH6WlCJ2CsH3mpluBn6N4/VNKeU3m/Xc2HNOObo01efhz31e78fcTsY11ZP653Hc6Z/W/YfhHt0pTS7ef7kFAAAAAAAAAADwp76OMVMrACgAAA=="}
+  - name: "a file over a folder with --overwrite"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, --overwrite]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3OuwmAQBAE0I2twhI8Oe3HBgz8gOV7Gom5gvheMssks2M8ryn6nM8s7lm0l/vo+5S6qJsXfot1XoapTMY/bVUAAAAAAAAAAADwQTv7vmPNACgAAA=="}
+      - {path: n, dir: true}
+  - name: "a file over an old link with --overwrite"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, --overwrite]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3OuwmAQBAE0I2twhI8Oe3HBgz8gOV7Gom5gvheMssks2M8ryn6nM8s7lm0l/vo+5S6qJsXfot1XoapTMY/bVUAAAAAAAAAAADwQTv7vmPNACgAAA=="}
+      - {path: n, link: a.tgz}
+  - name: "a file over a folder with files with --unlink-first"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, --unlink-first]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3OuwmAQBAE0I2twhI8Oe3HBgz8gOV7Gom5gvheMssks2M8ryn6nM8s7lm0l/vo+5S6qJsXfot1XoapTMY/bVUAAAAAAAAAAADwQTv7vmPNACgAAA=="}
+      - {path: n, dir: true}
+      - {path: n/z, data: "z\n"}
+  - name: "two options for old files"
+    skiprealos: *wtar
+    args: [tar, -xzf, a.tgz, -k, --overwrite]
+    files:
+      - {path: a.tgz, data64: "H4sIAAAAAAAC/+3OuwmAQBAE0I2twhI8Oe3HBgz8gOV7Gom5gvheMssks2M8ryn6nM8s7lm0l/vo+5S6qJsXfot1XoapTMY/bVUAAAAAAAAAAADwQTv7vmPNACgAAA=="}

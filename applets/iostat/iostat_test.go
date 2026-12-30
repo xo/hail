@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applet/applettest"
 	"github.com/xo/hail/vfs"
 )
 
@@ -79,7 +80,7 @@ func runIostat(mem vfs.Namespace, host applet.Host, args ...string) (string, str
 	var stdout, stderr bytes.Buffer
 	inv := &applet.Invocation{
 		Args: append([]string{"iostat"}, args...), Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: &stderr,
-		FS: mem, Dir: "/", Env: applet.Environ{"LC_ALL=C", "TZ=UTC"}, Host: host,
+		FS: mem, Dir: "/", Env: append(applet.Environ{"LC_ALL=C", "TZ=UTC"}, applettest.NumericEnv(mem)...), Host: host,
 	}
 	st := Iostat.Run(context.Background(), inv).Status
 	return stdout.String(), stderr.String(), st
@@ -279,5 +280,26 @@ func TestSystem(t *testing.T) {
 	}
 	if _, rows := tableOf(t, stdout); len(rows) == 0 {
 		t.Errorf("got no disk in %q", stdout)
+	}
+}
+
+// TestNumeric checks the decimal sign of a locale with a comma. JSON keeps the
+// point.
+func TestNumeric(t *testing.T) {
+	mem := newFS(t)
+	applettest.CommaLocale(t, mem)
+	host := applet.Host{
+		System: fakeSystem{}, Procs: &applet.FileProcs{FS: mem},
+		DiskIO: &fakeDisks{disks: []applet.DiskCounter{{Name: "wd0", Reads: 100, ReadBytes: 409600, Writes: 50, WriteBytes: 102400}}},
+	}
+	for _, tt := range []struct{ args, want string }{
+		{"-d", "wd0 1,50 4,00 1,00 400 100"},
+		{"-c", "10,00 0,00 10,00 0,00 0,00 80,00"},
+		{"-d -o JSON", `"tps": 1.50`},
+	} {
+		stdout, stderr, st := runIostat(mem, host, strings.Fields(tt.args)...)
+		if got := strings.Join(strings.Fields(stdout), " "); st != 0 || stderr != "" || !strings.Contains(got, tt.want) {
+			t.Errorf("%s: got status %d, %q, %q, want %q", tt.args, st, stdout, stderr, tt.want)
+		}
 	}
 }

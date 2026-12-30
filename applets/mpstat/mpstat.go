@@ -17,6 +17,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/sysstat"
+	"github.com/xo/hail/internal/numeric"
 )
 
 // Mpstat is the applet mpstat.
@@ -94,7 +95,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		inv.Error(err)
 		return applet.Exit(1)
 	}
-	m := &report{ctx: ctx, inv: inv, host: host, out: bufio.NewWriter(inv.Stdout), colors: sysstat.NewPalette(inv)}
+	m := &report{ctx: ctx, inv: inv, host: host, out: bufio.NewWriter(inv.Stdout), colors: sysstat.NewPalette(inv), numbers: inv.Numbers()}
 	m.readTopology()
 	if m.o, err = parse(args, host.CPUs, len(m.nodes)); err != nil {
 		return inv.Usage(1, "")
@@ -260,7 +261,9 @@ type report struct {
 	host   sysstat.Host
 	out    *bufio.Writer
 	colors sysstat.Palette
-	places map[int]place
+	// numbers gives the decimal sign of the text. JSON has a point.
+	numbers numeric.Locale
+	places  map[int]place
 	// nodes holds the processors of each NUMA node.
 	nodes map[int][]int
 	// rows is the number of the rows since the last header, and page the

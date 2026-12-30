@@ -84,8 +84,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		sig = s
 	}
 	var kill time.Duration
+	l := inv.Numbers()
 	if killText != "" {
-		d, ok := duration(killText)
+		d, ok := duration(l.Either(killText))
 		if !ok {
 			return inv.Usage(statusFail, "invalid time interval %s", inv.Quote(killText))
 		}
@@ -94,7 +95,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if len(operands) < 2 {
 		return inv.Usage(statusFail, "")
 	}
-	limit, ok := duration(operands[0])
+	limit, ok := duration(l.Either(operands[0]))
 	if !ok {
 		return inv.Usage(statusFail, "invalid time interval %s", inv.Quote(operands[0]))
 	}

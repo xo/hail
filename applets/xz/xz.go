@@ -29,6 +29,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -113,7 +114,10 @@ type options struct {
 
 // xzer runs one invocation.
 type xzer struct {
-	inv       *applet.Invocation
+	inv *applet.Invocation
+	// numbers holds the signs of the locale of numbers, or nil before the
+	// first use.
+	numbers   *numeric.Locale
 	o         options
 	verbosity int
 	status    int

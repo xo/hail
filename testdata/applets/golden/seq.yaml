@@ -2149,3 +2149,44 @@ cases:
     -inf
   stderr: ""
   status: 0
+- name: a comma as the decimal sign
+  stdout: |
+    0,5
+    1,0
+    1,5
+    2,0
+  stderr: ""
+  status: 0
+- name: operands with a point
+  stdout: |
+    0,5
+    1,0
+    1,5
+    2,0
+  stderr: ""
+  status: 0
+- name: a number with both signs
+  stdout: ""
+  stderr: "seq: invalid floating point argument: '1.0,1'\nTry 'seq --help' for more information.\n"
+  status: 1
+- name: equal width with a comma
+  stdout: |
+    08,5
+    09,0
+    09,5
+    10,0
+  stderr: ""
+  status: 0
+- name: a negative number that starts with a comma
+  stdout: |
+    -0,5
+    0,5
+  stderr: ""
+  status: 0
+- name: the thousands
+  stdout: |
+    999,0
+    1.000,0
+    1.001,0
+  stderr: ""
+  status: 0

@@ -123,7 +123,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	var secs float64
 	if o.timed {
 		var ok bool
-		if secs, ok = cfloat.Parse(o.timeout); !ok {
+		if secs, ok = cfloat.Parse(inv.Numbers().Swap(o.timeout)); !ok {
 			inv.Errorf("invalid timeout: '%s'", o.timeout)
 			return applet.Exit(exUsage)
 		}

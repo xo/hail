@@ -464,3 +464,13 @@ cases:
   - path: a
     data: a
     mode: "644"
+- name: a fraction of a time with a comma
+  stdout: |
+    1577836800,123|1577836800|1.577.836.800,12|0000001577836800,123|2020-01-01 00:00:00.123456789 +0000
+  stderr: ""
+  status: 0
+- name: a size in groups
+  stdout: |
+    1.600|0001.600|1600
+  stderr: ""
+  status: 0

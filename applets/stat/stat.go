@@ -18,6 +18,7 @@ import (
 	"github.com/xo/hail/applets/internal/mode"
 	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/applets/realpath"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
@@ -197,7 +198,7 @@ func (s *stater) fileSystem(p, f string, terse, escapes bool) bool {
 			f = formatFSTers
 		}
 	}
-	s.format(f, escapes, func(b *strings.Builder, flags string, conv byte) bool {
+	s.format(f, escapes, func(b *output, flags string, conv byte) bool {
 		switch conv {
 		case 'n':
 			if own && terse {
@@ -314,12 +315,12 @@ const (
 
 // directive writes the directive with the flags flags and the conversion
 // conv to b. It returns false for a conversion that it does not know.
-type directive func(b *strings.Builder, flags string, conv byte) bool
+type directive func(b *output, flags string, conv byte) bool
 
 // format writes the format f, with the directives that dir writes. With
 // escapes, f reads backslash escapes, as --printf does.
 func (s *stater) format(f string, escapes bool, dir directive) {
-	var b strings.Builder
+	b := output{numbers: s.numbers(f)}
 	for i := 0; i < len(f); i++ {
 		c := f[i]
 		switch {
@@ -395,7 +396,7 @@ func (s *stater) format(f string, escapes bool, dir directive) {
 
 // escape writes the backslash escape of f at i to b, and returns the index
 // of its last byte.
-func (s *stater) escape(b *strings.Builder, f string, i int) int {
+func (s *stater) escape(b *output, f string, i int) int {
 	if i+1 == len(f) {
 		s.out.WriteString(b.String())
 		b.Reset()
@@ -457,9 +458,24 @@ func parseFlags(flags string) (string, int, int) {
 	return fl, width, prec
 }
 
+// numbers returns the signs of the locale of numbers for the format f. Only a
+// time with a fraction, and a number with the flag ', needs them.
+func (s *stater) numbers(f string) numeric.Locale {
+	if !strings.ContainsAny(f, "'.") {
+		return numeric.Locale{}
+	}
+	return s.inv.Numbers()
+}
+
+// output is the text of a format, and the signs of the numbers in it.
+type output struct {
+	strings.Builder
+	numbers numeric.Locale
+}
+
 // pad writes s to b in the width of flags, on the left with the flag -,
 // and with zeros for a number with the flag 0.
-func pad(b *strings.Builder, fl string, width int, s string, number bool) {
+func pad(b *output, fl string, width int, s string, number bool) {
 	n := width - len(s)
 	switch {
 	case n <= 0:
@@ -479,7 +495,7 @@ func pad(b *strings.Builder, fl string, width int, s string, number bool) {
 }
 
 // str writes the text s with the flags flags, as %s of printf does.
-func str(b *strings.Builder, flags, s string) {
+func str(b *output, flags, s string) {
 	fl, width, prec := parseFlags(flags)
 	if prec >= 0 && prec < len(s) {
 		s = s[:prec]
@@ -489,7 +505,7 @@ func str(b *strings.Builder, flags, s string) {
 
 // hex writes the number v in base 16 with the flags flags, as %x of printf
 // does.
-func hex(b *strings.Builder, flags string, v uint64) {
+func hex(b *output, flags string, v uint64) {
 	fl, width, prec := parseFlags(flags)
 	s := strconv.FormatUint(v, 16)
 	if len(s) < prec {
@@ -505,16 +521,24 @@ func hex(b *strings.Builder, flags string, v uint64) {
 }
 
 // num writes the number v with the flags flags, as %u of printf does.
-func num(b *strings.Builder, flags string, v uint64) {
+func num(b *output, flags string, v uint64) {
 	snum(b, flags, strconv.FormatUint(v, 10), false)
 }
 
 // snum writes the digits s of a number with the flags flags. neg is true
 // for a number below zero, whose digits s do not hold the sign.
-func snum(b *strings.Builder, flags, s string, neg bool) {
+func snum(b *output, flags, s string, neg bool) {
 	fl, width, prec := parseFlags(flags)
-	if prec >= 0 && len(s) < prec {
-		s = strings.Repeat("0", prec-len(s)) + s
+	digits := len(s)
+	if strings.Contains(fl, "'") {
+		whole, frac := s, ""
+		if i := strings.Index(s, b.numbers.Decimal()); i >= 0 {
+			whole, frac = s[:i], s[i:]
+		}
+		s = b.numbers.Group(whole) + frac
+	}
+	if prec >= 0 && digits < prec {
+		s = strings.Repeat("0", prec-digits) + s
 	}
 	if neg {
 		// GNU stat shows the numbers without a sign, and ignores the
@@ -616,7 +640,7 @@ func Kind(info fs.FileInfo) string {
 }
 
 // directive writes a directive of a file.
-func (fi *fileInfo) directive(b *strings.Builder, flags string, conv byte) bool {
+func (fi *fileInfo) directive(b *output, flags string, conv byte) bool {
 	inv := fi.s.inv
 	st := fi.st
 	switch conv {
@@ -746,7 +770,7 @@ func (s *stater) human(t time.Time) string {
 
 // seconds writes the time t as seconds after the Epoch, with the digits of
 // the fraction that the precision of flags asks for: 9 for a "." alone.
-func seconds(b *strings.Builder, flags string, t time.Time) {
+func seconds(b *output, flags string, t time.Time) {
 	fl, width, _ := parseFlags(flags)
 	sec, nsec := t.Unix(), t.Nanosecond()
 	neg := sec < 0
@@ -774,7 +798,7 @@ func seconds(b *strings.Builder, flags string, t time.Time) {
 			}
 		}
 		if prec > 0 {
-			frac = fmt.Sprintf(".%0*d", digits, n) + strings.Repeat("0", prec-digits)
+			frac = b.numbers.Decimal() + fmt.Sprintf("%0*d", digits, n) + strings.Repeat("0", prec-digits)
 		}
 	}
 	s := strconv.FormatInt(abs64(sec), 10) + frac

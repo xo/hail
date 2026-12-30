@@ -163,6 +163,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 		return applet.Exit(1)
 	}
+	c.size = c.size.Localize(inv)
 	if c.inodes && c.apparent {
 		inv.Errorf("warning: options --apparent-size and -b are ineffective with --inodes")
 	}

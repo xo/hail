@@ -10,6 +10,8 @@ import (
 	"io/fs"
 	"strconv"
 	"strings"
+
+	"github.com/xo/hail/internal/numeric"
 )
 
 // This file holds --list, which follows list.c of xz. It reads the
@@ -337,11 +339,31 @@ func ratio(compressed, plain int64) string {
 	return fmt.Sprintf("%.3f", r)
 }
 
+// ratio returns the ratio of the sizes with the decimal sign of the locale,
+// for a person. The output of --robot keeps the point.
+func (x *xzer) ratio(compressed, plain int64) string {
+	return x.signs().Swap(ratio(compressed, plain))
+}
+
+// group returns v with the digits in groups, as the locale writes them.
+func (x *xzer) group(v int64) string {
+	return x.signs().Group(strconv.FormatInt(v, 10))
+}
+
+// signs returns the signs of the locale of numbers, and asks for them once.
+func (x *xzer) signs() numeric.Locale {
+	if x.numbers == nil {
+		l := x.inv.Numbers()
+		x.numbers = &l
+	}
+	return *x.numbers
+}
+
 // niceBytes writes v as niceSize, and adds the bytes from 10000 up.
-func niceBytes(v int64) string {
-	s := niceSize(v)
+func (x *xzer) niceBytes(v int64) string {
+	s := x.niceSize(v)
 	if v >= 10000 {
-		s += " (" + strconv.FormatInt(v, 10) + " B)"
+		s += " (" + x.group(v) + " B)"
 	}
 	return s
 }
@@ -352,19 +374,19 @@ func (x *xzer) listBasic(name string, f *listFile) {
 		x.headingDone = true
 		fmt.Fprintln(x.out, "Strms  Blocks   Compressed Uncompressed  Ratio  Check   Filename")
 	}
-	fmt.Fprintf(x.out, "%5d %7d  %11s  %11s  %5s  %-7s %s\n", len(f.streams), f.blockCount(), niceSize(f.size),
-		niceSize(f.plain), ratio(f.size, f.plain), checkList(f.checks(), ","), x.mask(name))
+	fmt.Fprintf(x.out, "%5s %7s  %11s  %11s  %5s  %-7s %s\n", x.group(int64(len(f.streams))), x.group(int64(f.blockCount())), x.niceSize(f.size),
+		x.niceSize(f.plain), x.ratio(f.size, f.plain), checkList(f.checks(), ","), x.mask(name))
 }
 
 // listSummary writes the lines that print_adv_helper of xz writes.
 func (x *xzer) listSummary(streams, blocks, size, plain int64, checks uint32, padding int64) {
-	fmt.Fprintf(x.out, "  %-18s %d\n", "Streams:", streams)
-	fmt.Fprintf(x.out, "  %-18s %d\n", "Blocks:", blocks)
-	fmt.Fprintf(x.out, "  %-18s %s\n", "Compressed size:", niceBytes(size))
-	fmt.Fprintf(x.out, "  %-18s %s\n", "Uncompressed size:", niceBytes(plain))
-	fmt.Fprintf(x.out, "  %-18s %s\n", "Ratio:", ratio(size, plain))
+	fmt.Fprintf(x.out, "  %-18s %s\n", "Streams:", x.group(streams))
+	fmt.Fprintf(x.out, "  %-18s %s\n", "Blocks:", x.group(blocks))
+	fmt.Fprintf(x.out, "  %-18s %s\n", "Compressed size:", x.niceBytes(size))
+	fmt.Fprintf(x.out, "  %-18s %s\n", "Uncompressed size:", x.niceBytes(plain))
+	fmt.Fprintf(x.out, "  %-18s %s\n", "Ratio:", x.ratio(size, plain))
 	fmt.Fprintf(x.out, "  %-18s %s\n", "Check:", checkList(checks, ", "))
-	fmt.Fprintf(x.out, "  %-18s %s\n", "Stream Padding:", niceBytes(padding))
+	fmt.Fprintf(x.out, "  %-18s %s\n", "Stream Padding:", x.niceBytes(padding))
 }
 
 // listAdvanced writes the tables of the file f, as print_info_adv of xz
@@ -374,8 +396,8 @@ func (x *xzer) listAdvanced(f *listFile) {
 	fmt.Fprintf(x.out, "  Streams:\n    %6s %9s %15s %15s %15s %15s  %5s  %-10s %7s\n",
 		"Stream", "Blocks", "CompOffset", "UncompOffset", "CompSize", "UncompSize", "Ratio", "Check", "Padding")
 	for i, s := range f.streams {
-		fmt.Fprintf(x.out, "    %6d %9d %15d %15d %15d %15d  %5s  %-10s %7d\n", i+1, len(s.blocks), s.offset,
-			s.plainOffset, s.size, s.plain, ratio(s.size, s.plain), checkNames[s.check], s.padding)
+		fmt.Fprintf(x.out, "    %6s %9s %15s %15s %15s %15s  %5s  %-10s %7s\n", x.group(int64(i+1)), x.group(int64(len(s.blocks))), x.group(s.offset),
+			x.group(s.plainOffset), x.group(s.size), x.group(s.plain), x.ratio(s.size, s.plain), checkNames[s.check], x.group(s.padding))
 	}
 	if f.blockCount() == 0 {
 		return
@@ -386,8 +408,8 @@ func (x *xzer) listAdvanced(f *listFile) {
 		off, plain := s.offset+12, s.plainOffset
 		for j, b := range s.blocks {
 			total := int64((b.unpadded + 3) &^ 3)
-			fmt.Fprintf(x.out, "    %6d %9d %15d %15d %15d %15d  %5s  %s\n", i+1, j+1, off, plain, total,
-				b.uncompressed, ratio(total, int64(b.uncompressed)), checkNames[s.check])
+			fmt.Fprintf(x.out, "    %6s %9s %15s %15s %15s %15s  %5s  %s\n", x.group(int64(i+1)), x.group(int64(j+1)), x.group(off), x.group(plain), x.group(total),
+				x.group(int64(b.uncompressed)), x.ratio(total, int64(b.uncompressed)), checkNames[s.check])
 			off += total
 			plain += int64(b.uncompressed)
 		}
@@ -435,10 +457,10 @@ func (x *xzer) listTotals() {
 		if t.files == 1 {
 			files = "file"
 		}
-		fmt.Fprintf(x.out, "%5d %7d  %11s  %11s  %5s  %-7s %d %s\n", t.streams, t.blocks, niceSize(t.size),
-			niceSize(t.plain), ratio(t.size, t.plain), checkList(t.checks, ","), t.files, files)
+		fmt.Fprintf(x.out, "%5s %7s  %11s  %11s  %5s  %-7s %s %s\n", x.group(t.streams), x.group(t.blocks), x.niceSize(t.size),
+			x.niceSize(t.plain), x.ratio(t.size, t.plain), checkList(t.checks, ","), x.group(t.files), files)
 	default:
-		fmt.Fprintf(x.out, "\nTotals:\n  %-18s %d\n", "Number of files:", t.files)
+		fmt.Fprintf(x.out, "\nTotals:\n  %-18s %s\n", "Number of files:", x.group(t.files))
 		x.listSummary(t.streams, t.blocks, t.size, t.plain, t.checks, t.padding)
 	}
 }

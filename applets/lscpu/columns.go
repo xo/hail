@@ -156,11 +156,11 @@ func (o *options) id(logical, raw int) string {
 }
 
 // mhz returns the frequency n, or "" when it is not known.
-func mhz(n float32) string {
+func (o *options) mhz(n float32) string {
 	if n <= 0 {
 		return ""
 	}
-	return fmt.Sprintf("%.4f", n)
+	return o.numbers.Fixed(float64(n), 4)
 }
 
 // cpuValue returns the value of the column id for the processor c, or "" when
@@ -173,7 +173,7 @@ func (m *machine) cpuValue(o *options, c *cpu, id int, f form) string {
 			text = c.typ.bogomips
 		}
 		if text != "" {
-			return fmt.Sprintf("%.2f", number(text))
+			return o.numbers.Fixed(number(text), 2)
 		}
 	case "CPU":
 		return strconv.Itoa(c.id)
@@ -212,15 +212,15 @@ func (m *machine) cpuValue(o *options, c *cpu, id int, f form) string {
 			return c.typ.microcode
 		}
 	case "MHZ":
-		return mhz(c.now())
+		return o.mhz(c.now())
 	case "SCALMHZ%":
 		if p, ok := scaling([]*cpu{c}); ok {
 			return fmt.Sprintf("%.0f%%", p)
 		}
 	case "MAXMHZ":
-		return mhz(c.maxMHz)
+		return o.mhz(c.maxMHz)
 	case "MINMHZ":
-		return mhz(c.minMHz)
+		return o.mhz(c.minMHz)
 	case "MODELNAME":
 		if c.typ != nil {
 			return c.typ.modelName
@@ -302,7 +302,7 @@ func (o *options) cacheColumnValue(list []*cache, id int) string {
 		case o.bytes:
 			return strconv.FormatUint(n, 10)
 		}
-		return smartcols.Size(n)
+		return o.numbers.Swap(smartcols.Size(n))
 	}
 	count := func(n uint64) string {
 		if n == 0 {

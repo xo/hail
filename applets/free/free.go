@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -24,9 +25,11 @@ var Free = &applet.Command{Name: "free", Run: run}
 type options struct {
 	// shift is the power of 1024, or of 1000 with si, of the unit, from
 	// 0 for bytes. human writes each value in the unit that fits it.
-	shift     int
-	si        bool
-	human     bool
+	shift int
+	si    bool
+	human bool
+	// numbers gives the decimal sign of human.
+	numbers   numeric.Locale
 	lohi      bool
 	line      bool
 	total     bool
@@ -90,6 +93,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if !ok {
 		return res
 	}
+	if o.human {
+		o.numbers = inv.Numbers()
+	}
 	if len(operands) > 0 {
 		return inv.Usage(1, "")
 	}
@@ -122,14 +128,14 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 }
 
-// seconds reads the interval of -s: digits with an optional fraction,
-// above 0.
+// seconds reads the interval of -s: digits with an optional fraction after a
+// point or a comma, above 0.
 func seconds(s string) (time.Duration, error) {
 	t := strings.TrimLeft(s, " \t\n\v\f\r")
-	if t == "" || strings.Trim(t, "+-0123456789.") != "" || strings.Count(t, ".") > 1 {
+	if t == "" || strings.Trim(t, "+-0123456789.,") != "" || strings.Count(t, ".")+strings.Count(t, ",") > 1 {
 		return 0, fmt.Errorf("seconds argument failed: '%s': Invalid argument", s)
 	}
-	v, err := strconv.ParseFloat(t, 64)
+	v, err := strconv.ParseFloat(strings.Replace(t, ",", ".", 1), 64)
 	if err != nil {
 		return 0, fmt.Errorf("seconds argument failed: '%s': Invalid argument", s)
 	}
@@ -227,7 +233,7 @@ func write(out *bufio.Writer, o *options, m meminfo) {
 func (o *options) format(kib uint64) string {
 	bytes := kib * 1024
 	if o.human {
-		return human(bytes, o.si)
+		return o.numbers.Swap(human(bytes, o.si))
 	}
 	base := uint64(1024)
 	if o.si {

@@ -173,11 +173,11 @@ func (m *machine) typeLines(s *summary, level int, t *cpuType) {
 		s.add(level, "CPU(s) scaling MHz:", fmt.Sprintf("%.0f%%", p))
 	}
 	if top, low := frequencies(t.cpus); top > 0 || low > 0 {
-		s.add(level, "CPU max MHz:", fmt.Sprintf("%.4f", top))
-		s.add(level, "CPU min MHz:", fmt.Sprintf("%.4f", low))
+		s.add(level, "CPU max MHz:", s.o.numbers.Fixed(float64(top), 4))
+		s.add(level, "CPU min MHz:", s.o.numbers.Fixed(float64(low), 4))
 	}
 	if t.bogomips != "" {
-		s.add(level, "BogoMIPS:", fmt.Sprintf("%.2f", number(t.bogomips)))
+		s.add(level, "BogoMIPS:", s.o.numbers.Fixed(number(t.bogomips), 2))
 	}
 	s.text(level, "Dispatching mode:", m.dispatching)
 	s.text(level, "Flags:", t.flags)
@@ -215,7 +215,7 @@ func (m *machine) cacheLines(s *summary) {
 		if !s.o.bytes {
 			// smartcols.Size gives one letter, and the summary has a longer
 			// unit after a blank.
-			text = smartcols.Size(size)
+			text = s.o.numbers.Swap(smartcols.Size(size))
 			unit := text[len(text)-1:]
 			if unit != "B" {
 				unit += "iB"

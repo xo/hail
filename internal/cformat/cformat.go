@@ -8,6 +8,8 @@ package cformat
 import (
 	"strconv"
 	"strings"
+
+	"github.com/xo/hail/internal/numeric"
 )
 
 // Spec holds the flags, the width and the precision of a conversion.
@@ -16,6 +18,9 @@ type Spec struct {
 	Width, Prec int
 	HasWidth    bool
 	HasPrec     bool
+	// Locale gives the decimal sign, and the sign that the flag ' puts between
+	// the thousands. The zero value is the locale C.
+	Locale numeric.Locale
 }
 
 // Has reports whether the spec has the flag c.
@@ -125,11 +130,18 @@ func signOf(spec Spec, neg bool) string {
 }
 
 // zeroPad pads the digits of a number to its precision with zeros, or to
-// its width with the flag 0, after its sign or prefix.
+// its width with the flag 0, after its sign or prefix. With the flag ', it
+// first puts the digits in groups. As in glibc, the zeros of the padding are
+// in no group, and the width counts the bytes of the signs.
 func zeroPad(spec Spec, prefix, digits string) string {
+	zeros := 0
 	if spec.HasPrec && len(digits) < spec.Prec {
-		digits = strings.Repeat("0", spec.Prec-len(digits)) + digits
+		zeros = spec.Prec - len(digits)
 	}
+	if spec.Has('\'') {
+		digits = spec.Locale.Group(digits)
+	}
+	digits = strings.Repeat("0", zeros) + digits
 	if spec.Has('0') && !spec.Has('-') && !spec.HasPrec && spec.HasWidth {
 		if n := spec.Width - len(prefix) - len(digits); n > 0 {
 			digits = strings.Repeat("0", n) + digits

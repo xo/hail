@@ -590,6 +590,7 @@ func (l *lister) setup() (ok, try bool) {
 	case o.kibi:
 		l.blocks = blocks.Size{Block: 1024, Base: 1024}
 	}
+	l.blocks, l.sizes = l.blocks.Localize(inv), l.sizes.Localize(inv)
 	// The times.
 	if o.format == formatLong {
 		style := o.timeStyle

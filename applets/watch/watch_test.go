@@ -399,3 +399,22 @@ func TestSession(t *testing.T) {
 		t.Error("the session is still open after the end of watch")
 	}
 }
+
+// TestNumeric checks the title in a locale with a comma as the decimal sign.
+func TestNumeric(t *testing.T) {
+	mem := vfs.NewMem()
+	applettest.CommaLocale(t, mem)
+	for _, seconds := range []string{"0,5", "0.5"} {
+		r := newRunner("hi\n")
+		var out bytes.Buffer
+		inv := &applet.Invocation{
+			Args: []string{"watch", "-q", "1", "-n", seconds, "x"}, Stdin: strings.NewReader("\n"), Stdout: &out, Stderr: &out,
+			FS: mem, Dir: "/", Env: append(applet.Environ{"LC_ALL=C", "TZ=UTC"}, applettest.NumericEnv(mem)...),
+			Host: applet.Host{Clock: r.clock}, Runner: r,
+		}
+		st := Watch.Run(context.Background(), inv).Status
+		if !strings.HasPrefix(out.String(), "Every 0,5s: x") || st != 0 {
+			t.Errorf("-n %s: got %q, %d", seconds, out.String(), st)
+		}
+	}
+}

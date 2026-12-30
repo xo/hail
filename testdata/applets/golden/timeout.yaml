@@ -188,3 +188,11 @@ cases:
   stdout: ""
   stderr: ""
   status: 124
+- name: times with a comma and with a point
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a time with both signs
+  stdout: ""
+  stderr: "timeout: invalid time interval '1.0,1'\nTry 'timeout --help' for more information.\n"
+  status: 125

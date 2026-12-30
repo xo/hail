@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/xo/hail/internal/numeric"
 )
 
 // The formats of the report of bash: time -p, the default, and the default
@@ -52,7 +54,7 @@ func (w stopwatch) report(s *Shell, posix, null bool) {
 	if format == "" {
 		return
 	}
-	text, bad := formatTimes(format, wall, user, sys)
+	text, bad := formatTimes(format, wall, user, sys, s.numberLocale())
 	if bad != 0 {
 		s.errorf("TIMEFORMAT: `%c': invalid format character", bad)
 		return
@@ -64,8 +66,9 @@ func (w stopwatch) report(s *Shell, posix, null bool) {
 // %P is the share of the processor, and %R, %U and %S are the times, each
 // with an optional precision of 0 to 6 digits, 3 by default, and an
 // optional l for minutes. It returns the character after a % that is no
-// escape, and then the text is not complete.
-func formatTimes(format string, wall, user, sys time.Duration) (string, byte) {
+// escape, and then the text is not complete. Each time has the decimal sign of
+// the locale l.
+func formatTimes(format string, wall, user, sys time.Duration, l numeric.Locale) (string, byte) {
 	var b strings.Builder
 	for i := 0; i < len(format); i++ {
 		c := format[i]
@@ -83,7 +86,7 @@ func formatTimes(format string, wall, user, sys time.Duration) (string, byte) {
 			if wall > 0 {
 				cpu = int64(user+sys) * 10000 / int64(wall)
 			}
-			b.WriteString(timeText(cpu/100, (cpu%100)*10000, 2, false))
+			b.WriteString(l.Swap(timeText(cpu/100, (cpu%100)*10000, 2, false)))
 			continue
 		}
 		prec, long := 3, false
@@ -110,7 +113,7 @@ func formatTimes(format string, wall, user, sys time.Duration) (string, byte) {
 			return "", format[i]
 		}
 		us := d.Microseconds()
-		b.WriteString(timeText(us/1000000, us%1000000, prec, long))
+		b.WriteString(l.Swap(timeText(us/1000000, us%1000000, prec, long)))
 	}
 	return b.String(), 0
 }

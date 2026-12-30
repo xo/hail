@@ -321,7 +321,7 @@ func (s *sorter) sortBatch(b *batch) {
 			if floats != nil {
 				var f floatKey
 				if k.general && !k.random {
-					f.class, f.v = float(line[begin:max(begin, end)])
+					f = s.o.float(line[begin:max(begin, end)])
 				}
 				floats = append(floats, f)
 			}
@@ -375,9 +375,9 @@ func (s *sorter) prefixer(k *key) func([]byte) (uint64, uint64) {
 		// the same hash compare their keys.
 		return func(key []byte) (uint64, uint64) { return prefix(s.cmp.hash(k, key)) }
 	case k.numeric:
-		return func(key []byte) (uint64, uint64) { return numericPrefix(skipBlanks(key)) }
+		return func(key []byte) (uint64, uint64) { return numericPrefix(s.o.number(skipBlanks(key))) }
 	case k.human:
-		return humanPrefix
+		return func(key []byte) (uint64, uint64) { return humanPrefix(s.o.number(skipBlanks(key))) }
 	case k.general || k.month || k.version || k.dictionary || k.printable:
 		return nil
 	case k.translate:

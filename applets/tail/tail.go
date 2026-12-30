@@ -111,7 +111,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return nil
 	}
 	sleep := func(_ *ox.Context, s string) error {
-		d, ok := seconds(s)
+		d, ok := seconds(inv.Numbers().Either(s))
 		if !ok {
 			return fail("invalid number of seconds: %s", inv.Quote(s))
 		}

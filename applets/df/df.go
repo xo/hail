@@ -172,6 +172,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		// -P takes no block size from the environment.
 		l.size = blocks.Default(inv, 1024)
 	}
+	l.size = l.size.Localize(inv)
 	if outputSet {
 		for _, o := range []struct {
 			set  bool
@@ -297,8 +298,8 @@ func (l *lister) sizeHeader() string {
 	if b%1024 == 0 {
 		base, unit = 1024, ""
 	}
-	h := blocks.Human(b, base)
-	if n, letter, ok := strings.Cut(h, ".0"); ok {
+	h := l.size.Numbers.Swap(blocks.Human(b, base))
+	if n, letter, ok := strings.Cut(h, l.size.Numbers.Decimal()+"0"); ok {
 		h = n + letter
 	}
 	return h + unit + "-blocks"
@@ -491,7 +492,7 @@ func (l *lister) add(m mount, file string, operand bool) {
 // count returns a number of inodes, in the human form with -h.
 func (l *lister) count(n uint64) string {
 	if l.size.Human {
-		return blocks.Human(n, l.size.Base)
+		return l.size.Numbers.Swap(blocks.Human(n, l.size.Base))
 	}
 	return strconv.FormatUint(n, 10)
 }

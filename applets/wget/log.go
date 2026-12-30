@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/internal/numeric"
 )
 
 // logger writes the log of wget at a level: the whole log, the lines of
@@ -16,6 +17,8 @@ type logger struct {
 	level int
 	utf8  bool
 	inv   *applet.Invocation
+	// numbers gives the decimal sign of the sizes, the speeds and the times.
+	numbers numeric.Locale
 }
 
 // verbosef writes a line of the whole log.
@@ -52,7 +55,7 @@ func (l *logger) quote(s string) string {
 
 // humanSize returns n as wget writes a size: the bytes, or a number of K,
 // M, G or T with one decimal below 10.
-func humanSize(n int64) string {
+func (l *logger) humanSize(n int64) string {
 	if n < 1024 {
 		return fmt.Sprintf("%d", n)
 	}
@@ -60,7 +63,7 @@ func humanSize(n int64) string {
 	for _, unit := range "KMGTPE" {
 		if v < 1024 || unit == 'E' {
 			if v < 10 {
-				return fmt.Sprintf("%.1f%c", v, unit)
+				return l.numbers.Swap(fmt.Sprintf("%.1f%c", v, unit))
 			}
 			return fmt.Sprintf("%.0f%c", v, unit)
 		}
@@ -71,7 +74,7 @@ func humanSize(n int64) string {
 
 // rate returns the speed of n bytes in d, as wget writes it: "4.85 MB/s",
 // or "4.85M" when short is true, for the meter.
-func rate(n int64, d time.Duration, short bool) string {
+func (l *logger) rate(n int64, d time.Duration, short bool) string {
 	secs := d.Seconds()
 	if secs <= 0 {
 		secs = 1e-6
@@ -92,20 +95,20 @@ func rate(n int64, d time.Duration, short bool) string {
 		prec = 1
 	}
 	if short {
-		return fmt.Sprintf("%4.*f%s", prec, v, shorts[i])
+		return l.numbers.Swap(fmt.Sprintf("%4.*f%s", prec, v, shorts[i]))
 	}
-	return fmt.Sprintf("%.*f %s", prec, v, units[i])
+	return l.numbers.Swap(fmt.Sprintf("%.*f %s", prec, v, units[i]))
 }
 
 // wallTime returns the time d, as wget writes a time of the clock: in
 // seconds below a minute, and in minutes and seconds above.
-func wallTime(d time.Duration) string {
+func (l *logger) wallTime(d time.Duration) string {
 	s := d.Seconds()
 	switch {
 	case s < 0.05:
 		return "0s"
 	case s < 60:
-		return fmt.Sprintf("%.1fs", s)
+		return l.numbers.Fixed(s, 1) + "s"
 	case s < 3600:
 		return fmt.Sprintf("%dm %ds", int(s)/60, int(s)%60)
 	}
@@ -166,9 +169,9 @@ func (m *meter) add(n int64, now time.Time) {
 			at := (m.start/1024 + m.dots) * 1024
 			d := now.Sub(m.t0)
 			if m.total > 0 {
-				_, _ = fmt.Fprintf(m.l.w, "%3d%% %s %s", at*100/m.total, rate(m.done, d, true), eta(m.total-at, m.done, d))
+				_, _ = fmt.Fprintf(m.l.w, "%3d%% %s %s", at*100/m.total, m.l.rate(m.done, d, true), eta(m.total-at, m.done, d))
 			} else {
-				_, _ = fmt.Fprintf(m.l.w, " %s", rate(m.done, d, true))
+				_, _ = fmt.Fprintf(m.l.w, " %s", m.l.rate(m.done, d, true))
 			}
 			m.line(m.start/1024 + m.dots)
 		}
@@ -196,7 +199,7 @@ func (m *meter) finish(now time.Time) {
 		pct = "100%"
 	}
 	d := now.Sub(m.t0)
-	_, _ = fmt.Fprintf(m.l.w, "%s%s %s=%s\n", b.String(), pct, rate(m.done, d, true), shortSecs(d))
+	_, _ = fmt.Fprintf(m.l.w, "%s%s %s=%s\n", b.String(), pct, m.l.rate(m.done, d, true), m.l.shortSecs(d))
 }
 
 // eta returns the time that left bytes take at the speed of done bytes in
@@ -218,10 +221,10 @@ func eta(left, done int64, d time.Duration) string {
 }
 
 // shortSecs returns d as the meter writes the time that a fetch took.
-func shortSecs(d time.Duration) string {
+func (l *logger) shortSecs(d time.Duration) string {
 	s := d.Seconds()
 	if s < 0.1 {
 		return "0s"
 	}
-	return fmt.Sprintf("%.1fs", s)
+	return l.numbers.Fixed(s, 1) + "s"
 }

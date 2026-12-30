@@ -253,3 +253,14 @@ func TestErrors(t *testing.T) {
 		t.Errorf("w: got %q, %q, %d; want %q", out, errText, st, want)
 	}
 }
+
+// TestNumeric checks the load in a locale with a comma as the decimal sign.
+func TestNumeric(t *testing.T) {
+	needUtmp(t)
+	mem := base(t)
+	applettest.CommaLocale(t, mem)
+	const want = " 06:31:39 up  3:25,  5 users,  load average: 0,50, 1,25, 2,00\n"
+	if out, errText, st := run(Uptime, mem, applettest.NumericEnv(mem), "uptime"); out != want || errText != "" || st != 0 {
+		t.Errorf("got %q, %q, %d, want %q", out, errText, st, want)
+	}
+}

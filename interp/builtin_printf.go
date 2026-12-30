@@ -18,6 +18,7 @@ import (
 	"github.com/xo/hail/expand"
 	"github.com/xo/hail/internal/cformat"
 	"github.com/xo/hail/internal/ldouble"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/hail/syntax"
 )
 
@@ -385,9 +386,7 @@ func (p *printer) spec(f string) (int, bool) {
 	i := 1
 	var flags string
 	for i < len(f) && strings.IndexByte("-+ #0'", f[i]) >= 0 {
-		if f[i] != '\'' {
-			flags += string(f[i])
-		}
+		flags += string(f[i])
 		i++
 	}
 	// A width or a precision past the range of an int of C is an error, as
@@ -470,6 +469,9 @@ func (p *printer) spec(f string) (int, bool) {
 		}
 	}
 	spec := cformat.Spec{Flags: flags, Width: width, HasWidth: hasWidth, Prec: prec, HasPrec: hasPrec}
+	if strings.IndexByte("eEfFgGaA", conv) >= 0 || spec.Has('\'') {
+		spec.Locale = p.s.numberLocale()
+	}
 	switch conv {
 	case 'd', 'i':
 		p.pad(spec, cformat.Int(spec, p.intArg()))
@@ -480,7 +482,7 @@ func (p *printer) spec(f string) (int, bool) {
 		if !longDouble && p.s.opts.on("posix") {
 			kind = ldouble.Double
 		}
-		v, nan := p.floatArg(kind)
+		v, nan := p.floatArg(kind, spec.Locale)
 		if nan {
 			p.out.WriteString(ldouble.FormatNaN(spec, conv, v.Signbit()))
 			break
@@ -828,8 +830,8 @@ func isDigitOf(c byte, base int) bool {
 // floatArg reads the next argument as a floating point number of the kind
 // kind, as getfloatmax and getdouble of bash do. nan is true for a value
 // that is not a number, such as "nan", and the value then holds only its
-// sign.
-func (p *printer) floatArg(kind ldouble.Kind) (v *big.Float, nan bool) {
+// sign. The number has the decimal sign of the locale l.
+func (p *printer) floatArg(kind ldouble.Kind, l numeric.Locale) (v *big.Float, nan bool) {
 	a, ok := p.arg()
 	if !ok {
 		return ldouble.New(), false
@@ -838,7 +840,8 @@ func (p *printer) floatArg(kind ldouble.Kind) (v *big.Float, nan bool) {
 		n, _ := p.parseInt(a)
 		return ldouble.New().SetInt64(n), false
 	}
-	v, n, err := kind.Scan(a)
+	v, n, err := kind.Scan(l.Swap(a))
+	n = l.Offset(a, n)
 	msg := ""
 	switch {
 	case n == 0 || n < len(a):

@@ -13,6 +13,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/argmatch"
+	"github.com/xo/hail/internal/numeric"
 )
 
 // Size is a block size: the unit that a program writes sizes in.
@@ -25,6 +26,17 @@ type Size struct {
 	Base uint64
 	// Suffix follows each size, as "K" does for --block-size=K.
 	Suffix string
+	// Group puts the digits of a size in groups, as --block-size="'1" asks.
+	Group bool
+	// Numbers holds the signs of the locale of numbers. See [Size.Localize].
+	Numbers numeric.Locale
+}
+
+// Localize returns s with the signs of the locale of inv, for a program that
+// writes sizes.
+func (s Size) Localize(inv *applet.Invocation) Size {
+	s.Numbers = inv.Numbers()
+	return s
 }
 
 // ErrInvalid, ErrSuffix and ErrTooLarge are the errors of [Parse]. A
@@ -59,8 +71,8 @@ const spaces = " \t\n\v\f\r"
 // as 1K, 1KiB or 1KB, with K, M, G, T, P, E, Z or Y. The number is read as
 // strtoumax(3) reads it in base 0: after spaces and a +, as hexadecimal
 // after 0x and octal after 0. A suffix without a number, such as K or MB,
-// also follows each size. A leading ' asks to group the digits, which the
-// C locale does not do.
+// also follows each size. A leading ' asks to group the digits, as the locale
+// does.
 func Parse(s string) (Size, error) {
 	sz, _, err := parse(s)
 	return sz, err
@@ -87,7 +99,12 @@ func ParseEnv(s string) (Size, bool) {
 // also returns the number that strtoumax and the suffix gave before the
 // error, or 0 for none.
 func parse(s string) (sz Size, n uint64, err error) {
-	s = strings.TrimPrefix(s, "'")
+	s, group := strings.CutPrefix(s, "'")
+	if group {
+		sz, n, err = parse(s)
+		sz.Group = true
+		return sz, n, err
+	}
 	if s == "" {
 		return Size{}, 0, ErrInvalid
 	}
@@ -252,7 +269,7 @@ func Default(inv *applet.Invocation, def uint64) Size {
 // blocks that n fills, rounded up, or the human size.
 func (s Size) Format(n uint64) string {
 	if s.Human {
-		return Human(n, s.Base)
+		return s.Numbers.Swap(Human(n, s.Base))
 	}
 	block := s.Block
 	if block == 0 {
@@ -262,7 +279,11 @@ func (s Size) Format(n uint64) string {
 	if n%block != 0 {
 		q++
 	}
-	return strconv.FormatUint(q, 10) + s.Suffix
+	text := strconv.FormatUint(q, 10)
+	if s.Group {
+		text = s.Numbers.Group(text)
+	}
+	return text + s.Suffix
 }
 
 // Human returns the size n, in bytes, with the suffix of a power of base,

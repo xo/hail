@@ -189,7 +189,7 @@ func TestSecondsBeforeEpoch(t *testing.T) {
 		{".1", -1, 0, "-1.0"},
 	}
 	for _, test := range tests {
-		var b strings.Builder
+		var b output
 		seconds(&b, test.flags, time.Unix(test.sec, test.nsec))
 		if got := b.String(); got != test.want {
 			t.Errorf("seconds(%q, %d, %d) = %q, want %q", test.flags, test.sec, test.nsec, got, test.want)

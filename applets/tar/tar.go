@@ -61,7 +61,10 @@ type options struct {
 	// sameOwner gives each file the owner of the archive.
 	sameOwner bool
 	format    string
-	keepOld   bool
+	// old says what tar does with a file in the place of a member, and
+	// existing is the option that chose it.
+	old       oldFiles
+	existing  string
 	touch     bool
 	deref     bool
 	absolute  bool
@@ -73,9 +76,25 @@ type options struct {
 	hasMtime  bool
 	// interactive asks before each member, for -w.
 	interactive bool
-	// old is set for -o.
-	old bool
+	// oldOwner is set for -o.
+	oldOwner bool
 }
+
+// oldFiles is what an extraction does with a file in the place of a member.
+type oldFiles int
+
+const (
+	// oldReplace removes the file before tar writes the member, the default.
+	oldReplace oldFiles = iota
+	// oldKeep keeps the file, and is an error.
+	oldKeep
+	// oldSkip keeps the file.
+	oldSkip
+	// oldOverwrite writes the member into the file.
+	oldOverwrite
+	// oldUnlink removes the file before tar looks at the member.
+	oldUnlink
+)
 
 // tarrer holds the state of one run of tar.
 type tarrer struct {
@@ -160,6 +179,16 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			o.preserve, o.sameOwner = true, true
 		}
 	}
+	existing := func(name string, old oldFiles) func(*ox.Context) error {
+		return func(*ox.Context) error {
+			if o.existing != "" && o.old != old {
+				inv.Usage(statusFail, "'--%s' cannot be used with '--%s'", name, o.existing)
+				return &applet.Stop{Status: statusFail}
+			}
+			o.old, o.existing = old, name
+			return nil
+		}
+	}
 	args, bad := oldStyle(inv.Args)
 	if bad != "" {
 		inv.Errorf("Old option '%s' requires an argument.", bad)
@@ -214,13 +243,15 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				Bool("numeric-owner", "use the numbers of the owner and the group, and not the names", ox.Bind(&o.numericOwner)).
 				String("format", "write the archive in FORMAT: gnu, oldgnu, ustar, posix or v7", ox.Short("H"), ox.Spec("FORMAT"), ox.Bind(&o.format)).
 				String("sort", "the order of the names in a folder: name, the only order", ox.Spec("ORDER")).
-				Bool("keep-old-files", "do not replace a file that exists, and fail", ox.Short("k"), ox.Bind(&o.keepOld)).
-				Hook("overwrite", "replace a file that exists, the default", func(*ox.Context) { o.keepOld = false }).
+				Hook("keep-old-files", "do not replace a file that exists, and fail", existing("keep-old-files", oldKeep), ox.Short("k")).
+				Hook("skip-old-files", "do not replace a file that exists", existing("skip-old-files", oldSkip)).
+				Hook("overwrite", "write into a file that exists, and do not make a new one", existing("overwrite", oldOverwrite)).
+				Hook("unlink-first", "remove a file that exists before the extraction of a member", existing("unlink-first", oldUnlink), ox.Short("U")).
 				Bool("touch", "do not extract the times of the files", ox.Short("m"), ox.Bind(&o.touch)).
 				Bool("interactive", "ask before each file", ox.Short("w"), ox.Bind(&o.interactive)).
 				Bool("confirmation", "the same as --interactive", ox.Bind(&o.interactive)).
 				Bool("seek", "the archive can be read from any place, which tar finds on its own", ox.Short("n")).
-				Hook("old-owner", "extract the files as the user who runs tar, or create an archive in the format v7", func(*ox.Context) { o.old = true }, ox.Short("o"), ox.ShortOnly()).
+				Hook("old-owner", "extract the files as the user who runs tar, or create an archive in the format v7", func(*ox.Context) { o.oldOwner = true }, ox.Short("o"), ox.ShortOnly()).
 				Bool("dereference", "store the files that symbolic links point to", ox.Short("h"), ox.Bind(&o.deref)).
 				Bool("absolute-names", "keep a leading / in the names", ox.Short("P"), ox.Bind(&o.absolute)).
 				String("blocking-factor", "write records of BLOCKS blocks of 512 bytes, 20 by default", ox.Short("b"), ox.Spec("BLOCKS"), ox.Bind(&o.blockText)),
@@ -241,7 +272,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	t := &tarrer{ctx: ctx, inv: inv, o: o, removed: map[string]bool{}, waiting: map[string]int{}, width: 19}
 	t.loc = inv.Zone()
-	if o.old {
+	if o.oldOwner {
 		if o.op == 'x' {
 			o.sameOwner = false
 		} else {

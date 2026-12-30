@@ -134,7 +134,7 @@ func (o *options) value(m *memory, b *blocks, id int) string {
 		if o.bytes {
 			return strconv.FormatUint(b.count*m.blockSize, 10)
 		}
-		return smartcols.Size(b.count * m.blockSize)
+		return o.numbers.Swap(smartcols.Size(b.count * m.blockSize))
 	case colState:
 		return b.state
 	case colRemovable:

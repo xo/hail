@@ -253,6 +253,12 @@ cases:
       - {path: "a", dir: true}
       - {path: "a/b", dir: true}
       - {path: "a/b/c", data: "hi\n"}
+  - name: "the last minute"
+    args: ["find", "a", "-mmin", "-1", "-name", "c"]
+    files:
+      - {path: "a", dir: true}
+      - {path: "a/b", dir: true}
+      - {path: "a/b/c", data: "hi\n"}
   - name: "an invalid mtime"
     args: ["find", "a", "-mtime", "x"]
     files:
@@ -900,3 +906,38 @@ cases:
       - {path: aa, data: ""}
       - {path: "a{2}", data: ""}
       - {path: aaa, data: ""}
+  # A locale with a comma (W328). The file is the category LC_NUMERIC of a
+  # locale of glibc with the decimal sign "," and "." between the thousands.
+  - name: "a time test with a comma"
+    args: ["find", "f", "-mmin", "+1,5"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    notree: true
+    skipos: &numericos {darwin: "the locale is one of glibc", windows: "the locale is one of glibc", freebsd: "the locale is one of glibc", netbsd: "the locale is one of glibc", openbsd: "the locale is one of glibc", js: "the locale is one of glibc", wasip1: "the locale is one of glibc"}
+    skiprealos: *numericos
+    files:
+      - {path: loc, dir: true}
+      - {path: loc/de_DE.UTF-8, dir: true}
+      - {path: loc/de_DE.UTF-8/LC_NUMERIC, data64: "FBEDIAYAAAAgAAAAIgAAACQAAAAoAAAALAAAADAAAAAsAC4AAwMAACwAAAAuAAAAVVRGLTgA"}
+      - {path: f, data: "x\n", mtime: "2020-01-01T00:00:00.123456789Z"}
+  - name: "a time test with a point"
+    args: ["find", "f", "-mmin", "+1.5"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    notree: true
+    skipos: *numericos
+    skiprealos: *numericos
+    files:
+      - {path: loc, dir: true}
+      - {path: loc/de_DE.UTF-8, dir: true}
+      - {path: loc/de_DE.UTF-8/LC_NUMERIC, data64: "FBEDIAYAAAAgAAAAIgAAACQAAAAoAAAALAAAADAAAAAsAC4AAwMAACwAAAAuAAAAVVRGLTgA"}
+      - {path: f, data: "x\n", mtime: "2020-01-01T00:00:00.123456789Z"}
+  - name: "-used with a point"
+    args: ["find", "f", "-used", "1.5"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    notree: true
+    skipos: *numericos
+    skiprealos: *numericos
+    files:
+      - {path: loc, dir: true}
+      - {path: loc/de_DE.UTF-8, dir: true}
+      - {path: loc/de_DE.UTF-8/LC_NUMERIC, data64: "FBEDIAYAAAAgAAAAIgAAACQAAAAoAAAALAAAADAAAAAsAC4AAwMAACwAAAAuAAAAVVRGLTgA"}
+      - {path: f, data: "x\n", mtime: "2020-01-01T00:00:00.123456789Z"}

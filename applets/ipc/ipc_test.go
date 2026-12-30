@@ -113,7 +113,7 @@ func run(cmd *applet.Command, mem *vfs.Mem, host applet.Host, args ...string) (s
 	var stdout, stderr bytes.Buffer
 	inv := &applet.Invocation{
 		Args: append([]string{cmd.Name}, args...), Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: &stderr,
-		FS: mem, Dir: "/", Env: applet.Environ{"LC_ALL=C", "TZ=UTC"}, Host: host, Applet: cmd.Name,
+		FS: mem, Dir: "/", Env: append(applet.Environ{"LC_ALL=C", "TZ=UTC"}, applettest.NumericEnv(mem)...), Host: host, Applet: cmd.Name,
 	}
 	var st int
 	if cmd == Ipcs {
@@ -212,5 +212,15 @@ func TestIpcrm(t *testing.T) {
 		if stdout != test.stdout || stderr != test.stderr || st != test.status || !slices.Equal(fake.removed, test.removed) {
 			t.Errorf("%v:\ngot  %q, %q, %d, %v\nwant %q, %q, %d, %v", test.args, stdout, stderr, st, fake.removed, test.stdout, test.stderr, test.status, test.removed)
 		}
+	}
+}
+
+// TestNumeric checks the sizes in a locale with a comma as the decimal sign.
+func TestNumeric(t *testing.T) {
+	mem, host := memHost(t, files)
+	applettest.CommaLocale(t, mem)
+	stdout, stderr, st := run(Ipcs, mem, host, "--human")
+	if !strings.Contains(stdout, " 1,5K ") || !strings.Contains(stdout, " 1,5M ") || strings.Contains(stdout, "1.5") || stderr != "" || st != 0 {
+		t.Errorf("got status %d, %q, %q", st, stdout, stderr)
 	}
 }

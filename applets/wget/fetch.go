@@ -736,11 +736,11 @@ func (j *job) save(resp *response, t *target, target string, rangeFrom int64) ou
 		if resp.length >= 0 {
 			b.WriteString(strconv.FormatInt(total, 10))
 			if total >= 1024 {
-				fmt.Fprintf(&b, " (%s)", humanSize(total))
+				fmt.Fprintf(&b, " (%s)", w.log.humanSize(total))
 			}
 			if start > 0 {
 				if resp.length >= 1024 {
-					fmt.Fprintf(&b, ", %d (%s) remaining", resp.length, humanSize(resp.length))
+					fmt.Fprintf(&b, ", %d (%s) remaining", resp.length, w.log.humanSize(resp.length))
 				} else {
 					fmt.Fprintf(&b, ", %d remaining", resp.length)
 				}
@@ -824,7 +824,7 @@ func (j *job) save(resp *response, t *target, target string, rangeFrom int64) ou
 		j.status = exitIO
 		return outDone
 	case rerr != nil:
-		w.log.verbosef("\n%s (%s) - Read error at byte %d", w.stamp(), rate(got, elapsed, false), start+got)
+		w.log.verbosef("\n%s (%s) - Read error at byte %d", w.stamp(), w.log.rate(got, elapsed, false), start+got)
 		if total >= 0 {
 			w.log.verbosef("/%d", total)
 		}
@@ -837,9 +837,9 @@ func (j *job) save(resp *response, t *target, target string, rangeFrom int64) ou
 		sizes += "/" + strconv.FormatInt(total, 10)
 	}
 	if o.outputSet && o.output == "-" {
-		w.log.verbosef("\n%s (%s) - written to stdout [%s]\n\n", w.stamp(), rate(got, elapsed, false), sizes)
+		w.log.verbosef("\n%s (%s) - written to stdout [%s]\n\n", w.stamp(), w.log.rate(got, elapsed, false), sizes)
 	} else {
-		w.log.verbosef("\n%s (%s) - %s saved [%s]\n\n", w.stamp(), rate(got, elapsed, false), w.log.quote(f.name), sizes)
+		w.log.verbosef("\n%s (%s) - %s saved [%s]\n\n", w.stamp(), w.log.rate(got, elapsed, false), w.log.quote(f.name), sizes)
 	}
 	w.log.onlyNVf("%s URL:%s [%s] -> \"%s\" [1]\n", w.stamp(), t.text(false), sizes, f.display)
 	if f.path != "" && !o.noServerTS {

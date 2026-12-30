@@ -368,8 +368,7 @@ func TestExtractInside(t *testing.T) {
 		{"file, folder", []entry{{"x", file, 0o644, ""}, {"x/", dir, 0o755, ""}}, "", "x drwxr-xr-x"},
 		{"link, folder without a slash", []entry{{"x", symlink, 0o777, "../secret"}, {"./x", dir, 0o777, ""}}, "", "x drwxrwxrwx"},
 		{"link, file", []entry{{"x", symlink, 0o777, "../secret"}, {"x", file, 0o644, ""}}, "", "x -rw-r--r--"},
-		// GNU tar keeps the first of two links.
-		{"two links", []entry{{"x", symlink, 0o777, "../out"}, {"x", symlink, 0o777, "../secret"}}, "", "x -> ../secret"},
+		{"two links", []entry{{"x", symlink, 0o777, "../out"}, {"x", symlink, 0o777, "../secret"}}, "", "x -> ../out"},
 		{"hard link to a link", []entry{{"x", symlink, 0o777, "../secret"}, {"y", hard, 0, "x"}}, "", "x -> ../secret, y -> ../secret"},
 		{"old link to a file", []entry{{"x/", dir, 0o777, ""}}, "../secret", "x drwxrwxrwx"},
 		{"old link to a folder", []entry{{"x/", dir, 0o777, ""}}, "../out", "x drwxrwxrwx"},
@@ -447,6 +446,77 @@ func TestExtractInside(t *testing.T) {
 			for name, want := range map[string]fs.FileMode{"secret": 0o600, "out": 0o700} {
 				if fi, err := fs.Stat(mem, name); err != nil || fi.Mode().Perm() != want {
 					t.Errorf("%s, root %t: %s has the mode %v, %v", test.name, root, name, fi.Mode(), err)
+				}
+			}
+		}
+	}
+}
+
+// TestExtractOptionsInside extracts archives that try to leave the folder with
+// each option for a file that is there before, and checks that nothing outside
+// changes.
+func TestExtractOptionsInside(t *testing.T) {
+	const (
+		file    = stdtar.TypeReg
+		dir     = stdtar.TypeDir
+		symlink = stdtar.TypeSymlink
+		hard    = stdtar.TypeLink
+	)
+	archives := map[string][]stdtar.Header{
+		"through a link to a folder": {{Name: "x", Typeflag: symlink, Linkname: "../out"}, {Name: "x/new", Typeflag: file, Size: 4}},
+		"through a link to a file":   {{Name: "x", Typeflag: symlink, Linkname: "../secret"}, {Name: "x", Typeflag: file, Size: 4}},
+		"through the first link":     {{Name: "x", Typeflag: symlink, Linkname: "../out"}, {Name: "x", Typeflag: symlink, Linkname: "../secret"}, {Name: "x/new", Typeflag: file, Size: 4}},
+		"through a hard link":        {{Name: "x", Typeflag: symlink, Linkname: "../secret"}, {Name: "y", Typeflag: hard, Linkname: "x"}, {Name: "y", Typeflag: file, Size: 4}},
+		"through a folder":           {{Name: "x", Typeflag: symlink, Linkname: "../out"}, {Name: "x/", Typeflag: dir, Mode: 0o777}, {Name: "x/new", Typeflag: file, Size: 4}},
+		"with ..":                    {{Name: "../secret", Typeflag: file, Size: 4}},
+		"over an old link":           {{Name: "old", Typeflag: file, Size: 4}},
+	}
+	for name, headers := range archives {
+		for _, option := range []string{"--overwrite", "--unlink-first", "--keep-old-files", "--skip-old-files"} {
+			for _, uid := range []int{0, 1000} {
+				var buf bytes.Buffer
+				tw := stdtar.NewWriter(&buf)
+				for _, h := range headers {
+					h.Mode |= 0o644
+					if err := tw.WriteHeader(&h); err != nil {
+						t.Fatal(err)
+					}
+					if h.Size > 0 {
+						if _, err := tw.Write([]byte("evil")); err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
+				if err := tw.Close(); err != nil {
+					t.Fatal(err)
+				}
+				mem := vfs.NewMemAs(uid, uid, nil)
+				for _, err := range []error{mem.Mkdir("w", 0o755), mem.Mkdir("out", 0o700), vfs.Symlink(mem, "../secret", "w/old")} {
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				f, err := vfs.OpenFile(mem, "secret", vfs.O_WRONLY|vfs.O_CREATE, 0o600)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := f.Write([]byte("good")); err != nil {
+					t.Fatal(err)
+				}
+				if err := f.Close(); err != nil {
+					t.Fatal(err)
+				}
+				inv := &applet.Invocation{
+					Args: []string{"tar", "-xf", "-", option}, Stdin: &buf, Stdout: io.Discard, Stderr: io.Discard,
+					FS: mem, Dir: "/w", Umask: 0o022, Host: applet.SystemHost(), Applet: "tar",
+				}
+				Tar.Run(context.Background(), inv)
+				secret, err := fs.ReadFile(mem, "secret")
+				if err != nil || string(secret) != "good" {
+					t.Errorf("%s, %s, user %d: the file outside holds %q, %v", name, option, uid, secret, err)
+				}
+				if list, err := fs.ReadDir(mem, "out"); err != nil || len(list) > 0 {
+					t.Errorf("%s, %s, user %d: the folder outside holds %v, %v", name, option, uid, list, err)
 				}
 			}
 		}

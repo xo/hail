@@ -257,6 +257,9 @@ type Shell struct {
 	secondsBase int64
 	// zone is the time zone of $TZ, as it was last read.
 	zone zoneCache
+	// numbers holds the signs of the locale of numbers, as they were last
+	// read.
+	numbers numberState
 	// bashPid is $BASHPID. pids makes it up for a subshell, which has no
 	// process of its own (D6).
 	bashPid int
@@ -636,6 +639,7 @@ func (s *Shell) initVars(cfg Config) {
 	} else {
 		s.setVar("BASH", cfg.Path)
 	}
+	s.localeStarted()
 	// bash starts in the POSIX mode with either in its environment. With
 	// POSIX_PEDANTIC only, it sets POSIXLY_CORRECT to y.
 	if _, ok := s.vars.get("POSIXLY_CORRECT"); ok {

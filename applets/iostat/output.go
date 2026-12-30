@@ -409,5 +409,5 @@ func (r *report) number(v float64, width int, kind sysstat.Kind, s style) {
 			suffix = letters[step : step+1]
 		}
 	}
-	r.out.WriteString(r.colors.Number(fmt.Sprintf(" %*.*f", width-1, dec, v), v, kind) + suffix)
+	r.out.WriteString(r.colors.Number(r.numbers.Swap(fmt.Sprintf(" %*.*f", width-1, dec, v)), v, kind) + suffix)
 }

@@ -120,6 +120,10 @@ func builtinUnset(s *Shell, args []string) (int, error) {
 				continue
 			}
 			delete(s.funcs, name)
+			if isLocaleVar(name) {
+				// bash sets the locale again, also when nothing changes.
+				s.localeChanged(name)
+			}
 			continue
 		}
 		unset := s.vars.unset
@@ -146,6 +150,8 @@ func builtinUnset(s *Shell, args []string) (int, error) {
 		} else if name == "IGNOREEOF" {
 			// With no IGNOREEOF, ignoreeof is off, as in bash.
 			s.opts.set["ignoreeof"] = false
+		} else if isLocaleVar(name) {
+			s.localeChanged(name)
 		} else if name == "POSIXLY_CORRECT" {
 			// So is the POSIX mode with no POSIXLY_CORRECT, unless a
 			// variable of a scope around it is still set.

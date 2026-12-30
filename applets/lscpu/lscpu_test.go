@@ -8,6 +8,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -93,7 +94,7 @@ func runLscpu(mem *vfs.Mem, host applet.Host, args ...string) (string, string, i
 	var stdout, stderr bytes.Buffer
 	inv := &applet.Invocation{
 		Args: append([]string{"lscpu"}, args...), Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: &stderr,
-		FS: mem, Dir: "/", Env: applet.Environ{"LC_ALL=C.UTF-8"}, Host: host,
+		FS: mem, Dir: "/", Env: append(applet.Environ{"LC_ALL=C.UTF-8"}, applettest.NumericEnv(mem)...), Host: host,
 	}
 	st := Lscpu.Run(context.Background(), inv).Status
 	return stdout.String(), stderr.String(), st
@@ -348,4 +349,44 @@ func TestSets(t *testing.T) {
 	if s := parseMask("00000001,00000000\n"); s.list() != "32" {
 		t.Errorf("got %q, want 32", s.list())
 	}
+}
+
+// TestNumeric checks the decimal sign of a locale with a comma. JSON keeps the
+// point.
+func TestNumeric(t *testing.T) {
+	mem := vfs.NewMem()
+	readTree(t, mem, "root", "vm")
+	host := applet.Host{System: fakeSystem("x86_64")}
+	plain, _, _ := runLscpu(mem, host, "--sysroot", "/root")
+	mhz, _, _ := runLscpu(mem, host, "--sysroot", "/root", "-e=CPU,MHZ")
+	asJSON, _, _ := runLscpu(mem, host, "--sysroot", "/root", "-J")
+	applettest.CommaLocale(t, mem)
+	for _, tt := range []struct {
+		args []string
+		want string
+	}{
+		{nil, commas(plain)},
+		{[]string{"-e=CPU,MHZ"}, commas(mhz)},
+		{[]string{"-J"}, asJSON},
+	} {
+		stdout, stderr, st := runLscpu(mem, host, append([]string{"--sysroot", "/root"}, tt.args...)...)
+		if stdout != tt.want || stderr != "" || st != 0 {
+			t.Errorf("%q: got status %d, %q\n%s\nwant\n%s", tt.args, st, stderr, stdout, tt.want)
+		}
+	}
+	if !strings.Contains(commas(plain), ",") || !strings.Contains(asJSON, ".") {
+		t.Error("the machine has no number with a decimal sign")
+	}
+}
+
+// commas returns the text with a comma in place of the point of each number,
+// except in the name of a model, which is a text.
+func commas(text string) string {
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		if !strings.HasPrefix(line, "Model name:") {
+			lines[i] = regexp.MustCompile(`(\d)\.(\d)`).ReplaceAllString(line, "$1,$2")
+		}
+	}
+	return strings.Join(lines, "\n")
 }

@@ -20,6 +20,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/smartcols"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -28,6 +29,9 @@ var Lsmem = &applet.Command{Name: "lsmem", Run: run}
 
 // options holds the flags of lsmem.
 type options struct {
+	// numbers gives the decimal sign of the text. It is a point in JSON.
+	numbers numeric.Locale
+
 	all, bytes, noHeadings bool
 	json, pairs, raw       bool
 	outputAll              bool
@@ -112,6 +116,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	})
 	if !ok {
 		return res
+	}
+	if !o.json {
+		o.numbers = inv.Numbers()
 	}
 	if len(operands) > 0 {
 		return inv.Usage(1, "bad usage")
@@ -204,7 +211,7 @@ func (o *options) writeSummary(w *bufio.Writer, m *memory) {
 		if o.bytes {
 			fmt.Fprintf(w, "%-32s %15d\n", name, int64(n))
 		} else {
-			fmt.Fprintf(w, "%-32s %5s\n", name, smartcols.Size(n))
+			fmt.Fprintf(w, "%-32s %5s\n", name, o.numbers.Swap(smartcols.Size(n)))
 		}
 	}
 	var online, offline uint64

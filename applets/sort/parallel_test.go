@@ -67,7 +67,7 @@ func TestPrefixes(t *testing.T) {
 		}{
 			{"bytes", prefix, bytes.Compare(a, b)},
 			{"-f", upperPrefix, text(f, a, b)},
-			{"-n", numericPrefix, numeric(a, b)},
+			{"-n", numericPrefix, compareNumbers(a, b)},
 			{"-h", humanPrefix, c.key(human, a, b)},
 		}
 		for _, ch := range checks {

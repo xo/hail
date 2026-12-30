@@ -253,7 +253,8 @@ func Line(ctx context.Context, inv *applet.Invocation, up float64, pretty bool) 
 	}
 	fmt.Fprintf(&b, ", %2d %s,  ", users, unit)
 	av, _ := load(inv)
-	fmt.Fprintf(&b, "load average: %.2f, %.2f, %.2f", av[0], av[1], av[2])
+	l := inv.Numbers()
+	b.WriteString("load average: " + l.Fixed(av[0], 2) + ", " + l.Fixed(av[1], 2) + ", " + l.Fixed(av[2], 2))
 	return b.String()
 }
 
@@ -272,7 +273,7 @@ func raw(ctx context.Context, inv *applet.Invocation) int {
 		inv.Errorf("procps_loadavg")
 		return 1
 	}
-	if _, err := fmt.Fprintf(inv.Stdout, "%d %f %d %.2f %.2f %.2f\n", now, up, users, av[0], av[1], av[2]); err != nil {
+	if _, err := fmt.Fprint(inv.Stdout, inv.Numbers().Swap(fmt.Sprintf("%d %f %d %.2f %.2f %.2f\n", now, up, users, av[0], av[1], av[2]))); err != nil {
 		return inv.WriteError(err).Status
 	}
 	return 0

@@ -16,6 +16,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/sysstat"
+	"github.com/xo/hail/internal/numeric"
 )
 
 // Iostat is the applet iostat.
@@ -130,7 +131,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			return inv.Usage(1, "")
 		}
 	}
-	r := &report{ctx: ctx, inv: inv, o: o, out: bufio.NewWriter(inv.Stdout), colors: sysstat.NewPalette(inv)}
+	r := &report{ctx: ctx, inv: inv, o: o, out: bufio.NewWriter(inv.Stdout), colors: sysstat.NewPalette(inv), numbers: inv.Numbers()}
 	if o.persistent != "" && !r.readPersistent() {
 		fmt.Fprintln(inv.Stderr, "Invalid type of persistent device name")
 		return applet.Exit(1)
@@ -316,7 +317,9 @@ type report struct {
 	host   sysstat.Host
 	out    *bufio.Writer
 	colors sysstat.Palette
-	names  names
+	// numbers gives the decimal sign of the text. JSON has a point.
+	numbers numeric.Locale
+	names   names
 	// last holds the last counters of each device, which can go away and
 	// come back.
 	last    map[string]counters

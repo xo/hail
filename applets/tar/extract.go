@@ -13,6 +13,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/xo/hail/applet"
@@ -110,6 +111,9 @@ type symlink struct {
 	// placeholder that holds its place.
 	member string
 	id     [2]uint64
+	// outside is true for a target that can lead out of the folder of the
+	// extraction: one that starts with / or holds "..".
+	outside bool
 }
 
 // dirTime is a folder whose mode and time tar sets at the end of an
@@ -448,15 +452,20 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 	if !t.o.preserve {
 		mode = mode.Perm() &^ t.inv.Umask
 	}
+	if t.o.old == oldUnlink && !t.unlinkFirst(fsys, rel, name) {
+		return nil
+	}
 	t.parents(name)
 	switch hdr.Typeflag {
 	case tar.TypeDir:
 		fi, err := fs.Lstat(fsys, rel)
-		made := err != nil || !fi.IsDir()
-		if made && err == nil && t.o.keepOld {
-			// GNU tar keeps the old file without a word.
+		if err == nil && t.keeps() {
+			// GNU tar keeps the old file or folder as it is, and -k gives no
+			// error.
+			t.skipped(name)
 			return nil
 		}
+		made := err != nil || !fi.IsDir()
 		if made {
 			if !t.removeOld(fsys, rel, name) {
 				return nil
@@ -477,7 +486,7 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 			// owner and its mode.
 			perm &= 0o700
 		}
-		f, ok := t.createFile(fsys, rel, name, perm)
+		f, made, ok := t.writeFile(fsys, rel, name, perm, *links)
 		if !ok {
 			return nil
 		}
@@ -489,28 +498,40 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 		if cerr != nil {
 			t.warn("%s: Cannot close: %s", t.esc(name), applet.ErrorText(cerr))
 		}
+		if !made && !t.o.preserve && !t.o.sameOwner {
+			// An old file has another mode. finishFile sets it in the other
+			// cases.
+			_ = vfs.Chmod(fsys, rel, mode)
+		}
 		t.finishFile(fsys, rel, name, hdr, mode)
 	case tar.TypeSymlink:
-		if _, err := fs.Lstat(fsys, rel); err == nil && t.o.keepOld {
-			t.warn("%s: Cannot create symlink to %s: %s", t.esc(name), t.inv.Quote(hdr.Linkname), applet.ErrorText(fs.ErrExist))
+		l := symlink{name: target, target: hdr.Linkname, hdr: hdr, member: path.Clean(name)}
+		l.outside = !t.o.absolute && (strings.HasPrefix(l.target, "/") || hasDotDot(l.target))
+		if old, ok := t.waitingLink(fsys, rel, l.member, *links); ok && old.outside && l.outside {
+			// GNU tar waits with these links alone, and keeps the first one
+			// that waits for a place. It makes the other links at once, so that
+			// the last one stays.
+			return nil
+		}
+		what := "open"
+		if !l.outside {
+			what = "create symlink to " + t.inv.Quote(l.target)
+		}
+		if !t.makeRoom(fsys, rel, name, what) {
 			return nil
 		}
 		// A placeholder holds the place of the link until the end, so
 		// that no member goes through the link.
-		f, ok := t.createFile(fsys, rel, name, 0)
-		if !ok {
+		f, err := vfs.OpenFile(fsys, rel, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0)
+		if err != nil {
+			t.warn("%s: Cannot %s: %s", t.esc(name), what, applet.ErrorText(err))
 			return nil
 		}
 		_ = f.Close()
-		t.wait(fsys, rel, links, symlink{name: target, target: hdr.Linkname, hdr: hdr, member: path.Clean(name)})
+		t.wait(fsys, rel, links, l)
 	case tar.TypeLink:
 		old, ok := t.safeName(hdr.Linkname, "hard link targets")
 		if !ok {
-			return nil
-		}
-		if _, err := fs.Lstat(fsys, rel); err == nil && t.o.keepOld {
-			// GNU tar keeps an old file in the place of a hard link
-			// without a word.
 			return nil
 		}
 		ofs, orel, err := t.inv.Resolve(t.osPath(old))
@@ -519,10 +540,14 @@ func (t *tarrer) extract(tr *tar.Reader, hdr *tar.Header, links *[]symlink, dirs
 			// a file with more than one link. The link is there already.
 			return nil
 		}
-		if !t.removeOld(fsys, rel, name) {
-			return nil
+		if err == nil {
+			// An old file stays when there is nothing to link to.
+			_, err = fs.Lstat(ofs, orel)
 		}
 		if err == nil {
+			if !t.makeRoom(fsys, rel, name, "hard link to "+t.inv.Quote(old)) {
+				return nil
+			}
 			if ofs != fsys {
 				err = errors.New("invalid cross-device link")
 			} else {
@@ -598,16 +623,68 @@ func (t *tarrer) parents(name string) {
 	}
 }
 
-// removeOld removes a file that is in the place of the member name,
-// unless -k is given. It writes the error and returns false when the
-// member cannot take the place.
+// keeps reports whether tar keeps a file in the place of a member.
+func (t *tarrer) keeps() bool { return t.o.old == oldKeep || t.o.old == oldSkip }
+
+// skipped tells with -v that --skip-old-files kept the file in the place of
+// the member name.
+func (t *tarrer) skipped(name string) {
+	if t.o.old == oldSkip && t.o.verbose > 0 {
+		_ = t.out.Flush()
+		t.inv.Errorf("%s: skipping existing file", t.esc(strings.TrimSuffix(name, "/")))
+	}
+}
+
+// waitingLink returns the symbolic link that waits for the place of the member
+// clean, whose file is rel, and false when no placeholder is there.
+func (t *tarrer) waitingLink(fsys fs.FS, rel, clean string, links []symlink) (symlink, bool) {
+	i, ok := t.waiting[clean]
+	if !ok {
+		return symlink{}, false
+	}
+	l := links[i]
+	fi, err := fs.Lstat(fsys, rel)
+	return l, err == nil && fi.Mode().IsRegular() && fi.Size() == 0 && fileID(fi) == l.id
+}
+
+// unlinkFirst removes a file or an empty folder in the place of the member
+// name, for --unlink-first. It writes the error and returns false when it
+// cannot.
+func (t *tarrer) unlinkFirst(fsys fs.FS, rel, name string) bool {
+	clean := path.Clean(name)
+	if clean == "." || clean == "/" {
+		return true
+	}
+	if _, err := fs.Lstat(fsys, rel); err != nil {
+		return true
+	}
+	delete(t.waiting, clean)
+	if err := vfs.Remove(fsys, rel); err != nil {
+		t.warn("%s: Cannot unlink: %s", t.esc(strings.TrimSuffix(name, "/")), applet.ErrorText(err))
+		return false
+	}
+	return true
+}
+
+// removeOld is makeRoom for a member that tar opens.
 func (t *tarrer) removeOld(fsys fs.FS, rel, name string) bool {
+	return t.makeRoom(fsys, rel, name, "open")
+}
+
+// makeRoom removes a file that is in the place of the member name, unless an
+// option keeps it. It writes the error and returns false when the member cannot
+// take the place. what is the text after "Cannot" in the error of -k.
+func (t *tarrer) makeRoom(fsys fs.FS, rel, name, what string) bool {
 	fi, err := fs.Lstat(fsys, rel)
 	if err != nil {
 		return true
 	}
-	if t.o.keepOld {
-		t.warn("%s: Cannot open: %s", t.esc(name), applet.ErrorText(fs.ErrExist))
+	switch t.o.old {
+	case oldKeep:
+		t.warn("%s: Cannot %s: %s", t.esc(name), what, applet.ErrorText(fs.ErrExist))
+		return false
+	case oldSkip:
+		t.skipped(name)
 		return false
 	}
 	clean := path.Clean(name)
@@ -625,6 +702,41 @@ func (t *tarrer) removeOld(fsys fs.FS, rel, name string) bool {
 		return false
 	}
 	return true
+}
+
+// writeFile opens the file of the member name to write its data. With
+// --overwrite, that is the old file in its place, and made is false. links
+// holds the symbolic links that wait.
+func (t *tarrer) writeFile(fsys fs.FS, rel, name string, mode fs.FileMode, links []symlink) (f vfs.File, made, ok bool) {
+	if t.o.old != oldOverwrite {
+		f, ok = t.createFile(fsys, rel, name, mode)
+		return f, true, ok
+	}
+	fi, err := fs.Lstat(fsys, rel)
+	link, waits := t.waitingLink(fsys, rel, path.Clean(name), links)
+	if err != nil || !fi.IsDir() && !fi.Mode().IsRegular() || waits && !link.outside {
+		// Nothing is there, or a link, which tar replaces and never follows. A
+		// device or a FIFO is replaced too.
+		f, ok = t.createFile(fsys, rel, name, mode)
+		return f, true, ok
+	}
+	if fi.IsDir() {
+		t.warn("%s: Cannot open: %s", t.esc(name), applet.ErrorText(syscall.EISDIR))
+		return nil, false, false
+	}
+	if waits {
+		// The placeholder has no permissions, so that only root can open it.
+		// The link then replaces the data at the end, as for GNU tar. No data
+		// goes into the placeholder.
+		if f, err = vfs.OpenFile(fsys, rel, vfs.O_WRONLY|vfs.O_NOFOLLOW, 0); err == nil {
+			_ = f.Close()
+			return nil, false, false
+		}
+	} else if f, err = vfs.OpenFile(fsys, rel, vfs.O_WRONLY|vfs.O_TRUNC|vfs.O_NOFOLLOW, 0); err == nil {
+		return f, false, true
+	}
+	t.warn("%s: Cannot open: %s", t.esc(name), applet.ErrorText(err))
+	return nil, false, false
 }
 
 // createFile makes the file of the member name, in the place of an old

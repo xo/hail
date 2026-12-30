@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -230,7 +231,7 @@ func runTopEnv(mem *vfs.Mem, clock *fakeClock, env []string, rows, cols int, arg
 	}
 	inv := &applet.Invocation{
 		Args: append([]string{"top"}, args...), Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: &stderr,
-		FS: mem, Dir: "/", Env: append(applet.Environ{"LC_ALL=C", "TZ=UTC"}, env...),
+		FS: mem, Dir: "/", Env: slices.Concat(applet.Environ{"LC_ALL=C", "TZ=UTC"}, applettest.NumericEnv(mem), env),
 		Host: applet.Host{Procs: &applet.FileProcs{FS: mem}, Clock: clock, Terms: terms, Users: &applet.FileUsers{FS: mem, Process: &applet.IDs{}}},
 	}
 	st := Top.Run(context.Background(), inv).Status
@@ -748,5 +749,25 @@ func TestUserName(t *testing.T) {
 	st := Top.Run(context.Background(), inv).Status
 	if s := out.String(); st != 0 || !strings.Contains(s, "\n      1 DWM-1 ") || !strings.Contains(s, "\n      2 ? ") {
 		t.Errorf("status %d, got:\n%s", st, s)
+	}
+}
+
+// TestNumeric checks the decimal sign of a locale with a comma. The time of a
+// process and the load keep the point where top of procps-ng 4.0.8 keeps it.
+func TestNumeric(t *testing.T) {
+	mem := memProc(t)
+	applettest.CommaLocale(t, mem)
+	clock := &fakeClock{now: time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC)}
+	got, stderr, st := runTopEnv(mem, clock, nil, 0, 0, "-b", "-n", "1", "-d", "0,5")
+	if stderr != "" || st != 0 {
+		t.Fatalf("got status %d, %q", st, stderr)
+	}
+	for _, want := range []string{" 10,0 us,", " 16384,0 total,", " 18,2   0,0   0:01.00 "} {
+		if !strings.Contains(got, want) {
+			t.Errorf("got\n%s\nwithout %q", got, want)
+		}
+	}
+	if _, stderr, st := runTopEnv(mem, clock, nil, 0, 0, "-b", "-n", "1", "-d", "0.5"); stderr != "" || st != 0 {
+		t.Errorf("-d 0.5: got status %d, %q", st, stderr)
 	}
 }

@@ -106,6 +106,26 @@ func TestFormat(t *testing.T) {
 
 // TestParse checks what Parse takes and refuses, as strtold of glibc
 // does.
+func TestWidth(t *testing.T) {
+	tests := []struct {
+		goos, in string
+		want     int
+	}{
+		{"linux", "1.0", 3},
+		{"linux", "1\u066b0", 3},
+		{"windows", "1\u066b0", 3},
+		{"darwin", "1.0", 3},
+		{"darwin", "1\u066b0", 4},
+		{"freebsd", "1\u066b0", 4},
+		{"netbsd", "1\u066b0", 4},
+	}
+	for _, tt := range tests {
+		if got := width(tt.goos, tt.in); got != tt.want {
+			t.Errorf("width(%s, %q) = %d, want %d", tt.goos, tt.in, got, tt.want)
+		}
+	}
+}
+
 func TestParse(t *testing.T) {
 	for _, tt := range []struct {
 		in  string

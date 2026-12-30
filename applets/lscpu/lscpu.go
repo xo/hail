@@ -17,6 +17,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/smartcols"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -33,6 +34,9 @@ const (
 
 // options holds the flags of lscpu.
 type options struct {
+	// numbers gives the decimal sign of the text. It is a point in JSON.
+	numbers numeric.Locale
+
 	mode int
 	// list is the value of -e, -p or -C, and hasList is false without one.
 	list    string
@@ -131,6 +135,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	})
 	if !ok {
 		return res
+	}
+	if !o.json {
+		o.numbers = inv.Numbers()
 	}
 	terminal := inv.IsTerminal(1)
 	switch o.hierarchic {

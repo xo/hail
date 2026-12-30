@@ -25,6 +25,7 @@ import (
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/oldopt"
 	"github.com/xo/hail/applets/internal/smartcols"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -246,6 +247,8 @@ type finder struct {
 	form    form
 	// filterErr is the first error of the filter.
 	filterErr error
+	// numbers gives the decimal sign of the sizes. It is a point in JSON.
+	numbers numeric.Locale
 	// canon holds the paths without symbolic links, once found.
 	canon map[string]string
 	out   *bufio.Writer
@@ -282,6 +285,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		return res
 	}
 	f := &finder{options: &o, inv: inv, canon: make(map[string]string), out: bufio.NewWriter(inv.Stdout)}
+	if !o.json {
+		f.numbers = inv.Numbers()
+	}
 	err := f.run(ctx, operands)
 	switch {
 	case ctx.Err() != nil:

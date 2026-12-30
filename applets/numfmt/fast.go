@@ -204,7 +204,7 @@ func (n *numfmt) fastNumber(neg bool, digits string, prec int) number {
 	if prec > 0 {
 		digits += "." + strings.Repeat("0", prec)
 	}
-	return n.padZeros(number{neg: neg, digits: digits})
+	return n.padZeros(number{neg: neg, digits: n.localize(digits)})
 }
 
 // pow10 returns 10 to the power k, for k from 0 to 19.

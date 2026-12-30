@@ -16,6 +16,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/internal/ldouble"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -51,7 +52,10 @@ type operand struct {
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	o := options{sep: "\n"}
 	c := *inv
-	c.Args = splitArgs(inv.Args)
+	// Most calls have whole numbers, but seq looks at the locale first,
+	// because -,5 is a number in a locale with a comma.
+	l := inv.Numbers()
+	c.Args = splitArgs(inv.Args, l)
 	operands, res, ok := c.Parse(applet.Spec{
 		Usage:    "write the numbers from FIRST to LAST, INCREMENT apart",
 		Operands: "[FIRST [INCREMENT]] LAST",
@@ -78,6 +82,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			return applet.Exit(1)
 		}
 	}
+	if f != nil && f.spec.Has('\'') {
+		l = inv.Numbers()
+	}
 	if o.formatSet && o.width {
 		return inv.Usage(1, "format string may not be specified when printing equal width strings")
 	}
@@ -92,7 +99,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		texts = []*operand{&first, &step, &last}
 	}
 	for i, op := range texts {
-		if res, ok := scan(inv, operands[i], op); !ok {
+		if res, ok := scan(inv, operands[i], op, l); !ok {
 			return res
 		}
 		if op == &step && step.value.Sign() == 0 {
@@ -113,6 +120,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		if f == nil {
 			f = defaultFormat(&first, &step, &last, o.width)
 		}
+		f.spec.Locale = l
 		err = loop(ctx, w, f, first.value, step.value, last.value, o.sep)
 	}
 	if err == nil {
@@ -129,15 +137,16 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 
 // splitArgs returns the arguments with "--" before the first operand.
 // seq reads its options up to the first word that is not an option, and a
-// word such as -1 or -.5 is a negative number, not an option.
-func splitArgs(args []string) []string {
+// word such as -1 or -.5 is a negative number, not an option. The point of the
+// second is the decimal sign of the locale l.
+func splitArgs(args []string, l numeric.Locale) []string {
 	i := 1
 	for i < len(args) {
 		a := args[i]
 		if a == "--" {
 			return args
 		}
-		if len(a) < 2 || a[0] != '-' || a[1] >= '0' && a[1] <= '9' || a[1] == '.' {
+		if len(a) < 2 || a[0] != '-' || a[1] >= '0' && a[1] <= '9' || a[1] == '.' || strings.HasPrefix(a[1:], l.Decimal()) {
 			break
 		}
 		i++
@@ -204,17 +213,19 @@ func digits(s string) bool {
 	return true
 }
 
-// scan reads the operand s into op.
-func scan(inv *applet.Invocation, s string, op *operand) (applet.Result, bool) {
-	v, err := ldouble.Parse(s)
+// scan reads the operand s into op. The number has the decimal sign of the
+// locale l, or a point.
+func scan(inv *applet.Invocation, s string, op *operand, l numeric.Locale) (applet.Result, bool) {
+	t := l.Either(s)
+	v, err := ldouble.Parse(t)
 	switch {
 	case errors.Is(err, ldouble.ErrNaN):
 		return inv.Usage(1, "invalid %s argument: %s", inv.Quote("not-a-number"), inv.Quote(s)), false
 	case err != nil:
 		return inv.Usage(1, "invalid floating point argument: %s", inv.Quote(s)), false
 	}
-	op.text, op.value = s, v
-	op.prec, op.width, op.known = measure(s, v)
+	op.text, op.value = t, v
+	op.prec, op.width, op.known = measure(t, v)
 	return applet.Result{}, true
 }
 
@@ -325,7 +336,10 @@ func (f *format) text(v *big.Float) string {
 // is reports whether the text t of f reads as the number v.
 func (f *format) is(t string, v *big.Float) bool {
 	t = strings.TrimSuffix(strings.TrimPrefix(t, f.prefix), f.suffix)
-	x, err := ldouble.Parse(strings.TrimSpace(t))
+	if f.spec.Has('\'') {
+		t = strings.ReplaceAll(t, f.spec.Locale.Thousands, "")
+	}
+	x, err := ldouble.Parse(strings.TrimSpace(f.spec.Locale.Swap(t)))
 	return err == nil && x.Cmp(v) == 0
 }
 
@@ -359,7 +373,7 @@ func parseFormat(s string) (*format, string) {
 		for i < len(s) && strings.IndexByte("-+ #0'", s[i]) >= 0 {
 			i++
 		}
-		f.spec.Flags = strings.ReplaceAll(s[start:i], "'", "")
+		f.spec.Flags = s[start:i]
 		start = i
 		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
 			i++

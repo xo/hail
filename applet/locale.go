@@ -1,11 +1,19 @@
 package applet
 
-import "strings"
+import (
+	"io/fs"
+	"strings"
+
+	"github.com/xo/hail/internal/numeric"
+)
 
 // hail gives two locales: C, and a UTF-8 locale. It reads the name of the
 // locale of each category from the environment, as setlocale(LC_ALL, "")
 // of glibc does, and takes any name that names UTF-8, such as C.UTF-8 or
 // en_US.utf8, as the UTF-8 locale, and any other name as C.
+//
+// The signs in a number are the exception. There hail follows the language and
+// the country of the locale too, when the system has it. See Numbers.
 
 // The categories of a locale, as the names of their variables.
 const (
@@ -35,4 +43,11 @@ func (inv *Invocation) Locale(category string) string {
 func (inv *Invocation) LocaleUTF8(category string) bool {
 	v := strings.ToLower(inv.Locale(category))
 	return strings.Contains(v, "utf-8") || strings.Contains(v, "utf8")
+}
+
+// Numbers returns the signs that the locale of LC_NUMERIC writes in a number
+// (D132). An applet asks it once, and only where its reference follows
+// LC_NUMERIC.
+func (inv *Invocation) Numbers() numeric.Locale {
+	return numeric.Find(inv.Env.Get, func(name string) (fs.File, error) { return inv.Open(name) })
 }

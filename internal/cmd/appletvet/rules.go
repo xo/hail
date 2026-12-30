@@ -374,6 +374,7 @@ var allowImports = set(
 	"github.com/xo/hail/pattern", "github.com/xo/hail/internal/cformat",
 	"github.com/xo/hail/internal/errtext",
 	"github.com/xo/hail/internal/idlist", "github.com/xo/hail/internal/ldouble",
+	"github.com/xo/hail/internal/numeric",
 	"github.com/xo/hail/internal/ptrsort",
 	"github.com/xo/hail/internal/terminals",
 	"github.com/xo/hail/internal/winprio",

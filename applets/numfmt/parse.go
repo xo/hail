@@ -62,21 +62,18 @@ func (n *numfmt) parse(s string) (parsed, string) {
 		neg = true
 		i++
 	}
-	start := i
-	for i < len(s) && isDigit(s[i]) {
-		i++
-	}
-	intPart := s[start:i]
+	intPart, k := n.whole(s[i:])
+	i += k
 	fracPart := ""
-	if i < len(s) && s[i] == '.' {
-		i++
+	if point := n.numbers.Decimal(); strings.HasPrefix(s[i:], point) {
+		i += len(point)
 		start := i
 		for i < len(s) && isDigit(s[i]) {
 			i++
 		}
 		fracPart = s[start:i]
 		if fracPart == "" {
-			if strings.HasPrefix(s[i:], ".") {
+			if strings.HasPrefix(s[i:], point) {
 				return parsed{}, "invalid suffix in input: " + q(s)
 			}
 			return bad()
@@ -136,6 +133,27 @@ func (n *numfmt) parse(s string) (parsed, string) {
 	p.v = ldouble.Mul(p.v, powerld(base, pow))
 	p.prec = 0
 	return p, ""
+}
+
+// whole reads the digits before the decimal sign at the start of s, without the
+// signs of the thousands of the locale in them. It returns the digits and the
+// length that it read.
+func (n *numfmt) whole(s string) (string, int) {
+	sep := n.numbers.Thousands
+	var b strings.Builder
+	i := 0
+	for {
+		start := i
+		for i < len(s) && isDigit(s[i]) {
+			i++
+		}
+		b.WriteString(s[start:i])
+		next := i + len(sep)
+		if i == 0 || sep == "" || !strings.HasPrefix(s[i:], sep) || next == len(s) || !isDigit(s[next]) {
+			return b.String(), i
+		}
+		i = next
+	}
 }
 
 // beforeUnit returns the text rest after a number without the separator

@@ -2,8 +2,10 @@ package ldouble
 
 import (
 	"math/big"
+	"runtime"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/xo/hail/internal/cformat"
 )
@@ -69,7 +71,8 @@ func pad(s Spec, zeros bool, prefix, body string, conv byte) string {
 		prefix = strings.ToUpper(prefix)
 		body = strings.ToUpper(body)
 	}
-	n := s.Width - len(prefix) - len(body)
+	body = localize(s, body, conv)
+	n := s.Width - len(prefix) - width(runtime.GOOS, body)
 	switch {
 	case n <= 0:
 		return prefix + body
@@ -79,6 +82,32 @@ func pad(s Spec, zeros bool, prefix, body string, conv byte) string {
 		return prefix + strings.Repeat("0", n) + body
 	}
 	return strings.Repeat(" ", n) + prefix + body
+}
+
+// width returns how much of the width of a conversion the number s takes on the
+// system goos. glibc counts characters, where it counts bytes for an integer.
+// The C libraries of macOS and BSD count bytes for both. The two differ when a
+// sign of the locale has more than one byte.
+func width(goos, s string) int {
+	switch goos {
+	case "darwin", "dragonfly", "freebsd", "netbsd":
+		return len(s)
+	}
+	return utf8.RuneCountInString(s)
+}
+
+// localize gives body, a number without its sign, the signs of the locale of
+// s. The flag ' puts the digits of %f and %g before the point in groups.
+func localize(s Spec, body string, conv byte) string {
+	n := 0
+	for n < len(body) && body[n] >= '0' && body[n] <= '9' {
+		n++
+	}
+	whole, rest := body[:n], s.Locale.Swap(body[n:])
+	if s.Has('\'') && strings.IndexByte("fFgG", conv) >= 0 && !strings.ContainsAny(rest, "eE") {
+		whole = s.Locale.Group(whole)
+	}
+	return whole + rest
 }
 
 // prec returns the precision of s, or def without one.

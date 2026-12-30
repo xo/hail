@@ -140,3 +140,50 @@ cases:
     args: [printf, '%.0a %.0a %.1a %.1a\n', "8.5", "9.5", "8.53125", "8.59375"]
   - name: numbers below the normal long doubles, exact and not
     args: [printf, '%g\n', "0x1p-16400", "0x1p-16446", "0x1.8p-16446", "0x1.8p-16445"]
+  # A locale with a comma (W328). The file is the category LC_NUMERIC of a
+  # locale of glibc with the decimal sign "," and "." between the thousands.
+  - name: "a comma as the decimal sign"
+    args: ["printf", "%.2f %g %e %s\\n", "1,5", "1,5", "1,5", "1,5"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    notree: true
+    skipos: &numericos {darwin: "the locale is one of glibc", windows: "the locale is one of glibc", freebsd: "the locale is one of glibc", netbsd: "the locale is one of glibc", openbsd: "the locale is one of glibc", js: "the locale is one of glibc", wasip1: "the locale is one of glibc"}
+    skiprealos: *numericos
+    files: &numeric
+      - {path: loc, dir: true}
+      - {path: loc/de_DE.UTF-8, dir: true}
+      - {path: loc/de_DE.UTF-8/LC_NUMERIC, data64: "FBEDIAYAAAAgAAAAIgAAACQAAAAoAAAALAAAADAAAAAsAC4AAwMAACwAAAAuAAAAVVRGLTgA"}
+  - name: "the thousands"
+    args: ["printf", "%'d %'.2f %'15d|%'-15.1f|%'015d\\n", "1234567", "1234567", "1234567", "1234567", "1234567"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    notree: true
+    skipos: *numericos
+    skiprealos: *numericos
+    files: *numeric
+  - name: "a point in a locale with a comma"
+    args: ["printf", "%.1f\\n", "1.5"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8"]
+    notree: true
+    skipos: *numericos
+    skiprealos: *numericos
+    files: *numeric
+  - name: "a locale that the system lacks"
+    args: ["printf", "%.1f\\n", "1.5"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=fr_FR.UTF-8"]
+    notree: true
+    skipos: *numericos
+    skiprealos: *numericos
+    files: *numeric
+  - name: "a locale of another category that the system lacks"
+    args: ["printf", "%.1f\\n", "1.5"]
+    env: ["LOCPATH=loc", "LC_ALL=", "LC_NUMERIC=de_DE.UTF-8", "LC_TIME=fr_FR.UTF-8"]
+    notree: true
+    skipos: *numericos
+    skiprealos: *numericos
+    files: *numeric
+  - name: "LC_ALL is C over a locale with a comma"
+    args: ["printf", "%.1f\\n", "1.5"]
+    env: ["LOCPATH=loc", "LC_ALL=C", "LC_NUMERIC=de_DE.UTF-8"]
+    notree: true
+    skipos: *numericos
+    skiprealos: *numericos
+    files: *numeric
