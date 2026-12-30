@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/vfs"
 	"github.com/xo/magic/compress/rar"
 )
 
@@ -50,7 +51,9 @@ func (a *archive) close() {
 
 // openVolume opens the file name, and does not read it.
 func (p *program) openVolume(name string) (*volume, error) {
-	f, err := p.inv.Open(name)
+	// The new archive replaces this one while it is open, which Windows allows
+	// only with this flag.
+	f, err := p.inv.OpenFile(name, vfs.O_RDONLY|vfs.O_SHARE_DELETE, 0)
 	if err != nil {
 		return nil, err
 	}

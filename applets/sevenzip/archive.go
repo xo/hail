@@ -12,6 +12,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/sevenzip/internal/sz"
+	"github.com/xo/hail/vfs"
 )
 
 // member is one file, folder or link of an archive.
@@ -210,7 +211,9 @@ const memoryLimit = 1 << 30
 
 // openSource opens the file p.
 func (z *sevenZip) openSource(p string) (*fileSource, func(), error) {
-	f, err := z.inv.Open(p)
+	// The new archive replaces this one while it is open, which Windows allows
+	// only with this flag.
+	f, err := z.inv.OpenFile(p, vfs.O_RDONLY|vfs.O_SHARE_DELETE, 0)
 	if err != nil {
 		return nil, nil, err
 	}

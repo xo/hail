@@ -350,7 +350,9 @@ func (z *zipper) readOld() (*zip.Reader, func(), applet.Result, bool) {
 	if o.archive == "-" {
 		return nil, none, applet.Result{}, true
 	}
-	f, err := z.inv.Open(o.archive)
+	// The new archive replaces this one while it is open, which Windows allows
+	// only with this flag.
+	f, err := z.inv.OpenFile(o.archive, vfs.O_RDONLY|vfs.O_SHARE_DELETE, 0)
 	if errors.Is(err, fs.ErrNotExist) {
 		if o.out != "" && o.out != o.archive {
 			fmt.Fprintf(z.msg, "zip I/O error: %s\n", applet.ErrorText(err))
