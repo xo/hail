@@ -59,6 +59,13 @@ type ProcAttr struct {
 	// shell, the program of Setsid starts as a new process only with
 	// Fork.
 	Detach bool
+	// Leave says that the runner does not wait for a process that the
+	// program started and left behind, and that still holds the pipe of an
+	// output. The runner copies all that the pipe holds when the program
+	// ends, and then closes it. It has no effect where the system cannot
+	// tell whether a pipe holds something, as on Windows and under TinyGo:
+	// there the runner waits.
+	Leave bool
 	// Settings holds the other attributes, such as a niceness, an
 	// affinity or a root directory. Root is relative to the directory of
 	// the invocation. With a Root, the program is found in the new root.
@@ -298,6 +305,9 @@ loop:
 		}
 	}
 	_ = waiter.Wait()
+	if attr.Leave {
+		files.leave()
+	}
 	files.finish()
 	if w.err != nil {
 		return Result{}, w.err
@@ -458,6 +468,7 @@ type programFiles struct {
 	// copies holds the tasks that copy the output, and input the copy of
 	// the input, or nil.
 	copies []*Task
+	output []*outputCopy
 	input  *inputCopy
 	// aboveStarted and aboveEnded are the functions of ProgramFiles, or nil.
 	aboveStarted, aboveEnded func()
@@ -484,6 +495,13 @@ func (f *programFiles) finish() {
 		_ = t.Wait()
 	}
 	f.release()
+}
+
+// leave lets the copies of the output end without the end of the pipes.
+func (f *programFiles) leave() {
+	for _, c := range f.output {
+		c.leave()
+	}
 }
 
 // release ends the copies of the descriptors above 2.
@@ -533,11 +551,9 @@ func (r *ProcessRunner) files(inv *Invocation) (*programFiles, error) {
 		}
 		pf.list[i+1] = pw
 		pf.child = append(pf.child, pw)
-		out := w
-		pf.copies = append(pf.copies, Go(func() {
-			_, _ = io.Copy(out, pr)
-			_ = pr.Close()
-		}))
+		c := &outputCopy{from: pr, to: w}
+		pf.output = append(pf.output, c)
+		pf.copies = append(pf.copies, Go(c.run))
 	}
 	return pf, nil
 }

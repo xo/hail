@@ -1,0 +1,42 @@
+# The answers of GNU parallel 20261122 to the cases in testdata/applets/sem.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: GNU parallel 20261122
+cases:
+- name: a command
+  stdout: |
+    a b
+    c
+  stderr: ""
+  status: 0
+- name: a command as one argument
+  stdout: |
+    out
+  stderr: |
+    err
+  status: 0
+- name: the standard input
+  stdout: |
+    x
+  stderr: ""
+  status: 0
+- name: the status of the command
+  stdout: ""
+  stderr: ""
+  status: 3
+- name: a command that fails
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: -q
+  stdout: |
+    a  b;
+  stderr: ""
+  status: 0
+- name: replacement strings
+  stdout: "[] 1 1\n"
+  stderr: ""
+  status: 0
+- name: no command
+  stdout: ""
+  stderr: ""
+  status: 0

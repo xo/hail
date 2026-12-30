@@ -6391,20 +6391,15 @@ of D47. An applet starts with a row in `applets/manifest.yaml`.
 | D: done (W325) | `tput`, `tset`, `tabs`, `toe`, `infocmp`, `tic` | The programs of ncurses 6.6. `tset` is `reset` under another name. `clear`, `reset` and `less` also use the built-in terminals of `internal/terminals` when no database has the terminal. `captoinfo` and `infotocap` stay out. |
 | E: done (W326) | `chronic`, `ifne`, `pee`, `errno`, `combine`, `isutf8`, `mispipe`, `vipe`, `vidir`, `zrun` | The programs of moreutils. `sponge` and `ts` are applets already. |
 | F: done (W327) | `iconv`, `getconf`, `locale`, `gettext`, `ngettext`, `diff3`, `pv`, `whereis`, `ranlib`, `zipgrep` | Commands that scripts use often. `iconv` needs the tables of the character sets, and their size decides which ones hail holds. |
-| G: the first half is done (W332) | `namei`, `mcookie`, `hardlink`, `prlimit`, `choom`, `waitpid`, `pidwait`, `lslocks`, `lsipc`, `ipcmk`, `utmpdump`, `ul`, `col`, `tracepath` | Small tools of util-linux, procps-ng and iputils. `pidwait` belongs to `pgrep`. |
-| H | `rsync`, `parallel` | Two large programs. See below. |
-| I: the first six are done (W336) | `getfacl`, `setfacl`, `getcap`, `setcap`, `slabtop`, `lsfd`, `entr`, `inotifywait`, `nm`, `size`, `readelf` | Rights of files, mostly on Linux, and tools that need more work. The last five are done (W337). |
+| G: done (W332, W333) | `namei`, `mcookie`, `hardlink`, `prlimit`, `choom`, `waitpid`, `pidwait`, `lslocks`, `lsipc`, `ipcmk`, `utmpdump`, `ul`, `col`, `tracepath` | Small tools of util-linux, procps-ng and iputils. `pidwait` belongs to `pgrep`. |
+| H: done (W334, W335) | `rsync`, `parallel` | Two large programs. See below. |
+| I: done (W336, W337) | `getfacl`, `setfacl`, `getcap`, `setcap`, `slabtop`, `lsfd`, `entr`, `inotifywait`, `nm`, `size`, `readelf` | Rights of files, mostly on Linux, and tools that need more work. The last five are done (W337). |
 
 D90 says how far the work for the other systems goes. `lsipc`, `ipcmk`, `lslocks`, `choom`,
 `slabtop`, `lsfd`, `getcap` and `setcap` read parts of Linux that other systems do not have.
 
-`rsync` can use what hail has: the client of `ssh`, the walk over a tree, MD5, and the
-compressors zstd, lz4 and zlib. What is missing is the protocol, the list of the files, the search
-for the parts that changed, MD4, xxHash and the server that `rsync --server` starts on the other
-host. rsync is under the GPLv3, so its code is not a source for hail. The module
-`github.com/gokrazy/rsync` has a client, a server and a daemon in pure Go under a BSD license. Its
-README names protocol 27, without extended attributes and without a choice of the checksum, where
-rsync 3 speaks 30 and later. The maintainer chose code of hail on 2026-12-29.
+`rsync` is done (W334). The maintainer chose code of hail on 2026-12-29, and not the module
+`github.com/gokrazy/rsync`, whose README names protocol 27.
 
 `parallel` is the program of GNU, which is in Perl and under the GPLv3. moreutils has another
 program of that name, which stays out. The applet follows the documentation and the answers of GNU
@@ -6427,6 +6422,9 @@ do the same in principle, and no test showed it there.
 On 2026-12-29 a build by Go did it too, in 3 of 32 processes that ran the test under load. The keeper now
 calls `proc.SettleSignals` (W323) before it answers. On Linux, 64 runs of 1000 flushes then had no late
 signal.
+
+`SettleSignals` waits on Linux only. On FreeBSD, `TestKeeperFlush` had 1 late signal in 1000 flushes in one
+run on 2026-12-30, so the gap is still open on the other systems.
 
 ## W323. hail can see a signal of a child too late: Done
 
@@ -6694,6 +6692,51 @@ Left out:
 - The objects of POSIX IPC outside Linux, which have no list there.
 - `tracepath` for IPv4 on NetBSD and OpenBSD, which cannot set the flag "don't fragment".
 
+## W334. The applet rsync: Done
+
+`rsync` is an applet of hail since 2026-12-30 (W321). "rsync" in [APPLETS.md](APPLETS.md) lists what is
+in, what is out and what differs.
+
+- The package `applets/rsync` holds the protocol, the list of files, the search for blocks, the filters
+  and both sides of a transfer. `applets/internal/xxh` holds xxHash.
+- `vfs.TreeDir` is new. It is an open directory, and each of its methods takes one name in it and never
+  follows a link. The receiver works only through it.
+- `contrib/build-references.sh` builds the reference, rsync 3.5.3.
+- hail also speaks protocol 29, for openrsync of macOS. A run on macOS 15 on 2026-12-30 copied trees
+  between hail and `/usr/bin/rsync` with each of them as the client, in both directions.
+- The tests copy random trees with hail and the reference on each side. A hostile sender and a hostile
+  receiver try to leave the target. Each decoder of the connection has a fuzz target.
+
+These parts are left:
+
+- The daemon (`--daemon`), and the options that APPLETS.md names as out.
+- The protocols 27 and 28. openrsync of OpenBSD speaks 27. They have no itemized changes, other flags in
+  the list and other rules for filters.
+- One goroutine reads the source, searches for blocks and computes the checksums. A second one can make
+  a large file faster.
+
+## W335. GNU parallel: Done
+
+On 2026-12-30 hail got `parallel` and `sem` (W321). They follow GNU parallel 20261122. "parallel and
+sem" in [APPLETS.md](APPLETS.md) gives the design, the options that are in and out, and what differs.
+
+- The shell runs both as a process of their own, as it runs `git`, because `parallel` catches signals and
+  starts groups of processes.
+- The runner of the applets has the new attribute `Leave`. With it, the runner does not wait for a child
+  that a program left behind and that still holds a pipe.
+- An applet that starts through a link to hail finds the program of hail behind the link now. macOS gives
+  the link, so the jobs of `parallel` ran `parallel` again there.
+- hail runs the simple Perl of `{= =}` itself, and gives other Perl to the perl of hail or to `perl`.
+- `FuzzQuotes` compares the arguments of a job with those that went in, for the shell of hail and the POSIX
+  shells of the host. `FuzzExpr` runs any expression.
+- `internal/cmd/appletgolden` records the answers of the pinned release to 181 cases.
+
+Left for later:
+
+- Jobs on other computers (`-S`), through the applet `ssh`.
+- `--round-robin`, `--tee`, `--shard`, `--bin` and `--group-by`.
+- `sem` on Windows. It needs locks of files there, which `applet/locks_other.go` does not have.
+
 ## W336. The rights of files, slabtop and lsfd: Done
 
 Done on 2026-12-30, as the first half of tier I of W321. `entr`, `inotifywait`, `nm`, `size` and
@@ -6743,3 +6786,12 @@ shows the mode of each file without its permissions. The module `os` has no `cho
 `path_filestat_mode`, and the interpreter does not call them. Found on 2026-12-30 with W315. A
 new release of go-python can bring them, or the code that `guests/python` runs at the start of
 the interpreter can replace the functions of `os`.
+
+## W339. A program that waits in the open of a named pipe on OpenBSD
+
+On OpenBSD, `parallel --pipe --fifo` sometimes lost a whole block, or never ended. It opened
+the named pipe to write and waited in that call for the job to open it. Since 2026-12-30 it
+opens the pipe with `O_NONBLOCK` and tries again until the job reads. 48 of 48 runs then
+passed on OpenBSD 8.0, where 2 of 5 failed before. A small program that opens a pipe in the
+same way as before lost nothing in 1600 runs, so the cause in the system is not known. The
+shell itself also waits in the open for `>pipe` and `<pipe`. No test showed a fault there yet.

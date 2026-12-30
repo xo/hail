@@ -36,7 +36,7 @@ func runMain(cmd *Command, args []string, direct bool, self []string) {
 	inv := Process(cmd)
 	inv.Args = args
 	inv.Direct = direct
-	if exe, err := ownexe.Path(); err == nil {
+	if exe, err := ownexe.Target(); err == nil {
 		inv.Self = append([]string{exe}, self...)
 	}
 	ctx, cancel := context.WithCancelCause(context.Background())

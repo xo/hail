@@ -46,6 +46,7 @@ every other agent read the same rules. Edit this file, not that one.
 | Writing an applet, and recording the answers of its reference | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Checking the rules of an applet with the analyzer | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing the programs of SSH against OpenSSH | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Testing rsync against its reference | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing dig, drill and nslookup against BIND and ldns | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Testing ss and netstat against iproute2 and net-tools | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Writing the table of the signs in a number (D132) | [CONTRIBUTING.md](CONTRIBUTING.md) |

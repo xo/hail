@@ -15,7 +15,11 @@ func TestMain(m *testing.M) {
 	if os.Getenv(childVar) == "" {
 		os.Exit(m.Run())
 	}
-	exe, err := Path()
+	find := Path
+	if os.Getenv(childVar) == "target" {
+		find = Target
+	}
+	exe, err := find()
 	if err != nil {
 		exe = err.Error()
 	}
@@ -70,5 +74,28 @@ func TestLoginShell(t *testing.T) {
 		if string(out) != exe {
 			t.Errorf("with %q, the path is %q, want %q", env, out, exe)
 		}
+	}
+}
+
+// TestTarget starts the program through a link. Target gives the file.
+func TestTarget(t *testing.T) {
+	t.Parallel()
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if exe, err = filepath.EvalSymlinks(exe); err != nil {
+		t.Fatal(err)
+	}
+	// Windows starts only a file with an extension of a program.
+	link := filepath.Join(t.TempDir(), "link"+filepath.Ext(exe))
+	if err := os.Symlink(exe, link); err != nil {
+		t.Skipf("this system makes no link: %v", err)
+	}
+	cmd := exec.CommandContext(t.Context(), link)
+	cmd.Env = append(os.Environ(), childVar+"=target")
+	out, err := cmd.Output()
+	if err != nil || string(out) != exe {
+		t.Errorf("Target = %q, %v, want %q", out, err, exe)
 	}
 }

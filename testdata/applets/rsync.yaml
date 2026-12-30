@@ -1,0 +1,884 @@
+# The cases of the applet rsync (W334). internal/cmd/appletgolden records the
+# answers of rsync to them in golden/rsync.yaml. A line with the number of bytes
+# per second is in no case, because it differs from run to run.
+cases:
+  - name: a new tree
+    args: [rsync, "-ai", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: a tree without a slash
+    args: [rsync, "-ai", "s", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: over an old tree
+    args: [rsync, "-ai", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: delete
+    args: [rsync, "-ai", "--delete", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: delete before
+    args: [rsync, "-ai", "--delete-before", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: delete after
+    args: [rsync, "-ai", "--delete-after", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: a dry run
+    args: [rsync, "-ain", "--delete", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: excluded files stay
+    args: [rsync, "-ai", "--delete", "--exclude=old", "--exclude=*.o", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: excluded files go too
+    args: [rsync, "-ai", "--delete-excluded", "--exclude=old", "--exclude=*.o", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: include
+    args: [rsync, "-ai", "--include=*/", "--include=c", "--exclude=*", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: without empty directories
+    args: [rsync, "-aim", "--include=*/", "--include=c", "--exclude=*", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: a filter that protects
+    args: [rsync, "-ai", "--delete", "--filter=P old", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: a file of rules
+    args: [rsync, "-ai", "--exclude-from=rules", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: rules, data: "# no\n\n- *.o\n/d/c\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: rules in the directories
+    args: [rsync, "-aiF", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: s/.rsync-filter, data: "- b\n- /d/e/\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: names from a file
+    args: [rsync, "-ai", "--files-from=list", "s", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: list, data: "a\nd/e/\nd/c\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: names from the standard input
+    args: [rsync, "-ai", "--from0", "--files-from=-", "s", "t"]
+    stdin: "a\0d/c\0"
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: relative names
+    args: [rsync, "-aRi", "s/d/c", "s/b", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: relative names after a dot
+    args: [rsync, "-aRi", "s/./d/c", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: without implied directories
+    args: [rsync, "-aRi", "--no-implied-dirs", "s/d/c", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: recursive only
+    args: [rsync, "-ri", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: directories without what is in them
+    args: [rsync, "-di", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: one file
+    args: [rsync, "-ti", "s/a", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: one file into a directory
+    args: [rsync, "-ti", "s/a", "t/"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: a source that is a directory without -r
+    args: [rsync, "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: a checksum
+    args: [rsync, "-ci", "s/a", "s/b", "t/"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: only the size
+    args: [rsync, "-ai", "--size-only", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: without a look at the times
+    args: [rsync, "-aiI", "s/b", "t/b"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: update
+    args: [rsync, "-aiu", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "newer\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: only files that are there
+    args: [rsync, "-ai", "--existing", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: only files that are not there
+    args: [rsync, "-ai", "--ignore-existing", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: backup
+    args: [rsync, "-aib", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: backup with a suffix and deletion
+    args: [rsync, "-aib", "--suffix=.old", "--delete", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: backup in a directory
+    args: [rsync, "-ai", "--backup-dir=../bak", "--delete", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: the largest size
+    args: [rsync, "-ai", "--max-size=4", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: the smallest size
+    args: [rsync, "-ai", "--min-size=5", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: permissions
+    args: [rsync, "-ai", "--chmod=D755,F640", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: permissions of new files
+    args: [rsync, "-ri", "--chmod=go=", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: executables
+    args: [rsync, "-riE", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: links that are followed
+    args: [rsync, "-aiL", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: links that leave the tree
+    args: [rsync, "-ai", "--safe-links", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/in, link: a}
+      - {path: s/out, link: ../x}
+      - {path: s/abs, link: /etc}
+  - name: links to directories
+    args: [rsync, "-aik", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: s/ld, link: d}
+  - name: a directory in place of a file
+    args: [rsync, "-ai", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/x, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/x/y, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/x, data: "file\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: a file in place of a directory
+    args: [rsync, "-ai", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/x, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/x, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: a file in place of a full directory
+    args: [rsync, "-ai", "--force", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/x, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/x, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/x/y, data: "n\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: a target that is made with its parents
+    args: [rsync, "-ai", "--mkpath", "s/", "t/u/v/"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/f, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: append
+    args: [rsync, "-ai", "--append", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/f, data: "one\ntwo\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/f, data: "one\n", mtime: "2019-02-03T04:05:06Z"}
+  - name: in place
+    args: [rsync, "-ai", "--inplace", "--no-whole-file", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: updates at the end
+    args: [rsync, "-ai", "--delay-updates", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: compare with a directory
+    args: [rsync, "-ai", "--compare-dest=../o", "s/", "t"]
+    files:
+      - {path: o, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: o/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: copy from a directory
+    args: [rsync, "-ai", "--copy-dest=../o", "s/", "t"]
+    files:
+      - {path: o, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: o/a, data: "one\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+  - name: link to a directory
+    args: [rsync, "-ai", "--link-dest=../o", "s/", "t"]
+    files:
+      - {path: o, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: o/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: the source goes away
+    args: [rsync, "-ai", "--remove-source-files", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: extended attributes
+    args: [rsync, "-aiX", "s/", "t"]
+    skipos: {windows: "Windows has no extended attributes that hail can read", openbsd: "OpenBSD has no extended attributes"}
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/f, data: "x", mtime: "2020-02-03T04:05:06Z", xattrs: [{name: user.a, value: b}]}
+      - {path: t/f, data: "x", mtime: "2020-02-03T04:05:06Z", xattrs: [{name: user.old, value: b}]}
+  - name: a format
+    args: [rsync, "-a", "--out-format=%i|%n|%f|%L|%l|%o|%M|%B|%%", "s/a", "s/b", "s/d/c", "t/"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: names without details
+    args: [rsync, "-a", "--info=name1", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/d/old, data: "x\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: names and deletions
+    args: [rsync, "-a", "--info=name1,del", "--delete", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/d, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/gone, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: t/a, data: "ONE\n", mtime: "2019-02-03T04:05:06Z"}
+      - {path: t/b, data: "two\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/gone/deep, data: "y\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: t/new, data: "z\n", mtime: "2021-02-03T04:05:06Z"}
+  - name: two sources
+    args: [rsync, "-ai", "s/", "u/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: u, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+      - {path: u/a, data: "later\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: u/z, data: "z\n", mtime: "2020-02-03T04:05:06Z"}
+  - name: a list
+    args: [rsync, "-rt", "--list-only", "s/a", "s/b", "s/d/c"]
+    env: ["TZ=UTC0"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d, dir: true, mode: "750", mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/none, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/d/e, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: s/a, data: "one\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/b, data: "two\n", mtime: "2020-02-03T04:05:06Z", mode: "755"}
+      - {path: s/d/c, data: "three\n", mtime: "2020-02-03T04:05:06Z", mode: "600"}
+      - {path: s/d/e/x.o, data: "obj\n", mtime: "2020-02-03T04:05:06Z"}
+      - {path: s/l, link: a}
+  - name: names with characters that a terminal obeys
+    args: [rsync, "-ai", "s/", "t"]
+    skipos: {windows: "a name cannot hold a backslash on Windows"}
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: "s/a\x1bb", data: "x", mtime: "2020-02-03T04:05:06Z"}
+      - {path: "s/ü", data: "x", mtime: "2020-02-03T04:05:06Z"}
+      - {path: "s/a\\#033b", data: "x", mtime: "2020-02-03T04:05:06Z"}
+  - name: names in UTF-8
+    args: [rsync, "-ai", "s/", "t"]
+    env: ["LC_ALL=", "LANG=C.UTF-8"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: "s/ü", data: "x", mtime: "2020-02-03T04:05:06Z"}
+  - name: 8-bit output
+    args: [rsync, "-ai8", "s/", "t"]
+    files:
+      - {path: s, dir: true, mtime: "2019-02-03T04:05:06Z"}
+      - {path: "s/ü", data: "x", mtime: "2020-02-03T04:05:06Z"}

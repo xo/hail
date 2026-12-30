@@ -315,6 +315,11 @@ references:
     release: "10.6p2"
     license: 0BSD BSD-2-Clause BSD-3-Clause ISC LicenseRef-Public-Domain MIT
     arch: openssh
+  parallel:
+    program: GNU parallel
+    release: "20261122"
+    license: GPL-3.0-or-later
+    arch: parallel
   patch:
     program: GNU patch
     release: "2.8.1"
@@ -355,6 +360,11 @@ references:
     release: "7.30"
     license: custom
     arch: rar
+  rsync:
+    program: rsync
+    release: "3.5.3"
+    license: GPL-3.0-or-later
+    arch: rsync
   run-parts:
     program: run-parts of debianutils
     release: "5.24"
@@ -1948,6 +1958,13 @@ applets:
     package: lscpu
     suites: [util-linux]
     reason: "The processors, from `/proc/cpuinfo` and `/sys`, in the summary, the tables and the JSON of util-linux."
+  - name: lsfd
+    lists: [other]
+    tier: "2"
+    browser: false
+    reference: util-linux
+    package: lsfd
+    reason: "The open files of the processes of Linux, as a list and JSON of util-linux, with its filters and counters (W336). It reads them with the reader that `lsof` has. The part FileProbe of the host asks for what `/proc` does not say. \"lsfd\" below lists what differs."
   - name: lsipc
     lists: [other]
     tier: "3"
@@ -1964,13 +1981,6 @@ applets:
     package: lslocks
     suites: [util-linux]
     reason: "The locks of files, from `/proc/locks` of Linux and a parameter of the kernel of FreeBSD. The other systems give no program a list of locks."
-  - name: lsfd
-    lists: [other]
-    tier: "2"
-    browser: false
-    reference: util-linux
-    package: lsfd
-    reason: "The open files of the processes of Linux, as a list and JSON of util-linux, with its filters and counters (W336). It reads them with the reader that `lsof` has. The part FileProbe of the host asks for what `/proc` does not say. \"lsfd\" below lists what differs."
   - name: lsmem
     lists: [other]
     tier: "3"
@@ -2412,6 +2422,15 @@ applets:
     lists: [busybox]
     tier: Out
     reason: The hardware of the console.
+  - name: parallel
+    lists: [other]
+    tier: "3"
+    browser: false
+    process: true
+    reference: parallel
+    package: parallel
+    job: always
+    reason: "It runs a command line for each argument, several at once. It follows GNU parallel and not the parallel of moreutils (W335). It runs in a process of its own, because it catches signals and its jobs read the variable PARALLEL_PID. \"parallel and sem\" below lists what is in and what is out."
   - name: partprobe
     lists: [busybox]
     tier: Out
@@ -2781,6 +2800,14 @@ applets:
     lists: [busybox]
     tier: Out
     reason: Package managers and mail tools.
+  - name: rsync
+    lists: [other]
+    tier: "3"
+    job: always
+    browser: false
+    reference: rsync
+    package: rsync
+    reason: "It copies trees between directories and hosts, and sends only what changed. It starts the program ssh for the connection, and speaks the protocol of rsync in both directions."
   - name: rtcwake
     lists: [busybox]
     tier: Out
@@ -2855,6 +2882,15 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: sem
+    lists: [other]
+    tier: "3"
+    browser: false
+    process: true
+    reference: parallel
+    package: parallel
+    job: always
+    reason: "GNU parallel under the name sem, which is parallel --semaphore (W335). \"parallel and sem\" below lists what is in and what is out."
   - name: sendmail
     lists: [busybox]
     tier: Out
@@ -3038,6 +3074,12 @@ applets:
     package: shuf
     suites: [coreutils]
     reason: "`stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source."
+  - name: size
+    lists: [other]
+    tier: "3"
+    reference: binutils
+    package: size
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier I). It shares the readers of `nm` (W337)."
   - name: slabtop
     lists: [other]
     tier: "2"
@@ -3046,12 +3088,6 @@ applets:
     job: always
     browser: false
     reason: "The maintainer chose it on 2026-12-28 (W321, tier I). It reads /proc/slabinfo, which only root of Linux can read (W336)."
-  - name: size
-    lists: [other]
-    tier: "3"
-    reference: binutils
-    package: size
-    reason: "The maintainer chose it on 2026-12-28 (W321, tier I). It shares the readers of `nm` (W337)."
   - name: slattach
     lists: [busybox]
     tier: Out

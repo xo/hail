@@ -29,7 +29,7 @@ func (f *osFS) Chtimes(name string, atime, mtime time.Time, follow bool) error {
 	// right to write the file.
 	var ts []unix.Timespec
 	if !isNow(atime) || !isNow(mtime) {
-		if ts, err = times(p, atime, mtime, flags); err != nil {
+		if ts, err = times(unix.AT_FDCWD, p, atime, mtime, flags); err != nil {
 			return &fs.PathError{Op: "chtimes", Path: name, Err: err}
 		}
 	}

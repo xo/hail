@@ -31,6 +31,21 @@ func Path() (string, error) {
 	return "", err //nolint:wrapcheck // stands for os.Executable
 }
 
+// Target returns the path of the program that runs, after every symbolic
+// link. The path of the kernel of Linux is like that, and macOS gives the link
+// that started the program. A copy of hail that starts through a link runs
+// the applet of that name, and not the shell.
+func Target() (string, error) {
+	exe, err := Path()
+	if err != nil {
+		return "", err
+	}
+	if to, err := filepath.EvalSymlinks(exe); err == nil {
+		return to, nil
+	}
+	return exe, nil
+}
+
 // loginNames returns the names that can stand for the name arg0 of a login
 // shell, the best one first. It returns nothing for any other name.
 func loginNames(arg0, shell string) []string {

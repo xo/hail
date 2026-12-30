@@ -178,6 +178,9 @@ On 2026-12-28 the maintainer chose the commands that scripts use often (W321, ti
 `zipgrep` (W327). The same day the maintainer chose tier I of that list. The first half of it is `getfacl` and
 `setfacl`, `getcap` and `setcap`, `slabtop`, and `lsfd` (W336). The second half is `entr`,
 `inotifywait`, `nm`, `readelf` and `size` (W337).
+The program `parallel` of GNU and its second name `sem` followed on 2026-12-30 (W321, W335).
+
+On 2026-12-29 the maintainer added `rsync` to the list `other`, as code of hail (W321, W334).
 
 `applets/manifest_test.go` fails on a name of either release with no row, when
 the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
@@ -277,6 +280,7 @@ of coreutils are not repeated.
 | `grep`, `egrep`, `fgrep` | 3 | Needs the engine of W93, `-r`, context, binary files and the exit statuses. |
 | `diff` | 3 | The same edits are not the same output. The choice among equal edits follows GNU diffutils. |
 | `find`, `xargs` | 3 | `find` walks and evaluates a fixed expression. `-exec` and `xargs` run programs through the dispatch of D48. |
+| `parallel`, `sem` | 3 | They follow GNU parallel 20261122, for jobs on this computer. "parallel and sem" below gives the design and the options that are out (W335). |
 | `strings`, `hexdump`, `hd`, `xxd`, `dos2unix`, `unix2dos`, `tree`, `getopt`, `which`, `run-parts`, `mountpoint`, `flock`, `logger`, `mesg`, `cal` | 2 | Small programs with one reference each: binutils, util-linux, vim, dos2unix, tree, debianutils or GNU which. `which` follows GNU which, which Arch Linux installs. D51 names the reference of each. |
 | `gunzip`, `zcat`, `bunzip2`, `bzcat` | 2 | Go decompresses both formats, and the output is the same bytes. |
 | `gzip`, `bzip2` | 2 | The compressed bytes differ from those of GNU gzip and bzip2 1.0.8, which D63 allows. Each program reads what the other writes, and the flags, names, messages and statuses are those of the reference. "Compressors" below says what differs (W156). |
@@ -375,6 +379,7 @@ that W203 to W211, W231, W260, W262 to W264, W290, W294, W295, W325 to W327, W33
 | `7z` | 3 | 7-Zip 26.06, with a reader and a writer of `.7z` of its own (W206). |
 | `rar`, `unrar` | 3 | RAR 7.30 of RARLAB, on `github.com/xo/magic/compress/rar` (W213). |
 | `ssh`, `sshd`, `scp`, `sftp`, `sftp-server`, `ssh-keygen`, `ssh-agent`, `ssh-add` | 3 | OpenSSH 10.6p2, on `golang.org/x/crypto/ssh`. "The programs of SSH" below says what is in and what is out (W207 to W209). |
+| `rsync` | 3 | rsync 3.5.3, as code of hail, for the protocols 29 to 32. "rsync" below says what is in and what is out (W334). |
 | `cygpath` | 2 | On Windows only, for the scripts of Git Bash (D74, W211). |
 | `gzcat` | 2 | The name of `zcat` on macOS and the BSD systems. "Compressors" below says what differs there (W231). |
 | `shasum` | 1 | The program of the Perl module Digest::SHA, on the digests and the check of `sha256sum`. "shasum" below says what differs (W231). |
@@ -2789,6 +2794,101 @@ The other differences are:
   message of Perl, or none.
 - `--help` and `--version` as the only argument give the texts of hail (D53).
 
+### parallel and sem
+
+`parallel` runs a command line for each argument, several at once. `sem` is `parallel --semaphore`: it runs
+one command when a counter allows it. They follow GNU parallel 20261122 (W335). GNU parallel is a Perl
+script under the GPLv3. The applets come from its manuals and from its answers, and nobody read the script
+for them. `parallel` of moreutils is another program and stays out.
+
+GNU parallel asks its users to cite a paper. hail writes no such notice. `--citation` ends at once and
+`--will-cite` does nothing, so that a script that has them works.
+
+**The shell.** A job is a command line that a shell runs with `-c`. The shell is the first of these:
+
+1. The program of the variable `PARALLEL_SHELL`.
+2. hail, when hail runs the applet inside its own shell.
+3. The nearest shell among the processes above `parallel`. A program between them, such as `make` or
+   `env`, does not count. When that shell is hail, the job runs in hail.
+4. The program of the variable `SHELL`.
+5. `/bin/sh`, or hail where the system has none.
+
+**Quotes.** `parallel` puts an argument between single quotes, and a single quote between double quotes, so
+that the shell gives the job the same bytes. csh, tcsh, rc and fish have rules of their own, and hail has a
+form for each. `TestQuotes` and `FuzzQuotes` compare the arguments that a job got with those that went in.
+They do it for the shell of hail and for each POSIX shell on the host.
+
+**The options.** These are in:
+
+| Group | Options |
+| --- | --- |
+| Sources | `:::`, `:::+`, `::::`, `::::+`, `-a`, the standard input, `--arg-sep`, `--arg-file-sep`, `-0`, `-d`, `--colsep`, `--csv`, `--header`, `--link`, `--trim`, `-E`, `-r`, `--match`, `--filter`, `--shuf`, `--skip-first-line`, `--template`, `--milestone`, `--total-jobs` |
+| Replacement strings | `{}`, `{.}`, `{/}`, `{//}`, `{/.}`, `{#}`, `{%}`, the forms with a position such as `{2/.}` and `{-1}`, the formats such as `{#:%04d}`, `{= =}`, `-I`, `-i`, `--rpl`, `--plus`, `--parens`, and the options that rename one string |
+| Command line | `-n`, `-N`, `-L`, `-l`, `-X`, `-m`, `--xargs`, `-s`, `-q`, `--shell-quote`, `--show-limits` |
+| Running | `-j` with N, +N, -N, N% and a file, `--delay`, `--load`, `--memfree`, `--memsuspend`, `--noswap`, `--limit`, `--nice`, `--retries`, `--timeout`, `--term-seq`, `--halt`, `--workdir`, `--dry-run`, `-p`, `--tty`, `--env` |
+| Output | `--group`, `--line-buffer`, `-u`, `-k`, `--tag`, `--tagstring`, `--color`, `--files`, `--results` with a folder or a file of the kind csv, tsv or json, `-v`, `-t`, `--progress`, `--eta`, `--bar` |
+| Log | `--joblog`, `--resume`, `--resume-failed`, `--retry-failed` |
+| Parts of the input | `--pipe`, `--pipe-part`, `--block`, `--block-timeout`, `--recstart`, `--recend`, `--regexp`, `--rrs`, `--cat`, `--fifo` |
+| Counter | `sem`, `--semaphore`, `--id`, `--fg`, `--bg`, `--wait`, `--st` |
+
+An option that is out ends `parallel` with the status 255 and a message that says why:
+
+| Options | Reason |
+| --- | --- |
+| `-S` with another computer, `--sshloginfile`, `--transfer`, `--return`, `--trc`, `--basefile`, `--onall`, `--nonall`, `--hostgroups`, `--filter-hosts` | hail runs jobs on this computer only. `-S :` works. |
+| `--sql`, `--sqlmaster`, `--sqlworker`, `--sqlandworker` | hail has no client of a database. |
+| `--tmux`, `--tmuxpane`, `--latest-line` | `hail tmux` can run `parallel`. |
+| `--shard`, `--bin`, `--group-by`, `--round-robin`, `--tee` | They are other ways to spread the input. |
+| `--embed`, `--shebang-wrap`, `--combine-executable`, `--shell-completion` | They make a program that holds GNU parallel. |
+| `--record-env`, `--session` | They need `env_parallel`, which is not in hail. |
+
+**Perl.** `{= =}`, `--rpl` and `--filter` take Perl. hail runs the simple expressions itself: `s///`,
+`tr///`, the operators, the variables, and functions such as `uc`, `substr` and `sprintf`. It gives any
+other expression to the perl of hail, or to `perl` of `PATH`. One perl then serves the whole run. Without
+both, the expression is an error.
+
+**Output.** A job writes each of its two outputs to a temporary file (D133), and `parallel` copies the files
+when the job ended. So the output of a job is never in memory as a whole, and a job never waits for a
+slow reader. A child that the job left behind does not hold `parallel`. With `-k`, an output of at most 4 KiB
+that waits for its turn moves into memory, so that it holds no file open. With `--line-buffer`, a job writes
+to a pipe, and it waits when the reader is slow. `parallel` does not wait for a child there either, except
+on Windows and in a build by TinyGo.
+
+**Signals.** hail follows the manual and the answers of the release 20261122:
+
+| Signal | What parallel does |
+| --- | --- |
+| SIGHUP | It starts no other job, waits for the jobs that run, and names them. |
+| SIGTERM, SIGINT | It ends the jobs with the steps of `--term-seq`, and then ends with the status 255. A second signal kills the jobs at once. |
+| SIGUSR1 | It writes the jobs that run to the standard error. |
+| SIGUSR2 | It turns `--progress` on or off. |
+
+**The counter of sem.** Each counter is a folder below `~/.parallel/semaphores`. A command holds a lock on a
+file in it. The system drops the lock when the process ends, so a command that a signal killed does not
+block the counter. GNU `sem` uses other files, so a counter of hail and a counter of GNU are two counters.
+Windows and the WebAssembly builds have no such locks in hail, and `sem` fails there with a message.
+
+**xargs.** `parallel` and `xargs` share the runner, the search for a program and the writer for several
+jobs. Their loops are different. `xargs` waits for a free slot and then starts the next command. `parallel`
+must also answer the end of a job, a limit of time, a signal and the change of a file. So one loop waits for
+all events.
+
+The other differences from GNU parallel are:
+
+- The help, the errors of the command line and `--version` have the texts of hail.
+- A value that is not a number is an error, for example `--delay x`. The reference takes it as 0.
+- `--halt now,done=2` gives the status 0 when no job failed. The reference gives 101.
+- `--halt now` also writes the output of the jobs that ended, when `-k` still waited for an earlier job.
+- A position after the last argument, such as `{-3}` of two arguments, is empty. The reference counts
+  around.
+- An error of an expression gives the status 255. The reference gives 25 or runs the job.
+- When the standard output cannot take the data, `parallel` ends with a message and the status 1. The
+  reference gives 0.
+- The standard input of a job is `/dev/null`. The reference gives it a pipe with no data.
+- With `--fifo`, a job that never reads its pipe does not stop `parallel`. The reference waits without end.
+- `--compress` and `--controlmaster` change nothing.
+- A control character in a message about a job has the form `\033` on a terminal (D82).
+
 ### uuencode and uudecode
 
 `uuencode` and `uudecode` follow GNU sharutils 4.15.2 (W152). They read
@@ -4033,6 +4133,73 @@ taken and change nothing.
 `ssh-add` lists, adds, removes and locks keys. `-e`, `-h`, `-H`, `-K`, `-s`
 and `-S` do not work. Go can copy a secret in memory, so a secret can stay
 in memory after the applet clears it.
+
+### rsync
+
+`rsync` copies trees between directories and hosts, and sends only what changed (W334). It is code of
+hail, and follows rsync 3.5.3. It speaks the protocols 29 to 32. rsync 3.5.3 also speaks 33, and
+both sides then use 32.
+
+Protocol 29 is that of rsync 2.6.4 to 2.6.9, and of openrsync, the `/usr/bin/rsync` of macOS. It has no
+ACLs, no extended attributes, no times below a second and no lists in steps, and its checksum is MD4. A
+program that speaks only an older protocol, such as openrsync of OpenBSD, ends with a message. When
+openrsync of macOS is the receiver, `--delete-excluded` works with `--delete-before`, and not alone or
+with `--delete`. rsync 3.5.3 fails with it in the same way.
+
+hail can be each side: the client, the server of `rsync --server`, the sender and the receiver. It
+reaches the other host with the program `ssh` of `PATH`, or with that of `-e`. It is also the client of a
+daemon (`host::module` and `rsync://host/module`), with a password, a proxy of `RSYNC_PROXY` and the
+program of `RSYNC_CONNECT_PROG`. It is not a daemon.
+
+| Part | What hail has |
+| --- | --- |
+| Checksums | `xxh128`, `xxh3`, `xxh64`, `md5`, `md4`, `sha1` and `none`. A daemon can also ask for `sha256` and `sha512` for the password. |
+| Compressors | `zstd`, `lz4`, `zlibx`, `zlib` and `none` |
+| Attributes | Permissions, times to the nanosecond, owners, groups, devices, hard links, ACLs and extended attributes |
+
+These options give an error with their name: `--daemon` and its options, `--debug`, `--fuzzy`,
+`--fake-super`, `--copy-as`, `--crtimes`, `--copy-devices`, `--write-devices`, `--open-noatime`,
+`--write-batch`, `--only-write-batch`, `--read-batch`, `--iconv`, `--sockopts`, `--early-input` and
+`--stop-at`. `--max-alloc`, `--skip-compress`, `--blocking-io` and `--outbuf` change nothing.
+
+**Safety.** The other side is not trusted:
+
+- The receiver opens each directory below its target step by step, and never through a link. So a link
+  that appears during the run leads no file out of the target. `--keep-dirlinks` follows links that stay
+  below the target.
+- The client refuses a list with a file that it did not ask for, and a name that is absolute or holds
+  `..`. `--trust-sender` turns off the first of these two.
+- Each length from the other side has a limit, and so has the memory for a list.
+- A new file has a temporary name until it is whole, except with `--inplace` and `--append`. SIGHUP, SIGINT and
+  SIGTERM remove it, or keep it for `--partial`, and the run ends with the status 20.
+- An error of the sender turns off `--delete`, as in the reference. hail also does this for a
+  source that does not exist, where the reference can still delete.
+
+**What differs from the reference:**
+
+- The messages of an error have no line of C code at their end, and a few have other words.
+- `--stats` has no line about blocks of 4 KiB.
+- The numbers of bytes sent and received differ a little, because hail puts its data into other frames.
+- `--log-file` holds a few lines in another order, and names no file of a dry run.
+- rsync 3.5.3 leaves the time of a directory and of a new pipe as it is when it differs from the wanted time
+  only below a second. hail sets the exact time.
+- With `-A`, rsync 3.5.3 takes the rights of the group away from a directory that has an entry for a
+  user or a group and a mode such as 1755. hail keeps them.
+- A name that a filter matches is a string of bytes. The reference does the same outside a locale of UTF-8.
+- A list for `--files-from` can be on the receiving side. rsync 3.5.3 then sends a line that starts with
+  `#` or `;` as a name, and hail leaves it out, as both do on the sending side.
+- `--files-from=:FILE`, a list on the other host, works only when the other host is the sender. When it
+  is the receiver, hail ends with an error.
+- When the program of `-e` closes the connection, rsync 3.5.3 ends at once. hail closes the input of the
+  program, gives it 2 seconds to end, and then sends SIGTERM. So the status of hail can be that of the
+  program where it is 12 in the reference.
+
+**Other systems.** Linux has everything above.
+
+- macOS, FreeBSD and NetBSD have extended attributes, and no ACLs. OpenBSD has neither.
+- Windows has no owners, no special files and no ACLs of POSIX. The receiver takes only the bit for
+  writing from the permissions, and it leaves the time of a link as it is. A name with `:` or `\` is an error for that file.
+- A browser and WASI do not have `rsync`, because they cannot start `ssh`.
 
 ### The programs of ncurses
 
@@ -5530,6 +5697,9 @@ When the tests run:
 - `nm`, `size`, `readelf` and `inotifywait` come from the manuals and the output of their references, which are
   under the GPL, and from the documents of the formats. Their code was not read. entr is under the ISC license,
   and `applets/entr` follows its rules without a copy of its code (W337).
+- `rsync` comes from the manual of rsync, and from what two of its programs send to each other. rsync is
+  under version 3 of the GPL, and its code was not read. No code comes from openrsync. xxHash in
+  `applets/internal/xxh` is written from its specification (W334).
 - `tput`, `tset`, `tabs`, `tic`, `toe`, `infocmp` and `applets/internal/ttyset` follow the code of ncurses,
   and `internal/terminals` holds entries of its database (W325). ncurses is under a license of the
   MIT style. Each of these folders holds it in `LICENSE.ncurses`. The source of the database has no

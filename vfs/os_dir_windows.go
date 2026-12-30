@@ -101,6 +101,15 @@ func element(op, name string) error {
 	return nil
 }
 
+// ownElement does the same for a method that also takes ".", the directory
+// itself.
+func ownElement(op, name string) error {
+	if name == "." {
+		return nil
+	}
+	return element(op, name)
+}
+
 // Stat returns the information of the directory.
 func (d *osDir) Stat() (fs.FileInfo, error) {
 	info, err := d.root.Stat(".")
@@ -128,7 +137,7 @@ func (d *osDir) ReadDir() ([]fs.DirEntry, error) {
 // Lstat returns the information of the entry name, and does not follow a
 // symbolic link.
 func (d *osDir) Lstat(name string) (fs.FileInfo, error) {
-	if err := element("lstat", name); err != nil {
+	if err := ownElement("lstat", name); err != nil {
 		return nil, err
 	}
 	info, err := d.root.Lstat(name)
@@ -216,7 +225,7 @@ func (d *osDir) Chmod(name string, mode fs.FileMode) error {
 
 // Lchown fails: Windows has no owners of Unix.
 func (d *osDir) Lchown(name string, _, _ int) error {
-	if err := element("lchown", name); err != nil {
+	if err := ownElement("lchown", name); err != nil {
 		return err
 	}
 	return unsupported("lchown", name)

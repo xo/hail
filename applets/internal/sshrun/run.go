@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"io/fs"
 	"os"
 	"sync"
 	"syscall"
@@ -70,9 +71,19 @@ type Proc struct {
 	err    error
 }
 
+// endWriter is the standard output of a program whose reader sees the end as
+// soon as the program closes it.
+type endWriter struct{ *io.PipeWriter }
+
+// OutputEnd implements [applet.OutputEnder].
+func (w endWriter) OutputEnd() { _ = w.Close() }
+
 // Start starts the program argv[0]. It calls ended when the program ends,
 // before the reader of its output sees the end. The error of ended says that
 // the program did not start.
+//
+// Without ended, the reader sees the end when the program closes its output. A
+// program can do that and then wait for its input.
 func Start(ctx context.Context, inv *applet.Invocation, argv []string, ended func(err error)) *Proc {
 	inR, inW := io.Pipe()
 	outR, outW := io.Pipe()
@@ -81,6 +92,9 @@ func Start(ctx context.Context, inv *applet.Invocation, argv []string, ended fun
 	child := *inv
 	child.Stdin, child.Stdout = inR, outW
 	child.Descriptors = nil
+	if ended == nil {
+		child.Stdout = endWriter{outW}
+	}
 	p.task = applet.Go(func() {
 		p.res, p.err = Run(ctx, &child, argv)
 		if ended != nil {
@@ -97,9 +111,35 @@ func Start(ctx context.Context, inv *applet.Invocation, argv []string, ended fun
 // go on without an end.
 func (p *Proc) Kill() {
 	p.cancel(&applet.SignalCause{Signal: syscall.Signal(15)})
+	p.Close()
+}
+
+// Close closes both pipes, and lets the program end on its own.
+func (p *Proc) Close() {
 	_ = p.in.Close()
 	_ = p.out.Close()
 }
+
+// Status returns the exit status of the program after Wait, as the shell gives
+// it: 127 for a program that is not there, 126 for one that cannot run, and
+// 128 and the number of the signal for one that a signal ended.
+func (p *Proc) Status() int {
+	switch {
+	case errors.Is(p.err, fs.ErrNotExist):
+		return 127
+	case p.err != nil:
+		return 126
+	case p.res.Signal != 0:
+		return 128 + int(p.res.Signal)
+	}
+	return p.res.Status
+}
+
+// Signaled reports whether a signal ended the program, after Wait.
+func (p *Proc) Signaled() bool { return p.res.Signal != 0 }
+
+// Err returns the error of a program that did not start, after Wait.
+func (p *Proc) Err() error { return p.err }
 
 // Wait ends the standard input of the program, drops the output that is
 // left, waits for the program, and reports whether it ended with status 0.

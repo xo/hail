@@ -828,6 +828,17 @@ program, those tests skip.
   TMPDIR=/dev/shm PATH=/usr/lib/ssh:$PATH go run ./internal/cmd/appletgolden sftp-server
   ```
 
+- GNU parallel is a Perl script and needs the `perl` of the host. Its cases start jobs, and the recorder
+  does not limit itself. Build the recorder first, and record inside `contrib/contain.sh`:
+
+  ```bash
+  go build -o /var/tmp/appletgolden ./internal/cmd/appletgolden
+  TMPDIR=/dev/shm HOME=/var/tmp PATH=/var/tmp/hail-refs/pinned/bin:$PATH \
+    contrib/contain.sh timeout 300 /var/tmp/appletgolden parallel sem
+  ```
+
+  perl 5.44 writes `free(): invalid pointer` in the cases of `--pipe`. `TestGolden` leaves that line out.
+
 - The reference of `7z` is the official build of 7-Zip for Linux. The archive
   has the program under the name `7zz`, so make a link `7z`:
 
@@ -985,6 +996,23 @@ of their own, and never `~/.ssh`.
   such as `/var/tmp`. Use a private folder.
 - Under TinyGo, add `-no-debug` for `applets/ssh` and `applets/sshd`, and give
   the build of one package ten minutes (W223).
+
+### Testing rsync
+
+The tests of `applets/rsync` build the applet as a program, and copy trees with it on both sides. When
+`PATH` has an rsync of version 3, the tests also put it on each side, and compare the trees and the
+output. `contrib/build-references.sh rsync` builds the release that the manifest names:
+
+```bash
+PATH=/var/tmp/hail-refs/pinned/bin:$PATH contrib/contain.sh timeout 300 go test ./applets/rsync
+```
+
+- `TestTrees` makes random trees. `-trees 60` makes more of them for each pair of programs, and a
+  failure names the seed.
+- `TestOwners` needs a user namespace with more than one ID:
+  `unshare -U --map-root-user --map-auto go test ./applets/rsync -run 'TestOwners|TestTrees'`.
+- `TestDaemonReference` starts the daemon of the reference on a free port of 127.0.0.1.
+- The fuzz targets are `FuzzConn`, `FuzzList`, `FuzzTokens`, `FuzzFilter` and `FuzzACL`.
 
 ### Testing dig, drill and nslookup
 

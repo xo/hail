@@ -402,6 +402,9 @@ var allowImports = set(
 	// compute. RIPEMD-160 has no Clone, so package pgp copies its state with
 	// reflect.
 	"crypto/dsa", "golang.org/x/crypto/ripemd160", "reflect",
+	// the checksum MD4 of old versions of the protocol of rsync, read on
+	// 2026-12-30. It only computes.
+	"golang.org/x/crypto/md4",
 	// the names of IDN in the form of ASCII, for whois, read on 2026-12-26.
 	// It computes with tables of the build.
 	"golang.org/x/net/idna",

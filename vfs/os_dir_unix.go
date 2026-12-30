@@ -26,12 +26,12 @@ func (f *osFS) OpenDir(name string) (Dir, error) {
 	if err != nil {
 		return nil, err
 	}
-	return openDirAt(unix.AT_FDCWD, p, name)
+	return openDirAt(unix.AT_FDCWD, p, name, p)
 }
 
 // openDirAt opens the directory p relative to the directory dirfd, and
-// names it name in errors.
-func openDirAt(dirfd int, p, name string) (Dir, error) {
+// names it name in errors. abs is its path at that time.
+func openDirAt(dirfd int, p, name, abs string) (Dir, error) {
 	var fd int
 	var err error
 	for {
@@ -52,7 +52,7 @@ func openDirAt(dirfd int, p, name string) (Dir, error) {
 		}
 		return nil, &fs.PathError{Op: "opendir", Path: name, Err: err}
 	}
-	return &osDir{fd: fd, file: os.NewFile(uintptr(fd), name), name: name}, nil
+	return &osDir{fd: fd, file: os.NewFile(uintptr(fd), name), name: name, path: abs}, nil
 }
 
 // osDir is a directory of the os backend that is open.
@@ -60,6 +60,9 @@ type osDir struct {
 	fd   int
 	file *os.File
 	name string
+	// path is the path that opened the directory. Another directory can
+	// have it by now.
+	path string
 	// closed is set by Close, so that an entry does not call lstat on a
 	// descriptor that the system can give to another file.
 	closed bool
@@ -71,6 +74,15 @@ func element(op, name string) error {
 		return &fs.PathError{Op: op, Path: name, Err: fs.ErrInvalid}
 	}
 	return nil
+}
+
+// ownElement does the same for a method that also takes ".", the directory
+// itself.
+func ownElement(op, name string) error {
+	if name == "." {
+		return nil
+	}
+	return element(op, name)
 }
 
 // Stat returns the information of the directory.
@@ -193,7 +205,7 @@ func (e *direntOnly) Info() (fs.FileInfo, error) { return nil, e.err }
 
 // Lstat returns the information of the entry name.
 func (d *osDir) Lstat(name string) (fs.FileInfo, error) {
-	if err := element("lstat", name); err != nil {
+	if err := ownElement("lstat", name); err != nil {
 		return nil, err
 	}
 	var st unix.Stat_t
@@ -208,7 +220,7 @@ func (d *osDir) OpenDir(name string) (Dir, error) {
 	if err := element("opendir", name); err != nil {
 		return nil, err
 	}
-	return openDirAt(d.fd, name, name)
+	return openDirAt(d.fd, name, name, d.path+"/"+name)
 }
 
 // Remove removes the entry name.
@@ -260,7 +272,7 @@ func (d *osDir) Chmod(name string, mode fs.FileMode) error {
 	// The flag keeps the change off the target of a link that another user
 	// puts here after the call of Lstat. Linux has it since release 6.6.
 	err = unix.Fchmodat(d.fd, name, unixMode(mode), unix.AT_SYMLINK_NOFOLLOW)
-	if err == unix.EOPNOTSUPP {
+	if err == unix.EOPNOTSUPP || err == unix.ENOSYS || err == unix.EINVAL {
 		err = unix.Fchmodat(d.fd, name, unixMode(mode), 0)
 	}
 	if err != nil {

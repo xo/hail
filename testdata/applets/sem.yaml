@@ -1,0 +1,28 @@
+# The cases of the applet sem (D51). internal/cmd/appletgolden records the
+# answers of GNU parallel to them in golden/sem.yaml.
+cases:
+  - name: "a command"
+    args: ["sem", "--id", "hail-golden", "--fg", "echo", "a  b;", "echo c"]
+    env: ["HOME=/tmp", "TMPDIR=."]
+  - name: "a command as one argument"
+    args: ["sem", "--id", "hail-golden", "--fg", "echo out; echo err >&2"]
+    env: ["HOME=/tmp", "TMPDIR=."]
+  - name: "the standard input"
+    args: ["sem", "--id", "hail-golden", "--fg", "cat"]
+    stdin: "x\n"
+    env: ["HOME=/tmp", "TMPDIR=."]
+  - name: "the status of the command"
+    args: ["sem", "--id", "hail-golden", "--fg", "exit 3"]
+    env: ["HOME=/tmp", "TMPDIR=."]
+  - name: "a command that fails"
+    args: ["sem", "--id", "hail-golden", "--fg", "false"]
+    env: ["HOME=/tmp", "TMPDIR=."]
+  - name: "-q"
+    args: ["sem", "--id", "hail-golden", "--fg", "-q", "echo", "a  b;"]
+    env: ["HOME=/tmp", "TMPDIR=."]
+  - name: "replacement strings"
+    args: ["sem", "--id", "hail-golden", "--fg", "echo", "[{}]", "{#}", "{%}"]
+    env: ["HOME=/tmp", "TMPDIR=."]
+  - name: "no command"
+    args: ["sem", "--id", "hail-golden", "--fg"]
+    env: ["HOME=/tmp", "TMPDIR=."]

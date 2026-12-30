@@ -26,6 +26,7 @@ import (
 	"github.com/xo/hail/applets/hardlink"
 	"github.com/xo/hail/applets/lz4"
 	"github.com/xo/hail/applets/lzip"
+	"github.com/xo/hail/applets/parallel"
 	"github.com/xo/hail/applets/patch"
 	"github.com/xo/hail/applets/rar"
 	"github.com/xo/hail/applets/sdiff"
@@ -49,7 +50,7 @@ import (
 // runs the tests otherwise.
 func TestMain(m *testing.M) {
 	applettest.SignalChild(ar.Ar, brotli.Brotli, bzip2.Bzip2, compress.Compress, csplit.Csplit, dos2unix.Dos2unix,
-		gzip.Gzip, hardlink.Hardlink, lz4.Lz4, lzip.Lzip, patch.Patch, rar.Rar, sdiff.Sdiff, sed.Sed, sevenzip.SevenZip, sort.Sort,
+		gzip.Gzip, hardlink.Hardlink, lz4.Lz4, lzip.Lzip, parallel.Parallel, patch.Patch, rar.Rar, sdiff.Sdiff, sed.Sed, sevenzip.SevenZip, sort.Sort,
 		split.Split, sshkeygen.SSHKeygen, tic.Tic, vidir.Vidir, vipe.Vipe, xz.Xz, zip.Zip, zrun.Zrun, zstd.Zstd, zwrap.Zcmp)
 	os.Exit(m.Run())
 }
@@ -137,6 +138,11 @@ func TestSignalRemoves(t *testing.T) {
 		{"vidir", applettest.SignalCase{Cmd: vidir.Vidir, Args: []string{"f"}, Env: []string{"TMPDIR=$DIR", "EDITOR=true"}, Files: files("f", text)}},
 		{"vipe", applettest.SignalCase{Cmd: vipe.Vipe, Env: []string{"TMPDIR=$DIR", "EDITOR=true"}, Stdin: text, Open: true}},
 		{"zrun", applettest.SignalCase{Cmd: zrun.Zrun, Args: []string{"cat", "f.gz"}, Env: []string{"TMPDIR=$DIR"}, Files: map[string]string{"f.gz": gz}}},
+		// parallel waits for its jobs after SIGHUP, and catches the others.
+		{"parallel", applettest.SignalCase{
+			Cmd: parallel.Parallel, Args: []string{"--pipe", "--cat", "cat", "{}"}, Env: []string{"TMPDIR=$DIR", "HOME=$DIR"}, Stdin: text,
+			Signals: []syscall.Signal{applet.SIGINT, syscall.SIGTERM}, Status: 255,
+		}},
 		// zstd removes its output after SIGINT only.
 		{"zstd", applettest.SignalCase{Cmd: zstd.Zstd, Args: []string{"-q", "f"}, Signals: interrupt, Files: files("f", text)}},
 		{"zstd -d", applettest.SignalCase{Cmd: zstd.Zstd, Args: []string{"-q", "-d", "f.zst"}, Signals: interrupt, Files: packed(zstd.Zstd, "zst", "-c")}},

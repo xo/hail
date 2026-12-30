@@ -1,0 +1,3677 @@
+# The answers of rsync  version 3.5.3  protocol version 33 to the cases in testdata/applets/rsync.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: rsync  version 3.5.3  protocol version 33
+cases:
+- name: a new tree
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ a
+    >f+++++++++ b
+    cL+++++++++ l -> a
+    cd+++++++++ d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: a tree without a slash
+  stdout: |
+    created directory t
+    cd+++++++++ s/
+    >f+++++++++ s/a
+    >f+++++++++ s/b
+    cL+++++++++ s/l -> a
+    cd+++++++++ s/d/
+    >f+++++++++ s/d/c
+    cd+++++++++ s/d/e/
+    >f+++++++++ s/d/e/x.o
+    cd+++++++++ s/none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/s
+    dir: true
+    mode: "755"
+  - path: t/s/a
+    data: |
+      one
+    mode: "644"
+  - path: t/s/b
+    data: |
+      two
+    mode: "755"
+  - path: t/s/d
+    dir: true
+    mode: "750"
+  - path: t/s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/s/d/e
+    dir: true
+    mode: "755"
+  - path: t/s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/s/l
+    link: a
+  - path: t/s/none
+    dir: true
+    mode: "755"
+- name: over an old tree
+  stdout: ">f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: delete
+  stdout: "*deleting   gone/deep\n*deleting   gone/\n*deleting   new\n>f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: delete before
+  stdout: "*deleting   gone/deep\n*deleting   gone/\n*deleting   new\n*deleting   d/old\n.d..t...... ./\n>f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d..tp..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: delete after
+  stdout: ">f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n*deleting   gone/deep\n*deleting   gone/\n*deleting   new\n*deleting   d/old\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: a dry run
+  stdout: "*deleting   gone/deep\n*deleting   gone/\n*deleting   new\n>f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      ONE
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+- name: excluded files stay
+  stdout: "*deleting   gone/deep\n*deleting   gone/\n*deleting   new\n>f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: excluded files go too
+  stdout: "*deleting   gone/deep\n*deleting   gone/\n*deleting   new\n>f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: include
+  stdout: |
+    .d...p..... d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      ONE
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: without empty directories
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    cd+++++++++ d/
+    >f+++++++++ d/c
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+- name: a filter that protects
+  stdout: "*deleting   gone/deep\n*deleting   gone/\n*deleting   new\n>f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: a file of rules
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ a
+    >f+++++++++ b
+    cL+++++++++ l -> a
+    cd+++++++++ d/
+    cd+++++++++ d/e/
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: rules
+    data: "# no\n\n- *.o\n/d/c\n"
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: rules in the directories
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ .rsync-filter
+    >f+++++++++ a
+    cL+++++++++ l -> a
+    cd+++++++++ d/
+    >f+++++++++ d/c
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/.rsync-filter
+    data: "- b\n- /d/e/\n"
+    mode: "644"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/.rsync-filter
+    data: "- b\n- /d/e/\n"
+    mode: "644"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: names from a file
+  stdout: |
+    created directory t
+    >f+++++++++ a
+    cd+++++++++ d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+  stderr: ""
+  status: 0
+  files:
+  - path: list
+    data: |
+      a
+      d/e/
+      d/c
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+- name: names from the standard input
+  stdout: |
+    created directory t
+    >f+++++++++ a
+    cd+++++++++ d/
+    >f+++++++++ d/c
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+- name: relative names
+  stdout: |
+    cd+++++++++ s/
+    >f+++++++++ s/b
+    cd+++++++++ s/d/
+    >f+++++++++ s/d/c
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/s
+    dir: true
+    mode: "755"
+  - path: t/s/b
+    data: |
+      two
+    mode: "755"
+  - path: t/s/d
+    dir: true
+    mode: "750"
+  - path: t/s/d/c
+    data: |
+      three
+    mode: "600"
+- name: relative names after a dot
+  stdout: |
+    cd+++++++++ d/
+    >f+++++++++ d/c
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+- name: without implied directories
+  stdout: ">f+++++++++ s/d/c\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/s
+    dir: true
+    mode: "755"
+  - path: t/s/d
+    dir: true
+    mode: "755"
+  - path: t/s/d/c
+    data: |
+      three
+    mode: "600"
+- name: recursive only
+  stdout: ">f..T...... a\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: directories without what is in them
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ a
+    >f+++++++++ b
+    cd+++++++++ d/
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: one file
+  stdout: ">f+++++++++ a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    data: |
+      one
+    mode: "644"
+- name: one file into a directory
+  stdout: ">f+++++++++ a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+- name: a source that is a directory without -r
+  stdout: |
+    skipping directory .
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+- name: a checksum
+  stdout: ">fc.T...... a\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+- name: only the size
+  stdout: |
+    .f..t...... a
+    .f...p..... b
+    cL+++++++++ l -> a
+    .d...p..... d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      ONE
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: without a look at the times
+  stdout: ">f...p..... b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      ONE
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+- name: update
+  stdout: ">f+++++++++ b\ncL+++++++++ l -> a\ncd+++++++++ d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      newer
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: only files that are there
+  stdout: ">f..t...... a\n.f...p..... b\n.d...p..... d/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+- name: only files that are not there
+  stdout: |
+    cL+++++++++ l -> a
+    .d...p..... d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      ONE
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "644"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: backup
+  stdout: ">f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/a~
+    data: |
+      ONE
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: backup with a suffix and deletion
+  stdout: "*deleting   gone/deep\ncannot delete non-empty directory: gone\n*deleting   new\n>f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/a.old
+    data: |
+      ONE
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep.old
+    data: |
+      y
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/new.old
+    data: |
+      z
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: backup in a directory
+  stdout: "*deleting   gone/deep\n*deleting   gone/\n*deleting   new\n>f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: bak
+    dir: true
+    mode: "755"
+  - path: bak/a
+    data: |
+      ONE
+    mode: "644"
+  - path: bak/gone
+    dir: true
+    mode: "755"
+  - path: bak/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: bak/new
+    data: |
+      z
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: the largest size
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ a
+    >f+++++++++ b
+    cL+++++++++ l -> a
+    cd+++++++++ d/
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: the smallest size
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    cL+++++++++ l -> a
+    cd+++++++++ d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: permissions
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ a
+    >f+++++++++ b
+    cL+++++++++ l -> a
+    cd+++++++++ d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "640"
+  - path: t/b
+    data: |
+      two
+    mode: "640"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/c
+    data: |
+      three
+    mode: "640"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "640"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: permissions of new files
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ a
+    >f+++++++++ b
+    cd+++++++++ d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "700"
+  - path: t/a
+    data: |
+      one
+    mode: "600"
+  - path: t/b
+    data: |
+      two
+    mode: "700"
+  - path: t/d
+    dir: true
+    mode: "700"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "700"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "600"
+  - path: t/none
+    dir: true
+    mode: "700"
+- name: executables
+  stdout: ">f..T...... a\n.f...p..... b\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "755"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: links that are followed
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ a
+    >f+++++++++ b
+    >f+++++++++ l
+    cd+++++++++ d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    data: |
+      one
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: links that leave the tree
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ a
+    cL+++++++++ in -> a
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/abs
+    link: /etc
+  - path: s/in
+    link: a
+  - path: s/out
+    link: ../x
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/in
+    link: a
+- name: links to directories
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ a
+    >f+++++++++ b
+    cL+++++++++ l -> a
+    cd+++++++++ d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+    cd+++++++++ ld/
+    >f+++++++++ ld/c
+    cd+++++++++ ld/e/
+    >f+++++++++ ld/e/x.o
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/ld
+    link: d
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/ld
+    dir: true
+    mode: "750"
+  - path: t/ld/c
+    data: |
+      three
+    mode: "600"
+  - path: t/ld/e
+    dir: true
+    mode: "755"
+  - path: t/ld/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: a directory in place of a file
+  stdout: |
+    cd+++++++++ x/
+    >f+++++++++ x/y
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/x
+    dir: true
+    mode: "755"
+  - path: s/x/y
+    data: |
+      y
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/x
+    dir: true
+    mode: "755"
+  - path: t/x/y
+    data: |
+      y
+    mode: "644"
+- name: a file in place of a directory
+  stdout: ">f+++++++++ x\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/x
+    data: |
+      y
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: |
+      y
+    mode: "644"
+- name: a file in place of a full directory
+  stdout: "*deleting   x/y\n>f+++++++++ x\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/x
+    data: |
+      y
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/x
+    data: |
+      y
+    mode: "644"
+- name: a target that is made with its parents
+  stdout: |
+    created 3 directories for t/u/v
+    .d..t...... ./
+    >f+++++++++ f
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/f
+    data: |
+      one
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/u
+    dir: true
+    mode: "755"
+  - path: t/u/v
+    dir: true
+    mode: "755"
+  - path: t/u/v/f
+    data: |
+      one
+    mode: "644"
+- name: append
+  stdout: ">f.st...... f\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/f
+    data: |
+      one
+      two
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/f
+    data: |
+      one
+      two
+    mode: "644"
+- name: in place
+  stdout: ">f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: updates at the end
+  stdout: ">f..t...... a\n.f...p..... b\ncL+++++++++ l -> a\n.d...p..... d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: compare with a directory
+  stdout: ">f+++++++++ b\ncL+++++++++ l -> a\ncd+++++++++ d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/a
+    data: |
+      one
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: copy from a directory
+  stdout: |
+    cf...p..... a
+    >f+++++++++ b
+    cL+++++++++ l -> a
+    cd+++++++++ d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/a
+    data: |
+      one
+    mode: "600"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: link to a directory
+  stdout: ">f+++++++++ b\ncL+++++++++ l -> a\ncd+++++++++ d/\n>f+++++++++ d/c\ncd+++++++++ d/e/\n>f+++++++++ d/e/x.o\ncd+++++++++ none/\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: o
+    dir: true
+    mode: "755"
+  - path: o/a
+    data: |
+      one
+    mode: "644"
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: the source goes away
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ a
+    >f+++++++++ b
+    cL+++++++++ l -> a
+    cd+++++++++ d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: extended attributes
+  stdout: |
+    .f........x f
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: b
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: user.a
+      value: b
+- name: a format
+  stdout: ">f+++++++++|a|s/a||4|send|2020/02/03-04:05:06|rw-r--r--|%\n>f+++++++++|b|s/b||4|send|2020/02/03-04:05:06|rwxr-xr-x|%\n>f+++++++++|c|s/d/c||6|send|2020/02/03-04:05:06|rw-------|%\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/c
+    data: |
+      three
+    mode: "600"
+- name: names without details
+  stdout: |
+    a
+    l -> a
+    d/
+    d/c
+    d/e/
+    d/e/x.o
+    none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/d/old
+    data: |
+      x
+    mode: "644"
+  - path: t/gone
+    dir: true
+    mode: "755"
+  - path: t/gone/deep
+    data: |
+      y
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/new
+    data: |
+      z
+    mode: "644"
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: names and deletions
+  stdout: |
+    deleting gone/deep
+    deleting gone/
+    deleting new
+    a
+    l -> a
+    d/
+    d/c
+    d/e/
+    d/e/x.o
+    none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+- name: two sources
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ a
+    >f+++++++++ b
+    cL+++++++++ l -> a
+    >f+++++++++ z
+    cd+++++++++ d/
+    >f+++++++++ d/c
+    cd+++++++++ d/e/
+    >f+++++++++ d/e/x.o
+    cd+++++++++ none/
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/a
+    data: |
+      one
+    mode: "644"
+  - path: t/b
+    data: |
+      two
+    mode: "755"
+  - path: t/d
+    dir: true
+    mode: "750"
+  - path: t/d/c
+    data: |
+      three
+    mode: "600"
+  - path: t/d/e
+    dir: true
+    mode: "755"
+  - path: t/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: t/l
+    link: a
+  - path: t/none
+    dir: true
+    mode: "755"
+  - path: t/z
+    data: |
+      z
+    mode: "644"
+  - path: u
+    dir: true
+    mode: "755"
+  - path: u/a
+    data: |
+      later
+    mode: "644"
+  - path: u/z
+    data: |
+      z
+    mode: "644"
+- name: a list
+  stdout: "-rw-r--r--              4 2020/02/03 04:05:06 a\n-rwxr-xr-x              4 2020/02/03 04:05:06 b\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/a
+    data: |
+      one
+    mode: "644"
+  - path: s/b
+    data: |
+      two
+    mode: "755"
+  - path: s/d
+    dir: true
+    mode: "750"
+  - path: s/d/c
+    data: |
+      three
+    mode: "600"
+  - path: s/d/e
+    dir: true
+    mode: "755"
+  - path: s/d/e/x.o
+    data: |
+      obj
+    mode: "644"
+  - path: s/l
+    link: a
+  - path: s/none
+    dir: true
+    mode: "755"
+- name: names with characters that a terminal obeys
+  stdout: "created directory t\ncd+++++++++ ./\n>f+++++++++ a\\#033b\n>f+++++++++ a\\#134#033b\n>f+++++++++ \\#303\\#274\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/ab
+    data: x
+    mode: "644"
+  - path: "s/a\\#033b"
+    data: x
+    mode: "644"
+  - path: s/ü
+    data: x
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/ab
+    data: x
+    mode: "644"
+  - path: "t/a\\#033b"
+    data: x
+    mode: "644"
+  - path: t/ü
+    data: x
+    mode: "644"
+- name: names in UTF-8
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ ü
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/ü
+    data: x
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/ü
+    data: x
+    mode: "644"
+- name: 8-bit output
+  stdout: |
+    created directory t
+    cd+++++++++ ./
+    >f+++++++++ ü
+  stderr: ""
+  status: 0
+  files:
+  - path: s
+    dir: true
+    mode: "755"
+  - path: s/ü
+    data: x
+    mode: "644"
+  - path: t
+    dir: true
+    mode: "755"
+  - path: t/ü
+    data: x
+    mode: "644"

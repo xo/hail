@@ -11,9 +11,9 @@ import (
 // This file gives the times of utimensat(2) on the systems that have
 // UTIME_OMIT and UTIME_NOW. It is part of the os backend. See os.go.
 
-// times returns the times atime and mtime for utimensat(2) on the file p,
-// with UTIME_OMIT for a zero time and UTIME_NOW for [Now].
-func times(_ string, atime, mtime time.Time, _ int) ([]unix.Timespec, error) {
+// times returns the times atime and mtime for utimensat(2) on the file p of
+// the directory dirfd, with UTIME_OMIT for a zero time and UTIME_NOW for [Now].
+func times(_ int, _ string, atime, mtime time.Time, _ int) ([]unix.Timespec, error) {
 	return []unix.Timespec{timespec(atime), timespec(mtime)}, nil
 }
 

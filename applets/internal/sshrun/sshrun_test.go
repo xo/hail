@@ -167,3 +167,24 @@ func TestProc(t *testing.T) {
 		t.Error("a killed program is well")
 	}
 }
+
+// TestProcOutputEnd makes sure that the reader of a program without the
+// function ended sees the end of the output while the program still runs, and
+// that Close lets the program end with its own status.
+func TestProcOutputEnd(t *testing.T) {
+	p := Start(context.Background(), &applet.Invocation{Runner: runner(func(ctx context.Context, inv *applet.Invocation) (applet.Result, error) {
+		inv.Stdout.(applet.OutputEnder).OutputEnd()
+		_, err := io.Copy(io.Discard, inv.Stdin)
+		if ctx.Err() != nil {
+			return applet.Canceled(ctx), nil
+		}
+		return applet.Exit(7), err
+	})}, []string{"x"}, nil)
+	if _, err := p.R.Read(make([]byte, 1)); !errors.Is(err, io.EOF) {
+		t.Errorf("read error %v", err)
+	}
+	p.Close()
+	if p.Wait() || p.Status() != 7 || p.Signaled() {
+		t.Errorf("the status is %d", p.Status())
+	}
+}

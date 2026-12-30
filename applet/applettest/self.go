@@ -46,6 +46,7 @@ func SelfMain(m *testing.M, cmds ...*applet.Command) {
 	_ = os.Unsetenv(selfVar)
 	time.AfterFunc(maxSelf, func() { os.Exit(99) })
 	if way == "sleep" {
+		_, _ = os.Stdout.WriteString("\n")
 		_, _ = io.Copy(io.Discard, os.Stdin)
 		os.Exit(0)
 	}
@@ -124,13 +125,21 @@ type Sleep struct {
 
 // Sleeper starts a process that does nothing until the test ends it, or for one
 // minute. The name of the program is the one of the binary of the test.
+//
+// It returns when the process runs, and not only when it started. At the end of
+// execve, Linux sets the limit of the stack again to what it was before, and a
+// test can change that limit just before.
 func Sleeper(t *testing.T) *Sleep {
 	t.Helper()
 	inR, inW := pipe(t)
-	p := startSelf(t, "sleep", []*os.File{inR, nil, nil}, nil, []string{"sleeper"})
-	_ = inR.Close()
+	outR, outW := pipe(t)
+	p := startSelf(t, "sleep", []*os.File{inR, outW, nil}, nil, []string{"sleeper"})
+	_, _ = inR.Close(), outW.Close()
 	s := &Sleep{Pid: p.Pid, p: p, stdin: inW}
 	t.Cleanup(func() { s.End() })
+	if _, err := io.ReadFull(outR, make([]byte, 1)); err != nil {
+		t.Fatalf("waiting for the process: %v", err)
+	}
 	return s
 }
 

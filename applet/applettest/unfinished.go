@@ -106,6 +106,9 @@ type SignalCase struct {
 	// Broken gives the applet a standard output without a reader. The applet
 	// then ends by SIGPIPE, and the test sends no signal.
 	Broken bool
+	// Status is the exit status of an applet that catches the signal and then
+	// ends itself, or 0 for an applet that ends by the signal.
+	Status int
 	// Left are the patterns of the files that are there after the signal,
 	// beside Files. Each pattern names one file.
 	Left []string
@@ -152,7 +155,12 @@ func (c SignalCase) run(t *testing.T, sig syscall.Signal) {
 		p.Send(t, sig)
 	}
 	st, rest := p.End(t)
-	if st.Signal != sig {
+	switch {
+	case c.Status != 0:
+		if st.Signal != nil || st.Code != c.Status {
+			t.Errorf("%s %q ended with %v, want the status %d", c.Cmd.Name, c.Args, st, c.Status)
+		}
+	case st.Signal != sig:
 		t.Errorf("%s %q ended with %v, want the signal %v", c.Cmd.Name, c.Args, st, sig)
 	}
 	if rest != "" {

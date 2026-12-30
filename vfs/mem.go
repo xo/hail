@@ -398,6 +398,14 @@ func (m *Mem) open(name string, flag int, perm fs.FileMode) (*memFile, error) {
 	if err != nil {
 		return nil, &fs.PathError{Op: "open", Path: name, Err: err}
 	}
+	return m.openNode(dir, base, n, name, flag, perm)
+}
+
+// openNode opens the file n, which is the entry base of the directory dir,
+// or makes it when n is nil. name is its name in errors. The caller holds
+// m.mu.
+func (m *Mem) openNode(dir *memNode, base string, n *memNode, name string, flag int, perm fs.FileMode) (*memFile, error) {
+	excl := flag&O_CREATE != 0 && flag&O_EXCL != 0
 	acc := flag & accessModes
 	write := acc == O_WRONLY || acc == O_RDWR
 	read := acc == O_RDONLY || acc == O_RDWR
@@ -539,7 +547,14 @@ func (m *Mem) create(name string, n *memNode) error {
 		return fs.ErrExist
 	case dir == nil:
 		return fs.ErrInvalid
-	case !m.can(dir, permWrite):
+	}
+	return m.createIn(dir, base, n)
+}
+
+// createIn adds the new file n to the directory dir under the name base,
+// which must not exist. The caller holds m.mu.
+func (m *Mem) createIn(dir *memNode, base string, n *memNode) error {
+	if !m.can(dir, permWrite) {
 		return syscall.EACCES
 	}
 	n.inherit(dir)
@@ -572,6 +587,19 @@ func (m *Mem) Mkfifo(name string, perm fs.FileMode) error {
 func (m *Mem) Mknod(name string, mode fs.FileMode, dev uint64) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	n, err := m.special(mode, dev)
+	if err == nil {
+		err = m.create(name, n)
+	}
+	if err != nil {
+		return &fs.PathError{Op: "mknod", Path: name, Err: err}
+	}
+	return nil
+}
+
+// special returns a new special file for [Mem.Mknod]. The caller holds
+// m.mu.
+func (m *Mem) special(mode fs.FileMode, dev uint64) (*memNode, error) {
 	var typ fs.FileMode
 	switch {
 	case mode&fs.ModeCharDevice != 0:
@@ -583,20 +611,14 @@ func (m *Mem) Mknod(name string, mode fs.FileMode, dev uint64) error {
 	case mode&fs.ModeSocket != 0:
 		typ = fs.ModeSocket
 	}
-	var err error
 	if typ&fs.ModeDevice != 0 && m.uid != 0 {
-		err = syscall.EPERM
-	} else {
-		n := m.newNode(typ | mode&modeBits)
-		if typ&fs.ModeDevice != 0 {
-			n.rdev = dev
-		}
-		err = m.create(name, n)
+		return nil, syscall.EPERM
 	}
-	if err != nil {
-		return &fs.PathError{Op: "mknod", Path: name, Err: err}
+	n := m.newNode(typ | mode&modeBits)
+	if typ&fs.ModeDevice != 0 {
+		n.rdev = dev
 	}
-	return nil
+	return n, nil
 }
 
 // Remove removes the named file or empty directory. It removes a symbolic
@@ -885,23 +907,28 @@ func (m *Mem) chown(n *memNode, uid, gid int) error {
 // file can set both to [Now].
 func (m *Mem) Chtimes(name string, atime, mtime time.Time, follow bool) error {
 	return m.change("chtimes", name, follow, func(n *memNode) error {
-		if m.uid != 0 && n.uid != m.uid {
-			if !isNow(atime) || !isNow(mtime) {
-				return syscall.EPERM
-			}
-			if !m.can(n, permWrite) {
-				return syscall.EACCES
-			}
-		}
-		atime, mtime := clockTimes(atime, mtime)
-		if !atime.IsZero() {
-			n.atime = atime
-		}
-		if !mtime.IsZero() {
-			n.mtime = mtime
-		}
-		return nil
+		return m.chtimes(n, atime, mtime)
 	})
+}
+
+// chtimes sets the times of n. The caller holds m.mu.
+func (m *Mem) chtimes(n *memNode, atime, mtime time.Time) error {
+	if m.uid != 0 && n.uid != m.uid {
+		if !isNow(atime) || !isNow(mtime) {
+			return syscall.EPERM
+		}
+		if !m.can(n, permWrite) {
+			return syscall.EACCES
+		}
+	}
+	atime, mtime = clockTimes(atime, mtime)
+	if !atime.IsZero() {
+		n.atime = atime
+	}
+	if !mtime.IsZero() {
+		n.mtime = mtime
+	}
+	return nil
 }
 
 // Truncate sets the size of the named regular file. It follows symbolic
@@ -1034,8 +1061,9 @@ func (d *memDir) child(op, name string) (*memNode, error) {
 	return c, nil
 }
 
-// self returns the entry name of d, or d itself for ".".
-func (d *memDir) self(op, name string) (*memNode, error) {
+// own does what child does for a method that also takes ".", the directory
+// itself.
+func (d *memDir) own(op, name string) (*memNode, error) {
 	if name == "." {
 		return d.n, nil
 	}
@@ -1061,7 +1089,7 @@ func (d *memDir) ReadDir() ([]fs.DirEntry, error) {
 func (d *memDir) Lstat(name string) (fs.FileInfo, error) {
 	d.m.mu.Lock()
 	defer d.m.mu.Unlock()
-	c, err := d.child("lstat", name)
+	c, err := d.own("lstat", name)
 	if err != nil {
 		return nil, err
 	}
@@ -1099,7 +1127,7 @@ func (d *memDir) Remove(name string, dir bool) error {
 func (d *memDir) Chmod(name string, mode fs.FileMode) error {
 	d.m.mu.Lock()
 	defer d.m.mu.Unlock()
-	c, err := d.self("chmod", name)
+	c, err := d.own("chmod", name)
 	if err != nil {
 		return err
 	}
@@ -1150,7 +1178,7 @@ func (d *memDir) Rename(oldname, newname string) error {
 func (d *memDir) Lchown(name string, uid, gid int) error {
 	d.m.mu.Lock()
 	defer d.m.mu.Unlock()
-	c, err := d.self("lchown", name)
+	c, err := d.own("lchown", name)
 	if err != nil {
 		return err
 	}
