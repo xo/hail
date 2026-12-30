@@ -7,6 +7,8 @@ import (
 	"os"
 	"runtime"
 	"strings"
+	"sync"
+	"time"
 
 	pyfs "github.com/goccy/go-python/fs"
 	"github.com/xo/hail/guests/internal/host"
@@ -26,6 +28,12 @@ type stdlibFS struct {
 	host  pyfs.FS
 	lib   pyfs.FS
 	zones *zones
+
+	// last is the last name that Stat or Lstat got, and link is true for
+	// Lstat. See Chtimes.
+	mu   sync.Mutex
+	last string
+	link bool
 }
 
 // newStdlibFS returns the file system of the interpreter.
@@ -83,6 +91,7 @@ func readOnly(op, name string) error {
 }
 
 func (s *stdlibFS) OpenFile(name string, flag int, perm os.FileMode) (pyfs.File, error) {
+	s.looked("", false)
 	if n, ok := inLib(name); ok {
 		if flag&(os.O_WRONLY|os.O_RDWR|os.O_CREATE|os.O_TRUNC|os.O_APPEND) != 0 {
 			return nil, readOnly("open", name)
@@ -118,7 +127,15 @@ func (s *stdlibFS) Rename(oldName, newName string) error {
 	return s.host.Rename(oldName, newName)
 }
 
+// looked keeps the name of the last call of Stat or of Lstat.
+func (s *stdlibFS) looked(name string, link bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.last, s.link = name, link
+}
+
 func (s *stdlibFS) Stat(name string) (os.FileInfo, error) {
+	s.looked(name, false)
 	if n, ok := inLib(name); ok {
 		if err := s.zones.prepare(n, false); err != nil {
 			return nil, err
@@ -129,6 +146,7 @@ func (s *stdlibFS) Stat(name string) (os.FileInfo, error) {
 }
 
 func (s *stdlibFS) Lstat(name string) (os.FileInfo, error) {
+	s.looked(name, true)
 	if n, ok := inLib(name); ok {
 		if err := s.zones.prepare(n, false); err != nil {
 			return nil, err
@@ -159,4 +177,22 @@ func (s *stdlibFS) Link(oldName, newName string) error {
 		return readOnly("link", newName)
 	}
 	return s.host.Link(oldName, newName)
+}
+
+// Chtimes sets the times of the file name. The interpreter does not say here if
+// it follows a symbolic link, but it calls Stat for the same name just before
+// when it does, and Lstat when it does not.
+func (s *stdlibFS) Chtimes(name string, atime, mtime time.Time) error {
+	if _, ok := inLib(name); ok {
+		return readOnly("chtimes", name)
+	}
+	s.mu.Lock()
+	link := s.link && s.last == name
+	s.mu.Unlock()
+	// The file system of go-python cannot set the times.
+	files := host.FS{NS: vfs.OS()}
+	if link {
+		return files.Lchtimes(name, atime, mtime)
+	}
+	return files.Chtimes(name, atime, mtime)
 }

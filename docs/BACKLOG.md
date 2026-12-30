@@ -6304,14 +6304,17 @@ and `TERMPATH`.
 
 On 2026-12-29 terminfo v1.5.0 brought `DecodeSource(buf []byte, name string)`.
 
-## W315. os.utime of Python changes nothing
+## W315. os.utime of Python changes nothing: Done
 
-On 2026-12-27 on Linux, `os.utime(path, (5, 5))` in `python3` of hail returned
-without an error and left the times of the file as they were. The same holds for
-a file of another user, where CPython gives an error. The file system that
-go-python 0.4.0 makes with `NewHostFS` has no `Chtimes`, and the module then
-reports success. `guests/internal/host` has a `Chtimes`, but `guests/python`
-uses that package on Windows only.
+`os.utime(path, (5, 5))` in `python3` of hail returned without an error and left the times of
+the file as they were. go-python asks its file system for `Chtimes`, and the one of
+`guests/python` did not have it. Since 2026-12-30 it has. `shutil.copy2` keeps the time of a
+file too, and a file of another user gives an error.
+
+The module does not tell `Chtimes` if it follows a symbolic link. It calls `Stat` or `Lstat`
+for the name just before, and `guests/python` reads the answer from that. `os.stat` of
+go-python 0.4.0 shows the time of the last change as the time of the last access too. The
+file has the right one.
 
 ## W316. Small differences from bash, found with 5.3.20
 
@@ -6641,3 +6644,12 @@ Without `set -m`, the job ignores SIGINT and SIGQUIT, so hail starts it through 
 The start of that copy is probably the slow part. Find out what takes the time: the size of the
 binary, the init of its packages, or the check of the binary by macOS. The answers of hail are right,
 and only late.
+
+## W338. os.chmod and the mode of a file in Python
+
+In `python3` of hail, `os.chmod` returns without an error and changes nothing, and `os.stat`
+shows the mode of each file without its permissions. The module `os` has no `chown`. go-python
+0.4.0 does not pass these calls to the host: its base has the functions `path_chmod` and
+`path_filestat_mode`, and the interpreter does not call them. Found on 2026-12-30 with W315. A
+new release of go-python can bring them, or the code that `guests/python` runs at the start of
+the interpreter can replace the functions of `os`.

@@ -16,6 +16,29 @@ print(subprocess.run(["pwd"], cwd="/", capture_output=True, text=True).stdout.st
 print(os.system("exit 2") >> 8)
 `
 
+// utimeScript sets the times of a file, of a link and of an open file (W315).
+const utimeScript = `import os, shutil
+m = lambda p: os.lstat(p).st_mtime
+os.symlink("f", "l")
+os.utime("f", (5, 7))
+print(m("f"))
+os.utime("f", ns=(5000000001, 7000000123))
+print(os.stat("f").st_mtime_ns)
+os.utime("l", (50, 70), follow_symlinks=False)
+print(m("l"), m("f"))
+os.utime("l", (90, 91))
+print(m("l"), m("f"))
+with open("f", "r+") as f:
+    os.utime(f.fileno(), (11, 12))
+print(m("f"))
+shutil.copy2("f", "g")
+print(m("g"))
+try:
+    os.utime("none", (1, 2))
+except OSError as e:
+    print(type(e).__name__)
+`
+
 // TestPython runs python3 and python as guests, and compares them with the
 // python3 of the host where it is on PATH.
 func TestPython(t *testing.T) {
@@ -39,6 +62,12 @@ func TestPython(t *testing.T) {
 		name: "python",
 		args: []string{"python", "-c", `import sys; print(sys.version_info[:2])`},
 		out:  "(3, 14)\n",
+	}, {
+		name:  "utime",
+		args:  []string{"python3", "-c", utimeScript},
+		files: map[string]string{"f": "x"},
+		out:   "7.0\n7000000123\n70.0 7.000000123\n70.0 91.0\n12.0\n12.0\nFileNotFoundError\n",
+		host:  true,
 	}, {
 		name: "exit",
 		args: []string{"python3", "-c", `import sys; sys.exit(3)`},
