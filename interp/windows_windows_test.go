@@ -89,8 +89,9 @@ func TestWindowsNative(t *testing.T) {
 		echo gone > /dev/null; read -r v < /dev/null || echo eof
 		sort <(echo from-procsubst)
 		cmd //c "exit 3"; echo "status $?"
+		"$SYSTEMROOT/System32/cmd.exe" //c echo slash
 	`)
-	want := "found-cmd\n[hi]\n[\"a b\"] [\"x&echo INJECTED\"]\r\nnot in PATH: 127\nx-bat\nno-x-txt\neof\nfrom-procsubst\r\nstatus 3\n"
+	want := "found-cmd\n[hi]\n[\"a b\"] [\"x&echo INJECTED\"]\r\nnot in PATH: 127\nx-bat\nno-x-txt\neof\nfrom-procsubst\r\nstatus 3\nslash\r\n"
 	if got.stdout != want {
 		t.Errorf("stdout = %q\nwant %q\nstderr %q", got.stdout, want, got.stderr)
 	}

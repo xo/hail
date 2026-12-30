@@ -60,7 +60,10 @@ func writeFiles(t *testing.T, dir string, files map[string]string) {
 // joined by ":" (D36), and that a variable whose name no shell variable
 // holds still reaches a child.
 func TestWinEnvironment(t *testing.T) {
-	sh, _, _ := winShell(t, t.TempDir(), []string{"Path=/a;/b", "ProgramFiles(x86)=/pf", "PATHEXT=.EXE"})
+	sh, _, _ := winShell(t, t.TempDir(), []string{"Path=/a;/b", "ProgramFiles(x86)=/pf", "PATHEXT=.EXE", `SystemRoot=C:\WINDOWS`})
+	if v, ok := sh.vars.get("SYSTEMROOT"); !ok || v != `C:\WINDOWS` {
+		t.Errorf("SYSTEMROOT = %q, %v", v, ok)
+	}
 	if v, ok := sh.vars.get("PATH"); !ok || v != "/a:/b" {
 		t.Errorf("PATH = %q, %v", v, ok)
 	}

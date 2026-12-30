@@ -12,6 +12,7 @@ package interp
 
 import (
 	"io/fs"
+	"path"
 	"slices"
 	"strings"
 
@@ -127,7 +128,7 @@ func (c msysConv) convert(arg string) string {
 // rooted converts a path of the shell that runs to the end of the
 // argument. The path ends before a "/" that comes before "..", and the
 // rest stays, as in /c/x/../y for C:/x/../y. A quote at the end stays
-// after the path, and /dev/null is nul.
+// after the path, /dev/null is nul, and /dev/tty stays.
 func (c msysConv) rooted(p string) string {
 	tail := ""
 	if i := strings.Index(p[1:], "/.."); i >= 0 {
@@ -138,6 +139,9 @@ func (c msysConv) rooted(p string) string {
 	}
 	if p == "/dev/null" {
 		return "nul" + tail
+	}
+	if p == "/dev/tty" {
+		return p + tail
 	}
 	return strings.ReplaceAll(c.m.Native(p), `\`, "/") + tail
 }
@@ -323,6 +327,17 @@ func msysExcluded(s, excl string) bool {
 	return false
 }
 
+// msysName returns the name in the shell of the variable name of the
+// environment of Windows. Git Bash gives PATH and these names in upper case,
+// and leaves the others, such as ProgramData, as they are.
+func msysName(name string) string {
+	switch upper := strings.ToUpper(name); upper {
+	case "PATH", "COMMONPROGRAMFILES", "COMSPEC", "PROGRAMFILES", "SYSTEMDRIVE", "SYSTEMROOT", "WINDIR":
+		return upper
+	}
+	return name
+}
+
 // msysImport returns the value of the shell of the variable name of the
 // environment of Windows, as Git Bash converts it as it starts. dir is
 // the working directory of the shell.
@@ -391,6 +406,34 @@ func msysArgs(m vfs.MSYS, args, env []string) []string {
 		out[i] = a
 	}
 	return out
+}
+
+// msysProgram returns the name that the program of Windows at file gets as
+// its first argument, for the name that the shell has for it. Git Bash gives
+// the whole path in the form of Windows. cmd.exe needs this, because it takes
+// a "/" in its own name for an option. A name that is not that of the file
+// stays: exec -a gave it, or a script asked for sh and hail runs as sh. dir is
+// the working directory of the shell.
+func msysProgram(m vfs.MSYS, dir, file, name string) string {
+	base := func(p string) string {
+		p = p[strings.LastIndexAny(p, `/\`)+1:]
+		if n := len(p) - len(".exe"); n > 0 && strings.EqualFold(p[n:], ".exe") {
+			p = p[:n]
+		}
+		return p
+	}
+	if !strings.EqualFold(base(file), base(name)) {
+		return name
+	}
+	if !strings.HasPrefix(file, "/") && !strings.HasPrefix(file, `\`) && !vfs.HasDrive(file) {
+		dir = strings.ReplaceAll(dir, `\`, "/")
+		file = path.Join(dir, strings.ReplaceAll(file, `\`, "/"))
+		if strings.HasPrefix(dir, "//") {
+			// path.Join drops one "/" of //server/share.
+			file = "/" + file
+		}
+	}
+	return m.NativeBackslash(file)
 }
 
 // msysMountArgs returns the arguments args of a program of MSYS2 with

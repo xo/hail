@@ -3,6 +3,7 @@
 package tmux
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -125,7 +126,7 @@ func (s *setup) defaultShell() string {
 	if dir, err := windows.GetSystemDirectory(); err == nil {
 		return filepath.Join(dir, "cmd.exe")
 	}
-	return s.getenv("ComSpec")
+	return cmp.Or(s.getenv("ComSpec"), s.getenv("COMSPEC"))
 }
 
 // startServer starts a server as a second process, and returns the connection

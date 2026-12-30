@@ -6599,6 +6599,10 @@ corrected now. An argument `/dev/tty` of a program of Windows stays as it is, an
 `SystemDrive`, `SystemRoot` and `windir` of Windows their names in upper case. Before, `$SYSTEMROOT`
 was empty in hail.
 
+The tests also showed that `C:/WINDOWS/System32/cmd.exe //c dir` failed in hail, because `cmd.exe`
+takes a `/` in its own name for an option. A program of Windows now gets its whole path with `\` as its
+name, as Git Bash gives it. A name that `exec -a` gives stays.
+
 These parts stay as they are:
 
 - `python3` and `perl` open `/dev/tty` to read or to write, and not for both, because their modules take

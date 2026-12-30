@@ -613,12 +613,11 @@ func (s *Shell) initVars(cfg Config) {
 			continue
 		case !ok:
 			continue
-		case s.fam.win && name != "PATH" && strings.EqualFold(name, "PATH"):
-			// Windows names it Path. The shell reads PATH, as bash on
-			// Windows does.
-			name = "PATH"
 		}
 		if s.fam.win {
+			// Windows names it Path. The shell reads PATH, as bash on
+			// Windows does.
+			name = msysName(name)
 			// Git Bash converts PATH, HOME and a few more as it starts
 			// (D36, msys.go).
 			value = msysImport(s.fam.msys, s.dir, name, value)

@@ -385,6 +385,9 @@ func (s *Shell) startEnv(path string, args, env []string) int {
 		native := !s.isMSYSProgram(path)
 		if native {
 			args = msysArgs(s.fam.msys, args, env)
+			if path != s.self {
+				args[0] = msysProgram(s.fam.msys, s.dir, path, args[0])
+			}
 		}
 		env = msysEnviron(s.fam.msys, s.dir, env, native)
 		if !native {

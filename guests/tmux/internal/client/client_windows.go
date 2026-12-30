@@ -1,6 +1,7 @@
 package client
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"net"
@@ -50,7 +51,9 @@ func (c *client) handleSignal(s os.Signal) {
 func (c *client) suspend() {}
 
 func (c *client) lock(command string) {
-	if code := c.exec(env(c.Env, "ComSpec"), command); code != 0 {
+	// Git Bash and hail give the name in upper case.
+	shell := cmp.Or(env(c.Env, "ComSpec"), env(c.Env, "COMSPEC"))
+	if code := c.exec(shell, command); code != 0 {
 		c.Log.Printf("lock: status %d", code)
 	}
 }

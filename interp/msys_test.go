@@ -34,6 +34,9 @@ func TestMSYSArg(t *testing.T) {
 		{"/", "C:/Program Files/Git/"},
 		{"/usr", "C:/Program Files/Git/usr"},
 		{"/dev/null", "nul"},
+		{"/dev/tty", "/dev/tty"},
+		{"--in=/dev/tty", "--in=/dev/tty"},
+		{"/dev/tty0", "C:/Program Files/Git/dev/tty0"},
 		{"/dev/x", "C:/Program Files/Git/dev/x"},
 		// /tmp names the temporary folder of the user.
 		{"/tmp", "C:/Users/user/AppData/Local/Temp"},
@@ -209,5 +212,60 @@ func TestMSYSMountArgs(t *testing.T) {
 	}
 	if args[1] != "/tmp/x/s.sh" {
 		t.Errorf("the arguments changed: %q", args)
+	}
+}
+
+// TestMSYSName checks the names of Windows that the shell writes in upper case,
+// as Git for Windows with bash 5.3.20 did on 2026-12-30.
+func TestMSYSName(t *testing.T) {
+	for in, want := range map[string]string{
+		"Path":                    "PATH",
+		"CommonProgramFiles":      "COMMONPROGRAMFILES",
+		"ComSpec":                 "COMSPEC",
+		"ProgramFiles":            "PROGRAMFILES",
+		"SystemDrive":             "SYSTEMDRIVE",
+		"SystemRoot":              "SYSTEMROOT",
+		"windir":                  "WINDIR",
+		"CommonProgramFiles(x86)": "CommonProgramFiles(x86)",
+		"CommonProgramW6432":      "CommonProgramW6432",
+		"OneDrive":                "OneDrive",
+		"ProgramData":             "ProgramData",
+		"PSModulePath":            "PSModulePath",
+		"hailLower":               "hailLower",
+	} {
+		if got := msysName(in); got != want {
+			t.Errorf("%s: got %s, want %s", in, got, want)
+		}
+	}
+}
+
+// TestMSYSProgram checks the name that a program of Windows gets, against the
+// command line that cmd.exe of hail-win11 showed under Git Bash on 2026-12-30.
+func TestMSYSProgram(t *testing.T) {
+	for _, tt := range []struct{ file, name, want string }{
+		{"/c/WINDOWS/system32/cmd.exe", "cmd", `C:\WINDOWS\system32\cmd.exe`},
+		{"/c/WINDOWS/system32/cmd.exe", "CMD.EXE", `C:\WINDOWS\system32\cmd.exe`},
+		{`C:\WINDOWS/System32/cmd.exe`, `C:\WINDOWS/System32/cmd.exe`, `C:\WINDOWS\System32\cmd.exe`},
+		{"C:/WINDOWS/System32/cmd.exe", "C:/WINDOWS/System32/cmd", `C:\WINDOWS\System32\cmd.exe`},
+		{"./mycmd.exe", "./mycmd", `C:\wt2\mycmd.exe`},
+		{"d/mycmd.exe", "d/mycmd.exe", `C:\wt2\d\mycmd.exe`},
+		{`d\mycmd.exe`, `d\mycmd.exe`, `C:\wt2\d\mycmd.exe`},
+		{"../wt2/mycmd.exe", "../wt2/mycmd.exe", `C:\wt2\mycmd.exe`},
+		{"./run.bat", "./run.bat", `C:\wt2\run.bat`},
+		// Git Bash drops the name that exec -a gives. hail keeps it.
+		{"/c/WINDOWS/system32/cmd.exe", "other", "other"},
+		{"/c/hail/hail.exe", "sh", "sh"},
+	} {
+		if got := msysProgram(gitMSYS, "/c/wt2", tt.file, tt.name); got != tt.want {
+			t.Errorf("%s as %s: got %s, want %s", tt.file, tt.name, got, tt.want)
+		}
+	}
+	for dir, want := range map[string]string{
+		`C:\wt2`:         `C:\wt2\a.exe`,
+		"//server/share": `\\server\share\a.exe`,
+	} {
+		if got := msysProgram(gitMSYS, dir, "./a.exe", "./a"); got != want {
+			t.Errorf("./a in %s: got %s, want %s", dir, got, want)
+		}
 	}
 }
