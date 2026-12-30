@@ -152,8 +152,9 @@ func newArchive(order binary.ByteOrder, locales map[string]string) string {
 		records += string(rec) + locales[name]
 	}
 	b := make([]byte, head)
-	for i, v := range []int{archiveMagic, 1, head, len(locales), slots, strOff, size, size, recOff, len(records), len(records)} {
-		order.PutUint32(b[4*i:], uint32(v))
+	order.PutUint32(b, archiveMagic) // too large for an int of 32 bits
+	for i, v := range []int{1, head, len(locales), slots, strOff, size, size, recOff, len(records), len(records)} {
+		order.PutUint32(b[4*(i+1):], uint32(v))
 	}
 	return string(b) + string(table) + names + records
 }
