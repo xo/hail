@@ -1,0 +1,177 @@
+# The answers of errno (moreutils) 0.70 to the cases in testdata/applets/errno.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: errno (moreutils) 0.70
+cases:
+- name: a name
+  stdout: |
+    ENOENT 2 No such file or directory
+  stderr: ""
+  status: 0
+- name: a name in lower case
+  stdout: |
+    ENOENT 2 No such file or directory
+  stderr: ""
+  status: 0
+- name: a number
+  stdout: |
+    ENOENT 2 No such file or directory
+  stderr: ""
+  status: 0
+- name: a number with a zero
+  stdout: |
+    ENOENT 2 No such file or directory
+  stderr: ""
+  status: 0
+- name: a number and letters
+  stdout: |
+    ENOENT 2 No such file or directory
+  stderr: ""
+  status: 0
+- name: several
+  stdout: |
+    EPERM 1 Operation not permitted
+    EACCES 13 Permission denied
+    EEXIST 17 File exists
+  stderr: ""
+  status: 0
+- name: a second name
+  stdout: |
+    EWOULDBLOCK 11 Resource temporarily unavailable
+  stderr: ""
+  status: 0
+- name: another second name
+  stdout: |
+    ENOTSUP 95 Operation not supported
+  stderr: ""
+  status: 0
+- name: a third second name
+  stdout: |
+    EDEADLOCK 35 Resource deadlock avoided
+  stderr: ""
+  status: 0
+- name: the number of two names
+  stdout: |
+    EAGAIN 11 Resource temporarily unavailable
+    EOPNOTSUPP 95 Operation not supported
+    EDEADLK 35 Resource deadlock avoided
+  stderr: ""
+  status: 0
+- name: a number that no error has
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a large number
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a negative number after two dashes
+  stdout: ""
+  stderr: "ERROR: Not understood: -2\n"
+  status: 1
+- name: a name that no error has
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a name that no error has and one that has
+  stdout: |
+    EPERM 1 Operation not permitted
+  stderr: ""
+  status: 1
+- name: a word
+  stdout: ""
+  stderr: "ERROR: Not understood: x\n"
+  status: 1
+- name: a word and a name
+  stdout: |
+    EPERM 1 Operation not permitted
+  stderr: "ERROR: Not understood: x\n"
+  status: 1
+- name: an empty name
+  stdout: ""
+  stderr: "ERROR: Not understood: \n"
+  status: 1
+- name: nothing
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: -l
+  stdout: "EPERM 1 Operation not permitted\nENOENT 2 No such file or directory\nESRCH 3 No such process\nEINTR 4 Interrupted system call\nEIO 5 Input/output error\nENXIO 6 No such device or address\nE2BIG 7 Argument list too long\nENOEXEC 8 Exec format error\nEBADF 9 Bad file descriptor\nECHILD 10 No child processes\nEAGAIN 11 Resource temporarily unavailable\nENOMEM 12 Cannot allocate memory\nEACCES 13 Permission denied\nEFAULT 14 Bad address\nENOTBLK 15 Block device required\nEBUSY 16 Device or resource busy\nEEXIST 17 File exists\nEXDEV 18 Invalid cross-device link\nENODEV 19 No such device\nENOTDIR 20 Not a directory\nEISDIR 21 Is a directory\nEINVAL 22 Invalid argument\nENFILE 23 Too many open files in system\nEMFILE 24 Too many open files\nENOTTY 25 Inappropriate ioctl for device\nETXTBSY 26 Text file busy\nEFBIG 27 File too large\nENOSPC 28 No space left on device\nESPIPE 29 Illegal seek\nEROFS 30 Read-only file system\nEMLINK 31 Too many links\nEPIPE 32 Broken pipe\nEDOM 33 Numerical argument out of domain\nERANGE 34 Numerical result out of range\nEDEADLK 35 Resource deadlock avoided\nENAMETOOLONG 36 File name too long\nENOLCK 37 No locks available\nENOSYS 38 Function not implemented\nENOTEMPTY 39 Directory not empty\nELOOP 40 Too many levels of symbolic links\nEWOULDBLOCK 11 Resource temporarily unavailable\nENOMSG 42 No message of desired type\nEIDRM 43 Identifier removed\nECHRNG 44 Channel number out of range\nEL2NSYNC 45 Level 2 not synchronized\nEL3HLT 46 Level 3 halted\nEL3RST 47 Level 3 reset\nELNRNG 48 Link number out of range\nEUNATCH 49 Protocol driver not attached\nENOCSI 50 No CSI structure available\nEL2HLT 51 Level 2 halted\nEBADE 52 Invalid exchange\nEBADR 53 Invalid request descriptor\nEXFULL 54 Exchange full\nENOANO 55 No anode\nEBADRQC 56 Invalid request code\nEBADSLT 57 Invalid slot\nEDEADLOCK 35 Resource deadlock avoided\nEBFONT 59 Bad font file format\nENOSTR 60 Device not a stream\nENODATA 61 No data available\nETIME 62 Timer expired\nENOSR 63 Out of streams resources\nENONET 64 Machine is not on the network\nENOPKG 65 Package not installed\nEREMOTE 66 Object is remote\nENOLINK 67 Link has been severed\nEADV 68 Advertise error\nESRMNT 69 Srmount error\nECOMM 70 Communication error on send\nEPROTO 71 Protocol error\nEMULTIHOP 72 Multihop attempted\nEDOTDOT 73 RFS specific error\nEBADMSG 74 Bad message\nEOVERFLOW 75 Value too large for defined data type\nENOTUNIQ 76 Name not unique on network\nEBADFD 77 File descriptor in bad state\nEREMCHG 78 Remote address changed\nELIBACC 79 Can not access a needed shared library\nELIBBAD 80 Accessing a corrupted shared library\nELIBSCN 81 .lib section in a.out corrupted\nELIBMAX 82 Attempting to link in too many shared libraries\nELIBEXEC 83 Cannot exec a shared library directly\nEILSEQ 84 Invalid or incomplete multibyte or wide character\nERESTART 85 Interrupted system call should be restarted\nESTRPIPE 86 Streams pipe error\nEUSERS 87 Too many users\nENOTSOCK 88 Socket operation on non-socket\nEDESTADDRREQ 89 Destination address required\nEMSGSIZE 90 Message too long\nEPROTOTYPE 91 Protocol wrong type for socket\nENOPROTOOPT 92 Protocol not available\nEPROTONOSUPPORT 93 Protocol not supported\nESOCKTNOSUPPORT 94 Socket type not supported\nEOPNOTSUPP 95 Operation not supported\nEPFNOSUPPORT 96 Protocol family not supported\nEAFNOSUPPORT 97 Address family not supported by protocol\nEADDRINUSE 98 Address already in use\nEADDRNOTAVAIL 99 Cannot assign requested address\nENETDOWN 100 Network is down\nENETUNREACH 101 Network is unreachable\nENETRESET 102 Network dropped connection on reset\nECONNABORTED 103 Software caused connection abort\nECONNRESET 104 Connection reset by peer\nENOBUFS 105 No buffer space available\nEISCONN 106 Transport endpoint is already connected\nENOTCONN 107 Transport endpoint is not connected\nESHUTDOWN 108 Cannot send after transport endpoint shutdown\nETOOMANYREFS 109 Too many references: cannot splice\nETIMEDOUT 110 Connection timed out\nECONNREFUSED 111 Connection refused\nEHOSTDOWN 112 Host is down\nEHOSTUNREACH 113 No route to host\nEALREADY 114 Operation already in progress\nEINPROGRESS 115 Operation now in progress\nESTALE 116 Stale file handle\nEUCLEAN 117 Structure needs cleaning\nENOTNAM 118 Not a XENIX named type file\nENAVAIL 119 No XENIX semaphores available\nEISNAM 120 Is a named type file\nEREMOTEIO 121 Remote I/O error\nEDQUOT 122 Disk quota exceeded\nENOMEDIUM 123 No medium found\nEMEDIUMTYPE 124 Wrong medium type\nECANCELED 125 Operation canceled\nENOKEY 126 Required key not available\nEKEYEXPIRED 127 Key has expired\nEKEYREVOKED 128 Key has been revoked\nEKEYREJECTED 129 Key was rejected by service\nEOWNERDEAD 130 Owner died\nENOTRECOVERABLE 131 State not recoverable\nERFKILL 132 Operation not possible due to RF-kill\nEHWPOISON 133 Memory page has hardware error\nENOTSUP 95 Operation not supported\n"
+  stderr: ""
+  status: 0
+- name: --list with a word
+  stdout: "EPERM 1 Operation not permitted\nENOENT 2 No such file or directory\nESRCH 3 No such process\nEINTR 4 Interrupted system call\nEIO 5 Input/output error\nENXIO 6 No such device or address\nE2BIG 7 Argument list too long\nENOEXEC 8 Exec format error\nEBADF 9 Bad file descriptor\nECHILD 10 No child processes\nEAGAIN 11 Resource temporarily unavailable\nENOMEM 12 Cannot allocate memory\nEACCES 13 Permission denied\nEFAULT 14 Bad address\nENOTBLK 15 Block device required\nEBUSY 16 Device or resource busy\nEEXIST 17 File exists\nEXDEV 18 Invalid cross-device link\nENODEV 19 No such device\nENOTDIR 20 Not a directory\nEISDIR 21 Is a directory\nEINVAL 22 Invalid argument\nENFILE 23 Too many open files in system\nEMFILE 24 Too many open files\nENOTTY 25 Inappropriate ioctl for device\nETXTBSY 26 Text file busy\nEFBIG 27 File too large\nENOSPC 28 No space left on device\nESPIPE 29 Illegal seek\nEROFS 30 Read-only file system\nEMLINK 31 Too many links\nEPIPE 32 Broken pipe\nEDOM 33 Numerical argument out of domain\nERANGE 34 Numerical result out of range\nEDEADLK 35 Resource deadlock avoided\nENAMETOOLONG 36 File name too long\nENOLCK 37 No locks available\nENOSYS 38 Function not implemented\nENOTEMPTY 39 Directory not empty\nELOOP 40 Too many levels of symbolic links\nEWOULDBLOCK 11 Resource temporarily unavailable\nENOMSG 42 No message of desired type\nEIDRM 43 Identifier removed\nECHRNG 44 Channel number out of range\nEL2NSYNC 45 Level 2 not synchronized\nEL3HLT 46 Level 3 halted\nEL3RST 47 Level 3 reset\nELNRNG 48 Link number out of range\nEUNATCH 49 Protocol driver not attached\nENOCSI 50 No CSI structure available\nEL2HLT 51 Level 2 halted\nEBADE 52 Invalid exchange\nEBADR 53 Invalid request descriptor\nEXFULL 54 Exchange full\nENOANO 55 No anode\nEBADRQC 56 Invalid request code\nEBADSLT 57 Invalid slot\nEDEADLOCK 35 Resource deadlock avoided\nEBFONT 59 Bad font file format\nENOSTR 60 Device not a stream\nENODATA 61 No data available\nETIME 62 Timer expired\nENOSR 63 Out of streams resources\nENONET 64 Machine is not on the network\nENOPKG 65 Package not installed\nEREMOTE 66 Object is remote\nENOLINK 67 Link has been severed\nEADV 68 Advertise error\nESRMNT 69 Srmount error\nECOMM 70 Communication error on send\nEPROTO 71 Protocol error\nEMULTIHOP 72 Multihop attempted\nEDOTDOT 73 RFS specific error\nEBADMSG 74 Bad message\nEOVERFLOW 75 Value too large for defined data type\nENOTUNIQ 76 Name not unique on network\nEBADFD 77 File descriptor in bad state\nEREMCHG 78 Remote address changed\nELIBACC 79 Can not access a needed shared library\nELIBBAD 80 Accessing a corrupted shared library\nELIBSCN 81 .lib section in a.out corrupted\nELIBMAX 82 Attempting to link in too many shared libraries\nELIBEXEC 83 Cannot exec a shared library directly\nEILSEQ 84 Invalid or incomplete multibyte or wide character\nERESTART 85 Interrupted system call should be restarted\nESTRPIPE 86 Streams pipe error\nEUSERS 87 Too many users\nENOTSOCK 88 Socket operation on non-socket\nEDESTADDRREQ 89 Destination address required\nEMSGSIZE 90 Message too long\nEPROTOTYPE 91 Protocol wrong type for socket\nENOPROTOOPT 92 Protocol not available\nEPROTONOSUPPORT 93 Protocol not supported\nESOCKTNOSUPPORT 94 Socket type not supported\nEOPNOTSUPP 95 Operation not supported\nEPFNOSUPPORT 96 Protocol family not supported\nEAFNOSUPPORT 97 Address family not supported by protocol\nEADDRINUSE 98 Address already in use\nEADDRNOTAVAIL 99 Cannot assign requested address\nENETDOWN 100 Network is down\nENETUNREACH 101 Network is unreachable\nENETRESET 102 Network dropped connection on reset\nECONNABORTED 103 Software caused connection abort\nECONNRESET 104 Connection reset by peer\nENOBUFS 105 No buffer space available\nEISCONN 106 Transport endpoint is already connected\nENOTCONN 107 Transport endpoint is not connected\nESHUTDOWN 108 Cannot send after transport endpoint shutdown\nETOOMANYREFS 109 Too many references: cannot splice\nETIMEDOUT 110 Connection timed out\nECONNREFUSED 111 Connection refused\nEHOSTDOWN 112 Host is down\nEHOSTUNREACH 113 No route to host\nEALREADY 114 Operation already in progress\nEINPROGRESS 115 Operation now in progress\nESTALE 116 Stale file handle\nEUCLEAN 117 Structure needs cleaning\nENOTNAM 118 Not a XENIX named type file\nENAVAIL 119 No XENIX semaphores available\nEISNAM 120 Is a named type file\nEREMOTEIO 121 Remote I/O error\nEDQUOT 122 Disk quota exceeded\nENOMEDIUM 123 No medium found\nEMEDIUMTYPE 124 Wrong medium type\nECANCELED 125 Operation canceled\nENOKEY 126 Required key not available\nEKEYEXPIRED 127 Key has expired\nEKEYREVOKED 128 Key has been revoked\nEKEYREJECTED 129 Key was rejected by service\nEOWNERDEAD 130 Owner died\nENOTRECOVERABLE 131 State not recoverable\nERFKILL 132 Operation not possible due to RF-kill\nEHWPOISON 133 Memory page has hardware error\nENOTSUP 95 Operation not supported\n"
+  stderr: ""
+  status: 0
+- name: -s
+  stdout: |
+    ENOENT 2 No such file or directory
+    EBADF 9 Bad file descriptor
+    EEXIST 17 File exists
+    ENFILE 23 Too many open files in system
+    EMFILE 24 Too many open files
+    ETXTBSY 26 Text file busy
+    EFBIG 27 File too large
+    EROFS 30 Read-only file system
+    ENAMETOOLONG 36 File name too long
+    EBFONT 59 Bad font file format
+    EBADFD 77 File descriptor in bad state
+    ESTALE 116 Stale file handle
+    ENOTNAM 118 Not a XENIX named type file
+    EISNAM 120 Is a named type file
+  stderr: ""
+  status: 0
+- name: -s in another case
+  stdout: |
+    ENFILE 23 Too many open files in system
+    EMFILE 24 Too many open files
+    EFBIG 27 File too large
+    ENAMETOOLONG 36 File name too long
+  stderr: ""
+  status: 0
+- name: -s with two words
+  stdout: |
+    ENXIO 6 No such device or address
+    ENODEV 19 No such device
+    ENOSPC 28 No space left on device
+    ENOSTR 60 Device not a stream
+  stderr: ""
+  status: 0
+- name: -s with a word that is a space
+  stdout: |
+    ENOENT 2 No such file or directory
+    ESRCH 3 No such process
+    ENXIO 6 No such device or address
+    ENODEV 19 No such device
+  stderr: ""
+  status: 0
+- name: -s with no match
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: --search
+  stdout: |
+    EDQUOT 122 Disk quota exceeded
+  stderr: ""
+  status: 0
+- name: -s after a word
+  stdout: |
+    EDQUOT 122 Disk quota exceeded
+  stderr: ""
+  status: 0
+- name: -ls
+  stdout: |
+    EDQUOT 122 Disk quota exceeded
+  stderr: ""
+  status: 0
+- name: -sl
+  stdout: "EPERM 1 Operation not permitted\nENOENT 2 No such file or directory\nESRCH 3 No such process\nEINTR 4 Interrupted system call\nEIO 5 Input/output error\nENXIO 6 No such device or address\nE2BIG 7 Argument list too long\nENOEXEC 8 Exec format error\nEBADF 9 Bad file descriptor\nECHILD 10 No child processes\nEAGAIN 11 Resource temporarily unavailable\nENOMEM 12 Cannot allocate memory\nEACCES 13 Permission denied\nEFAULT 14 Bad address\nENOTBLK 15 Block device required\nEBUSY 16 Device or resource busy\nEEXIST 17 File exists\nEXDEV 18 Invalid cross-device link\nENODEV 19 No such device\nENOTDIR 20 Not a directory\nEISDIR 21 Is a directory\nEINVAL 22 Invalid argument\nENFILE 23 Too many open files in system\nEMFILE 24 Too many open files\nENOTTY 25 Inappropriate ioctl for device\nETXTBSY 26 Text file busy\nEFBIG 27 File too large\nENOSPC 28 No space left on device\nESPIPE 29 Illegal seek\nEROFS 30 Read-only file system\nEMLINK 31 Too many links\nEPIPE 32 Broken pipe\nEDOM 33 Numerical argument out of domain\nERANGE 34 Numerical result out of range\nEDEADLK 35 Resource deadlock avoided\nENAMETOOLONG 36 File name too long\nENOLCK 37 No locks available\nENOSYS 38 Function not implemented\nENOTEMPTY 39 Directory not empty\nELOOP 40 Too many levels of symbolic links\nEWOULDBLOCK 11 Resource temporarily unavailable\nENOMSG 42 No message of desired type\nEIDRM 43 Identifier removed\nECHRNG 44 Channel number out of range\nEL2NSYNC 45 Level 2 not synchronized\nEL3HLT 46 Level 3 halted\nEL3RST 47 Level 3 reset\nELNRNG 48 Link number out of range\nEUNATCH 49 Protocol driver not attached\nENOCSI 50 No CSI structure available\nEL2HLT 51 Level 2 halted\nEBADE 52 Invalid exchange\nEBADR 53 Invalid request descriptor\nEXFULL 54 Exchange full\nENOANO 55 No anode\nEBADRQC 56 Invalid request code\nEBADSLT 57 Invalid slot\nEDEADLOCK 35 Resource deadlock avoided\nEBFONT 59 Bad font file format\nENOSTR 60 Device not a stream\nENODATA 61 No data available\nETIME 62 Timer expired\nENOSR 63 Out of streams resources\nENONET 64 Machine is not on the network\nENOPKG 65 Package not installed\nEREMOTE 66 Object is remote\nENOLINK 67 Link has been severed\nEADV 68 Advertise error\nESRMNT 69 Srmount error\nECOMM 70 Communication error on send\nEPROTO 71 Protocol error\nEMULTIHOP 72 Multihop attempted\nEDOTDOT 73 RFS specific error\nEBADMSG 74 Bad message\nEOVERFLOW 75 Value too large for defined data type\nENOTUNIQ 76 Name not unique on network\nEBADFD 77 File descriptor in bad state\nEREMCHG 78 Remote address changed\nELIBACC 79 Can not access a needed shared library\nELIBBAD 80 Accessing a corrupted shared library\nELIBSCN 81 .lib section in a.out corrupted\nELIBMAX 82 Attempting to link in too many shared libraries\nELIBEXEC 83 Cannot exec a shared library directly\nEILSEQ 84 Invalid or incomplete multibyte or wide character\nERESTART 85 Interrupted system call should be restarted\nESTRPIPE 86 Streams pipe error\nEUSERS 87 Too many users\nENOTSOCK 88 Socket operation on non-socket\nEDESTADDRREQ 89 Destination address required\nEMSGSIZE 90 Message too long\nEPROTOTYPE 91 Protocol wrong type for socket\nENOPROTOOPT 92 Protocol not available\nEPROTONOSUPPORT 93 Protocol not supported\nESOCKTNOSUPPORT 94 Socket type not supported\nEOPNOTSUPP 95 Operation not supported\nEPFNOSUPPORT 96 Protocol family not supported\nEAFNOSUPPORT 97 Address family not supported by protocol\nEADDRINUSE 98 Address already in use\nEADDRNOTAVAIL 99 Cannot assign requested address\nENETDOWN 100 Network is down\nENETUNREACH 101 Network is unreachable\nENETRESET 102 Network dropped connection on reset\nECONNABORTED 103 Software caused connection abort\nECONNRESET 104 Connection reset by peer\nENOBUFS 105 No buffer space available\nEISCONN 106 Transport endpoint is already connected\nENOTCONN 107 Transport endpoint is not connected\nESHUTDOWN 108 Cannot send after transport endpoint shutdown\nETOOMANYREFS 109 Too many references: cannot splice\nETIMEDOUT 110 Connection timed out\nECONNREFUSED 111 Connection refused\nEHOSTDOWN 112 Host is down\nEHOSTUNREACH 113 No route to host\nEALREADY 114 Operation already in progress\nEINPROGRESS 115 Operation now in progress\nESTALE 116 Stale file handle\nEUCLEAN 117 Structure needs cleaning\nENOTNAM 118 Not a XENIX named type file\nENAVAIL 119 No XENIX semaphores available\nEISNAM 120 Is a named type file\nEREMOTEIO 121 Remote I/O error\nEDQUOT 122 Disk quota exceeded\nENOMEDIUM 123 No medium found\nEMEDIUMTYPE 124 Wrong medium type\nECANCELED 125 Operation canceled\nENOKEY 126 Required key not available\nEKEYEXPIRED 127 Key has expired\nEKEYREVOKED 128 Key has been revoked\nEKEYREJECTED 129 Key was rejected by service\nEOWNERDEAD 130 Owner died\nENOTRECOVERABLE 131 State not recoverable\nERFKILL 132 Operation not possible due to RF-kill\nEHWPOISON 133 Memory page has hardware error\nENOTSUP 95 Operation not supported\n"
+  stderr: ""
+  status: 0
+- name: an abbreviation
+  stdout: "EPERM 1 Operation not permitted\nENOENT 2 No such file or directory\nESRCH 3 No such process\nEINTR 4 Interrupted system call\nEIO 5 Input/output error\nENXIO 6 No such device or address\nE2BIG 7 Argument list too long\nENOEXEC 8 Exec format error\nEBADF 9 Bad file descriptor\nECHILD 10 No child processes\nEAGAIN 11 Resource temporarily unavailable\nENOMEM 12 Cannot allocate memory\nEACCES 13 Permission denied\nEFAULT 14 Bad address\nENOTBLK 15 Block device required\nEBUSY 16 Device or resource busy\nEEXIST 17 File exists\nEXDEV 18 Invalid cross-device link\nENODEV 19 No such device\nENOTDIR 20 Not a directory\nEISDIR 21 Is a directory\nEINVAL 22 Invalid argument\nENFILE 23 Too many open files in system\nEMFILE 24 Too many open files\nENOTTY 25 Inappropriate ioctl for device\nETXTBSY 26 Text file busy\nEFBIG 27 File too large\nENOSPC 28 No space left on device\nESPIPE 29 Illegal seek\nEROFS 30 Read-only file system\nEMLINK 31 Too many links\nEPIPE 32 Broken pipe\nEDOM 33 Numerical argument out of domain\nERANGE 34 Numerical result out of range\nEDEADLK 35 Resource deadlock avoided\nENAMETOOLONG 36 File name too long\nENOLCK 37 No locks available\nENOSYS 38 Function not implemented\nENOTEMPTY 39 Directory not empty\nELOOP 40 Too many levels of symbolic links\nEWOULDBLOCK 11 Resource temporarily unavailable\nENOMSG 42 No message of desired type\nEIDRM 43 Identifier removed\nECHRNG 44 Channel number out of range\nEL2NSYNC 45 Level 2 not synchronized\nEL3HLT 46 Level 3 halted\nEL3RST 47 Level 3 reset\nELNRNG 48 Link number out of range\nEUNATCH 49 Protocol driver not attached\nENOCSI 50 No CSI structure available\nEL2HLT 51 Level 2 halted\nEBADE 52 Invalid exchange\nEBADR 53 Invalid request descriptor\nEXFULL 54 Exchange full\nENOANO 55 No anode\nEBADRQC 56 Invalid request code\nEBADSLT 57 Invalid slot\nEDEADLOCK 35 Resource deadlock avoided\nEBFONT 59 Bad font file format\nENOSTR 60 Device not a stream\nENODATA 61 No data available\nETIME 62 Timer expired\nENOSR 63 Out of streams resources\nENONET 64 Machine is not on the network\nENOPKG 65 Package not installed\nEREMOTE 66 Object is remote\nENOLINK 67 Link has been severed\nEADV 68 Advertise error\nESRMNT 69 Srmount error\nECOMM 70 Communication error on send\nEPROTO 71 Protocol error\nEMULTIHOP 72 Multihop attempted\nEDOTDOT 73 RFS specific error\nEBADMSG 74 Bad message\nEOVERFLOW 75 Value too large for defined data type\nENOTUNIQ 76 Name not unique on network\nEBADFD 77 File descriptor in bad state\nEREMCHG 78 Remote address changed\nELIBACC 79 Can not access a needed shared library\nELIBBAD 80 Accessing a corrupted shared library\nELIBSCN 81 .lib section in a.out corrupted\nELIBMAX 82 Attempting to link in too many shared libraries\nELIBEXEC 83 Cannot exec a shared library directly\nEILSEQ 84 Invalid or incomplete multibyte or wide character\nERESTART 85 Interrupted system call should be restarted\nESTRPIPE 86 Streams pipe error\nEUSERS 87 Too many users\nENOTSOCK 88 Socket operation on non-socket\nEDESTADDRREQ 89 Destination address required\nEMSGSIZE 90 Message too long\nEPROTOTYPE 91 Protocol wrong type for socket\nENOPROTOOPT 92 Protocol not available\nEPROTONOSUPPORT 93 Protocol not supported\nESOCKTNOSUPPORT 94 Socket type not supported\nEOPNOTSUPP 95 Operation not supported\nEPFNOSUPPORT 96 Protocol family not supported\nEAFNOSUPPORT 97 Address family not supported by protocol\nEADDRINUSE 98 Address already in use\nEADDRNOTAVAIL 99 Cannot assign requested address\nENETDOWN 100 Network is down\nENETUNREACH 101 Network is unreachable\nENETRESET 102 Network dropped connection on reset\nECONNABORTED 103 Software caused connection abort\nECONNRESET 104 Connection reset by peer\nENOBUFS 105 No buffer space available\nEISCONN 106 Transport endpoint is already connected\nENOTCONN 107 Transport endpoint is not connected\nESHUTDOWN 108 Cannot send after transport endpoint shutdown\nETOOMANYREFS 109 Too many references: cannot splice\nETIMEDOUT 110 Connection timed out\nECONNREFUSED 111 Connection refused\nEHOSTDOWN 112 Host is down\nEHOSTUNREACH 113 No route to host\nEALREADY 114 Operation already in progress\nEINPROGRESS 115 Operation now in progress\nESTALE 116 Stale file handle\nEUCLEAN 117 Structure needs cleaning\nENOTNAM 118 Not a XENIX named type file\nENAVAIL 119 No XENIX semaphores available\nEISNAM 120 Is a named type file\nEREMOTEIO 121 Remote I/O error\nEDQUOT 122 Disk quota exceeded\nENOMEDIUM 123 No medium found\nEMEDIUMTYPE 124 Wrong medium type\nECANCELED 125 Operation canceled\nENOKEY 126 Required key not available\nEKEYEXPIRED 127 Key has expired\nEKEYREVOKED 128 Key has been revoked\nEKEYREJECTED 129 Key was rejected by service\nEOWNERDEAD 130 Owner died\nENOTRECOVERABLE 131 State not recoverable\nERFKILL 132 Operation not possible due to RF-kill\nEHWPOISON 133 Memory page has hardware error\nENOTSUP 95 Operation not supported\n"
+  stderr: ""
+  status: 0
+- name: --search-all-locales with no match
+  stdout: ""
+  stderr: ""
+  status: 0

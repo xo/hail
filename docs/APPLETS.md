@@ -168,6 +168,9 @@ On 2026-12-27 the maintainer added `git` to that list, as a thin command line ov
 a library (D124, W295).
 On 2026-12-27 the list `other` got `gpgv` (W290).
 The same day `blkid`, `findfs` and `losetup` moved from later to tier 3 (W302).
+On 2026-12-28 the maintainer added ten programs of moreutils to the list `other`:
+`chronic`, `combine`, `errno`, `ifne`, `isutf8`, `mispipe`, `pee`, `vidir`, `vipe`
+and `zrun` (W321, W326).
 `applets/manifest_test.go` fails on a name of either release with no row, when
 the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
 sources.
@@ -350,7 +353,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211, W231, W260, W262 to W264, W290, W294 and W295 add:
+that W203 to W211, W231, W260, W262 to W264, W290, W294, W295 and W326 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -376,6 +379,9 @@ that W203 to W211, W231, W260, W262 to W264, W290, W294 and W295 add:
 | `git` | 3 | The part of Git that fetches a project and checks it out, on the library go-git. "git" below lists what is in (W295, D124). |
 | `lsmem` | 3 | The blocks of memory of Linux, in the formats of libsmartcols. "lsns and lsmem" below says what differs (W287). |
 | `lsns` | 3 | The namespaces of Linux, as a list, a tree or JSON. "lsns and lsmem" below says what differs (W287). |
+| `chronic`, `ifne`, `pee`, `mispipe`, `zrun` | Wrapper | The programs of moreutils 0.70 that run a program. "The programs of moreutils" below says what differs (W326). |
+| `combine`, `errno`, `isutf8` | 1 | Three more programs of moreutils (W326). |
+| `vipe`, `vidir` | 3 | The programs of moreutils that start an editor (W326). |
 
 ### patch
 
@@ -2282,6 +2288,79 @@ of Date::Parse give another answer from the applet:
 - A name of a zone that the applet does not know, which gives the start of
   1970. The applet knows the common names of Europe, North America and
   Asia.
+
+### The programs of moreutils
+
+The maintainer chose `chronic`, `combine`, `errno`, `ifne`, `isutf8`, `mispipe`,
+`pee`, `vidir`, `vipe` and `zrun` on 2026-12-28 (W321, W326). They follow
+moreutils 0.70. Several of them are Perl programs under the GPL. The applets
+come from the manual pages and from the answers of the programs. `parallel`
+of moreutils stays out, because GNU parallel gets that name (W321). The
+package `applets/internal/moreutils` holds what the applets share.
+
+**Programs.** `chronic`, `ifne` and `zrun` run a program through the runner of
+the invocation, so they find the applets as `env` and `xargs` do. `pee` and
+`mispipe` give a command line to `/bin/sh`, as `popen` and `system` do. On
+Windows that is the `sh` of `PATH`, and hail itself where `PATH` has none.
+The data between two programs goes through a pipe in memory of 64 KiB
+(`applets/internal/mempipe`), which the scripts of `zcmp` use too. When the
+context ends, each program ends.
+
+**The editor.** `vipe` and `vidir` take `VISUAL`, then `EDITOR`, then `vi`, as
+the reference does. Where there is no `vi`, they start the nano of hail. They
+split the value at blanks, and do not give it to a shell. An empty variable
+counts as not set. The reference tries to run the file of the editor then.
+`vipe` opens `/dev/tty` for the editor, and the console on Windows. Without
+one, it ends with the status 6.
+
+**Data.** `chronic` keeps 4 MiB of each stream in memory, and the rest in a
+temporary file. When it cannot make that file, it shows the output from there
+on, so that nothing is lost. The reference keeps everything in memory. `vipe`
+copies its input into the file of the editor. `combine` keeps the second file
+in memory, and `isutf8` keeps one buffer.
+
+**errno.** On Linux and in the WebAssembly builds, `errno` has the errors of
+Linux with the texts of glibc. On macOS, FreeBSD, NetBSD and OpenBSD it has
+the names of `golang.org/x/sys` and the texts of the system. On macOS 15.8.3
+the table equals that of the module Errno of Perl, without the mark `ELAST`.
+On Windows it has the numbers of `errno.h` of the C runtime of Microsoft, with
+the texts of glibc. The error codes of the Windows API, such as
+`ERROR_ACCESS_DENIED`, are other numbers, and `errno` does not know them.
+
+**vidir** can lose files, so it does more checks than the reference:
+
+- It reads every line before it changes a file. A line without a tab after the
+  number, a number that is not in the list or that comes twice, and a new name
+  with a control character change nothing. The reference stops at the first
+  wrong line, after the changes of the lines before it.
+- `./a` and `a` are one name. The reference moves `./a` to `a~` when a line
+  gives it the name `a`. On macOS and Windows, a name that changes only its
+  case is a plain rename.
+- A file that must give its name to another moves to `NAME~`, then `NAME~1`
+  and so on, as in the reference. When that fails, the rename does not happen.
+- vidir does not remove a file that has a line under another name in the list,
+  or a file that got the name of a removed one through another path.
+- An error of one file does not stop the others, and the status is 1. The
+  reference stops when it cannot make a directory.
+
+The other differences are:
+
+- `chronic -v` shows the status 128 plus the signal for a program that a
+  signal ended. The reference shows 0. The status of `chronic` is 1 in both.
+- `combine` and `isutf8` fail for a directory. The reference reads a
+  directory as an empty file. `isutf8 -i` lists an empty file, which is valid.
+  The reference leaves it out.
+- A wrong option ends `errno` with the status 1. The reference goes on and
+  gives 0. `errno -S` does the same as `-s`, because hail has the texts of one
+  language.
+- `zrun` ends with the status 255 when a signal ended its program. The
+  reference gives 255 or 25. The reference also acts as `zrun PROGRAM` under
+  the name `zPROGRAM`, and hail has no such name.
+- A name with a control character that goes to a terminal has escapes such as
+  `\033` (D82).
+- A program that does not start gives a message of hail. The reference writes a
+  message of Perl, or none.
+- `--help` and `--version` as the only argument give the texts of hail (D53).
 
 ### uuencode and uudecode
 

@@ -738,6 +738,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: Supervisors of services.
+  - name: chronic
+    lists: [other]
+    tier: Wrapper
+    reference: moreutils
+    package: chronic
+    reason: "The maintainer chose it on 2026-12-28 (W321, W326). It runs a program, and shows its output only when the program fails. It keeps 4 MiB of each stream in memory, and the rest in a temporary file."
   - name: chroot
     lists: [coreutils, busybox]
     tier: Wrapper
@@ -795,6 +801,13 @@ applets:
     job: stdin
     suites: [util-linux]
     reason: "It follows util-linux. The layout of a table that is too wide follows the algorithm of libsmartcols, and the output depends on it. It has no -C, no -r, -i and -p for trees, and no colors (W151)."
+  - name: combine
+    lists: [other]
+    tier: "1"
+    reference: moreutils
+    package: combine
+    job: stdin
+    reason: "The maintainer chose it on 2026-12-28 (W321, W326). It joins the sets of the lines of two files."
   - name: comm
     lists: [coreutils, busybox]
     tier: "2"
@@ -1078,6 +1091,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: Supervisors of services.
+  - name: errno
+    lists: [other]
+    tier: "1"
+    reference: moreutils
+    package: errno
+    reason: "The maintainer chose it on 2026-12-28 (W321, W326). It shows the names, the numbers and the texts of the errors of the system."
   - name: ether-wake
     lists: [busybox]
     tier: Out
@@ -1480,6 +1499,13 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: ifne
+    lists: [other]
+    tier: Wrapper
+    reference: moreutils
+    package: ifne
+    job: stdin
+    reason: "The maintainer chose it on 2026-12-28 (W321, W326). It runs a program only when the standard input is not empty, or with `-n` only when it is empty."
   - name: ifplugd
     lists: [busybox]
     tier: Out
@@ -1598,6 +1624,13 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "The older tools of net-tools, which iproute2 replaced. hail has `ip`. The maintainer took them out on 2026-12-26."
+  - name: isutf8
+    lists: [other]
+    tier: "1"
+    reference: moreutils
+    package: isutf8
+    job: stdin
+    reason: "The maintainer chose it on 2026-12-28 (W321, W326). It shows the first place of a file that is not valid UTF-8."
   - name: join
     lists: [coreutils]
     tier: "2"
@@ -1937,6 +1970,14 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Commands of BusyBox only, or its helpers. A script for a host does not use them."
+  - name: mispipe
+    lists: [other]
+    tier: Wrapper
+    browser: false
+    reference: moreutils
+    package: mispipe
+    job: stdin
+    reason: "The maintainer chose it on 2026-12-28 (W321, W326). It pipes one command into another, and ends with the status of the first. The shell of the system runs both."
   - name: mkdir
     lists: [coreutils, busybox]
     tier: "1"
@@ -2225,6 +2266,14 @@ applets:
     package: pathchk
     suites: [coreutils]
     reason: Few options and no locale.
+  - name: pee
+    lists: [other]
+    tier: Wrapper
+    browser: false
+    reference: moreutils
+    package: pee
+    job: stdin
+    reason: "The maintainer chose it on 2026-12-28 (W321, W326). It gives the standard input to several commands, which the shell of the system runs."
   - name: perl
     lists: [other]
     tier: "3"
@@ -3364,6 +3413,21 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Interpreters and editors, by rule 3 of the request."
+  - name: vidir
+    lists: [other]
+    tier: "3"
+    reference: moreutils
+    package: vidir
+    job: always
+    reason: "The maintainer chose it on 2026-12-28 (W321, W326). It opens an editor on the names of files, and then renames and removes the files. It finds the editor as `vipe` does."
+  - name: vipe
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: moreutils
+    package: vipe
+    job: always
+    reason: "The maintainer chose it on 2026-12-28 (W321, W326). It opens an editor on the data in a pipeline. The editor is that of `VISUAL` or `EDITOR`, then `vi`, and then the nano of hail."
   - name: vlock
     lists: [busybox]
     tier: Out
@@ -3630,6 +3694,12 @@ applets:
     reference: gzip
     package: zwrap
     reason: "It compresses .Z files again as .gz files. The applet gzip reads the .Z files."
+  - name: zrun
+    lists: [other]
+    tier: Wrapper
+    reference: moreutils
+    package: zrun
+    reason: "The maintainer chose it on 2026-12-28 (W321, W326). It gives a program the contents of compressed files. The decompressors of hail read them."
   - name: zstd
     lists: [other]
     tier: "2"

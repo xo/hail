@@ -1,0 +1,478 @@
+# The answers of chronic (moreutils) 0.70 to the cases in testdata/applets/chronic.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: chronic (moreutils) 0.70
+cases:
+- name: a program that ends well
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: a program that fails
+  stdout: |
+    out
+    out2
+  stderr: |
+    err
+  status: 3
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: the arguments and the input
+  stdout: "[a b]\n[-v]\n[--]\n[x]\nin\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: no output
+  stdout: ""
+  stderr: ""
+  status: 9
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: output without a newline
+  stdout: out
+  stderr: err
+  status: 1
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: -e with nothing on the standard error
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: -e with a line on the standard error
+  stdout: |
+    out
+  stderr: |
+    err
+  status: 2
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: -e with a program that fails
+  stdout: |
+    out
+    out2
+  stderr: |
+    err
+  status: 3
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: -v with a program that ends well
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: -v with a program that fails
+  stdout: "STDOUT:\nout\nout2\n\nSTDERR:\n\nRETVAL: 3\n"
+  stderr: |
+    err
+  status: 3
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: -v without output
+  stdout: "STDOUT:\n\nSTDERR:\n\nRETVAL: 9\n"
+  stderr: ""
+  status: 9
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: -ev
+  stdout: "STDOUT:\nout\n\nSTDERR:\n\nRETVAL: 0\n"
+  stderr: |
+    err
+  status: 2
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: -e and -v
+  stdout: "STDOUT:\nout\n\nSTDERR:\n\nRETVAL: 0\n"
+  stderr: |
+    err
+  status: 2
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: two dashes
+  stdout: "STDOUT:\nout\nout2\n\nSTDERR:\n\nRETVAL: 3\n"
+  stderr: |
+    err
+  status: 3
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: no program
+  stdout: ""
+  stderr: "usage: chronic COMMAND...\n"
+  status: 255
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: only an option
+  stdout: ""
+  stderr: "usage: chronic COMMAND...\n"
+  status: 255
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: only two dashes
+  stdout: ""
+  stderr: "usage: chronic COMMAND...\n"
+  status: 255
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: a wrong option
+  stdout: |
+    out
+    out2
+  stderr: "Unknown option: x\nerr\n"
+  status: 3
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: a wrong option in a group
+  stdout: "STDOUT:\nout\n\nSTDERR:\n\nRETVAL: 0\n"
+  stderr: "Unknown option: x\nerr\n"
+  status: 2
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"
+- name: an option with no program
+  stdout: ""
+  stderr: "Unknown option: h\nusage: chronic COMMAND...\n"
+  status: 255
+  files:
+  - path: args.sh
+    data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n"
+    mode: "755"
+  - path: bare.sh
+    data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n"
+    mode: "755"
+  - path: ok.sh
+    data: "#!/bin/sh\necho out; echo err >&2\n"
+    mode: "755"
+  - path: quiet.sh
+    data: "#!/bin/sh\necho out\n"
+    mode: "755"
+  - path: silent.sh
+    data: "#!/bin/sh\nexit 9\n"
+    mode: "755"

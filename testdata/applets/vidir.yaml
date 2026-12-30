@@ -1,0 +1,581 @@
+# The cases of the applet vidir (D51). internal/cmd/appletgolden records
+# the answers of vidir of moreutils to them in golden/vidir.yaml.
+cases:
+  - name: "nothing changes"
+    args: [vidir, "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\ta\n2\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a rename"
+    args: [vidir, "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tz\n2\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a rename with -v"
+    args: [vidir, "-v", "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tz\n2\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a removal"
+    args: [vidir, "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "2\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a removal with -v"
+    args: [vidir, "--verbose", "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "2\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "an empty file removes all"
+    args: [vidir, "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: ""}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "an empty name removes the file"
+    args: [vidir, "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\t\n2\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a number alone removes the file"
+    args: [vidir, "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\n2\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "blank lines"
+    args: [vidir, "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "\n1\ta\n\n2\tb\n\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "another order"
+    args: [vidir, "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "2\tb\n1\ta\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "no newline at the end"
+    args: [vidir, "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\ta\n2\tz"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a swap"
+    args: [vidir, "-v", "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tb\n2\ta\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a cycle of three"
+    args: [vidir, "-v", "a", "b", "c"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tb\n2\tc\n3\ta\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a name that exists"
+    args: [vidir, "-v", "a"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a name that exists in the list"
+    args: [vidir, "-v", "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tb\n2\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a name that exists and its line is gone"
+    args: [vidir, "-v", "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a name with a tilde that exists too"
+    args: [vidir, "-v", "a"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "b~", data: "T\n"}
+      - {path: "b~1", data: "T1\n"}
+      - {path: "new", data: "1\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "two lines with one new name"
+    args: [vidir, "-v", "a", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tz\n2\tz\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a directory"
+    args: [vidir, "-v", "d"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\td/x\n2\td/y2\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a directory with a slash"
+    args: [vidir, "d/"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\td/x\n2\td/y\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a new directory"
+    args: [vidir, "-v", "a"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tn/m/a\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "into a directory"
+    args: [vidir, "-v", "a"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\td/a\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a directory and its files"
+    args: [vidir, "-v", "-"]
+    stdin: "d\nd/x\nd/y\n"
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\te\n2\td/x\n3\td/y\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skip: "the editor needs a terminal, and the case has none"
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a name with a space"
+    args: [vidir, "-v", "a b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a b", data: "1\n"}
+      - {path: "new", data: "1\ta  c\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a name past ASCII"
+    args: [vidir, "-v", "a"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data64: "MQnDqQo="}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a link"
+    args: [vidir, "-v", "l"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "l", link: "a"}
+      - {path: "a", data: "1\n"}
+      - {path: "new", data: "1\tm\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a removal of a link to a directory"
+    args: [vidir, "-v", "-v", "d", "a"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\td/x\n2\td/y\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a link that leads nowhere is a name"
+    args: [vidir, "-v", "a"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "l", link: "nosuch"}
+      - {path: "a", data: "1\n"}
+      - {path: "new", data: "1\tl\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a file that is not there"
+    args: [vidir, "-v", "nosuch", "b"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tz\n2\tb\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a file that is not there and no change"
+    args: [vidir, "nosuch"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tnosuch\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "the editor fails"
+    args: [vidir, "a", "b"]
+    env: ["EDITOR=./fail.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tz\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "VISUAL wins"
+    args: [vidir, "a"]
+    env: ["VISUAL=./edit.sh", "EDITOR=./fail.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: "1\tz\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "an editor with an argument"
+    args: [vidir, "a"]
+    env: ["EDITOR=./arg.sh -x", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "arg.sh", data: "#!/bin/sh\necho \"$1\"\n", mode: "755"}
+      - {path: "new", data: "1\ta\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "nine files in a directory"
+    args: [vidir, "n"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "n", dir: true}
+      - {path: "n/1", data: ""}
+      - {path: "n/2", data: ""}
+      - {path: "n/3", data: ""}
+      - {path: "n/4", data: ""}
+      - {path: "n/5", data: ""}
+      - {path: "n/6", data: ""}
+      - {path: "n/7", data: ""}
+      - {path: "n/8", data: ""}
+      - {path: "n/9", data: ""}
+      - {path: "new", data: "01\tn/1\n02\tn/2\n03\tn/3\n04\tn/4\n05\tn/5\n06\tn/6\n07\tn/7\n08\tn/8\n09\tn/9\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "eight files in a directory"
+    args: [vidir, "n"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "n", dir: true}
+      - {path: "n/1", data: ""}
+      - {path: "n/2", data: ""}
+      - {path: "n/3", data: ""}
+      - {path: "n/4", data: ""}
+      - {path: "n/5", data: ""}
+      - {path: "n/6", data: ""}
+      - {path: "n/7", data: ""}
+      - {path: "n/8", data: ""}
+      - {path: "new", data: "1\tn/1\n2\tn/2\n3\tn/3\n4\tn/4\n5\tn/5\n6\tn/6\n7\tn/7\n8\tn/8\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "an empty directory"
+    args: [vidir, "n"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "n", dir: true}
+      - {path: "new", data: ""}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "ten files"
+    args: [vidir, "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "f0", data: ""}
+      - {path: "f1", data: ""}
+      - {path: "f2", data: ""}
+      - {path: "f3", data: ""}
+      - {path: "f4", data: ""}
+      - {path: "f5", data: ""}
+      - {path: "f6", data: ""}
+      - {path: "f7", data: ""}
+      - {path: "f8", data: ""}
+      - {path: "f9", data: ""}
+      - {path: "new", data: "1\tf0\n2\tf1\n3\tf2\n4\tf3\n5\tf4\n6\tf5\n7\tf6\n8\tf7\n9\tf8\n10\tf9\n"}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a name with a control character"
+    args: [vidir, "a\tb"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a\tb", data: "1\n"}
+      - {path: "new", data: ""}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "Windows has no such name"}
+  - name: "a file that is removed and one with a longer name"
+    args: [vidir, "-v", "a", "b", "c"]
+    env: ["EDITOR=./edit.sh", "TMPDIR=/w/tmp"]
+    files:
+      - {path: "a", data: "A\n"}
+      - {path: "b", data: "B\n"}
+      - {path: "c", data: "C\n"}
+      - {path: "d", dir: true}
+      - {path: "d/x", data: "X\n"}
+      - {path: "d/y", data: "Y\n"}
+      - {path: "new", data: ""}
+      - {path: "edit.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n", mode: "755"}
+      - {path: "tmp", dir: true}
+    skiprealos: {"windows": "the script runs as a program of its own"}

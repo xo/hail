@@ -1,0 +1,1637 @@
+# The answers of vidir (moreutils) 0.70 to the cases in testdata/applets/vidir.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: vidir (moreutils) 0.70
+cases:
+- name: nothing changes
+  stdout: |
+    1	a
+    2	b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      A
+    mode: "644"
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	a
+      2	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a rename
+  stdout: |
+    1	a
+    2	b
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	z
+      2	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+  - path: z
+    data: |
+      A
+    mode: "644"
+- name: a rename with -v
+  stdout: |
+    1	a
+    2	b
+    'a' => 'z'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	z
+      2	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+  - path: z
+    data: |
+      A
+    mode: "644"
+- name: a removal
+  stdout: |
+    1	a
+    2	b
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      2	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a removal with -v
+  stdout: |
+    1	a
+    2	b
+    removed 'a'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      2	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: an empty file removes all
+  stdout: |
+    1	a
+    2	b
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: an empty name removes the file
+  stdout: |
+    1	a
+    2	b
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	
+      2	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a number alone removes the file
+  stdout: |
+    1	a
+    2	b
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1
+      2	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: blank lines
+  stdout: |
+    1	a
+    2	b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      A
+    mode: "644"
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |+
+      
+      1	a
+      
+      2	b
+
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: another order
+  stdout: |
+    1	a
+    2	b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      A
+    mode: "644"
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      2	b
+      1	a
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: no newline at the end
+  stdout: |
+    1	a
+    2	b
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      A
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |-
+      1	a
+      2	z
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+  - path: z
+    data: |
+      B
+    mode: "644"
+- name: a swap
+  stdout: |
+    1	a
+    2	b
+    'b' -> 'b~'
+    'a' => 'b'
+    'b~' => 'a'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      B
+    mode: "644"
+  - path: b
+    data: |
+      A
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	b
+      2	a
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a cycle of three
+  stdout: |
+    1	a
+    2	b
+    3	c
+    'b' -> 'b~'
+    'a' => 'b'
+    'c' -> 'c~'
+    'b~' => 'c'
+    'c~' => 'a'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      C
+    mode: "644"
+  - path: b
+    data: |
+      A
+    mode: "644"
+  - path: c
+    data: |
+      B
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	b
+      2	c
+      3	a
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a name that exists
+  stdout: |
+    1	a
+    'b' -> 'b~'
+    'a' => 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      A
+    mode: "644"
+  - path: b~
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a name that exists in the list
+  stdout: |
+    1	a
+    2	b
+    'b' -> 'b~'
+    'a' => 'b'
+    'b' -> 'b~1'
+    'b~' => 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: b~1
+    data: |
+      A
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	b
+      2	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a name that exists and its line is gone
+  stdout: |
+    1	a
+    2	b
+    'b' -> 'b~'
+    'a' => 'b'
+    removed 'b~'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      A
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a name with a tilde that exists too
+  stdout: |
+    1	a
+    'b' -> 'b~2'
+    'a' => 'b'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      A
+    mode: "644"
+  - path: b~
+    data: |
+      T
+    mode: "644"
+  - path: b~1
+    data: |
+      T1
+    mode: "644"
+  - path: b~2
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: two lines with one new name
+  stdout: |
+    1	a
+    2	b
+    'a' => 'z'
+    'z' -> 'z~'
+    'b' => 'z'
+  stderr: ""
+  status: 0
+  files:
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	z
+      2	z
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+  - path: z
+    data: |
+      B
+    mode: "644"
+  - path: z~
+    data: |
+      A
+    mode: "644"
+- name: a directory
+  stdout: |
+    1	d/x
+    2	d/y
+    'd/y' => 'd/y2'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      A
+    mode: "644"
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y2
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	d/x
+      2	d/y2
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a directory with a slash
+  stdout: |
+    1	d/x
+    2	d/y
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      A
+    mode: "644"
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	d/x
+      2	d/y
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a new directory
+  stdout: |
+    1	a
+    mkdir n
+    mkdir n/m
+    'a' => 'n/m/a'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: "n"
+    dir: true
+    mode: "755"
+  - path: n/m
+    dir: true
+    mode: "755"
+  - path: n/m/a
+    data: |
+      A
+    mode: "644"
+  - path: new
+    data: |
+      1	n/m/a
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: into a directory
+  stdout: |
+    1	a
+    'a' => 'd/a'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/a
+    data: |
+      A
+    mode: "644"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	d/a
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a directory and its files
+  stdout: ""
+  stderr: "reopen: No such device or address\n"
+  status: 6
+  files:
+  - path: a
+    data: |
+      A
+    mode: "644"
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	e
+      2	d/x
+      3	d/y
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a name with a space
+  stdout: |
+    1	a b
+    'a b' => 'a  c'
+  stderr: ""
+  status: 0
+  files:
+  - path: a  c
+    data: |
+      1
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	a  c
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a name past ASCII
+  stdout: |
+    1	a
+    'a' => 'é'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	é
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+  - path: é
+    data: |
+      A
+    mode: "644"
+- name: a link
+  stdout: |
+    1	l
+    'l' => 'm'
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: m
+    link: a
+  - path: new
+    data: |
+      1	m
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a removal of a link to a directory
+  stdout: |
+    1	d/x
+    2	d/y
+    3	a
+    removed 'a'
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	d/x
+      2	d/y
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a link that leads nowhere is a name
+  stdout: |
+    1	a
+    'l' -> 'l~'
+    'a' => 'l'
+  stderr: ""
+  status: 0
+  files:
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: l
+    data: |
+      1
+    mode: "644"
+  - path: l~
+    link: nosuch
+  - path: new
+    data: |
+      1	l
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a file that is not there
+  stdout: |
+    1	nosuch
+    2	b
+  stderr: "vidir: nosuch does not exist\n"
+  status: 0
+  files:
+  - path: a
+    data: |
+      A
+    mode: "644"
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	z
+      2	b
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a file that is not there and no change
+  stdout: |
+    1	nosuch
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      A
+    mode: "644"
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	nosuch
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: the editor fails
+  stdout: |
+    1	a
+    2	b
+  stderr: |
+    ./fail.sh exited nonzero, aborting
+  status: 2
+  files:
+  - path: a
+    data: |
+      A
+    mode: "644"
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	z
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: VISUAL wins
+  stdout: |
+    1	a
+  stderr: ""
+  status: 0
+  files:
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	z
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+  - path: z
+    data: |
+      A
+    mode: "644"
+- name: an editor with an argument
+  stdout: |
+    -x
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      A
+    mode: "644"
+  - path: arg.sh
+    data: "#!/bin/sh\necho \"$1\"\n"
+    mode: "755"
+  - path: b
+    data: |
+      B
+    mode: "644"
+  - path: c
+    data: |
+      C
+    mode: "644"
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	a
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: nine files in a directory
+  stdout: |
+    01	n/1
+    02	n/2
+    03	n/3
+    04	n/4
+    05	n/5
+    06	n/6
+    07	n/7
+    08	n/8
+    09	n/9
+  stderr: ""
+  status: 0
+  files:
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: "n"
+    dir: true
+    mode: "755"
+  - path: n/1
+    mode: "644"
+  - path: n/2
+    mode: "644"
+  - path: n/3
+    mode: "644"
+  - path: n/4
+    mode: "644"
+  - path: n/5
+    mode: "644"
+  - path: n/6
+    mode: "644"
+  - path: n/7
+    mode: "644"
+  - path: n/8
+    mode: "644"
+  - path: n/9
+    mode: "644"
+  - path: new
+    data: |
+      01	n/1
+      02	n/2
+      03	n/3
+      04	n/4
+      05	n/5
+      06	n/6
+      07	n/7
+      08	n/8
+      09	n/9
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: eight files in a directory
+  stdout: |
+    1	n/1
+    2	n/2
+    3	n/3
+    4	n/4
+    5	n/5
+    6	n/6
+    7	n/7
+    8	n/8
+  stderr: ""
+  status: 0
+  files:
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: "n"
+    dir: true
+    mode: "755"
+  - path: n/1
+    mode: "644"
+  - path: n/2
+    mode: "644"
+  - path: n/3
+    mode: "644"
+  - path: n/4
+    mode: "644"
+  - path: n/5
+    mode: "644"
+  - path: n/6
+    mode: "644"
+  - path: n/7
+    mode: "644"
+  - path: n/8
+    mode: "644"
+  - path: new
+    data: |
+      1	n/1
+      2	n/2
+      3	n/3
+      4	n/4
+      5	n/5
+      6	n/6
+      7	n/7
+      8	n/8
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: an empty directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: "n"
+    dir: true
+    mode: "755"
+  - path: new
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: ten files
+  stdout: |
+    1	f0
+    2	f1
+    3	f2
+    4	f3
+    5	f4
+    6	f5
+    7	f6
+    8	f7
+    9	f8
+    10	f9
+  stderr: ""
+  status: 0
+  files:
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: f0
+    mode: "644"
+  - path: f1
+    mode: "644"
+  - path: f2
+    mode: "644"
+  - path: f3
+    mode: "644"
+  - path: f4
+    mode: "644"
+  - path: f5
+    mode: "644"
+  - path: f6
+    mode: "644"
+  - path: f7
+    mode: "644"
+  - path: f8
+    mode: "644"
+  - path: f9
+    mode: "644"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    data: |
+      1	f0
+      2	f1
+      3	f2
+      4	f3
+      5	f4
+      6	f5
+      7	f6
+      8	f7
+      9	f8
+      10	f9
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a name with a control character
+  stdout: ""
+  stderr: "vidir: control characters in filenames are not supported\n"
+  status: 255
+  files:
+  - path: "a\tb"
+    data: |
+      1
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"
+- name: a file that is removed and one with a longer name
+  stdout: |
+    1	a
+    2	b
+    3	c
+    removed 'c'
+    removed 'b'
+    removed 'a'
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/x
+    data: |
+      X
+    mode: "644"
+  - path: d/y
+    data: |
+      Y
+    mode: "644"
+  - path: edit.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"\n"
+    mode: "755"
+  - path: fail.sh
+    data: "#!/bin/sh\ncat \"$1\"; cat new >\"$1\"; exit 3\n"
+    mode: "755"
+  - path: new
+    mode: "644"
+  - path: tmp
+    dir: true
+    mode: "755"

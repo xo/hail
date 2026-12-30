@@ -1,0 +1,99 @@
+# The cases of the applet errno (D51). internal/cmd/appletgolden records
+# the answers of errno of moreutils to them in golden/errno.yaml.
+cases:
+  - name: "a name"
+    args: [errno, "ENOENT"]
+    skiprealos: &linux {"darwin": "the errors of the system have other numbers", "freebsd": "the errors of the system have other numbers", "netbsd": "the errors of the system have other numbers", "openbsd": "the errors of the system have other numbers", "windows": "the errors of the system have other numbers"}
+  - name: "a name in lower case"
+    args: [errno, "enoent"]
+    skiprealos: *linux
+  - name: "a number"
+    args: [errno, "2"]
+    skiprealos: *linux
+  - name: "a number with a zero"
+    args: [errno, "02"]
+    skiprealos: *linux
+  - name: "a number and letters"
+    args: [errno, "2x"]
+    skiprealos: *linux
+  - name: "several"
+    args: [errno, "EPERM", "13", "eexist"]
+    skiprealos: *linux
+  - name: "a second name"
+    args: [errno, "EWOULDBLOCK"]
+    skiprealos: *linux
+  - name: "another second name"
+    args: [errno, "ENOTSUP"]
+    skiprealos: *linux
+  - name: "a third second name"
+    args: [errno, "EDEADLOCK"]
+    skiprealos: *linux
+  - name: "the number of two names"
+    args: [errno, "11", "95", "35"]
+    skiprealos: *linux
+  - name: "a number that no error has"
+    args: [errno, "0"]
+    skiprealos: *linux
+  - name: "a large number"
+    args: [errno, "1000"]
+    skiprealos: *linux
+  - name: "a negative number after two dashes"
+    args: [errno, "--", "-2"]
+    skiprealos: *linux
+  - name: "a name that no error has"
+    args: [errno, "ENOSUCH"]
+    skiprealos: *linux
+  - name: "a name that no error has and one that has"
+    args: [errno, "ENOSUCH", "EPERM"]
+    skiprealos: *linux
+  - name: "a word"
+    args: [errno, "x"]
+    skiprealos: *linux
+  - name: "a word and a name"
+    args: [errno, "x", "EPERM"]
+    skiprealos: *linux
+  - name: "an empty name"
+    args: [errno, ""]
+    skiprealos: *linux
+  - name: "nothing"
+    args: [errno]
+    skiprealos: *linux
+  - name: "-l"
+    args: [errno, "-l"]
+    skiprealos: *linux
+  - name: "--list with a word"
+    args: [errno, "--list", "x"]
+    skiprealos: *linux
+  - name: "-s"
+    args: [errno, "-s", "file"]
+    skiprealos: *linux
+  - name: "-s in another case"
+    args: [errno, "-s", "FILE", "Too"]
+    skiprealos: *linux
+  - name: "-s with two words"
+    args: [errno, "-s", "no", "device"]
+    skiprealos: *linux
+  - name: "-s with a word that is a space"
+    args: [errno, "-s", "no such"]
+    skiprealos: *linux
+  - name: "-s with no match"
+    args: [errno, "-s", "xyzzy"]
+    skiprealos: *linux
+  - name: "--search"
+    args: [errno, "--search", "quota"]
+    skiprealos: *linux
+  - name: "-s after a word"
+    args: [errno, "quota", "-s"]
+    skiprealos: *linux
+  - name: "-ls"
+    args: [errno, "-ls", "quota"]
+    skiprealos: *linux
+  - name: "-sl"
+    args: [errno, "-sl", "quota"]
+    skiprealos: *linux
+  - name: "an abbreviation"
+    args: [errno, "--li", "x"]
+    skiprealos: *linux
+  - name: "--search-all-locales with no match"
+    args: [errno, "-S", "xyzzy"]
+    skiprealos: *linux

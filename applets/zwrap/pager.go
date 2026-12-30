@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/mempipe"
 	"github.com/xo/hail/applets/less"
 	"github.com/xo/hail/applets/more"
 )
@@ -83,9 +84,9 @@ func zmore(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 		files = []string{"-"}
 	}
-	pw := newPipe()
+	pw := mempipe.New()
 	task := applet.Go(func() {
-		defer pw.finish()
+		defer pw.Finish()
 		child := *inv
 		child.Stdout, child.Stderr = pw, pw
 		for _, name := range files {
@@ -103,7 +104,7 @@ func zmore(ctx context.Context, inv *applet.Invocation) applet.Result {
 	child := *inv
 	child.Stdin = pw
 	status := pager(inv, true).run(ctx, &child)
-	pw.close()
+	pw.Close()
 	if err := task.Wait(); err != nil {
 		panic(err)
 	}

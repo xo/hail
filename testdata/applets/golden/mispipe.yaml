@@ -1,0 +1,117 @@
+# The answers of mispipe (moreutils) 0.70 to the cases in testdata/applets/mispipe.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: mispipe (moreutils) 0.70
+cases:
+- name: two commands
+  stdout: |
+    A B
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: the status of the first
+  stdout: ""
+  stderr: ""
+  status: 3
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: the status of the second
+  stdout: |
+    x
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: both fail
+  stdout: |
+    x
+  stderr: ""
+  status: 5
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: the input is that of the first
+  stdout: |
+    bcb
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: the standard error goes past the pipe
+  stdout: ""
+  stderr: |
+    e
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: f1
+    data: |
+      o
+    mode: "644"
+- name: a large output
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+  - path: f1
+    data: |
+      20000 20000
+    mode: "644"
+- name: a second command that reads one line
+  stdout: |
+    y
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: no command
+  stdout: ""
+  stderr: "mispipe: Wrong number of args, aborting\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: one command
+  stdout: ""
+  stderr: "mispipe: Wrong number of args, aborting\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"
+- name: three commands
+  stdout: ""
+  stderr: "mispipe: Wrong number of args, aborting\n"
+  status: 1
+  files:
+  - path: a
+    data: |
+      1
+    mode: "644"

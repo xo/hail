@@ -1,0 +1,70 @@
+# The cases of the applet chronic (D51). internal/cmd/appletgolden records
+# the answers of chronic of moreutils to them in golden/chronic.yaml.
+cases:
+  - name: "a program that ends well"
+    args: [chronic, "./ok.sh"]
+    files: &f
+      - {path: "ok.sh", data: "#!/bin/sh\necho out; echo err >&2\n", mode: "755"}
+      - {path: "quiet.sh", data: "#!/bin/sh\necho out\n", mode: "755"}
+      - {path: "fail.sh", data: "#!/bin/sh\necho out; echo err >&2; echo out2; exit 3\n", mode: "755"}
+      - {path: "args.sh", data: "#!/bin/sh\nfor a; do echo \"[$a]\"; done; cat; exit 1\n", mode: "755"}
+      - {path: "bare.sh", data: "#!/bin/sh\nprintf out; printf err >&2; exit 1\n", mode: "755"}
+      - {path: "silent.sh", data: "#!/bin/sh\nexit 9\n", mode: "755"}
+  - name: "a program that fails"
+    args: [chronic, "./fail.sh"]
+    files: *f
+  - name: "the arguments and the input"
+    args: [chronic, "./args.sh", "a b", "-v", "--", "x"]
+    stdin: "in\n"
+    files: *f
+  - name: "no output"
+    args: [chronic, "./silent.sh"]
+    files: *f
+  - name: "output without a newline"
+    args: [chronic, "./bare.sh"]
+    files: *f
+  - name: "-e with nothing on the standard error"
+    args: [chronic, "-e", "./quiet.sh"]
+    files: *f
+  - name: "-e with a line on the standard error"
+    args: [chronic, "-e", "./ok.sh"]
+    files: *f
+  - name: "-e with a program that fails"
+    args: [chronic, "-e", "./fail.sh"]
+    files: *f
+  - name: "-v with a program that ends well"
+    args: [chronic, "-v", "./ok.sh"]
+    files: *f
+  - name: "-v with a program that fails"
+    args: [chronic, "-v", "./fail.sh"]
+    files: *f
+  - name: "-v without output"
+    args: [chronic, "-v", "./silent.sh"]
+    files: *f
+  - name: "-ev"
+    args: [chronic, "-ev", "./ok.sh"]
+    files: *f
+  - name: "-e and -v"
+    args: [chronic, "-v", "-e", "./ok.sh"]
+    files: *f
+  - name: "two dashes"
+    args: [chronic, "-v", "--", "./fail.sh"]
+    files: *f
+  - name: "no program"
+    args: [chronic]
+    files: *f
+  - name: "only an option"
+    args: [chronic, "-e"]
+    files: *f
+  - name: "only two dashes"
+    args: [chronic, "--"]
+    files: *f
+  - name: "a wrong option"
+    args: [chronic, "-x", "./fail.sh"]
+    files: *f
+  - name: "a wrong option in a group"
+    args: [chronic, "-vxe", "./ok.sh"]
+    files: *f
+  - name: "an option with no program"
+    args: [chronic, "-h"]
+    files: *f

@@ -1,0 +1,912 @@
+# The answers of isutf8 (moreutils) 0.70 to the cases in testdata/applets/isutf8.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: isutf8 (moreutils) 0.70
+cases:
+- name: valid text
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      aé€😀
+    mode: "644"
+- name: an empty file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: no newline
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: abc
+    mode: "644"
+- name: the last characters of each length
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: ߿퟿￿􏿿
+    mode: "644"
+- name: 80 alone
+  stdout: "f: line 1, char 1, byte 0: Expecting bytes in the following ranges: 00..7F C2..F4.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: gA==
+    mode: "644"
+- name: C1 alone
+  stdout: "f: line 1, char 1, byte 0: Expecting bytes in the following ranges: 00..7F C2..F4.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: wQ==
+    mode: "644"
+- name: F5 alone
+  stdout: "f: line 1, char 1, byte 0: Expecting bytes in the following ranges: 00..7F C2..F4.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 9Q==
+    mode: "644"
+- name: FF alone
+  stdout: "f: line 1, char 1, byte 0: Expecting bytes in the following ranges: 00..7F C2..F4.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: /w==
+    mode: "644"
+- name: C2 alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte between C2 and DF, expecting a 2nd byte.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: wg==
+    mode: "644"
+- name: C2 with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte between C2 and DF, expecting a 2nd byte between 80 and BF\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: wkFCQ0RFRg==
+    mode: "644"
+- name: DF alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte between C2 and DF, expecting a 2nd byte.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 3w==
+    mode: "644"
+- name: DF with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte between C2 and DF, expecting a 2nd byte between 80 and BF\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 30FCQ0RFRg==
+    mode: "644"
+- name: E0 alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte of E0, expecting two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 4A==
+    mode: "644"
+- name: E0 with too few bytes
+  stdout: "f: line 1, char 1, byte 0: After a first byte of E0, expecting two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 4KA=
+    mode: "644"
+- name: E0 with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte of E0, expecting a 2nd byte between A0 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 4EFCQ0RFRg==
+    mode: "644"
+- name: E0 with a wrong byte 3
+  stdout: "f: line 1, char 1, byte 0: After a first byte of E0, expecting a 3nd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 4KBBQkNERUY=
+    mode: "644"
+- name: E1 alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte between E1 and EC, expecting two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 4Q==
+    mode: "644"
+- name: E1 with too few bytes
+  stdout: "f: line 1, char 1, byte 0: After a first byte between E1 and EC, expecting two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 4YA=
+    mode: "644"
+- name: E1 with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte between E1 and EC, expecting the 2nd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 4UFCQ0RFRg==
+    mode: "644"
+- name: E1 with a wrong byte 3
+  stdout: "f: line 1, char 1, byte 0: After a first byte between E1 and EC, expecting the 3rd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 4YBBQkNERUY=
+    mode: "644"
+- name: EC alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte between E1 and EC, expecting two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7A==
+    mode: "644"
+- name: EC with too few bytes
+  stdout: "f: line 1, char 1, byte 0: After a first byte between E1 and EC, expecting two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7IA=
+    mode: "644"
+- name: EC with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte between E1 and EC, expecting the 2nd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7EFCQ0RFRg==
+    mode: "644"
+- name: EC with a wrong byte 3
+  stdout: "f: line 1, char 1, byte 0: After a first byte between E1 and EC, expecting the 3rd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7IBBQkNERUY=
+    mode: "644"
+- name: ED alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte of ED, expecting two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7Q==
+    mode: "644"
+- name: ED with too few bytes
+  stdout: "f: line 1, char 1, byte 0: After a first byte of ED, expecting two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7YA=
+    mode: "644"
+- name: ED with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte of ED, expecting 2nd byte between 80 and 9F.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7UFCQ0RFRg==
+    mode: "644"
+- name: ED with a wrong byte 3
+  stdout: "f: line 1, char 1, byte 0: After a first byte of ED, expecting 3rd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7YBBQkNERUY=
+    mode: "644"
+- name: EE alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte between EE and EF, two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7g==
+    mode: "644"
+- name: EE with too few bytes
+  stdout: "f: line 1, char 1, byte 0: After a first byte between EE and EF, two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7oA=
+    mode: "644"
+- name: EE with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte between EE and EF, expecting 2nd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7kFCQ0RFRg==
+    mode: "644"
+- name: EE with a wrong byte 3
+  stdout: "f: line 1, char 1, byte 0: After a first byte between EE and EF, expecting 3rd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7oBBQkNERUY=
+    mode: "644"
+- name: EF alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte between EE and EF, two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7w==
+    mode: "644"
+- name: EF with too few bytes
+  stdout: "f: line 1, char 1, byte 0: After a first byte between EE and EF, two following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 74A=
+    mode: "644"
+- name: EF with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte between EE and EF, expecting 2nd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 70FCQ0RFRg==
+    mode: "644"
+- name: EF with a wrong byte 3
+  stdout: "f: line 1, char 1, byte 0: After a first byte between EE and EF, expecting 3rd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 74BBQkNERUY=
+    mode: "644"
+- name: F0 alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F0, expecting three following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8A==
+    mode: "644"
+- name: F0 with too few bytes
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F0, expecting three following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8JC/
+    mode: "644"
+- name: F0 with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F0, expecting 2nd byte between 90 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8EFCQ0RFRg==
+    mode: "644"
+- name: F0 with a wrong byte 3
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F0, expecting 3rd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8JBBQkNERUY=
+    mode: "644"
+- name: F0 with a wrong byte 4
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F0, expecting 4th byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8JC/QUJDREVG
+    mode: "644"
+- name: F1 alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F1, F2, or F3, expecting three following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8Q==
+    mode: "644"
+- name: F1 with too few bytes
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F1, F2, or F3, expecting three following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8YC/
+    mode: "644"
+- name: F1 with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F1, F2, or F3, expecting a 2nd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8UFCQ0RFRg==
+    mode: "644"
+- name: F1 with a wrong byte 3
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F1, F2, or F3, expecting a 3rd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8YBBQkNERUY=
+    mode: "644"
+- name: F1 with a wrong byte 4
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F1, F2, or F3, expecting a 4th byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8YC/QUJDREVG
+    mode: "644"
+- name: F3 alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F1, F2, or F3, expecting three following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8w==
+    mode: "644"
+- name: F3 with too few bytes
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F1, F2, or F3, expecting three following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 84C/
+    mode: "644"
+- name: F3 with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F1, F2, or F3, expecting a 2nd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 80FCQ0RFRg==
+    mode: "644"
+- name: F3 with a wrong byte 3
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F1, F2, or F3, expecting a 3rd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 84BBQkNERUY=
+    mode: "644"
+- name: F3 with a wrong byte 4
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F1, F2, or F3, expecting a 4th byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 84C/QUJDREVG
+    mode: "644"
+- name: F4 alone
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F4, expecting three following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 9A==
+    mode: "644"
+- name: F4 with too few bytes
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F4, expecting three following bytes.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 9IC/
+    mode: "644"
+- name: F4 with a wrong second byte
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F4, expecting 2nd byte between 80 and 8F.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 9EFCQ0RFRg==
+    mode: "644"
+- name: F4 with a wrong byte 3
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F4, expecting 3rd byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 9IBBQkNERUY=
+    mode: "644"
+- name: F4 with a wrong byte 4
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F4, expecting 4th byte between 80 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 9IC/QUJDREVG
+    mode: "644"
+- name: a second byte that E0 does not take
+  stdout: "f: line 1, char 1, byte 0: After a first byte of E0, expecting a 2nd byte between A0 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 4J+/YWJj
+    mode: "644"
+- name: a surrogate
+  stdout: "f: line 1, char 1, byte 0: After a first byte of ED, expecting 2nd byte between 80 and 9F.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 7aCAYWJj
+    mode: "644"
+- name: a second byte that F0 does not take
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F0, expecting 2nd byte between 90 and BF.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 8I+/v2FiYw==
+    mode: "644"
+- name: a second byte that F4 does not take
+  stdout: "f: line 1, char 1, byte 0: After a first byte of F4, expecting 2nd byte between 80 and 8F.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: 9JCAgGFiYw==
+    mode: "644"
+- name: the place in the third line
+  stdout: "f: line 3, char 5, byte 8: Expecting bytes in the following ranges: 00..7F C2..F4.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: YWIKCmNkw6n/eAo=
+    mode: "644"
+- name: only the first fault
+  stdout: "f: line 1, char 1, byte 0: Expecting bytes in the following ranges: 00..7F C2..F4.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: f
+    data64: /2H/Cv8=
+    mode: "644"
+- name: several files
+  stdout: "bad: line 2, char 6, byte 8: After a first byte between E1 and EC, expecting the 3rd byte between 80 and BF.\nbad2: line 1, char 1, byte 0: Expecting bytes in the following ranges: 00..7F C2..F4.\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: -q
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: --quiet and a good file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: -l
+  stdout: |
+    bad
+    bad2
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: --list
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: -i
+  stdout: |
+    good
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: --invert with a bad file
+  stdout: ""
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: -v
+  stdout: "bad: line 2, char 6, byte 8: After a first byte between E1 and EC, expecting the 3rd byte between 80 and BF.\n61 62 0A 01 63 C3 A9 64 E2 82 58 79 7A 0A 6D 6F  | ab..c..d..Xyz.mo\n                        ^^^^^^^^                 |         ^^^\n\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: -v at the start
+  stdout: "bad2: line 1, char 1, byte 0: Expecting bytes in the following ranges: 00..7F C2..F4.\nFF                                               | .\n^^                                               | ^\n\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: -v in the middle of a line
+  stdout: "near: line 1, char 13, byte 12: After a first byte between E1 and EC, expecting the 3rd byte between 80 and BF.\n65 66 67 68 69 6A 6B 6C E2 82 28 6D 6E 6F 70 71  | efghijkl..(mnopq\n                        ^^^^^^^^                 |         ^^^\n\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: -v with good files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: -lv
+  stdout: |
+    bad
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: -iv
+  stdout: |
+    good
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: an abbreviation
+  stdout: "bad2: line 1, char 1, byte 0: Expecting bytes in the following ranges: 00..7F C2..F4.\nFF                                               | .\n^^                                               | ^\n\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: an option after a file
+  stdout: |
+    bad
+  stderr: ""
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: a file that is not there
+  stdout: ""
+  stderr: "open: No such file or directory\n"
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: a file that is not there and a bad file
+  stdout: "bad2: line 1, char 1, byte 0: Expecting bytes in the following ranges: 00..7F C2..F4.\n"
+  stderr: "open: No such file or directory\n"
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: -l with a file that is not there
+  stdout: |
+    bad
+  stderr: "open: No such file or directory\n"
+  status: 1
+  files:
+  - path: bad
+    data64: YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg==
+    mode: "644"
+  - path: bad2
+    data64: /w==
+    mode: "644"
+  - path: empty
+    mode: "644"
+  - path: good
+    data: |
+      é
+    mode: "644"
+  - path: near
+    data64: YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK
+    mode: "644"
+- name: the standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a bad standard input
+  stdout: "(standard input): line 2, char 1, byte 4: Expecting bytes in the following ranges: 00..7F C2..F4.\n"
+  stderr: ""
+  status: 1
+- name: -v and the standard input
+  stdout: "(standard input): line 2, char 1, byte 4: Expecting bytes in the following ranges: 00..7F C2..F4.\n63 FF 64 0A                                      | c.d.\n   ^^                                            |  ^\n\n"
+  stderr: ""
+  status: 1
+- name: -l and the standard input
+  stdout: |
+    (standard input)
+  stderr: ""
+  status: 1
+- name: -i and the standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a dash is a name
+  stdout: ""
+  stderr: "open: No such file or directory\n"
+  status: 1
+- name: a stream with E2 at the end of a line
+  stdout: "(standard input): line 1, char 1, byte 1: After a first byte between E1 and EC, expecting two following bytes.\n61 E2 0A                                         | a..\n   ^^                                            |  ^\n\n"
+  stderr: ""
+  status: 1
+- name: a stream with F0 90 at the end of a line
+  stdout: "(standard input): line 1, char 0, byte 0: After a first byte of F0, expecting three following bytes.\nF0 90 0A                                         | ...\n^^                                               | ^\n\n"
+  stderr: ""
+  status: 1
+- name: a stream with C3 at the end of a line
+  stdout: "(standard input): line 1, char 1, byte 1: After a first byte between C2 and DF, expecting a 2nd byte between 80 and BF\n61 C3 0A                                         | a..\n   ^^^^^                                         |  ^^\n\n"
+  stderr: ""
+  status: 1
+- name: a stream with FF at the end of a line
+  stdout: "(standard input): line 2, char 1, byte 3: Expecting bytes in the following ranges: 00..7F C2..F4.\n61 FF 0A                                         | a..\n   ^^                                            |  ^\n\n"
+  stderr: ""
+  status: 1
+- name: a stream with F1 80 80 at the end of a line
+  stdout: "(standard input): line 1, char 0, byte 0: After a first byte of F1, F2, or F3, expecting a 4th byte between 80 and BF.\nF1 80 80 0A                                      | ....\n^^^^^^^^^^^                                      | ^^^^\n\n"
+  stderr: ""
+  status: 1

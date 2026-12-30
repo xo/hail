@@ -1,0 +1,40 @@
+# The cases of the applet mispipe (D51). internal/cmd/appletgolden records
+# the answers of mispipe of moreutils to them in golden/mispipe.yaml.
+cases:
+  - name: "two commands"
+    args: [mispipe, "echo a b", "tr a-z A-Z"]
+    files: &f
+      - {path: "a", data: "1\n"}
+  - name: "the status of the first"
+    args: [mispipe, "exit 3", "cat"]
+    files: *f
+  - name: "the status of the second"
+    args: [mispipe, "echo x", "cat; exit 4"]
+    files: *f
+  - name: "both fail"
+    args: [mispipe, "echo x; exit 5", "cat; exit 4"]
+    files: *f
+  - name: "the input is that of the first"
+    args: [mispipe, "tr a b", "cat"]
+    stdin: "aca\n"
+    files: *f
+  - name: "the standard error goes past the pipe"
+    args: [mispipe, "echo e >&2; echo o", "cat >f1"]
+    files: *f
+  - name: "a large output"
+    args: [mispipe, "seq 1 20000 | tr 1 2", "while read a; do n=$((n+1)) b=$a; done; echo $n $b >f1"]
+    files: *f
+  - name: "a second command that reads one line"
+    args: [mispipe, "yes; exit 0", "head -n 1"]
+    files: *f
+    skip: "the shell of hail runs yes in its own process here"
+    skipreal: "yes writes a message about the pipe on some systems"
+  - name: "no command"
+    args: [mispipe]
+    files: *f
+  - name: "one command"
+    args: [mispipe, "true"]
+    files: *f
+  - name: "three commands"
+    args: [mispipe, "true", "true", "true"]
+    files: *f

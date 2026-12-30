@@ -309,7 +309,7 @@ var sysPolicy = memberPolicy{
 	},
 	allow: set("Getpagesize", "ByteSliceToString", "ByteSliceFromString",
 		"BytePtrFromString", "BytePtrToString", "Major", "Minor", "Mkdev",
-		"SignalName", "SignalNum"),
+		"ErrnoName", "SignalName", "SignalNum"),
 	other: "system",
 }
 

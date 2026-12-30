@@ -23,6 +23,7 @@ var hail = &policy{
 	skip: map[string]string{
 		"github.com/xo/hail/applet/applettest":                   "the harness of the golden tests (D51), which only tests import",
 		"github.com/xo/hail/applets/internal/dnsclient/dnstest":  "the server of the tests of dig, drill and nslookup, which only tests import",
+		"github.com/xo/hail/applets/internal/moreutils/moretest": "the shell of the tests of the applets of moreutils, which only tests import",
 		"github.com/xo/hail/applets/internal/sockets/sockettest": "the harness that compares ss and netstat with their references, which only tests import",
 		"github.com/xo/hail/applets/internal/sysdev/sysdevtest":  "the harness of the trees of lspci, lsusb and lsscsi, which only tests import",
 		"github.com/xo/hail/applets/internal/wrap/wraptest":      "the harness of the tests of the wrappers, which only tests import",

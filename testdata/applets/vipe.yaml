@@ -1,0 +1,11 @@
+# The cases of the applet vipe (D51). internal/cmd/appletgolden records
+# the answers of vipe of moreutils to them in golden/vipe.yaml.
+cases:
+  - name: "--suffix without a value"
+    args: [vipe, "--suffix"]
+  - name: "a wrong option"
+    args: [vipe, "--foo"]
+  - name: "a wrong option of one letter"
+    args: [vipe, "-x"]
+  - name: "two wrong options"
+    args: [vipe, "-x", "--foo=1"]

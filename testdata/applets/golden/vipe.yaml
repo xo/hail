@@ -1,0 +1,20 @@
+# The answers of vipe (moreutils) 0.70 to the cases in testdata/applets/vipe.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: vipe (moreutils) 0.70
+cases:
+- name: --suffix without a value
+  stdout: ""
+  stderr: "Option suffix requires an argument\nUsage: vipe [--suffix=extension]\n"
+  status: 255
+- name: a wrong option
+  stdout: ""
+  stderr: "Unknown option: foo\nUsage: vipe [--suffix=extension]\n"
+  status: 255
+- name: a wrong option of one letter
+  stdout: ""
+  stderr: "Unknown option: x\nUsage: vipe [--suffix=extension]\n"
+  status: 255
+- name: two wrong options
+  stdout: ""
+  stderr: "Unknown option: x\nUnknown option: foo\nUsage: vipe [--suffix=extension]\n"
+  status: 255

@@ -6445,3 +6445,22 @@ table at the first use can remove the time, and a maintainer decides about it.
 
 The other two come with go-git (D124), and hail cannot leave them out while it
 imports go-git as it is. The maintainer accepted this cost on 2026-12-29.
+
+## W326. The programs of moreutils, tier E: Done
+
+On 2026-12-29 hail got `chronic`, `combine`, `errno`, `ifne`, `isutf8`, `mispipe`, `pee`, `vidir`,
+`vipe` and `zrun` (W321). They follow moreutils 0.70. "The programs of moreutils" in
+[APPLETS.md](APPLETS.md) gives the design and what differs.
+
+- `applets/internal/moreutils` holds what they share: the shell of a command line, the editor, the
+  terminal, the temporary files, and the options in the style of Perl.
+- `applets/internal/mempipe` holds the pipe in memory that `applets/zwrap` had.
+- `vipe` and `vidir` start the nano of hail where the system has no `vi`.
+- `appletvet` lets an applet call `ErrnoName` of `golang.org/x/sys/unix`, which reads a table.
+- A test of `vidir` gives it 4000 lists of random names, with links and directories, and checks that
+  no file whose line stays loses its data. It found two ways to lose a file: a new directory that
+  makes `new/../a` a name that exists, and a name that leads to another file after a rename.
+
+SIGTERM or SIGHUP to `vipe`, `vidir` or `zrun` as a process of its own can leave a temporary file
+(W318). `zrun` of the reference leaves its file too. `chronic` removes the name of its file when it
+makes it, except on Windows.

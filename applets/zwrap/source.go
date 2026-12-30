@@ -11,13 +11,14 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/mempipe"
 	"github.com/xo/hail/vfs"
 )
 
 // source is the output of a tool that runs on a task of its own, as the
 // left side of a pipe of the shell.
 type source struct {
-	pipe *pipe
+	pipe *mempipe.Pipe
 	task *applet.Task
 	errw io.Writer
 	// errs holds what the tool wrote to its standard error, and status
@@ -37,12 +38,12 @@ type source struct {
 // standard input and a pipe as its standard output.
 // patient is the field of the pipe.
 func start(ctx context.Context, inv *applet.Invocation, stdin io.Reader, t tool, patient bool) *source {
-	s := &source{pipe: newPipe(), errw: inv.Stderr}
-	s.pipe.patient = patient
+	s := &source{pipe: mempipe.New(), errw: inv.Stderr}
+	s.pipe.Patient = patient
 	child := *inv
 	child.Stdin, child.Stdout, child.Stderr = stdin, s.pipe, &s.errs
 	s.task = applet.Go(func() {
-		defer s.pipe.finish()
+		defer s.pipe.Finish()
 		s.status = t.run(ctx, &child)
 	})
 	return s
@@ -68,7 +69,7 @@ func (s *source) Close() int {
 		return s.status
 	}
 	s.done = true
-	s.pipe.close()
+	s.pipe.Close()
 	if err := s.task.Wait(); err != nil {
 		// A panic of the tool goes on in the applet.
 		panic(err)

@@ -1,0 +1,1507 @@
+# The answers of combine (moreutils) 0.70 to the cases in testdata/applets/combine.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: combine (moreutils) 0.70
+cases:
+- name: and
+  stdout: |
+    b
+    b
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: not
+  stdout: |
+    a
+    c
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: or
+  stdout: |
+    b
+    a
+    b
+    c
+    d
+    b
+    d
+    e
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: xor
+  stdout: |
+    a
+    c
+    e
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "the other way: and"
+  stdout: |
+    b
+    d
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "the other way: not"
+  stdout: |
+    e
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "the other way: xor"
+  stdout: |
+    e
+    a
+    c
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: the case of the word
+  stdout: |
+    a
+    c
+    e
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "no newline at the end: and"
+  stdout: |
+    y
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "no newline at the end: or"
+  stdout: |
+    x
+    y
+    y
+    z
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "no newline at the end: xor"
+  stdout: |
+    x
+    z
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "an empty second file: and"
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "an empty second file: not"
+  stdout: |
+    b
+    a
+    b
+    c
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: an empty first file
+  stdout: |
+    b
+    a
+    b
+    c
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: bytes that are not text
+  stdout: ""
+  stdout64: eA0K
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: bytes past ASCII
+  stdout: ""
+  stdout64: /wp6Cg==
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: the standard input first
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: the standard input second
+  stdout: |
+    b
+    b
+    c
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: the standard input twice
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "the standard input twice: or"
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: the name with an underscore
+  stdout: |
+    b
+    b
+    d
+  stderr: ""
+  status: 0
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: a file that is not there
+  stdout: ""
+  stderr: "nosuch: No such file or directory\n"
+  status: 2
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: a second file that is not there
+  stdout: ""
+  stderr: "nosuch: No such file or directory\n"
+  status: 2
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "both files are not there: and"
+  stdout: ""
+  stderr: "nosuch2: No such file or directory\n"
+  status: 2
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "both files are not there: or"
+  stdout: ""
+  stderr: "nosuch1: No such file or directory\n"
+  status: 2
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "both files are not there: xor"
+  stdout: ""
+  stderr: "nosuch2: No such file or directory\n"
+  status: 2
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: "a second file that is not there: or"
+  stdout: |
+    b
+    a
+    b
+    c
+    d
+  stderr: "nosuch: No such file or directory\n"
+  status: 2
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: a wrong word
+  stdout: ""
+  stderr: |
+    unknown operation, nand
+  status: 255
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: a wrong word and no file
+  stdout: ""
+  stderr: |
+    unknown operation, nand
+  status: 255
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: no operand
+  stdout: ""
+  stderr: "Usage: combine file1 OP file2\n"
+  status: 255
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: two operands
+  stdout: ""
+  stderr: "Usage: combine file1 OP file2\n"
+  status: 255
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"
+- name: four operands
+  stdout: ""
+  stderr: "Usage: combine file1 OP file2\n"
+  status: 255
+  files:
+  - path: -x
+    data: |
+      b
+    mode: "644"
+  - path: a
+    data: |
+      b
+      a
+      b
+      c
+      d
+    mode: "644"
+  - path: b
+    data: |
+      b
+      d
+      e
+      b
+    mode: "644"
+  - path: e
+    mode: "644"
+  - path: high
+    data64: /wp6Cg==
+    mode: "644"
+  - path: n1
+    data: |-
+      x
+      y
+    mode: "644"
+  - path: n2
+    data: |-
+      y
+      z
+    mode: "644"
+  - path: nul
+    data64: eAB5CngNCg==
+    mode: "644"
+  - path: nul2
+    data64: eA0KeAo=
+    mode: "644"

@@ -1,0 +1,343 @@
+# The cases of the applet isutf8 (D51). internal/cmd/appletgolden records
+# the answers of isutf8 of moreutils to them in golden/isutf8.yaml.
+cases:
+  - name: "valid text"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "YcOp4oKs8J+YgAo="}
+  - name: "an empty file"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data: ""}
+  - name: "no newline"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data: "abc"}
+  - name: "the last characters of each length"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "f9+/7Z+/7oCA77+/9I+/vw=="}
+  - name: "80 alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "gA=="}
+  - name: "C1 alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "wQ=="}
+  - name: "F5 alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "9Q=="}
+  - name: "FF alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "/w=="}
+  - name: "C2 alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "wg=="}
+  - name: "C2 with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "wkFCQ0RFRg=="}
+  - name: "DF alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "3w=="}
+  - name: "DF with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "30FCQ0RFRg=="}
+  - name: "E0 alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "4A=="}
+  - name: "E0 with too few bytes"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "4KA="}
+  - name: "E0 with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "4EFCQ0RFRg=="}
+  - name: "E0 with a wrong byte 3"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "4KBBQkNERUY="}
+  - name: "E1 alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "4Q=="}
+  - name: "E1 with too few bytes"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "4YA="}
+  - name: "E1 with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "4UFCQ0RFRg=="}
+  - name: "E1 with a wrong byte 3"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "4YBBQkNERUY="}
+  - name: "EC alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7A=="}
+  - name: "EC with too few bytes"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7IA="}
+  - name: "EC with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7EFCQ0RFRg=="}
+  - name: "EC with a wrong byte 3"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7IBBQkNERUY="}
+  - name: "ED alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7Q=="}
+  - name: "ED with too few bytes"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7YA="}
+  - name: "ED with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7UFCQ0RFRg=="}
+  - name: "ED with a wrong byte 3"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7YBBQkNERUY="}
+  - name: "EE alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7g=="}
+  - name: "EE with too few bytes"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7oA="}
+  - name: "EE with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7kFCQ0RFRg=="}
+  - name: "EE with a wrong byte 3"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7oBBQkNERUY="}
+  - name: "EF alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7w=="}
+  - name: "EF with too few bytes"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "74A="}
+  - name: "EF with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "70FCQ0RFRg=="}
+  - name: "EF with a wrong byte 3"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "74BBQkNERUY="}
+  - name: "F0 alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8A=="}
+  - name: "F0 with too few bytes"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8JC/"}
+  - name: "F0 with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8EFCQ0RFRg=="}
+  - name: "F0 with a wrong byte 3"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8JBBQkNERUY="}
+  - name: "F0 with a wrong byte 4"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8JC/QUJDREVG"}
+  - name: "F1 alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8Q=="}
+  - name: "F1 with too few bytes"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8YC/"}
+  - name: "F1 with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8UFCQ0RFRg=="}
+  - name: "F1 with a wrong byte 3"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8YBBQkNERUY="}
+  - name: "F1 with a wrong byte 4"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8YC/QUJDREVG"}
+  - name: "F3 alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8w=="}
+  - name: "F3 with too few bytes"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "84C/"}
+  - name: "F3 with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "80FCQ0RFRg=="}
+  - name: "F3 with a wrong byte 3"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "84BBQkNERUY="}
+  - name: "F3 with a wrong byte 4"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "84C/QUJDREVG"}
+  - name: "F4 alone"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "9A=="}
+  - name: "F4 with too few bytes"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "9IC/"}
+  - name: "F4 with a wrong second byte"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "9EFCQ0RFRg=="}
+  - name: "F4 with a wrong byte 3"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "9IBBQkNERUY="}
+  - name: "F4 with a wrong byte 4"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "9IC/QUJDREVG"}
+  - name: "a second byte that E0 does not take"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "4J+/YWJj"}
+  - name: "a surrogate"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "7aCAYWJj"}
+  - name: "a second byte that F0 does not take"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "8I+/v2FiYw=="}
+  - name: "a second byte that F4 does not take"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "9JCAgGFiYw=="}
+  - name: "the place in the third line"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "YWIKCmNkw6n/eAo="}
+  - name: "only the first fault"
+    args: [isutf8, "f"]
+    files:
+      - {path: "f", data64: "/2H/Cv8="}
+  - name: "several files"
+    args: [isutf8, "good", "bad", "bad2", "empty"]
+    files: &f
+      - {path: "good", data64: "w6kK"}
+      - {path: "bad", data64: "YWIKAWPDqWTiglh5egptb3JlIGxpbmVzCg=="}
+      - {path: "bad2", data64: "/w=="}
+      - {path: "near", data64: "YWJjZGVmZ2hpamts4oIobW5vcHFyc3R1dnd4eXoK"}
+      - {path: "empty", data: ""}
+  - name: "-q"
+    args: [isutf8, "-q", "bad"]
+    files: *f
+  - name: "--quiet and a good file"
+    args: [isutf8, "--quiet", "good"]
+    files: *f
+  - name: "-l"
+    args: [isutf8, "-l", "good", "bad", "bad2"]
+    files: *f
+  - name: "--list"
+    args: [isutf8, "--list", "good"]
+    files: *f
+  - name: "-i"
+    args: [isutf8, "-i", "good", "bad"]
+    files: *f
+  - name: "--invert with a bad file"
+    args: [isutf8, "--invert", "bad"]
+    files: *f
+  - name: "-v"
+    args: [isutf8, "-v", "bad"]
+    files: *f
+  - name: "-v at the start"
+    args: [isutf8, "-v", "bad2"]
+    files: *f
+  - name: "-v in the middle of a line"
+    args: [isutf8, "-v", "near"]
+    files: *f
+  - name: "-v with good files"
+    args: [isutf8, "-v", "good"]
+    files: *f
+  - name: "-lv"
+    args: [isutf8, "-lv", "good", "bad"]
+    files: *f
+  - name: "-iv"
+    args: [isutf8, "-iv", "good", "bad"]
+    files: *f
+  - name: "an abbreviation"
+    args: [isutf8, "--verb", "bad2"]
+    files: *f
+  - name: "an option after a file"
+    args: [isutf8, "bad", "-l"]
+    files: *f
+  - name: "a file that is not there"
+    args: [isutf8, "nosuch", "good"]
+    files: *f
+  - name: "a file that is not there and a bad file"
+    args: [isutf8, "nosuch", "bad2"]
+    files: *f
+  - name: "-l with a file that is not there"
+    args: [isutf8, "-l", "nosuch", "bad"]
+    files: *f
+  - name: "the standard input"
+    args: [isutf8]
+    stdin64: "YQrDqQo="
+  - name: "a bad standard input"
+    args: [isutf8]
+    stdin64: "YWIKY/9kCg=="
+  - name: "-v and the standard input"
+    args: [isutf8, "-v"]
+    stdin64: "YWIKY/9kCg=="
+  - name: "-l and the standard input"
+    args: [isutf8, "-l"]
+    stdin64: "/w=="
+  - name: "-i and the standard input"
+    args: [isutf8, "-i"]
+    stdin: "a"
+  - name: "a dash is a name"
+    args: [isutf8, "-"]
+    stdin: "a"
+  - name: "a stream with E2 at the end of a line"
+    args: [isutf8, "-v"]
+    stdin64: "YeIKYmNkCg=="
+  - name: "a stream with F0 90 at the end of a line"
+    args: [isutf8, "-v"]
+    stdin64: "8JAKYmNkZWZnaA=="
+  - name: "a stream with C3 at the end of a line"
+    args: [isutf8, "-v"]
+    stdin64: "YcMKYmNk"
+  - name: "a stream with FF at the end of a line"
+    args: [isutf8, "-v"]
+    stdin64: "eAph/wpiY2QK"
+  - name: "a stream with F1 80 80 at the end of a line"
+    args: [isutf8, "-v"]
+    stdin64: "8YCACmFiYw=="

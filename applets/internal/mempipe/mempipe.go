@@ -1,4 +1,6 @@
-package zwrap
+// Package mempipe holds a pipe in memory with a buffer, for the applets that
+// give the output of one program to another.
+package mempipe
 
 import (
 	"io"
@@ -9,13 +11,13 @@ import (
 // pipeSize is the most bytes that a pipe holds, as a pipe of Linux.
 const pipeSize = 64 * 1024
 
-// errPipe is the error of a write to a pipe that nobody reads.
-var errPipe error = syscall.EPIPE
+// ErrPipe is the error of a write to a pipe that nobody reads.
+var ErrPipe error = syscall.EPIPE
 
-// pipe is a pipe in memory with a buffer. A tool that writes less than
+// Pipe is a pipe in memory with a buffer. A program that writes less than
 // pipeSize ends well even when the reader does not read all of it, as with a
-// pipe of the system. That decides the status of zcmp.
-type pipe struct {
+// pipe of the system. That decides the status of zcmp and of ifne.
+type Pipe struct {
 	mu   sync.Mutex
 	cond *sync.Cond
 	// buf holds the bytes from at to end.
@@ -24,21 +26,21 @@ type pipe struct {
 	// written is true after the end of the writer, and closed after that
 	// of the reader.
 	written, closed bool
-	// patient is true when the writer can fill the buffer after the end
-	// of the reader, as when the writer was faster. The status of zcmp
+	// Patient is true when the writer can fill the buffer after the end
+	// of the reader, as when the writer was faster. The status of an applet
 	// then does not depend on which of the two is faster.
-	patient bool
+	Patient bool
 }
 
-// newPipe returns an empty pipe.
-func newPipe() *pipe {
-	p := &pipe{buf: make([]byte, pipeSize)}
+// New returns an empty pipe.
+func New() *Pipe {
+	p := &Pipe{buf: make([]byte, pipeSize)}
 	p.cond = sync.NewCond(&p.mu)
 	return p
 }
 
-// Read satisfies [io.Reader]. It gives io.EOF after close.
-func (p *pipe) Read(b []byte) (int, error) {
+// Read satisfies [io.Reader]. It gives io.EOF after Close.
+func (p *Pipe) Read(b []byte) (int, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if len(b) == 0 {
@@ -59,13 +61,13 @@ func (p *pipe) Read(b []byte) (int, error) {
 }
 
 // Write satisfies [io.Writer].
-func (p *pipe) Write(b []byte) (int, error) {
+func (p *Pipe) Write(b []byte) (int, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	n := 0
 	for {
-		if p.closed && !p.patient {
-			return n, errPipe
+		if p.closed && !p.Patient {
+			return n, ErrPipe
 		}
 		if n == len(b) {
 			return n, nil
@@ -76,7 +78,7 @@ func (p *pipe) Write(b []byte) (int, error) {
 		}
 		if p.end == len(p.buf) {
 			if p.closed {
-				return n, errPipe
+				return n, ErrPipe
 			}
 			p.cond.Wait()
 			continue
@@ -88,16 +90,16 @@ func (p *pipe) Write(b []byte) (int, error) {
 	}
 }
 
-// finish ends the data. The writer calls it.
-func (p *pipe) finish() {
+// Finish ends the data. The writer calls it.
+func (p *Pipe) Finish() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.written = true
 	p.cond.Broadcast()
 }
 
-// close makes later writes fail. The reader calls it.
-func (p *pipe) close() {
+// Close makes later writes fail. The reader calls it.
+func (p *Pipe) Close() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.closed = true

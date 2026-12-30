@@ -1,0 +1,112 @@
+# The cases of the applet combine (D51). internal/cmd/appletgolden records
+# the answers of combine of moreutils to them in golden/combine.yaml.
+cases:
+  - name: "and"
+    args: [combine, "a", "and", "b"]
+    files: &f
+      - {path: "a", data: "b\na\nb\nc\nd\n"}
+      - {path: "b", data: "b\nd\ne\nb\n"}
+      - {path: "n1", data: "x\ny"}
+      - {path: "n2", data: "y\nz"}
+      - {path: "e", data: ""}
+      - {path: "nul", data64: "eAB5CngNCg=="}
+      - {path: "nul2", data: "x\r\nx\n"}
+      - {path: "high", data64: "/wp6Cg=="}
+      - {path: "-x", data: "b\n"}
+  - name: "not"
+    args: [combine, "a", "not", "b"]
+    files: *f
+  - name: "or"
+    args: [combine, "a", "or", "b"]
+    files: *f
+  - name: "xor"
+    args: [combine, "a", "xor", "b"]
+    files: *f
+  - name: "the other way: and"
+    args: [combine, "b", "and", "a"]
+    files: *f
+  - name: "the other way: not"
+    args: [combine, "b", "not", "a"]
+    files: *f
+  - name: "the other way: xor"
+    args: [combine, "b", "xor", "a"]
+    files: *f
+  - name: "the case of the word"
+    args: [combine, "a", "XoR", "b"]
+    files: *f
+  - name: "no newline at the end: and"
+    args: [combine, "n1", "and", "n2"]
+    files: *f
+  - name: "no newline at the end: or"
+    args: [combine, "n1", "or", "n2"]
+    files: *f
+  - name: "no newline at the end: xor"
+    args: [combine, "n1", "xor", "n2"]
+    files: *f
+  - name: "an empty second file: and"
+    args: [combine, "a", "and", "e"]
+    files: *f
+  - name: "an empty second file: not"
+    args: [combine, "a", "not", "e"]
+    files: *f
+  - name: "an empty first file"
+    args: [combine, "e", "xor", "a"]
+    files: *f
+  - name: "bytes that are not text"
+    args: [combine, "nul", "and", "nul2"]
+    files: *f
+  - name: "bytes past ASCII"
+    args: [combine, "high", "or", "e"]
+    files: *f
+  - name: "the standard input first"
+    args: [combine, "-", "and", "b"]
+    stdin: "b\nq\n"
+    files: *f
+  - name: "the standard input second"
+    args: [combine, "a", "not", "-"]
+    stdin: "a\n"
+    files: *f
+  - name: "the standard input twice"
+    args: [combine, "-", "and", "-"]
+    stdin: "a\n"
+    files: *f
+  - name: "the standard input twice: or"
+    args: [combine, "-", "or", "-"]
+    stdin: "a\nb\n"
+    files: *f
+  - name: "the name with an underscore"
+    args: [combine, "a", "and", "b", "_"]
+    files: *f
+  - name: "a file that is not there"
+    args: [combine, "nosuch", "and", "b"]
+    files: *f
+  - name: "a second file that is not there"
+    args: [combine, "a", "and", "nosuch"]
+    files: *f
+  - name: "both files are not there: and"
+    args: [combine, "nosuch1", "and", "nosuch2"]
+    files: *f
+  - name: "both files are not there: or"
+    args: [combine, "nosuch1", "or", "nosuch2"]
+    files: *f
+  - name: "both files are not there: xor"
+    args: [combine, "nosuch1", "xor", "nosuch2"]
+    files: *f
+  - name: "a second file that is not there: or"
+    args: [combine, "a", "or", "nosuch"]
+    files: *f
+  - name: "a wrong word"
+    args: [combine, "a", "nand", "b"]
+    files: *f
+  - name: "a wrong word and no file"
+    args: [combine, "nosuch", "nand", "b"]
+    files: *f
+  - name: "no operand"
+    args: [combine]
+    files: *f
+  - name: "two operands"
+    args: [combine, "a", "and"]
+    files: *f
+  - name: "four operands"
+    args: [combine, "a", "and", "b", "c"]
+    files: *f

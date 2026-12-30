@@ -1,0 +1,86 @@
+# The cases of the applet zrun (D51). internal/cmd/appletgolden records
+# the answers of zrun of moreutils to them in golden/zrun.yaml.
+cases:
+  - name: "gz"
+    args: [zrun, "cat", "a.gz"]
+    env: ["TMPDIR=/w/tmp"]
+    files: &f
+      - {path: "a.gz", data64: "H4sIAAAAAAAC/8tIzcnJ5yrPL8pJ4QIA/13FxAwAAAA="}
+      - {path: "a.bz2", data64: "QlpoOTFBWSZTWWtfsd0AAAJBgAAQBkSQgCAAMQwIIaNpCAcjroeLuSKcKEg1r9jugA=="}
+      - {path: "a.xz", data64: "/Td6WFoAAATm1rRGAgAhARYAAAB0L+WjAQALaGVsbG8Kd29ybGQKAIfGznfORiuuAAEkDKYY2NgftvN9AQAAAAAEWVo="}
+      - {path: "a.lzma", data64: "XQAAgAD//////////wA0GUnujd0WqmGEqzUJYWnr//01wAA="}
+      - {path: "a.zst", data64: "KLUv/QRYYQAAaGVsbG8Kd29ybGQKtQ6HFw=="}
+      - {path: "a.Z", data64: "H52QaMqwYfNGwZ03ctiQUQA="}
+      - {path: "bad.gz", data: "not gzip\n"}
+      - {path: "plain", data: "plain\n"}
+      - {path: "d", dir: true}
+      - {path: "d/e.gz", data64: "H4sIAAAAAAAC/8vMU0jhAgBMY/BQBQAAAA=="}
+      - {path: "tmp", dir: true}
+      - {path: "show.sh", data: "#!/bin/sh\nfor a; do echo \"[${a##*-}]\"; cat \"$a\"; done\n", mode: "755"}
+      - {path: "st.sh", data: "#!/bin/sh\nexit 7\n", mode: "755"}
+      - {path: "up.GZ", data64: "H4sIAAAAAAAC/8tIzcnJ5yrPL8pJ4QIA/13FxAwAAAA="}
+  - name: "bz2"
+    args: [zrun, "cat", "a.bz2"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+  - name: "xz"
+    args: [zrun, "cat", "a.xz"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+  - name: "lzma"
+    args: [zrun, "cat", "a.lzma"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+  - name: "zst"
+    args: [zrun, "cat", "a.zst"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+  - name: "Z"
+    args: [zrun, "cat", "a.Z"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+  - name: "the name of the copy"
+    args: [zrun, "./show.sh", "a.gz", "d/e.gz"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a file twice"
+    args: [zrun, "cat", "a.gz", "a.gz"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+  - name: "a file that is not compressed"
+    args: [zrun, "cat", "plain", "a.gz"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+  - name: "an extension in capitals"
+    args: [zrun, "cat", "up.GZ"]
+    stdin: "x"
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+  - name: "the status of the program"
+    args: [zrun, "./st.sh", "a.gz"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "the status of a program without a file"
+    args: [zrun, "./st.sh", "x"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+    skiprealos: {"windows": "the script runs as a program of its own"}
+  - name: "a file that is not gzip"
+    args: [zrun, "cat", "bad.gz"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+  - name: "no program"
+    args: [zrun]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+  - name: "a program without an argument"
+    args: [zrun, "true"]
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
+  - name: "the input"
+    args: [zrun, "cat", "-", "a.gz"]
+    stdin: "in\n"
+    env: ["TMPDIR=/w/tmp"]
+    files: *f
