@@ -1,0 +1,135 @@
+# The answers of whereis from util-linux 2.42.4 to the cases in testdata/applets/whereis.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: whereis from util-linux 2.42.4
+cases:
+- name: every kind
+  stdout: "foo: /w/b/foo /w/b2/foo /w/m/foo.1.gz /w/s/foo.c\n"
+  stderr: ""
+  status: 0
+- name: programs
+  stdout: "foo: /w/b/foo /w/b2/foo\n"
+  stderr: ""
+  status: 0
+- name: manuals
+  stdout: "foo: /w/m/foo.1.gz\n"
+  stderr: ""
+  status: 0
+- name: sources
+  stdout: "foo: /w/s/foo.c\n"
+  stderr: ""
+  status: 0
+- name: two kinds in a group
+  stdout: "foo: /w/b/foo /w/b2/foo /w/s/foo.c\n"
+  stderr: ""
+  status: 0
+- name: two kinds in two words
+  stdout: "foo: /w/m/foo.1.gz /w/s/foo.c\n"
+  stderr: ""
+  status: 0
+- name: a new set after a name
+  stdout: "foo: /w/b/foo /w/b2/foo\nfoo: /w/m/foo.1.gz\nbar: /w/m/bar.3p.xz\n"
+  stderr: ""
+  status: 0
+- name: no file
+  stdout: |
+    nope:
+  stderr: ""
+  status: 0
+- name: a path
+  stdout: "foo: /w/b/foo /w/b2/foo /w/m/foo.1.gz /w/s/foo.c\n"
+  stderr: ""
+  status: 0
+- name: a name with an extension
+  stdout: "foo.old: /w/b/foo.old\n"
+  stderr: ""
+  status: 0
+- name: a page with an extension
+  stdout: "x:\nx.1: /w/m/x.1.2\n"
+  stderr: ""
+  status: 0
+- name: a page of a section with a letter
+  stdout: "bar: /w/m/bar.3p.xz /w/s/s.bar.c\n"
+  stderr: ""
+  status: 0
+- name: a page that zstd made smaller
+  stdout: "gen: /w/m/gen.txt.zst\n"
+  stderr: ""
+  status: 0
+- name: a source with two extensions
+  stdout: |
+    deep:
+  stderr: ""
+  status: 0
+- name: a folder
+  stdout: "dir: /w/s/dir\n"
+  stderr: ""
+  status: 0
+- name: only the unusual names
+  stdout: "foo: /w/b/foo /w/b2/foo /w/m/foo.1.gz /w/s/foo.c\ntwo: /w/b/two /w/m/two.1 /w/s/two.c\n"
+  stderr: ""
+  status: 0
+- name: only the unusual programs
+  stdout: "foo: /w/b/foo /w/b2/foo\n"
+  stderr: ""
+  status: 0
+- name: a pattern
+  stdout: "t*: /w/b/two\n"
+  stderr: ""
+  status: 0
+- name: a pattern without its flag
+  stdout: |
+    t*:
+  stderr: ""
+  status: 0
+- name: the folders
+  stdout: "bin: /w/b\nbin: /w/b2\nman: /w/m\nsrc: /w/s\n"
+  stderr: ""
+  status: 0
+- name: the folders after the flags
+  stdout: "bin: /w/b\nbin: /w/b2\nman: /w/m\nsrc: /w/s\n"
+  stderr: ""
+  status: 0
+- name: the folders with a flag for programs
+  stdout: "bin: /w/b\nbin: /w/b2\nman: /w/m\nsrc: /w/s\n"
+  stderr: ""
+  status: 0
+- name: a folder twice
+  stdout: "bin: /w/b\nman: /w/m\nsrc: /w/s\nfoo: /w/b/foo /w/m/foo.1.gz /w/s/foo.c\n"
+  stderr: ""
+  status: 0
+- name: a missing folder
+  stdout: "bin: /w/b\nfoo: /w/b/foo\n"
+  stderr: ""
+  status: 0
+- name: new folders after a name
+  stdout: "foo: /w/b/foo\nfoo: /w/b2/foo\n"
+  stderr: ""
+  status: 0
+- name: no f after the folders
+  stdout: ""
+  stderr: "whereis: option -f is missing\n"
+  status: 1
+- name: a folder in the word of the flag
+  stdout: ""
+  stderr: "whereis: bad usage\nTry 'whereis --help' for more information.\n"
+  status: 1
+- name: no argument
+  stdout: ""
+  stderr: "whereis: not enough arguments\nTry 'whereis --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "whereis: bad usage\nTry 'whereis --help' for more information.\n"
+  status: 1
+- name: an unknown long flag
+  stdout: ""
+  stderr: "whereis: bad usage\nTry 'whereis --help' for more information.\n"
+  status: 1
+- name: two dashes
+  stdout: ""
+  stderr: "whereis: bad usage\nTry 'whereis --help' for more information.\n"
+  status: 1
+- name: no name
+  stdout: ""
+  stderr: ""
+  status: 0

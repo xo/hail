@@ -1,0 +1,436 @@
+# The cases of the applet diff3 (D51, W327). internal/cmd/appletgolden
+# records the answers of GNU diff3 to them in golden/diff3.yaml.
+#
+# hail differs from GNU diff3 in two ways, which have no case here: the merge
+# of the standard input, and the command s of -E. The tests of the applet
+# check them.
+cases:
+  - name: the format of diff3
+    args: ["diff3", "a", "o", "b"]
+    files: &f
+      - {path: a, data: "1\nX\n3\n4\n5\n"}
+      - {path: o, data: "1\n2\n3\n4\n5\n6\n"}
+      - {path: b, data: "1\nY\n3\n4\nQ\n6\n7"}
+      - {path: same, data: "1\nY\n3\n4\n5\n6\n"}
+      - {path: less, data: "1\n3\n4\n5\n6\n"}
+      - {path: dots, data: "1\n2\n.\n..x\n4\n5\n6\n"}
+      - {path: olddots, data: "1\n.2\n3\n4\n5\n6\n"}
+      - {path: cr, data: "1\r\n2\r\n3\r\n4\r\nZ\r\n6\r\n"}
+      - {path: "sp ace", data: "1\n2\n3\n4\n5\n6\n"}
+      - {path: bin, data: "\0\x01\n"}
+      - {path: empty}
+      - {path: dir, dir: true}
+    notree: true
+  - name: ed
+    args: ["diff3", "-e", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: show overlap
+    args: ["diff3", "-E", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: show all
+    args: ["diff3", "-A", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: overlap only
+    args: ["diff3", "-x", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: X
+    args: ["diff3", "-X", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: easy only
+    args: ["diff3", "-3", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: merge
+    args: ["diff3", "-m", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: merge with ed
+    args: ["diff3", "-m", "-e", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: merge with show overlap
+    args: ["diff3", "-mE", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: merge with overlap only
+    args: ["diff3", "-m", "-x", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: merge with easy only
+    args: ["diff3", "-m3", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: w and q
+    args: ["diff3", "-ie", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: i alone
+    args: ["diff3", "-i", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: w and q with merge
+    args: ["diff3", "-im", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: an initial tab
+    args: ["diff3", "-T", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: two styles
+    args: ["diff3", "-e", "-E", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: the same style twice
+    args: ["diff3", "-e", "-e", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: one label
+    args: ["diff3", "-m", "-L", "mine", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: three labels
+    args: ["diff3", "-m", "--label=L 1", "-LL2", "-L", "L3", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: four labels
+    args: ["diff3", "-mL1", "-L2", "-L3", "-L4", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: labels of a script
+    args: ["diff3", "-A", "-L", "one", "-L", "two", "-L", "three", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: a label with e
+    args: ["diff3", "-e", "-L", "x", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: a label alone
+    args: ["diff3", "-L", "x", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: long names
+    args: ["diff3", "--merge", "--show-overlap", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: an abbreviation
+    args: ["diff3", "--easy", "--mer", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: an ambiguous abbreviation
+    args: ["diff3", "--s", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: an unknown flag
+    args: ["diff3", "--bogus", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: an unknown letter
+    args: ["diff3", "-q", "a", "o", "b"]
+    files: *f
+    notree: true
+  - name: two files the same as mine
+    args: ["diff3", "o", "o", "b"]
+    files: *f
+    notree: true
+  - name: old differs
+    args: ["diff3", "same", "o", "same"]
+    files: *f
+    notree: true
+  - name: yours lacks a line
+    args: ["diff3", "o", "o", "less"]
+    files: *f
+    notree: true
+  - name: mine lacks a line
+    args: ["diff3", "less", "o", "o"]
+    files: *f
+    notree: true
+  - name: old lacks a line
+    args: ["diff3", "o", "less", "same"]
+    files: *f
+    notree: true
+  - name: lines with dots
+    args: ["diff3", "o", "o", "dots"]
+    files: *f
+    notree: true
+  - name: a conflict with dots
+    args: ["diff3", "less", "olddots", "dots"]
+    files: *f
+    notree: true
+  - name: old has a line with a dot
+    args: ["diff3", "o", "olddots", "o"]
+    files: *f
+    notree: true
+  - name: an empty mine
+    args: ["diff3", "empty", "o", "b"]
+    files: *f
+    notree: true
+  - name: an empty old
+    args: ["diff3", "a", "empty", "b"]
+    files: *f
+    notree: true
+  - name: an empty yours
+    args: ["diff3", "a", "o", "empty"]
+    files: *f
+    notree: true
+  - name: three times the same
+    args: ["diff3", "a", "a", "a"]
+    files: *f
+    notree: true
+  - name: yours is the standard input
+    args: ["diff3", "a", "o", "-"]
+    stdin: "1\nin\n3\n"
+    files: *f
+    notree: true
+  - name: old is the standard input
+    args: ["diff3", "a", "-", "b"]
+    stdin: "1\nin\n3\n"
+    files: *f
+    notree: true
+  - name: old differs with -e
+    args: ["diff3", "-e", "same", "o", "same"]
+    files: *f
+    notree: true
+  - name: yours lacks a line with -e
+    args: ["diff3", "-e", "o", "o", "less"]
+    files: *f
+    notree: true
+  - name: mine lacks a line with -e
+    args: ["diff3", "-e", "less", "o", "o"]
+    files: *f
+    notree: true
+  - name: old lacks a line with -e
+    args: ["diff3", "-e", "o", "less", "same"]
+    files: *f
+    notree: true
+  - name: lines with dots with -e
+    args: ["diff3", "-e", "o", "o", "dots"]
+    files: *f
+    notree: true
+  - name: a conflict with dots with -e
+    args: ["diff3", "-e", "less", "olddots", "dots"]
+    files: *f
+    notree: true
+  - name: old has a line with a dot with -e
+    args: ["diff3", "-e", "o", "olddots", "o"]
+    files: *f
+    notree: true
+  - name: an empty mine with -e
+    args: ["diff3", "-e", "empty", "o", "b"]
+    files: *f
+    notree: true
+  - name: an empty old with -e
+    args: ["diff3", "-e", "a", "empty", "b"]
+    files: *f
+    notree: true
+  - name: an empty yours with -e
+    args: ["diff3", "-e", "a", "o", "empty"]
+    files: *f
+    notree: true
+  - name: three times the same with -e
+    args: ["diff3", "-e", "a", "a", "a"]
+    files: *f
+    notree: true
+  - name: yours is the standard input with -e
+    args: ["diff3", "-e", "a", "o", "-"]
+    stdin: "1\nin\n3\n"
+    files: *f
+    notree: true
+  - name: old is the standard input with -e
+    args: ["diff3", "-e", "a", "-", "b"]
+    stdin: "1\nin\n3\n"
+    files: *f
+    notree: true
+  - name: old differs with -A
+    args: ["diff3", "-A", "same", "o", "same"]
+    files: *f
+    notree: true
+  - name: yours lacks a line with -A
+    args: ["diff3", "-A", "o", "o", "less"]
+    files: *f
+    notree: true
+  - name: mine lacks a line with -A
+    args: ["diff3", "-A", "less", "o", "o"]
+    files: *f
+    notree: true
+  - name: old lacks a line with -A
+    args: ["diff3", "-A", "o", "less", "same"]
+    files: *f
+    notree: true
+  - name: lines with dots with -A
+    args: ["diff3", "-A", "o", "o", "dots"]
+    files: *f
+    notree: true
+  - name: a conflict with dots with -A
+    args: ["diff3", "-A", "less", "olddots", "dots"]
+    files: *f
+    notree: true
+  - name: old has a line with a dot with -A
+    args: ["diff3", "-A", "o", "olddots", "o"]
+    files: *f
+    notree: true
+  - name: an empty mine with -A
+    args: ["diff3", "-A", "empty", "o", "b"]
+    files: *f
+    notree: true
+  - name: an empty old with -A
+    args: ["diff3", "-A", "a", "empty", "b"]
+    files: *f
+    notree: true
+  - name: an empty yours with -A
+    args: ["diff3", "-A", "a", "o", "empty"]
+    files: *f
+    notree: true
+  - name: three times the same with -A
+    args: ["diff3", "-A", "a", "a", "a"]
+    files: *f
+    notree: true
+  - name: yours is the standard input with -A
+    args: ["diff3", "-A", "a", "o", "-"]
+    stdin: "1\nin\n3\n"
+    files: *f
+    notree: true
+  - name: old is the standard input with -A
+    args: ["diff3", "-A", "a", "-", "b"]
+    stdin: "1\nin\n3\n"
+    files: *f
+    notree: true
+  - name: old differs with -m
+    args: ["diff3", "-m", "same", "o", "same"]
+    files: *f
+    notree: true
+  - name: yours lacks a line with -m
+    args: ["diff3", "-m", "o", "o", "less"]
+    files: *f
+    notree: true
+  - name: mine lacks a line with -m
+    args: ["diff3", "-m", "less", "o", "o"]
+    files: *f
+    notree: true
+  - name: old lacks a line with -m
+    args: ["diff3", "-m", "o", "less", "same"]
+    files: *f
+    notree: true
+  - name: lines with dots with -m
+    args: ["diff3", "-m", "o", "o", "dots"]
+    files: *f
+    notree: true
+  - name: a conflict with dots with -m
+    args: ["diff3", "-m", "less", "olddots", "dots"]
+    files: *f
+    notree: true
+  - name: old has a line with a dot with -m
+    args: ["diff3", "-m", "o", "olddots", "o"]
+    files: *f
+    notree: true
+  - name: an empty mine with -m
+    args: ["diff3", "-m", "empty", "o", "b"]
+    files: *f
+    notree: true
+  - name: an empty old with -m
+    args: ["diff3", "-m", "a", "empty", "b"]
+    files: *f
+    notree: true
+  - name: an empty yours with -m
+    args: ["diff3", "-m", "a", "o", "empty"]
+    files: *f
+    notree: true
+  - name: three times the same with -m
+    args: ["diff3", "-m", "a", "a", "a"]
+    files: *f
+    notree: true
+  - name: yours is the standard input with -m
+    args: ["diff3", "-m", "a", "o", "-"]
+    stdin: "1\nin\n3\n"
+    files: *f
+    notree: true
+  - name: old is the standard input with -m
+    args: ["diff3", "-m", "a", "-", "b"]
+    stdin: "1\nin\n3\n"
+    files: *f
+    notree: true
+  - name: mine is the standard input
+    args: ["diff3", "-", "o", "b"]
+    stdin: "1\nin\n3\n"
+    files: *f
+    notree: true
+  - name: mine is the standard input with e
+    args: ["diff3", "-e", "-", "o", "b"]
+    stdin: "1\nin\n3\n"
+    files: *f
+    notree: true
+  - name: mine and old are the standard input
+    args: ["diff3", "-", "-", "b"]
+    stdin: "1\nin\n3\n"
+    files: *f
+    notree: true
+  - name: mine and yours are the standard input
+    args: ["diff3", "-", "o", "-"]
+    stdin: "1\n"
+    files: *f
+    notree: true
+  - name: mine and old are the standard input with e
+    args: ["diff3", "-e", "-", "-", "b"]
+    stdin: "1\n"
+    files: *f
+    notree: true
+  - name: carriage returns
+    args: ["diff3", "o", "a", "cr"]
+    files: *f
+    notree: true
+  - name: strip carriage returns
+    args: ["diff3", "--strip-trailing-cr", "o", "a", "cr"]
+    files: *f
+    notree: true
+  - name: strip carriage returns and merge
+    args: ["diff3", "-m", "--strip-trailing-cr", "cr", "o", "a"]
+    files: *f
+    notree: true
+  - name: a binary file
+    args: ["diff3", "bin", "o", "b"]
+    files: *f
+    notree: true
+  - name: a binary file last
+    args: ["diff3", "a", "o", "bin"]
+    files: *f
+    notree: true
+  - name: a binary file as text
+    args: ["diff3", "-a", "bin", "o", "b"]
+    files: *f
+    notree: true
+  - name: a missing file
+    args: ["diff3", "nx", "o", "b"]
+    files: *f
+    notree: true
+  - name: a missing old file with m
+    args: ["diff3", "-m", "a", "nx", "b"]
+    files: *f
+    notree: true
+  - name: a directory
+    args: ["diff3", "dir", "o", "b"]
+    files: *f
+    notree: true
+  - name: a directory last
+    args: ["diff3", "a", "o", "dir"]
+    files: *f
+    notree: true
+  - name: no operand
+    args: ["diff3"]
+    files: *f
+    notree: true
+  - name: two operands
+    args: ["diff3", "a", "o"]
+    files: *f
+    notree: true
+  - name: four operands
+    args: ["diff3", "a", "o", "b", "c d"]
+    files: *f
+    notree: true
+  - name: a name with a space
+    args: ["diff3", "-m", "sp ace", "a", "b"]
+    files: *f
+    notree: true

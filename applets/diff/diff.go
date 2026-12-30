@@ -28,6 +28,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/xo/hail/applet"
@@ -39,6 +40,11 @@ import (
 
 // Diff is the applet diff.
 var Diff = &applet.Command{Name: "diff", Run: run}
+
+// NoDirectory is the argument that makes a directory beside a file an error.
+// Without it, diff compares the file with the file of the same name in the
+// directory. diff3 gives it to diff, as GNU diff3 does.
+const NoDirectory = "---no-directory"
 
 // format is an output format.
 type format int
@@ -100,6 +106,8 @@ type options struct {
 	pal      *palette
 	horizon  int
 	paginate bool
+	// noDirectory is true under NoDirectory.
+	noDirectory bool
 	// ifdef is the name of -D.
 	ifdef string
 	// mergeAssist is true under --sdiff-merge-assist. Each message then
@@ -148,6 +156,12 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	o := &options{tabsize: 8, width: 130, contextMax: -1, digits: -1}
 	sub := *inv
 	sub.Stderr = &tryWriter{w: inv.Stderr, prefix: inv.ShortName() + ": "}
+	if i := slices.Index(inv.Args, NoDirectory); i > 0 && !slices.Contains(inv.Args[:i], "--") {
+		o.noDirectory = true
+		c := *inv
+		c.Args = slices.Delete(slices.Clone(inv.Args), i, i+1)
+		inv = &c
+	}
 	args, digits, operandAt := scan(inv.Args[1:], inv.Env)
 	sub.Args = append(inv.Args[:1:1], args...)
 	o.digits = digits
@@ -714,6 +728,14 @@ func (d *differ) top(a, b string) int {
 	}
 	x := &file{name: d.label(0, a), path: a, fi: fa}
 	y := &file{name: d.label(1, b), path: b, fi: fb}
+	if o.noDirectory && fa != nil && fb != nil && x.isDir() != y.isDir() {
+		dir := a
+		if y.isDir() {
+			dir = b
+		}
+		d.inv.Error(&fs.PathError{Op: "read", Path: dir, Err: syscall.EISDIR})
+		return 2
+	}
 	switch {
 	case x.isDir() && y.fi != nil && !y.isDir():
 		if b == "-" {

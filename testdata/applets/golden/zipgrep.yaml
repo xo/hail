@@ -1,0 +1,143 @@
+# The answers of zipgrep (UnZip) 6.00 to the cases in testdata/applets/zipgrep.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: zipgrep (UnZip) 6.00
+cases:
+- name: every member
+  stdout: |
+    a.txt:foo
+    d/c.txt:foo in d
+    sp ace:foo q
+  stderr: ""
+  status: 0
+- name: without the suffix
+  stdout: |
+    a.txt:foo
+    d/c.txt:foo in d
+    sp ace:foo q
+  stderr: ""
+  status: 0
+- name: one member
+  stdout: |
+    a.txt:foo
+  stderr: ""
+  status: 0
+- name: members by a pattern
+  stdout: |
+    d/c.txt:foo in d
+    sp ace:foo q
+  stderr: ""
+  status: 0
+- name: without members
+  stdout: |
+    d/c.txt:foo in d
+    sp ace:foo q
+  stderr: ""
+  status: 0
+- name: no regard to case
+  stdout: |
+    a.txt:foo
+    a.txt:Foo &
+    d/c.txt:foo in d
+    sp ace:foo q
+  stderr: ""
+  status: 0
+- name: names
+  stdout: |
+    a.txt
+    d/c.txt
+    sp ace
+  stderr: ""
+  status: 0
+- name: names with another flag
+  stdout: |
+    a.txt
+    d/c.txt
+    sp ace
+  stderr: ""
+  status: 0
+- name: no names
+  stdout: |
+    foo
+    foo in d
+    foo q
+  stderr: ""
+  status: 0
+- name: counts
+  stdout: |
+    a.txt:1
+    b.txt:0
+    d/:0
+    d/c.txt:1
+    sp ace:1
+    stored:0
+  stderr: ""
+  status: 0
+- name: numbers of lines
+  stdout: |
+    a.txt:2:bar|x
+  stderr: ""
+  status: 0
+- name: two patterns in one
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a pattern with e
+  stdout: |
+    a.txt:foo
+    d/c.txt:foo in d
+    sp ace:foo q
+  stderr: ""
+  status: 0
+- name: a pattern with e in a group
+  stdout: |
+    a.txt:foo
+    a.txt:Foo &
+    d/c.txt:foo in d
+    sp ace:foo q
+  stderr: ""
+  status: 0
+- name: patterns of a file
+  stdout: |
+    a.txt:foo
+    d/c.txt:foo in d
+    sp ace:foo q
+    stored:two
+  stderr: ""
+  status: 0
+- name: lines that do not match
+  stdout: |
+    a.txt:bar|x
+    a.txt:Foo &
+  stderr: ""
+  status: 0
+- name: lines after a match
+  stdout: |
+    b.txt:none
+    stored:one
+    stored:two
+  stderr: ""
+  status: 0
+- name: quiet
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: no match
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: an invalid pattern
+  stdout: ""
+  stderr: "grep: Unmatched ( or \\(\n"
+  status: 2
+- name: a missing archive
+  stdout: ""
+  stderr: "zipinfo:  cannot find or open nx.zip, nx.zip.zip or nx.zip.ZIP.\nzipgrep: test: -eq: unary operator expected\nzipgrep: test: : integer expected\n"
+  status: 2
+- name: a name that no member has
+  stdout: ""
+  stderr: "caution: filename not matched:  nx\nzipgrep: test: -eq: unary operator expected\nzipgrep: test: : integer expected\n"
+  status: 2
+- name: no archive
+  stdout: "usage: zipgrep [egrep_options] pattern zipfile [members...]\nUses unzip and egrep to search the zip members for a string or pattern.\n"
+  stderr: ""
+  status: 1

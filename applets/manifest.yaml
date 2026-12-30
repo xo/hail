@@ -171,6 +171,11 @@ references:
     release: "2.98.0"
     license: GPL-2.0-only
     arch: git
+  glibc:
+    program: GNU libc
+    release: "2.44"
+    license: GPL-2.0-or-later AND LGPL-2.1-or-later
+    arch: glibc
   gnupg:
     program: GnuPG
     release: "2.4.9"
@@ -315,6 +320,11 @@ references:
     release: "23.7"
     license: GPL
     arch: psmisc
+  pv:
+    program: pv
+    release: "1.12.7"
+    license: GPL-3.0-or-later
+    arch: pv
   python:
     program: Python
     release: "3.14.6"
@@ -955,6 +965,13 @@ applets:
     package: diff
     suites: [diffutils, busybox, toybox]
     reason: The same edits are not the same output. The choice among equal edits follows GNU diffutils.
+  - name: diff3
+    lists: [other]
+    tier: "3"
+    reference: diffutils
+    package: diff3
+    suites: [diffutils]
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier F). It runs the engine of the applet diff, as GNU diff3 runs GNU diff. \"diff3\" below lists what differs (W327)."
   - name: dig
     lists: [other]
     tier: "3"
@@ -1304,6 +1321,12 @@ applets:
     package: fuser
     suites: [psmisc]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: getconf
+    lists: [other]
+    tier: "2"
+    reference: glibc
+    package: getconf
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier F). hail has no C library, so \"getconf\" below lists where each value comes from (W327)."
   - name: getenforce
     lists: [busybox]
     tier: Out
@@ -1326,6 +1349,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: gettext
+    lists: [other]
+    tier: "2"
+    reference: gettext
+    package: gettext
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier F). It writes the translation of a message from a catalog (W327)."
   - name: getty
     lists: [busybox]
     tier: Out
@@ -1480,6 +1509,13 @@ applets:
     package: icdiff
     suites: [icdiff]
     reason: "The maintainer asked for icdiff on 2026-12-11. It follows icdiff 2.0.10 under Python 3.14, whose matcher of lines is difflib, and not the matcher of GNU diff. It has no --encoding and no --output-encoding, and reads and writes UTF-8 (W133)."
+  - name: iconv
+    lists: [other]
+    tier: "2"
+    reference: glibc
+    package: iconv
+    job: stdin
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier F). It has the forms of Unicode and the character sets of one byte, and not those of East Asia (W327)."
   - name: id
     lists: [coreutils, busybox]
     tier: "2"
@@ -1741,6 +1777,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: The hardware of the console.
+  - name: locale
+    lists: [other]
+    tier: "2"
+    reference: glibc
+    package: locale
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier F). It answers for the two locales that hail has, C and UTF-8 (W327)."
   - name: logger
     lists: [busybox]
     tier: "2"
@@ -2141,6 +2183,12 @@ applets:
     reference: net-tools
     package: netstat
     reason: "The program of net-tools, on every system (D51, W262). It shares the reader of sockets with `ss`, and takes the routes and the links from the part NetConfig. \"ss and netstat\" below lists what each system has."
+  - name: ngettext
+    lists: [other]
+    tier: "2"
+    reference: gettext
+    package: gettext
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier F). It writes the translation of a message that depends on a number (W327)."
   - name: nice
     lists: [coreutils, busybox]
     tier: Wrapper
@@ -2409,6 +2457,13 @@ applets:
     package: ptx
     suites: [coreutils]
     reason: Each has an algorithm of layout that the output depends on.
+  - name: pv
+    lists: [other]
+    tier: "2"
+    reference: pv
+    package: pv
+    job: stdin
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier F). It copies a pipe and shows the progress. It does not have the flags that watch or change another process (W327)."
   - name: pwd
     lists: [coreutils, busybox]
     tier: Builtin
@@ -2446,6 +2501,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: They write disks or change the root of the system.
+  - name: ranlib
+    lists: [other]
+    tier: "3"
+    reference: binutils
+    package: ar
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier F). It writes the symbol table of an archive with the code of `ar` (W327)."
   - name: rar
     lists: [other]
     tier: "3"
@@ -3485,6 +3546,12 @@ applets:
     package: wget
     suites: [busybox]
     reason: "GNU Wget over HTTP and HTTPS, with the flags that scripts and Dockerfiles use. The files, the exit statuses and the lines of `-nv` and `-S` keep the form of wget, and the meter of progress need not match, in the spirit of D64. \"wget\" below lists what is out (W157)."
+  - name: whereis
+    lists: [other]
+    tier: "3"
+    reference: util-linux
+    package: whereis
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier F). It looks in the folders that each system has for programs, manuals and sources (W327)."
   - name: which
     lists: [busybox]
     tier: "2"
@@ -3668,6 +3735,12 @@ applets:
     reference: zip
     package: zip
     reason: "The maintainer asked for zip on 2026-12-19. It writes with archive/zip of Go, and its bytes can differ from those of Info-ZIP, while each reads what the other writes (D63, W153)."
+  - name: zipgrep
+    lists: [other]
+    tier: "3"
+    reference: unzip
+    package: zip
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier F). It runs the applet grep on the members of a zip archive, in the process of hail. The reference is a script of the shell (W327)."
   - name: zipinfo
     lists: [other]
     tier: "3"

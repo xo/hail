@@ -1,0 +1,616 @@
+# The cases of the applet whereis (D51, W327). internal/cmd/appletgolden records
+# the answers of whereis of util-linux 2.42.4 to them in golden/whereis.yaml.
+#
+# Each case gives the folders, because those of a system differ. A folder with
+# two files of one name is not in a case, because util-linux takes the names of a
+# folder in no order.
+cases:
+  - name: every kind
+    args: [whereis, '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: programs
+    args: [whereis, '-b', '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: manuals
+    args: [whereis, '-m', '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: sources
+    args: [whereis, '-s', '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: two kinds in a group
+    args: [whereis, '-bs', '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: two kinds in two words
+    args: [whereis, '-m', '-s', '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a new set after a name
+    args: [whereis, '-b', '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'foo', '-m', 'foo', 'bar']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: no file
+    args: [whereis, '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'nope']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a path
+    args: [whereis, '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', '/x/y/foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a name with an extension
+    args: [whereis, '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'foo.old']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a page with an extension
+    args: [whereis, '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'x', 'x.1']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a page of a section with a letter
+    args: [whereis, '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'bar']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a page that zstd made smaller
+    args: [whereis, '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'gen']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a source with two extensions
+    args: [whereis, '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'deep']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a folder
+    args: [whereis, '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'dir']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: only the unusual names
+    args: [whereis, '-u', '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'foo', 'nope', 'two', 'deep']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: only the unusual programs
+    args: [whereis, '-u', '-b', '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 'foo', 'two']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a pattern
+    args: [whereis, '-g', '-b', '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 't*']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a pattern without its flag
+    args: [whereis, '-b', '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', 't*']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: the folders
+    args: [whereis, '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-l', '-f']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: the folders after the flags
+    args: [whereis, '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', '-l']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: the folders with a flag for programs
+    args: [whereis, '-b', '-B', 'b', 'b2', '-M', 'm', '-S', 's', '-f', '-l']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a folder twice
+    args: [whereis, '-B', 'b', './b', 'b', '-M', 'm', '-S', 's', '-l', '-f', 'foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a missing folder
+    args: [whereis, '-B', 'nx', 'b', '-M', 'nx', '-S', 'nx', '-l', '-f', 'foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: new folders after a name
+    args: [whereis, '-b', '-B', 'b', '-f', 'foo', '-B', 'b2', '-f', 'foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: no f after the folders
+    args: [whereis, '-B', 'b', 'foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: a folder in the word of the flag
+    args: [whereis, '-Bb', '-f', 'foo']
+    notree: true
+    files:
+      - {path: b, dir: true}
+      - {path: b2, dir: true}
+      - {path: m, dir: true}
+      - {path: s, dir: true}
+      - {path: b/foo, data: x}
+      - {path: b/foo.old, data: x}
+      - {path: b/two, data: x}
+      - {path: b2/foo, data: x}
+      - {path: m/foo.1.gz, data: x}
+      - {path: m/bar.3p.xz, data: x}
+      - {path: m/two.1, data: x}
+      - {path: m/x.1.2, data: x}
+      - {path: m/gen.txt.zst, data: x}
+      - {path: s/foo.c, data: x}
+      - {path: s/s.bar.c, data: x}
+      - {path: s/two.c, data: x}
+      - {path: s/deep.tar.gz, data: x}
+      - {path: s/dir, dir: true}
+  - name: no argument
+    args: [whereis]
+    notree: true
+  - name: an unknown flag
+    args: [whereis, '-z', 'foo']
+    notree: true
+  - name: an unknown long flag
+    args: [whereis, '--bogus']
+    notree: true
+  - name: two dashes
+    args: [whereis, '--', 'foo']
+    notree: true
+  - name: no name
+    args: [whereis, '-f']
+    notree: true

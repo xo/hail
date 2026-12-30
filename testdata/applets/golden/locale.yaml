@@ -1,0 +1,438 @@
+# The answers of locale (GNU libc) 2.44 to the cases in testdata/applets/locale.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: locale (GNU libc) 2.44
+cases:
+- name: the variables
+  stdout: |
+    LANG=
+    LC_CTYPE="C"
+    LC_NUMERIC="C"
+    LC_TIME="C"
+    LC_COLLATE="C"
+    LC_MONETARY="C"
+    LC_MESSAGES="C"
+    LC_PAPER="C"
+    LC_NAME="C"
+    LC_ADDRESS="C"
+    LC_TELEPHONE="C"
+    LC_MEASUREMENT="C"
+    LC_IDENTIFICATION="C"
+    LC_ALL=C
+  stderr: ""
+  status: 0
+- name: the variables with LANG
+  stdout: |
+    LANG=C.UTF-8
+    LC_CTYPE="C.UTF-8"
+    LC_NUMERIC="C.UTF-8"
+    LC_TIME="C.UTF-8"
+    LC_COLLATE="C.UTF-8"
+    LC_MONETARY="C.UTF-8"
+    LC_MESSAGES="C.UTF-8"
+    LC_PAPER="C.UTF-8"
+    LC_NAME="C.UTF-8"
+    LC_ADDRESS="C.UTF-8"
+    LC_TELEPHONE="C.UTF-8"
+    LC_MEASUREMENT="C.UTF-8"
+    LC_IDENTIFICATION="C.UTF-8"
+    LC_ALL=
+  stderr: ""
+  status: 0
+- name: the variables with a category
+  stdout: |
+    LANG=C.UTF-8
+    LC_CTYPE="C.UTF-8"
+    LC_NUMERIC="C.UTF-8"
+    LC_TIME=C
+    LC_COLLATE="C.UTF-8"
+    LC_MONETARY="C.UTF-8"
+    LC_MESSAGES="C.UTF-8"
+    LC_PAPER="C.UTF-8"
+    LC_NAME="C.UTF-8"
+    LC_ADDRESS="C.UTF-8"
+    LC_TELEPHONE="C.UTF-8"
+    LC_MEASUREMENT="C.UTF-8"
+    LC_IDENTIFICATION="C.UTF-8"
+    LC_ALL=
+  stderr: ""
+  status: 0
+- name: the variables with LC_ALL over a category
+  stdout: |
+    LANG=C.UTF-8
+    LC_CTYPE="POSIX"
+    LC_NUMERIC="POSIX"
+    LC_TIME="POSIX"
+    LC_COLLATE="POSIX"
+    LC_MONETARY="POSIX"
+    LC_MESSAGES="POSIX"
+    LC_PAPER="POSIX"
+    LC_NAME="POSIX"
+    LC_ADDRESS="POSIX"
+    LC_TELEPHONE="POSIX"
+    LC_MEASUREMENT="POSIX"
+    LC_IDENTIFICATION="POSIX"
+    LC_ALL=POSIX
+  stderr: ""
+  status: 0
+- name: the variables without a locale
+  stdout: |
+    LANG=
+    LC_CTYPE="POSIX"
+    LC_NUMERIC="POSIX"
+    LC_TIME="POSIX"
+    LC_COLLATE="POSIX"
+    LC_MONETARY="POSIX"
+    LC_MESSAGES="POSIX"
+    LC_PAPER="POSIX"
+    LC_NAME="POSIX"
+    LC_ADDRESS="POSIX"
+    LC_TELEPHONE="POSIX"
+    LC_MEASUREMENT="POSIX"
+    LC_IDENTIFICATION="POSIX"
+    LC_ALL=
+  stderr: ""
+  status: 0
+- name: the category LC_NUMERIC
+  stdout: |
+    .
+    
+    -1
+    46
+    0
+    ANSI_X3.4-1968
+  stderr: ""
+  status: 0
+- name: the category LC_NUMERIC with names
+  stdout: |
+    decimal_point="."
+    thousands_sep=""
+    grouping=-1
+    numeric-decimal-point-wc=46
+    numeric-thousands-sep-wc=0
+    numeric-codeset="UTF-8"
+  stderr: ""
+  status: 0
+- name: the category LC_MESSAGES
+  stdout: |
+    ^[yY]
+    ^[nN]
+    
+    
+    ANSI_X3.4-1968
+  stderr: ""
+  status: 0
+- name: the category LC_MESSAGES with names
+  stdout: |
+    yesexpr="^[yY]"
+    noexpr="^[nN]"
+    yesstr=""
+    nostr=""
+    messages-codeset="UTF-8"
+  stderr: ""
+  status: 0
+- name: the category LC_MONETARY
+  stdout: |
+    
+    
+    
+    
+    -1
+    
+    
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    -
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    
+    
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    -1
+    10101
+    99991231
+    10101
+    99991231
+    1;1
+    0
+    0
+    ANSI_X3.4-1968
+  stderr: ""
+  status: 0
+- name: the category LC_MONETARY with names
+  stdout: |
+    int_curr_symbol=""
+    currency_symbol=""
+    mon_decimal_point=""
+    mon_thousands_sep=""
+    mon_grouping=-1
+    positive_sign=""
+    negative_sign=""
+    int_frac_digits=-1
+    frac_digits=-1
+    p_cs_precedes=-1
+    p_sep_by_space=-1
+    n_cs_precedes=-1
+    n_sep_by_space=-1
+    p_sign_posn=-1
+    n_sign_posn=-1
+    crncystr="-"
+    int_p_cs_precedes=-1
+    int_p_sep_by_space=-1
+    int_n_cs_precedes=-1
+    int_n_sep_by_space=-1
+    int_p_sign_posn=-1
+    int_n_sign_posn=-1
+    duo_int_curr_symbol=""
+    duo_currency_symbol=""
+    duo_int_frac_digits=-1
+    duo_frac_digits=-1
+    duo_p_cs_precedes=-1
+    duo_p_sep_by_space=-1
+    duo_n_cs_precedes=-1
+    duo_n_sep_by_space=-1
+    duo_int_p_cs_precedes=-1
+    duo_int_p_sep_by_space=-1
+    duo_int_n_cs_precedes=-1
+    duo_int_n_sep_by_space=-1
+    duo_p_sign_posn=-1
+    duo_n_sign_posn=-1
+    duo_int_p_sign_posn=-1
+    duo_int_n_sign_posn=-1
+    uno_valid_from=10101
+    uno_valid_to=99991231
+    duo_valid_from=10101
+    duo_valid_to=99991231
+    conversion_rate=1;1
+    monetary-decimal-point-wc=0
+    monetary-thousands-sep-wc=0
+    monetary-codeset="UTF-8"
+  stderr: ""
+  status: 0
+- name: the category LC_PAPER
+  stdout: |
+    297
+    210
+    ANSI_X3.4-1968
+  stderr: ""
+  status: 0
+- name: the category LC_PAPER with names
+  stdout: |
+    height=297
+    width=210
+    paper-codeset="UTF-8"
+  stderr: ""
+  status: 0
+- name: the category LC_NAME
+  stdout: "%p%t%g%t%m%t%f\n\n\n\n\n\nANSI_X3.4-1968\n"
+  stderr: ""
+  status: 0
+- name: the category LC_NAME with names
+  stdout: |
+    name_fmt="%p%t%g%t%m%t%f"
+    name_gen=""
+    name_mr=""
+    name_mrs=""
+    name_miss=""
+    name_ms=""
+    name-codeset="UTF-8"
+  stderr: ""
+  status: 0
+- name: the category LC_ADDRESS
+  stdout: "%a%N%f%N%d%N%b%N%s %h %e %r%N%C-%z %T%N%c%N\n\n\n\n\n\n0\n\n\n\n\n\nANSI_X3.4-1968\n"
+  stderr: ""
+  status: 0
+- name: the category LC_ADDRESS with names
+  stdout: |
+    postal_fmt="%a%N%f%N%d%N%b%N%s %h %e %r%N%C-%z %T%N%c%N"
+    country_name=""
+    country_post=""
+    country_ab2=""
+    country_ab3=""
+    country_car=""
+    country_num=0
+    country_isbn=""
+    lang_name=""
+    lang_ab=""
+    lang_term=""
+    lang_lib=""
+    address-codeset="UTF-8"
+  stderr: ""
+  status: 0
+- name: the category LC_TELEPHONE
+  stdout: |
+    +%c %a %l
+    
+    
+    
+    ANSI_X3.4-1968
+  stderr: ""
+  status: 0
+- name: the category LC_TELEPHONE with names
+  stdout: |
+    tel_int_fmt="+%c %a %l"
+    tel_dom_fmt=""
+    int_select=""
+    int_prefix=""
+    telephone-codeset="UTF-8"
+  stderr: ""
+  status: 0
+- name: the category LC_MEASUREMENT
+  stdout: |
+    1
+    ANSI_X3.4-1968
+  stderr: ""
+  status: 0
+- name: the category LC_MEASUREMENT with names
+  stdout: |
+    measurement=1
+    measurement-codeset="UTF-8"
+  stderr: ""
+  status: 0
+- name: the character set
+  stdout: |
+    ANSI_X3.4-1968
+  stderr: ""
+  status: 0
+- name: the character set of UTF-8
+  stdout: |
+    UTF-8
+  stderr: ""
+  status: 0
+- name: the character set with its category and its name
+  stdout: |
+    LC_CTYPE
+    charmap="ANSI_X3.4-1968"
+  stderr: ""
+  status: 0
+- name: keywords
+  stdout: |
+    .
+    
+    ^[yY]
+  stderr: ""
+  status: 0
+- name: two keywords of a category with its name
+  stdout: |+
+    LC_NUMERIC
+    .
+    LC_NUMERIC
+
+  stderr: ""
+  status: 0
+- name: two categories with their names
+  stdout: |
+    LC_NUMERIC
+    decimal_point="."
+    thousands_sep=""
+    grouping=-1
+    numeric-decimal-point-wc=46
+    numeric-thousands-sep-wc=0
+    numeric-codeset="ANSI_X3.4-1968"
+    LC_PAPER
+    height=297
+    width=210
+    paper-codeset="ANSI_X3.4-1968"
+  stderr: ""
+  status: 0
+- name: the money
+  stdout: |
+    int_curr_symbol=""
+    currency_symbol=""
+    mon_decimal_point=""
+    frac_digits=-1
+    crncystr="-"
+    int_n_sign_posn=-1
+  stderr: ""
+  status: 0
+- name: the time
+  stdout: |
+    Sun;Mon;Tue;Wed;Thu;Fri;Sat
+    Sunday;Monday;Tuesday;Wednesday;Thursday;Friday;Saturday
+    Jan;Feb;Mar;Apr;May;Jun;Jul;Aug;Sep;Oct;Nov;Dec
+    January;February;March;April;May;June;July;August;September;October;November;December
+    AM;PM
+    %a %b %e %H:%M:%S %Y
+    %m/%d/%y
+    %H:%M:%S
+    %I:%M:%S %p
+    
+    
+    %a %b %e %H:%M:%S %Z %Y
+  stderr: ""
+  status: 0
+- name: the time with names
+  stdout: |
+    abday="Sun;Mon;Tue;Wed;Thu;Fri;Sat"
+    day="Sunday;Monday;Tuesday;Wednesday;Thursday;Friday;Saturday"
+    abmon="Jan;Feb;Mar;Apr;May;Jun;Jul;Aug;Sep;Oct;Nov;Dec"
+    mon="January;February;March;April;May;June;July;August;September;October;November;December"
+    am_pm="AM;PM"
+    d_t_fmt="%a %b %e %H:%M:%S %Y"
+    era=
+    alt_digits=
+    first_weekday=1
+    week-1stday=19971130
+    alt_mon="January;February;March;April;May;June;July;August;September;October;November;December"
+    time-codeset="ANSI_X3.4-1968"
+  stderr: ""
+  status: 0
+- name: the classes of characters
+  stdout: |
+    upper;lower;alpha;digit;xdigit;space;print;graph;blank;cntrl;punct;alnum
+  stderr: ""
+  status: 0
+- name: the classes of characters with their name
+  stdout: |
+    ctype-class-names="upper";"lower";"alpha";"digit";"xdigit";"space";"print";"graph";"blank";"cntrl";"punct";"alnum"
+    ctype-map-names="toupper";"tolower"
+    ctype-mb-cur-max=1
+  stderr: ""
+  status: 0
+- name: the longest character of UTF-8
+  stdout: |
+    6
+  stderr: ""
+  status: 0
+- name: an unknown name
+  stdout: ""
+  stderr: "locale: unknown name \"nope\"\n"
+  status: 1
+- name: an unknown name between two others
+  stdout: |
+    decimal_point="."
+  stderr: "locale: unknown name \"nope\"\n"
+  status: 1
+- name: a name that is a variable
+  stdout: ""
+  stderr: "locale: unknown name \"LC_ALL\"\n"
+  status: 1
+- name: an empty name
+  stdout: ""
+  stderr: "locale: unknown name \"\"\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "locale: unrecognized option '--bogus'\nTry `locale --help' or `locale --usage' for more information.\n"
+  status: 64

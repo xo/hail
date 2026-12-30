@@ -1,0 +1,57 @@
+# The cases of the applet getconf (D51, W327). internal/cmd/appletgolden
+# records the answers of getconf of the GNU C library to them in
+# golden/getconf.yaml.
+#
+# The cases ask only for variables whose value is the same on every system. The
+# tests of the applet compare the others with the getconf of the host.
+cases:
+  - name: a type of C
+    args: [getconf, INT_MAX]
+  - name: a minimum of POSIX
+    args: [getconf, _POSIX_PATH_MAX]
+  - name: a specification
+    args: [getconf, -v, POSIX_V7_LP64_OFF64, CHAR_BIT]
+  - name: a specification in one word
+    args: [getconf, -vPOSIX_V7_LP64_OFF64, CHAR_BIT]
+  - name: an unknown specification
+    args: [getconf, -v, nope, WORD_BIT]
+  - name: after two dashes
+    args: [getconf, --, _POSIX2_LINE_MAX]
+  - name: the longest name of a file
+    args: [getconf, NAME_MAX, .]
+  - name: the longest name of a file that is missing
+    args: [getconf, NAME_MAX, nx]
+  - name: an empty path
+    args: [getconf, NAME_MAX, ""]
+  - name: no argument
+    args: [getconf]
+  - name: only two dashes
+    args: [getconf, --]
+  - name: v without a value
+    args: [getconf, -v]
+  - name: v without a variable
+    args: [getconf, -v, x]
+  - name: an unknown variable
+    args: [getconf, NOPE]
+  - name: an unknown variable with a path
+    args: [getconf, NOPE, /]
+  - name: a name in small letters
+    args: [getconf, int_max]
+  - name: an empty name
+    args: [getconf, ""]
+  - name: an unknown flag
+    args: [getconf, --bogus]
+  - name: a flag after the variable
+    args: [getconf, INT_MAX, -v]
+  - name: a after two dashes
+    args: [getconf, --, -a]
+  - name: a variable of a path without a path
+    args: [getconf, NAME_MAX]
+  - name: a path for another variable
+    args: [getconf, INT_MAX, /]
+  - name: too many arguments
+    args: [getconf, NAME_MAX, /, /]
+  - name: a with two paths
+    args: [getconf, -a, /, /]
+  - name: another name of the program
+    args: [/usr/bin/getconf, NOPE]

@@ -38,6 +38,7 @@ func SystemHost() Host {
 		Counters: hostCounters(),
 		CPUs:     hostCPUs{},
 		DiskIO:   hostDiskIO{},
+		Limits:   systemLimits{},
 		Privs:    systemPrivs{},
 		IPC:      systemIPC{},
 		// NetConfig speaks rtnetlink on Linux, and reads the routing

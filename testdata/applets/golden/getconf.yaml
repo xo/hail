@@ -1,0 +1,111 @@
+# The answers of getconf (GNU libc) 2.44 to the cases in testdata/applets/getconf.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: getconf (GNU libc) 2.44
+cases:
+- name: a type of C
+  stdout: |
+    2147483647
+  stderr: ""
+  status: 0
+- name: a minimum of POSIX
+  stdout: |
+    256
+  stderr: ""
+  status: 0
+- name: a specification
+  stdout: |
+    8
+  stderr: ""
+  status: 0
+- name: a specification in one word
+  stdout: |
+    8
+  stderr: ""
+  status: 0
+- name: an unknown specification
+  stdout: |
+    32
+  stderr: ""
+  status: 0
+- name: after two dashes
+  stdout: |
+    2048
+  stderr: ""
+  status: 0
+- name: the longest name of a file
+  stdout: |
+    255
+  stderr: ""
+  status: 0
+- name: the longest name of a file that is missing
+  stdout: ""
+  stderr: "getconf: pathconf: nx: No such file or directory\n"
+  status: 3
+- name: an empty path
+  stdout: ""
+  stderr: "getconf: pathconf: : No such file or directory\n"
+  status: 3
+- name: no argument
+  stdout: ""
+  stderr: "Usage: getconf [-v specification] variable_name [pathname]\n       getconf -a [pathname]\n"
+  status: 2
+- name: only two dashes
+  stdout: ""
+  stderr: "Usage: getconf [-v specification] variable_name [pathname]\n       getconf -a [pathname]\n"
+  status: 2
+- name: v without a value
+  stdout: ""
+  stderr: "Usage: getconf [-v specification] variable_name [pathname]\n       getconf -a [pathname]\n"
+  status: 2
+- name: v without a variable
+  stdout: ""
+  stderr: "Usage: getconf [-v specification] variable_name [pathname]\n       getconf -a [pathname]\n"
+  status: 2
+- name: an unknown variable
+  stdout: ""
+  stderr: "getconf: Unrecognized variable `NOPE'\n"
+  status: 2
+- name: an unknown variable with a path
+  stdout: ""
+  stderr: "getconf: Unrecognized variable `NOPE'\n"
+  status: 2
+- name: a name in small letters
+  stdout: ""
+  stderr: "getconf: Unrecognized variable `int_max'\n"
+  status: 2
+- name: an empty name
+  stdout: ""
+  stderr: "getconf: Unrecognized variable `'\n"
+  status: 2
+- name: an unknown flag
+  stdout: ""
+  stderr: "getconf: Unrecognized variable `--bogus'\n"
+  status: 2
+- name: a flag after the variable
+  stdout: ""
+  stderr: "Usage: getconf [-v specification] variable_name [pathname]\n       getconf -a [pathname]\n"
+  status: 2
+- name: a after two dashes
+  stdout: ""
+  stderr: "getconf: Unrecognized variable `-a'\n"
+  status: 2
+- name: a variable of a path without a path
+  stdout: ""
+  stderr: "Usage: getconf [-v specification] variable_name [pathname]\n       getconf -a [pathname]\n"
+  status: 2
+- name: a path for another variable
+  stdout: ""
+  stderr: "Usage: getconf [-v specification] variable_name [pathname]\n       getconf -a [pathname]\n"
+  status: 2
+- name: too many arguments
+  stdout: ""
+  stderr: "Usage: getconf [-v specification] variable_name [pathname]\n       getconf -a [pathname]\n"
+  status: 2
+- name: a with two paths
+  stdout: ""
+  stderr: "Usage: getconf [-v specification] variable_name [pathname]\n       getconf -a [pathname]\n"
+  status: 2
+- name: another name of the program
+  stdout: ""
+  stderr: "/usr/bin/getconf: Unrecognized variable `NOPE'\n"
+  status: 2

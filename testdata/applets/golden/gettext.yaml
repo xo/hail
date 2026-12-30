@@ -1,0 +1,335 @@
+# The answers of gettext (GNU gettext-runtime) 1.0 to the cases in testdata/applets/gettext.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: gettext (GNU gettext-runtime) 1.0
+cases:
+- name: a message
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: a message that is not there
+  stdout: "no"
+  stderr: ""
+  status: 0
+- name: the domain as an operand
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: a domain that is not there
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: the domain as a flag
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: the last domain counts
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: an empty domain
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: more messages with -s
+  stdout: |
+    ja tschüß x
+  stderr: ""
+  status: 0
+- name: no newline
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: -s without a message
+  stdout: ""
+  stdout64: Cg==
+  stderr: ""
+  status: 0
+- name: -s has no domain
+  stdout: |
+    t ja
+  stderr: ""
+  status: 0
+- name: a flag after the message with -s
+  stdout: |
+    ja -n
+  stderr: ""
+  status: 0
+- name: a flag as the message
+  stdout: -n
+  stderr: ""
+  status: 0
+- name: a context
+  stdout: Öffnen
+  stderr: ""
+  status: 0
+- name: a context that is not there
+  stdout: open
+  stderr: ""
+  status: 0
+- name: long flags
+  stdout: Öffnen
+  stderr: ""
+  status: 0
+- name: the header
+  stdout: "Content-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+  stderr: ""
+  status: 0
+- name: no escapes
+  stdout: "line\\n"
+  stderr: ""
+  status: 0
+- name: escapes
+  stdout: |
+    Zeile
+  stderr: ""
+  status: 0
+- name: escapes with -s
+  stdout: |
+    Tab	hier
+  stderr: ""
+  status: 0
+- name: every escape
+  stdout: "\\q\a\b\f\v\r\t\\\\\""
+  stderr: ""
+  status: 0
+- name: numbers of bytes
+  stdout: "A\b1\a\x018\\x41"
+  stderr: ""
+  status: 0
+- name: a NUL ends the message
+  stdout: a
+  stderr: ""
+  status: 0
+- name: a stop
+  stdout: a b
+  stderr: ""
+  status: 0
+- name: a stop in the message
+  stdout: a b
+  stderr: ""
+  status: 0
+- name: a backslash at the end
+  stdout: "a\\"
+  stderr: ""
+  status: 0
+- name: the flag E
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: the first form of a plural
+  stdout: eine Datei
+  stderr: ""
+  status: 0
+- name: Latin-1 to UTF-8
+  stdout: tschüß
+  stderr: ""
+  status: 0
+- name: the first language that is there
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: the first language that has the message
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the language de_AT
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: the language de_AT.UTF-8
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: the language de_DE@euro
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: the language de_AT.ISO-8859-1@euro
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: the language :de
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: the language C:de
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: the language POSIX:de
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: the language en:de
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: the language DE
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: the language ../de
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: the language de/
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: the folder en_US.UTF-8
+  stdout: en_US.UTF-8
+  stderr: ""
+  status: 0
+- name: the folder en_US.utf8
+  stdout: en_US.utf8
+  stderr: ""
+  status: 0
+- name: the folder en_US
+  stdout: en_US
+  stderr: ""
+  status: 0
+- name: the folder en.UTF-8
+  stdout: en.UTF-8
+  stderr: ""
+  status: 0
+- name: the folder en.utf8
+  stdout: en.utf8
+  stderr: ""
+  status: 0
+- name: the folder en
+  stdout: en
+  stderr: ""
+  status: 0
+- name: the folder de_AT.8859-1@x
+  stdout: de_AT.8859-1@x
+  stderr: ""
+  status: 0
+- name: the folder de_AT.iso88591@x
+  stdout: de_AT.iso88591@x
+  stderr: ""
+  status: 0
+- name: the folder de_AT@x
+  stdout: de_AT@x
+  stderr: ""
+  status: 0
+- name: the folder de.8859-1@x
+  stdout: de.8859-1@x
+  stderr: ""
+  status: 0
+- name: the folder de.iso88591@x
+  stdout: de.iso88591@x
+  stderr: ""
+  status: 0
+- name: the folder de@x
+  stdout: de@x
+  stderr: ""
+  status: 0
+- name: the folder de_AT.8859-1
+  stdout: de_AT.8859-1
+  stderr: ""
+  status: 0
+- name: the folder de_AT.iso88591
+  stdout: de_AT.iso88591
+  stderr: ""
+  status: 0
+- name: the folder de_AT
+  stdout: de_AT
+  stderr: ""
+  status: 0
+- name: the folder de.8859-1
+  stdout: de.8859-1
+  stderr: ""
+  status: 0
+- name: the folder de.iso88591
+  stdout: de.iso88591
+  stderr: ""
+  status: 0
+- name: the folder de
+  stdout: de
+  stderr: ""
+  status: 0
+- name: the locale C
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: the locale POSIX
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: the locale C.UTF-8
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: the locale LANG
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: messages in C
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: text in ASCII
+  stdout: |
+    tsch?ss ja
+  stderr: ""
+  status: 0
+- name: no domain
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: an empty domain in the environment
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: a domain in another folder
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: a character set that is not known
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: no character set
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: no header
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: revision 1
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: revision 2
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: a file that is no catalog
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: an empty catalog
+  stdout: "yes"
+  stderr: ""
+  status: 0
+- name: no message
+  stdout: ""
+  stderr: "gettext: missing arguments\n"
+  status: 1
+- name: no message with -e
+  stdout: ""
+  stderr: "gettext: missing arguments\n"
+  status: 1
+- name: too many operands
+  stdout: ""
+  stderr: "gettext: too many arguments\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "gettext: unrecognized option '--bogus'\nTry 'gettext --help' for more information.\n"
+  status: 1
+- name: a flag without a value
+  stdout: ""
+  stderr: "gettext: option requires an argument -- 'd'\nTry 'gettext --help' for more information.\n"
+  status: 1

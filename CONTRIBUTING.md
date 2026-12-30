@@ -902,6 +902,13 @@ program, those tests skip.
   contrib/contain.sh timeout 100 go test ./applets/lsblk -run TestRecordFilters -record
   ```
 
+- `contrib/build-references.sh` builds pv 1.12.7 for `pv`. The cases of `pv` show no time and no rate,
+  because these depend on the host. Its tests check them with a clock of their own.
+- `zipgrep` of UnZip starts `egrep`, which some systems no longer have. To record its cases, put a script
+  `egrep` first in `PATH` that runs `exec grep -E "$@"`.
+- The cases of `gettext` and `ngettext` need the locale `en_US.UTF-8` of glibc on the recording host.
+- `getconf` has only the cases whose answer is the same on every host. `TestSystem` of `applets/getconf`
+  compares every variable with the `getconf` on `PATH`, on Linux and on macOS.
 - `lspci`, `lsusb` and `lsscsi` have trees of whole systems in
   `applets/NAME/testdata`. The script mounts each tree at `/sys` in a namespace
   of its own, so it needs user namespaces. `contrib/build-references.sh` builds
@@ -922,7 +929,7 @@ program, those tests skip.
   ```
 
 `appletgolden` reads the release of the programs of OpenSSH from `ssh -V`.
-`funzip` and the scripts of bzip2 print no release, so the tool trusts the
+`funzip`, `zipgrep` and the scripts of bzip2 print no release, so the tool trusts the
 ones on `PATH`. Make sure that they are bzip2 1.0.8 and UnZip 6.00.
 
 ### Testing the programs of SSH

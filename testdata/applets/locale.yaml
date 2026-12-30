@@ -1,0 +1,98 @@
+# The cases of the applet locale (D51, W327). internal/cmd/appletgolden records
+# the answers of locale of the GNU C library to them in golden/locale.yaml.
+#
+# No case has -a or a locale that a machine can lack, because the answer of the
+# reference depends on the locales of the machine.
+cases:
+  - name: the variables
+    args: [locale]
+  - name: the variables with LANG
+    args: [locale]
+    env: ['LC_ALL=', 'LANG=C.UTF-8']
+  - name: the variables with a category
+    args: [locale]
+    env: ['LC_ALL=', 'LANG=C.UTF-8', 'LC_TIME=C']
+  - name: the variables with LC_ALL over a category
+    args: [locale]
+    env: ['LC_ALL=POSIX', 'LANG=C.UTF-8', 'LC_TIME=C']
+  - name: the variables without a locale
+    args: [locale]
+    env: ['LC_ALL=', 'LANG=']
+  - name: the category LC_NUMERIC
+    args: [locale, 'LC_NUMERIC']
+  - name: the category LC_NUMERIC with names
+    args: [locale, '-k', 'LC_NUMERIC']
+    env: ['LC_ALL=C.UTF-8']
+  - name: the category LC_MESSAGES
+    args: [locale, 'LC_MESSAGES']
+  - name: the category LC_MESSAGES with names
+    args: [locale, '-k', 'LC_MESSAGES']
+    env: ['LC_ALL=C.UTF-8']
+  - name: the category LC_MONETARY
+    args: [locale, 'LC_MONETARY']
+    skip: 'hail does not know the keywords for two currencies'
+  - name: the category LC_MONETARY with names
+    args: [locale, '-k', 'LC_MONETARY']
+    env: ['LC_ALL=C.UTF-8']
+    skip: 'hail does not know the keywords for two currencies'
+  - name: the category LC_PAPER
+    args: [locale, 'LC_PAPER']
+  - name: the category LC_PAPER with names
+    args: [locale, '-k', 'LC_PAPER']
+    env: ['LC_ALL=C.UTF-8']
+  - name: the category LC_NAME
+    args: [locale, 'LC_NAME']
+  - name: the category LC_NAME with names
+    args: [locale, '-k', 'LC_NAME']
+    env: ['LC_ALL=C.UTF-8']
+  - name: the category LC_ADDRESS
+    args: [locale, 'LC_ADDRESS']
+  - name: the category LC_ADDRESS with names
+    args: [locale, '-k', 'LC_ADDRESS']
+    env: ['LC_ALL=C.UTF-8']
+  - name: the category LC_TELEPHONE
+    args: [locale, 'LC_TELEPHONE']
+  - name: the category LC_TELEPHONE with names
+    args: [locale, '-k', 'LC_TELEPHONE']
+    env: ['LC_ALL=C.UTF-8']
+  - name: the category LC_MEASUREMENT
+    args: [locale, 'LC_MEASUREMENT']
+  - name: the category LC_MEASUREMENT with names
+    args: [locale, '-k', 'LC_MEASUREMENT']
+    env: ['LC_ALL=C.UTF-8']
+  - name: the character set
+    args: [locale, 'charmap']
+  - name: the character set of UTF-8
+    args: [locale, 'charmap']
+    env: ['LC_ALL=C.UTF-8']
+  - name: the character set with its category and its name
+    args: [locale, '-c', '-k', 'charmap']
+  - name: keywords
+    args: [locale, 'decimal_point', 'thousands_sep', 'yesexpr']
+  - name: two keywords of a category with its name
+    args: [locale, '-c', 'decimal_point', 'thousands_sep']
+  - name: two categories with their names
+    args: [locale, '-ck', 'LC_NUMERIC', 'LC_PAPER']
+  - name: the money
+    args: [locale, '-k', 'int_curr_symbol', 'currency_symbol', 'mon_decimal_point', 'frac_digits', 'crncystr', 'int_n_sign_posn']
+  - name: the time
+    args: [locale, 'abday', 'day', 'abmon', 'mon', 'am_pm', 'd_t_fmt', 'd_fmt', 't_fmt', 't_fmt_ampm', 'era', 'alt_digits', 'date_fmt']
+  - name: the time with names
+    args: [locale, '-k', 'abday', 'day', 'abmon', 'mon', 'am_pm', 'd_t_fmt', 'era', 'alt_digits', 'first_weekday', 'week-1stday', 'alt_mon', 'time-codeset']
+  - name: the classes of characters
+    args: [locale, 'ctype-class-names']
+  - name: the classes of characters with their name
+    args: [locale, '-k', 'ctype-class-names', 'ctype-map-names', 'ctype-mb-cur-max']
+  - name: the longest character of UTF-8
+    args: [locale, 'ctype-mb-cur-max']
+    env: ['LC_ALL=C.UTF-8']
+  - name: an unknown name
+    args: [locale, 'nope']
+  - name: an unknown name between two others
+    args: [locale, '-k', 'decimal_point', 'nope', 'thousands_sep']
+  - name: a name that is a variable
+    args: [locale, 'LC_ALL']
+  - name: an empty name
+    args: [locale, '']
+  - name: an unknown flag
+    args: [locale, '--bogus']

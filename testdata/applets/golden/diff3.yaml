@@ -1,0 +1,1040 @@
+# The answers of diff3 (GNU diffutils) 3.12 to the cases in testdata/applets/diff3.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: diff3 (GNU diffutils) 3.12
+cases:
+- name: the format of diff3
+  stdout: "====\n1:2c\n  X\n2:2c\n  2\n3:2c\n  Y\n====\n1:5c\n  5\n2:5,6c\n  5\n  6\n3:5,7c\n  Q\n  6\n  7\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 0
+- name: ed
+  stdout: |
+    5c
+    Q
+    6
+    7
+    .
+    2c
+    Y
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 0
+- name: show overlap
+  stdout: |
+    5a
+    =======
+    Q
+    6
+    7
+    >>>>>>> b
+    .
+    4a
+    <<<<<<< a
+    .
+    2a
+    =======
+    Y
+    >>>>>>> b
+    .
+    1a
+    <<<<<<< a
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 1
+- name: show all
+  stdout: |
+    5a
+    ||||||| o
+    5
+    6
+    =======
+    Q
+    6
+    7
+    >>>>>>> b
+    .
+    4a
+    <<<<<<< a
+    .
+    2a
+    ||||||| o
+    2
+    =======
+    Y
+    >>>>>>> b
+    .
+    1a
+    <<<<<<< a
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 1
+- name: overlap only
+  stdout: |
+    5c
+    Q
+    6
+    7
+    .
+    2c
+    Y
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 0
+- name: X
+  stdout: |
+    5c
+    Q
+    6
+    7
+    .
+    2c
+    Y
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 0
+- name: easy only
+  stdout: ""
+  stderr: "diff3: No newline at end of file\n"
+  status: 0
+- name: merge
+  stdout: |
+    1
+    <<<<<<< a
+    X
+    ||||||| o
+    2
+    =======
+    Y
+    >>>>>>> b
+    3
+    4
+    <<<<<<< a
+    5
+    ||||||| o
+    5
+    6
+    =======
+    Q
+    6
+    7>>>>>>> b
+  stderr: ""
+  status: 1
+- name: merge with ed
+  stdout: |-
+    1
+    Y
+    3
+    4
+    Q
+    6
+    7
+  stderr: ""
+  status: 0
+- name: merge with show overlap
+  stdout: |
+    1
+    <<<<<<< a
+    X
+    =======
+    Y
+    >>>>>>> b
+    3
+    4
+    <<<<<<< a
+    5
+    =======
+    Q
+    6
+    7>>>>>>> b
+  stderr: ""
+  status: 1
+- name: merge with overlap only
+  stdout: |-
+    1
+    Y
+    3
+    4
+    Q
+    6
+    7
+  stderr: ""
+  status: 0
+- name: merge with easy only
+  stdout: |
+    1
+    X
+    3
+    4
+    5
+  stderr: ""
+  status: 0
+- name: w and q
+  stdout: |
+    5c
+    Q
+    6
+    7
+    .
+    2c
+    Y
+    .
+    w
+    q
+  stderr: "diff3: No newline at end of file\n"
+  status: 0
+- name: i alone
+  stdout: "====\n1:2c\n  X\n2:2c\n  2\n3:2c\n  Y\n====\n1:5c\n  5\n2:5,6c\n  5\n  6\n3:5,7c\n  Q\n  6\n  7\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 0
+- name: w and q with merge
+  stdout: ""
+  stderr: "diff3: incompatible options\ndiff3: Try 'diff3 --help' for more information.\n"
+  status: 2
+- name: an initial tab
+  stdout: "====\n1:2c\n\tX\n2:2c\n\t2\n3:2c\n\tY\n====\n1:5c\n\t5\n2:5,6c\n\t5\n\t6\n3:5,7c\n\tQ\n\t6\n\t7\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 0
+- name: two styles
+  stdout: ""
+  stderr: "diff3: incompatible options\ndiff3: Try 'diff3 --help' for more information.\n"
+  status: 2
+- name: the same style twice
+  stdout: |
+    5c
+    Q
+    6
+    7
+    .
+    2c
+    Y
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 0
+- name: one label
+  stdout: |
+    1
+    <<<<<<< mine
+    X
+    ||||||| o
+    2
+    =======
+    Y
+    >>>>>>> b
+    3
+    4
+    <<<<<<< mine
+    5
+    ||||||| o
+    5
+    6
+    =======
+    Q
+    6
+    7>>>>>>> b
+  stderr: ""
+  status: 1
+- name: three labels
+  stdout: |
+    1
+    <<<<<<< L 1
+    X
+    ||||||| L2
+    2
+    =======
+    Y
+    >>>>>>> L3
+    3
+    4
+    <<<<<<< L 1
+    5
+    ||||||| L2
+    5
+    6
+    =======
+    Q
+    6
+    7>>>>>>> L3
+  stderr: ""
+  status: 1
+- name: four labels
+  stdout: ""
+  stderr: "diff3: too many file label options\ndiff3: Try 'diff3 --help' for more information.\n"
+  status: 2
+- name: labels of a script
+  stdout: |
+    5a
+    ||||||| two
+    5
+    6
+    =======
+    Q
+    6
+    7
+    >>>>>>> three
+    .
+    4a
+    <<<<<<< one
+    .
+    2a
+    ||||||| two
+    2
+    =======
+    Y
+    >>>>>>> three
+    .
+    1a
+    <<<<<<< one
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 1
+- name: a label with e
+  stdout: ""
+  stderr: "diff3: incompatible options\ndiff3: Try 'diff3 --help' for more information.\n"
+  status: 2
+- name: a label alone
+  stdout: ""
+  stderr: "diff3: incompatible options\ndiff3: Try 'diff3 --help' for more information.\n"
+  status: 2
+- name: long names
+  stdout: |
+    1
+    <<<<<<< a
+    X
+    =======
+    Y
+    >>>>>>> b
+    3
+    4
+    <<<<<<< a
+    5
+    =======
+    Q
+    6
+    7>>>>>>> b
+  stderr: ""
+  status: 1
+- name: an abbreviation
+  stdout: |
+    1
+    X
+    3
+    4
+    5
+  stderr: ""
+  status: 0
+- name: an ambiguous abbreviation
+  stdout: ""
+  stderr: "diff3: option '--s' is ambiguous; possibilities: '--show-all' '--show-overlap' '--strip-trailing-cr'\ndiff3: Try 'diff3 --help' for more information.\n"
+  status: 2
+- name: an unknown flag
+  stdout: ""
+  stderr: "diff3: unrecognized option '--bogus'\ndiff3: Try 'diff3 --help' for more information.\n"
+  status: 2
+- name: an unknown letter
+  stdout: ""
+  stderr: "diff3: invalid option -- 'q'\ndiff3: Try 'diff3 --help' for more information.\n"
+  status: 2
+- name: two files the same as mine
+  stdout: "====3\n1:2c\n2:2c\n  2\n3:2c\n  Y\n====3\n1:5c\n2:5c\n  5\n3:5c\n  Q\n====3\n1:6a\n2:6a\n3:7c\n  7\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 0
+- name: old differs
+  stdout: |
+    ====2
+    1:2c
+    3:2c
+      Y
+    2:2c
+      2
+  stderr: ""
+  status: 0
+- name: yours lacks a line
+  stdout: |
+    ====3
+    1:2c
+    2:2c
+      2
+    3:1a
+  stderr: ""
+  status: 0
+- name: mine lacks a line
+  stdout: |
+    ====1
+    1:1a
+    2:2c
+    3:2c
+      2
+  stderr: ""
+  status: 0
+- name: old lacks a line
+  stdout: |
+    ====
+    1:2c
+      2
+    2:1a
+    3:2c
+      Y
+  stderr: ""
+  status: 0
+- name: lines with dots
+  stdout: |
+    ====3
+    1:3c
+    2:3c
+      3
+    3:3,4c
+      .
+      ..x
+  stderr: ""
+  status: 0
+- name: a conflict with dots
+  stdout: |
+    ====
+    1:2c
+      3
+    2:2,3c
+      .2
+      3
+    3:2,4c
+      2
+      .
+      ..x
+  stderr: ""
+  status: 0
+- name: old has a line with a dot
+  stdout: |
+    ====2
+    1:2c
+    3:2c
+      2
+    2:2c
+      .2
+  stderr: ""
+  status: 0
+- name: an empty mine
+  stdout: "====\n1:0a\n2:1,6c\n  1\n  2\n  3\n  4\n  5\n  6\n3:1,7c\n  1\n  Y\n  3\n  4\n  Q\n  6\n  7\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 0
+- name: an empty old
+  stdout: "====\n1:1,5c\n  1\n  X\n  3\n  4\n  5\n2:0a\n3:1,7c\n  1\n  Y\n  3\n  4\n  Q\n  6\n  7\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 0
+- name: an empty yours
+  stdout: |
+    ====
+    1:1,5c
+      1
+      X
+      3
+      4
+      5
+    2:1,6c
+      1
+      2
+      3
+      4
+      5
+      6
+    3:0a
+  stderr: ""
+  status: 0
+- name: three times the same
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: yours is the standard input
+  stdout: |
+    ====
+    1:2c
+      X
+    2:2c
+      2
+    3:2c
+      in
+    ====
+    1:4,5c
+      4
+      5
+    2:4,6c
+      4
+      5
+      6
+    3:3a
+  stderr: ""
+  status: 0
+- name: old is the standard input
+  stdout: "====\n1:2c\n  X\n2:2c\n  in\n3:2c\n  Y\n====\n1:4,5c\n  4\n  5\n2:3a\n3:4,7c\n  4\n  Q\n  6\n  7\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 0
+- name: old differs with -e
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: yours lacks a line with -e
+  stdout: |
+    2d
+  stderr: ""
+  status: 0
+- name: mine lacks a line with -e
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: old lacks a line with -e
+  stdout: |
+    2c
+    Y
+    .
+  stderr: ""
+  status: 0
+- name: lines with dots with -e
+  stdout: "3c\n..\n...x\n.\n3,4s/^\\.//\n"
+  stderr: ""
+  status: 0
+- name: a conflict with dots with -e
+  stdout: "2c\n2\n..\n...x\n.\n2,4s/^\\.//\n"
+  stderr: ""
+  status: 0
+- name: old has a line with a dot with -e
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an empty mine with -e
+  stdout: |
+    0a
+    1
+    Y
+    3
+    4
+    Q
+    6
+    7
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 0
+- name: an empty old with -e
+  stdout: |
+    1,5c
+    1
+    Y
+    3
+    4
+    Q
+    6
+    7
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 0
+- name: an empty yours with -e
+  stdout: |
+    1,5d
+  stderr: ""
+  status: 0
+- name: three times the same with -e
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: yours is the standard input with -e
+  stdout: |
+    4,5d
+    2c
+    in
+    .
+  stderr: ""
+  status: 0
+- name: old is the standard input with -e
+  stdout: |
+    4,5c
+    4
+    Q
+    6
+    7
+    .
+    2c
+    Y
+    .
+  stderr: "diff3: No newline at end of file\ndiff3: No newline at end of file\n"
+  status: 0
+- name: old differs with -A
+  stdout: |
+    2a
+    >>>>>>> same
+    .
+    1a
+    <<<<<<< o
+    2
+    =======
+    .
+  stderr: ""
+  status: 1
+- name: yours lacks a line with -A
+  stdout: |
+    2d
+  stderr: ""
+  status: 0
+- name: mine lacks a line with -A
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: old lacks a line with -A
+  stdout: |
+    2a
+    ||||||| less
+    =======
+    Y
+    >>>>>>> same
+    .
+    1a
+    <<<<<<< o
+    .
+  stderr: ""
+  status: 1
+- name: lines with dots with -A
+  stdout: "3c\n..\n...x\n.\n3,4s/^\\.//\n"
+  stderr: ""
+  status: 0
+- name: a conflict with dots with -A
+  stdout: "2a\n||||||| olddots\n..2\n3\n=======\n2\n..\n...x\n>>>>>>> dots\n.\n4,9s/^\\.//\n1a\n<<<<<<< less\n.\n"
+  stderr: ""
+  status: 1
+- name: old has a line with a dot with -A
+  stdout: "2a\n>>>>>>> o\n.\n1a\n<<<<<<< olddots\n..2\n=======\n.\n3s/^\\.//\n"
+  stderr: ""
+  status: 1
+- name: an empty mine with -A
+  stdout: |
+    0a
+    ||||||| o
+    1
+    2
+    3
+    4
+    5
+    6
+    =======
+    1
+    Y
+    3
+    4
+    Q
+    6
+    7
+    >>>>>>> b
+    .
+    0a
+    <<<<<<< empty
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 1
+- name: an empty old with -A
+  stdout: |
+    5a
+    ||||||| empty
+    =======
+    1
+    Y
+    3
+    4
+    Q
+    6
+    7
+    >>>>>>> b
+    .
+    0a
+    <<<<<<< a
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 1
+- name: an empty yours with -A
+  stdout: |
+    5a
+    ||||||| o
+    1
+    2
+    3
+    4
+    5
+    6
+    =======
+    >>>>>>> empty
+    .
+    0a
+    <<<<<<< a
+    .
+  stderr: ""
+  status: 1
+- name: three times the same with -A
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: yours is the standard input with -A
+  stdout: |
+    5a
+    ||||||| o
+    4
+    5
+    6
+    =======
+    >>>>>>> -
+    .
+    3a
+    <<<<<<< a
+    .
+    2a
+    ||||||| o
+    2
+    =======
+    in
+    >>>>>>> -
+    .
+    1a
+    <<<<<<< a
+    .
+  stderr: ""
+  status: 1
+- name: old is the standard input with -A
+  stdout: |
+    5a
+    ||||||| -
+    =======
+    4
+    Q
+    6
+    7
+    >>>>>>> b
+    .
+    3a
+    <<<<<<< a
+    .
+    2a
+    ||||||| -
+    in
+    =======
+    Y
+    >>>>>>> b
+    .
+    1a
+    <<<<<<< a
+    .
+  stderr: "diff3: No newline at end of file\ndiff3: No newline at end of file\n"
+  status: 1
+- name: old differs with -m
+  stdout: |
+    1
+    <<<<<<< o
+    2
+    =======
+    Y
+    >>>>>>> same
+    3
+    4
+    5
+    6
+  stderr: ""
+  status: 1
+- name: yours lacks a line with -m
+  stdout: |
+    1
+    3
+    4
+    5
+    6
+  stderr: ""
+  status: 0
+- name: mine lacks a line with -m
+  stdout: |
+    1
+    3
+    4
+    5
+    6
+  stderr: ""
+  status: 0
+- name: old lacks a line with -m
+  stdout: |
+    1
+    <<<<<<< o
+    2
+    ||||||| less
+    =======
+    Y
+    >>>>>>> same
+    3
+    4
+    5
+    6
+  stderr: ""
+  status: 1
+- name: lines with dots with -m
+  stdout: |
+    1
+    2
+    .
+    ..x
+    4
+    5
+    6
+  stderr: ""
+  status: 0
+- name: a conflict with dots with -m
+  stdout: |
+    1
+    <<<<<<< less
+    3
+    ||||||| olddots
+    .2
+    3
+    =======
+    2
+    .
+    ..x
+    >>>>>>> dots
+    4
+    5
+    6
+  stderr: ""
+  status: 1
+- name: old has a line with a dot with -m
+  stdout: |
+    1
+    <<<<<<< olddots
+    .2
+    =======
+    2
+    >>>>>>> o
+    3
+    4
+    5
+    6
+  stderr: ""
+  status: 1
+- name: an empty mine with -m
+  stdout: |
+    <<<<<<< empty
+    ||||||| o
+    1
+    2
+    3
+    4
+    5
+    6
+    =======
+    1
+    Y
+    3
+    4
+    Q
+    6
+    7>>>>>>> b
+  stderr: ""
+  status: 1
+- name: an empty old with -m
+  stdout: |
+    <<<<<<< a
+    1
+    X
+    3
+    4
+    5
+    ||||||| empty
+    =======
+    1
+    Y
+    3
+    4
+    Q
+    6
+    7>>>>>>> b
+  stderr: ""
+  status: 1
+- name: an empty yours with -m
+  stdout: |
+    <<<<<<< a
+    1
+    X
+    3
+    4
+    5
+    ||||||| o
+    1
+    2
+    3
+    4
+    5
+    6
+    =======
+    >>>>>>> empty
+  stderr: ""
+  status: 1
+- name: three times the same with -m
+  stdout: |
+    1
+    X
+    3
+    4
+    5
+  stderr: ""
+  status: 0
+- name: yours is the standard input with -m
+  stdout: |
+    1
+    <<<<<<< a
+    X
+    ||||||| o
+    2
+    =======
+    in
+    >>>>>>> -
+    3
+    <<<<<<< a
+    4
+    5
+    ||||||| o
+    4
+    5
+    6
+    =======
+    >>>>>>> -
+  stderr: ""
+  status: 1
+- name: old is the standard input with -m
+  stdout: |
+    1
+    <<<<<<< a
+    X
+    ||||||| -
+    in
+    =======
+    Y
+    >>>>>>> b
+    3
+    <<<<<<< a
+    4
+    5
+    ||||||| -
+    =======
+    4
+    Q
+    6
+    7>>>>>>> b
+  stderr: ""
+  status: 1
+- name: mine is the standard input
+  stdout: "====\n1:2c\n  in\n2:2c\n  2\n3:2c\n  Y\n====\n1:3a\n2:4,6c\n  4\n  5\n  6\n3:4,7c\n  4\n  Q\n  6\n  7\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 0
+- name: mine is the standard input with e
+  stdout: |
+    3a
+    4
+    Q
+    6
+    7
+    .
+    2c
+    Y
+    .
+  stderr: "diff3: No newline at end of file\n"
+  status: 0
+- name: mine and old are the standard input
+  stdout: "====\n1:0a\n2:1,3c\n  1\n  in\n  3\n3:1,7c\n  1\n  Y\n  3\n  4\n  Q\n  6\n  7\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 0
+- name: mine and yours are the standard input
+  stdout: ""
+  stderr: "diff3: '-' specified for more than one input file\n"
+  status: 2
+- name: mine and old are the standard input with e
+  stdout: ""
+  stderr: "diff3: '-' specified for more than one input file\n"
+  status: 2
+- name: carriage returns
+  stdout: ""
+  stdout64: PT09PQoxOjEsNmMKICAxCiAgMgogIDMKICA0CiAgNQogIDYKMjoxLDVjCiAgMQogIFgKICAzCiAgNAogIDUKMzoxLDZjCiAgMQ0KICAyDQogIDMNCiAgNA0KICBaDQogIDYNCg==
+  stderr: ""
+  status: 0
+- name: strip carriage returns
+  stdout: |
+    ====2
+    1:2c
+    3:2c
+      2
+    2:2c
+      X
+    ====
+    1:5,6c
+      5
+      6
+    2:5c
+      5
+    3:5,6c
+      Z
+      6
+  stderr: ""
+  status: 0
+- name: strip carriage returns and merge
+  stdout: ""
+  stdout64: MQ0KWAozDQo0DQo8PDw8PDw8IGNyCloKNgp8fHx8fHx8IG8KNQo2Cj09PT09PT0KNQo+Pj4+Pj4+IGEK
+  stderr: ""
+  status: 1
+- name: a binary file
+  stdout: ""
+  stderr: "diff3: diff failed: Binary files bin and b differ\n"
+  status: 2
+- name: a binary file last
+  stdout: ""
+  stderr: "diff3: diff failed: Binary files o and bin differ\n"
+  status: 2
+- name: a binary file as text
+  stdout: "====\n1:1c\n  \x00\x01\n2:1,6c\n  1\n  2\n  3\n  4\n  5\n  6\n3:1,7c\n  1\n  Y\n  3\n  4\n  Q\n  6\n  7\n\\ No newline at end of file\n"
+  stderr: ""
+  status: 0
+- name: a missing file
+  stdout: ""
+  stderr: "diff: nx: No such file or directory\ndiff3: subsidiary program 'diff' failed (exit status 2)\n"
+  status: 2
+- name: a missing old file with m
+  stdout: ""
+  stderr: "diff: nx: No such file or directory\ndiff3: subsidiary program 'diff' failed (exit status 2)\n"
+  status: 2
+- name: a directory
+  stdout: ""
+  stderr: "diff: dir: Is a directory\ndiff3: subsidiary program 'diff' failed (exit status 2)\n"
+  status: 2
+- name: a directory last
+  stdout: ""
+  stderr: "diff: dir: Is a directory\ndiff3: subsidiary program 'diff' failed (exit status 2)\n"
+  status: 2
+- name: no operand
+  stdout: ""
+  stderr: "diff3: missing operand after 'diff3'\ndiff3: Try 'diff3 --help' for more information.\n"
+  status: 2
+- name: two operands
+  stdout: ""
+  stderr: "diff3: missing operand after 'o'\ndiff3: Try 'diff3 --help' for more information.\n"
+  status: 2
+- name: four operands
+  stdout: ""
+  stderr: "diff3: extra operand 'c d'\ndiff3: Try 'diff3 --help' for more information.\n"
+  status: 2
+- name: a name with a space
+  stdout: |
+    1
+    <<<<<<< sp ace
+    2
+    ||||||| a
+    X
+    =======
+    Y
+    >>>>>>> b
+    3
+    4
+    <<<<<<< sp ace
+    5
+    6
+    ||||||| a
+    5
+    =======
+    Q
+    6
+    7>>>>>>> b
+  stderr: ""
+  status: 1

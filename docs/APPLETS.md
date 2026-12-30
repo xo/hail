@@ -171,6 +171,10 @@ The same day `blkid`, `findfs` and `losetup` moved from later to tier 3 (W302).
 On 2026-12-28 the maintainer added ten programs of moreutils to the list `other`:
 `chronic`, `combine`, `errno`, `ifne`, `isutf8`, `mispipe`, `pee`, `vidir`, `vipe`
 and `zrun` (W321, W326).
+
+On 2026-12-28 the maintainer chose the commands that scripts use often (W321, tier F):
+`iconv`, `getconf`, `locale`, `gettext`, `ngettext`, `diff3`, `pv`, `whereis`, `ranlib` and
+`zipgrep` (W327).
 `applets/manifest_test.go` fails on a name of either release with no row, when
 the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
 sources.
@@ -275,7 +279,7 @@ of coreutils are not repeated.
 | `xz`, `unxz`, `lzma`, `unlzma`, `lzcat` | 2 | One applet on `github.com/ulikunitz/xz` reads and writes the `.xz`, `.lzma` and raw formats, and reads `.lz`. The compressed bytes differ from those of XZ Utils 5.8.5, which D63 allows. "Compressors" below says what differs (W121, W156). |
 | `tar` | 3 | GNU tar formats, `--transform`, sparse files, and the safety of extraction. |
 | `unzip` | 3 | archive/zip of Go reads the format. The applet follows Info-ZIP UnZip 6.00, and extracts as safely as `tar`. "unzip and zip" below gives the design (W153). |
-| `ar`, `cpio` | 3 | Each format is small, and the applet reads and writes it itself. "ar and cpio" below says what differs (W202). |
+| `ar`, `cpio` | 3 | Each format is small, and the applet reads and writes it itself. "ar, ranlib and cpio" below says what differs (W202). |
 | `uncompress` | 2 | It is `compress -d` of ncompress 5.0. The `uncompress` that Arch Linux installs is a script of GNU gzip. "Compressors" below says what differs (W204). |
 | `lzop` | 3 | A package of hail holds the format and LZO1X, with no code of LZO. The compressed bytes differ from those of lzop 1.04, which D63 allows. "lzop" below says what differs (W304). |
 | `rpm`, `rpm2cpio`, `dpkg`, `dpkg-deb`, `makemime`, `reformime` | Out | Package managers and mail tools. |
@@ -353,7 +357,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211, W231, W260, W262 to W264, W290, W294, W295 and W326 add:
+that W203 to W211, W231, W260, W262 to W264, W290, W294, W295, W326 and W327 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -382,6 +386,15 @@ that W203 to W211, W231, W260, W262 to W264, W290, W294, W295 and W326 add:
 | `chronic`, `ifne`, `pee`, `mispipe`, `zrun` | Wrapper | The programs of moreutils 0.70 that run a program. "The programs of moreutils" below says what differs (W326). |
 | `combine`, `errno`, `isutf8` | 1 | Three more programs of moreutils (W326). |
 | `vipe`, `vidir` | 3 | The programs of moreutils that start an editor (W326). |
+| `diff3` | 3 | It runs the engine of `diff`. "diff3" below lists what differs (W327). |
+| `getconf` | 2 | The variables of glibc. "getconf" below lists where each value comes from (W327). |
+| `gettext`, `ngettext` | 2 | The messages of a catalog `.mo`. "gettext and ngettext" below lists what differs (W327). |
+| `iconv` | 2 | The forms of Unicode and the character sets of one byte, without those of East Asia (W327). |
+| `locale` | 2 | The two locales that hail has (W327). |
+| `pv` | 2 | A pipe with a line of progress. "pv" below lists the flags (W327). |
+| `ranlib` | 3 | The symbol table of an archive, with the code of `ar` (W327). |
+| `whereis` | 3 | The folders of each system. "whereis" below lists them (W327). |
+| `zipgrep` | 3 | `grep` on the members of a zip archive. "zipinfo, funzip and zipgrep" below lists what differs (W327). |
 
 ### patch
 
@@ -1141,6 +1154,19 @@ reads the output of diff while diff runs. The applet runs diff to its end
 first, so a message of diff on the standard error comes before the first
 question.
 
+### diff3
+
+`diff3` follows diff3 of GNU diffutils 3.12 (W327). GNU diff3 starts `diff` two times, and the applet
+runs the applet `diff` two times in its own process. `--diff-program` names another program, which
+the applet starts through the runner (D48). It shows the changes of three files, writes a script for
+`ed` with `-e`, `-E`, `-x`, `-X`, `-A` and `-3`, and merges with `-m`.
+
+It differs from GNU diff3 in two ways:
+
+- With `-m`, MYFILE can be the standard input. GNU diff3 opens MYFILE a second time, and fails.
+- With `-E`, the command `s` of the script names the lines that the script adds. GNU diff3 also
+  counts lines that the script does not have, so its command can change other lines.
+
 ### icdiff
 
 The maintainer decided on 2026-12-11 that `icdiff` is an applet. It is the
@@ -1252,7 +1278,7 @@ The applets differ from Info-ZIP in these ways:
 in it, because they can hide a `..`. `-^` keeps them.
 The lists show a control character as `^` and a letter.
 
-### zipinfo and funzip
+### zipinfo, funzip and zipgrep
 
 `zipinfo` and `funzip` follow Info-ZIP UnZip 6.00 (W205). `zipinfo` reads
 the central directory of the archive itself, because archive/zip of Go
@@ -1276,6 +1302,16 @@ They differ from Info-ZIP in these ways:
 
 The texts of the verbose listing follow Info-ZIP, so `zipinfo.go` names
 the license of Info-ZIP, which is in `applets/zip/LICENSE.infozip`.
+
+`zipgrep` runs the applet `grep` with extended regular expressions on each member of an archive,
+in the process of hail (W327). The reference is a script that starts `unzip`, `egrep` and `sed`.
+The applet differs in these ways:
+
+- `|` in a pattern separates two patterns. The script puts a backslash before it.
+- A flag of `grep` can have its value in the next word, `-e` can stand more than one time, and long
+  flags work.
+- The name of a member after the archive names only that member. The script takes it as a pattern.
+- An archive that it cannot read gives one message and the status 2.
 
 ### shasum
 
@@ -1309,7 +1345,7 @@ The applet differs from the reference in these ways:
 - `-U` looks at the first 512 bytes to find out if a file is a text. On a
   pipe, the reference looks only at the bytes that its first read gave.
 
-### ar and cpio
+### ar, ranlib and cpio
 
 `ar` follows GNU binutils 2.47, and `cpio` follows GNU cpio 2.15 (W202).
 Each applet reads and writes its formats itself.
@@ -1351,6 +1387,10 @@ of GNU cpio:
   as in GNU cpio. The applet `tar` reads them.
 
 `vfs.Mknod` makes a socket for `cpio`. Before, it made a regular file.
+
+`ranlib` writes the symbol table of an archive with the code of `ar s` (W327). It follows ranlib of GNU
+binutils 2.47, and takes `-D`, `-U`, `-t`, `-v`, `-V` and `-h`. It has no `--plugin` and no `@FILE`. A flag
+that it does not know ends it with the status 1, where the reference goes on.
 
 ### 7z
 
@@ -2250,6 +2290,117 @@ The maintainer added `envsubst` and `sponge` on 2026-12-19, in the list
 
 The help and the version of both are those of hail (D53). sponge and `ts`
 read `--help` and `--version` as flags that they do not know.
+
+### gettext and ngettext
+
+`gettext` and `ngettext` follow the programs of GNU gettext-runtime 1.0 (W327). They read a catalog on
+their own, in both orders of the bytes, and check each offset before they use it. A catalog has at most
+64 MiB. The plural form comes from the expression in the header, which can have 4096 bytes and a depth
+of 100. An expression that is not valid gives the rule of English, and a division by 0 gives the first
+form.
+
+The variables `TEXTDOMAIN`, `TEXTDOMAINDIR`, `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG` count as in
+glibc. For `de_AT.UTF-8`, the applets look in `de_AT.UTF-8`, `de_AT.utf8`, `de_AT`, `de.UTF-8`, `de.utf8`
+and `de`. Without `TEXTDOMAINDIR`, these folders have the catalogs:
+
+| System | Folders |
+| --- | --- |
+| Linux | `/usr/share/locale` |
+| macOS | `/usr/share/locale`, and `share/locale` in `/usr/local`, `/opt/homebrew` and `/opt/local` |
+| BSD | `/usr/share/locale`, `/usr/local/share/locale` and `/usr/pkg/share/locale` |
+| Windows | None. A script sets `TEXTDOMAINDIR`. |
+
+The applets differ from GNU in these ways:
+
+- The locale does not have to be on the system.
+- They do not read `locale.alias`, and they skip the messages of a catalog that depend on the system.
+- They have no translation from a catalog in a character set of East Asia, because `iconv` does not have
+  these sets. A catalog in UTF-8 works.
+- Outside of UTF-8, a letter of Greek or Cyrillic becomes `?`. GNU writes Latin letters.
+
+### iconv
+
+`iconv` follows iconv of glibc 2.44 (W327). It has these character sets:
+
+- UTF-8, UTF-16, UTF-32, UCS-2, UCS-4 and UNICODE, with their two orders of the bytes.
+- ASCII, ISO 8859, KOI8, the code pages of Windows and of DOS, and those of the Macintosh, which all
+  have one byte for each character. Their tables are text in `tables.go`, and take about 12 KB. A test
+  compares them with `golang.org/x/text`.
+
+It does not have the sets of East Asia, such as EUC-JP, Shift_JIS, EUC-KR, GBK and Big5. Their tables
+in `golang.org/x/text` add about 620 KB to a binary. A command line that names one gives a message that
+says so.
+
+`iconv` differs from glibc in these ways:
+
+- A number over U+10FFFF is an error in every set.
+- CP1255 and CP1258 give a letter and its mark as two characters.
+- `//TRANSLIT` writes `?` for a letter of Greek or Cyrillic.
+- MACINTOSH and MAC-CYRILLIC follow the newer tables of Apple.
+- `-o` can name a file that is also an input. The applet writes to a temporary file first.
+
+### locale
+
+`locale` follows locale of glibc 2.44 (W327). hail has the locale C and a UTF-8 locale, and the applet
+answers for these two and not for the system, because every applet and builtin of hail follows them.
+Without operands, it writes the variables of the environment as glibc does. `-a` lists `C`, `C.utf8` and
+`POSIX`, and `-m` lists the two character sets. A keyword such as `decimal_point`, `d_fmt` or `charmap`
+gives the value of C, with the character set of the locale. The first name that is not known is an error,
+and ends the applet.
+
+### getconf
+
+`getconf` follows getconf of glibc 2.44 (W327). The names and the output are those of glibc on every
+system. hail has no C library, so the values come from these sources:
+
+| Values | Source |
+| --- | --- |
+| `ARG_MAX`, `CHILD_MAX`, `OPEN_MAX`, `SIGQUEUE_MAX` | The limits of the process, and those that `ulimit` set in the shell |
+| `PAGESIZE`, `_NPROCESSORS_CONF`, `_NPROCESSORS_ONLN`, `_PHYS_PAGES`, `_AVPHYS_PAGES` | The system. On macOS and the BSD systems, `ARG_MAX` and `NGROUPS_MAX` come from `sysctl` too. |
+| `LINK_MAX`, `NAME_MAX`, `REC_XFER_ALIGN` and the other variables with a path | The file system of the path |
+| `LEVEL1_DCACHE_SIZE` and the other caches | `/sys` on Linux |
+| The limits of POSIX, the versions of the standards and the options | A table in `applets/getconf/table.go`, from the standard and from the headers of each system |
+| `GNU_LIBC_VERSION`, `GNU_LIBPTHREAD_VERSION` | The text in `libc.so.6`. A system without the GNU C library gives an error. |
+
+When hail does not know a value on a system, the applet writes a message that says so and ends with the
+status 2, and `-a` leaves the variable out. On Linux, `getconf -a` gives the values of glibc, with these
+differences: `_AVPHYS_PAGES` changes at any time, `FILESIZEBITS` is 64 on every file system, and the caches
+have the number of ways that `/sys` gives.
+
+### pv
+
+`pv` follows pv 1.12.7 (W327). It copies files, or the standard input, and writes a line of progress to
+the standard error. The line is there when the standard error is a terminal, or with `-f` or `-n`. It has
+the display flags `-p`, `-t`, `-e`, `-r`, `-a`, `-b`, `-n`, `-q`, `-N`, `-8`, `-k`, `-w` and `-f`, the times
+`-i`, `-D` and `-W`, the sizes `-s`, `-l`, `-0` and `-S`, and `-L`, `-B`, `-C`, `-X` and `-o` for the copy.
+
+The clock of the invocation gives every time, so the tests need no real time.
+
+Each other flag is an error with a message that names it:
+
+- `-d`, `-R`, `-Q`, `-M` and `-P` watch or change another process.
+- `-F`, `-x`, `-u`, `-g`, `-9`, `-v`, `-c`, `-A`, `-T`, `-I`, `-m` and `-H` change the display.
+- `-K`, `-Y`, `-J`, `-O`, `-U`, `-E` and `-Z` change how pv reads and writes.
+
+An output file that is also an input stays as it is, and gives an error. pv empties the file first.
+
+### whereis
+
+`whereis` follows whereis of util-linux 2.42.4 (W327). It looks in the folders of `PATH` and `MANPATH`,
+and in these folders of the system. `applets/whereis/dirs.go` has the full lists.
+
+| System | Programs | Manuals | Sources |
+| --- | --- | --- | --- |
+| Linux | The folders for programs and libraries in `/`, `/usr` and `/usr/local`, and `/etc` | `man` and `share/man` in `/usr` and `/usr/local`, and `share/info` | `/usr/src`, `/usr/local/src` |
+| macOS | `/usr`, `/usr/local`, Homebrew, MacPorts and the command line tools | The same places | `/usr/src`, `/usr/local/src` |
+| BSD | `/bin`, `/usr`, `/rescue`, `/usr/local`, `/usr/pkg`, X11 | The same places | `/usr/src`, `/usr/ports`, `/usr/pkgsrc` |
+| Windows | `PATH`, with the endings of `PATHEXT` | `MANPATH` | None |
+
+It differs from util-linux in these ways:
+
+- The names of a folder come in their order.
+- A folder of `MANPATH` also stands for the folders `man*` in it.
+- An empty name finds nothing.
 
 ### ts
 
@@ -4754,6 +4905,10 @@ When the tests run:
   under the LGPL and was not read.
 - `gpgv` comes from RFC 4880, RFC 9580, the manual of GnuPG and runs of gpgv. GnuPG is
   under the GPL, and its code was not read (W290).
+- `diff3`, `getconf`, `iconv`, `locale`, `gettext`, `ngettext`, `pv`, `ranlib` and `whereis` come from the
+  manuals and the output of their references, which are under the GPL or the LGPL. Their code was not
+  read. The tables of `iconv` come from the codecs of Python, which are made from the mappings of
+  Unicode, and from `golang.org/x/text` (W327).
 - `applets/zip/zipinfo.go` follows the texts of Info-ZIP, and names the
   license in `applets/zip/LICENSE.infozip` (W205).
 

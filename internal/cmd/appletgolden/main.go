@@ -218,9 +218,9 @@ func referenceLine(name string) (string, error) {
 		return fmt.Sprintf("%s (moreutils) %s", name, known.Release), nil
 	}
 	switch name {
-	case "funzip", "bzcmp", "bzdiff", "bzgrep", "bzless", "bzmore":
+	case "funzip", "zipgrep", "bzcmp", "bzdiff", "bzgrep", "bzless", "bzmore":
 		// funzip takes any flag as a password, and prints no version, as
-		// the scripts of bzip2 print none. The recorder trusts them to be
+		// zipgrep and the scripts of bzip2 print none. The recorder trusts them to be
 		// of the same package as unzip and bzip2.
 		return applet.Known(name).Line, nil
 	}

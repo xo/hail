@@ -20,7 +20,8 @@
 #
 # Most programs are under the GPL. They are not part of hail, and the
 # repository never holds them (rule 6 of AGENTS.md). The checksums below are
-# of archives whose signature or published checksum was good on 2026-12-25.
+# of archives whose signature or published checksum was good on 2026-12-25, and
+# on 2026-12-29 for pv.
 set -eu
 
 dir=/var/tmp/hail-refs/pinned
@@ -52,6 +53,7 @@ lz4 1.12.0 90da509d3f0e5d4c6457ab1046a32c986a8e0785ab899086df1cffbcc2220954 http
 lsscsi 0.32 0a800e9e94dca2ab702d65d72777ae8cae078e3d74d0bcbed64ba0849e8029a1 https://sources.buildroot.net/lsscsi/lsscsi-0.32.tgz
 ncompress 5.0 96ec931d06ab827fccad377839bfb91955274568392ddecf809e443443aead46 https://github.com/vapier/ncompress/archive/refs/tags/v5.0.tar.gz
 patch 2.8.1 3240c7959c5347c8ed347e3c4201c0337bf4240d5cf09d68889e58eeaba30e17 $gnu/patch/patch-2.8.1.tar.xz
+pv 1.12.7 5326ed7ee95ef18039390c0b17891ac28985ac7c7a4235070fab767c1fe37bd8 https://codeberg.org/ivarch/pv/releases/download/v1.12.7/pv-1.12.7.tar.gz
 sed 4.10 b8e72182b2ec96a3574e2998c47b7aaa64cc20ce000d8e9ac313cc07cecf28c7 $gnu/sed/sed-4.10.tar.xz
 sharutils 4.15.2 2b05cff7de5d7b646dc1669bc36c35fdac02ac6ae4b6c19cb3340d87ec553a9a $gnu/sharutils/sharutils-4.15.2.tar.xz
 sysstat 12.8.0 8aa2054c56c941ab30e1b14ad2e0076a7e6d6bf01f50e22d954885b8a7f9a679 https://github.com/sysstat/sysstat/archive/v12.8.0/sysstat-12.8.0.tar.gz

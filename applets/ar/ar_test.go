@@ -126,3 +126,9 @@ func TestTerminalNames(t *testing.T) {
 		}
 	}
 }
+
+// TestRanlibGolden runs the cases of ranlib and compares the answers with
+// ranlib of GNU binutils.
+func TestRanlibGolden(t *testing.T) {
+	applettest.Golden(t, Ranlib)
+}

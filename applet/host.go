@@ -71,6 +71,8 @@ type Host struct {
 	CPUs CPUs
 	// DiskIO counts what the disks do, for iostat.
 	DiskIO DiskIO
+	// Limits reads the limits of the process, for getconf.
+	Limits Limits
 	// Privs reads the privileges of the process, for setpriv.
 	Privs Privileges
 	// IPC removes the objects of System V IPC and POSIX message queues,

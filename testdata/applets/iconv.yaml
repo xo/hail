@@ -1,0 +1,252 @@
+# The cases of the applet iconv (D51, W327). internal/cmd/appletgolden records
+# the answers of iconv of the GNU C library to them in golden/iconv.yaml.
+cases:
+  - name: to Latin 1
+    args: [iconv, -f, utf8, -t, LATIN1]
+    stdin64: Y2Fmw6kK
+  - name: to Latin 9
+    args: [iconv, -f, UTF-8, -t, ISO-8859-15]
+    stdin64: Y2Fmw6kg4oKsIHgK
+  - name: from Latin 1
+    args: [iconv, -f, iso-8859-1, -t, utf-8]
+    stdin64: Y2Fm6Qo=
+  - name: from CP1252
+    args: [iconv, -f, CP1252, -t, utf-8]
+    stdin64: k2GUIIAK
+  - name: from CP437
+    args: [iconv, -f, CP437, -t, utf-8]
+    stdin64: gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8=
+  - name: from KOI8-R
+    args: [iconv, -f, KOI8-R, -t, utf-8]
+    stdin64: gIGCg4SFhoeIiYqLjI2Oj5CRkpOUlZaXmJmam5ydnp+goaKjpKWmp6ipqqusra6vsLGys7S1tre4ubq7vL2+v8DBwsPExcbHyMnKy8zNzs/Q0dLT1NXW19jZ2tvc3d7f4OHi4+Tl5ufo6err7O3u7/Dx8vP09fb3+Pn6+/z9/v8=
+  - name: from EBCDIC
+    args: [iconv, -f, IBM037, -t, utf-8]
+    stdin64: QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXp7fH1+f4CBgoOEhYaHiImKi4yNjo+QkZKTlJWWl5iZmpucnZ6foKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr/AwcLDxMXGx8jJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7/
+  - name: a byte without a character
+    args: [iconv, -f, CP1252, -t, utf-8]
+    stdin64: YWKBYw==
+  - name: to UTF-16
+    args: [iconv, -f, utf8, -t, utf-16]
+    stdin64: YcOp8J+YgA==
+  - name: to UTF-16BE
+    args: [iconv, -f, utf8, -t, utf-16be]
+    stdin64: YcOp8J+YgA==
+  - name: to UTF-32
+    args: [iconv, -f, utf8, -t, utf-32]
+    stdin64: YcOp8J+YgA==
+  - name: to UCS-2
+    args: [iconv, -f, utf8, -t, ucs-2]
+    stdin64: YcOp8J+YgA==
+  - name: to UCS-4
+    args: [iconv, -f, utf8, -t, ucs-4]
+    stdin64: YcOp8J+YgA==
+  - name: from UTF-16 with a mark in the big order
+    args: [iconv, -f, utf-16, -t, utf8]
+    stdin64: /v8AYQBi
+  - name: from UTF-16 with a mark in the little order
+    args: [iconv, -f, utf-16, -t, utf8]
+    stdin64: //5hAGIA
+  - name: from UTF-16 without a mark
+    args: [iconv, -f, utf-16, -t, utf8]
+    stdin64: YQBiAA==
+  - name: from UTF-16LE with a mark
+    args: [iconv, -f, utf-16le, -t, utf8]
+    stdin64: //5hAGIA
+  - name: from UTF-32 with a mark
+    args: [iconv, -f, utf-32, -t, utf8]
+    stdin64: AAD+/wAAAGE=
+  - name: half of a pair
+    args: [iconv, -f, utf-16le, -t, utf8]
+    stdin64: YQAA2GIA
+  - name: half of a pair at the end
+    args: [iconv, -f, utf-16le, -t, utf8]
+    stdin64: YQAA2A==
+  - name: one byte of UTF-16
+    args: [iconv, -f, utf-16le, -t, utf8]
+    stdin64: YQBi
+  - name: an empty input to UTF-16
+    args: [iconv, -f, utf8, -t, utf-16]
+    stdin64: 
+  - name: an illegal byte
+    args: [iconv, -f, utf8, -t, utf8]
+    stdin64: YWL/Yw==
+  - name: an illegal byte with c
+    args: [iconv, -c, -f, utf8, -t, utf8]
+    stdin64: YWL/Yw==
+  - name: an illegal byte with IGNORE
+    args: [iconv, -f, utf8, -t, utf8//IGNORE]
+    stdin64: YWL/Yw==
+  - name: a character of UTF-16 pairs in UTF-8
+    args: [iconv, -f, utf8, -t, utf8]
+    stdin64: Ye2ggGI=
+  - name: a long form
+    args: [iconv, -f, utf8, -t, utf8]
+    stdin64: YcCAYg==
+  - name: an incomplete character
+    args: [iconv, -f, utf8, -t, utf8]
+    stdin64: YWLD
+  - name: an incomplete character with c
+    args: [iconv, -c, -f, utf8, -t, utf8]
+    stdin64: YWLigg==
+  - name: a character that the set does not have
+    args: [iconv, -f, utf8, -t, latin1]
+    stdin64: Y2Fmw6kg4oKsIHgK
+  - name: that character with c
+    args: [iconv, -c, -f, utf8, -t, latin1]
+    stdin64: Y2Fmw6kg4oKsIHgK
+  - name: that character with IGNORE
+    args: [iconv, -f, utf8, -t, latin1//IGNORE]
+    stdin64: Y2Fmw6kg4oKsIHgK
+  - name: that character with TRANSLIT
+    args: [iconv, -f, utf8, -t, latin1//TRANSLIT]
+    stdin64: Y2Fmw6kg4oKsIHgK
+  - name: similar characters in the locale C
+    args: [iconv, -f, utf8, -t, ascii//TRANSLIT]
+    stdin64: 4oCcYeKAnSDigJMg4oCYYuKAmSDigKYgwr0g4oSiIO+sgSDDnyDDqSDFgSDihpIg4oCiIOKJpCDCsiDml6UK
+  - name: similar characters in a UTF-8 locale
+    args: [iconv, -f, utf8, -t, ascii//TRANSLIT]
+    stdin64: 4oCcYeKAnSDigJMg4oCYYuKAmSDigKYgwr0g4oSiIO+sgSDDnyDDqSDFgSDihpIg4oCiIOKJpCDCsiDml6UK
+    env: ["LC_ALL=C.UTF-8"]
+  - name: the set of the locale C
+    args: [iconv, -f, utf8]
+    stdin64: Y2Fmw6kg4oKsIHgK
+  - name: the set of a UTF-8 locale
+    args: [iconv, -f, latin1]
+    stdin64: Y2Fm6Qo=
+    env: ["LC_ALL=C.UTF-8"]
+  - name: an unknown set to read
+    args: [iconv, -f, nope, -t, utf8]
+    stdin64: 
+  - name: an unknown set to write
+    args: [iconv, -f, utf8, -t, nope]
+    stdin64: 
+  - name: two unknown sets
+    args: [iconv, -f, a, -t, b]
+    stdin64: 
+  - name: an unknown flag
+    args: [iconv, --bogus]
+    stdin64: 
+  - name: a flag without a value
+    args: [iconv, -f]
+    stdin64: 
+  - name: files
+    args: [iconv, -f, latin1, -t, utf8, l1, l1]
+    files:
+      - path: l1
+        data64: Y2Fm6Qo=
+      - path: bad
+        data64: eP8=
+      - path: inc
+        data64: YcM=
+      - path: u8
+        data64: Y2Fmw6kg4oKsIHgK
+  - name: a missing file
+    args: [iconv, -f, latin1, -t, utf8, l1, nx, l1]
+    files:
+      - path: l1
+        data64: Y2Fm6Qo=
+      - path: bad
+        data64: eP8=
+      - path: inc
+        data64: YcM=
+      - path: u8
+        data64: Y2Fmw6kg4oKsIHgK
+  - name: an illegal file before another
+    args: [iconv, -t, utf8, -f, utf8, bad, u8]
+    files:
+      - path: l1
+        data64: Y2Fm6Qo=
+      - path: bad
+        data64: eP8=
+      - path: inc
+        data64: YcM=
+      - path: u8
+        data64: Y2Fmw6kg4oKsIHgK
+  - name: an incomplete file before another
+    args: [iconv, -t, utf8, -f, utf8, inc, u8]
+    files:
+      - path: l1
+        data64: Y2Fm6Qo=
+      - path: bad
+        data64: eP8=
+      - path: inc
+        data64: YcM=
+      - path: u8
+        data64: Y2Fmw6kg4oKsIHgK
+  - name: the names of the files
+    args: [iconv, --verbose, -t, utf8, -f, utf8, u8, u8]
+    files:
+      - path: l1
+        data64: Y2Fm6Qo=
+      - path: bad
+        data64: eP8=
+      - path: inc
+        data64: YcM=
+      - path: u8
+        data64: Y2Fmw6kg4oKsIHgK
+  - name: an output file
+    args: [iconv, -f, latin1, -t, utf8, -o, out, l1]
+    files:
+      - path: l1
+        data64: Y2Fm6Qo=
+      - path: bad
+        data64: eP8=
+      - path: inc
+        data64: YcM=
+      - path: u8
+        data64: Y2Fmw6kg4oKsIHgK
+  - name: an output file for an error
+    args: [iconv, -f, utf8, -t, utf8, -o, out, bad]
+    files:
+      - path: l1
+        data64: Y2Fm6Qo=
+      - path: bad
+        data64: eP8=
+      - path: inc
+        data64: YcM=
+      - path: u8
+        data64: Y2Fmw6kg4oKsIHgK
+  - name: an output file that is the input
+    args: [iconv, -f, latin1, -t, utf8, -o, l1, l1]
+    files:
+      - path: l1
+        data64: Y2Fm6Qo=
+      - path: bad
+        data64: eP8=
+      - path: inc
+        data64: YcM=
+      - path: u8
+        data64: Y2Fmw6kg4oKsIHgK
+  - name: an output file in no folder
+    args: [iconv, -f, latin1, -t, utf8, -o, nx/x, l1]
+    files:
+      - path: l1
+        data64: Y2Fm6Qo=
+      - path: bad
+        data64: eP8=
+      - path: inc
+        data64: YcM=
+      - path: u8
+        data64: Y2Fmw6kg4oKsIHgK
+  - name: an output on the standard output
+    args: [iconv, -f, latin1, -t, utf8, -o, "-", l1]
+    files:
+      - path: l1
+        data64: Y2Fm6Qo=
+      - path: bad
+        data64: eP8=
+      - path: inc
+        data64: YcM=
+      - path: u8
+        data64: Y2Fmw6kg4oKsIHgK
+  - name: two files to UTF-16
+    args: [iconv, -f, utf8, -t, utf-16, u8, u8]
+    files:
+      - path: l1
+        data64: Y2Fm6Qo=
+      - path: bad
+        data64: eP8=
+      - path: inc
+        data64: YcM=
+      - path: u8
+        data64: Y2Fmw6kg4oKsIHgK

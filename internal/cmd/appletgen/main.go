@@ -402,9 +402,10 @@ func versionLine(r row, ref reference) string {
 	case r.Name == "zipinfo":
 		// zipinfo has a release of its own inside UnZip.
 		return "ZipInfo 3.00"
-	case r.Name == "funzip":
-		// funzip takes any flag as a password, and prints no version.
-		return fmt.Sprintf("funzip (UnZip) %s0", ref.Release)
+	case r.Name == "funzip", r.Name == "zipgrep":
+		// funzip takes any flag as a password, and zipgrep any flag as
+		// one of egrep. They print no version.
+		return fmt.Sprintf("%s (UnZip) %s0", r.Name, ref.Release)
 	case r.Reference == "unzip":
 		// UnZip writes its release with two digits after the point, and
 		// then its date and its maintainer, which the manifest does not

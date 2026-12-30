@@ -6464,3 +6464,24 @@ On 2026-12-29 hail got `chronic`, `combine`, `errno`, `ifne`, `isutf8`, `mispipe
 SIGTERM or SIGHUP to `vipe`, `vidir` or `zrun` as a process of its own can leave a temporary file
 (W318). `zrun` of the reference leaves its file too. `chronic` removes the name of its file when it
 makes it, except on Windows.
+
+## W327. The commands that scripts use often: Done
+
+These ten applets are tier F of W321: `diff3`, `getconf`, `iconv`, `ranlib`, `zipgrep`, `whereis`, `locale`,
+`pv`, `gettext` and `ngettext`. [APPLETS.md](APPLETS.md) says what each one does, and what differs from its
+reference.
+
+- `diff3` runs the applet `diff`, which has the argument `---no-directory` of GNU diff now.
+- `applet.Host` has the new part `Limits`, which `getconf` reads. In the shell, it gives the limits of
+  `ulimit`.
+- `iconv` and `gettext` share the character sets of `applets/iconv`.
+- `zipgrep` runs the applet `grep`, and `ranlib` the code of `ar`.
+- The module `golang.org/x/text` was an indirect dependency, and is a direct one now.
+
+Left for later:
+
+- The character sets of East Asia for `iconv`. The tables of `golang.org/x/text` add about 118 KB for
+  Japanese, 123 KB for Korean, 135 KB for simplified Chinese and 246 KB for traditional Chinese.
+- The values of `getconf` for the BSD systems come from their headers and their manuals. Where hail does not
+  know a value, the applet says so.
+- The formats of `pv` (`-F`), and the flags that watch another process (`-d`).

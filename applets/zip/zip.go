@@ -1,5 +1,5 @@
-// Package zip holds the applets unzip, zipinfo and funzip, which follow
-// Info-ZIP UnZip 6.00, and zip, which follows Info-ZIP Zip 3.0 (D47, D51).
+// Package zip holds the applets unzip, zipinfo, funzip and zipgrep, which
+// follow Info-ZIP UnZip 6.00, and zip, which follows Info-ZIP Zip 3.0 (D47, D51).
 // unzip and zip read and write the format with archive/zip. zipinfo, which
 // unzip -Z runs too, reads the central directory itself, because it shows
 // fields that archive/zip does not give.

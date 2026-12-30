@@ -1,0 +1,403 @@
+# The answers of iconv (GNU libc) 2.44 to the cases in testdata/applets/iconv.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: iconv (GNU libc) 2.44
+cases:
+- name: to Latin 1
+  stdout: ""
+  stdout64: Y2Fm6Qo=
+  stderr: ""
+  status: 0
+- name: to Latin 9
+  stdout: ""
+  stdout64: Y2Fm6SCkIHgK
+  stderr: ""
+  status: 0
+- name: from Latin 1
+  stdout: |
+    café
+  stderr: ""
+  status: 0
+- name: from CP1252
+  stdout: |
+    “a” €
+  stderr: ""
+  status: 0
+- name: from CP437
+  stdout: ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ 
+  stderr: ""
+  status: 0
+- name: from KOI8-R
+  stdout: ─│┌┐└┘├┤┬┴┼▀▄█▌▐░▒▓⌠■∙√≈≤≥ ⌡°²·÷═║╒ё╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡Ё╢╣╤╥╦╧╨╩╪╫╬©юабцдефгхийклмнопярстужвьызшэщчъЮАБЦДЕФГХИЙКЛМНОПЯРСТУЖВЬЫЗШЭЩЧЪ
+  stderr: ""
+  status: 0
+- name: from EBCDIC
+  stdout: " \u00a0âäàáãåçñ¢.<(+|&éêëèíîïìß!$*);¬-/ÂÄÀÁÃÅÇÑ¦,%_>?øÉÊËÈÍÎÏÌ`:#@'=\"Øabcdefghi«»ðýþ±°jklmnopqrªºæ¸Æ¤µ~stuvwxyz¡¿ÐÝÞ®^£¥·©§¶¼½¾[]¯¨´×{ABCDEFGHI\u00adôöòóõ}JKLMNOPQR¹ûüùúÿ\\÷STUVWXYZ²ÔÖÒÓÕ0123456789³ÛÜÙÚ\u009f"
+  stderr: ""
+  status: 0
+- name: a byte without a character
+  stdout: ab
+  stderr: "iconv: illegal input sequence at position 2\n"
+  status: 1
+- name: to UTF-16
+  stdout: ""
+  stdout64: //5hAOkAPdgA3g==
+  stderr: ""
+  status: 0
+- name: to UTF-16BE
+  stdout: ""
+  stdout64: AGEA6dg93gA=
+  stderr: ""
+  status: 0
+- name: to UTF-32
+  stdout: ""
+  stdout64: //4AAGEAAADpAAAAAPYBAA==
+  stderr: ""
+  status: 0
+- name: to UCS-2
+  stdout: ""
+  stdout64: YQDpAA==
+  stderr: "iconv: illegal input sequence at position 3\n"
+  status: 1
+- name: to UCS-4
+  stdout: ""
+  stdout64: AAAAYQAAAOkAAfYA
+  stderr: ""
+  status: 0
+- name: from UTF-16 with a mark in the big order
+  stdout: ab
+  stderr: ""
+  status: 0
+- name: from UTF-16 with a mark in the little order
+  stdout: ab
+  stderr: ""
+  status: 0
+- name: from UTF-16 without a mark
+  stdout: ab
+  stderr: ""
+  status: 0
+- name: from UTF-16LE with a mark
+  stdout: ﻿ab
+  stderr: ""
+  status: 0
+- name: from UTF-32 with a mark
+  stdout: a
+  stderr: ""
+  status: 0
+- name: half of a pair
+  stdout: a
+  stderr: "iconv: illegal input sequence at position 2\n"
+  status: 1
+- name: half of a pair at the end
+  stdout: a
+  stderr: "iconv: incomplete character or shift sequence at end of buffer\n"
+  status: 1
+- name: one byte of UTF-16
+  stdout: a
+  stderr: "iconv: incomplete character or shift sequence at end of buffer\n"
+  status: 1
+- name: an empty input to UTF-16
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: an illegal byte
+  stdout: ab
+  stderr: "iconv: illegal input sequence at position 2\n"
+  status: 1
+- name: an illegal byte with c
+  stdout: abc
+  stderr: ""
+  status: 1
+- name: an illegal byte with IGNORE
+  stdout: abc
+  stderr: "iconv: illegal input sequence at position 4\n"
+  status: 1
+- name: a character of UTF-16 pairs in UTF-8
+  stdout: a
+  stderr: "iconv: illegal input sequence at position 1\n"
+  status: 1
+- name: a long form
+  stdout: a
+  stderr: "iconv: illegal input sequence at position 1\n"
+  status: 1
+- name: an incomplete character
+  stdout: ab
+  stderr: "iconv: incomplete character or shift sequence at end of buffer\n"
+  status: 1
+- name: an incomplete character with c
+  stdout: ab
+  stderr: "iconv: incomplete character or shift sequence at end of buffer\n"
+  status: 1
+- name: a character that the set does not have
+  stdout: ""
+  stdout64: Y2Fm6SA=
+  stderr: "iconv: illegal input sequence at position 6\n"
+  status: 1
+- name: that character with c
+  stdout: ""
+  stdout64: Y2Fm6SAgeAo=
+  stderr: ""
+  status: 1
+- name: that character with IGNORE
+  stdout: ""
+  stdout64: Y2Fm6SAgeAo=
+  stderr: "iconv: illegal input sequence at position 12\n"
+  status: 1
+- name: that character with TRANSLIT
+  stdout: ""
+  stdout64: Y2Fm6SBFVVIgeAo=
+  stderr: ""
+  status: 0
+- name: similar characters in the locale C
+  stdout: "\"a\" - 'b' ...  1/2  (TM) fi ss ? ? -> o <= ? ?\n"
+  stderr: ""
+  status: 0
+- name: similar characters in a UTF-8 locale
+  stdout: "\"a\" - 'b' ...  1/2  (TM) fi ss e L -> o <= 2 ?\n"
+  stderr: ""
+  status: 0
+- name: the set of the locale C
+  stdout: caf
+  stderr: "iconv: illegal input sequence at position 3\n"
+  status: 1
+- name: the set of a UTF-8 locale
+  stdout: |
+    café
+  stderr: ""
+  status: 0
+- name: an unknown set to read
+  stdout: ""
+  stderr: "iconv: conversion from `nope' is not supported\nTry `iconv --help' or `iconv --usage' for more information.\n"
+  status: 1
+- name: an unknown set to write
+  stdout: ""
+  stderr: "iconv: conversion to `nope' is not supported\nTry `iconv --help' or `iconv --usage' for more information.\n"
+  status: 1
+- name: two unknown sets
+  stdout: ""
+  stderr: "iconv: conversions from `a' and to `b' are not supported\nTry `iconv --help' or `iconv --usage' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "iconv: unrecognized option '--bogus'\nTry `iconv --help' or `iconv --usage' for more information.\n"
+  status: 64
+- name: a flag without a value
+  stdout: ""
+  stderr: "iconv: option requires an argument -- 'f'\nTry `iconv --help' or `iconv --usage' for more information.\n"
+  status: 64
+- name: files
+  stdout: |
+    café
+    café
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data64: eP8=
+    mode: "644"
+  - path: inc
+    data64: YcM=
+    mode: "644"
+  - path: l1
+    data64: Y2Fm6Qo=
+    mode: "644"
+  - path: u8
+    data: |
+      café € x
+    mode: "644"
+- name: a missing file
+  stdout: |
+    café
+    café
+  stderr: "iconv: cannot open input file `nx': No such file or directory\n"
+  status: 1
+  files:
+  - path: bad
+    data64: eP8=
+    mode: "644"
+  - path: inc
+    data64: YcM=
+    mode: "644"
+  - path: l1
+    data64: Y2Fm6Qo=
+    mode: "644"
+  - path: u8
+    data: |
+      café € x
+    mode: "644"
+- name: an illegal file before another
+  stdout: x
+  stderr: "iconv: illegal input sequence at position 1\n"
+  status: 1
+  files:
+  - path: bad
+    data64: eP8=
+    mode: "644"
+  - path: inc
+    data64: YcM=
+    mode: "644"
+  - path: l1
+    data64: Y2Fm6Qo=
+    mode: "644"
+  - path: u8
+    data: |
+      café € x
+    mode: "644"
+- name: an incomplete file before another
+  stdout: |
+    acafé € x
+  stderr: "iconv: incomplete character or shift sequence at end of buffer\n"
+  status: 1
+  files:
+  - path: bad
+    data64: eP8=
+    mode: "644"
+  - path: inc
+    data64: YcM=
+    mode: "644"
+  - path: l1
+    data64: Y2Fm6Qo=
+    mode: "644"
+  - path: u8
+    data: |
+      café € x
+    mode: "644"
+- name: the names of the files
+  stdout: |
+    café € x
+    café € x
+  stderr: |
+    u8:
+    u8:
+  status: 0
+  files:
+  - path: bad
+    data64: eP8=
+    mode: "644"
+  - path: inc
+    data64: YcM=
+    mode: "644"
+  - path: l1
+    data64: Y2Fm6Qo=
+    mode: "644"
+  - path: u8
+    data: |
+      café € x
+    mode: "644"
+- name: an output file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data64: eP8=
+    mode: "644"
+  - path: inc
+    data64: YcM=
+    mode: "644"
+  - path: l1
+    data64: Y2Fm6Qo=
+    mode: "644"
+  - path: out
+    data: |
+      café
+    mode: "644"
+  - path: u8
+    data: |
+      café € x
+    mode: "644"
+- name: an output file for an error
+  stdout: ""
+  stderr: "iconv: illegal input sequence at position 1\n"
+  status: 1
+  files:
+  - path: bad
+    data64: eP8=
+    mode: "644"
+  - path: inc
+    data64: YcM=
+    mode: "644"
+  - path: l1
+    data64: Y2Fm6Qo=
+    mode: "644"
+  - path: out
+    data: x
+    mode: "644"
+  - path: u8
+    data: |
+      café € x
+    mode: "644"
+- name: an output file that is the input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data64: eP8=
+    mode: "644"
+  - path: inc
+    data64: YcM=
+    mode: "644"
+  - path: l1
+    data: |
+      café
+    mode: "644"
+  - path: u8
+    data: |
+      café € x
+    mode: "644"
+- name: an output file in no folder
+  stdout: ""
+  stderr: "iconv: cannot open output file: No such file or directory\n"
+  status: 1
+  files:
+  - path: bad
+    data64: eP8=
+    mode: "644"
+  - path: inc
+    data64: YcM=
+    mode: "644"
+  - path: l1
+    data64: Y2Fm6Qo=
+    mode: "644"
+  - path: u8
+    data: |
+      café € x
+    mode: "644"
+- name: an output on the standard output
+  stdout: |
+    café
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data64: eP8=
+    mode: "644"
+  - path: inc
+    data64: YcM=
+    mode: "644"
+  - path: l1
+    data64: Y2Fm6Qo=
+    mode: "644"
+  - path: u8
+    data: |
+      café € x
+    mode: "644"
+- name: two files to UTF-16
+  stdout: ""
+  stdout64: //5jAGEAZgDpACAArCAgAHgACgBjAGEAZgDpACAArCAgAHgACgA=
+  stderr: ""
+  status: 0
+  files:
+  - path: bad
+    data64: eP8=
+    mode: "644"
+  - path: inc
+    data64: YcM=
+    mode: "644"
+  - path: l1
+    data64: Y2Fm6Qo=
+    mode: "644"
+  - path: u8
+    data: |
+      café € x
+    mode: "644"

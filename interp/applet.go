@@ -333,7 +333,26 @@ func (s *Shell) appletHost() applet.Host {
 	if s.fam.system != nil {
 		h.System = s.fam.system
 	}
+	if len(s.limits) > 0 {
+		h.Limits = shellLimits{set: s.limits, system: h.Limits}
+	}
 	return h
+}
+
+// shellLimits gives an applet the limits that ulimit set in the shell, which
+// the process of the shell does not have (D7), and those of the system for the
+// other resources.
+type shellLimits struct {
+	set    map[byte]rlimit
+	system applet.Limits
+}
+
+// Limit returns the soft limit of the resource r.
+func (l shellLimits) Limit(r applet.Resource) (uint64, error) {
+	if v, ok := l.set[byte(r)]; ok {
+		return v.soft, nil
+	}
+	return l.system.Limit(r)
 }
 
 // hostName returns the name of the host: the one of Config.System when it

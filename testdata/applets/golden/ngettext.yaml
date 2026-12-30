@@ -1,0 +1,602 @@
+# The answers of ngettext (GNU gettext-runtime) 1.0 to the cases in testdata/applets/ngettext.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ngettext (GNU gettext-runtime) 1.0
+cases:
+- name: one
+  stdout: eine Datei
+  stderr: ""
+  status: 0
+- name: more
+  stdout: "%d Dateien"
+  stderr: ""
+  status: 0
+- name: a domain
+  stdout: "%d Dateien"
+  stderr: ""
+  status: 0
+- name: a domain as a flag
+  stdout: "%d Dateien"
+  stderr: ""
+  status: 0
+- name: a domain that is not there
+  stdout: "%d files"
+  stderr: ""
+  status: 0
+- name: a context
+  stdout: "%d Akten"
+  stderr: ""
+  status: 0
+- name: another plural
+  stdout: "%d Dateien"
+  stderr: ""
+  status: 0
+- name: a message without a plural
+  stdout: ja
+  stderr: ""
+  status: 0
+- name: no translation for one
+  stdout: x
+  stderr: ""
+  status: 0
+- name: no translation for more
+  stdout: "y"
+  stderr: ""
+  status: 0
+- name: escapes
+  stdout: |
+    b
+  stderr: ""
+  status: 0
+- name: escapes for one
+  stdout: ""
+  stdout64: eAl5
+  stderr: ""
+  status: 0
+- name: escapes for a translation
+  stdout: eine Datei
+  stderr: ""
+  status: 0
+- name: a stop
+  stdout: "a\\c b"
+  stderr: ""
+  status: 0
+- name: a flag after the operands
+  stdout: b
+  stderr: ""
+  status: 0
+- name: Russian for '0'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '1'
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: Russian for '2'
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: Russian for '4'
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: Russian for '5'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '11'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '14'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '21'
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: Russian for '22'
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: Russian for '25'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '111'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '112'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '121'
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: Russian for 'abc'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '-1'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '1x'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for ' 1'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '+21'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '021'
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: Russian for '0x15'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for ''
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '18446744073709551616'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '18446744073709551615'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: Russian for '1.5'
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n==99; for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n==99; for 1
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n==99; for 2
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n==99; for 3
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n==99; for z
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n; for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n; for 1
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n; for 2
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n; for 3
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n; for z
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=5/n; for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=5/n; for 1
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=5/n; for 2
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=5/n; for 3
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=5/n; for z
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=5%n; for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=5%n; for 1
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=5%n; for 2
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=5%n; for 3
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=5%n; for z
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n +; for 0
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n +; for 1
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n +; for 2
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n +; for 3
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n +; for z
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms  for 0
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms  for 1
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms  for 2
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms  for 3
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms  for z
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=2; plural=n; for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=2; plural=n; for 1
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=2; plural=n; for 2
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=2; plural=n; for 3
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=2; plural=n; for z
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=9; plural=n; for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=9; plural=n; for 1
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=9; plural=n; for 2
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=9; plural=n; for 3
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=9; plural=n; for z
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n-1; for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n-1; for 1
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n-1; for 2
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n-1; for 3
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n-1; for z
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms plural=n; nplurals=3; for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms plural=n; nplurals=3; for 1
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms plural=n; nplurals=3; for 2
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms plural=n; nplurals=3; for 3
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms plural=n; nplurals=3; for z
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=!!n+(n>2?1:0); for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=!!n+(n>2?1:0); for 1
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=!!n+(n>2?1:0); for 2
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=!!n+(n>2?1:0); for 3
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=!!n+(n>2?1:0); for z
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: "the forms nplurals=3; plural=n ? 1 : 2 junk; for 0"
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: "the forms nplurals=3; plural=n ? 1 : 2 junk; for 1"
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: "the forms nplurals=3; plural=n ? 1 : 2 junk; for 2"
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: "the forms nplurals=3; plural=n ? 1 : 2 junk; for 3"
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: "the forms nplurals=3; plural=n ? 1 : 2 junk; for z"
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n>1?n>2?0:1:2; for 0
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n>1?n>2?0:1:2; for 1
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n>1?n>2?0:1:2; for 2
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n>1?n>2?0:1:2; for 3
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n>1?n>2?0:1:2; for z
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=7-3-n*2; for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=7-3-n*2; for 1
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=7-3-n*2; for 2
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=7-3-n*2; for 3
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=7-3-n*2; for z
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n<2==1; for 0
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n<2==1; for 1
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n<2==1; for 2
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n<2==1; for 3
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n<2==1; for z
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n&&1||0; for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n&&1||0; for 1
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n&&1||0; for 2
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n&&1||0; for 3
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n&&1||0; for z
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=x; plural=n; for 0
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=x; plural=n; for 1
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=x; plural=n; for 2
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=x; plural=n; for 3
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=x; plural=n; for z
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=(n; for 0
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=(n; for 1
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=(n; for 2
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=(n; for 3
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=(n; for z
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n||5/0; for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n||5/0; for 1
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n||5/0; for 2
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n||5/0; for 3
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n||5/0; for z
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=-n; for 0
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=-n; for 1
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=-n; for 2
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=-n; for 3
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=-n; for z
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n%3 for 0
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n%3 for 1
+  stdout: "1"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n%3 for 2
+  stdout: "2"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n%3 for 3
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: the forms nplurals=3; plural=n%3 for z
+  stdout: "0"
+  stderr: ""
+  status: 0
+- name: no operand
+  stdout: ""
+  stderr: "ngettext: missing arguments\n"
+  status: 1
+- name: two operands
+  stdout: ""
+  stderr: "ngettext: missing arguments\n"
+  status: 1
+- name: five operands
+  stdout: ""
+  stderr: "ngettext: too many arguments\n"
+  status: 1
+- name: the flag n
+  stdout: ""
+  stderr: "ngettext: invalid option -- 'n'\nTry 'ngettext --help' for more information.\n"
+  status: 1
+- name: the flag s
+  stdout: ""
+  stderr: "ngettext: invalid option -- 's'\nTry 'ngettext --help' for more information.\n"
+  status: 1

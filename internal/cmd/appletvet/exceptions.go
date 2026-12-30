@@ -178,9 +178,9 @@ var hail = &policy{
 		},
 		{
 			pkg:    "github.com/xo/hail/applet",
-			files:  []string{"socketlimit_unix.go"},
+			files:  []string{"limits_unix.go", "socketlimit_unix.go"},
 			rules:  []string{"system", "import"},
-			reason: "the limit of open files of the process is an optional part of the Sockets of Host, for an applet that opens many sockets at once (D49, W265)",
+			reason: "the limits of the process are the part Limits of Host, for getconf (W327), and the limit of open files is an optional part of its Sockets, for an applet that opens many sockets at once (D49, W265)",
 		},
 		{
 			pkg: "github.com/xo/hail/applet",

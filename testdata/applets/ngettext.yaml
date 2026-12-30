@@ -1,0 +1,1772 @@
+# The cases of the applet ngettext (D51, W327). internal/cmd/appletgolden records
+# the answers of GNU gettext-runtime 1.0 to them in golden/ngettext.yaml. The
+# catalogs are made for these cases.
+cases:
+  - name: 'one'
+    args: [ngettext, "one file", "%d files", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'more'
+    args: [ngettext, "one file", "%d files", "5"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'a domain'
+    args: [ngettext, "t", "one file", "%d files", "5"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'a domain as a flag'
+    args: [ngettext, "-d", "t", "one file", "%d files", "5"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'a domain that is not there'
+    args: [ngettext, "u", "one file", "%d files", "5"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'a context'
+    args: [ngettext, "-c", "disk", "one file", "%d files", "5"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'another plural'
+    args: [ngettext, "one file", "other", "5"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'a message without a plural'
+    args: [ngettext, "yes", "z", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'no translation for one'
+    args: [ngettext, "x", "y", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'no translation for more'
+    args: [ngettext, "x", "y", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'escapes'
+    args: [ngettext, "-e", "x\\ty", "b\\n", "5"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'escapes for one'
+    args: [ngettext, "-e", "x\\ty", "b\\n", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'escapes for a translation'
+    args: [ngettext, "-e", "one\\040file", "z", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'a stop'
+    args: [ngettext, "-e", "a\\c b", "z", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'a flag after the operands'
+    args: [ngettext, "a", "b", "-e"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAAIAAAAHAAAAFwAAAAAAAAAnAAAAAAAAACcAAAAFgAAAJ0AAAAIAAAAtAAAAAUAAAC9AAAACQAAAMMAAAARAAAAzQAAAAgAAADfAAAAAwAAAOgAAABTAAAA7AAAABIAAABAAQAACAAAAFMBAAAGAAAAXAEAAAcAAABjAQAAFQAAAGsBAAAIAAAAgQEAAAIAAACKAQAAAGRpc2sEb25lIGZpbGUAJWQgZmlsZXMAZ29vZCBieWUAbGluZQoAbWVudQRvcGVuAG9uZSBmaWxlACVkIGZpbGVzAHRhYgloZXJlAHllcwBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9KG4gIT0gMSk7CgBlaW5lIEFrdGUAJWQgQWt0ZW4AdHNjaMO8w58AWmVpbGUKAMOWZmZuZW4AZWluZSBEYXRlaQAlZCBEYXRlaWVuAFRhYgloaWVyAGphAA==}
+  - name: 'Russian for ''0'''
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''1'''
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''2'''
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''4'''
+    args: [ngettext, "a", "b", "4"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''5'''
+    args: [ngettext, "a", "b", "5"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''11'''
+    args: [ngettext, "a", "b", "11"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''14'''
+    args: [ngettext, "a", "b", "14"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''21'''
+    args: [ngettext, "a", "b", "21"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''22'''
+    args: [ngettext, "a", "b", "22"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''25'''
+    args: [ngettext, "a", "b", "25"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''111'''
+    args: [ngettext, "a", "b", "111"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''112'''
+    args: [ngettext, "a", "b", "112"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''121'''
+    args: [ngettext, "a", "b", "121"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''abc'''
+    args: [ngettext, "a", "b", "abc"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''-1'''
+    args: [ngettext, "a", "b", "-1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''1x'''
+    args: [ngettext, "a", "b", "1x"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for '' 1'''
+    args: [ngettext, "a", "b", " 1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''+21'''
+    args: [ngettext, "a", "b", "+21"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''021'''
+    args: [ngettext, "a", "b", "021"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''0x15'''
+    args: [ngettext, "a", "b", "0x15"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for '''''
+    args: [ngettext, "a", "b", ""]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''18446744073709551616'''
+    args: [ngettext, "a", "b", "18446744073709551616"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''18446744073709551615'''
+    args: [ngettext, "a", "b", "18446744073709551615"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'Russian for ''1.5'''
+    args: [ngettext, "a", "b", "1.5"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAACdAAAAQQAAAAUAAADfAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG4lMTA9PTEgJiYgbiUxMDAhPTExID8gMCA6IG4lMTA+PTIgJiYgbiUxMDw9NCAmJiAobiUxMDA8MTAgfHwgbiUxMDA+PTIwKSA/IDEgOiAyKTsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n==99; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABQAAAAQQAAAAUAAACSAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bj09OTk7CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n==99; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABQAAAAQQAAAAUAAACSAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bj09OTk7CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n==99; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABQAAAAQQAAAAUAAACSAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bj09OTk7CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n==99; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABQAAAAQQAAAAUAAACSAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bj09OTk7CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n==99; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABQAAAAQQAAAAUAAACSAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bj09OTk7CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=5/n; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9NS9uOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=5/n; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9NS9uOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=5/n; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9NS9uOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=5/n; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9NS9uOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=5/n; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9NS9uOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=5%n; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9NSVuOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=5%n; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9NSVuOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=5%n; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9NSVuOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=5%n; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9NSVuOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=5%n; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9NSVuOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n +; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biArOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n +; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biArOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n +; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biArOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n +; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biArOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n +; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biArOwoAMAAxADIA}
+  - name: 'the forms  for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAAAoAAAAQQAAAAUAAABqAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKADAAMQAyAA==}
+  - name: 'the forms  for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAAAoAAAAQQAAAAUAAABqAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKADAAMQAyAA==}
+  - name: 'the forms  for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAAAoAAAAQQAAAAUAAABqAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKADAAMQAyAA==}
+  - name: 'the forms  for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAAAoAAAAQQAAAAUAAABqAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKADAAMQAyAA==}
+  - name: 'the forms  for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAAAoAAAAQQAAAAUAAABqAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKADAAMQAyAA==}
+  - name: 'the forms nplurals=2; plural=n; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=2; plural=n; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=2; plural=n; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=2; plural=n; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=2; plural=n; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0yOyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=9; plural=n; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz05OyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=9; plural=n; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz05OyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=9; plural=n; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz05OyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=9; plural=n; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz05OyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=9; plural=n; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz05OyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n-1; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bi0xOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n-1; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bi0xOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n-1; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bi0xOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n-1; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bi0xOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n-1; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABOAAAAQQAAAAUAAACQAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bi0xOwoAMAAxADIA}
+  - name: 'the forms plural=n; nplurals=3; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBwbHVyYWw9bjsgbnBsdXJhbHM9MzsKADAAMQAyAA==}
+  - name: 'the forms plural=n; nplurals=3; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBwbHVyYWw9bjsgbnBsdXJhbHM9MzsKADAAMQAyAA==}
+  - name: 'the forms plural=n; nplurals=3; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBwbHVyYWw9bjsgbnBsdXJhbHM9MzsKADAAMQAyAA==}
+  - name: 'the forms plural=n; nplurals=3; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBwbHVyYWw9bjsgbnBsdXJhbHM9MzsKADAAMQAyAA==}
+  - name: 'the forms plural=n; nplurals=3; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBwbHVyYWw9bjsgbnBsdXJhbHM9MzsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=!!n+(n>2?1:0); for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABYAAAAQQAAAAUAAACaAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9ISFuKyhuPjI/MTowKTsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=!!n+(n>2?1:0); for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABYAAAAQQAAAAUAAACaAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9ISFuKyhuPjI/MTowKTsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=!!n+(n>2?1:0); for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABYAAAAQQAAAAUAAACaAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9ISFuKyhuPjI/MTowKTsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=!!n+(n>2?1:0); for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABYAAAAQQAAAAUAAACaAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9ISFuKyhuPjI/MTowKTsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=!!n+(n>2?1:0); for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABYAAAAQQAAAAUAAACaAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9ISFuKyhuPjI/MTowKTsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n ? 1 : 2 junk; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABZAAAAQQAAAAUAAACbAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biA/IDEgOiAyIGp1bms7CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n ? 1 : 2 junk; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABZAAAAQQAAAAUAAACbAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biA/IDEgOiAyIGp1bms7CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n ? 1 : 2 junk; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABZAAAAQQAAAAUAAACbAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biA/IDEgOiAyIGp1bms7CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n ? 1 : 2 junk; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABZAAAAQQAAAAUAAACbAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biA/IDEgOiAyIGp1bms7CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n ? 1 : 2 junk; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABZAAAAQQAAAAUAAACbAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biA/IDEgOiAyIGp1bms7CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n>1?n>2?0:1:2; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABYAAAAQQAAAAUAAACaAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bj4xP24+Mj8wOjE6MjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n>1?n>2?0:1:2; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABYAAAAQQAAAAUAAACaAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bj4xP24+Mj8wOjE6MjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n>1?n>2?0:1:2; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABYAAAAQQAAAAUAAACaAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bj4xP24+Mj8wOjE6MjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n>1?n>2?0:1:2; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABYAAAAQQAAAAUAAACaAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bj4xP24+Mj8wOjE6MjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n>1?n>2?0:1:2; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABYAAAAQQAAAAUAAACaAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bj4xP24+Mj8wOjE6MjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=7-3-n*2; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABSAAAAQQAAAAUAAACUAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9Ny0zLW4qMjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=7-3-n*2; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABSAAAAQQAAAAUAAACUAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9Ny0zLW4qMjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=7-3-n*2; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABSAAAAQQAAAAUAAACUAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9Ny0zLW4qMjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=7-3-n*2; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABSAAAAQQAAAAUAAACUAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9Ny0zLW4qMjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=7-3-n*2; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABSAAAAQQAAAAUAAACUAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9Ny0zLW4qMjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n<2==1; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABRAAAAQQAAAAUAAACTAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bjwyPT0xOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n<2==1; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABRAAAAQQAAAAUAAACTAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bjwyPT0xOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n<2==1; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABRAAAAQQAAAAUAAACTAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bjwyPT0xOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n<2==1; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABRAAAAQQAAAAUAAACTAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bjwyPT0xOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n<2==1; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABRAAAAQQAAAAUAAACTAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bjwyPT0xOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n&&1||0; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABSAAAAQQAAAAUAAACUAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biYmMXx8MDsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n&&1||0; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABSAAAAQQAAAAUAAACUAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biYmMXx8MDsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n&&1||0; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABSAAAAQQAAAAUAAACUAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biYmMXx8MDsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n&&1||0; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABSAAAAQQAAAAUAAACUAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biYmMXx8MDsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=n&&1||0; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABSAAAAQQAAAAUAAACUAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biYmMXx8MDsKADAAMQAyAA==}
+  - name: 'the forms nplurals=x; plural=n; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz14OyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=x; plural=n; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz14OyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=x; plural=n; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz14OyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=x; plural=n; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz14OyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=x; plural=n; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABMAAAAQQAAAAUAAACOAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz14OyBwbHVyYWw9bjsKADAAMQAyAA==}
+  - name: 'the forms nplurals=3; plural=(n; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG47CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=(n; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG47CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=(n; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG47CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=(n; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG47CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=(n; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9KG47CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n||5/0; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABRAAAAQQAAAAUAAACTAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bnx8NS8wOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n||5/0; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABRAAAAQQAAAAUAAACTAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bnx8NS8wOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n||5/0; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABRAAAAQQAAAAUAAACTAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bnx8NS8wOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n||5/0; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABRAAAAQQAAAAUAAACTAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bnx8NS8wOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=n||5/0; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABRAAAAQQAAAAUAAACTAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9bnx8NS8wOwoAMAAxADIA}
+  - name: 'the forms nplurals=3; plural=-n; for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9LW47CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=-n; for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9LW47CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=-n; for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9LW47CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=-n; for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9LW47CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=-n; for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9LW47CgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n%3 for 0'
+    args: [ngettext, "a", "b", "0"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biUzCgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n%3 for 1'
+    args: [ngettext, "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biUzCgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n%3 for 2'
+    args: [ngettext, "a", "b", "2"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biUzCgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n%3 for 3'
+    args: [ngettext, "a", "b", "3"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biUzCgAwADEAMgA=}
+  - name: 'the forms nplurals=3; plural=n%3 for z'
+    args: [ngettext, "a", "b", "z"]
+    notree: true
+    env:
+      - 'LC_ALL=en_US.UTF-8'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+    files:
+      - {path: 'de', dir: true}
+      - {path: 'de/LC_MESSAGES', dir: true}
+      - {path: 'de/LC_MESSAGES/t.mo', data64: 3hIElQAAAAACAAAAHAAAACwAAAAAAAAAPAAAAAAAAAA8AAAAAwAAAD0AAABNAAAAQQAAAAUAAACPAAAAAGEAYgBDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9VVRGLTgKUGx1cmFsLUZvcm1zOiBucGx1cmFscz0zOyBwbHVyYWw9biUzCgAwADEAMgA=}
+  - name: 'no operand'
+    args: [ngettext]
+    notree: true
+    env:
+      - 'LC_ALL=C'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+  - name: 'two operands'
+    args: [ngettext, "a", "b"]
+    notree: true
+    env:
+      - 'LC_ALL=C'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+  - name: 'five operands'
+    args: [ngettext, "a", "b", "c", "d", "e"]
+    notree: true
+    env:
+      - 'LC_ALL=C'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+  - name: 'the flag n'
+    args: [ngettext, "-n", "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=C'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'
+  - name: 'the flag s'
+    args: [ngettext, "-s", "a", "b", "1"]
+    notree: true
+    env:
+      - 'LC_ALL=C'
+      - 'LANGUAGE=de'
+      - 'TEXTDOMAIN=t'
+      - 'TEXTDOMAINDIR=.'

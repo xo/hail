@@ -459,6 +459,9 @@ var allowImports = set(
 	// process, and the applet hides each one with a function that reads
 	// the invocation. The applet calls timefmt only with a zone.
 	"github.com/itchyny/gojq", "github.com/itchyny/timefmt-go",
+	// the decompositions of Unicode, for iconv (W327). The package is in
+	// every build of hail through net/http, and only computes.
+	"golang.org/x/text/unicode/norm",
 	// the keys, the certificates and the agent of OpenSSH, for ssh-keygen,
 	// ssh-add and ssh-agent. Each package only computes, and takes its
 	// randomness from crypto/rand.
