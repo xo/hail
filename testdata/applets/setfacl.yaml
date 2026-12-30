@@ -1,0 +1,81 @@
+# The cases of the applet setfacl (D51). internal/cmd/appletgolden records
+# the answers of setfacl of acl to them in golden/setfacl.yaml. The tree after
+# a run holds the ACLs as Linux stores them.
+cases:
+  - name: set entries
+    skiprealos: &linux
+      windows: "Windows has no ACLs of POSIX"
+      darwin: "macOS has no ACLs of POSIX"
+      openbsd: "OpenBSD has no ACLs"
+      freebsd: "the attributes of the ACLs are only on Linux"
+      netbsd: "the attributes of the ACLs are only on Linux"
+    args: [setfacl, -m, "u:44002:rwx,u:44001:r,g:44001:-,o::0", f]
+    files: &f
+      - {path: f, data: x, mode: "654"}
+  - {name: set the mask, skiprealos: *linux, args: [setfacl, -m, "u:44001:rwx,m::r", f], files: *f}
+  - {name: compute the mask, skiprealos: *linux, args: [setfacl, --mask, -m, "u:44001:rwx,m::r", f], files: *f}
+  - {name: keep the mask, skiprealos: *linux, args: [setfacl, -n, -m, "u:44001:rwx", f], files: *f}
+  - name: a mask that does not change
+    skiprealos: *linux
+    args: [setfacl, -n, -m, "u:44002:rw", f]
+    files: &acl
+      - path: f
+        data: x
+        mode: "640"
+        xattrs: [{name: system.posix_acl_access, value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAAAP////8=}]
+  - {name: remove an entry, skiprealos: *linux, args: [setfacl, -x, "u:44001", f], files: *acl}
+  - {name: remove an entry and the mask, skiprealos: *linux, args: [setfacl, -x, "u:44001,m", f], files: *acl}
+  - {name: remove the mask that an entry needs, skiprealos: *linux, args: [setfacl, -x, m, f], files: *acl}
+  - {name: remove the owner, args: [setfacl, -x, u, f], files: *f, skiprealos: *linux}
+  - {name: remove all, skiprealos: *linux, args: [setfacl, -b, f], files: *acl}
+  - {name: replace the ACL, skiprealos: *linux, args: [setfacl, --set, "u::rw,g::r,o::-,g:44001:x", f], files: *acl}
+  - {name: replace the ACL without an owner, skiprealos: *linux, args: [setfacl, --set, "u:44001:r", f], files: *acl}
+  - {name: a default ACL, skiprealos: *linux, args: [setfacl, -m, "d:u:44001:rwX", d], files: &d [{path: d, dir: true}]}
+  - {name: a default ACL with -d, skiprealos: *linux, args: [setfacl, -d, -m, "u:44001:rwX,g::-", d], files: *d}
+  - {name: a default ACL of a file, args: [setfacl, -m, "d:u:44001:r", f], files: *f, skiprealos: *linux}
+  - name: remove the default ACL
+    skiprealos: *linux
+    args: [setfacl, -k, d]
+    files:
+      - path: d
+        dir: true
+        xattrs: [{name: system.posix_acl_default, value64: AgAAAAEABwD/////BAAFAP////8IAAcA4qsAABAABQD/////IAAAAP////8=}]
+  - name: the right to execute for a directory
+    skiprealos: *linux
+    args: [setfacl, -R, -m, "u:44001:rX", d]
+    files: &tree
+      - {path: d, dir: true}
+      - {path: d/f, data: x, mode: "644"}
+      - {path: d/x, data: x, mode: "744"}
+      - {path: d/l, link: ../g}
+      - {path: g, data: x}
+  - {name: a tree with the links, skiprealos: *linux, args: [setfacl, -RL, -m, "u:44001:r", d], files: *tree}
+  - {name: a default ACL for the directories of a tree, skiprealos: *linux, args: [setfacl, -R, -m, "d:u:44001:r", d], files: *tree}
+  - {name: a link with -P, args: [setfacl, -P, -m, "u:44001:r", d/l], files: *tree, skiprealos: *linux}
+  - {name: a test, args: [setfacl, --test, -m, "u:44001:r,d:g:44001:rx", f, d], files: [{path: f, data: x}, {path: d, dir: true}], skiprealos: *linux}
+  - {name: a test without a change, args: [setfacl, --test, -m, "u::rw", f], files: *f, skiprealos: *linux}
+  - name: entries of a file
+    skiprealos: *linux
+    args: [setfacl, -M, acl, f]
+    files:
+      - {path: f, data: x}
+      - {path: acl, data: "# a comment\n\nuser:44001:rwx\t#effective:r--\n  g:44001:5  # more\nm::r"}
+  - {name: entries of the standard input, skiprealos: *linux, args: [setfacl, -X, "-", f], stdin: "u:44001\n", files: *acl}
+  - {name: a line that is wrong, args: [setfacl, -M, "-", f], stdin: "u:44001:r\nu:44001\n", files: *f}
+  - {name: a file of entries that is not there, args: [setfacl, -M, no, f], files: *f}
+  - {name: an entry that is wrong, args: [setfacl, -m, "u:44001:r,u:44002:q", f], files: *f}
+  - {name: rights that are missing, args: [setfacl, -m, "u:44001", f], files: *f}
+  - {name: a user that is not there, args: [setfacl, -m, "u:no such user:r", f], files: *f}
+  - {name: two groups of files, skiprealos: *linux, args: [setfacl, -m, "u:44001:r", f, -m, "g:44001:r", g], files: [{path: f, data: x}, {path: g, data: x}]}
+  - {name: an error in a later group, skiprealos: *linux, args: [setfacl, -m, "u:44001:r", f, -m, "q:44001:r", g], files: [{path: f, data: x}, {path: g, data: x}]}
+  - {name: a file that is not there, args: [setfacl, -m, "u:44001:r", no, f], files: *f, skiprealos: *linux}
+  - {name: restore, skiprealos: *linux, args: [setfacl, --restore=dump], files: &dump [{path: f, data: x}, {path: d, dir: true}, {path: d/l, link: ../f}, {path: dump, data: "# file: f\n# flags: ss-\nuser::rwx\nuser:44001:r--\ngroup::r-x\nmask::r-x\nother::r-x\n\n# file: d\nuser::rwx\ngroup::---\nother::---\ndefault:user::rwx\ndefault:user:44001:rwx\ndefault:group::---\ndefault:mask::rwx\ndefault:other::---\n"}]}
+  - {name: restore through a link, skiprealos: *linux, args: [setfacl, --restore=-], stdin: "# file: d/l\nuser::rwx\ngroup::---\nother::---\n", files: *dump}
+  - {name: restore through a link with -P, args: [setfacl, -P, --restore=-], stdin: "# file: d/l\nuser::rwx\ngroup::---\nother::---\n\n# file: f\nuser::rwx\ngroup::---\nother::---\n", files: *dump, skiprealos: *linux}
+  - {name: restore a line that is wrong, args: [setfacl, --restore=dump], files: [{path: f, data: x}, {path: dump, data: "# file: f\nuser::rwx\nq\n"}]}
+  - {name: restore without a name, args: [setfacl, --restore=dump], files: [{path: dump, data: "# owner: 0\nuser::rwx\n"}]}
+  - {name: restore a file that is not there, args: [setfacl, -P, --restore=-], stdin: "# file: no\nuser::rwx\ngroup::---\nother::---\n"}
+  - {name: restore with a file, args: [setfacl, --restore=dump, f]}
+  - {name: no operand, args: [setfacl]}
+  - {name: no entries, args: [setfacl, f], files: *f}
+  - {name: a flag that is not there, args: [setfacl, -Z, f]}

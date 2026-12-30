@@ -241,6 +241,12 @@ func (d *osDir) Rename(oldname, newname string) error {
 
 // Chmod sets the mode of the entry name. It fails on a symbolic link.
 func (d *osDir) Chmod(name string, mode fs.FileMode) error {
+	if name == "." {
+		if err := unix.Fchmod(d.fd, unixMode(mode)); err != nil {
+			return &fs.PathError{Op: "chmod", Path: name, Err: err}
+		}
+		return nil
+	}
 	if err := element("chmod", name); err != nil {
 		return err
 	}
@@ -251,7 +257,13 @@ func (d *osDir) Chmod(name string, mode fs.FileMode) error {
 	if info.Mode()&fs.ModeSymlink != 0 {
 		return &fs.PathError{Op: "chmod", Path: name, Err: unix.ELOOP}
 	}
-	if err := unix.Fchmodat(d.fd, name, unixMode(mode), 0); err != nil {
+	// The flag keeps the change off the target of a link that another user
+	// puts here after the call of Lstat. Linux has it since release 6.6.
+	err = unix.Fchmodat(d.fd, name, unixMode(mode), unix.AT_SYMLINK_NOFOLLOW)
+	if err == unix.EOPNOTSUPP {
+		err = unix.Fchmodat(d.fd, name, unixMode(mode), 0)
+	}
+	if err != nil {
 		return &fs.PathError{Op: "chmod", Path: name, Err: err}
 	}
 	return nil
@@ -259,6 +271,12 @@ func (d *osDir) Chmod(name string, mode fs.FileMode) error {
 
 // Lchown sets the owner and the group of the entry name.
 func (d *osDir) Lchown(name string, uid, gid int) error {
+	if name == "." {
+		if err := unix.Fchown(d.fd, uid, gid); err != nil {
+			return &fs.PathError{Op: "lchown", Path: name, Err: err}
+		}
+		return nil
+	}
 	if err := element("lchown", name); err != nil {
 		return err
 	}

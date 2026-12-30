@@ -1,0 +1,263 @@
+# The answers of getfacl 2.4.0 to the cases in testdata/applets/getfacl.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: getfacl 2.4.0
+cases:
+- name: a file without an ACL
+  stdout: |+
+    user::rw-
+    group::r--
+    other::---
+    
+    user::rwx
+    group::r-x
+    other::r-x
+
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "640"
+- name: the ACLs of a file and a directory
+  stdout: "user::rw-\nuser:44001:rwx\t#effective:r--\ngroup::r-x\t#effective:r--\nmask::r--\nother::---\n\nuser::rwx\ngroup::r-x\nother::r-x\ndefault:user::rwx\ndefault:group::r-x\ndefault:group:44002:rwx\t#effective:r-x\ndefault:mask::r-x\ndefault:other::---\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_default
+      value64: AgAAAAEABwD/////BAAFAP////8IAAcA4qsAABAABQD/////IAAAAP////8=
+  - path: f
+    data: x
+    mode: "640"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAAAP////8=
+- name: the access ACL
+  stdout: "user::rw-\nuser:44001:rwx\t#effective:r--\ngroup::r-x\t#effective:r--\nmask::r--\nother::---\n\nuser::rwx\ngroup::r-x\nother::r-x\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_default
+      value64: AgAAAAEABwD/////BAAFAP////8IAAcA4qsAABAABQD/////IAAAAP////8=
+  - path: f
+    data: x
+    mode: "640"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAAAP////8=
+- name: the default ACL
+  stdout: "user::rwx\ngroup::r-x\ngroup:44002:rwx\t#effective:r-x\nmask::r-x\nother::---\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_default
+      value64: AgAAAAEABwD/////BAAFAP////8IAAcA4qsAABAABQD/////IAAAAP////8=
+  - path: f
+    data: x
+    mode: "640"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAAAP////8=
+- name: both
+  stdout: "user::rw-\nuser:44001:rwx\t#effective:r--\ngroup::r-x\t#effective:r--\nmask::r--\nother::---\n\nuser::rwx\ngroup::r-x\nother::r-x\ndefault:user::rwx\ndefault:group::r-x\ndefault:group:44002:rwx\t#effective:r-x\ndefault:mask::r-x\ndefault:other::---\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_default
+      value64: AgAAAAEABwD/////BAAFAP////8IAAcA4qsAABAABQD/////IAAAAP////8=
+  - path: f
+    data: x
+    mode: "640"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAAAP////8=
+- name: all effective rights
+  stdout: "user::rw-\nuser:44001:rwx\t#effective:r--\ngroup::r-x\t#effective:r--\nmask::r--\nother::---\n\nuser::rwx\ngroup::r-x\nother::r-x\ndefault:user::rwx\ndefault:group::r-x\t#effective:r-x\ndefault:group:44002:rwx\t#effective:r-x\ndefault:mask::r-x\ndefault:other::---\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_default
+      value64: AgAAAAEABwD/////BAAFAP////8IAAcA4qsAABAABQD/////IAAAAP////8=
+  - path: f
+    data: x
+    mode: "640"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAAAP////8=
+- name: no effective rights
+  stdout: |+
+    user::rw-
+    user:44001:rwx
+    group::r-x
+    mask::r--
+    other::---
+    
+    user::rwx
+    group::r-x
+    other::r-x
+    default:user::rwx
+    default:group::r-x
+    default:group:44002:rwx
+    default:mask::r-x
+    default:other::---
+
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_default
+      value64: AgAAAAEABwD/////BAAFAP////8IAAcA4qsAABAABQD/////IAAAAP////8=
+  - path: f
+    data: x
+    mode: "640"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAAAP////8=
+- name: the last of -e and -E
+  stdout: "user::rw-\nuser:44001:rwx\t#effective:r--\ngroup::r-x\t#effective:r--\nmask::r--\nother::---\n\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_default
+      value64: AgAAAAEABwD/////BAAFAP////8IAAcA4qsAABAABQD/////IAAAAP////8=
+  - path: f
+    data: x
+    mode: "640"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAAAP////8=
+- name: without the files that have no ACL
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: a table without an ACL to show
+  stdout: "# file: f\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: a tree
+  stdout: |+
+    user::rwx
+    group::r-x
+    other::r-x
+    
+    user::rw-
+    group::---
+    other::---
+
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: x
+    mode: "600"
+  - path: d/l
+    link: f
+- name: a link with -P
+  stdout: ""
+  stderr: "getfacl: l: Too many levels of symbolic links\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+  - path: l
+    link: f
+- name: a link to a directory with -L
+  stdout: |+
+    user::rwx
+    group::r-x
+    other::r-x
+    
+    user::rw-
+    group::---
+    other::---
+
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: x
+    mode: "600"
+  - path: l
+    link: d
+- name: names on the standard input
+  stdout: |+
+    user::rw-
+    group::---
+    other::---
+    
+    user::r--
+    group::r--
+    other::r--
+
+  stderr: "getfacl: no: No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "600"
+  - path: g
+    data: x
+    mode: "444"
+- name: a file that is not there
+  stdout: ""
+  stderr: "getfacl: no: No such file or directory\n"
+  status: 1
+- name: no operand
+  stdout: ""
+  stderr: "Usage: getfacl [-aceEsRLPtpndvh] file ...\nTry `getfacl --help' for more information.\n"
+  status: 2
+- name: a flag that is not there
+  stdout: ""
+  stderr: "getfacl: invalid option -- 'Z'\nUsage: getfacl [-aceEsRLPtpndvh] file ...\nTry `getfacl --help' for more information.\n"
+  status: 2
+- name: POSIXLY_CORRECT refuses the other flags
+  stdout: ""
+  stderr: "getfacl: invalid option -- 'c'\nUsage: getfacl [-d] file ...\nTry `getfacl --help' for more information.\n"
+  status: 2

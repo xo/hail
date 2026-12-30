@@ -3,44 +3,19 @@ package lsof
 import (
 	"bytes"
 	"fmt"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/goccy/go-yaml"
-
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/openfiles"
+	"github.com/xo/hail/applets/internal/openfiles/tapes"
 )
 
 // answer is what a run of lsof gives.
-type answer struct {
-	Run, Stdout, Stderr string
-	Status              int
-}
-
-// golden is an answer in golden.yaml. It holds lines, because a block of YAML
-// does not keep the spaces at the end of a line.
-type golden struct {
-	Run    string   `yaml:"run"`
-	Stdout []string `yaml:"stdout,omitempty"`
-	Stderr []string `yaml:"stderr,omitempty"`
-	Status int      `yaml:"status"`
-}
-
-// readYAML reads a file of testdata.
-func readYAML(t *testing.T, name string, to any) {
-	t.Helper()
-	b, err := os.ReadFile("testdata/" + name)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := yaml.UnmarshalWithOptions(b, to, yaml.Strict()); err != nil {
-		t.Fatalf("%s: %v", name, err)
-	}
-}
+type answer = tapes.Answer
 
 // tapeName names the file of the tape with the rights to read the processes,
 // or of the one without them.
@@ -95,41 +70,15 @@ func maskUsage(s string) string {
 	return s
 }
 
-// difference shows the first line that differs between two answers.
-func difference(got, want answer) string {
-	var b strings.Builder
-	fmt.Fprintf(&b, "%s\n", want.Run)
-	if got.Status != want.Status {
-		fmt.Fprintf(&b, "status %d, want %d\n", got.Status, want.Status)
-	}
-	for _, s := range [][3]string{{"stdout", got.Stdout, want.Stdout}, {"stderr", got.Stderr, want.Stderr}} {
-		g, w := strings.Split(s[1], "\n"), strings.Split(s[2], "\n")
-		for i := range max(len(g), len(w)) {
-			var a, c string
-			if i < len(g) {
-				a = g[i]
-			}
-			if i < len(w) {
-				c = w[i]
-			}
-			if a != c {
-				fmt.Fprintf(&b, "%s, line %d:\n got %.400q\nwant %.400q\n", s[0], i+1, a, c)
-				break
-			}
-		}
-	}
-	return b.String()
-}
-
 // replay runs the command line run over the tape.
-func replay(t *testing.T, tp tape, run string, pids [2]int) answer {
+func replay(t *testing.T, tp tapes.Tape, run string, pids [2]int) answer {
 	t.Helper()
 	c := parseCase(run, pids)
 	var stdout, stderr bytes.Buffer
 	inv := &applet.Invocation{
-		Args: append([]string{"lsof"}, c.args...), Applet: "lsof", FS: tapeFS{tp}, Dir: "/mnt/w", Env: applet.Environ{"LC_ALL=" + c.locale, "TZ=UTC"},
+		Args: append([]string{"lsof"}, c.args...), Applet: "lsof", FS: tapes.FS{Tape: tp}, Dir: "/mnt/w", Env: applet.Environ{"LC_ALL=" + c.locale, "TZ=UTC"},
 		Stdin: strings.NewReader(""), Stdout: &stdout, Stderr: &stderr,
-		Host: applet.Host{Procs: tapeProcs{tp}, SocketTable: tapeSockets{tp}, Users: rootUsers{}, Resolver: localResolver{}, Clock: &stillClock{now: sceneTime}},
+		Host: applet.Host{Procs: tapes.Procs{Tape: tp}, SocketTable: tapes.Sockets{Tape: tp}, Users: tapes.RootUsers{}, Resolver: tapes.Resolver{}, Clock: tapes.NewClock(sceneTime)},
 	}
 	res := Lsof.Run(t.Context(), inv)
 	return answer{Run: run, Stdout: stdout.String(), Stderr: maskUsage(stderr.String()), Status: res.Status}
@@ -148,7 +97,7 @@ func localDevices(s string) string {
 			return m
 		}
 		major, minor := dev>>32&0xfffff000|dev>>8&0xfff, dev>>12&0xffffff00|dev&0xff
-		return fmt.Sprintf("%s0x%x", start, joinDevice(uint32(major), uint32(minor)))
+		return fmt.Sprintf("%s0x%x", start, openfiles.JoinDevice(uint32(major), uint32(minor)))
 	})
 }
 
@@ -156,32 +105,17 @@ func localDevices(s string) string {
 // the scene, and compares the answers with those of lsof in
 // testdata/golden.yaml. [TestRecord] writes the tapes and that file.
 func TestGolden(t *testing.T) {
-	var runs []string
-	readYAML(t, "cases.yaml", &runs)
-	var file struct {
-		PIDs    [2]int   `yaml:"pids"`
-		Answers []golden `yaml:"answers"`
-	}
-	readYAML(t, "golden.yaml", &file)
-	want := make(map[string]answer)
-	text := func(lines []string) string {
-		if len(lines) == 0 {
-			return ""
-		}
-		return strings.Join(lines, "\n") + "\n"
-	}
-	for _, a := range file.Answers {
-		want[a.Run] = answer{Run: a.Run, Stdout: localDevices(text(a.Stdout)), Stderr: text(a.Stderr), Status: a.Status}
-	}
-	tapes := map[bool]tape{false: openTape(t, tapeName(false)), true: openTape(t, tapeName(true))}
-	for _, run := range runs {
+	pids, want := tapes.ReadGolden(t)
+	played := map[bool]tapes.Tape{false: tapes.Open(t, tapeName(false)), true: tapes.Open(t, tapeName(true))}
+	for _, run := range tapes.Cases(t) {
 		t.Run(run, func(t *testing.T) {
 			w, ok := want[run]
 			if !ok {
 				t.Fatal("no answer of lsof is there. Run TestRecord with the flag -record")
 			}
-			if got := replay(t, tapes[parseCase(run, file.PIDs).closed], run, file.PIDs); got != w {
-				t.Error(difference(got, w))
+			w.Stdout = localDevices(w.Stdout)
+			if got := replay(t, played[parseCase(run, pids).closed], run, pids); got != w {
+				t.Error(tapes.Difference(got, w))
 			}
 		})
 	}

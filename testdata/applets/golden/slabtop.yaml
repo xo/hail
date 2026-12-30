@@ -1,0 +1,28 @@
+# The answers of slabtop from procps-ng 4.0.8 to the cases in testdata/applets/slabtop.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: slabtop from procps-ng 4.0.8
+cases:
+- name: a delay that is no number
+  stdout: ""
+  stderr: "slabtop: illegal delay: 'x'\n"
+  status: 1
+- name: a delay with a fraction
+  stdout: ""
+  stderr: "slabtop: illegal delay: '1.5'\n"
+  status: 1
+- name: an empty delay
+  stdout: ""
+  stderr: "slabtop: illegal delay: ''\n"
+  status: 1
+- name: a delay of zero
+  stdout: ""
+  stderr: "slabtop: delay must be positive integer\n"
+  status: 1
+- name: a negative delay
+  stdout: ""
+  stderr: "slabtop: delay must be positive integer\n"
+  status: 1
+- name: a delay for one run
+  stdout: ""
+  stderr: "slabtop: Cannot combine -d and -o options\n"
+  status: 1

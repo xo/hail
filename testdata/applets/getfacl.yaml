@@ -1,0 +1,61 @@
+# The cases of the applet getfacl (D51). internal/cmd/appletgolden records
+# the answers of getfacl of acl to them in golden/getfacl.yaml. A case leaves
+# out the owner with -c, because the user of a test is not that of the
+# recording. The attributes hold the ACLs as Linux stores them.
+#
+# The ACL of f is user::rw-,user:44001:rwx,group::r-x,mask::r--,other::---,
+# and the default ACL of d is user::rwx,group::r-x,group:44002:rwx,mask::r-x,
+# other::---.
+cases:
+  - name: a file without an ACL
+    args: [getfacl, -c, f, d]
+    files: [{path: f, data: x, mode: "640"}, {path: d, dir: true}]
+  - name: the ACLs of a file and a directory
+    skiprealos: &linux
+      windows: "Windows has no ACLs of POSIX"
+      darwin: "macOS has no ACLs of POSIX"
+      openbsd: "OpenBSD has no ACLs"
+      freebsd: "the attributes of the ACLs are only on Linux"
+      netbsd: "the attributes of the ACLs are only on Linux"
+    args: [getfacl, -c, f, d]
+    files: &tree
+      - path: f
+        data: x
+        mode: "640"
+        xattrs: [{name: system.posix_acl_access, value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAAAP////8=}]
+      - path: d
+        dir: true
+        xattrs: [{name: system.posix_acl_default, value64: AgAAAAEABwD/////BAAFAP////8IAAcA4qsAABAABQD/////IAAAAP////8=}]
+  - {name: the access ACL, skiprealos: *linux, args: [getfacl, -ac, f, d], files: *tree}
+  - {name: the default ACL, skiprealos: *linux, args: [getfacl, -cd, f, d], files: *tree}
+  - {name: both, skiprealos: *linux, args: [getfacl, -cda, f, d], files: *tree}
+  - {name: all effective rights, skiprealos: *linux, args: [getfacl, -ce, f, d], files: *tree}
+  - {name: no effective rights, skiprealos: *linux, args: [getfacl, -cE, f, d], files: *tree}
+  - {name: the last of -e and -E, skiprealos: *linux, args: [getfacl, -cEe, f], files: *tree}
+  - {name: without the files that have no ACL, args: [getfacl, -cs, f, d], files: [{path: f, data: x}, {path: d, dir: true}]}
+  - name: a table without an ACL to show
+    args: [getfacl, -tcd, f]
+    files: [{path: f, data: x}]
+  - name: a tree
+    skiprealos: *linux
+    args: [getfacl, -cR, d]
+    files:
+      - {path: d, dir: true}
+      - {path: d/f, data: x, mode: "600"}
+      - {path: d/l, link: f}
+  - name: a link with -P
+    args: [getfacl, -cP, l]
+    files: [{path: f, data: x}, {path: l, link: f}]
+  - name: a link to a directory with -L
+    args: [getfacl, -cRL, l]
+    files: [{path: d, dir: true}, {path: d/f, data: x, mode: "600"}, {path: l, link: d}]
+  - name: names on the standard input
+    args: [getfacl, -c, "-"]
+    stdin: "f\n\nno\ng"
+    files: [{path: f, data: x, mode: "600"}, {path: g, data: x, mode: "444"}]
+  - {name: a file that is not there, args: [getfacl, -c, no]}
+  - {name: no operand, args: [getfacl]}
+  - {name: a flag that is not there, args: [getfacl, -Z, f]}
+  - name: POSIXLY_CORRECT refuses the other flags
+    env: [POSIXLY_CORRECT=1]
+    args: [getfacl, -c, f]

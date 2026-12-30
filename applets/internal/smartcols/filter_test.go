@@ -1,6 +1,7 @@
 package smartcols
 
 import (
+	"bufio"
 	"errors"
 	"fmt"
 	"os"
@@ -192,4 +193,40 @@ func FuzzParseFilter(f *testing.F) {
 			}
 		}
 	})
+}
+
+// TestDump checks the tree of a filter.
+func TestDump(t *testing.T) {
+	f, err := ParseFilter(`A =~ "x" and not 1.50`, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b strings.Builder
+	w := bufio.NewWriter(&b)
+	f.Dump(w)
+	w.Flush()
+	const want = `{
+   "expr": {
+      "type": "AND",
+      "expr": {
+         "type": "REG",
+         "param": {
+            "column": "A"
+         },
+         "param": {
+            "string": "x"
+         }
+      },
+      "expr": {
+         "type": "NOT",
+         "param": {
+            "float": 1.5
+         }
+      }
+   }
+}
+`
+	if b.String() != want {
+		t.Errorf("Dump wrote\n%s", b.String())
+	}
 }

@@ -72,6 +72,11 @@ references:
     release: "26.06"
     license: LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause
     arch: 7zip
+  acl:
+    program: acl
+    release: "2.4.0"
+    license: LGPL-2.1-or-later AND GPL-2.0-or-later
+    arch: acl
   attr:
     program: attr
     release: "2.6.0"
@@ -142,6 +147,11 @@ references:
     release: "1.47.4"
     license: GPL LGPL MIT
     arch: e2fsprogs
+  entr:
+    program: entr
+    release: "5.9"
+    license: ISC
+    arch: entr
   file:
     program: file
     release: "5.48"
@@ -200,6 +210,11 @@ references:
     release: "2.8"
     license: GPL-3.0-or-later
     arch: inetutils
+  inotify-tools:
+    program: inotify-tools
+    release: "4.26.318"
+    license: GPL-2.0-only
+    arch: inotify-tools
   iproute2:
     program: iproute2
     release: "7.4.0"
@@ -230,6 +245,11 @@ references:
     release: "710"
     license: GPL-3.0-or-later OR LicenseRef-Less
     arch: less
+  libcap:
+    program: libcap
+    release: "2.78"
+    license: BSD-3-Clause OR GPL-2.0-only
+    arch: libcap
   lsof:
     program: lsof
     release: "4.99.7"
@@ -1102,6 +1122,14 @@ applets:
     lists: [busybox]
     tier: Out
     reason: They write disks or change the root of the system.
+  - name: entr
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: entr
+    package: entr
+    job: always
+    reason: "The maintainer chose it on 2026-12-28 (W321, W337). It runs a command when a file changes. The host tells the changes, with inotify, kqueue or ReadDirectoryChangesW (D134)."
   - name: env
     lists: [coreutils, busybox]
     tier: Wrapper
@@ -1337,6 +1365,12 @@ applets:
     package: fuser
     suites: [psmisc]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: getcap
+    lists: [other]
+    tier: "2"
+    reference: libcap
+    package: getcap
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier I). They show and change the capabilities of files, which only Linux has (W336)."
   - name: getconf
     lists: [other]
     tier: "2"
@@ -1347,6 +1381,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: getfacl
+    lists: [other]
+    tier: "2"
+    reference: acl
+    package: getfacl
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier I). They show and change the ACLs of POSIX through vfs, on Linux, FreeBSD and NetBSD. \"getfacl and setfacl\" below says what the other systems have (W336)."
   - name: getfattr
     lists: [busybox]
     tier: "2"
@@ -1591,6 +1631,14 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: inotifywait
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: inotify-tools
+    package: inotifywait
+    job: always
+    reason: "The maintainer chose it on 2026-12-28 (W321, W337). It tells the events of files, as far as the system tells them (D134). It does not use fanotify."
   - name: insmod
     lists: [busybox]
     tier: Out
@@ -1916,6 +1964,13 @@ applets:
     package: lslocks
     suites: [util-linux]
     reason: "The locks of files, from `/proc/locks` of Linux and a parameter of the kernel of FreeBSD. The other systems give no program a list of locks."
+  - name: lsfd
+    lists: [other]
+    tier: "2"
+    browser: false
+    reference: util-linux
+    package: lsfd
+    reason: "The open files of the processes of Linux, as a list and JSON of util-linux, with its filters and counters (W336). It reads them with the reader that `lsof` has. The part FileProbe of the host asks for what `/proc` does not say. \"lsfd\" below lists what differs."
   - name: lsmem
     lists: [other]
     tier: "3"
@@ -2272,6 +2327,12 @@ applets:
     job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "`nl -b p` and `tac -r` take a regular expression, from the package regex of W93."
+  - name: nm
+    lists: [other]
+    tier: "3"
+    reference: binutils
+    package: nm
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier I). It reads ELF, Mach-O and PE with readers of hail that have bounds. It does not demangle a name (W337)."
   - name: nmap
     lists: [other]
     tier: "3"
@@ -2609,6 +2670,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: A tool of the start of the system.
+  - name: readelf
+    lists: [other]
+    tier: "3"
+    reference: binutils
+    package: readelf
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier I). It shares the reader of ELF of `nm` (W337)."
   - name: readlink
     lists: [coreutils, busybox]
     tier: "2"
@@ -2811,6 +2878,12 @@ applets:
     package: setarch
     suites: [util-linux]
     reason: Each sets an attribute of a process for the program that it runs.
+  - name: setcap
+    lists: [other]
+    tier: "2"
+    reference: libcap
+    package: getcap
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier I). They show and change the capabilities of files, which only Linux has (W336)."
   - name: setconsole
     lists: [busybox]
     tier: Out
@@ -2819,6 +2892,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: setfacl
+    lists: [other]
+    tier: "2"
+    reference: acl
+    package: getfacl
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier I). They show and change the ACLs of POSIX through vfs, on Linux, FreeBSD and NetBSD. \"getfacl and setfacl\" below says what the other systems have (W336)."
   - name: setfattr
     lists: [busybox]
     tier: "2"
@@ -2959,6 +3038,20 @@ applets:
     package: shuf
     suites: [coreutils]
     reason: "`stat` needs `statx` for the time of birth, and `stat -f` the statistics of a file system. `du` counts hard links once. `shuf` is random, so tests fix the source."
+  - name: slabtop
+    lists: [other]
+    tier: "2"
+    reference: procps-ng
+    package: slabtop
+    job: always
+    browser: false
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier I). It reads /proc/slabinfo, which only root of Linux can read (W336)."
+  - name: size
+    lists: [other]
+    tier: "3"
+    reference: binutils
+    package: size
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier I). It shares the readers of `nm` (W337)."
   - name: slattach
     lists: [busybox]
     tier: Out

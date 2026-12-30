@@ -24,8 +24,9 @@ import (
 // [fs.ReadFileFS] and [fs.ReadLinkFS], and an [OpenFileFS], [MkdirFS],
 // [RemoveFS], [RenameFS], [SymlinkFS], [MkfifoFS], [AccessFS], [ChmodFS],
 // [ChownFS], [ChtimesFS], [LinkFS], [MknodFS], [TruncateFS], [SyncFS],
-// [StatfsFS], [DirFS], [ExchangeFS] and [XattrFS]. It is safe for use by many
-// goroutines at once.
+// [StatfsFS], [DirFS], [ExchangeFS] and [XattrFS]. It has the [ACLs] of Linux,
+// also in its extended attributes. It is safe for use by many goroutines at
+// once.
 //
 // A name is a name of [io/fs]: it has no leading slash, and "." is the root.
 // So "/home" fails with [fs.ErrInvalid], and "home" names the folder /home
@@ -33,7 +34,7 @@ import (
 //
 // Mem has one user: the user, the group and the other groups of the
 // process when NewMem makes it. Each file that Mem makes belongs to that
-// user. Mem checks the permission bits as Linux does for that user, and
+// user. Mem checks the permission bits and the ACL as Linux does for that user, and
 // checks none for the user 0. [Mem.As] gives the same files to another
 // user. A named pipe or a device file reads as an empty file, and takes and
 // drops each write. The memory devices of Linux with the major number 1 are
@@ -137,6 +138,8 @@ type memNode struct {
 	attrs uint32
 	// xattrs holds the extended attributes, by their names.
 	xattrs map[string][]byte
+	// acl holds the access ACL and the default ACL, by their [ACLKind].
+	acl [2]ACL
 
 	atime, mtime, ctime time.Time
 
@@ -284,6 +287,9 @@ func (m *Mem) can(n *memNode, want fs.FileMode) bool {
 	if m.uid == 0 {
 		return want&permExec == 0 || n.isDir() || n.mode&0o111 != 0
 	}
+	if len(n.acl[AccessACL]) > 0 {
+		return m.permitted(n, want)
+	}
 	perm := n.mode.Perm()
 	switch {
 	case n.uid == m.uid:
@@ -409,6 +415,7 @@ func (m *Mem) open(name string, flag int, perm fs.FileMode) (*memFile, error) {
 		return fail(syscall.EACCES)
 	case n == nil:
 		n = m.newNode(perm & modeBits)
+		n.inherit(dir)
 		m.add(dir, base, n)
 		dir.touch()
 		return &memFile{m: m, n: n, name: name, flag: flag}, nil
@@ -535,6 +542,7 @@ func (m *Mem) create(name string, n *memNode) error {
 	case !m.can(dir, permWrite):
 		return syscall.EACCES
 	}
+	n.inherit(dir)
 	m.add(dir, base, n)
 	dir.touch()
 	return nil
@@ -826,6 +834,7 @@ func (m *Mem) chmod(n *memNode, mode fs.FileMode) error {
 		return syscall.EPERM
 	}
 	n.mode = n.mode&^modeBits | mode&modeBits
+	n.setMode()
 	return nil
 }
 
@@ -1025,6 +1034,14 @@ func (d *memDir) child(op, name string) (*memNode, error) {
 	return c, nil
 }
 
+// self returns the entry name of d, or d itself for ".".
+func (d *memDir) self(op, name string) (*memNode, error) {
+	if name == "." {
+		return d.n, nil
+	}
+	return d.child(op, name)
+}
+
 // Stat returns the information of the directory.
 func (d *memDir) Stat() (fs.FileInfo, error) {
 	d.m.mu.Lock()
@@ -1082,7 +1099,7 @@ func (d *memDir) Remove(name string, dir bool) error {
 func (d *memDir) Chmod(name string, mode fs.FileMode) error {
 	d.m.mu.Lock()
 	defer d.m.mu.Unlock()
-	c, err := d.child("chmod", name)
+	c, err := d.self("chmod", name)
 	if err != nil {
 		return err
 	}
@@ -1133,7 +1150,7 @@ func (d *memDir) Rename(oldname, newname string) error {
 func (d *memDir) Lchown(name string, uid, gid int) error {
 	d.m.mu.Lock()
 	defer d.m.mu.Unlock()
-	c, err := d.child("lchown", name)
+	c, err := d.self("lchown", name)
 	if err != nil {
 		return err
 	}

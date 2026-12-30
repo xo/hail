@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io/fs"
 	"net/netip"
 	"os"
 	"path/filepath"
@@ -15,13 +14,13 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/openfiles/tapes"
 	"github.com/xo/hail/regex"
-	"github.com/xo/hail/vfs"
 )
 
 // fakeTape is a system of Linux with the process 7, whose files a test names.
-func fakeTape(files map[string]string) tape {
-	tp := tape{
+func fakeTape(files map[string]string) tapes.Tape {
+	tp := tapes.Tape{
 		"pids": "7", `file 7 "stat"`: "7 (demo) S 1 7 7 0 -1 0", `file 7 "status"`: "Name:\tdemo\nUid:\t0\t0\t0\t0\n",
 		`stat 7 "."`: "2147484013 0 dev=0,9 ino=1 nlink=9 uid=0 rdev=0,0", `dir 7 "fd"`: "3", `link 7 "fd/3"`: "/w/f",
 		`file 7 "fdinfo/3"`:     "pos:\t0\nflags:\t0100002\n",
@@ -108,12 +107,12 @@ func TestOwnBehavior(t *testing.T) {
 	}
 }
 
-// kindless is tapeSockets for the entries of a test, which do not name their
+// kindless is tapes.Sockets for the entries of a test, which do not name their
 // kind. A kind without entries has no sockets.
-type kindless struct{ tape tape }
+type kindless struct{ Tape tapes.Tape }
 
 func (n kindless) ListSockets(ctx context.Context, q applet.SocketQuery) (*applet.SocketList, error) {
-	list, err := tapeSockets(n).ListSockets(ctx, q)
+	list, err := tapes.Sockets(n).ListSockets(ctx, q)
 	if err != nil {
 		return &applet.SocketList{}, nil
 	}
@@ -124,11 +123,11 @@ func (n kindless) ListSockets(ctx context.Context, q applet.SocketQuery) (*apple
 }
 
 // fakeRun returns the call args over the tape tp.
-func fakeRun(tp tape, args string, out, errOut *bytes.Buffer) *applet.Invocation {
+func fakeRun(tp tapes.Tape, args string, out, errOut *bytes.Buffer) *applet.Invocation {
 	return &applet.Invocation{
-		Args: strings.Fields(args), Applet: "lsof", FS: tapeFS{tp}, Dir: "/w", Env: applet.Environ{"LC_ALL=C.UTF-8", "TZ=UTC"},
+		Args: strings.Fields(args), Applet: "lsof", FS: tapes.FS{Tape: tp}, Dir: "/w", Env: applet.Environ{"LC_ALL=C.UTF-8", "TZ=UTC"},
 		Stdin: strings.NewReader(""), Stdout: out, Stderr: errOut,
-		Host: applet.Host{Procs: tapeProcs{tp}, SocketTable: tapeSockets{tp}, Users: rootUsers{}, Resolver: localResolver{}, Clock: &stillClock{now: sceneTime}},
+		Host: applet.Host{Procs: tapes.Procs{Tape: tp}, SocketTable: tapes.Sockets{Tape: tp}, Users: tapes.RootUsers{}, Resolver: tapes.Resolver{}, Clock: tapes.NewClock(sceneTime)},
 	}
 }
 
@@ -185,10 +184,10 @@ func (o ownedTable) ListSockets(_ context.Context, q applet.SocketQuery) (*apple
 
 // TestOtherSystems checks lsof over the parts of the systems without /proc.
 func TestOtherSystems(t *testing.T) {
-	tp := tape{}
+	tp := tapes.Tape{}
 	for i, name := range []string{"/w", "/w/out", "/bin/demo", "/lib/x"} {
-		tp[fileKey("stat", name[1:])] = info(3, i+1)
-		tp[fileKey("lstat", name[1:])] = info(3, i+1)
+		tp[tapes.FileKey("stat", name[1:])] = info(3, i+1)
+		tp[tapes.FileKey("lstat", name[1:])] = info(3, i+1)
 	}
 	const (
 		partial = "lsof: WARNING: this system gives only the open files with a path, and the sockets. Pipes and other files without a path are not here.\n"
@@ -249,14 +248,14 @@ func TestRepeat(t *testing.T) {
 	var out, errOut bytes.Buffer
 	inv := fakeRun(tp, "lsof -r1 -a -p 7 -d 3 -t", &out, &errOut)
 	ctx, cancel := context.WithCancel(t.Context())
-	inv.Host.Clock = &endingClock{stillClock: &stillClock{now: sceneTime}, left: 3, end: cancel}
+	inv.Host.Clock = &endingClock{Clock: tapes.NewClock(sceneTime), left: 3, end: cancel}
 	Lsof.Run(ctx, inv)
 	if want := strings.Repeat("7\n=======\n", 3); out.String() != want {
 		t.Errorf("-r wrote %q, want %q", out.String(), want)
 	}
 	out.Reset()
 	inv = fakeRun(tp, "lsof +r1 -a -p 7 -d 3 -t", &out, &errOut)
-	inv.Host.Clock = &endingClock{stillClock: &stillClock{now: sceneTime}, left: 2, end: func() { tp["pids"] = "" }}
+	inv.Host.Clock = &endingClock{Clock: tapes.NewClock(sceneTime), left: 2, end: func() { tp["pids"] = "" }}
 	if status := Lsof.Run(t.Context(), inv).Status; status != 0 || out.String() != "7\n=======\n7\n=======\n" {
 		t.Errorf("+r wrote %q with the status %d", out.String(), status)
 	}
@@ -264,7 +263,7 @@ func TestRepeat(t *testing.T) {
 
 // endingClock is a clock that calls end in its sleep number left.
 type endingClock struct {
-	*stillClock
+	*tapes.Clock
 	left int
 	end  func()
 }
@@ -273,7 +272,7 @@ func (c *endingClock) Sleep(ctx context.Context, d time.Duration) error {
 	if c.left--; c.left <= 0 {
 		c.end()
 	}
-	return c.stillClock.Sleep(ctx, d)
+	return c.Clock.Sleep(ctx, d)
 }
 
 // TestHelp checks the texts that lsof has in the words of hail.
@@ -288,7 +287,7 @@ func TestHelp(t *testing.T) {
 		{"lsof -E", "", "lsof: hail does not have the option -E, for the ends of pipes and sockets\n" + usageText + moreHelp, 1},
 	} {
 		var out, errOut bytes.Buffer
-		status := Lsof.Run(t.Context(), fakeRun(tape{}, test.args, &out, &errOut)).Status
+		status := Lsof.Run(t.Context(), fakeRun(tapes.Tape{}, test.args, &out, &errOut)).Status
 		if out.String() != test.out || errOut.String() != test.errOut || status != test.status {
 			t.Errorf("%s gave %q, %q and %d", test.args, out.String(), errOut.String(), status)
 		}
@@ -369,7 +368,7 @@ func FuzzRun(f *testing.F) {
 		// A repetition ends with its context.
 		ctx, cancel := context.WithCancel(t.Context())
 		defer cancel()
-		inv.Host.Clock = &endingClock{stillClock: &stillClock{now: sceneTime}, left: 3, end: cancel}
+		inv.Host.Clock = &endingClock{Clock: tapes.NewClock(sceneTime), left: 3, end: cancel}
 		res := Lsof.Run(ctx, inv)
 		if res.Status != 0 && res.Status != 1 && ctx.Err() == nil {
 			t.Errorf("the status is %d", res.Status)
@@ -380,16 +379,4 @@ func FuzzRun(f *testing.F) {
 			}
 		}
 	})
-}
-
-// TestInfoText checks that a description of a file goes through a tape.
-func TestInfoText(t *testing.T) {
-	tp := tape{}
-	in := &tapeInfo{name: "x", size: 5, mode: 0o644 | fs.ModeCharDevice | fs.ModeDevice, st: vfs.FileStat{Dev: joinDevice(8, 2), Ino: 7, Nlink: 1, UID: 3, Rdev: joinDevice(1, 3)}}
-	s, err := encodeInfo(in, nil)
-	tp.add("k", s, err)
-	out, err := tp.info("k", "x")
-	if err != nil || out.Mode() != in.mode || out.Size() != 5 || *out.Sys().(*vfs.FileStat) != in.st {
-		t.Errorf("got %+v, %v", out, err)
-	}
 }

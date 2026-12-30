@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -129,7 +128,7 @@ func newGatherer(inv *applet.Invocation, o *options, names *sockets.Names) (*gat
 	g.mounts, _ = g.files.Mounts(self)
 	g.devices = make(map[uint64]string)
 	for _, m := range g.mounts {
-		g.devices[joinDevice(m.Major, m.Minor)] = m.Type
+		g.devices[openfiles.JoinDevice(m.Major, m.Minor)] = m.Type
 	}
 	return g, nil
 }
@@ -538,7 +537,7 @@ func (g *gatherer) stat(name string) statAnswer {
 func (g *gatherer) mapped(p *process, m openfiles.Map) *file {
 	f := &file{
 		fd: -1, fdName: "mem", kind: "REG", path: m.Path, inode: m.Inode, hasInode: true,
-		device: fmt.Sprintf("%d,%d", m.Major, m.Minor), fileDev: joinDevice(m.Major, m.Minor), hasFileDev: true,
+		device: fmt.Sprintf("%d,%d", m.Major, m.Minor), fileDev: openfiles.JoinDevice(m.Major, m.Minor), hasFileDev: true,
 	}
 	if m.Deleted {
 		f.fdName = "DEL"
@@ -735,7 +734,7 @@ func (g *gatherer) addLock(f []string) {
 	if f[6] == "0" && f[7] == "EOF" {
 		c -= 'a' - 'A'
 	}
-	key := lockKey{pid, joinDevice(uint32(a), uint32(b)), inode}
+	key := lockKey{pid, openfiles.JoinDevice(uint32(a), uint32(b)), inode}
 	switch old := g.locks[key]; {
 	case old == 0 || old == c:
 	case old|0x20 == c|0x20:
@@ -747,40 +746,8 @@ func (g *gatherer) addLock(f []string) {
 	g.locks[key] = c
 }
 
-// deviceParts returns the major and the minor number of dev, as the system
-// packs them.
-func deviceParts(dev uint64) (major, minor uint64) {
-	switch runtime.GOOS {
-	case "darwin":
-		return dev >> 24 & 0xff, dev & 0xffffff
-	case "freebsd":
-		return dev>>32&0xffffff00 | dev>>8&0xff, dev>>24&0xff00 | dev&0xffff00ff
-	case "netbsd":
-		return dev >> 8 & 0xfff, dev>>12&0xfff00 | dev&0xff
-	case "openbsd":
-		return dev >> 8 & 0xff, dev>>8&0xffff00 | dev&0xff
-	}
-	return dev>>32&0xfffff000 | dev>>8&0xfff, dev>>12&0xffffff00 | dev&0xff
-}
-
-// joinDevice returns the number of the device major and minor.
-func joinDevice(major, minor uint32) uint64 {
-	a, b := uint64(major), uint64(minor)
-	switch runtime.GOOS {
-	case "darwin":
-		return a<<24 | b
-	case "freebsd":
-		return (a&0xffffff00)<<32 | (a&0xff)<<8 | (b&0xff00)<<24 | b&0xffff00ff
-	case "netbsd":
-		return a<<8&0xfff00 | b<<12&0xfff00000 | b&0xff
-	case "openbsd":
-		return a<<8&0xff00 | b<<8&0xffff0000 | b&0xff
-	}
-	return (a&0xfffff000)<<32 | (a&0xfff)<<8 | (b&0xffffff00)<<12 | b&0xff
-}
-
 // deviceText returns the numbers of dev as the column DEVICE shows them.
 func deviceText(dev uint64) string {
-	major, minor := deviceParts(dev)
+	major, minor := openfiles.DeviceParts(dev)
 	return strconv.FormatUint(major, 10) + "," + strconv.FormatUint(minor, 10)
 }

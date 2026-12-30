@@ -1,0 +1,50 @@
+# The answers of entr 5.9 to the cases in testdata/applets/entr.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: entr 5.9
+cases:
+- name: -r with -x
+  stdout: ""
+  stderr: "entr: -r and -x may not be combined\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: -s with two operands
+  stdout: ""
+  stderr: "entr: -s requires commands to be formatted as a single argument\n"
+  status: 1
+  files:
+  - path: f
+    mode: "644"
+- name: no name
+  stdout: ""
+  stderr: "entr: No regular files to watch\n"
+  status: 1
+- name: only empty lines
+  stdout: ""
+  stderr: "entr: No regular files to watch\n"
+  status: 1
+- name: files that are not there
+  stdout: ""
+  stderr: "entr: unable to stat 'a'\nentr: unable to stat 'b c'\nentr: No regular files to watch\n"
+  status: 1
+- name: files that are not there with -d
+  stdout: ""
+  stderr: "entr: unable to stat 'a/b'\nentr: No regular files to watch\n"
+  status: 1
+- name: a signal that is not one of the six
+  stdout: ""
+  stderr: "entr: unrecognized signal: KILL <> (HUP, INT, QUIT, TERM, USR1, USR2)\n"
+  status: 1
+- name: an empty signal
+  stdout: ""
+  stderr: "entr: unrecognized signal:  <> (HUP, INT, QUIT, TERM, USR1, USR2)\n"
+  status: 1
+- name: a number as the signal
+  stdout: ""
+  stderr: "entr: unrecognized signal: 15 <> (HUP, INT, QUIT, TERM, USR1, USR2)\n"
+  status: 1
+- name: a signal in small letters
+  stdout: ""
+  stderr: "entr: unrecognized signal: hup <> (HUP, INT, QUIT, TERM, USR1, USR2)\n"
+  status: 1

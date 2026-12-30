@@ -6393,7 +6393,7 @@ of D47. An applet starts with a row in `applets/manifest.yaml`.
 | F: done (W327) | `iconv`, `getconf`, `locale`, `gettext`, `ngettext`, `diff3`, `pv`, `whereis`, `ranlib`, `zipgrep` | Commands that scripts use often. `iconv` needs the tables of the character sets, and their size decides which ones hail holds. |
 | G: the first half is done (W332) | `namei`, `mcookie`, `hardlink`, `prlimit`, `choom`, `waitpid`, `pidwait`, `lslocks`, `lsipc`, `ipcmk`, `utmpdump`, `ul`, `col`, `tracepath` | Small tools of util-linux, procps-ng and iputils. `pidwait` belongs to `pgrep`. |
 | H | `rsync`, `parallel` | Two large programs. See below. |
-| I | `getfacl`, `setfacl`, `getcap`, `setcap`, `slabtop`, `lsfd`, `entr`, `inotifywait`, `nm`, `size`, `readelf` | Rights of files, mostly on Linux, and tools that need more work. |
+| I: the first six are done (W336) | `getfacl`, `setfacl`, `getcap`, `setcap`, `slabtop`, `lsfd`, `entr`, `inotifywait`, `nm`, `size`, `readelf` | Rights of files, mostly on Linux, and tools that need more work. The last five are done (W337). |
 
 D90 says how far the work for the other systems goes. `lsipc`, `ipcmk`, `lslocks`, `choom`,
 `slabtop`, `lsfd`, `getcap` and `setcap` read parts of Linux that other systems do not have.
@@ -6693,6 +6693,47 @@ Left out:
 - The locks of files on the systems other than Linux and FreeBSD, which give no list of them.
 - The objects of POSIX IPC outside Linux, which have no list there.
 - `tracepath` for IPv4 on NetBSD and OpenBSD, which cannot set the flag "don't fragment".
+
+## W336. The rights of files, slabtop and lsfd: Done
+
+Done on 2026-12-30, as the first half of tier I of W321. `entr`, `inotifywait`, `nm`, `size` and
+`readelf` are the other half.
+
+- `getfacl` and `setfacl` follow acl 2.4.0. They work on Linux, FreeBSD and NetBSD, through the new
+  interface `ACLs` of `vfs`.
+- `getcap` and `setcap` follow libcap 2.78, on Linux.
+- `slabtop` follows procps-ng 4.0.8, on Linux.
+- `lsfd` follows util-linux 2.42.4, on Linux. Its tests play tapes of a real system, as those of `lsof`
+  do. The host got the part `FileProbe` for it.
+
+"getfacl and setfacl", "getcap and setcap", "slabtop" and "lsfd" in [APPLETS.md](APPLETS.md) say what
+each system has and what differs from the references.
+
+The change of a mode in a tree also got safer: `Chmod` of a directory of `vfs` no longer follows
+a symbolic link that another user puts in the place of a file.
+
+## W337. The applets that watch files and read object files: Done
+
+`entr`, `inotifywait`, `nm`, `size` and `readelf` are the second half of tier I of W321.
+[APPLETS.md](APPLETS.md) says what each one does, what each system tells, and what differs from the reference.
+
+- `applet.Host` has the new part `Watcher` (D134). It uses inotify, kqueue and `ReadDirectoryChangesW`
+  through `golang.org/x/sys`, and hail has no new module.
+- `applets/internal/objfile` reads ELF, Mach-O and PE with bounds, and `applets/internal/arfile` reads an
+  archive for `nm`, `size`, `readelf`, `ar` and `ranlib`.
+- The applet `awk` has `-S` (`--sandbox`) of GNU awk, which `entr -x` uses.
+- `applettest.Watches` gives a test its own events, and `applettest.Output` lets a test wait for output.
+
+The tests wait for events with a bound, and never sleep for a fixed time. `entr` passes 52 of the 54 tests of
+entr 5.9. The other two compare the text of its usage. `inotifywait` passes the tests of inotify-tools
+for it, but for the last line of one test, which starts the program `fsnotifywait`. hail does not have that program,
+because it uses fanotify.
+
+Left for later:
+
+- The dump of DWARF (`readelf -w`).
+- `-C` of `nm` and `readelf`. No module of hail demangles a name.
+- `-F`, `-S` and `-M` of `inotifywait`, which need fanotify, and root for most of their work.
 
 ## W338. os.chmod and the mode of a file in Python
 

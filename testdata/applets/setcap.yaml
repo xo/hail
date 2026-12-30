@@ -1,0 +1,26 @@
+# The cases of the applet setcap (D51). internal/cmd/appletgolden records
+# the answers of setcap of libcap to them in golden/setcap.yaml. Only root can
+# give a file capabilities, so record them with unshare -r.
+cases:
+  - name: set
+    root: true
+    skiprealos: &linux {windows: &only "only Linux has capabilities of files", darwin: *only, freebsd: *only, netbsd: *only, openbsd: *only}
+    args: [setcap, "cap_net_raw,CAP_NET_ADMIN=ep", f, "cap_chown=p cap_kill+i", g]
+    files: &files [{path: f, data: x}, {path: g, data: x}, {path: d, dir: true}, {path: l, link: f}, {path: h, data: x, xattrs: &cap [{name: security.capability, value64: AQAAAgAgAAAAAAAAAAAAAAAAAAA=}]}]
+  - {name: remove, root: true, skiprealos: *linux, args: [setcap, -r, h], files: *files}
+  - {name: remove what is not there, root: true, skiprealos: *linux, args: [setcap, -r, f, cap_chown=p, g], files: *files}
+  - {name: remove what is not there with -f, root: true, skiprealos: *linux, args: [setcap, -f, -r, f, cap_chown=p, g], files: *files}
+  - {name: an effective set that Linux cannot hold, root: true, skiprealos: *linux, args: [setcap, "cap_chown=ep cap_kill=p", f], files: *files}
+  - {name: an effective set that Linux cannot hold with -f, root: true, skiprealos: *linux, args: [setcap, -f, "cap_chown=ep cap_kill=p", f], files: *files}
+  - {name: an effective set alone with -f, root: true, skiprealos: *linux, args: [setcap, -f, "cap_chown=e", f], files: *files}
+  - {name: verify, root: true, skiprealos: *linux, args: [setcap, -v, cap_net_raw=pe, h, -r, f, cap_net_raw=pi, h], files: *files}
+  - {name: verify with less to say, root: true, skiprealos: *linux, args: [setcap, -q, -v, cap_net_raw=pe, h, cap_net_raw=p, h], files: *files}
+  - {name: verify the root, root: true, skiprealos: *linux, args: [setcap, -n, "0x3e8", -v, cap_net_raw=pe, h], files: *files}
+  - {name: the standard input, root: true, skiprealos: *linux, args: [setcap, "-", f], stdin: "cap_chown=p\n", files: *files}
+  - {name: the standard input with less to say, root: true, skiprealos: *linux, args: [setcap, -q, "-", f], stdin: "cap_chown=p", files: *files}
+  - {name: a directory, root: true, skiprealos: *linux, args: [setcap, cap_chown=p, d], files: *files}
+  - {name: a link, root: true, skiprealos: *linux, args: [setcap, cap_chown=p, l], files: *files}
+  - {name: a file that is not there, root: true, skiprealos: *linux, args: [setcap, cap_chown=p, no]}
+  - {name: white space, skiprealos: *linux, args: [setcap, " ", f]}
+  - {name: a root that is wrong, args: [setcap, -n, "0", cap_chown=p, f]}
+  - {name: a root that is not there, args: [setcap, -n]}

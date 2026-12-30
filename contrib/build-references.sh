@@ -16,12 +16,15 @@
 # program that is there already. The test of applets/manifest.yaml compares
 # the releases below with the manifest. The build needs a C compiler, make,
 # xz and bzip2. It needs bison for iproute2, the headers of readline for bc,
-# and meson, ninja and the headers of libusb and libudev for usbutils.
+# meson, ninja and the headers of libusb and libudev for usbutils, and cargo for
+# inotify-tools.
 #
 # Most programs are under the GPL. They are not part of hail, and the
 # repository never holds them (rule 6 of AGENTS.md). The checksums below are
 # of archives whose signature or published checksum was good on 2026-12-25, and
-# on 2026-12-29 for pv.
+# on 2026-12-29 for pv, and on 2026-12-30 for binutils and inotify-tools. entr
+# publishes no checksum, so its line holds the one that the archive of its tag had
+# on 2026-12-30.
 set -eu
 
 dir=/var/tmp/hail-refs/pinned
@@ -41,13 +44,16 @@ kernel=https://cdn.kernel.org/pub/linux/utils/net
 # the SHA-256 sum, and the URL of the archive.
 list="
 bc 1.08.2 ae470fec429775653e042015edc928d07c8c3b2fc59765172a330d3d87785f86 $gnu/bc/bc-1.08.2.tar.gz
+binutils 2.47 154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff $gnu/binutils/binutils-2.47.tar.xz
 coreutils 9.13 10eecd69e248a3c78c8103acbedb28eaa40e8d411f0f2bc779ba1c016daa78f9 $gnu/coreutils/coreutils-9.13.tar.xz
 cpio 2.15 937610b97c329a1ec9268553fb780037bcfff0dcffe9725ebc4fd9c1aa9075db $gnu/cpio/cpio-2.15.tar.bz2
 diffutils 3.12 7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd $gnu/diffutils/diffutils-3.12.tar.xz
+entr 5.9 0ef2ce7db728167844a91904944cd07c7ccc6fd3041b849cad861224d106a845 https://github.com/eradman/entr/archive/refs/tags/5.9.tar.gz
 findutils 4.11.0 bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd $gnu/findutils/findutils-4.11.0.tar.xz
 gawk 5.4.1 07f6f7342b7febe4313fc2c2542ad93d64fe20ad8717200109f105a826f5fd37 $gnu/gawk/gawk-5.4.1.tar.xz
 grep 3.12 2649b27c0e90e632eadcd757be06c6e9a4f48d941de51e7c0f83ff76408a07b9 $gnu/grep/grep-3.12.tar.xz
 gzip 1.15 9aa0cc780dec156b8282844833b342ab7cb08c25d2cd9a1869cdd0df31deff48 $gnu/gzip/gzip-1.15.tar.xz
+inotify-tools 4.26.318 73d10616ed8c9a635d3d7fe7bab9bde81083d545c8a945157e7c3aa184c750de https://github.com/inotify-tools/inotify-tools/releases/download/4.26.318/inotify-tools-4.26.318.tar.gz
 iproute2 7.4.0 4aeec92e1997e8a01ed67dd3677f243dd8c4342f972e82e7cd57dfdad92ec250 $kernel/iproute2/iproute2-7.4.0.tar.xz
 lz4 1.12.0 90da509d3f0e5d4c6457ab1046a32c986a8e0785ab899086df1cffbcc2220954 https://github.com/lz4/lz4/releases/download/v1.12.0/lz4-1.12.0.tar.gz
 lsscsi 0.32 0a800e9e94dca2ab702d65d72777ae8cae078e3d74d0bcbed64ba0849e8029a1 https://sources.buildroot.net/lsscsi/lsscsi-0.32.tgz
@@ -81,6 +87,19 @@ compile() {
 		# The variable history works only with readline.
 		set -- "$@" --with-readline
 		;;
+	binutils)
+		# A build of a system often lacks Mach-O and the processors of other
+		# systems. The applets nm and size know them. The archive of 2.47 says that
+		# it is under development, and then adds a date to its release.
+		sed -i 's/^development=true/development=false/' bfd/development.sh
+		./configure "$@" --enable-targets=all --disable-gas --disable-gdb --disable-gprofng \
+			--disable-gold --disable-ld --disable-nls --disable-plugins --without-zstd
+		make -j"$jobs" MAKEINFO=true all-binutils
+		mkdir -p "$prefix/bin"
+		cp binutils/readelf binutils/size "$prefix/bin/"
+		cp binutils/nm-new "$prefix/bin/nm"
+		return
+		;;
 	coreutils)
 		# The applets kill and uptime follow other programs.
 		set -- "$@" --enable-no-install-program=stdbuf,kill,uptime --with-openssl=no
@@ -99,6 +118,20 @@ compile() {
 		# The scripts of gzip keep the path of the grep that configure
 		# finds, and grep then names itself by that path.
 		set -- "$@" GREP=grep
+		;;
+	entr)
+		./configure
+		make -j"$jobs" entr
+		mkdir -p "$prefix/bin"
+		cp entr "$prefix/bin/"
+		return
+		;;
+	inotify-tools)
+		# Cargo.lock holds the checksums of the crates that cargo fetches.
+		CARGO_HOME=$PWD/cargo cargo build --release --locked --bin inotifywait
+		mkdir -p "$prefix/bin"
+		cp target/release/inotifywait "$prefix/bin/"
+		return
 		;;
 	iproute2)
 		./configure

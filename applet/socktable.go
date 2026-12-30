@@ -206,6 +206,9 @@ type Socket struct {
 	// netlink, LocalID and PeerID are the ports, and PeerPort the group.
 	LocalID, PeerID     uint32
 	LocalPort, PeerPort uint32
+	// Groups holds the bits of the groups of a socket of the kind netlink, from
+	// /proc/net/netlink.
+	Groups uint32
 
 	// UID is the user, or -1 for a socket whose user the system does not name.
 	UID    int

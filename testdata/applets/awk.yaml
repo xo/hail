@@ -277,6 +277,21 @@ cases:
     args: [awk, "BEGIN {\n  print gensub(/o/, \"0\", \"x\", \"foo\")\n  print gensub(/o/, \"0\", 0, \"foo\")\n}"]
   - name: a function of the program named as a function of GNU awk
     args: [awk, "function and(a, b) { return \"mine\" }\nBEGIN { print and(1, 2) }"]
+  - name: the sandbox reads the operands
+    args: [awk, -S, "{ print NR, $0 }", in]
+    files: [{path: in, data: "a\nb\n"}]
+  - name: the sandbox runs no command
+    args: [awk, --sandbox, "BEGIN { print \"a\"; system(\"echo b\") }"]
+  - name: the sandbox writes to no command
+    args: [awk, -S, "BEGIN { print \"a\" | \"cat\" }"]
+  - name: the sandbox reads from no command
+    args: [awk, -S, "BEGIN { \"echo a\" | getline; print }"]
+  - name: the sandbox writes no file
+    args: [awk, -S, "BEGIN { print \"a\" > \"out\" }"]
+    files: [{path: in, data: "a\n"}]
+  - name: the sandbox reads no file with getline
+    args: [awk, -S, "BEGIN { getline line < \"in\"; print line }"]
+    files: [{path: in, data: "a\n"}]
   - name: the help
     args: [awk, --help]
     skip: "the help of hail has its own words (D53)"

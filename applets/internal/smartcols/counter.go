@@ -78,7 +78,7 @@ func (c *Counter) add(cell func(id int) string) {
 		return
 	}
 	kind := c.kind
-	if kind != Bool && kind != Array {
+	if kind != Bool && kind != Array && kind != Numbers {
 		kind = String
 	}
 	v, err := parseValue(cell(c.id), kind)

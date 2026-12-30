@@ -7,54 +7,19 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"unicode"
-	"unicode/utf8"
+
+	"github.com/xo/hail/applets/internal/octal"
 )
 
 // errEncoding is the error of a value that does not decode.
 var errEncoding = errors.New("bad input encoding")
-
-// printable returns s with each byte of set written as a backslash and
-// three octal digits, which [unescapeName] and
-// [unescape] read back. For a terminal, it writes
-// each other control character so, too.
-func printable(s, set string, tty bool) string {
-	if !strings.ContainsAny(s, set) && !tty {
-		return s
-	}
-	var b strings.Builder
-	for i := 0; i < len(s); {
-		n := 1
-		escape := strings.IndexByte(set, s[i]) >= 0
-		if tty && !escape {
-			n, escape = control(s[i:])
-		}
-		for _, c := range []byte(s[i : i+n]) {
-			if escape {
-				fmt.Fprintf(&b, "\\%03o", c)
-			} else {
-				b.WriteByte(c)
-			}
-		}
-		i += n
-	}
-	return b.String()
-}
-
-// control returns the length of the character at the start of s, and
-// whether a terminal could act on it: a control character, or a byte that is
-// not UTF-8.
-func control(s string) (int, bool) {
-	r, n := utf8.DecodeRuneInString(s)
-	return n, r == utf8.RuneError && n == 1 || !unicode.IsPrint(r)
-}
 
 // safeText returns s for a terminal, with each character that is not
 // printable written as octal escapes, except those of keep.
 func safeText(s, keep string) string {
 	var b strings.Builder
 	for i := 0; i < len(s); {
-		n, escape := control(s[i:])
+		n, escape := octal.Control(s[i:])
 		if n == 1 && strings.IndexByte(keep, s[i]) >= 0 {
 			escape = false
 		}
@@ -101,7 +66,7 @@ func encode(v []byte, enc string, tty bool) string {
 		if i < 0 {
 			i = len(v)
 		}
-		b.WriteString(printable(string(v[:i]), "\x00\n\r", tty))
+		b.WriteString(octal.Escape(string(v[:i]), "\x00\n\r", tty))
 		if i == len(v) {
 			break
 		}
@@ -164,9 +129,9 @@ func decodeBase64(s string) ([]byte, error) {
 	return out, nil
 }
 
-// octal returns the byte that the octal digits at the start of s name, and
+// octalDigits returns the byte that the octal digits at the start of s name, and
 // the number of the digits, of which it reads at most three.
-func octal(s string) (c byte, n int) {
+func octalDigits(s string) (c byte, n int) {
 	for n < 3 && n < len(s) && s[n] >= '0' && s[n] <= '7' {
 		c = c<<3 | (s[n] - '0')
 		n++
@@ -184,7 +149,7 @@ func unescapeName(s string) string {
 	var b strings.Builder
 	for i := 0; i < len(s); i++ {
 		if s[i] == '\\' {
-			if c, n := octal(s[i+1:]); n == 3 {
+			if c, n := octalDigits(s[i+1:]); n == 3 {
 				b.WriteByte(c)
 				i += n
 				continue
@@ -205,7 +170,7 @@ func unescape(s string) string {
 	var b strings.Builder
 	for i := 0; i < len(s); i++ {
 		if s[i] == '\\' && i+1 < len(s) {
-			if c, n := octal(s[i+1:]); n > 0 {
+			if c, n := octalDigits(s[i+1:]); n > 0 {
 				b.WriteByte(c)
 				i += n
 				continue

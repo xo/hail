@@ -1,0 +1,206 @@
+# The answers of GNU size (GNU Binutils) 2.47 to the cases in testdata/applets/size.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: GNU size (GNU Binutils) 2.47
+cases:
+- name: an object of x86-64
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    126\t      4\t     24\t    154\t     9a\tx64.o\n"
+  stderr: ""
+  status: 0
+- name: an object of 32 bits
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    155\t      4\t     24\t    183\t     b7\tx86.o\n"
+  stderr: ""
+  status: 0
+- name: an object of ARM
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    196\t      4\t     24\t    224\t     e0\tarm.o\n"
+  stderr: ""
+  status: 0
+- name: an object of Windows
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    133\t      8\t      4\t    145\t     91\twin.o\n"
+  stderr: ""
+  status: 0
+- name: an object of macOS
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    192\t      4\t      4\t    200\t     c8\tmac.o\n"
+  stderr: ""
+  status: 0
+- name: a library
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    855\t    388\t   2232\t   3475\t    d93\tx64.so\n"
+  stderr: ""
+  status: 0
+- name: the form of System V
+  stdout: |+
+    x64.so  :
+    section              size    addr
+    .note.gnu.build-id     24     624
+    .dynsym               192     648
+    .gnu.version           16     840
+    .gnu.version_d         84     856
+    .gnu.hash              44     944
+    .hash                  72     988
+    .dynstr                89    1060
+    .rela.dyn              72    1152
+    .rela.plt              72    1224
+    .rodata                 4    1296
+    .text                 122    5396
+    .plt                   64    5520
+    .tbss                   4    5584
+    .dynamic              304    9680
+    .got                   32    9984
+    .got.plt               48   10016
+    .relro_padding       2224   10064
+    .data                   4   14160
+    .bss                    4   14164
+    .comment               19       0
+    Total                3494
+    
+
+  stderr: ""
+  status: 0
+- name: the form of System V for 32 bits
+  stdout: |+
+    x86.o  :
+    section           size   addr
+    COMMON              16      0
+    .text              151      0
+    .data                4      0
+    .rodata              4      0
+    .bss                 4      0
+    .tbss                4      0
+    .llvm_addrsig        0      0
+    .note.GNU-stack      0      0
+    Total              183
+    
+
+  stderr: ""
+  status: 0
+- name: the form of System V for Windows
+  stdout: |+
+    win.o  :
+    section                  size   addr
+    .text                     121      0
+    .data                       4      0
+    .bss                        4      0
+    .rdata                      4      0
+    .tls$                       4      0
+    .drectve                   50      0
+    .rdata$.refptr.ext_var      8      0
+    .debug$S                   52      0
+    .llvm_addrsig               0      0
+    Total                     247
+    
+
+  stderr: ""
+  status: 0
+- name: the form of System V for macOS
+  stdout: |+
+    mac.o  :
+    section                size   addr
+    .text                   160      0
+    .data                     4    160
+    .const                    4    164
+    .bss                      4    192
+    __DATA.__thread_bss       4    196
+    __DATA.__thread_vars     24    168
+    Total                   200
+    
+
+  stderr: ""
+  status: 0
+- name: the form of GNU
+  stdout: "      text       data        bss      total filename\n       122          8         24        154 x64.o\n       186       1057       2232       3475 x64.so\n"
+  stderr: ""
+  status: 0
+- name: octal
+  stdout: "   text\t   data\t    bss\t    oct\t    hex\tfilename\n   0176\t     04\t    030\t    232\t     9a\tx64.o\n"
+  stderr: ""
+  status: 0
+- name: hexadecimal
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n   0x7e\t    0x4\t   0x18\t    154\t     9a\tx64.o\n"
+  stderr: ""
+  status: 0
+- name: a radix
+  stdout: |+
+    x64.o  :
+    section           size   addr
+    COMMON            0x10    0x0
+    .text             0x7a    0x0
+    .data              0x4    0x0
+    .rodata            0x4    0x0
+    .bss               0x4    0x0
+    .tbss              0x4    0x0
+    .llvm_addrsig      0x0    0x0
+    .note.GNU-stack    0x0    0x0
+    Total             0x9a
+    
+
+  stderr: ""
+  status: 0
+- name: common symbols
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    126\t      4\t     40\t    170\t     aa\tx64.o\n"
+  stderr: ""
+  status: 0
+- name: totals
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    126\t      4\t     24\t    154\t     9a\tx64.o\n    155\t      4\t     24\t    183\t     b7\tx86.o\n    281\t      8\t     48\t    337\t    151\t(TOTALS)\n"
+  stderr: ""
+  status: 0
+- name: an archive
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    126\t      4\t     24\t    154\t     9a\tx64.o (ex l.a)\n    155\t      4\t     24\t    183\t     b7\ta_member_with_a_long_name.o (ex l.a)\n"
+  stderr: ""
+  status: 0
+- name: an archive with totals
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    126\t      4\t     24\t    154\t     9a\tx64.o (ex l.a)\n    155\t      4\t     24\t    183\t     b7\ta_member_with_a_long_name.o (ex l.a)\n    281\t      8\t     48\t    337\t    151\t(TOTALS)\n"
+  stderr: ""
+  status: 0
+- name: an archive in the form of System V
+  stdout: |+
+    x64.o   (ex l.a):
+    section           size   addr
+    COMMON              16      0
+    .text              122      0
+    .data                4      0
+    .rodata              4      0
+    .bss                 4      0
+    .tbss                4      0
+    .llvm_addrsig        0      0
+    .note.GNU-stack      0      0
+    Total              154
+    
+    
+    a_member_with_a_long_name.o   (ex l.a):
+    section           size   addr
+    COMMON              16      0
+    .text              151      0
+    .data                4      0
+    .rodata              4      0
+    .bss                 4      0
+    .tbss                4      0
+    .llvm_addrsig        0      0
+    .note.GNU-stack      0      0
+    Total              183
+    
+
+  stderr: ""
+  status: 0
+- name: a thin archive
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    126\t      4\t     24\t    154\t     9a\tx64.o (ex t.a)\n    196\t      4\t     24\t    224\t     e0\tarm.o (ex t.a)\n"
+  stderr: ""
+  status: 0
+- name: not an object
+  stdout: ""
+  stderr: "size: text: file format not recognized\n"
+  status: 3
+- name: a missing file
+  stdout: ""
+  stderr: "size: 'nope': No such file\n"
+  status: 1
+- name: a cut object
+  stdout: ""
+  stderr: "size: cut.o: file format not recognized\n"
+  status: 3
+- name: a directory
+  stdout: ""
+  stderr: "size: Warning: '.' is a directory\n"
+  status: 1
+- name: one of two files is missing
+  stdout: "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    126\t      4\t     24\t    154\t     9a\tx64.o\n"
+  stderr: "size: 'nope': No such file\n"
+  status: 1

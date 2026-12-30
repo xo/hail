@@ -1,0 +1,488 @@
+# The answers of setfacl 2.4.0 to the cases in testdata/applets/setfacl.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: setfacl 2.4.0
+cases:
+- name: set entries
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "670"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAEAOGrAAACAAcA4qsAAAQABQD/////CAAAAOGrAAAQAAcA/////yAAAAD/////
+- name: set the mask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAEAP////8=
+- name: compute the mask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "674"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABwD/////IAAEAP////8=
+- name: keep the mask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "654"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABQD/////IAAEAP////8=
+- name: a mask that does not change
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "640"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAACAAYA4qsAAAQABQD/////EAAEAP////8gAAAA/////w==
+- name: remove an entry
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "650"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////BAAFAP////8QAAUA/////yAAAAD/////
+- name: remove an entry and the mask
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "650"
+- name: remove the mask that an entry needs
+  stdout: ""
+  stderr: "setfacl: f: Malformed access ACL `user::rw-,user:44001:rwx,group::r-x,other::---': Missing or wrong entry at entry 4\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "640"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAAAP////8=
+- name: remove the owner
+  stdout: ""
+  stderr: "setfacl: f: Malformed access ACL `group::r-x,other::r--': Missing or wrong entry at entry 1\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "654"
+- name: remove all
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "640"
+- name: replace the ACL
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "650"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////BAAEAP////8IAAEA4asAABAABQD/////IAAAAP////8=
+- name: replace the ACL without an owner
+  stdout: ""
+  stderr: "setfacl: f: Malformed access ACL `user:44001:r--,mask::r--': Missing or wrong entry at entry 1\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "640"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAUA/////xAABAD/////IAAAAP////8=
+- name: a default ACL
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_default
+      value64: AgAAAAEABwD/////AgAHAOGrAAAEAAUA/////xAABwD/////IAAFAP////8=
+- name: a default ACL with -d
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_default
+      value64: AgAAAAEABwD/////AgAHAOGrAAAEAAAA/////xAABwD/////IAAFAP////8=
+- name: a default ACL of a file
+  stdout: ""
+  stderr: "setfacl: f: Only directories can have default ACLs\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "654"
+- name: remove the default ACL
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+- name: the right to execute for a directory
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABwD/////AgAFAOGrAAAEAAUA/////xAABQD/////IAAFAP////8=
+  - path: d/f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAEAOGrAAAEAAQA/////xAABAD/////IAAEAP////8=
+  - path: d/l
+    link: ../g
+  - path: d/x
+    data: x
+    mode: "754"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABwD/////AgAFAOGrAAAEAAQA/////xAABQD/////IAAEAP////8=
+  - path: g
+    data: x
+    mode: "644"
+- name: a tree with the links
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABwD/////AgAEAOGrAAAEAAUA/////xAABQD/////IAAFAP////8=
+  - path: d/f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAEAOGrAAAEAAQA/////xAABAD/////IAAEAP////8=
+  - path: d/l
+    link: ../g
+  - path: d/x
+    data: x
+    mode: "744"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABwD/////AgAEAOGrAAAEAAQA/////xAABAD/////IAAEAP////8=
+  - path: g
+    data: x
+    mode: "644"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAEAOGrAAAEAAQA/////xAABAD/////IAAEAP////8=
+- name: a default ACL for the directories of a tree
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+    xattrs:
+    - name: system.posix_acl_default
+      value64: AgAAAAEABwD/////AgAEAOGrAAAEAAUA/////xAABQD/////IAAFAP////8=
+  - path: d/f
+    data: x
+    mode: "644"
+  - path: d/l
+    link: ../g
+  - path: d/x
+    data: x
+    mode: "744"
+  - path: g
+    data: x
+    mode: "644"
+- name: a link with -P
+  stdout: ""
+  stderr: "setfacl: d/l: Too many levels of symbolic links\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/f
+    data: x
+    mode: "644"
+  - path: d/l
+    link: ../g
+  - path: d/x
+    data: x
+    mode: "744"
+  - path: g
+    data: x
+    mode: "644"
+- name: a test
+  stdout: "f: u::rw-,u:44001:r--,g::r--,m::r--,o::r--,d:u::rw-,d:g::r--,d:g:44001:r-x,d:m::r-x,d:o::r--\nd: u::rwx,u:44001:r--,g::r-x,m::r-x,o::r-x,d:u::rwx,d:g::r-x,d:g:44001:r-x,d:m::r-x,d:o::r-x\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: f
+    data: x
+    mode: "644"
+- name: a test without a change
+  stdout: "f: *,*\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "654"
+- name: entries of a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: acl
+    data: "# a comment\n\nuser:44001:rwx\t#effective:r--\n  g:44001:5  # more\nm::r"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAHAOGrAAAEAAQA/////wgABQDhqwAAEAAEAP////8gAAQA/////w==
+- name: entries of the standard input
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "650"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////BAAFAP////8QAAUA/////yAAAAD/////
+- name: a line that is wrong
+  stdout: ""
+  stderr: "setfacl: Invalid argument in line 2 of standard input\n"
+  status: 2
+  files:
+  - path: f
+    data: x
+    mode: "654"
+- name: a file of entries that is not there
+  stdout: ""
+  stderr: "setfacl: no: No such file or directory\n"
+  status: 2
+  files:
+  - path: f
+    data: x
+    mode: "654"
+- name: an entry that is wrong
+  stdout: ""
+  stderr: "setfacl: Option -m: Invalid argument near character 19\n"
+  status: 2
+  files:
+  - path: f
+    data: x
+    mode: "654"
+- name: rights that are missing
+  stdout: ""
+  stderr: "setfacl: Option -m incomplete\n"
+  status: 2
+  files:
+  - path: f
+    data: x
+    mode: "654"
+- name: a user that is not there
+  stdout: ""
+  stderr: "setfacl: Option -m: Invalid argument near character 3\n"
+  status: 2
+  files:
+  - path: f
+    data: x
+    mode: "654"
+- name: two groups of files
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAEAOGrAAAEAAQA/////xAABAD/////IAAEAP////8=
+  - path: g
+    data: x
+    mode: "644"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////BAAEAP////8IAAQA4asAABAABAD/////IAAEAP////8=
+- name: an error in a later group
+  stdout: ""
+  stderr: "setfacl: Option -m: Invalid argument near character 1\n"
+  status: 2
+  files:
+  - path: f
+    data: x
+    mode: "644"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAEAOGrAAAEAAQA/////xAABAD/////IAAEAP////8=
+  - path: g
+    data: x
+    mode: "644"
+- name: a file that is not there
+  stdout: ""
+  stderr: "setfacl: no: No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "654"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABgD/////AgAEAOGrAAAEAAUA/////xAABQD/////IAAEAP////8=
+- name: restore
+  stdout: ""
+  stderr: "Warning: option --restore=file is unsafe without option -P (--physical) as it traverses symbolic links in pathnames\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "700"
+    xattrs:
+    - name: system.posix_acl_default
+      value64: AgAAAAEABwD/////AgAHAOGrAAAEAAAA/////xAABwD/////IAAAAP////8=
+  - path: d/l
+    link: ../f
+  - path: dump
+    data: "# file: f\n# flags: ss-\nuser::rwx\nuser:44001:r--\ngroup::r-x\nmask::r-x\nother::r-x\n\n# file: d\nuser::rwx\ngroup::---\nother::---\ndefault:user::rwx\ndefault:user:44001:rwx\ndefault:group::---\ndefault:mask::rwx\ndefault:other::---\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "6755"
+    xattrs:
+    - name: system.posix_acl_access
+      value64: AgAAAAEABwD/////AgAEAOGrAAAEAAUA/////xAABQD/////IAAFAP////8=
+- name: restore through a link
+  stdout: ""
+  stderr: "Warning: option --restore=file is unsafe without option -P (--physical) as it traverses symbolic links in pathnames\n"
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/l
+    link: ../f
+  - path: dump
+    data: "# file: f\n# flags: ss-\nuser::rwx\nuser:44001:r--\ngroup::r-x\nmask::r-x\nother::r-x\n\n# file: d\nuser::rwx\ngroup::---\nother::---\ndefault:user::rwx\ndefault:user:44001:rwx\ndefault:group::---\ndefault:mask::rwx\ndefault:other::---\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "700"
+- name: restore through a link with -P
+  stdout: ""
+  stderr: "setfacl: d/l: Too many levels of symbolic links\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/l
+    link: ../f
+  - path: dump
+    data: "# file: f\n# flags: ss-\nuser::rwx\nuser:44001:r--\ngroup::r-x\nmask::r-x\nother::r-x\n\n# file: d\nuser::rwx\ngroup::---\nother::---\ndefault:user::rwx\ndefault:user:44001:rwx\ndefault:group::---\ndefault:mask::rwx\ndefault:other::---\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "700"
+- name: restore a line that is wrong
+  stdout: ""
+  stderr: "setfacl: dump: Invalid argument in line 3\n"
+  status: 1
+  files:
+  - path: dump
+    data: "# file: f\nuser::rwx\nq\n"
+    mode: "644"
+  - path: f
+    data: x
+    mode: "644"
+- name: restore without a name
+  stdout: ""
+  stderr: "setfacl: dump: No filename found in line 0, aborting\n"
+  status: 1
+  files:
+  - path: dump
+    data: "# owner: 0\nuser::rwx\n"
+    mode: "644"
+- name: restore a file that is not there
+  stdout: ""
+  stderr: "setfacl: no: No such file or directory\n"
+  status: 1
+- name: restore with a file
+  stdout: ""
+  stderr: "Usage: setfacl [-bkndRLP] { -m|-M|-x|-X ... } file ...\nTry `setfacl --help' for more information.\n"
+  status: 2
+- name: no operand
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: no entries
+  stdout: ""
+  stderr: "Usage: setfacl [-bkndRLP] { -m|-M|-x|-X ... } file ...\nTry `setfacl --help' for more information.\n"
+  status: 2
+  files:
+  - path: f
+    data: x
+    mode: "654"
+- name: a flag that is not there
+  stdout: ""
+  stderr: "Usage: setfacl [-bkndRLP] { -m|-M|-x|-X ... } file ...\nTry `setfacl --help' for more information.\n"
+  status: 2

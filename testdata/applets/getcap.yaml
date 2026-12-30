@@ -1,0 +1,27 @@
+# The cases of the applet getcap (D51). internal/cmd/appletgolden records
+# the answers of getcap of libcap to them in golden/getcap.yaml. Only root can
+# give a file capabilities, so record them with unshare -r.
+#
+# The attributes hold cap_net_raw=ep, cap_net_raw,cap_net_admin=ip and
+# cap_chown=p for the root 0 of the user namespace.
+cases:
+  - name: files
+    root: true
+    skiprealos: &linux {windows: &only "only Linux has capabilities of files", darwin: *only, freebsd: *only, netbsd: *only, openbsd: *only}
+    args: [getcap, f, g, h, none]
+    files: &files
+      - {path: f, data: x, xattrs: [{name: security.capability, value64: AQAAAgAgAAAAAAAAAAAAAAAAAAA=}]}
+      - {path: g, data: x, xattrs: [{name: security.capability, value64: AAAAAgAwAAAAMAAAAAAAAAAAAAA=}]}
+      - {path: h, data: x, xattrs: [{name: security.capability, value64: AAAAAgEAAAAAAAAAAAAAAAAAAAA=}]}
+      - {path: none, data: x}
+      - {path: d, dir: true}
+      - {path: d/f, data: x, xattrs: [{name: security.capability, value64: AQAAAgAgAAAAAAAAAAAAAAAAAAA=}]}
+      - {path: d/l, link: ../g}
+  - {name: more to say, root: true, skiprealos: *linux, args: [getcap, -v, f, none, d, d/l], files: *files}
+  - {name: a tree, root: true, skiprealos: *linux, args: [getcap, -r, -v, d/], files: *files}
+  - {name: a tree with a dot, root: true, skiprealos: *linux, args: [getcap, -r, ./d], files: *files}
+  - {name: a link with -r, root: true, skiprealos: *linux, args: [getcap, -rv, d/l, f], files: *files}
+  - {name: the root of the user namespace, root: true, skiprealos: *linux, args: [getcap, -n, f], files: *files}
+  - {name: a file that is not there, skiprealos: *linux, args: [getcap, no]}
+  - {name: no operand, args: [getcap]}
+  - {name: a flag that is not there, args: [getcap, -x, f]}

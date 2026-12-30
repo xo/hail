@@ -278,11 +278,12 @@ func parseNetlinkSocket(line string) (Socket, bool) {
 	}
 	proto, err1 := strconv.Atoi(f[1])
 	port, err2 := strconv.ParseInt(f[2], 10, 64)
+	groups, err6 := strconv.ParseUint(f[3], 16, 32)
 	rmem, err3 := strconv.ParseUint(f[4], 10, 32)
 	wmem, err4 := strconv.ParseUint(f[5], 10, 32)
 	inode, err5 := strconv.ParseUint(f[9], 10, 64)
-	s := Socket{Type: SocketRawType, Protocol: proto, LocalID: uint32(port), RecvQ: uint32(rmem), SendQ: uint32(wmem), Inode: inode, State: SocketClosed}
-	return s, cmp.Or(err1, err2, err3, err4, err5) == nil
+	s := Socket{Type: SocketRawType, Protocol: proto, LocalID: uint32(port), Groups: uint32(groups), RecvQ: uint32(rmem), SendQ: uint32(wmem), Inode: inode, State: SocketClosed}
+	return s, cmp.Or(err1, err2, err3, err4, err5, err6) == nil
 }
 
 // sctp reads the end points and the associations of SCTP. The state of an

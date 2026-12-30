@@ -71,6 +71,9 @@ type Host struct {
 	CPUs CPUs
 	// DiskIO counts what the disks do, for iostat.
 	DiskIO DiskIO
+	// Watcher tells the changes of files, for entr and inotifywait. It is
+	// nil on a system that tells none.
+	Watcher Watcher
 	// Limits reads the limits of the process, for getconf.
 	Limits Limits
 	// ProcLimits reads and sets the limits of a process, for prlimit.
@@ -116,6 +119,9 @@ type Host struct {
 	// NamespaceFiles opens namespaces that have no path, for nsenter. It is
 	// nil on the systems without namespaces.
 	NamespaceFiles NamespaceFiles
+	// FileProbe asks for what /proc does not say about open files, for lsfd.
+	// It is nil on the systems other than Linux.
+	FileProbe FileProber
 }
 
 // Clock gives the time and sleeps.

@@ -15,6 +15,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/blocks"
+	"github.com/xo/hail/applets/internal/hyperlink"
 	"github.com/xo/hail/applets/internal/vercmp"
 	"github.com/xo/hail/pattern"
 	"github.com/xo/hail/vfs"
@@ -610,23 +611,5 @@ func (l *lister) hyperlink(p string) (string, string) {
 			l.host = u.Nodename
 		}
 	}
-	abs := path.Clean(l.inv.Abs(p))
-	var b strings.Builder
-	b.WriteString("\x1b]8;;file://")
-	b.WriteString(l.host)
-	const hex = "0123456789ABCDEF"
-	for i := 0; i < len(abs); i++ {
-		c := abs[i]
-		switch {
-		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9',
-			c == '-', c == '.', c == '_', c == '~', c == '/':
-			b.WriteByte(c)
-		default:
-			b.WriteByte('%')
-			b.WriteByte(hex[c>>4])
-			b.WriteByte(hex[c&15])
-		}
-	}
-	b.WriteString("\x1b\\")
-	return b.String(), "\x1b]8;;\x1b\\"
+	return hyperlink.File(l.host, path.Clean(l.inv.Abs(p))), hyperlink.End
 }

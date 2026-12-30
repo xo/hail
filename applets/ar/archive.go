@@ -9,34 +9,25 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/xo/hail/applets/internal/arfile"
 	"github.com/xo/hail/vfs"
 )
 
 // The marks of the format.
 const (
-	magic     = "!<arch>\n"
-	thinMagic = "!<thin>\n"
-	fileMagic = "`\n"
-	headerLen = 60
+	magic     = arfile.Magic
+	fileMagic = arfile.FileMagic
+	headerLen = arfile.HeaderLen
 )
 
 // maxShort is the length of the longest name that fits a header, which
 // keeps one byte for the "/" at the end of the name.
 const maxShort = 15
 
-// maxTable bounds the table of long names, and maxInlineName the name of
-// a member of BSD, so that a damaged size takes no memory.
-const (
-	maxTable      = 64 << 20
-	maxInlineName = 64 << 10
-)
-
 // The errors of the format.
 var (
-	errFormat    = errors.New("file format not recognized")
-	errMalformed = errors.New("malformed archive")
-	errThin      = errors.New("thin archives are not supported")
-	errTooLarge  = errors.New("the archive is too large for a symbol table of 32 bits")
+	errThin     = errors.New("thin archives are not supported")
+	errTooLarge = errors.New("the archive is too large for a symbol table of 32 bits")
 )
 
 // member is one member of an archive, or a file that goes into one.
@@ -59,113 +50,23 @@ type member struct {
 	cut bool
 }
 
-// field returns the field of the header h from byte i to byte j, without
-// the spaces after it.
-func field(h []byte, i, j int) string {
-	return strings.TrimRight(string(h[i:j]), " ")
-}
-
-// number returns the number in base base of a field, or 0 for a field
-// that holds none, as strtol gives it.
-func number(s string, base int) int64 {
-	n, err := strconv.ParseInt(strings.TrimSpace(s), base, 64)
-	if err != nil {
-		return 0
-	}
-	return n
-}
-
 // readArchive reads the headers of the archive r of the size size.
 func readArchive(r io.ReaderAt, size int64) ([]*member, error) {
-	head := make([]byte, len(magic))
-	if _, err := r.ReadAt(head, 0); err != nil && err != io.EOF {
+	a, err := arfile.Read(r, size)
+	switch {
+	case err != nil:
 		return nil, err
-	}
-	switch string(head) {
-	case magic:
-	case thinMagic:
+	case a.Thin:
 		return nil, errThin
-	default:
-		return nil, errFormat
 	}
-	var members []*member
-	var table []byte
-	h := make([]byte, headerLen)
-	for off := int64(len(magic)); off < size; {
-		if size-off < headerLen {
-			if len(members) == 0 {
-				return nil, errFormat
-			}
-			// ar takes a few bytes after the last member as the end.
-			break
+	members := make([]*member, len(a.Members))
+	for i, m := range a.Members {
+		members[i] = &member{
+			name: m.Name, date: m.Date, uid: m.UID, gid: m.GID, mode: m.Mode,
+			size: m.Size, data: m.Data, off: m.Off, cut: m.Cut,
 		}
-		if _, err := r.ReadAt(h, off); err != nil && err != io.EOF {
-			return nil, err
-		}
-		n, err := strconv.ParseInt(field(h, 48, 58), 10, 64)
-		if string(h[58:]) != fileMagic || err != nil || n < 0 {
-			return nil, errMalformed
-		}
-		start := off + headerLen
-		m := &member{
-			date: number(field(h, 16, 28), 10),
-			uid:  int(number(field(h, 28, 34), 10)),
-			gid:  int(number(field(h, 34, 40), 10)),
-			mode: uint32(number(field(h, 40, 48), 8)),
-			size: n, off: start, cut: n > size-start,
-		}
-		raw := field(h, 0, 16)
-		switch {
-		case raw == "/" || raw == "/SYM64/" || strings.HasPrefix(raw, "__.SYMDEF"):
-			// The symbol table. ar makes a new one when it writes.
-			m = nil
-		case raw == "//" || raw == "ARFILENAMES/":
-			if m.cut || n > maxTable {
-				return nil, errMalformed
-			}
-			table = make([]byte, n)
-			if _, err := r.ReadAt(table, start); err != nil && err != io.EOF {
-				return nil, err
-			}
-			m = nil
-		case strings.HasPrefix(raw, "#1/"):
-			// BSD keeps a long name at the start of the data.
-			k := number(raw[3:], 10)
-			if k < 0 || k > n || k > maxInlineName || m.cut {
-				return nil, errMalformed
-			}
-			name := make([]byte, k)
-			if _, err := r.ReadAt(name, start); err != nil && err != io.EOF {
-				return nil, err
-			}
-			m.name, _, _ = strings.Cut(string(name), "\x00")
-			m.off += k
-			m.size -= k
-		case len(raw) > 1 && raw[0] == '/' && raw[1] >= '0' && raw[1] <= '9':
-			m.name = longName(table, number(raw[1:], 10))
-		default:
-			m.name, _, _ = strings.Cut(raw, "/")
-		}
-		if m != nil {
-			m.data = io.NewSectionReader(r, m.off, m.size)
-			members = append(members, m)
-		}
-		if n > size-start {
-			break
-		}
-		off = start + n + n&1
 	}
 	return members, nil
-}
-
-// longName returns the name at off in the table of long names, or "" when
-// off is outside it.
-func longName(table []byte, off int64) string {
-	if off < 0 || off >= int64(len(table)) {
-		return ""
-	}
-	name, _, _ := strings.Cut(string(table[off:]), "\n")
-	return strings.TrimSuffix(name, "/")
 }
 
 // header returns the header of a member with the field name name.

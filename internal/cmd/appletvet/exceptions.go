@@ -25,6 +25,7 @@ var hail = &policy{
 		"github.com/xo/hail/applets/internal/dnsclient/dnstest":  "the server of the tests of dig, drill and nslookup, which only tests import",
 		"github.com/xo/hail/applets/internal/moreutils/moretest": "the shell of the tests of the applets of moreutils, which only tests import",
 		"github.com/xo/hail/applets/internal/scenetest":          "the harness that runs applets and their references on files that stand for a system, which only tests import",
+		"github.com/xo/hail/applets/internal/openfiles/tapes":    "the recorded systems of the tests of lsof and lsfd, which only tests import",
 		"github.com/xo/hail/applets/internal/sockets/sockettest": "the harness that compares ss and netstat with their references, which only tests import",
 		"github.com/xo/hail/applets/internal/sysdev/sysdevtest":  "the harness of the trees of lspci, lsusb and lsscsi, which only tests import",
 		"github.com/xo/hail/applets/internal/tinfo/tinfotest":    "the harness that compares tput and infocmp with their references, which only tests import",
@@ -117,7 +118,7 @@ var hail = &policy{
 			pkg: "github.com/xo/hail/applet",
 			files: []string{
 				"acts_unix.go", "affinity_linux.go", "childkill_unix.go",
-				"descriptor_unix.go", "ids_unix.go", "ipc_darwin.go", "ipc_linux.go", "ipc_openbsd.go", "ipc_trap.go",
+				"descriptor_unix.go", "fileprobe_linux.go", "ids_unix.go", "ipc_darwin.go", "ipc_linux.go", "ipc_openbsd.go", "ipc_trap.go",
 				"kernlog_linux.go", "namespaces_linux.go", "netconfig_bsd.go", "netconfig_darwin.go",
 				"netconfig_dragonfly.go", "netconfig_freebsd.go",
 				"netconfig_linux.go", "netconfig_media_darwin.go",
@@ -329,6 +330,21 @@ var hail = &policy{
 			rules: []string{"unsafe"},
 			reason: "the system calls sysctl(3) by number, proc_info and the ioctls of the disks take pointers, " +
 				"and golang.org/x/sys/unix has no wrapper for them",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"watch_unix.go", "watch_linux.go", "watch_kqueue.go", "watch_windows.go"},
+			rules: []string{"system", "import", "files", "state"},
+			reason: "these files are the part Watcher of Host (W337), which a test replaces: " +
+				"inotify, kqueue and ReadDirectoryChangesW for entr and inotifywait. " +
+				"They take syscall.ForkLock while they open a kqueue and the pipe that ends a wait, as os/exec needs",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"watch_windows.go"},
+			rules: []string{"unsafe"},
+			reason: "ReadDirectoryChangesW writes its records to a buffer that is aligned to four bytes, " +
+				"and golang.org/x/sys/windows takes a pointer to its first byte",
 		},
 		{
 			pkg:   "github.com/xo/hail/applet",

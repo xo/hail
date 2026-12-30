@@ -1,0 +1,185 @@
+# The answers of inotifywait 4.26.318 to the cases in testdata/applets/inotifywait.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: inotifywait 4.26.318
+cases:
+- name: no operand
+  stdout: ""
+  stderr: |
+    No files specified to watch!
+  status: 1
+- name: only an exclusion
+  stdout: ""
+  stderr: |
+    No files specified to watch!
+  status: 1
+- name: a file that is not there
+  stdout: ""
+  stderr: "Setting up watches.\nCouldn't watch nope: No such file or directory\n"
+  status: 1
+- name: a file that is not there with -r
+  stdout: ""
+  stderr: "Setting up watches.  Beware: since -r was given, this may take a while!\nCouldn't watch nope: No such file or directory\n"
+  status: 1
+- name: a file that is not there with -q
+  stdout: ""
+  stderr: "Couldn't watch nope: No such file or directory\n"
+  status: 1
+- name: a file that is not there with -qq
+  stdout: ""
+  stderr: "Couldn't watch nope: No such file or directory\n"
+  status: 1
+- name: an empty name
+  stdout: ""
+  stderr: |
+    No files specified to watch!
+  status: 1
+- name: a wrong event
+  stdout: ""
+  stderr: "'foo' is not a valid event!  Run with the '--help' option to see a list of events.\n"
+  status: 1
+- name: a wrong event after a right one
+  stdout: ""
+  stderr: "'modify,foo' is not a valid event!  Run with the '--help' option to see a list of events.\n"
+  status: 1
+- name: a time that is no number
+  stdout: ""
+  stderr: "'x' is not a valid timeout value.\nPlease specify a long int value.\n"
+  status: 1
+- name: a time with a unit
+  stdout: ""
+  stderr: "'1s' is not a valid timeout value.\nPlease specify a long int value.\n"
+  status: 1
+- name: -c with --format
+  stdout: ""
+  stderr: |
+    -c and --format cannot both be specified.
+  status: 1
+- name: --timefmt without --format
+  stdout: ""
+  stderr: |
+    --timefmt cannot be specified without --format.
+  status: 1
+- name: --no-newline without --format
+  stdout: ""
+  stderr: |
+    --no-newline cannot be specified without --format.
+  status: 1
+- name: "%T without --timefmt"
+  stdout: ""
+  stderr: "%T is in --format string, but --timefmt was not specified.\n"
+  status: 1
+- name: -d without -o
+  stdout: ""
+  stderr: |
+    -o must be specified with -d.
+  status: 1
+- name: --oneshot with -m
+  stdout: ""
+  stderr: |
+    --oneshot cannot be combined with --monitor or --daemon.
+  status: 1
+- name: a wrong pattern of --exclude
+  stdout: ""
+  stderr: |
+    Error in `exclude' regular expression.
+  status: 1
+- name: a wrong pattern of --includei
+  stdout: ""
+  stderr: |
+    Error in `include' regular expression.
+  status: 1
+- name: --exclude with --excludei
+  stdout: ""
+  stderr: |
+    --exclude and --excludei cannot both be specified.
+  status: 1
+- name: --include with --includei
+  stdout: ""
+  stderr: |
+    --include and --includei cannot both be specified.
+  status: 1
+- name: --exclude with --include
+  stdout: ""
+  stderr: |
+    include and exclude regexp cannot both be specified.
+  status: 1
+- name: --exclude twice
+  stdout: ""
+  stderr: "--exclude: only the last option will be taken into consideration.\nSetting up watches.\nCouldn't watch nope: No such file or directory\n"
+  status: 1
+- name: --fromfile that is not there
+  stdout: ""
+  stderr: "Couldn't open nope: No such file or directory\n"
+  status: 1
+- name: --fromfile that is empty
+  stdout: ""
+  stderr: |
+    No files specified to watch!
+  status: 1
+- name: --fromfile with a file that is not there
+  stdout: ""
+  stderr: "Setting up watches.\nCouldn't watch nope: No such file or directory\n"
+  status: 1
+- name: --fromfile with an empty line
+  stdout: ""
+  stderr: "Setting up watches.\nCouldn't watch : No such file or directory\n"
+  status: 1
+- name: --outfile in a directory that is not there
+  stdout: ""
+  stderr: |
+    Failed to open output file nope/out
+  status: 1
+- name: --exists with a wrong value
+  stdout: ""
+  stderr: |
+    --exists requires true or false.
+  status: 1
+- name: --exists with two paths
+  stdout: ""
+  stderr: |
+    --exists supports watching a single path.
+  status: 1
+- name: --exists with -m
+  stdout: ""
+  stderr: |
+    --exists cannot be combined with --monitor.
+  status: 1
+- name: --exists with -r
+  stdout: ""
+  stderr: |
+    --exists cannot be combined with --recursive.
+  status: 1
+- name: --exists with -e
+  stdout: ""
+  stderr: |
+    --exists cannot be combined with --event.
+  status: 1
+- name: --type without --exists
+  stdout: ""
+  stderr: |
+    --type requires --exists.
+  status: 1
+- name: a wrong --type
+  stdout: ""
+  stderr: |
+    --type requires file, dir, symlink, socket, fifo, block or char.
+  status: 1
+- name: --exists true of a file that is there
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    mode: "644"
+- name: --exists false of a file that is not there
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: --exists of a file with a type
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"

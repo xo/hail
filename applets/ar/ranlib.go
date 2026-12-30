@@ -8,6 +8,7 @@ import (
 	"io/fs"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/arfile"
 	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
@@ -91,10 +92,10 @@ func (a *archiver) touch() applet.Result {
 		return a.fatal("%s: %s", name, applet.ErrorText(err))
 	}
 	h := make([]byte, headerLen)
-	if _, err := r.ReadAt(h, int64(len(magic))); err != nil || field(h, 0, 16) != "/" && field(h, 0, 16) != "/SYM64/" {
+	if _, err := r.ReadAt(h, int64(len(magic))); err != nil || arfile.Field(h, 0, 16) != "/" && arfile.Field(h, 0, 16) != "/SYM64/" {
 		return a.fatal("%s: no archive map to update", name)
 	}
-	date := number(field(h, 16, 28), 10)
+	date := arfile.Number(arfile.Field(h, 16, 28), 10)
 	fi, err := f.Stat()
 	if err != nil {
 		return a.fatal("%s: %s", name, applet.ErrorText(err))

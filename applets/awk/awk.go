@@ -52,6 +52,7 @@ type options struct {
 	assigns []string
 	sources []source
 	csv     bool
+	sandbox bool
 }
 
 // run runs awk.
@@ -83,6 +84,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 				parts = append(parts, source{name: cmdLine, text: s})
 				return nil
 			}), ox.Short("e"), ox.Spec("PROGRAM-TEXT")).
+			Bool("sandbox", "keep the program from running commands, and from every file but the operands", ox.Short("S"), ox.Bind(&o.sandbox)).
 			Bool("csv", "read the input as comma-separated values", ox.Short("k"), ox.Bind(&o.csv)),
 	})
 	if !ok {
@@ -217,6 +219,9 @@ func execute(ctx context.Context, inv *applet.Invocation, o *options, args []str
 			return runCommand(ctx, inv, cmdline, stdin, stdout)
 		}
 	}
+	if o.sandbox {
+		cfg.NoExec, cfg.NoFileWrites, cfg.NoGetline = true, true, true
+	}
 	if o.csv {
 		cfg.InputMode = interp.CSVMode
 	}
@@ -242,7 +247,7 @@ func execute(ctx context.Context, inv *applet.Invocation, o *options, args []str
 	case out.err != nil:
 		return inv.WriteError(out.err)
 	case err != nil:
-		runError(inv, fsys, lines, err)
+		runError(inv, fsys, lines, err, o.sandbox)
 		return applet.Exit(2)
 	}
 	return applet.Exit(status & 0xff)
@@ -298,7 +303,7 @@ const pipeName = "|1"
 
 // runError writes the error err that ended the program, which used the
 // files fsys. lines holds the place of each line of the program.
-func runError(inv *applet.Invocation, fsys *files, lines []line, err error) {
+func runError(inv *applet.Invocation, fsys *files, lines []line, err error, sandbox bool) {
 	// GNU awk names the line of the statement that failed, as in
 	// "cmd. line:1: ", and the input after the first record, as in
 	// "(FILENAME=- FNR=1) ".
@@ -330,7 +335,7 @@ func runError(inv *applet.Invocation, fsys *files, lines []line, err error) {
 		inv.Errorf("%sfatal: cannot redirect to %s: %s", at, gnuQuote(fsys.failed.Path), applet.ErrorText(fsys.failed.Err))
 		return
 	}
-	inv.Errorf("%sfatal: %s", at, gnuMessage(err.Error()))
+	inv.Errorf("%sfatal: %s", at, gnuMessage(err.Error(), sandbox))
 }
 
 // where returns the place of the line n of the joined program, as GNU awk
@@ -343,9 +348,13 @@ func where(lines []line, n int) string {
 }
 
 // gnuMessage returns the message msg of GoAWK in the words of GNU awk, where
-// they differ.
-func gnuMessage(msg string) string {
+// they differ. sandbox is true for a run with --sandbox.
+func gnuMessage(msg string, sandbox bool) string {
 	switch {
+	case sandbox && msg == "can't call system() due to NoExec":
+		return "'system' function not allowed in sandbox mode"
+	case sandbox && strings.Contains(msg, " due to No"):
+		return "redirection not allowed in sandbox mode"
 	case msg == "division by zero":
 		return "division by zero attempted"
 	case msg == "division by zero in mod":

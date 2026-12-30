@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/slabs"
 	"github.com/xo/hail/internal/ptrsort"
 	"github.com/xo/ox"
 )
@@ -668,35 +669,14 @@ func (v *vm) partitionStats(delay, count int64) error {
 func (v *vm) slabs(delay, count int64) error {
 	w := v.out
 	for {
-		procs := v.inv.Host.Procs
-		if procs == nil {
-			return errors.New("Unable to create slabinfo structure: " + applet.ErrorText(errors.ErrUnsupported))
-		}
-		buf, err := procs.ReadFile(0, "slabinfo")
+		list, err := slabs.Read(v.inv)
 		if err != nil {
 			return errors.New("Unable to create slabinfo structure: " + applet.ErrorText(err))
 		}
-		type slab struct {
-			name                   string
-			active, num, size, per uint64
-		}
-		var list []slab
-		for _, l := range strings.Split(string(buf), "\n") {
-			f := strings.Fields(l)
-			if len(f) < 6 || strings.HasPrefix(l, "#") || strings.HasPrefix(l, "slabinfo") {
-				continue
-			}
-			s := slab{name: f[0]}
-			s.active, _ = strconv.ParseUint(f[1], 10, 64)
-			s.num, _ = strconv.ParseUint(f[2], 10, 64)
-			s.size, _ = strconv.ParseUint(f[3], 10, 64)
-			s.per, _ = strconv.ParseUint(f[4], 10, 64)
-			list = append(list, s)
-		}
-		ptrsort.Func(list, func(a, b *slab) int { return strings.Compare(a.name, b.name) })
+		ptrsort.Func(list, func(a, b *slabs.Cache) int { return strings.Compare(a.Name, b.Name) })
 		w.WriteString("Cache                       Num  Total   Size  Pages\n")
 		for _, s := range list {
-			fmt.Fprintf(w, "%-24.24s %6d %6d %6d %6d\n", s.name, s.active, s.num, s.size, s.per)
+			fmt.Fprintf(w, "%-24.24s %6d %6d %6d %6d\n", s.Name, s.Active, s.Objects, s.Size, s.PerSlab)
 		}
 		if count--; count == 0 {
 			return nil

@@ -38,6 +38,7 @@ func SystemHost() Host {
 		Counters: hostCounters(),
 		CPUs:     hostCPUs{},
 		DiskIO:   hostDiskIO{},
+		Watcher:  hostWatcher(),
 		Limits:   systemLimits{},
 		// ProcLimits reads the limits that hail starts a program with.
 		ProcLimits: systemProcLimits{},
@@ -59,6 +60,8 @@ func SystemHost() Host {
 		Namespaces:  hostNamespaces(),
 		// nil on the systems without namespaces.
 		NamespaceFiles: hostNamespaceFiles(),
+		// nil outside Linux.
+		FileProbe: hostFileProbe(),
 	}
 }
 

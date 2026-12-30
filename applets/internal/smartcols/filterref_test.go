@@ -3,6 +3,7 @@
 package smartcols
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"flag"
@@ -199,4 +200,35 @@ func TestRecord(t *testing.T) {
 	if err := os.WriteFile(answersFile, b, 0o644); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// TestDumpRandom compares the trees of random filters with those of lsfd. The
+// process 0 has no files, so lsfd looks at no name of a column.
+func TestDumpRandom(t *testing.T) {
+	newReference(t)
+	r := rand.New(rand.NewPCG(336, 0))
+	compared := 0
+	for range 300 {
+		expr := randomExpr(r, 1+r.IntN(4))
+		f, err := ParseFilter(expr, true)
+		if err != nil {
+			continue
+		}
+		var b bytes.Buffer
+		w := bufio.NewWriter(&b)
+		f.Dump(w)
+		w.Flush()
+		ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+		cmd := exec.CommandContext(ctx, "lsfd", "-p", "0", "--debug-filter", "-Q", expr)
+		cmd.Env = []string{"LC_ALL=C.UTF-8"}
+		// The names of these filters are no columns of lsfd, which says so
+		// after its tree and fails.
+		want, _ := cmd.Output()
+		cancel()
+		if b.String() != string(want) {
+			t.Fatalf("%q: got\n%s\nwant\n%s", expr, b.String(), want)
+		}
+		compared++
+	}
+	t.Logf("%d trees", compared)
 }

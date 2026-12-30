@@ -1,13 +1,14 @@
 // Package num reads the counts and sizes that the GNU programs take, such
 // as "10", "2K", "1MB" and "3MiB", as the GNU programs read them with
 // xstrtoumax of gnulib. The rules come from what GNU coreutils 9.13 does.
-// No code of GNU is in it.
+// No code of GNU is in it. [Human] writes a size as procps-ng does.
 package num
 
 import (
 	"errors"
 	"math"
 	"math/bits"
+	"strconv"
 	"strings"
 )
 
@@ -171,4 +172,33 @@ func multiplier(s, suffixes string) (m uint64, big, ok bool) {
 // isSpace reports whether c is white space in the C locale.
 func isSpace(c byte) bool {
 	return c == ' ' || '\t' <= c && c <= '\r'
+}
+
+// Human returns bytes as procps-ng writes a size for people: in the smallest
+// unit in which the number takes at most three characters, with a decimal when
+// that fits. The units are powers of 1024, such as Ki, or with si of 1000,
+// such as k.
+func Human(bytes uint64, si bool) string {
+	base := 1024.0
+	units := []string{"Ki", "Mi", "Gi", "Ti", "Pi", "Ei"}
+	if si {
+		base = 1000
+		units = []string{"k", "M", "G", "T", "P", "E"}
+	}
+	const width = 3
+	if s := strconv.FormatUint(bytes, 10); len(s) <= width {
+		return s + "B"
+	}
+	v := float64(bytes)
+	s := ""
+	for _, u := range units {
+		v /= base
+		if s = strconv.FormatFloat(v, 'f', 1, 64); len(s) <= width {
+			return s + u
+		}
+		if s = strconv.FormatInt(int64(v), 10); len(s) <= width {
+			return s + u
+		}
+	}
+	return s + units[len(units)-1]
 }

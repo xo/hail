@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/xo/hail/applets/internal/openfiles/tapes"
 	"golang.org/x/sys/unix"
 )
 
@@ -291,7 +292,7 @@ func enter(t *testing.T, dir string) {
 	if out, err := exec.Command("unshare", append(args, "true")...).CombinedOutput(); err != nil {
 		t.Skipf("no namespace: %v: %s", err, out)
 	}
-	for name, text := range map[string]string{"hosts": hosts, "services": services} {
+	for name, text := range map[string]string{"hosts": tapes.Hosts, "services": tapes.Services} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
 			t.Fatal(err)
 		}

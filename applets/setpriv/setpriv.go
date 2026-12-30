@@ -21,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/caps"
 	"github.com/xo/hail/applets/internal/wrap"
 	"github.com/xo/hail/proc"
 	"github.com/xo/ox"
@@ -182,7 +183,7 @@ func (o *options) flags(inv *applet.Invocation) *ox.FlagSet {
 		}
 		return id, nil
 	}
-	caps := func(done *bool, s *string, name string) func(string) error {
+	capFlag := func(done *bool, s *string, name string) func(string) error {
 		return func(v string) error {
 			if err := once(done, "--"+name+" option"); err != nil {
 				return err
@@ -208,11 +209,11 @@ func (o *options) flags(inv *applet.Invocation) *ox.FlagSet {
 			return once(&o.nnp, "--no-new-privs option")
 		}), ox.Aliases("nnp")).
 		Var("ambient-caps", "change the ambient capabilities", ox.HookT,
-			ox.Default(flag(caps(&o.hasAmbient, &o.ambient, "ambient-caps"))), ox.Spec("CAPS")).
+			ox.Default(flag(capFlag(&o.hasAmbient, &o.ambient, "ambient-caps"))), ox.Spec("CAPS")).
 		Var("inh-caps", "change the inheritable capabilities", ox.HookT,
-			ox.Default(flag(caps(&o.hasInh, &o.inh, "inh-caps"))), ox.Spec("CAPS")).
+			ox.Default(flag(capFlag(&o.hasInh, &o.inh, "inh-caps"))), ox.Spec("CAPS")).
 		Var("bounding-set", "change the capability bounding set", ox.HookT,
-			ox.Default(flag(caps(&o.hasBound, &o.bounding, "bounding-set"))), ox.Spec("CAPS")).
+			ox.Default(flag(capFlag(&o.hasBound, &o.bounding, "bounding-set"))), ox.Spec("CAPS")).
 		Var("ruid", "set the real user ID", ox.HookT, ox.Default(flag(func(v string) error {
 			if err := once(&o.hasRUID, "ruid"); err != nil {
 				return err
@@ -533,7 +534,7 @@ func parseCaps(list string, set uint64, last int) (uint64, error) {
 		if name == "all" {
 			mask = 1<<(last+1) - 1
 		} else {
-			n := capNumber(name)
+			n := caps.Number(name)
 			if n < 0 {
 				return 0, fmt.Errorf("unknown capability \"%s\"", name)
 			}
@@ -880,7 +881,7 @@ func securebitList(bits int) string {
 
 // listCaps writes the name of each capability that the kernel knows.
 func listCaps(inv *applet.Invocation) applet.Result {
-	last := len(capNames) - 1
+	last := len(caps.Names) - 1
 	if p, err := privs(inv); err == nil {
 		last = p.LastCap
 	}

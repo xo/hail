@@ -140,6 +140,9 @@ func RunWith(cmd *applet.Command, c *Case, runner applet.Runner) (*Answer, error
 		return nil, err
 	}
 	mem := vfs.NewMem()
+	if c.Root {
+		mem = vfs.NewMemAs(0, 0, nil)
+	}
 	work := strings.TrimPrefix(Dir, "/")
 	if err := mem.Mkdir(work, 0o755); err != nil {
 		return nil, err
@@ -285,7 +288,8 @@ func MakeTree(fsys fs.FS, dir string, files []File, umask fs.FileMode) error {
 }
 
 // readXattrs returns the extended attributes of the namespace user of the
-// file name, sorted. It returns none where the file system has none.
+// file name, and those that hold its ACLs and its capabilities, sorted. It
+// returns none where the file system has none.
 func readXattrs(fsys fs.FS, name string) []Xattr {
 	attrs, ok := vfs.XattrsOf(fsys)
 	if !ok {
@@ -298,7 +302,9 @@ func readXattrs(fsys fs.FS, name string) []Xattr {
 	slices.Sort(names)
 	var out []Xattr
 	for _, n := range names {
-		if !strings.HasPrefix(n, "user.") {
+		switch {
+		case strings.HasPrefix(n, "user."), strings.HasPrefix(n, "system.posix_acl_"), n == "security.capability":
+		default:
 			continue
 		}
 		if v, err := attrs.Getxattr(name, n, false); err == nil {

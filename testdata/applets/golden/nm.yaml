@@ -1,0 +1,537 @@
+# The answers of GNU nm (GNU Binutils) 2.47 to the cases in testdata/applets/nm.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: GNU nm (GNU Binutils) 2.47
+cases:
+- name: an object of x86-64
+  stdout: "                 U __tls_get_addr\n0000000000000010 C bss_var\n0000000000000000 D data_var\n                 U ext_fn\n                 U ext_var\n000000000000000b T hidden_fn\n0000000000000000 b local_bss\n0000000000000040 T main_fn\n0000000000000000 R ro\n0000000000000019 T set\n0000000000000000 B tls_var\n0000000000000000 W weak_fn\n"
+  stderr: ""
+  status: 0
+- name: an object of 32 bits
+  stdout: "         U _GLOBAL_OFFSET_TABLE_\n         U ___tls_get_addr\n00000010 C bss_var\n00000000 D data_var\n         U ext_fn\n         U ext_var\n00000008 T hidden_fn\n00000000 b local_bss\n0000004e T main_fn\n00000000 R ro\n00000022 T set\n00000000 B tls_var\n00000000 W weak_fn\n"
+  stderr: ""
+  status: 0
+- name: an object of ARM
+  stdout: "         U __tls_get_addr\n00000010 C bss_var\n00000000 D data_var\n         U ext_fn\n         U ext_var\n00000008 T hidden_fn\n00000000 b local_bss\n0000004c T main_fn\n00000000 R ro\n0000001c T set\n00000000 B tls_var\n00000000 W weak_fn\n"
+  stderr: ""
+  status: 0
+- name: an object of ARM with the special symbols
+  stdout: |
+    00000000 t $a
+    0000001c t $a
+    0000004c t $a
+    00000018 t $d
+    00000044 t $d
+    00000094 t $d
+             U __tls_get_addr
+    00000010 C bss_var
+    00000000 D data_var
+             U ext_fn
+             U ext_var
+    00000008 T hidden_fn
+    00000000 b local_bss
+    0000004c T main_fn
+    00000000 R ro
+    0000001c T set
+    00000000 B tls_var
+    00000000 W weak_fn
+  stderr: ""
+  status: 0
+- name: an object of PowerPC in big-endian order
+  stdout: "                 U .TOC.\n                 U __tls_get_addr\n0000000000000010 C bss_var\n0000000000000000 D data_var\n                 U ext_fn\n                 U ext_var\n0000000000000014 T hidden_fn\n0000000000000000 b local_bss\n0000000000000094 T main_fn\n0000000000000000 R ro\n000000000000003c T set\n0000000000000000 B tls_var\n0000000000000000 W weak_fn\n"
+  stderr: ""
+  status: 0
+- name: an object of Windows
+  stdout: |
+    0000000000000000 b .bss
+    0000000000000000 d .data
+    0000000000000000 N .debug$S
+    0000000000000000 i .drectve
+    0000000000000000 n .llvm_addrsig
+    0000000000000000 r .rdata
+    0000000000000000 r .rdata$.refptr.ext_var
+    0000000000000000 R .refptr.ext_var
+    0000000000000000 t .text
+    0000000000000000 d .tls$
+    0000000000000000 T .weak.weak_fn.default.hidden_fn
+    0000000000000000 a @feat.00
+                     U _tls_index
+    0000000000000010 C bss_var
+    0000000000000000 D data_var
+                     U ext_fn
+                     U ext_var
+    000000000000000b T hidden_fn
+    0000000000000000 b local_bss
+    000000000000003e T main_fn
+    0000000000000000 R ro
+    0000000000000019 T set
+    0000000000000000 D tls_var
+                     w weak_fn
+  stderr: ""
+  status: 0
+- name: an object of macOS
+  stdout: "                 U __tlv_bootstrap\n0000000000000010 C _bss_var\n00000000000000a0 D _data_var\n                 U _ext_fn\n                 U _ext_var\n0000000000000008 T _hidden_fn\n00000000000000c0 b _local_bss\n0000000000000044 T _main_fn\n00000000000000a4 R _ro\n0000000000000018 T _set\n00000000000000a8 T _tls_var\n00000000000000c4 t _tls_var$tlv$init\n0000000000000000 T _weak_fn\n0000000000000000 t ltmp0\n00000000000000a0 d ltmp1\n00000000000000a4 r ltmp2\n00000000000000c0 b ltmp3\n00000000000000c4 t ltmp4\n00000000000000a8 t ltmp5\n"
+  stderr: ""
+  status: 0
+- name: all symbols
+  stdout: |
+    0000000000000000 b .bss
+    0000000000000000 d .data
+    0000000000000000 n .llvm_addrsig
+    0000000000000000 r .rodata
+    0000000000000000 b .tbss
+    0000000000000000 t .text
+                     U __tls_get_addr
+    0000000000000010 C bss_var
+    0000000000000000 D data_var
+                     U ext_fn
+                     U ext_var
+    000000000000000b T hidden_fn
+    0000000000000000 b local_bss
+    0000000000000040 T main_fn
+    0000000000000000 R ro
+    0000000000000000 a s.c
+    0000000000000019 T set
+    0000000000000000 B tls_var
+    0000000000000000 W weak_fn
+  stderr: ""
+  status: 0
+- name: all symbols of an object of macOS
+  stdout: "                 U __tlv_bootstrap\n0000000000000010 C _bss_var\n00000000000000a0 D _data_var\n                 U _ext_fn\n                 U _ext_var\n0000000000000008 T _hidden_fn\n00000000000000c0 b _local_bss\n0000000000000044 T _main_fn\n00000000000000a4 R _ro\n0000000000000018 T _set\n00000000000000a8 T _tls_var\n00000000000000c4 t _tls_var$tlv$init\n0000000000000000 T _weak_fn\n0000000000000000 t ltmp0\n00000000000000a0 d ltmp1\n00000000000000a4 r ltmp2\n00000000000000c0 b ltmp3\n00000000000000c4 t ltmp4\n00000000000000a8 t ltmp5\n"
+  stderr: ""
+  status: 0
+- name: sort by address
+  stdout: "                 U __tls_get_addr\n                 U ext_fn\n                 U ext_var\n0000000000000000 D data_var\n0000000000000000 b local_bss\n0000000000000000 R ro\n0000000000000000 B tls_var\n0000000000000000 W weak_fn\n000000000000000b T hidden_fn\n0000000000000010 C bss_var\n0000000000000019 T set\n0000000000000040 T main_fn\n"
+  stderr: ""
+  status: 0
+- name: sort in reverse
+  stdout: |
+    0000000000000000 W weak_fn
+    0000000000000000 B tls_var
+    0000000000000019 T set
+    0000000000000000 R ro
+    0000000000000040 T main_fn
+    0000000000000000 b local_bss
+    000000000000000b T hidden_fn
+                     U ext_var
+                     U ext_fn
+    0000000000000000 D data_var
+    0000000000000010 C bss_var
+                     U __tls_get_addr
+  stderr: ""
+  status: 0
+- name: do not sort
+  stdout: |
+    0000000000000000 b local_bss
+    0000000000000000 W weak_fn
+    000000000000000b T hidden_fn
+    0000000000000019 T set
+    0000000000000000 B tls_var
+                     U __tls_get_addr
+    0000000000000040 T main_fn
+                     U ext_fn
+                     U ext_var
+    0000000000000000 D data_var
+    0000000000000000 R ro
+    0000000000000010 C bss_var
+  stderr: ""
+  status: 0
+- name: sort by size
+  stdout: |
+    0000000000000004 D data_var
+    0000000000000004 b local_bss
+    0000000000000004 R ro
+    0000000000000004 B tls_var
+    000000000000000b W weak_fn
+    000000000000000e T hidden_fn
+    0000000000000010 C bss_var
+    0000000000000027 T set
+    000000000000003a T main_fn
+  stderr: ""
+  status: 0
+- name: sort by size and show it
+  stdout: |
+    0000000000000000 0000000000000004 D data_var
+    0000000000000000 0000000000000004 b local_bss
+    0000000000000000 0000000000000004 R ro
+    0000000000000000 0000000000000004 B tls_var
+    0000000000000000 000000000000000b W weak_fn
+    000000000000000b 000000000000000e T hidden_fn
+    0000000000000010 0000000000000010 C bss_var
+    0000000000000019 0000000000000027 T set
+    0000000000000040 000000000000003a T main_fn
+  stderr: ""
+  status: 0
+- name: sizes
+  stdout: "                 U __tls_get_addr\n0000000000000010 0000000000000010 C bss_var\n0000000000000000 0000000000000004 D data_var\n                 U ext_fn\n                 U ext_var\n000000000000000b 000000000000000e T hidden_fn\n0000000000000000 0000000000000004 b local_bss\n0000000000000040 000000000000003a T main_fn\n0000000000000000 0000000000000004 R ro\n0000000000000019 0000000000000027 T set\n0000000000000000 0000000000000004 B tls_var\n0000000000000000 000000000000000b W weak_fn\n"
+  stderr: ""
+  status: 0
+- name: global symbols
+  stdout: "                 U __tls_get_addr\n0000000000000010 C bss_var\n0000000000000000 D data_var\n                 U ext_fn\n                 U ext_var\n000000000000000b T hidden_fn\n0000000000000040 T main_fn\n0000000000000000 R ro\n0000000000000019 T set\n0000000000000000 B tls_var\n0000000000000000 W weak_fn\n"
+  stderr: ""
+  status: 0
+- name: undefined symbols
+  stdout: "                 U __tls_get_addr\n                 U ext_fn\n                 U ext_var\n"
+  stderr: ""
+  status: 0
+- name: defined symbols
+  stdout: |
+    0000000000000010 C bss_var
+    0000000000000000 D data_var
+    000000000000000b T hidden_fn
+    0000000000000000 b local_bss
+    0000000000000040 T main_fn
+    0000000000000000 R ro
+    0000000000000019 T set
+    0000000000000000 B tls_var
+    0000000000000000 W weak_fn
+  stderr: ""
+  status: 0
+- name: no weak symbols
+  stdout: "                 U __tls_get_addr\n0000000000000010 C bss_var\n0000000000000000 D data_var\n                 U ext_fn\n                 U ext_var\n000000000000000b T hidden_fn\n0000000000000000 b local_bss\n0000000000000040 T main_fn\n0000000000000000 R ro\n0000000000000019 T set\n0000000000000000 B tls_var\n"
+  stderr: ""
+  status: 0
+- name: the form of POSIX
+  stdout: |
+    __tls_get_addr U         
+    bss_var C 10 10
+    data_var D 0 4
+    ext_fn U         
+    ext_var U         
+    hidden_fn T b e
+    local_bss b 0 4
+    main_fn T 40 3a
+    ro R 0 4
+    set T 19 27
+    tls_var B 0 4
+    weak_fn W 0 b
+  stderr: ""
+  status: 0
+- name: the form of POSIX with names
+  stdout: "x64.o: __tls_get_addr U         \nx64.o: bss_var C 10 10\nx64.o: data_var D 0 4\nx64.o: ext_fn U         \nx64.o: ext_var U         \nx64.o: hidden_fn T b e\nx64.o: local_bss b 0 4\nx64.o: main_fn T 40 3a\nx64.o: ro R 0 4\nx64.o: set T 19 27\nx64.o: tls_var B 0 4\nx64.o: weak_fn W 0 b\n"
+  stderr: ""
+  status: 0
+- name: the form of System V
+  stdout: |
+    
+    
+    Symbols from x64.o:
+    
+    Name                  Value           Class        Type         Size             Line  Section
+    
+    __tls_get_addr      |                |   U  |            NOTYPE|                |     |*UND*
+    bss_var             |0000000000000010|   C  |            OBJECT|0000000000000010|     |*COM*
+    data_var            |0000000000000000|   D  |            OBJECT|0000000000000004|     |.data
+    ext_fn              |                |   U  |            NOTYPE|                |     |*UND*
+    ext_var             |                |   U  |            NOTYPE|                |     |*UND*
+    hidden_fn           |000000000000000b|   T  |              FUNC|000000000000000e|     |.text
+    local_bss           |0000000000000000|   b  |            OBJECT|0000000000000004|     |.bss
+    main_fn             |0000000000000040|   T  |              FUNC|000000000000003a|     |.text
+    ro                  |0000000000000000|   R  |            OBJECT|0000000000000004|     |.rodata
+    set                 |0000000000000019|   T  |              FUNC|0000000000000027|     |.text
+    tls_var             |0000000000000000|   B  |               TLS|0000000000000004|     |.tbss
+    weak_fn             |0000000000000000|   W  |              FUNC|000000000000000b|     |.text
+  stderr: ""
+  status: 0
+- name: the form of System V with sizes
+  stdout: |
+    
+    
+    Symbols from x86.o:
+    
+    Name                  Value   Class        Type         Size     Line  Section
+    
+    _GLOBAL_OFFSET_TABLE_|        |   U  |            NOTYPE|        |     |*UND*
+    ___tls_get_addr     |        |   U  |            NOTYPE|        |     |*UND*
+    bss_var             |00000010|   C  |            OBJECT|00000010|     |*COM*
+    data_var            |00000000|   D  |            OBJECT|00000004|     |.data
+    ext_fn              |        |   U  |            NOTYPE|        |     |*UND*
+    ext_var             |        |   U  |            NOTYPE|        |     |*UND*
+    hidden_fn           |00000008|   T  |              FUNC|0000001a|     |.text
+    local_bss           |00000000|   b  |            OBJECT|00000004|     |.bss
+    main_fn             |0000004e|   T  |              FUNC|00000049|     |.text
+    ro                  |00000000|   R  |            OBJECT|00000004|     |.rodata
+    set                 |00000022|   T  |              FUNC|0000002c|     |.text
+    tls_var             |00000000|   B  |               TLS|00000004|     |.tbss
+    weak_fn             |00000000|   W  |              FUNC|00000008|     |.text
+  stderr: ""
+  status: 0
+- name: names only
+  stdout: |
+    __tls_get_addr
+    bss_var
+    data_var
+    ext_fn
+    ext_var
+    hidden_fn
+    local_bss
+    main_fn
+    ro
+    set
+    tls_var
+    weak_fn
+  stderr: ""
+  status: 0
+- name: octal
+  stdout: "                 U __tls_get_addr\n0000000000000020 C bss_var\n0000000000000000 D data_var\n                 U ext_fn\n                 U ext_var\n0000000000000013 T hidden_fn\n0000000000000000 b local_bss\n0000000000000100 T main_fn\n0000000000000000 R ro\n0000000000000031 T set\n0000000000000000 B tls_var\n0000000000000000 W weak_fn\n"
+  stderr: ""
+  status: 0
+- name: decimal
+  stdout: "                 U __tls_get_addr\n0000000000000016 0000000000000016 C bss_var\n0000000000000000 0000000000000004 D data_var\n                 U ext_fn\n                 U ext_var\n0000000000000011 0000000000000014 T hidden_fn\n0000000000000000 0000000000000004 b local_bss\n0000000000000064 0000000000000058 T main_fn\n0000000000000000 0000000000000004 R ro\n0000000000000025 0000000000000039 T set\n0000000000000000 0000000000000004 B tls_var\n0000000000000000 0000000000000011 W weak_fn\n"
+  stderr: ""
+  status: 0
+- name: dynamic symbols
+  stdout: "                 U __tls_get_addr\n0000000000003750 D data_var@@V_2\n                 U ext_fn\n                 U ext_var\n0000000000001554 T main_fn@@V_1\n0000000000000510 R ro@@V_2\n0000000000001514 W weak_fn@@V_1\n"
+  stderr: ""
+  status: 0
+- name: dynamic symbols without versions
+  stdout: "                 U __tls_get_addr\n0000000000003750 D data_var\n                 U ext_fn\n                 U ext_var\n0000000000001554 T main_fn\n0000000000000510 R ro\n0000000000001514 W weak_fn\n"
+  stderr: ""
+  status: 0
+- name: dynamic symbols of ARM
+  stdout: "         U __tls_get_addr\n         U ext_fn\n         U ext_var\n000003b8 R ro@@V_2\n000013bc W weak_fn@@V_1\n00001408 T main_fn@@V_1\n00003570 D data_var@@V_2\n"
+  stderr: ""
+  status: 0
+- name: no symbols
+  stdout: ""
+  stderr: "nm: x64.so: no symbols\n"
+  status: 0
+- name: no symbols and quiet
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: two files
+  stdout: |
+    
+    x64.o:
+                     U __tls_get_addr
+    0000000000000010 C bss_var
+    0000000000000000 D data_var
+                     U ext_fn
+                     U ext_var
+    000000000000000b T hidden_fn
+    0000000000000000 b local_bss
+    0000000000000040 T main_fn
+    0000000000000000 R ro
+    0000000000000019 T set
+    0000000000000000 B tls_var
+    0000000000000000 W weak_fn
+    
+    x86.o:
+             U _GLOBAL_OFFSET_TABLE_
+             U ___tls_get_addr
+    00000010 C bss_var
+    00000000 D data_var
+             U ext_fn
+             U ext_var
+    00000008 T hidden_fn
+    00000000 b local_bss
+    0000004e T main_fn
+    00000000 R ro
+    00000022 T set
+    00000000 B tls_var
+    00000000 W weak_fn
+  stderr: ""
+  status: 0
+- name: names of files
+  stdout: "x64.o:                 U __tls_get_addr\nx64.o:0000000000000010 C bss_var\nx64.o:0000000000000000 D data_var\nx64.o:                 U ext_fn\nx64.o:                 U ext_var\nx64.o:000000000000000b T hidden_fn\nx64.o:0000000000000000 b local_bss\nx64.o:0000000000000040 T main_fn\nx64.o:0000000000000000 R ro\nx64.o:0000000000000019 T set\nx64.o:0000000000000000 B tls_var\nx64.o:0000000000000000 W weak_fn\nx86.o:         U _GLOBAL_OFFSET_TABLE_\nx86.o:         U ___tls_get_addr\nx86.o:00000010 C bss_var\nx86.o:00000000 D data_var\nx86.o:         U ext_fn\nx86.o:         U ext_var\nx86.o:00000008 T hidden_fn\nx86.o:00000000 b local_bss\nx86.o:0000004e T main_fn\nx86.o:00000000 R ro\nx86.o:00000022 T set\nx86.o:00000000 B tls_var\nx86.o:00000000 W weak_fn\n"
+  stderr: ""
+  status: 0
+- name: an archive
+  stdout: |
+    
+    x64.o:
+                     U __tls_get_addr
+    0000000000000010 C bss_var
+    0000000000000000 D data_var
+                     U ext_fn
+                     U ext_var
+    000000000000000b T hidden_fn
+    0000000000000000 b local_bss
+    0000000000000040 T main_fn
+    0000000000000000 R ro
+    0000000000000019 T set
+    0000000000000000 B tls_var
+    0000000000000000 W weak_fn
+    
+    a_member_with_a_long_name.o:
+             U _GLOBAL_OFFSET_TABLE_
+             U ___tls_get_addr
+    00000010 C bss_var
+    00000000 D data_var
+             U ext_fn
+             U ext_var
+    00000008 T hidden_fn
+    00000000 b local_bss
+    0000004e T main_fn
+    00000000 R ro
+    00000022 T set
+    00000000 B tls_var
+    00000000 W weak_fn
+  stderr: ""
+  status: 0
+- name: an archive with its table
+  stdout: |
+    
+    Archive index:
+    weak_fn in x64.o
+    hidden_fn in x64.o
+    set in x64.o
+    tls_var in x64.o
+    main_fn in x64.o
+    data_var in x64.o
+    ro in x64.o
+    bss_var in x64.o
+    weak_fn in a_member_with_a_long_name.o
+    hidden_fn in a_member_with_a_long_name.o
+    set in a_member_with_a_long_name.o
+    tls_var in a_member_with_a_long_name.o
+    main_fn in a_member_with_a_long_name.o
+    data_var in a_member_with_a_long_name.o
+    ro in a_member_with_a_long_name.o
+    bss_var in a_member_with_a_long_name.o
+    
+    x64.o:
+                     U __tls_get_addr
+    0000000000000010 C bss_var
+    0000000000000000 D data_var
+                     U ext_fn
+                     U ext_var
+    000000000000000b T hidden_fn
+    0000000000000000 b local_bss
+    0000000000000040 T main_fn
+    0000000000000000 R ro
+    0000000000000019 T set
+    0000000000000000 B tls_var
+    0000000000000000 W weak_fn
+    
+    a_member_with_a_long_name.o:
+             U _GLOBAL_OFFSET_TABLE_
+             U ___tls_get_addr
+    00000010 C bss_var
+    00000000 D data_var
+             U ext_fn
+             U ext_var
+    00000008 T hidden_fn
+    00000000 b local_bss
+    0000004e T main_fn
+    00000000 R ro
+    00000022 T set
+    00000000 B tls_var
+    00000000 W weak_fn
+  stderr: ""
+  status: 0
+- name: an archive with names of files
+  stdout: "l.a:x64.o:                 U __tls_get_addr\nl.a:x64.o:0000000000000010 C bss_var\nl.a:x64.o:0000000000000000 D data_var\nl.a:x64.o:                 U ext_fn\nl.a:x64.o:                 U ext_var\nl.a:x64.o:000000000000000b T hidden_fn\nl.a:x64.o:0000000000000000 b local_bss\nl.a:x64.o:0000000000000040 T main_fn\nl.a:x64.o:0000000000000000 R ro\nl.a:x64.o:0000000000000019 T set\nl.a:x64.o:0000000000000000 B tls_var\nl.a:x64.o:0000000000000000 W weak_fn\nl.a:a_member_with_a_long_name.o:         U _GLOBAL_OFFSET_TABLE_\nl.a:a_member_with_a_long_name.o:         U ___tls_get_addr\nl.a:a_member_with_a_long_name.o:00000010 C bss_var\nl.a:a_member_with_a_long_name.o:00000000 D data_var\nl.a:a_member_with_a_long_name.o:         U ext_fn\nl.a:a_member_with_a_long_name.o:         U ext_var\nl.a:a_member_with_a_long_name.o:00000008 T hidden_fn\nl.a:a_member_with_a_long_name.o:00000000 b local_bss\nl.a:a_member_with_a_long_name.o:0000004e T main_fn\nl.a:a_member_with_a_long_name.o:00000000 R ro\nl.a:a_member_with_a_long_name.o:00000022 T set\nl.a:a_member_with_a_long_name.o:00000000 B tls_var\nl.a:a_member_with_a_long_name.o:00000000 W weak_fn\n"
+  stderr: ""
+  status: 0
+- name: an archive in the form of POSIX
+  stdout: |
+    l.a[x64.o]:
+    __tls_get_addr U         
+    bss_var C 10 10
+    data_var D 0 4
+    ext_fn U         
+    ext_var U         
+    hidden_fn T b e
+    local_bss b 0 4
+    main_fn T 40 3a
+    ro R 0 4
+    set T 19 27
+    tls_var B 0 4
+    weak_fn W 0 b
+    l.a[a_member_with_a_long_name.o]:
+    _GLOBAL_OFFSET_TABLE_ U         
+    ___tls_get_addr U         
+    bss_var C 10 10
+    data_var D 0 4
+    ext_fn U         
+    ext_var U         
+    hidden_fn T 8 1a
+    local_bss b 0 4
+    main_fn T 4e 49
+    ro R 0 4
+    set T 22 2c
+    tls_var B 0 4
+    weak_fn W 0 8
+  stderr: ""
+  status: 0
+- name: a thin archive
+  stdout: |
+    
+    x64.o:
+                     U __tls_get_addr
+    0000000000000010 C bss_var
+    0000000000000000 D data_var
+                     U ext_fn
+                     U ext_var
+    000000000000000b T hidden_fn
+    0000000000000000 b local_bss
+    0000000000000040 T main_fn
+    0000000000000000 R ro
+    0000000000000019 T set
+    0000000000000000 B tls_var
+    0000000000000000 W weak_fn
+    
+    arm.o:
+             U __tls_get_addr
+    00000010 C bss_var
+    00000000 D data_var
+             U ext_fn
+             U ext_var
+    00000008 T hidden_fn
+    00000000 b local_bss
+    0000004c T main_fn
+    00000000 R ro
+    0000001c T set
+    00000000 B tls_var
+    00000000 W weak_fn
+  stderr: ""
+  status: 0
+- name: not an object
+  stdout: ""
+  stderr: "nm: text: file format not recognized\n"
+  status: 1
+- name: a missing file
+  stdout: ""
+  stderr: "nm: 'nope': No such file\n"
+  status: 1
+- name: a cut object
+  stdout: ""
+  stderr: "nm: cut.o: file format not recognized\n"
+  status: 1
+- name: a directory
+  stdout: ""
+  stderr: "nm: Warning: '.' is a directory\n"
+  status: 1
+- name: one of two files is missing
+  stdout: |
+    
+    x64.o:
+                     U __tls_get_addr
+    0000000000000010 C bss_var
+    0000000000000000 D data_var
+                     U ext_fn
+                     U ext_var
+    000000000000000b T hidden_fn
+    0000000000000000 b local_bss
+    0000000000000040 T main_fn
+    0000000000000000 R ro
+    0000000000000019 T set
+    0000000000000000 B tls_var
+    0000000000000000 W weak_fn
+  stderr: "nm: 'nope': No such file\n"
+  status: 1
+- name: a name with control characters
+  stdout: ""
+  stdout64: ICAgICAgICAgICAgICAgICBVIF9fdGxzX2dldF9hZGRyCjAwMDAwMDAwMDAwMDAwMTAgQyBic3NfdmFyCjAwMDAwMDAwMDAwMDAwMDAgRCBkYXRhX3ZhcgogICAgICAgICAgICAgICAgIFUgZRtbMW1uCiAgICAgICAgICAgICAgICAgVSBleHRfdmFyCjAwMDAwMDAwMDAwMDAwMGIgVCBoaWRkZW5fZm4KMDAwMDAwMDAwMDAwMDAwMCBiIGxvY2FsX2JzcwowMDAwMDAwMDAwMDAwMDQwIFQgbWFpbl9mbgowMDAwMDAwMDAwMDAwMDAwIFIgcm8KMDAwMDAwMDAwMDAwMDAxOSBUIHNldAowMDAwMDAwMDAwMDAwMDAwIEIgdGxzX3ZhcgowMDAwMDAwMDAwMDAwMDAwIFcgd8OvYWtf/wo=
+  stderr: ""
+  status: 0
+- name: escapes for characters outside ASCII
+  stdout: ""
+  stdout64: CmVzYy5vOgowMDAwMDAwMDAwMDAwMDEwIEMgYnNzX3ZhcgowMDAwMDAwMDAwMDAwMDAwIEQgZGF0YV92YXIKMDAwMDAwMDAwMDAwMDAwYiBUIGhpZGRlbl9mbgowMDAwMDAwMDAwMDAwMDAwIGIgbG9jYWxfYnNzCjAwMDAwMDAwMDAwMDAwNDAgVCBtYWluX2ZuCjAwMDAwMDAwMDAwMDAwMDAgUiBybwowMDAwMDAwMDAwMDAwMDE5IFQgc2V0CjAwMDAwMDAwMDAwMDAwMDAgQiB0bHNfdmFyCjAwMDAwMDAwMDAwMDAwMDAgVyB3w69ha1//Cg==
+  stderr: "nm: 'escape': No such file\n"
+  status: 1
+- name: a wrong format
+  stdout: ""
+  stderr: "nm: nope: invalid output format\n"
+  status: 1

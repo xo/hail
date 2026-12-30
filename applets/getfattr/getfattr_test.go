@@ -19,6 +19,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/applets/internal/octal"
 	"github.com/xo/hail/regex"
 	"github.com/xo/hail/vfs"
 )
@@ -307,11 +308,11 @@ func TestRestorePhysical(t *testing.T) {
 	}
 }
 
-// TestDeep walks a tree that is deeper than maxDepth.
+// TestDeep walks a tree that is deeper than the walk goes.
 func TestDeep(t *testing.T) {
 	mem := vfs.NewMemAs(0, 0, nil)
 	p := "a"
-	for range maxDepth + 10 {
+	for range 4096 + 10 {
 		if err := mem.Mkdir(p, 0o755); err != nil {
 			// The names of a file system in memory have a limit too.
 			break
@@ -384,7 +385,7 @@ func FuzzDecode(f *testing.F) {
 			t.Errorf("%q: %q, %v", v, again, err)
 		}
 		name := unescapeName(s)
-		if again := unescapeName(printable(name, "\n\r\\=", true)); again != name {
+		if again := unescapeName(octal.Escape(name, "\n\r\\=", true)); again != name {
 			t.Errorf("the name %q comes back as %q", name, again)
 		}
 	})

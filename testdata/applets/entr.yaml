@@ -1,0 +1,41 @@
+# The cases of the applet entr (D51). internal/cmd/appletgolden records the
+# answers of entr to them in golden/entr.yaml. The files of a case are in
+# memory, where nothing watches them, so these cases hold only the errors that
+# come before the first watch. entr_test.go drives the runs with a fake watcher
+# and on real folders.
+cases:
+  - name: -r with -x
+    args: [entr, -n, -r, -x, "true"]
+    stdin: "f\n"
+    files: [{path: f}]
+  - name: -s with two operands
+    args: [entr, -n, -s, "true", a]
+    stdin: "f\n"
+    files: [{path: f}]
+  - name: no name
+    args: [entr, -n, "true"]
+  - name: only empty lines
+    args: [entr, -n, "true"]
+    stdin: "\n\n"
+  - name: files that are not there
+    args: [entr, -n, "true"]
+    stdin: "a\nb c\n"
+  - name: files that are not there with -d
+    args: [entr, -n, -d, "true"]
+    stdin: "a/b\n"
+  - name: a signal that is not one of the six
+    args: [entr, -n, "true"]
+    env: [ENTR_RESTART_SIGNAL=KILL]
+    stdin: "f\n"
+  - name: an empty signal
+    args: [entr, -n, "true"]
+    env: [ENTR_RESTART_SIGNAL=]
+    stdin: "f\n"
+  - name: a number as the signal
+    args: [entr, -n, "true"]
+    env: [ENTR_RESTART_SIGNAL=15]
+    stdin: "f\n"
+  - name: a signal in small letters
+    args: [entr, -n, "true"]
+    env: [ENTR_RESTART_SIGNAL=hup]
+    stdin: "f\n"

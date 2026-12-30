@@ -104,6 +104,33 @@ func TestMaps(t *testing.T) {
 	}
 }
 
+// TestRegions checks that each part of a file is there, with its place.
+func TestRegions(t *testing.T) {
+	r := New(fakeProcs{files: map[string]string{"task/8/maps": strings.Join([]string{
+		"7fff1000-7fff2000 r-xp 00000000 08:02 12                         /bin/a b",
+		"7fff2000-7fff4000 rw-s 0001c000 08:02 12                         /bin/a b (deleted)",
+		"7fff4000-7fff5000 rw-p 00000000 00:00 0                          [heap]",
+	}, "\n")}})
+	a, b := Map{Major: 8, Minor: 2, Inode: 12, Path: "/bin/a b"}, Map{Major: 8, Minor: 2, Inode: 12, Path: "/bin/a b", Deleted: true}
+	want := []Region{
+		{Map: a, Start: 0x7fff1000, End: 0x7fff2000, Mode: "r-xp"}, {Map: b, Start: 0x7fff2000, End: 0x7fff4000, Offset: 0x1c000, Mode: "rw-s"},
+	}
+	if got, err := r.Regions(7, 8); err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("got %+v, %v\nwant %+v", got, err, want)
+	}
+	if _, err := r.Regions(7, 0); err == nil {
+		t.Error("a process without maps gave no error")
+	}
+}
+
+// TestLines checks the lines of fdinfo with more than one word.
+func TestLines(t *testing.T) {
+	in, err := ParseInfo([]byte("flags:\t02\nlock:\t1: A\nlock:\t2: B c\nlocker: x\n"))
+	if got := in.Lines("lock:"); err != nil || !slices.Equal(got, []string{"\t1: A", "\t2: B c"}) {
+		t.Errorf("got %q, %v", got, err)
+	}
+}
+
 // mapsOnly is a part Procs that gives the maps of files alone.
 type mapsOnly struct{ fakeProcs }
 

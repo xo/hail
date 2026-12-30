@@ -269,7 +269,7 @@ func (p *interp) getInputScannerFile(name string) (*bufio.Scanner, error) {
 		p.scanners[name] = scanner
 		return scanner, nil
 	}
-	if p.noFileReads {
+	if p.noFileReads || p.noGetline {
 		return nil, newError("can't read from file due to NoFileReads")
 	}
 	f, err := p.fileSystem.Open(name)

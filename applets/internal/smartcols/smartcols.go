@@ -10,6 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/xo/hail/applets/internal/hyperlink"
 	"github.com/xo/hail/applets/internal/width"
 )
 
@@ -122,6 +123,8 @@ const (
 	Array
 	// Float is a number with a fraction.
 	Float
+	// Numbers is a list as Array, of numbers.
+	Numbers
 )
 
 // Column is a column of a [Table].
@@ -150,6 +153,9 @@ type Row struct {
 	// Color, when it is not empty, is the escape sequence that starts the
 	// color of the lines of the row in aligned columns.
 	Color string
+	// Links, when it is not nil, holds the start of a link of the terminal for
+	// each cell, or "" for a cell without one. Only aligned columns have links.
+	Links []string
 }
 
 // JSONForm is a layout of JSON.
@@ -334,6 +340,9 @@ func (t *Table) WriteTable(w *bufio.Writer) {
 		for _, cells := range rows[k] {
 			for i, c := range cells {
 				cells[i] = c.cut(widths[i])
+				if l.row.Links != nil && l.row.Links[i] != "" {
+					cells[i].text = l.row.Links[i] + cells[i].text + hyperlink.End
+				}
 			}
 			w.WriteString(l.row.Color)
 			t.writeLine(w, cells, widths)
@@ -589,13 +598,16 @@ func (t *Table) pretty(w *bufio.Writer, rows []*Row, indent int) {
 // line of its own for its values when indent is not empty.
 func (t *Table) jsonValue(i int, s, indent string) string {
 	switch t.Columns[i].Kind {
-	case Array:
+	case Array, Numbers:
 		if s == "" {
 			return "[]"
 		}
 		var list []string
 		for v := range strings.SplitSeq(s, "\n") {
-			list = append(list, JSONString(v))
+			if t.Columns[i].Kind == Array || !number(v) {
+				v = JSONString(v)
+			}
+			list = append(list, v)
 		}
 		if indent == "" {
 			return "[" + strings.Join(list, ",") + "]"

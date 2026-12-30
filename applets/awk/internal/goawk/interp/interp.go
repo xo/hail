@@ -107,6 +107,7 @@ type interp struct {
 	noExec        bool
 	noFileWrites  bool
 	noFileReads   bool
+	noGetline     bool
 	exec          ExecFunc
 	now           func() time.Time
 	skipOperand   func(string, error) bool
@@ -291,6 +292,9 @@ type Config struct {
 	NoExec       bool
 	NoFileWrites bool
 	NoFileReads  bool
+	// hail: NoGetline prevents getline from a file, and leaves the files in
+	// Args, as the sandbox of GNU awk does.
+	NoGetline bool
 
 	// Exec, if set, runs the shell command line for system(), "cmd"|getline
 	// and print|"cmd". hail: the copy has no os/exec and no ShellCommand, so
@@ -632,6 +636,7 @@ func (p *interp) setExecuteConfig(config *Config) error {
 	p.warning = config.Warning
 	p.noFileWrites = config.NoFileWrites
 	p.noFileReads = config.NoFileReads
+	p.noGetline = config.NoGetline
 	p.stdin = config.Stdin
 	if p.stdin == nil {
 		p.stdin = strings.NewReader("")

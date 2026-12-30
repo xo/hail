@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/num"
 	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
@@ -233,7 +234,7 @@ func write(out *bufio.Writer, o *options, m meminfo) {
 func (o *options) format(kib uint64) string {
 	bytes := kib * 1024
 	if o.human {
-		return o.numbers.Swap(human(bytes, o.si))
+		return o.numbers.Swap(num.Human(bytes, o.si))
 	}
 	base := uint64(1024)
 	if o.si {
@@ -244,31 +245,6 @@ func (o *options) format(kib uint64) string {
 		v /= base
 	}
 	return strconv.FormatUint(v, 10)
-}
-
-// human writes bytes in the largest unit in which the value is at least 1:
-// one decimal below 10, and no decimals above.
-func human(bytes uint64, si bool) string {
-	base := 1024.0
-	units := []string{"Ki", "Mi", "Gi", "Ti", "Pi", "Ei"}
-	if si {
-		base = 1000
-		units = []string{"k", "M", "G", "T", "P", "E"}
-	}
-	if float64(bytes) < base {
-		return strconv.FormatUint(bytes, 10) + "B"
-	}
-	v := float64(bytes)
-	for _, u := range units {
-		v /= base
-		switch {
-		case v < 10:
-			return strconv.FormatFloat(v, 'f', 1, 64) + u
-		case v < base:
-			return strconv.FormatInt(int64(v), 10) + u
-		}
-	}
-	return strconv.FormatInt(int64(v), 10) + units[len(units)-1]
 }
 
 // row writes one line of the report: a label, and each value after a

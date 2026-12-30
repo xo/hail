@@ -6,13 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"strings"
 	"syscall"
 
 	"github.com/xo/ox"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/octal"
 	"github.com/xo/hail/applets/internal/walk"
 	"github.com/xo/hail/vfs"
 )
@@ -145,7 +145,7 @@ func (s *setter) result(ctx context.Context) applet.Result {
 // fail writes the error err of the file p, and sets the status to 1.
 func (s *setter) fail(p string, err error) {
 	s.failed = true
-	s.inv.Errorf("%s: %s", printable(p, "\n\r\\", s.ttyErr), errText(err))
+	s.inv.Errorf("%s: %s", octal.Escape(p, "\n\r\\", s.ttyErr), errText(err))
 }
 
 // warn writes the warnings of the reference about a dump, once for a run. A
@@ -202,7 +202,7 @@ func (s *setter) restore(ctx context.Context, p string) {
 	if p != "-" {
 		f, err := s.inv.Open(p)
 		if err != nil {
-			s.inv.Errorf("%s: %s", printable(p, "\n\r\\", s.ttyErr), errText(err))
+			s.inv.Errorf("%s: %s", octal.Escape(p, "\n\r\\", s.ttyErr), errText(err))
 			return
 		}
 		defer f.Close()
@@ -246,7 +246,7 @@ func (s *setter) block(ctx context.Context, d *dump, p string) (more bool, err e
 		if p == "-" {
 			s.inv.Errorf("No filename found in line %d of standard input, aborting", start)
 		} else {
-			s.inv.Errorf("%s: No filename found in line %d, aborting", printable(p, "\n\r\\", s.ttyErr), start)
+			s.inv.Errorf("%s: No filename found in line %d, aborting", octal.Escape(p, "\n\r\\", s.ttyErr), start)
 		}
 		return false, nil
 	}
@@ -257,7 +257,7 @@ func (s *setter) block(ctx context.Context, d *dump, p string) (more bool, err e
 		dir, _ := splitLast(name)
 		if err := t.lookup(s.inv, name, !s.nofollow); err != nil {
 			s.failed = true
-			s.inv.Errorf("lookup of directory %s without following symlinks: %s", printable(dir, "\n\r\\", s.ttyErr), errText(err))
+			s.inv.Errorf("lookup of directory %s without following symlinks: %s", octal.Escape(dir, "\n\r\\", s.ttyErr), errText(err))
 			return false, nil
 		}
 		defer t.close()
@@ -340,7 +340,7 @@ func (t *target) lookup(inv *applet.Invocation, p string, follow bool) error {
 	} else if last == "" {
 		last = "."
 	}
-	d, err := openPhysical(inv, dir)
+	d, err := walk.OpenPhysical(inv, dir)
 	if err != nil {
 		return err
 	}
@@ -350,81 +350,4 @@ func (t *target) lookup(inv *applet.Invocation, p string, follow bool) error {
 	}
 	t.Xattrs, t.dir, t.name, t.follow = x, d, last, follow
 	return nil
-}
-
-// openPhysical opens the directory p, and follows no symbolic link in p. It
-// goes through the directories one at a time, each opened from the one
-// before it. It keeps open only those that a later ".." goes back to.
-func openPhysical(inv *applet.Invocation, p string) (vfs.Dir, error) {
-	base := "."
-	if strings.HasPrefix(p, "/") {
-		base = "/"
-	}
-	d, err := openBase(inv, base)
-	if err != nil {
-		return nil, err
-	}
-	// open holds the directories from the base down to the current one.
-	open := []vfs.Dir{d}
-	defer func() {
-		for _, d := range open {
-			d.Close()
-		}
-	}()
-	elems := strings.FieldsFunc(p, func(r rune) bool { return r == '/' })
-	last := -1
-	for i, e := range elems {
-		if e == ".." {
-			last = i
-		}
-	}
-	for i, e := range elems {
-		switch {
-		case e == ".":
-			continue
-		case e != "..":
-			sub, err := open[len(open)-1].OpenDir(e)
-			if err != nil {
-				return nil, err
-			}
-			if i > last {
-				for _, d := range open {
-					d.Close()
-				}
-				open = open[:0]
-			}
-			open = append(open, sub)
-			continue
-		case len(open) > 1:
-			open[len(open)-1].Close()
-			open = open[:len(open)-1]
-			continue
-		case base == "/":
-			continue
-		case base == ".":
-			base = ".."
-		default:
-			base += "/.."
-		}
-		up, err := openBase(inv, base)
-		if err != nil {
-			return nil, err
-		}
-		open[0].Close()
-		open[0] = up
-	}
-	d = open[len(open)-1]
-	open = open[:len(open)-1]
-	return d, nil
-}
-
-// openBase opens the directory p, which is the root, the working directory,
-// or one above it. The path of the working directory can hold links.
-func openBase(inv *applet.Invocation, p string) (vfs.Dir, error) {
-	var fsys fs.FS
-	fsys, name, err := walk.Target(inv, p)
-	if err != nil {
-		return nil, err
-	}
-	return vfs.OpenDir(fsys, name)
 }

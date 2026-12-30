@@ -724,11 +724,13 @@ compares the answer with the golden one.
 
    The tool runs the reference in a temporary folder and writes the folder
    as `/w` in the answers. It refuses a reference of another release. `chattr`,
-   `lsattr`, `nologin` and `xxd` print no release, so make sure that they are
-   of the package that the tool names. The temporary folder must be on a
-   tmpfs, because `du`, `ls -U`, `lsattr` and `stat` give other answers on
-   other file systems. If `/tmp` is not a tmpfs, set `TMPDIR=/dev/shm`. The
-   tool refuses another file system.
+   `lsattr`, `nologin` and `xxd` print no release, and neither do `getcap` and
+   `setcap`, so make sure that they are of the package that the tool names. The
+   temporary folder must be on a tmpfs, because `du`, `ls -U`, `lsattr` and
+   `stat` give other answers on other file systems. If `/tmp` is not a tmpfs, set `TMPDIR=/dev/shm`. The
+   tool refuses another file system. A case with `root: true` has a file that
+   only root can make. The tool records it only as root, and root of a user
+   namespace is enough: start the tool with `unshare -r`.
 
    When the manifest pins a commit after the release, as it does for
    `file`, build the reference at that commit, put it first on `PATH`, and
@@ -931,6 +933,20 @@ program, those tests skip.
 - The cases of `gettext` and `ngettext` need the locale `en_US.UTF-8` of glibc on the recording host.
 - `getconf` has only the cases whose answer is the same on every host. `TestSystem` of `applets/getconf`
   compares every variable with the `getconf` on `PATH`, on Linux and on macOS.
+- `contrib/build-references.sh` builds `nm`, `size` and `readelf` of binutils 2.47, `entr` 5.9 and `inotifywait`
+  4.26.318. The last one needs `cargo`. The comments at the top of the cases of `readelf` hold the sources of the
+  object files, which `zig cc` compiled.
+- The cases of `entr` and `inotifywait` hold only errors, because nothing watches the files in memory. The tests of
+  the two programs also run with the applets. Fetch the source of each release outside the repository. For
+  entr, copy a standalone binary of the applet to `entr` beside `system_test.sh`, and leave the first two tests
+  out. They compare the text of the usage. `system_test.sh` needs `tmux`, `vim` and `git`:
+
+  ```bash
+  contrib/contain.sh timeout 300 script -qec 'bash system_test.sh' /dev/null
+  ```
+
+  For inotify-tools, put a link `src/inotifywait` to a build of hail, and run each file `t/inotifywait-*.t`
+  in the folder `t`. A standalone binary fails the tests of `-d`, because `-d` starts hail again.
 - `lspci`, `lsusb` and `lsscsi` have trees of whole systems in
   `applets/NAME/testdata`. The script mounts each tree at `/sys` in a namespace
   of its own, so it needs user namespaces. `contrib/build-references.sh` builds
@@ -1118,6 +1134,19 @@ To compare 1000 random command lines, which takes about a minute and a half:
 
 ```bash
 contrib/contain.sh timeout 300 go test ./applets/lsof -run TestReference -random 1000 -seed 1
+```
+
+### Testing lsfd
+
+The tests of `lsfd` are built as those of `lsof`, and share the package
+`applets/internal/openfiles/tapes` with them. The scene in `applets/lsfd/world_test.go` also has queues of
+messages, terminals, TUN devices and a thread that waits for files. The cases write `$MAIN` and
+`$CHILD` for the processes, and single quotes keep the blanks of a word. `TestLive`,
+`TestReference` and `TestRecord` need `lsfd` 2.42.4 of util-linux on `PATH`:
+
+```bash
+contrib/contain.sh timeout 100 go test ./applets/lsfd -run TestRecord -record -count=1
+contrib/contain.sh timeout 300 go test ./applets/lsfd -run TestReference -random 1000 -seed 1
 ```
 
 ### Testing mount and umount

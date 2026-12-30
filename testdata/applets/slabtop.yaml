@@ -1,0 +1,11 @@
+# The cases of the applet slabtop (D51). internal/cmd/appletgolden records the
+# answers of slabtop of procps-ng to them in golden/slabtop.yaml. They only
+# hold errors, because the caches of the host differ. The tests of the package
+# hold canned files of /proc/slabinfo, and compare with the reference on them.
+cases:
+  - {name: a delay that is no number, args: [slabtop, -d, x]}
+  - {name: a delay with a fraction, args: [slabtop, -d, "1.5"]}
+  - {name: an empty delay, args: [slabtop, -d, ""]}
+  - {name: a delay of zero, args: [slabtop, --delay=0]}
+  - {name: a negative delay, args: [slabtop, -d, "-1"]}
+  - {name: a delay for one run, args: [slabtop, -o, -d, "2"]}

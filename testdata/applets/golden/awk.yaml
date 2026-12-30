@@ -593,6 +593,49 @@ cases:
   stdout: ""
   stderr: "awk: cmd. line:1: function and(a, b) { return \"mine\" }\nawk: cmd. line:1:          ^ `and' is a built-in function, it cannot be redefined\n"
   status: 1
+- name: the sandbox reads the operands
+  stdout: |
+    1 a
+    2 b
+  stderr: ""
+  status: 0
+  files:
+  - path: in
+    data: |
+      a
+      b
+    mode: "644"
+- name: the sandbox runs no command
+  stdout: |
+    a
+  stderr: "awk: cmd. line:1: fatal: 'system' function not allowed in sandbox mode\n"
+  status: 2
+- name: the sandbox writes to no command
+  stdout: ""
+  stderr: "awk: cmd. line:1: fatal: redirection not allowed in sandbox mode\n"
+  status: 2
+- name: the sandbox reads from no command
+  stdout: ""
+  stderr: "awk: cmd. line:1: fatal: redirection not allowed in sandbox mode\n"
+  status: 2
+- name: the sandbox writes no file
+  stdout: ""
+  stderr: "awk: cmd. line:1: fatal: redirection not allowed in sandbox mode\n"
+  status: 2
+  files:
+  - path: in
+    data: |
+      a
+    mode: "644"
+- name: the sandbox reads no file with getline
+  stdout: ""
+  stderr: "awk: cmd. line:1: fatal: redirection not allowed in sandbox mode\n"
+  status: 2
+  files:
+  - path: in
+    data: |
+      a
+    mode: "644"
 - name: the help
   stdout: "Usage: awk [POSIX or GNU style options] -f progfile [--] file ...\nUsage: awk [POSIX or GNU style options] [--] 'program' file ...\nPOSIX options:\t\tGNU long options: (standard)\n\t-f progfile\t\t--file=progfile\n\t-F fs\t\t\t--field-separator=fs\n\t-v var=val\t\t--assign=var=val\nShort options:\t\tGNU long options: (extensions)\n\t-b\t\t\t--characters-as-bytes\n\t-c\t\t\t--traditional\n\t-C\t\t\t--copyright\n\t-d[file]\t\t--dump-variables[=file]\n\t-D[file]\t\t--debug[=file]\n\t-e 'program-text'\t--source='program-text'\n\t-E file\t\t\t--exec=file\n\t-g\t\t\t--gen-pot\n\t-h\t\t\t--help\n\t-i includefile\t\t--include=includefile\n\t-I\t\t\t--trace\n\t-k\t\t\t--csv\n\t-l library\t\t--load=library\n\t-L[fatal|invalid|no-ext]\t--lint[=fatal|invalid|no-ext]\n\t-M\t\t\t--bignum\n\t-N\t\t\t--use-lc-numeric\n\t-n\t\t\t--non-decimal-data\n\t-o[file]\t\t--pretty-print[=file]\n\t-O\t\t\t--optimize\n\t-p[file]\t\t--profile[=file]\n\t-P\t\t\t--posix\n\t-r\t\t\t--re-interval\n\t-s\t\t\t--no-optimize\n\t-S\t\t\t--sandbox\n\t-t\t\t\t--lint-old\n\t-V\t\t\t--version\n\nTo report bugs, use the `gawkbug' program.\nFor full instructions, see the node `Bugs' in `gawk.info'\nwhich is section `Reporting Problems and Bugs' in the\nprinted version.  This same information may be found at\nhttps://www.gnu.org/software/gawk/manual/html_node/Bugs.html.\nPLEASE do NOT try to report bugs by posting in comp.lang.awk,\nor by using a web forum such as Stack Overflow.\n\nSource code for gawk formal releases may be obtained from\nhttps://ftp.gnu.org/gnu/gawk/.\n\nSource code for gawk beta releases may be obtained from\nhttps://www.skeeve.com/gawk/.\n\nAlpha and beta releases have a version number >= 60 or that end in a letter.\n\ngawk is a pattern scanning and processing language.\nBy default it reads standard input and writes standard output.\n\nExamples:\n\tawk '{ sum += $1 }; END { print sum }' file\n\tawk -F: '{ print $1 }' /etc/passwd\n"
   stderr: ""

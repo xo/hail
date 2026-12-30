@@ -181,7 +181,8 @@ func (r runner) check(name string) checkResult {
 			res.failed++
 			res.failures = append(res.failures, fmt.Sprintf("%s: no golden answer", c.Name))
 			continue
-		case c.SkipReal != "" || c.SkipOS[runtime.GOOS] != "" || c.SkipRealOS[runtime.GOOS] != "" || c.Skip != "" && !r.skipped || c.Terminal != nil && !hasPTY:
+		case c.SkipReal != "" || c.SkipOS[runtime.GOOS] != "" || c.SkipRealOS[runtime.GOOS] != "" || c.Skip != "" && !r.skipped || c.Terminal != nil && !hasPTY,
+			c.Root && os.Geteuid() != 0:
 			res.skipped++
 			continue
 		}

@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/arfile"
 	"github.com/xo/hail/applets/internal/mode"
 	"github.com/xo/hail/applets/internal/quotestyle"
 	"github.com/xo/hail/vfs"
@@ -405,7 +406,7 @@ func (a *archiver) fatal(format string, args ...any) applet.Result {
 // text returns the text of err: the text of ar for an error of the format,
 // and the text of glibc for another.
 func text(err error) string {
-	for _, e := range []error{errFormat, errMalformed, errThin, errTooLarge} {
+	for _, e := range []error{arfile.ErrFormat, arfile.ErrMalformed, errThin, errTooLarge} {
 		if errors.Is(err, e) {
 			return e.Error()
 		}
@@ -420,7 +421,7 @@ func (a *archiver) read(f vfs.File) error {
 		return err
 	}
 	if !fi.Mode().IsRegular() {
-		return errFormat
+		return arfile.ErrFormat
 	}
 	r, err := readerAt(f)
 	if err != nil {

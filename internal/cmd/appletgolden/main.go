@@ -154,6 +154,9 @@ func record(root, name, commit string) error {
 	}
 	g := applettest.Goldens{Reference: line}
 	for _, c := range cases.Cases {
+		if c.Root && os.Geteuid() != 0 {
+			return fmt.Errorf("case %q: only root can make its files: run the tool as root of a user namespace, with unshare -r", c.Name)
+		}
 		a, err := runCase(&c)
 		if err != nil {
 			return fmt.Errorf("case %q: %w", c.Name, err)
@@ -218,6 +221,11 @@ func referenceLine(name string) (string, error) {
 		return fmt.Sprintf("%s (moreutils) %s", name, known.Release), nil
 	}
 	switch name {
+	case "getcap", "setcap":
+		// The programs of libcap print no version. The recorder trusts them
+		// to be of the release that the manifest pins.
+		known := applet.Known(name)
+		return fmt.Sprintf("%s (libcap) %s", name, known.Release), nil
 	case "funzip", "zipgrep", "bzcmp", "bzdiff", "bzgrep", "bzless", "bzmore":
 		// funzip takes any flag as a password, and prints no version, as
 		// zipgrep and the scripts of bzip2 print none. The recorder trusts them to be
@@ -264,6 +272,10 @@ func referenceLine(name string) (string, error) {
 	case "dig", "drill":
 		// dig takes --version as a name, and drill takes only short flags.
 		flag = "-v"
+	case "entr", "inotifywait":
+		// Neither has a flag for its version. The usage of entr prints it on
+		// the standard error, and -h of inotifywait prints it first.
+		flag = "-h"
 	case "nslookup":
 		flag = "-version"
 	case "clear", "infocmp", "reset", "tabs", "tic", "toe", "tput", "tset":
@@ -281,7 +293,7 @@ func referenceLine(name string) (string, error) {
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
 	out, _ := cmd.Output()
-	if len(out) == 0 || !utf8.Valid(out) {
+	if len(out) == 0 || !utf8.Valid(out) || name == "entr" {
 		// A reference that writes its version to the standard error.
 		// bzip2 does, and then compresses its empty standard input to
 		// the standard output.
@@ -290,6 +302,9 @@ func referenceLine(name string) (string, error) {
 	first, _, _ := strings.Cut(string(out), "\n")
 	first = strings.TrimSpace(first)
 	switch name {
+	case "entr":
+		// "release: 5.9"
+		first = strings.Replace(first, "release:", "entr", 1)
 	case "btop":
 		// "btop version: 1.4.8", with the release in bold.
 		first = strings.NewReplacer("\x1b[1m", "", "\x1b[0m", "", " version:", "").Replace(first)

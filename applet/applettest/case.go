@@ -67,6 +67,10 @@ type Case struct {
 	// Dir is the working directory of the run, relative to /w, such as
 	// "sub". The default is /w. The tree still starts at /w.
 	Dir string `yaml:"dir,omitempty"`
+	// Root runs the case in memory as the user 0, and records it only as
+	// root, for a file that only root can make, such as one with
+	// capabilities. A user namespace is enough: unshare -r.
+	Root bool `yaml:"root,omitempty"`
 	// Umask is the umask, in octal. The default is 022.
 	Umask string `yaml:"umask,omitempty"`
 	// Files is the tree of files under the working directory before the
@@ -119,7 +123,8 @@ type File struct {
 	// takes no Mtime, and an answer holds none.
 	Mtime string `yaml:"mtime,omitempty"`
 	// Xattrs holds the extended attributes of the file. An answer holds
-	// those of the namespace user only, because a system can add others.
+	// those of the namespace user, the ACLs and the capabilities only,
+	// because a system can add others.
 	Xattrs []Xattr `yaml:"xattrs,omitempty"`
 }
 

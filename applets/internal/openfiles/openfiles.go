@@ -182,10 +182,16 @@ func (r Reader) Info(pid, tid, fd int) (Info, error) {
 	if err != nil {
 		return Info{}, err
 	}
+	return ParseInfo(b)
+}
+
+// ParseInfo reads b, the text of a file in fdinfo.
+func ParseInfo(b []byte) (Info, error) {
 	in := Info{lines: strings.Split(string(b), "\n")}
 	pos, _ := in.Value("pos")
 	in.Pos, _ = strconv.ParseInt(pos, 10, 64)
 	flags, ok := in.Value("flags")
+	var err error
 	if in.Flags, err = strconv.ParseUint(flags, 8, 64); err != nil || !ok {
 		return in, errors.New("the flags of the open file are not a number")
 	}
@@ -204,12 +210,23 @@ func (in Info) Value(name string) (string, bool) {
 
 // Values returns the first word after the name of each line name.
 func (in Info) Values(name string) []string {
+	vs := in.Lines(name + ":")
+	n := 0
+	for _, v := range vs {
+		if f := strings.Fields(v); len(f) > 0 {
+			vs[n] = f[0]
+			n++
+		}
+	}
+	return vs[:n]
+}
+
+// Lines returns what follows prefix in each line that starts with it.
+func (in Info) Lines(prefix string) []string {
 	var vs []string
 	for _, l := range in.lines {
-		if v, ok := strings.CutPrefix(l, name+":"); ok {
-			if f := strings.Fields(v); len(f) > 0 {
-				vs = append(vs, f[0])
-			}
+		if v, ok := strings.CutPrefix(l, prefix); ok {
+			vs = append(vs, v)
 		}
 	}
 	return vs
@@ -222,6 +239,15 @@ type Map struct {
 	// Path is the name of the file. Deleted says that no folder has it.
 	Path    string
 	Deleted bool
+}
+
+// Region is a part of the memory of a process that holds a part of a file.
+type Region struct {
+	Map
+	// Start and End are the addresses, and Offset is the place in the file.
+	Start, End, Offset uint64
+	// Mode is the access, such as "r-xp" or "rw-s".
+	Mode string
 }
 
 // deleted is what Linux writes after the name of a file that is gone.
@@ -243,7 +269,8 @@ func (r Reader) Maps(pid, tid int) ([]Map, error) {
 	var ms []Map
 	seen := make(map[Map]bool)
 	for line := range strings.Lines(string(b)) {
-		m, ok := parseMap(strings.TrimSuffix(line, "\n"))
+		region, ok := parseRegion(strings.TrimSuffix(line, "\n"))
+		m := region.Map
 		key := Map{Major: m.Major, Minor: m.Minor, Inode: m.Inode}
 		if m.Inode == 0 {
 			key.Path = m.Path
@@ -257,9 +284,25 @@ func (r Reader) Maps(pid, tid int) ([]Map, error) {
 	return ms, nil
 }
 
-// parseMap reads a line of the file maps. ok is false for a map without a
-// file.
-func parseMap(line string) (m Map, ok bool) {
+// Regions returns the parts of the memory of the process pid, or of its thread
+// tid, that hold a file, in their order.
+func (r Reader) Regions(pid, tid int) ([]Region, error) {
+	b, err := r.procs.ReadFile(pid, Folder(tid)+"maps")
+	if err != nil {
+		return nil, err
+	}
+	var list []Region
+	for line := range strings.Lines(string(b)) {
+		if m, ok := parseRegion(strings.TrimSuffix(line, "\n")); ok {
+			list = append(list, m)
+		}
+	}
+	return list, nil
+}
+
+// parseRegion reads a line of the file maps. ok is false for a region without
+// a file.
+func parseRegion(line string) (m Region, ok bool) {
 	rest := line
 	var field [5]string
 	for i := range field {
@@ -267,15 +310,21 @@ func parseMap(line string) (m Map, ok bool) {
 	}
 	m.Path = strings.TrimLeft(rest, " ")
 	if m.Path == "" || m.Path[0] == '[' {
-		return Map{}, false
+		return Region{}, false
 	}
 	major, minor, _ := strings.Cut(field[3], ":")
 	a, err1 := strconv.ParseUint(major, 16, 32)
 	b, err2 := strconv.ParseUint(minor, 16, 32)
 	inode, err3 := strconv.ParseUint(field[4], 10, 64)
 	if err1 != nil || err2 != nil || err3 != nil {
-		return Map{}, false
+		return Region{}, false
 	}
+	// Only Regions needs these. A system without them leaves them out.
+	start, end, _ := strings.Cut(field[0], "-")
+	m.Start, _ = strconv.ParseUint(start, 16, 64)
+	m.End, _ = strconv.ParseUint(end, 16, 64)
+	m.Mode = field[1]
+	m.Offset, _ = strconv.ParseUint(field[2], 16, 64)
 	m.Major, m.Minor, m.Inode = uint32(a), uint32(b), inode
 	m.Path, m.Deleted = strings.CutSuffix(m.Path, deleted)
 	// The kernel escapes a newline here, and nothing else.

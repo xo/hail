@@ -362,7 +362,7 @@ func TestProcSockets(t *testing.T) {
 		t.Errorf("unix: %+v, %v", list, err)
 	}
 	list, err = p.ListSockets(t.Context(), SocketQuery{Kind: SocketNetlink})
-	if err != nil || len(list.Sockets) != 1 || list.Sockets[0].LocalID != 2400 || list.Sockets[0].Inode != 801 {
+	if err != nil || len(list.Sockets) != 1 || list.Sockets[0].LocalID != 2400 || list.Sockets[0].Groups != 1 || list.Sockets[0].Inode != 801 {
 		t.Errorf("netlink: %+v, %v", list, err)
 	}
 	list, err = p.ListSockets(t.Context(), SocketQuery{Kind: SocketPacket})

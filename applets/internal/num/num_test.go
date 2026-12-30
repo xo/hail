@@ -93,3 +93,31 @@ func TestParseC(t *testing.T) {
 		}
 	}
 }
+
+// TestHuman checks the sizes that free and slabtop of procps-ng 4.0.8 gave.
+func TestHuman(t *testing.T) {
+	for _, test := range []struct {
+		kib       uint64
+		human, si string
+	}{
+		{0, "0B", "0B"},
+		{4, "4.0Ki", "4.1k"},
+		{999, "999Ki", "1.0M"},
+		{1000, "1.0Mi", "1.0M"},
+		{1023, "1.0Mi", "1.0M"},
+		{10236, "9Mi", "10M"},
+		{95244, "93Mi", "97M"},
+		{1048000, "1.0Gi", "1.1G"},
+		{2000000000, "1.9Ti", "2.0T"},
+	} {
+		if got := Human(test.kib<<10, false); got != test.human {
+			t.Errorf("Human(%d KiB) = %s, want %s", test.kib, got, test.human)
+		}
+		if got := Human(test.kib<<10, true); got != test.si {
+			t.Errorf("Human(%d KiB, si) = %s, want %s", test.kib, got, test.si)
+		}
+	}
+	if got := Human(1<<64-1, false); got != "16Ei" {
+		t.Errorf("the largest size = %s", got)
+	}
+}

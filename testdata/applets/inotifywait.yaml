@@ -1,0 +1,86 @@
+# The cases of the applet inotifywait (D51). internal/cmd/appletgolden records
+# the answers of inotifywait of inotify-tools to them in
+# golden/inotifywait.yaml. The files of a case are in memory, where nothing
+# watches them, so these cases hold only what comes before the first event.
+# inotifywait_test.go drives the runs with a fake watcher and on real folders.
+cases:
+  - name: no operand
+    args: [inotifywait]
+  - name: only an exclusion
+    args: [inotifywait, "@a"]
+  - name: a file that is not there
+    args: [inotifywait, nope]
+  - name: a file that is not there with -r
+    args: [inotifywait, -r, nope]
+  - name: a file that is not there with -q
+    args: [inotifywait, -q, nope]
+  - name: a file that is not there with -qq
+    args: [inotifywait, -qq, nope]
+  - name: an empty name
+    args: [inotifywait, ""]
+  - name: a wrong event
+    args: [inotifywait, -e, foo, f]
+  - name: a wrong event after a right one
+    args: [inotifywait, -e, "modify,foo", f]
+  - name: a time that is no number
+    args: [inotifywait, -t, x, f]
+  - name: a time with a unit
+    args: [inotifywait, -t, 1s, f]
+  - name: -c with --format
+    args: [inotifywait, -c, --format, "%w", f]
+  - name: --timefmt without --format
+    args: [inotifywait, --timefmt, "%H", f]
+  - name: --no-newline without --format
+    args: [inotifywait, --no-newline, f]
+  - name: "%T without --timefmt"
+    args: [inotifywait, --format, "%T", f]
+  - name: -d without -o
+    args: [inotifywait, -d, f]
+  - name: --oneshot with -m
+    args: [inotifywait, --oneshot, -m, f]
+  - name: a wrong pattern of --exclude
+    args: [inotifywait, --exclude, "(", f]
+  - name: a wrong pattern of --includei
+    args: [inotifywait, --includei, "(", f]
+  - name: --exclude with --excludei
+    args: [inotifywait, --exclude, a, --excludei, b, f]
+  - name: --include with --includei
+    args: [inotifywait, --include, a, --includei, b, f]
+  - name: --exclude with --include
+    args: [inotifywait, --exclude, a, --include, b, f]
+  - name: --exclude twice
+    args: [inotifywait, --exclude, a, --exclude, b, nope]
+  - name: --fromfile that is not there
+    args: [inotifywait, --fromfile, nope]
+  - name: --fromfile that is empty
+    args: [inotifywait, --fromfile, "-"]
+  - name: --fromfile with a file that is not there
+    args: [inotifywait, --fromfile, "-"]
+    stdin: "nope\n"
+  - name: --fromfile with an empty line
+    args: [inotifywait, --fromfile, "-"]
+    stdin: "\n"
+  - name: --outfile in a directory that is not there
+    args: [inotifywait, -o, nope/out, nope]
+  - name: --exists with a wrong value
+    args: [inotifywait, --exists, "yes", f]
+  - name: --exists with two paths
+    args: [inotifywait, --exists, "true", f, g]
+  - name: --exists with -m
+    args: [inotifywait, --exists, "true", -m, f]
+  - name: --exists with -r
+    args: [inotifywait, --exists, "true", -r, f]
+  - name: --exists with -e
+    args: [inotifywait, --exists, "true", -e, open, f]
+  - name: --type without --exists
+    args: [inotifywait, --type, file, f]
+  - name: a wrong --type
+    args: [inotifywait, --exists, "true", --type, folder, f]
+  - name: --exists true of a file that is there
+    args: [inotifywait, --exists, "true", f]
+    files: [{path: f}]
+  - name: --exists false of a file that is not there
+    args: [inotifywait, --exists, "false", f]
+  - name: --exists of a file with a type
+    args: [inotifywait, --exists, "true", --type, dir, d]
+    files: [{path: d, dir: true}]

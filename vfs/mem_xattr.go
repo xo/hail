@@ -1,6 +1,7 @@
 package vfs
 
 import (
+	"cmp"
 	"io/fs"
 	"maps"
 	"slices"
@@ -57,12 +58,25 @@ func (m *Mem) listxattr(n *memNode) []string {
 			names = append(names, a)
 		}
 	}
+	for kind := range ACLKind(len(n.acl)) {
+		if len(n.acl[kind]) > 0 {
+			names = append(names, aclXattr(kind))
+		}
+	}
+	slices.Sort(names)
 	return names
 }
 
 // getxattr returns the value of the attribute attr of n. The caller holds
 // m.mu.
 func (m *Mem) getxattr(n *memNode, attr string) ([]byte, error) {
+	if kind, ok := aclKindOf(attr); ok {
+		a, err := n.getACL(kind)
+		if err != nil || len(a) == 0 {
+			return nil, cmp.Or(err, ErrNoXattr)
+		}
+		return a.marshalXattr(), nil
+	}
 	if err := m.xattrAccess(n, attr, false); err != nil {
 		return nil, err
 	}
@@ -75,6 +89,13 @@ func (m *Mem) getxattr(n *memNode, attr string) ([]byte, error) {
 
 // setxattr sets the attribute attr of n. The caller holds m.mu.
 func (m *Mem) setxattr(n *memNode, attr string, value []byte) error {
+	if kind, ok := aclKindOf(attr); ok {
+		a, err := unmarshalXattr(value)
+		if err != nil {
+			return err
+		}
+		return m.setACL(n, kind, a)
+	}
 	if err := m.xattrAccess(n, attr, true); err != nil {
 		return err
 	}
@@ -100,6 +121,9 @@ func (m *Mem) setxattr(n *memNode, attr string, value []byte) error {
 
 // removexattr removes the attribute attr of n. The caller holds m.mu.
 func (m *Mem) removexattr(n *memNode, attr string) error {
+	if kind, ok := aclKindOf(attr); ok {
+		return m.setACL(n, kind, nil)
+	}
 	if err := m.xattrAccess(n, attr, true); err != nil {
 		return err
 	}

@@ -78,10 +78,10 @@ func (f *Filter) Bind(find func(name string) (id int, kind Kind, ok bool), repor
 
 // Match reports whether the filter takes a row. cell returns the value of a
 // column of the row, as it is without a unit and without an escape. An empty
-// string is a missing value, and of a value of the type [Array] only the
-// first line counts. Match asks only for the columns that it needs. Its error
-// is EINVAL or ERANGE, for a value that is no number where the filter needs
-// one.
+// string is a missing value, and of a value of the types [Array] and [Numbers]
+// only the first line counts. Match asks only for the columns that it needs. Its
+// error is EINVAL or ERANGE, for a value that is no number where the filter
+// needs one.
 func (f *Filter) Match(cell func(id int) string) (bool, error) {
 	if f.root == nil {
 		return true, nil
@@ -212,7 +212,7 @@ func compare(op token, l, r value, kind Kind) (bool, error) {
 
 // parseValue reads s, the value of a column of the type kind.
 func parseValue(s string, kind Kind) (value, error) {
-	if kind == Array {
+	if kind == Array || kind == Numbers {
 		s, _, _ = strings.Cut(s, "\n")
 		kind = String
 	}

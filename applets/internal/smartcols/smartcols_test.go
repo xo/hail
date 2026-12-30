@@ -178,6 +178,15 @@ func TestArray(t *testing.T) {
 	}
 }
 
+// TestNumbers checks a column whose values are lists of numbers.
+func TestNumbers(t *testing.T) {
+	tab := &Table{Name: "x", Columns: []Column{{Name: "A", Kind: Numbers}}, Rows: []*Row{{Cells: []string{"8\n85"}}, {Cells: []string{""}}}}
+	const want = "{\"a\":[8,85]}\n{\"a\":[]}\n"
+	if s := write(func(w *bufio.Writer) { tab.WriteJSON(w, Lines) }); s != want {
+		t.Errorf("got %s, want %s", s, want)
+	}
+}
+
 // TestShell checks that the names for a shell keep the widths of the names
 // that they replace.
 func TestShell(t *testing.T) {

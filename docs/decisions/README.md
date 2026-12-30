@@ -145,3 +145,4 @@ number means a decision of hail.
 | [D131](D131-an-applet-on-windows-is-on-an-xterm-256color-by-default.md) | An applet on Windows is on an xterm-256color by default | Decided |
 | [D132](D132-hail-writes-numbers-as-the-locale-of-the-user-does.md) | hail writes numbers as the locale of the user does | Decided. Amends D41 |
 | [D133](D133-a-signal-removes-the-files-that-an-applet-did-not-finish.md) | A signal removes the files that an applet did not finish | Decided |
+| [D134](D134-the-host-tells-the-changes-of-files.md) | The host tells the changes of files | Proposed |

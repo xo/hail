@@ -175,7 +175,9 @@ On 2026-12-30 `lslocks`, `lsipc`, `ipcmk`, `utmpdump` and `tracepath` followed (
 
 On 2026-12-28 the maintainer chose the commands that scripts use often (W321, tier F):
 `iconv`, `getconf`, `locale`, `gettext`, `ngettext`, `diff3`, `pv`, `whereis`, `ranlib` and
-`zipgrep` (W327).
+`zipgrep` (W327). The same day the maintainer chose tier I of that list. The first half of it is `getfacl` and
+`setfacl`, `getcap` and `setcap`, `slabtop`, and `lsfd` (W336). The second half is `entr`,
+`inotifywait`, `nm`, `readelf` and `size` (W337).
 
 `applets/manifest_test.go` fails on a name of either release with no row, when
 the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
@@ -359,7 +361,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211, W231, W260, W262 to W264, W290, W294, W295, W325 to W327 and W332 and W333 add:
+that W203 to W211, W231, W260, W262 to W264, W290, W294, W295, W325 to W327, W332, W333, W336 and W337 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -389,6 +391,10 @@ that W203 to W211, W231, W260, W262 to W264, W290, W294, W295, W325 to W327 and 
 | `combine`, `errno`, `isutf8` | 1 | Three more programs of moreutils (W326). |
 | `vipe`, `vidir` | 3 | The programs of moreutils that start an editor (W326). |
 | `diff3` | 3 | It runs the engine of `diff`. "diff3" below lists what differs (W327). |
+| `getfacl`, `setfacl` | 2 | The ACLs of POSIX, on Linux, FreeBSD and NetBSD. "getfacl and setfacl" below says what differs (W336). |
+| `getcap`, `setcap` | 2 | The capabilities of the files of Linux. "getcap and setcap" below says what differs (W336). |
+| `slabtop` | 2 | The caches of the kernel of Linux, which only root can read. "slabtop" below says what differs (W336). |
+| `lsfd` | 2 | The open files of the processes of Linux, in the formats of libsmartcols. "lsfd" below says what differs (W336). |
 | `getconf` | 2 | The variables of glibc. "getconf" below lists where each value comes from (W327). |
 | `gettext`, `ngettext` | 2 | The messages of a catalog `.mo`. "gettext and ngettext" below lists what differs (W327). |
 | `iconv` | 2 | The forms of Unicode and the character sets of one byte, without those of East Asia (W327). |
@@ -401,6 +407,9 @@ that W203 to W211, W231, W260, W262 to W264, W290, W294, W295, W325 to W327 and 
 | `lsipc`, `ipcmk` | 3 | The objects of System V IPC on Linux, macOS and the BSD systems, and those of POSIX IPC on Linux (W333). |
 | `utmpdump` | 3 | The records of logins as text, and back. "utmpdump" below says what differs (W333). |
 | `tracepath` | 3 | The routers and the MTU of the path to a host. "tracepath" below lists what each system has (W333). |
+| `entr` | 3 | It runs a command when a file changes. "entr and inotifywait" below says what each system tells (W337). |
+| `inotifywait` | 3 | It tells the events of files, without fanotify. "entr and inotifywait" below says what each system tells (W337). |
+| `nm`, `size`, `readelf` | 3 | They read object files and programs, with readers of hail that have bounds. "nm, size and readelf" below lists what differs (W337). |
 | `infocmp`, `tabs`, `tic`, `toe`, `tput`, `tset` | 2 | The commands of ncurses 6.6 for the terminal and its database. "The programs of ncurses" below says what is in (W325). |
 | `col`, `ul`, `mcookie` | 1 | Small programs of util-linux. "The small tools of util-linux" below says what differs (W332). |
 | `namei`, `hardlink`, `waitpid` | 2 | The parts of a path, equal files, and the end of a process, in the same section (W332). |
@@ -1473,6 +1482,55 @@ of GNU cpio:
 binutils 2.47, and takes `-D`, `-U`, `-t`, `-v`, `-V` and `-h`. It has no `--plugin` and no `@FILE`. A flag
 that it does not know ends it with the status 1, where the reference goes on.
 
+### nm, size and readelf
+
+These three follow GNU binutils 2.47 (W337). They come from its manuals and its answers, and from the
+documents of the formats. `nm` and `size` read ELF, Mach-O with its universal files, and COFF and PE of
+Windows. `readelf` reads ELF. Each reads 32 and 64 bits in both byte orders, the members of an archive, and a
+thin archive. They work in the same way on every system and in the browser.
+
+A file of these formats is not trusted. `applets/internal/objfile` reads them in place of `debug/elf`,
+`debug/macho` and `debug/pe` of Go, which can use much memory for a broken file. The reader checks each offset
+and each count against the size of the file before it uses it. `applets/internal/arfile` reads the archives for
+them, and for `ar` and `ranlib`.
+
+No control character of a name reaches a terminal (D82). A pipe gets the names of `nm` and `size` as they are.
+`readelf` writes a control character of ASCII as `^` and a letter in each case, as the reference does.
+
+What is out, with a message:
+
+- `nm -C`, `readelf -C`: hail holds no code that demangles a name of C++ or Rust.
+- `nm -l`, the lines of the source.
+- `readelf`: the dump of DWARF (`-w`), CTF, SFrame, the data of LTO (`--lto-syms`), the decompression of a
+  section (`-z`), the dump of a relocated section (`-R`) and `-P`.
+
+`nm --plugin` does nothing.
+
+`nm` and `size` differ from the reference in these ways:
+
+- They take an object of Windows for i386. The build of the reference for all systems finds it ambiguous.
+- A thin archive whose member is missing ends with the status 1. The reference writes the message and ends
+  with 0.
+- An empty file gives a message, and `size` ends with the status 3, as for each file that it does not know. The
+  reference says nothing and ends with 1.
+- A universal file in an archive gives a message.
+
+`readelf` differs in these ways:
+
+- It goes on with the next member when a thin archive lacks one.
+- An archive with a cut index, and a file whose headers it cannot read, end with the status 1.
+- A place that a table RELR relocates shows the value in the file. The reference shows the value of another
+  entry.
+- A place far from the start of its section shows its section. The reference writes `<no sym>` after 1 MiB.
+- It writes the whole name of a section. The reference cuts it at 255 characters in some lists.
+- The notes of the build attributes of GNU show as bytes.
+- A wrong value of `--sym-base` is an error.
+- It has no names for the relocations of PowerPC VLE. It has names for some new relocations of ARM and RISC-V
+  that the reference writes as numbers.
+
+Many messages about a broken file have other words. The names of the relocations come from the constants of Go
+and from the documents of the processors. `applets/readelf/unit_test.go` compares them with the constants of Go.
+
 ### 7z
 
 `7z` follows 7-Zip 26.06 (W206). The package
@@ -2105,7 +2163,9 @@ hook `Config.Exec` since v1.34.0, and the applet uses it.
 applet with GNU awk 5.4.1, the `awk` of Arch Linux.
 
 The applet takes `-F`, `-f` and `-v` of POSIX, with their long names of
-GNU awk. It also takes `-e`, `-k` (`--csv`), `--help` and `--version`.
+GNU awk. It also takes `-e`, `-k` (`--csv`), `-S` (`--sandbox`), `--help` and
+`--version`. The sandbox stops `system()`, each pipe and each redirection, as
+in GNU awk (W337).
 GoAWK parses and runs the program. The applet gives it each part of its
 world from the invocation (D49):
 
@@ -2569,6 +2629,55 @@ It differs from util-linux in these ways:
 - A folder of `MANPATH` also stands for the folders `man*` in it.
 - An empty name finds nothing.
 
+### entr and inotifywait
+
+`entr` follows entr 5.9, and `inotifywait` follows inotifywait of inotify-tools 4.26.318 (W337). Both wait for
+changes of files, which the part `Watcher` of `applet.Host` tells (D134). The standalone binaries, the links
+and the shell of hail have them. The browser has neither, because no other program changes its files.
+
+| System | How | What it does not tell |
+| --- | --- | --- |
+| Linux | inotify | Nothing |
+| FreeBSD | kqueue | The change of a symbolic link itself |
+| macOS | kqueue | That a program opened, read or closed a file |
+| NetBSD, OpenBSD, DragonFly BSD | kqueue | The same, and the change of a symbolic link itself |
+| Windows | `ReadDirectoryChangesW` | That a program opened, read or closed a file |
+
+`inotifywait -e` with an event that the system does not tell ends with a message and the status 1. Without `-e`,
+`inotifywait` waits for the events that the system tells.
+
+These rules hold outside Linux:
+
+- kqueue tells only that a directory changed, so hail compares its entries. A file that comes and goes at once
+  can stay unseen. A file that moves in from another place shows as `CREATE`.
+- kqueue keeps one open file for each watched file and for each entry of a watched directory. A large tree can need
+  a higher `ulimit -n`.
+- hail cannot see the changes in an entry that it cannot read, on a system with kqueue.
+- On Windows, a file that moves to another watched directory shows as `DELETE` and `CREATE`, a deleted directory
+  shows without `ISDIR`, and a watch of a file follows its name and not the file.
+
+When the system drops events because its queue is full, both applets say so. `inotifywait` then looks for new
+directories with `-r`, and ends with the status 1 without `-m`. inotifywait of inotify-tools does not tell the
+loss. `entr` runs the command and watches each file again.
+
+`inotifywait` has every option of the reference but those of fanotify: `-F`, `-S` and `-M` give a message and
+the status 1. It differs in these ways:
+
+- `-r` writes a message for a directory that it cannot read, and goes on.
+- `-d` starts a copy of hail, so a standalone binary refuses it. It does not need the file of `-o` to exist.
+- `-e` takes no empty name in the middle of a list as the end of the list.
+- On a terminal, a control character of a name shows as an escape (D82).
+
+`entr` differs in these ways:
+
+- It has no `EV_TRACE`.
+- A signal that ends `entr` also goes to the command that runs without `-r`.
+- `-x` starts `awk` from `PATH`, as the reference does. It uses the safe mode of that awk, which is `-S` of GNU awk
+  and of hail, and `-safe` on macOS and the BSD systems.
+
+A change that comes while the command runs, or just after it, does not start the command again, unless `-a` is
+given. The reference works in the same way.
+
 ### ts
 
 `ts` follows ts of moreutils 0.70 (W152). It reads the time from the clock
@@ -2733,6 +2842,102 @@ The applets differ from the reference in these points:
 - A name in a dump that holds a NUL gives an error. The reference cuts the name
   at the NUL.
 - A line of a dump can have 33 MiB at most.
+
+### getfacl and setfacl
+
+`getfacl` and `setfacl` follow acl 2.4.0 (W336), with every flag of the manual pages. Both
+reach the ACLs through the interface `ACLs` of `vfs`. `setfacl` computes the mask as the
+reference does.
+
+| System | What the applets reach |
+| --- | --- |
+| Linux | The access ACL and the default ACL of POSIX, from the attributes `system.posix_acl_access` and `system.posix_acl_default`. |
+| FreeBSD, NetBSD | The same two ACLs, through the system calls for ACLs. A file system with ACLs of NFSv4, such as ZFS, gives an error. The walk of `-R` opens each file, so it needs the right to read it. |
+| macOS, Windows | Nothing. Their ACLs are of another kind, and the applets say so and end with status 1. |
+| OpenBSD, the browser | Nothing. They have no ACLs, and the applets say so and end with status 1. |
+
+`setfacl -R` opens each directory relative to the one before, and changes a file through
+the directory that holds it. So a user who puts a symbolic link into the tree during the
+walk cannot send the change to another file. `-L` follows links, because the user asks for
+that.
+
+`setfacl --restore` reads a dump, and another person can write that dump. A name in it can
+be absolute or hold `..`, as in the reference. The dump also sets the owner, the group and the
+mode of a file. So a dump can change each file that the user can change. With `-P`, no part of
+a name can be a symbolic link. Read a dump of another person before you restore it.
+
+The applets differ from the reference in these points:
+
+- With `-R`, some pairs of errors give status 1 where the reference gives 0.
+- `setfacl -P --restore` refuses the name `link/`, and needs the right to read each directory
+  of a name.
+- Where the reference shows the text of an old error for an entry that is not valid, the
+  applet writes `Invalid argument`.
+
+### getcap and setcap
+
+`getcap` and `setcap` follow libcap 2.78 (W336). They read and write the attribute
+`security.capability` of Linux, in its versions 1, 2 and 3. The text form has all the operators
+of `cap_from_text(3)`. `setpriv` uses the same names. On every other system, both say that
+only Linux has these capabilities, and end with status 1. `setcap` needs the capability
+`CAP_SETFCAP`, as the reference does.
+
+The applets differ from the reference in these points:
+
+- `setcap` writes no help after a usage error.
+- `setcap -v` gives an error for a file that it cannot read. The reference compares it as
+  a file without capabilities.
+- `setcap` does not turn on `CAP_SETFCAP` for itself when the process has it only as a
+  permitted capability.
+- `setcap -n` refuses a user number that does not fit in 32 bits.
+- A control character of a name shows as an escape on a terminal (D82).
+
+`getcap` gives status 0 also after an error, as the reference does.
+
+### slabtop
+
+`slabtop` follows procps-ng 4.0.8 (W336). It reads `/proc/slabinfo`, which only root can read.
+On another system, it says that only Linux has that file. `vmstat -m` uses the same reader.
+
+`slabtop` differs from the reference in these points:
+
+- A percentage of nothing is `0.0%`, where the reference writes `-nan%`. The sizes of an empty
+  table are 0.
+- When the output is not a terminal, it writes the list one time, as with `--once`.
+- Each cache has one line, cut at the width of the terminal. A control character of a name
+  shows as `?` (D82).
+- The keys of the arrows do nothing.
+
+### lsfd
+
+`lsfd` follows util-linux 2.42.4 (W336). It has the columns, the options, the filters, the counters
+and the formats of the reference. "The filters of lsblk, lsns and findmnt" above describes the
+filters. It shares the reader of the open files with `lsof` and `fuser`, and the table of the
+sockets with `ss`. The part `FileProbe` of the host asks the kernel for what `/proc` does not say:
+whether a thread shares its files, what it waits for, and the namespace of a TUN interface.
+
+Only Linux has it. On another system, `lsfd` says so and ends with status 1. `lsof` lists the open files
+there. A normal user sees the files of the processes that the user can trace, and the other
+processes with the type `ERROR`, as with the reference.
+
+These parts differ from the reference:
+
+- `OWNER` holds the name of the owner of a file. The reference leaves it empty.
+- `SIGNALFD.MASK` is empty for an empty mask. The reference stops with an error there.
+- `PIDFD.COMM` names a process that `-p` leaves out. The reference leaves it empty.
+- `SOCK.NETNS` is there for each socket. The reference gives it for some sockets only when
+  another column needs it.
+- `BPF.NAME` is empty, because hail does not read the names of BPF objects. Only root can read
+  them. The other columns for BPF come from `/proc`.
+- The sockets of another network namespace come from `/proc/PID/net`, which needs no right to enter
+  the namespace. They have no `UNIX.IPEER`, no `ENDPOINTS` for a socket of the kind UNIX, and `??` in
+  `SOCK.SHUTDOWN`.
+- A link of `--hyperlink` has every special byte of a name as `%HH`. The reference writes the bytes
+  as they are, and a name can end the link there.
+- When a terminal is too narrow, `lsfd` cuts `NAME` first, and then the columns before it. The
+  reference divides the cut among `COMMAND`, `KNAME` and `NAME`, by the lengths of all the values.
+- The option `--_drop-privilege`, which only the tests of util-linux use, is not there.
+- The texts of `--help` and of `lsfd -H` are those of hail (D53).
 
 ### mount and umount
 
@@ -4488,6 +4693,8 @@ type Host struct {
 	ProcLimits ProcLimits // the limits of a process, for prlimit
 	OOMScores  OOMScores  // the OOM scores of Linux, for choom
 	Exits      Exits      // the end of a process that is no child, for waitpid and pidwait
+	// FileProbe asks for what /proc does not say about open files, for lsfd.
+	FileProbe FileProber
 	PCI  PCIBus  // the devices of PCI, for lspci outside Linux
 	USB  USBBus  // the devices of USB, for lsusb outside Linux
 	SCSI SCSIBus // the devices of SCSI, for lsscsi on Windows
@@ -5320,6 +5527,9 @@ When the tests run:
   manuals and the output of their references, which are under the GPL or the LGPL. Their code was not
   read. The tables of `iconv` come from the codecs of Python, which are made from the mappings of
   Unicode, and from `golang.org/x/text` (W327).
+- `nm`, `size`, `readelf` and `inotifywait` come from the manuals and the output of their references, which are
+  under the GPL, and from the documents of the formats. Their code was not read. entr is under the ISC license,
+  and `applets/entr` follows its rules without a copy of its code (W337).
 - `tput`, `tset`, `tabs`, `tic`, `toe`, `infocmp` and `applets/internal/ttyset` follow the code of ncurses,
   and `internal/terminals` holds entries of its database (W325). ncurses is under a license of the
   MIT style. Each of these folders holds it in `LICENSE.ncurses`. The source of the database has no
