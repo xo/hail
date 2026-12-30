@@ -33,6 +33,7 @@ import (
 	"github.com/xo/hail/applets/sort"
 	"github.com/xo/hail/applets/split"
 	"github.com/xo/hail/applets/sshkeygen"
+	"github.com/xo/hail/applets/tic"
 	"github.com/xo/hail/applets/vidir"
 	"github.com/xo/hail/applets/vipe"
 	"github.com/xo/hail/applets/xz"
@@ -48,7 +49,7 @@ import (
 func TestMain(m *testing.M) {
 	applettest.SignalChild(ar.Ar, brotli.Brotli, bzip2.Bzip2, compress.Compress, csplit.Csplit, dos2unix.Dos2unix,
 		gzip.Gzip, lz4.Lz4, lzip.Lzip, patch.Patch, rar.Rar, sdiff.Sdiff, sed.Sed, sevenzip.SevenZip, sort.Sort,
-		split.Split, sshkeygen.SSHKeygen, vidir.Vidir, vipe.Vipe, xz.Xz, zip.Zip, zrun.Zrun, zstd.Zstd, zwrap.Zcmp)
+		split.Split, sshkeygen.SSHKeygen, tic.Tic, vidir.Vidir, vipe.Vipe, xz.Xz, zip.Zip, zrun.Zrun, zstd.Zstd, zwrap.Zcmp)
 	os.Exit(m.Run())
 }
 
@@ -124,6 +125,8 @@ func TestSignalRemoves(t *testing.T) {
 		{"ssh-keygen -R", applettest.SignalCase{
 			Cmd: sshkeygen.SSHKeygen, Args: []string{"-R", "example.com", "-f", "f"}, Files: files("f", "other"+host+host),
 		}},
+		// The folder of the terminal stays.
+		{"tic", applettest.SignalCase{Cmd: tic.Tic, Args: []string{"-o", ".", "f"}, Pattern: ".tic-*", Files: files("f", "a|b c, am,\n"), Left: []string{"[a6]*"}}},
 		// zcmp makes the file for another program that compares.
 		{"zcmp", applettest.SignalCase{
 			Cmd: zwrap.Zcmp, Args: []string{"f.gz", "g.gz"}, Env: []string{"TMPDIR=$DIR", "CMP=cmp"},
@@ -210,6 +213,7 @@ func TestSignalLeaves(t *testing.T) {
 		}},
 		{"dos2unix", applettest.SignalCase{Cmd: dos2unix.Dos2unix, Args: []string{"-q", "f"}, Step: applettest.AfterRename, Files: files("f", "a\r\n"), Changed: []string{"f"}}},
 		{"patch", applettest.SignalCase{Cmd: patch.Patch, Args: []string{"-s"}, Stdin: diff, Step: applettest.AfterRename, Files: files("f", "a\n"), Changed: []string{"f"}}},
+		{"tic", applettest.SignalCase{Cmd: tic.Tic, Args: []string{"-o", ".", "f"}, Step: applettest.AfterRename, Files: files("f", "a|b c, am,\n"), Left: []string{"[a6]*", "a"}}},
 		// The output is whole, and the input goes next.
 		{"bzip2", applettest.SignalCase{Cmd: bzip2.Bzip2, Args: []string{"f"}, Step: applettest.BeforeRemove, Pattern: "f", Files: files("f", text), Left: []string{"f.bz2"}}},
 		{"gzip", applettest.SignalCase{Cmd: gzip.Gzip, Args: []string{"f"}, Step: applettest.BeforeRemove, Pattern: "f", Files: files("f", text), Left: []string{"f.gz"}}},

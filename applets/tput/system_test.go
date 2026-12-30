@@ -50,14 +50,22 @@ func TestSystemSource(t *testing.T) {
 			t.Errorf("%s: got the place %q, %v; want %q", term, place, err, sources[0])
 			continue
 		}
-		for args, name := range termcapNames {
-			if !termcap {
-				name = args
+		for info, name := range termcapNames {
+			asked := info
+			if termcap {
+				asked = name
 			}
-			want, ok := system(term, name)
-			res := tinfotest.Run(Tput, []string{"TERM=" + term}, "", strings.Fields(args)...)
-			if got := padding.ReplaceAllString(res.Stdout, ""); got != want || (res.Status == 0) != ok {
-				t.Errorf("%s: tput %s: got %s, want %q with success %t", term, args, res, want, ok)
+			want, ok := system(term, asked)
+			for _, args := range []string{info, name} {
+				res := tinfotest.Run(Tput, []string{"TERM=" + term}, "", strings.Fields(args)...)
+				if runtime.GOOS == "netbsd" && info == "clear" {
+					// tput of ncurses also erases the lines that scrolled away,
+					// and that of NetBSD does not.
+					res.Stdout = strings.TrimSuffix(res.Stdout, "\x1b[3J")
+				}
+				if got := padding.ReplaceAllString(res.Stdout, ""); got != want || (res.Status == 0) != ok {
+					t.Errorf("%s: tput %s: got %s, want %q with success %t", term, args, res, want, ok)
+				}
 			}
 		}
 	}

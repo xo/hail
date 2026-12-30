@@ -72,3 +72,65 @@ cases:
   - name: three terminals
     args: [infocmp, vt102, vt102, vt102]
     env: [TERM=vt102, *vt102]
+  - name: the form of termcap
+    args: [infocmp, -C]
+    env: [TERM=vt102, *vt102]
+  - name: the form of termcap, short enough for old programs
+    args: [infocmp, -C, -x]
+    env: [TERM=xterm-16color, *xterm_16color]
+  - name: every capability in the form of termcap
+    args: [infocmp, -C, -r, -T, -x, -1]
+    env: [TERM=xterm-16color, *xterm_16color]
+  - name: the form of termcap without comments
+    args: [infocmp, -C, -r, -T, -t]
+    env: [TERM=xterm-16color, *xterm_16color]
+  - name: the form of termcap of 4.4BSD
+    args: [infocmp, -K, -T, -W, -w, 40]
+    env: [TERM=xterm-16color, *xterm_16color]
+  - name: the capabilities of 4.4BSD
+    args: [infocmp, -R, BSD]
+    env: [TERM=xterm-16color, *xterm_16color]
+  - name: the order of the names of termcap
+    args: [infocmp, -s, c]
+    env: [TERM=vt102, *vt102]
+  - name: compiled in base64
+    args: [infocmp, -Q, 2, -q]
+    env: [TERM=xterm-16color, *xterm_16color]
+  - name: compiled in hexadecimal digits and base64
+    args: [infocmp, -x, -Q3, -w, 76]
+    env: [TERM=xterm-16color, *xterm_16color]
+  - name: two files
+    args: [infocmp, -F, -x, a, b]
+    env: [TERM=dumb]
+    files: &two
+      - path: a
+        data: |
+          # A comment.
+          base|the common part,
+          	am, cols#80, bel=^G, cup=\E[%i%p1%d;%p2%dH$<5>,
+          one|first|the first terminal,
+          	xenl, it#8, bold=\E[1m, XX, use=base,
+          three|the third terminal,
+          	am, cr=\r,
+          gone|removed from the second file, am,
+      - path: b
+        data: |
+          base|the common part,
+          	am, cols#80, bel=^G, cup=\E[%i%p1%d;%p2%dH$<9>,
+          first|one|the first terminal,
+          	xenl, it#4, XX, U8#1, use=base,
+          three|the third terminal,
+          	am, cr=\r,
+          new|only here, am,
+  - name: two files without padding
+    args: [infocmp, -F, -x, -p, a, b]
+    env: [TERM=dumb]
+    files: *two
+  - name: what two files have in common
+    args: [infocmp, -F, -x, -c, a, b]
+    env: [TERM=dumb]
+    files: *two
+  - name: two files with whole entries
+    args: [infocmp, -F, -x, -T, a, b]
+    env: [TERM=dumb]
+    files: *two

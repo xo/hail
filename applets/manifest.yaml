@@ -1559,7 +1559,7 @@ applets:
     tier: "2"
     reference: ncurses
     package: infocmp
-    reason: "It prints an entry of terminfo in its source form, and compares entries. The names of termcap, `-F` and `-Q` need functions that `github.com/xo/terminfo` does not have yet (W325)."
+    reason: "It prints an entry of terminfo in its source form, in the form of termcap or compiled, and compares entries and files (W325)."
   - name: init
     lists: [busybox]
     tier: Out
@@ -3154,9 +3154,10 @@ applets:
     reason: "Daemons. They run once, for a long time, so the shell saves nothing."
   - name: tic
     lists: [other]
-    tier: Later
+    tier: "2"
     reference: ncurses
-    reason: "It needs a writer of compiled entries and a reader of every entry of a source file, which belong in `github.com/xo/terminfo` (W325)."
+    package: tic
+    reason: "It compiles a file of terminfo entries into a database, checks it, and prints it in the source form and in the form of termcap (W325)."
   - name: time
     lists: [busybox]
     tier: "2"

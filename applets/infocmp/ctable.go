@@ -85,13 +85,13 @@ func (e *entry) tables() string {
 				q = fmt.Appendf(q, `\%03o`, c)
 			}
 		}
-		fmt.Fprintf(&b, "static char %-20s[] = %s\";\n", e.variable("s_"+e.name(text, i, false)), q)
+		fmt.Fprintf(&b, "static char %-20s[] = %s\";\n", e.variable("s_"+e.name(text, i, terminfoNames)), q)
 	}
 	b.WriteByte('\n')
 	table := func(head string, k kind, value func(i int) string) {
 		fmt.Fprintf(&b, "static %s[] = {\n", head)
 		for i := range e.count(k) {
-			fmt.Fprintf(&b, "\t/* %3d: %-8s */\t%s,\n", i, e.name(k, i, false), value(i))
+			fmt.Fprintf(&b, "\t/* %3d: %-8s */\t%s,\n", i, e.name(k, i, terminfoNames), value(i))
 		}
 		b.WriteString("};\n")
 	}
@@ -121,7 +121,7 @@ func (e *entry) tables() string {
 		case cancelled:
 			return "CANCELLED_STRING"
 		}
-		return e.variable("s_" + e.name(text, i, false))
+		return e.variable("s_" + e.name(text, i, terminfoNames))
 	})
 	if e.extended() {
 		e.extensions(&b)

@@ -19,3 +19,19 @@ cases:
   stdout: ""
   stderr: "toe: couldn't open terminfo file vt102.\n"
   status: 0
+- name: what each entry uses
+  stdout: "one: base\ntwo: first base elsewhere\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# A comment.\nbase|the common part, am, cols#80,\none|first|the first terminal, xenl, use=base,\ntwo|the second terminal, use=first, use=base, use=elsewhere,\nthree, am,\n"
+    mode: "644"
+- name: what uses each entry
+  stdout: "base: one two\none: two\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# A comment.\nbase|the common part, am, cols#80,\none|first|the first terminal, xenl, use=base,\ntwo|the second terminal, use=first, use=base, use=elsewhere,\nthree, am,\n"
+    mode: "644"

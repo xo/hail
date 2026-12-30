@@ -266,7 +266,7 @@ func referenceLine(name string) (string, error) {
 		flag = "-v"
 	case "nslookup":
 		flag = "-version"
-	case "clear", "infocmp", "reset", "tabs", "toe", "tput", "tset":
+	case "clear", "infocmp", "reset", "tabs", "tic", "toe", "tput", "tset":
 		// The programs of ncurses take only -V.
 		flag = "-V"
 	case "ssh", "sshd":
@@ -293,7 +293,7 @@ func referenceLine(name string) (string, error) {
 	case "btop":
 		// "btop version: 1.4.8", with the release in bold.
 		first = strings.NewReplacer("\x1b[1m", "", "\x1b[0m", "", " version:", "").Replace(first)
-	case "clear", "infocmp", "reset", "tabs", "toe", "tput", "tset":
+	case "clear", "infocmp", "reset", "tabs", "tic", "toe", "tput", "tset":
 		// "ncurses 6.6.20251230" names the date of the last patch.
 		if i := strings.LastIndex(first, "."); len(first)-i == len(".20251230") {
 			first = first[:i]

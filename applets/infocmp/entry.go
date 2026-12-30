@@ -38,6 +38,11 @@ type entry struct {
 	// extBools, extNums and extStrs are the names of the extended
 	// capabilities.
 	extBools, extNums, extStrs []string
+	// uses holds the names of the entries that this one uses, for an entry of
+	// a source file.
+	uses []string
+	// savedSgr is the string sgr while a listing for termcap leaves it out.
+	savedSgr str
 }
 
 // newEntry returns the entry ti, with its extended capabilities when extended
@@ -87,7 +92,7 @@ func newEntry(ti *terminfo.Terminfo, extended bool) *entry {
 	}
 	for _, i := range byName(ti.ExtBoolNames) {
 		e.extBools = append(e.extBools, tinfo.Printable(string(ti.ExtBoolNames[i])))
-		e.bools = append(e.bools, flag(ti.ExtBools[i], false))
+		e.bools = append(e.bools, flag(ti.ExtBools[i], ti.ExtBoolsM[i]))
 	}
 	for _, i := range byName(ti.ExtNumNames) {
 		e.extNums = append(e.extNums, tinfo.Printable(string(ti.ExtNumNames[i])))
@@ -202,26 +207,28 @@ func standard(k kind) int {
 	}
 }
 
-// name returns the name of the capability i of the kind k. It is the name of
-// the variable of C when long is true.
-func (e *entry) name(k kind, i int, long bool) string {
+// form is a set of names for the capabilities.
+type form int
+
+const (
+	// terminfoNames are the short names of terminfo.
+	terminfoNames form = iota
+	// variableNames are the names of the variables of C.
+	variableNames
+	// termcapNames are the names of termcap.
+	termcapNames
+)
+
+// name returns the name of the capability i of the kind k in the form names.
+func (e *entry) name(k kind, i int, names form) string {
 	if std := standard(k); i >= std {
 		return [][]string{e.extBools, e.extNums, e.extStrs}[k][i-std]
 	}
-	switch {
-	case k == boolean && long:
-		return terminfo.BoolCapName(i)
-	case k == boolean:
-		return terminfo.BoolCapNameShort(i)
-	case k == number && long:
-		return terminfo.NumCapName(i)
-	case k == number:
-		return terminfo.NumCapNameShort(i)
-	case long:
-		return terminfo.StringCapName(i)
-	default:
-		return terminfo.StringCapNameShort(i)
-	}
+	return [...][3]func(int) string{
+		terminfoNames: {terminfo.BoolCapNameShort, terminfo.NumCapNameShort, terminfo.StringCapNameShort},
+		variableNames: {terminfo.BoolCapName, terminfo.NumCapName, terminfo.StringCapName},
+		termcapNames:  {terminfo.BoolCapNameTermcap, terminfo.NumCapNameTermcap, terminfo.StringCapNameTermcap},
+	}[names][k](i)
 }
 
 // The ways to sort the capabilities.
@@ -230,6 +237,7 @@ const (
 	sortNone
 	sortShort
 	sortLong
+	sortTermcap
 )
 
 // order returns the places of the capabilities of the kind k in the order of
@@ -240,21 +248,17 @@ func (e *entry) order(k kind, mode int) []int {
 		list[i] = i
 	}
 	if mode != sortNone {
+		names := [...]form{sortShort: terminfoNames, sortLong: variableNames, sortTermcap: termcapNames}[mode]
 		slices.SortStableFunc(list[:standard(k)], func(a, b int) int {
-			return strings.Compare(e.name(k, a, mode == sortLong), e.name(k, b, mode == sortLong))
+			return strings.Compare(e.name(k, a, names), e.name(k, b, names))
 		})
 	}
 	return list
 }
 
 // written returns the number of the standard capabilities of the kind k that
-// are not only for termcap. Those come last, and their names start with "OT",
-// or they are the names that only some programs know.
+// are not only for termcap.
 func written(k kind) int {
-	for i := range standard(k) {
-		if strings.HasPrefix((*entry)(nil).name(k, i, false), "OT") {
-			return i
-		}
-	}
-	return standard(k)
+	bools, nums, strs := tinfo.Written()
+	return [...]int{boolean: bools, number: nums, text: strs}[k]
 }

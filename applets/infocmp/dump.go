@@ -15,6 +15,8 @@ const (
 	svr1
 	hpux
 	aix
+	// bsd has the capabilities of the termcap of 4.4BSD.
+	bsd
 )
 
 // versionOf returns the version with the name name. A name that is not known
@@ -27,6 +29,8 @@ func versionOf(name string) version {
 		return hpux
 	case "AIX":
 		return aix
+	case "BSD":
+		return bsd
 	}
 	return allCaps
 }
@@ -36,6 +40,9 @@ func versionOf(name string) version {
 func (v version) keep(k kind, i int) bool {
 	if v == allCaps {
 		return true
+	}
+	if v == bsd {
+		return inTermcap(k, i)
 	}
 	switch k {
 	case boolean:
@@ -56,9 +63,20 @@ func (v version) keep(k kind, i int) bool {
 
 // format is how infocmp shows an entry.
 type format struct {
-	// long selects the names of the variables of C.
-	long bool
-	sort int
+	// names selects the names of the capabilities. With those of termcap, the
+	// whole listing has the form of termcap.
+	names form
+	sort  int
+	// strict writes the form of termcap that only 4.4BSD knows.
+	strict bool
+	// noLimit keeps an entry of termcap that is too long for old programs, and
+	// noComments leaves out a string that termcap cannot express.
+	noLimit, noComments bool
+	// literal shows each capability, also one that is only for termcap.
+	literal bool
+	// fewEscapes writes a string as with the names of the variables of C, which
+	// needs fewer escapes than the source form.
+	fewEscapes bool
 	// extended is true when the extended capabilities count.
 	extended bool
 	version  version
@@ -77,11 +95,13 @@ type format struct {
 // hidden reports whether the capability name is only for termcap, so that a
 // listing leaves it out.
 func (f *format) hidden(name string) bool {
-	return !f.extended && f.sort != sortLong && strings.HasPrefix(name, "OT")
+	return !f.extended && !f.literal && f.names != termcapNames && f.sort != sortLong && strings.HasPrefix(name, "OT")
 }
 
 // expand returns the string s in the source form.
-func (f *format) expand(s string) string { return expand(s, !f.long, f.numbers) }
+func (f *format) expand(s string) string {
+	return expand(s, f.names == terminfoNames && !f.fewEscapes, f.numbers)
+}
 
 // indent is the column where the lines of capabilities start.
 const indent = 8
@@ -98,21 +118,37 @@ type builder struct {
 	column, old int
 	// split is true when the last capability had to be split.
 	split bool
+	// inString is true while addSplit splits a string.
+	inString bool
 }
 
 // separator returns the text between two capabilities.
 func (b *builder) separator() string {
+	if b.names == termcapNames {
+		return ":"
+	}
 	if b.width > 0 && !b.single {
 		return ", "
 	}
 	return ","
 }
 
+// trailer returns the end of a line, with the start of the next one.
+func (b *builder) trailer() string {
+	switch {
+	case b.names != termcapNames:
+		return "\n\t"
+	case b.inString:
+		return "\\\n\t "
+	}
+	return "\\\n\t:"
+}
+
 // newline ends the line.
 func (b *builder) newline() {
 	b.old = b.column
 	b.trim()
-	b.b = append(b.b, "\n\t"...)
+	b.b = append(b.b, b.trailer()...)
 	b.column = indent
 }
 
@@ -123,47 +159,67 @@ func (b *builder) trim() {
 	}
 }
 
+// part says which part of a capability a text is.
+type part int
+
+const (
+	firstPart part = 1 << iota
+	lastPart
+	// commentPart is a part of a capability that termcap cannot express.
+	commentPart
+)
+
 // add adds the capability src.
-func (b *builder) add(src string) {
-	want := len(b.separator()) + len(src)
+func (b *builder) add(src string) { b.addPart(src, len(src), firstPart|lastPart) }
+
+// addPart adds the part src of a capability. need is the length of the rest of
+// the capability, with src.
+func (b *builder) addPart(src string, need int, p part) {
+	want := len(b.separator()) + need
 	b.split = b.width <= 0
-	if b.column > indent && b.column+want > b.width {
+	if p&firstPart != 0 && b.column > indent && b.column+want > b.width {
 		b.newline()
 	}
-	if b.wrap && b.column+want > b.width {
-		b.addSplit(src)
+	if p&(lastPart|commentPart) == lastPart && b.wrap && b.column+want > b.width {
+		b.addSplit(src, p&firstPart != 0)
 		return
 	}
 	b.b = append(b.b, src...)
-	b.b = append(b.b, b.separator()...)
+	if p&lastPart != 0 {
+		b.b = append(b.b, b.separator()...)
+	}
 	b.column += len(src)
 }
 
-// addSplit adds the capability src, which is longer than a line, on more than
-// one line.
-func (b *builder) addSplit(src string) {
+// addSplit adds src, which is longer than a line, on more than one line. whole
+// is true for a whole capability, and false for a value whose name is there.
+func (b *builder) addSplit(src string, whole bool) {
 	used := max(b.width, minWrap)
 	// A space at the end of a line has no clear meaning.
 	fill := strings.ReplaceAll(src, " ", `\s`)
 	gaps := len(b.separator())
-	base := 0
-	if i := strings.IndexByte(fill, '='); i >= 0 {
+	base, taken := 0, 0
+	b.inString = true
+	if i := strings.IndexByte(fill, '='); i >= 0 && b.names != termcapNames {
 		base = min(i+1, 8)
 	} else if b.column > 8 {
 		base = min(b.column-8, 8)
 	}
 	align := strings.Repeat(" ", base)
+	if b.names == termcapNames && !whole {
+		taken = 3
+	}
 	step, need := 0, len(fill)
 	// A string that is split at its conditions stays as it is.
 	if !b.pretty || !strings.Contains(fill, "\n") {
 		for b.column+need+gaps > used {
-			size := used
+			size := used - taken
 			if step > 0 {
 				b.b = append(b.b, align...)
 				size -= base
 			}
 			size = min(size, len(fill)-step)
-			size = splitAt(fill[step:], size, step > 0 && fill[step-1] == '\\')
+			size = b.splitAt(fill[step:], size, step > 0 && fill[step-1] == '\\')
 			if size <= 0 {
 				break
 			}
@@ -172,7 +228,7 @@ func (b *builder) addSplit(src string) {
 			need -= size
 			if need > 0 {
 				b.newline()
-				b.split = true
+				b.split, taken = true, 0
 			}
 		}
 	}
@@ -183,13 +239,14 @@ func (b *builder) addSplit(src string) {
 		b.b = append(b.b, fill[step:]...)
 	}
 	b.b = append(b.b, b.separator()...)
+	b.inString = false
 	b.newline()
 }
 
 // splitAt returns the best place at or before size to split s, so that it cuts
 // no sequence of a backslash and no operator of a "%". escaped is true when a
 // backslash comes before s.
-func splitAt(s string, size int, escaped bool) int {
+func (b *builder) splitAt(s string, size int, escaped bool) int {
 	mark := size
 	for n := size - 1; n > 0; n-- {
 		c := s[n]
@@ -209,7 +266,7 @@ func splitAt(s string, size int, escaped bool) int {
 	}
 	for n := size - 1; n > 0; n-- {
 		if s[n] == '%' {
-			if n+operator(s, n, escaped) > size {
+			if n+b.operator(s, n, escaped) > size {
 				return n
 			}
 			break
@@ -219,7 +276,7 @@ func splitAt(s string, size int, escaped bool) int {
 }
 
 // operator returns the length of the operator at the "%" at s[i].
-func operator(s string, i int, escaped bool) int {
+func (b *builder) operator(s string, i int, escaped bool) int {
 	if i > 0 && s[i-1] == '\\' || i == 0 && escaped {
 		return 0
 	}
@@ -227,6 +284,9 @@ func operator(s string, i int, escaped bool) int {
 	switch {
 	case rest == "":
 		return 2
+	case b.names == termcapNames:
+		// "%>" has two characters after it, and "%+" has one.
+		return 2 + 2*strings.Count(rest[:1], ">") + strings.Count(rest[:1], "+")
 	case rest[0] == '\'':
 		return 4
 	case rest[0] == '{':
@@ -245,9 +305,9 @@ func alnum(c byte) bool {
 	return c >= '0' && c <= '9' || c|0x20 >= 'a' && c|0x20 <= 'z'
 }
 
-// hex reports whether a listing shows the number n in the base 16. It does so
+// nearPower reports whether a listing shows the number n in the base 16. It does so
 // for a large number that is close to a power of two.
-func hex(n int) bool {
+func nearPower(n int) bool {
 	if n <= 255 {
 		return false
 	}
@@ -275,45 +335,52 @@ func (e *entry) itself(k kind, i int) (show, on bool) {
 	}
 }
 
-// source returns the entry e in the source form, without the end of its last
-// line. uses holds the names of the entries that it uses.
-func (f *format) source(e *entry, pred predicate, uses []string) string {
+// build returns the text of the entry e. noComments leaves out a string that
+// termcap cannot express.
+func (f *format) build(e *entry, pred predicate, noComments bool) *builder {
 	b := &builder{format: f}
-	b.b = append(append(b.b, e.names...), b.separator()...)
+	names := e.names
+	if f.names == termcapNames {
+		// A colon ends the names in termcap.
+		names = strings.ReplaceAll(names, ":", "=")
+		e.dropResets()
+	}
+	b.b = append(append(b.b, names...), b.separator()...)
 	b.column = len(b.b)
 	if !b.single {
 		b.newline()
 	}
-	any := false
+	added := false
 	for _, k := range []kind{boolean, number, text} {
 		if k != boolean && b.column != indent && !b.single {
 			b.newline()
 		}
 		for _, i := range e.order(k, f.sort) {
-			name := e.name(k, i, f.long)
+			name := e.name(k, i, f.names)
 			if !f.version.keep(k, i) || f.hidden(name) {
 				continue
 			}
-			show, on := pred(k, i)
-			if !show {
+			if k == text && f.names == termcapNames {
+				if b.addTermcap(e, i, name, pred, noComments) {
+					added = true
+				}
 				continue
 			}
-			any = true
-			b.add(f.capability(e, k, i, name, on))
+			if show, on := pred(k, i); show {
+				added = true
+				b.add(f.capability(e, k, i, name, on))
+			}
 		}
 	}
 	for _, s := range f.extra(e) {
-		any = true
+		added = true
 		b.add(s)
 	}
-	if any && !(b.wrap && b.split) && strings.HasSuffix(string(b.b), "\n\t") {
-		b.b = append(b.b[:len(b.b)-2], ' ')
+	if end := b.trailer(); added && !(b.wrap && b.split) && strings.HasSuffix(string(b.b), end) {
+		b.b = append(b.b[:len(b.b)-len(end)], ' ')
 		b.column = b.old
 	}
-	for _, name := range uses {
-		b.add("use=" + name[:min(len(name), maxAlias)])
-	}
-	return trimEnd(b.b)
+	return b
 }
 
 // maxAlias is the longest name that "use=" shows.
@@ -324,13 +391,13 @@ func (f *format) capability(e *entry, k kind, i int, name string, on bool) strin
 	switch {
 	case k == boolean && on:
 		return name
-	case k == number && e.nums[i] >= 0 && hex(e.nums[i]):
+	case k == number && e.nums[i] >= 0 && f.names != termcapNames && nearPower(e.nums[i]):
 		return fmt.Sprintf("%s#%#x", name, e.nums[i])
 	case k == number && e.nums[i] >= 0:
 		return fmt.Sprintf("%s#%d", name, e.nums[i])
 	case k == text && e.strs[i].ok():
 		s := f.expand(e.strs[i].s)
-		if f.pretty {
+		if f.pretty && f.names != termcapNames {
 			c := &conditions{b: []byte(name + "=")}
 			c.format(s, 1)
 			return string(c.b)
@@ -369,22 +436,25 @@ func (f *format) extra(e *entry) []string {
 	return list
 }
 
-// trimEnd returns the text b without the spaces after the last comma.
-func trimEnd(b []byte) string {
-	n := len(b)
+// result returns the text without the spaces after the last capability.
+func (b *builder) result() string {
+	text := b.b
+	n := len(text)
+	termcap := b.names == termcapNames
+	delim := b.separator()[0]
 loop:
-	for i := len(b) - 1; i > 0; i-- {
-		switch c := b[i]; {
+	for i := len(text) - 1; i > 0; i-- {
+		switch c := text[i]; {
 		case c == '\n':
-		case c == ' ' || c >= '\t' && c <= '\r':
+		case c == ' ' || c >= '\t' && c <= '\r', termcap && c == '\\':
 			n = i
-		case c == ',' && b[i-1] != '\\':
+		case c == delim && text[i-1] != '\\':
 			n = i + 1
 		default:
 			break loop
 		}
 	}
-	return string(b[:n])
+	return string(text[:n])
 }
 
 // oneToOne reports whether the map acs of the characters for lines gives each
@@ -398,16 +468,45 @@ func oneToOne(acs string) bool {
 	return true
 }
 
-// dump returns the listing of the entry e. A version without the map of the
-// characters for lines can lose the strings that select them.
-func (f *format) dump(e *entry, pred predicate, uses []string) string {
-	note := ""
-	if acs := e.strs[terminfo.AcsChars]; !f.version.keep(text, terminfo.AcsChars) && acs.ok() && !oneToOne(acs.s) {
+// dump returns the listing of the entry e, which it can change. uses holds the
+// names of the entries that it uses. comments come before the listing, and say
+// what it leaves out. warning is a message about an entry that is too long for
+// termcap, or "".
+func (f *format) dump(e *entry, pred predicate, uses []string) (comments, listing, warning string) {
+	var notes strings.Builder
+	if f.names == termcapNames {
+		e.setObsolete()
+	}
+	b := f.build(e, pred, f.noComments)
+	if f.names == termcapNames && !f.noLimit && len(b.b) > maxTermcap {
+		b, warning = f.shorten(e, pred, &notes)
+	} else if !f.version.keep(text, terminfo.AcsChars) && e.dropLines(&notes) {
+		b = f.build(e, pred, f.noComments)
+	}
+	word := "use="
+	if f.names == termcapNames {
+		word = "tc="
+		if len(uses) > 0 {
+			b.trim()
+		}
+	}
+	for _, name := range uses {
+		b.add(word + name[:min(len(name), maxAlias)])
+	}
+	return notes.String(), b.result() + "\n", warning
+}
+
+// dropLines drops the strings that select the characters for lines, when the
+// map of these characters gives another character for one of them. A listing
+// without the map needs that. It reports false for an entry without the map.
+func (e *entry) dropLines(notes *strings.Builder) bool {
+	acs := e.strs[terminfo.AcsChars]
+	if acs.ok() && !oneToOne(acs.s) {
 		e.strs[terminfo.EnterAltCharsetMode] = str{state: absent}
 		e.strs[terminfo.ExitAltCharsetMode] = str{state: absent}
-		note = "# (rmacs/smacs removed for consistency)\n"
+		notes.WriteString("# (rmacs/smacs removed for consistency)\n")
 	}
-	return note + f.source(e, pred, uses) + "\n"
+	return acs.ok()
 }
 
 // conditions formats a string at its conditions, for -f.

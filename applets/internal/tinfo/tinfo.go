@@ -129,20 +129,40 @@ func sources(inv *applet.Invocation, system string) []string {
 	return list
 }
 
-// readSource reads the entry of the terminal name from the text file of a
-// database. It fails with ErrUnknown when the file does not hold the name.
-func readSource(inv *applet.Invocation, file, name string) (*terminfo.Terminfo, error) {
+// ReadText reads the whole text file of a database. It fails for a file that is
+// too large to be one.
+func ReadText(inv *applet.Invocation, file string) ([]byte, error) {
 	f, err := inv.Open(file)
 	if err != nil {
 		return nil, err
 	}
-	buf, err := io.ReadAll(io.LimitReader(f, maxSource+1))
-	f.Close()
+	defer f.Close()
+	buf, err := ReadAll(f)
+	if err != nil {
+		return nil, fmt.Errorf("reading %s: %w", file, err)
+	}
+	return buf, nil
+}
+
+// ReadAll reads the whole text of a database from r, as [ReadText] does.
+func ReadAll(r io.Reader) ([]byte, error) {
+	buf, err := io.ReadAll(io.LimitReader(r, maxSource+1))
+	if err != nil {
+		return nil, err //nolint:wrapcheck // the caller names the file
+	}
+	if len(buf) > maxSource {
+		return nil, terminfo.ErrInvalidFileSize
+	}
+	return buf, nil
+}
+
+// readSource reads the entry of the terminal name from the text file of a
+// database. It fails with ErrUnknown when the file does not hold the name.
+func readSource(inv *applet.Invocation, file, name string) (*terminfo.Terminfo, error) {
+	buf, err := ReadText(inv, file)
 	switch {
 	case err != nil:
-		return nil, fmt.Errorf("reading %s: %w", file, err)
-	case len(buf) > maxSource:
-		return nil, fmt.Errorf("reading %s: %w", file, terminfo.ErrInvalidFileSize)
+		return nil, err
 	case !bytes.Contains(buf, []byte(name)):
 		// This look is much faster than the search for the entries.
 		return nil, ErrUnknown

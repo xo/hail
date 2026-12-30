@@ -188,18 +188,19 @@ func (c SignalCase) check(t *testing.T, dir string) {
 	}
 }
 
-// added returns the names in dir that are not in files.
+// added returns the names in dir that are not in files. A folder comes before
+// the files in it, whose names have a slash.
 func added(t *testing.T, dir string, files map[string]string) []string {
 	t.Helper()
-	entries, err := os.ReadDir(dir)
+	var names []string
+	err := fs.WalkDir(os.DirFS(dir), ".", func(name string, _ fs.DirEntry, err error) error {
+		if _, ok := files[name]; !ok && name != "." {
+			names = append(names, name)
+		}
+		return err
+	})
 	if err != nil {
 		t.Fatal(err)
-	}
-	var names []string
-	for _, e := range entries {
-		if _, ok := files[e.Name()]; !ok {
-			names = append(names, e.Name())
-		}
 	}
 	return names
 }

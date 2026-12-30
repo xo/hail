@@ -1,6 +1,8 @@
 package toe
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -9,6 +11,7 @@ import (
 	"github.com/xo/hail/applet/applettest"
 	"github.com/xo/hail/applets/internal/tinfo"
 	"github.com/xo/hail/applets/internal/tinfo/tinfotest"
+	"github.com/xo/hail/internal/terminals"
 	"github.com/xo/hail/vfs"
 )
 
@@ -53,17 +56,64 @@ func TestNoDatabase(t *testing.T) {
 	}
 }
 
-// TestMissing asks for the parts that hail leaves out.
-func TestMissing(t *testing.T) {
+// sourceText is a file of the source form.
+const sourceText = `# A comment.
+base|the common part, am, cols#80,
+one|first|the first terminal, xenl, use=base,
+two|the second terminal, use=first, use=base, use=elsewhere,
+three, am,
+`
+
+// TestSource reads a file of the source form.
+func TestSource(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "source")
+	if err := os.WriteFile(file, []byte(sourceText), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	const list = "base      \tthe common part\none       \tthe first terminal\n" +
+		"two       \tthe second terminal\nthree     \t(No description)\n"
+	for _, test := range []struct {
+		args   []string
+		stdout string
+	}{
+		{[]string{"-u", file}, "one: base\ntwo: first base elsewhere\n"},
+		{[]string{"-U", file}, "base: one two\none: two\n"},
+		{[]string{file}, list},
+		{[]string{"-h", file}, "#\n#" + file + ":\n#\n" + list},
+	} {
+		got := tinfotest.Run(Toe, nil, "", test.args...)
+		if want := (tinfotest.Answer{Stdout: test.stdout}); got != want {
+			t.Errorf("%q: got %s, want %s", test.args, got, want)
+		}
+	}
 	for _, flag := range []string{"-u", "-U"} {
-		if got := tinfotest.RunBare(Toe, nil, "", flag, "x"); got.Status != 1 || !strings.Contains(got.Stderr, "does not support "+flag) {
-			t.Errorf("%s: got %s", flag, got)
+		got := tinfotest.Run(Toe, nil, "", flag, file+".missing")
+		if got.Status != 1 || got.Stdout != "" || !strings.Contains(got.Stderr, "can't open") {
+			t.Errorf("%s with a missing file gives %s", flag, got)
+		}
+	}
+	t.Run("reference", func(t *testing.T) {
+		tinfotest.Need(t)
+		tinfotest.Compare(t, Toe, nil, "", "-u", file)
+		tinfotest.Compare(t, Toe, nil, "", "-U", file)
+	})
+}
+
+// TestCompiledFile gives toe a compiled entry, which is not a text file.
+func TestCompiledFile(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "vt100")
+	if err := os.WriteFile(file, terminals.Read("vt100"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{file}, {"-u", file}, {"-U", file}} {
+		if got := tinfotest.Run(Toe, nil, "", args...); got != (tinfotest.Answer{}) {
+			t.Errorf("%q gives %s", args, got)
 		}
 	}
 }
 
 // TestSystemSource runs toe on FreeBSD and NetBSD, whose database is one text
-// file. toe cannot list it, and says so.
+// file.
 func TestSystemSource(t *testing.T) {
 	inv := &applet.Invocation{FS: vfs.OS(), Dir: "/"}
 	files := tinfo.Sources(inv)
@@ -71,7 +121,10 @@ func TestSystemSource(t *testing.T) {
 		t.Skip("the database of this system is not one text file")
 	}
 	got := tinfotest.Run(Toe, nil, "", "-h")
-	if got.Status != 0 || !strings.HasPrefix(got.Stdout, "#\n#$HAIL:\n#\n") || !strings.Contains(got.Stderr, files[0]) {
-		t.Errorf("got %s, want the list in hail and a message about %s", got, files[0])
+	if got.Status != 0 || got.Stderr != "" || !strings.HasPrefix(got.Stdout, "#\n#"+files[0]+":\n#\n") {
+		t.Fatalf("got %s, want the terminals of %s", got, files[0])
+	}
+	if n := strings.Count(got.Stdout, "\n"); n < 500 || !strings.Contains(got.Stdout, "\nvt100") {
+		t.Errorf("toe lists %d lines", n)
 	}
 }

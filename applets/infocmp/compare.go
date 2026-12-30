@@ -2,6 +2,7 @@ package infocmp
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -45,18 +46,52 @@ func (c *comparison) run() string {
 		}
 		last := written(k)
 		for _, i := range first.order(k, c.sort) {
-			name := first.name(k, i, c.long)
+			name := first.name(k, i, c.names)
 			if c.hidden(name) || !c.extended && i > last {
 				continue
 			}
 			c.compare(k, i, name)
 		}
 	}
-	if c.mode == compareNeither {
-		// A compiled entry does not say which entries it used.
-		c.out.WriteString("\t!use.\n")
-	}
+	c.compareUses()
 	return c.out.String()
+}
+
+// compareUses compares the entries that the entries use. Only an entry of a
+// source file says that.
+func (c *comparison) compareUses() {
+	first := c.entries[0].uses
+	list := func(uses []string) string {
+		if len(uses) == 0 {
+			return "NULL"
+		}
+		return strings.Join(uses, " ")
+	}
+	switch c.mode {
+	case compareDiffer:
+		if second := c.entries[1].uses; !sameUses(first, second) {
+			fmt.Fprintf(&c.out, "\tuse: %s, %s.\n", list(first), list(second))
+		}
+	case compareCommon, compareNeither:
+		for _, e := range c.entries[1:] {
+			if !sameUses(first, e.uses) {
+				return
+			}
+		}
+		if (len(first) == 0) != (c.mode == compareNeither) {
+			return
+		}
+		if len(first) == 0 {
+			c.out.WriteString("\t!use.\n")
+		} else {
+			fmt.Fprintf(&c.out, "\tuse: %s.\n", list(first))
+		}
+	}
+}
+
+// sameUses reports whether a and b hold the same names, in any order.
+func sameUses(a, b []string) bool {
+	return len(a) == len(b) && !slices.ContainsFunc(a, func(name string) bool { return !slices.Contains(b, name) })
 }
 
 // compare compares the capability i of the kind k.

@@ -1,0 +1,270 @@
+# The answers of ncurses 6.6 to the cases in testdata/applets/tic.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ncurses 6.6
+cases:
+- name: compile
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/f
+    dir: true
+    mode: "755"
+  - path: db/f/first
+    data64: GgEdACYAAgCTAFkAb25lfGZpcnN0fHRoZSBmaXJzdCB0ZXJtaW5hbAAAAQAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQBQAAgA//8AAP////////////////////8CAP////////////////////////////////////8XAP//GQD//////////////////////////x4A////////////////////////////////////////////////////////////////////////IAD//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////yQABwAbWyVpJXAxJWQ7JXAyJWRIJDw1PgAOABtbMW0ADwAbT1AAYGBhYWZmZ2dpaWpqa2tsbG1tbm5vb3BwcXFycnNzdHR1dXZ2d3d4eHl5enp7e3x8fX1+fgAAAQABAAAAAgAGAAEAAQAAAAMAWFgAVTgA
+    mode: "644"
+  - path: db/o
+    dir: true
+    mode: "755"
+  - path: db/o/one
+    data64: GgEdACYAAgCTAFkAb25lfGZpcnN0fHRoZSBmaXJzdCB0ZXJtaW5hbAAAAQAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQBQAAgA//8AAP////////////////////8CAP////////////////////////////////////8XAP//GQD//////////////////////////x4A////////////////////////////////////////////////////////////////////////IAD//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////yQABwAbWyVpJXAxJWQ7JXAyJWRIJDw1PgAOABtbMW0ADwAbT1AAYGBhYWZmZ2dpaWpqa2tsbG1tbm5vb3BwcXFycnNzdHR1dXZ2d3d4eHl5enp7e3x8fX1+fgAAAQABAAAAAgAGAAEAAQAAAAMAWFgAVTgA
+    mode: "644"
+  - path: db/p
+    dir: true
+    mode: "755"
+  - path: db/p/part
+    data64: GgEMACYAAQCTAFAAcGFydHxhIHBhcnQAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFQAP//AAD/////////////////////AgD/////////////////////////////////////FwD///////////////////////////////8ZAP////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8bAAcAG1slaSVwMSVkOyVwMiVkSCQ8NT4ADgAPAGBgYWFmZmdnaWlqamtrbGxtbW5ub29wcHFxcnJzc3R0dXV2dnd3eHh5eXp6e3t8fH19fn4A
+    mode: "644"
+  - path: db/t
+    dir: true
+    mode: "755"
+  - path: db/t/two
+    data64: GgEYACYAAgCTACkAdHdvfHRoZSBzZWNvbmQgdGVybWluYWwAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFQAAgA//8AAP////////////////////8CAP////////////////////////////////////8XAP//GQD//////////////////////////x4A////////////////////////////////////////////////////////////////////////IAD//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////yQABwAbWyVpJXAxJWQ7JXAyJWRIJDw1PgAOABtbMW0ADwAbT1AAcXhhYQAAAQABAAAAAgAGAAEAAQAAAAMAWFgAVTgA
+    mode: "644"
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: compile some entries
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/p
+    dir: true
+    mode: "755"
+  - path: db/p/part
+    data64: GgEMACYAAQCTAFAAcGFydHxhIHBhcnQAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFQAP//AAD/////////////////////AgD/////////////////////////////////////FwD///////////////////////////////8ZAP////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8bAAcAG1slaSVwMSVkOyVwMiVkSCQ8NT4ADgAPAGBgYWFmZmdnaWlqamtrbGxtbW5ub29wcHFxcnJzc3R0dXV2dnd3eHh5eXp6e3t8fH19fn4A
+    mode: "644"
+  - path: db/t
+    dir: true
+    mode: "755"
+  - path: db/t/two
+    data64: GgEYACYAAgCTACkAdHdvfHRoZSBzZWNvbmQgdGVybWluYWwAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFQAAgA//8AAP////////////////////8CAP////////////////////////////////////8XAP//GQD//////////////////////////x4A////////////////////////////////////////////////////////////////////////IAD//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////yQABwAbWyVpJXAxJWQ7JXAyJWRIJDw1PgAOABtbMW0ADwAbT1AAcXhhYQAAAQABAAAAAgAGAAEAAQAAAAMAWFgAVTgA
+    mode: "644"
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: names of entries in a file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/f
+    dir: true
+    mode: "755"
+  - path: db/f/first
+    data64: GgEdACYAAgCTAFkAb25lfGZpcnN0fHRoZSBmaXJzdCB0ZXJtaW5hbAAAAQAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQBQAAgA//8AAP////////////////////8CAP////////////////////////////////////8XAP//GQD//////////////////////////x4A////////////////////////////////////////////////////////////////////////IAD//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////yQABwAbWyVpJXAxJWQ7JXAyJWRIJDw1PgAOABtbMW0ADwAbT1AAYGBhYWZmZ2dpaWpqa2tsbG1tbm5vb3BwcXFycnNzdHR1dXZ2d3d4eHl5enp7e3x8fX1+fgAAAQABAAAAAgAGAAEAAQAAAAMAWFgAVTgA
+    mode: "644"
+  - path: db/o
+    dir: true
+    mode: "755"
+  - path: db/o/one
+    data64: GgEdACYAAgCTAFkAb25lfGZpcnN0fHRoZSBmaXJzdCB0ZXJtaW5hbAAAAQAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQBQAAgA//8AAP////////////////////8CAP////////////////////////////////////8XAP//GQD//////////////////////////x4A////////////////////////////////////////////////////////////////////////IAD//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////yQABwAbWyVpJXAxJWQ7JXAyJWRIJDw1PgAOABtbMW0ADwAbT1AAYGBhYWZmZ2dpaWpqa2tsbG1tbm5vb3BwcXFycnNzdHR1dXZ2d3d4eHl5enp7e3x8fX1+fgAAAQABAAAAAgAGAAEAAQAAAAMAWFgAVTgA
+    mode: "644"
+  - path: db/p
+    dir: true
+    mode: "755"
+  - path: db/p/part
+    data64: GgEMACYAAQCTAFAAcGFydHxhIHBhcnQAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFQAP//AAD/////////////////////AgD/////////////////////////////////////FwD///////////////////////////////8ZAP////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8bAAcAG1slaSVwMSVkOyVwMiVkSCQ8NT4ADgAPAGBgYWFmZmdnaWlqamtrbGxtbW5ub29wcHFxcnJzc3R0dXV2dnd3eHh5eXp6e3t8fH19fn4A
+    mode: "644"
+  - path: names
+    data: |
+      part
+      
+        first 
+    mode: "644"
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: an entry of the database
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/n
+    dir: true
+    mode: "755"
+  - path: db/n/new
+    data64: GgEQACYABwApAVgCbmV3fGEgbmV3IGVudHJ5AAABAAABAAAAAAAAAAAAAQAAAAAAAQABAAAAAAAAAAAAAAAAAAABhAAIABgA////////AwD///7/AAACABMAGAAkACwA/////zUASgBMAP//UAD/////UgD//1oA//9iAGYA/////2oAbAB1AP///////34A/////4MAjACVAP//ngCgAP////+pAK4AtgD/////////////////////vgD//8IA/////////////8QA////////yADMANAA1ADYANwA4ADkAOgA7ADwAP////////QA////////+AD////////8AAABCAH//xAB//8UARgBHAH/////////////////////////////IAH///////8pATIB//87Af///////0QBSQFOAf////9TAf////9rAf//bgFxAXMBegHGAf//yQH//////////8sBzwHTAdcB2wH/////3wH//////////xICGAL/////HgL///////////////////////8lAv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////KQL/////////////////////////////////////////////////////////////MgI9AkICVQINABtbJWklcDElZDslcDIlZHIAG1szZwAbW0gbW0okPDUwPgAbW0skPDM+ABtbSiQ8NTA+ABtbJWklcDElZDslcDIlZEgkPDU+AAoAG1tIAAgAG1tDJDwyPgAbW0EkPDI+ABtbUAAbW00ADgAbWzVtJDwyPgAbWzFtJDwyPgAbWzRoABtbN20kPDI+ABtbN20kPDI+ABtbNG0kPDI+AA8AG1ttDyQ8Mj4AG1s0bAAbW20kPDI+ABtbbSQ8Mj4AG1tMAAgAG09CABtPeQAbT1AAG094ABtPUQAbT1IAG09TABtPdAAbT3UAG092ABtPbAAbT3cAG09EABtPQwAbT0EAG1s/MWwbPgAbWz8xaBs9AHBmMQBwZjIAcGYzAHBmNAAbWyVwMSVkQgAbWyVwMSVkRAAbWyVwMSVkQwAbWyVwMSVkQQAbWzBpABtbNGkAG1s1aQAbPBs+G1s/Mzs0OzVsG1s/Nzs4aBtbcgAbOAAbNwAKABtNJDw1PgAbWzAlPyVwMSVwNiV8JXQ7MSU7JT8lcDIldDs0JTslPyVwMSVwMyV8JXQ7NyU7JT8lcDQldDs1JTttJT8lcDkldA4lZQ8lOyQ8Mj4AG0gACQAbT3EAG09zABtPcgAbT3AAG09uAGBgYWFmZmdnampra2xsbW1ubm9vcHBxcXJyc3N0dHV1dnZ3d3h4eXl6ent7fHx9fX5+ABtbPzdoABtbPzdsABsoQhspMAAbT00AG1sxSyQ8Mz4AG1slaSVkOyVkUgAbWzZuABtbPyVbOzAxMjM0NTY3ODldYwAbWgA=
+    mode: "644"
+  - path: source
+    data: "new|a new entry,\n\tcols#132, bel@, use=vt102,\n"
+    mode: "644"
+- name: an entry that is nowhere
+  stdout: ""
+  stderr: "\"source\", line 2, terminal 'new': resolution of use=nothing-has-this failed\n"
+  status: 1
+  files:
+  - path: source
+    data: "new|a new entry,\n\tcols#132, use=nothing-has-this,\nother|another entry, am,\n"
+    mode: "644"
+- name: two entries with one name
+  stdout: ""
+  stderr: "\"source\", line 4, terminal 'd': name multiply defined.\n"
+  status: 0
+  files:
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/d
+    dir: true
+    mode: "755"
+  - path: db/d/d
+    data:         d|the second d   
+    mode: "644"
+  - path: db/u
+    dir: true
+    mode: "755"
+  - path: db/u/u
+    data64: GgEJAAAAAwAAAAAAdXxhIHVzZXIAAAIA//8DAA==
+    mode: "644"
+  - path: source
+    data: "d|the first d,\n\tcols#1, it#8,\nu|a user, lines#3, use=d,\nd|the second d,\n\tcols#2,\n"
+    mode: "644"
+- name: an alias that is the first name
+  stdout: ""
+  stderr: "\"source\", line 1, terminal 'd': self-synonym ignored\n"
+  status: 0
+  files:
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/d
+    dir: true
+    mode: "755"
+  - path: db/d/d
+    data:         d|e|d|an entry   
+    mode: "644"
+  - path: db/e
+    dir: true
+    mode: "755"
+  - path: db/e/e
+    data:         d|e|d|an entry   
+    mode: "644"
+  - path: source
+    data: |
+      d|e|d|an entry, am,
+    mode: "644"
+- name: a file of termcap
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: db
+    dir: true
+    mode: "755"
+  - path: db/t
+    dir: true
+    mode: "755"
+  - path: db/t/tcap
+    data64: GgEbACYAAwCHADIAdGNhcHxhIHRlcm1pbmFsIG9mIHRlcm1jYXAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAUAD//xgA//8AAAIA/////wQA//////////8QACEA/////yMA//////////////////////////////////////////////////////////////////////////////////////////////////////////8lAP////////////8nAP////////////////////////////////////////////8pAP////////////////////////////////////////////////////////////8rAP//////////////////////////////////////////////////////////////////LgD//////////zAABwANABtbSBtbSiQ8NS8+ABtbJWklcDElZDslcDIlZEgACgAIAAgACgAIAA0KAAoACQA=
+    mode: "644"
+  - path: source
+    data: "tcap|a terminal of termcap:\\\n\t:am:co#80:li#24:bs:\\\n\t:cl=5\\E[H\\E[J:cm=\\E[%i%d;%dH:\n"
+    mode: "644"
+- name: check
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: the source form
+  stdout: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tOTbs, am,\n\tcols#80,\n\tbel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, rmacs=^O, smacs=^N,\n# The second comment.\none|first|the first terminal,\n\txenl, XX,\n\tit#8, U8#1,\n\tbold=\\E[1m, kf1=\\EOP, use=part,\ntwo|the second terminal,\n\tam@,\n\tacsc=aaqx, use=one,\n# The last comment.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: the source form without comments
+  stdout: "part|a part,\n\tOTbs, am,\n\tcols#80,\n\tbel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, rmacs=^O, smacs=^N,\none|first|the first terminal,\n\txenl, XX,\n\tit#8, U8#1,\n\tbold=\\E[1m, kf1=\\EOP, use=part,\ntwo|the second terminal,\n\tam@,\n\tacsc=aaqx, use=one,\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: the form of termcap
+  stdout: "# The first comment, with :xn:, :cm=x:, :co#80:, <enacs> and <nothing>.\n\npart|a part:\\\n\t:am:bs:\\\n\t:co#80:\\\n\t:ae=^O:as=^N:bl=^G:cm=5\\E[%i%d;%dH:\n# The second comment.\none|first|the first terminal:\\\n\t:xn:XX:\\\n\t:it#8:U8#1:\\\n\t:k1=\\EOP:md=\\E[1m:tc=part:\ntwo|the second terminal:\\\n\t:am@:\\\n\t:ac=aaqx:tc=one:\n# The last comment.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: whole entries
+  stdout: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tOTbs, am,\n\tcols#80,\n\tacsc=``aaffggiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,\n\tbel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, rmacs=^O, smacs=^N,\n# The second comment.\none|first|the first terminal,\n\tOTbs, am, xenl, XX,\n\tcols#80, it#8, U8#1,\n\tacsc=``aaffggiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,\n\tbel=^G, bold=\\E[1m, cup=\\E[%i%p1%d;%p2%dH$<5>, kf1=\\EOP,\n\trmacs=^O, smacs=^N,\ntwo|the second terminal,\n\tOTbs, am@, xenl, XX,\n\tcols#80, it#8, U8#1,\n\tacsc=aaqx, bel=^G, bold=\\E[1m, cup=\\E[%i%p1%d;%p2%dH$<5>,\n\tkf1=\\EOP, rmacs=^O, smacs=^N,\n# The last comment.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: whole entries in the form of termcap
+  stdout: "# The first comment, with :xn:, :cm=x:, :co#80:, <enacs> and <nothing>.\n\npart|a part:\\\n\t:am:bs:\\\n\t:co#80:\\\n\t:ac=``aaffggiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~:\\\n\t:ae=^O:as=^N:bl=^G:cm=5\\E[%i%d;%dH:\n# The second comment.\none|first|the first terminal:\\\n\t:am:bs:xn:XX:\\\n\t:co#80:it#8:U8#1:\\\n\t:ac=``aaffggiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~:\\\n\t:ae=^O:as=^N:bl=^G:cm=5\\E[%i%d;%dH:k1=\\EOP:md=\\E[1m:\ntwo|the second terminal:\\\n\t:am@:bs:xn:XX:\\\n\t:co#80:it#8:U8#1:\\\n\t:ac=aaqx:ae=^O:as=^N:bl=^G:cm=5\\E[%i%d;%dH:k1=\\EOP:\\\n\t:md=\\E[1m:\n# The last comment.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: the names of the variables
+  stdout: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tauto_right_margin, backspaces_with_bs,\n\tcolumns#80,\n\tbell=^G, cursor_address=\\E[%i%p1%d;%p2%dH$<5>,\n\tenter_alt_charset_mode=^N, exit_alt_charset_mode=^O,\n# The second comment.\none|first|the first terminal,\n\teat_newline_glitch, XX,\n\tinit_tabs#8, U8#1,\n\tenter_bold_mode=\\E[1m, key_f1=\\EOP, use=part,\ntwo|the second terminal,\n\tauto_right_margin@,\n\tacs_chars=aaqx, use=one,\n# The last comment.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: one entry
+  stdout: "# The second comment.\none|first|the first terminal,\n\txenl, XX,\n\tit#8, U8#1,\n\tbold=\\E[1m, kf1=\\EOP, use=part,\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: narrow lines
+  stdout: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tOTbs, am,\n\tcols#80,\n\tbel=^G,\n\tcup=\\E[%i%p1%d;%p2%dH$<5>,\n\trmacs=^O, smacs=^N,\n# The second comment.\none|first|the first terminal,\n\txenl, XX,\n\tit#8, U8#1,\n\tbold=\\E[1m, kf1=\\EOP,\n\tuse=part,\ntwo|the second terminal,\n\tam@,\n\tacsc=aaqx, use=one,\n# The last comment.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: one capability on each line
+  stdout: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tOTbs,\n\tam,\n\tcols#80,\n\tbel=^G,\n\tcup=\\E[%i%p1%d;%p2%dH$<5>,\n\trmacs=^O,\n\tsmacs=^N,\n# The second comment.\none|first|the first terminal,\n\txenl,\n\tXX,\n\tit#8,\n\tU8#1,\n\tbold=\\E[1m,\n\tkf1=\\EOP,\n\tuse=part,\ntwo|the second terminal,\n\tam@,\n\tacsc=aaqx,\n\tuse=one,\n# The last comment.\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: source
+    data: "# The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.\n\npart|a part,\n\tam, cols#80, bel=^G, cup=\\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,\n# The second comment.\none|first|the first terminal,\n\txenl, it#8, bold=\\E[1m, XX, U8#1, kf1=\\EOP, use=part,\ntwo|the second terminal, am@, acsc=qxaa, use=one,\n# The last comment.\n"
+    mode: "644"
+- name: no file
+  stdout: ""
+  stderr: "tic: cannot open 'nosuch': No such file or directory\n"
+  status: 1

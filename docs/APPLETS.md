@@ -396,8 +396,7 @@ that W203 to W211, W231, W260, W262 to W264, W290, W294, W295 and W325 to W327 a
 | `ranlib` | 3 | The symbol table of an archive, with the code of `ar` (W327). |
 | `whereis` | 3 | The folders of each system. "whereis" below lists them (W327). |
 | `zipgrep` | 3 | `grep` on the members of a zip archive. "zipinfo, funzip and zipgrep" below lists what differs (W327). |
-| `infocmp`, `tabs`, `toe`, `tput`, `tset` | 2 | The commands of ncurses 6.6 for the terminal and its database. "The programs of ncurses" below says what is in (W325). |
-| `tic` | Later | It needs a writer of compiled entries and a reader of every entry of a source file, which belong in `xo/terminfo` (W325). |
+| `infocmp`, `tabs`, `tic`, `toe`, `tput`, `tset` | 2 | The commands of ncurses 6.6 for the terminal and its database. "The programs of ncurses" below says what is in (W325). |
 
 ### patch
 
@@ -3630,9 +3629,9 @@ in memory after the applet clears it.
 
 ### The programs of ncurses
 
-`tput`, `tset`, `reset`, `tabs`, `toe`, `infocmp` and `clear` follow ncurses 6.6 (W325). `tset` and
-`reset` are one program with two names, in `applets/tset`. `tic`, `captoinfo` and `infotocap` are not
-in hail.
+`tput`, `tset`, `reset`, `tabs`, `tic`, `toe`, `infocmp` and `clear` follow ncurses 6.6 (W325). `tset` and
+`reset` are one program with two names, in `applets/tset`. `captoinfo` and `infotocap` are not in
+hail.
 
 All of them find an entry through `applets/internal/tinfo`, as `less`, `more`, `nano` and `pstree` do.
 It searches the databases in the order of ncurses: `TERMINFO`, which can also hold an entry itself
@@ -3645,11 +3644,12 @@ before a program asks for a terminal that the system does not know.
 
 | Command | What it does | What is left out |
 | --- | --- | --- |
-| `tput` | Every capability by its name of terminfo, with parameters, and `init`, `reset`, `clear` and `longname`. `-S`, `-T`, `-v` and `-x`. | The names of termcap, such as `tput Co` |
+| `tput` | Every capability by its name of terminfo or of termcap, such as `tput colors` or `tput Co`, with parameters, and `init`, `reset`, `clear` and `longname`. `-S`, `-T`, `-v` and `-x`. | Nothing |
 | `tset`, `reset` | Every flag of the manual, and the old forms of the flags | The files `/etc/ttytype` and `/etc/ttys`, which give a type to a line |
 | `tabs` | Every list and interval, `+m`, `-d` and `-n` | Nothing |
-| `toe` | `-a`, `-h` and `-s` | `-u` and `-U` |
-| `infocmp` | The source form with `-0`, `-1`, `-f`, `-g`, `-G`, `-I`, `-l`, `-L`, `-q`, `-R`, `-s`, `-w`, `-W` and `-x`, the comparisons `-c`, `-d`, `-n`, `-p` and `-u`, the tables `-e` and `-E`, and `-i`, `-A`, `-B` and `-D` | `-C`, `-K`, `-s c` and `-R BSD`, `-F`, `-a` and `-U`, and `-Q` |
+| `toe` | `-a`, `-h`, `-s`, `-u` and `-U` | Nothing |
+| `tic` | "tic" below lists it | `-a`, `-N`, `-Q`, `-U` and the checks of `-v` |
+| `infocmp` | The source form with `-0`, `-1`, `-f`, `-g`, `-G`, `-I`, `-l`, `-L`, `-q`, `-R`, `-s`, `-w`, `-W` and `-x`, the form of termcap with `-C`, `-K`, `-r`, `-t` and `-T`, the compiled form with `-Q`, the comparisons `-c`, `-d`, `-n`, `-p` and `-u`, two files with `-F`, the tables `-e` and `-E`, and `-i`, `-A`, `-B` and `-D` | `-a` and `-U` |
 
 | System | Its database | What hail reads |
 | --- | --- | --- |
@@ -3663,17 +3663,26 @@ hail reads a text file only for a terminal that has no compiled entry, and at mo
 `terminfo.cdb` from the text file, so hail does not read them. A database that a user makes with `cap_mkdb` or
 with `tic` of NetBSD stays out, and so do `~/.termcap` and the variables `TERMCAP` and `TERMPATH`.
 
-A flag that is left out gives a message that names what is missing, and the status 1. Those of
-`infocmp` and `toe` need three parts that `xo/terminfo` does not have, or has only for itself: the names of
-termcap, a reader of every entry of a source file, and a writer of the compiled form. `tic` needs the
-last two. `DecodeSource` of `xo/terminfo` gives one entry by its name, and `infocmp -F` compares all
-entries of two files.
+The flags `-a` and `-U` of `infocmp` give a message that names what is missing, and the status 1. `-a`
+keeps the capabilities that a source puts in comments, and `-U` does not complete an entry. The reader of
+`xo/terminfo` drops these capabilities, and always completes an entry.
 
 What differs from ncurses 6.6:
 
 - On a system without a database, `infocmp` and `toe` name the list of hail `$HAIL`. `infocmp -D`
-  prints nothing there. On FreeBSD and NetBSD, `infocmp -D` prints the text file. `toe` cannot list its
-  terminals. It says so, and lists those of hail.
+  prints nothing there. On FreeBSD and NetBSD, `infocmp -D` prints the text file, and `toe`
+  lists its terminals. `toe FILE` lists those of any text file. ncurses does that only when its build
+  supports termcap.
+- `tput` knows the names of termcap, as `tput` of FreeBSD does. ncurses knows them only when its build
+  supports termcap. The ncurses of Arch Linux does not, and gives an error.
+- `infocmp -C` leaves the text `<10*>` of a string as it is. ncurses 6.6 takes it for padding, although
+  padding starts with `$<`. Its database has such a string in `act4`, `act5` and `superbrain`.
+- `infocmp -C` converts the string `cup` of `dm2500`. ncurses 6.6 cannot convert it, and writes it as a
+  comment.
+- `infocmp -F` stops at a file in which two entries have the same name. ncurses 6.6 can take the name
+  away from one of them.
+- `infocmp -F` completes an entry in the form of termcap, as `tic` does. ncurses 6.6 compares what the
+  file says. So `-c` and `-n` can show a capability that the file does not give, such as `ht`.
 - `tset -m` knows every speed. ncurses 6.6 knows none above 134, although its manual uses 9600.
 - `tabs -Tvt100 -d` obeys `-d`. ncurses 6.6 skips the argument after a type that is a part of `-T`.
 - `infocmp -i` names a sequence with parameters and goes on after it. ncurses 6.6 writes a part of
@@ -3701,9 +3710,58 @@ and `tput clear`, `clear`, `tabs`, `tset` and `reset` write all of it, by the sp
 of ncurses do. A pipe has no speed and gets none.
 
 The tests compare the applets with ncurses when it is on `PATH`: `tput` on every capability of 20
-terminals, with and without parameters, and `infocmp` with 39 sets of flags on the same terminals.
+terminals, with and without parameters, and `infocmp` with 82 sets of flags on the same terminals.
 On 2026-12-29, `infocmp` gave the same bytes as ncurses 6.6 for each of the 1,861 terminals of its
-database, with six sets of flags.
+database, with six sets of flags for the source form. On 2026-12-30, it did so with `-Q2`, with `-Q3 -x`,
+and, but for the four terminals above, with seven sets of flags for termcap. `infocmp -F` and
+`toe -u` and `-U` gave the same bytes for the whole source of the database and a changed copy of it.
+
+#### tic
+
+`tic` reads a file in the source form or in the form of termcap, and writes the compiled entries to a
+database. That is the folder of `-o`, or of `TERMINFO`, or `/usr/share/terminfo`. When it cannot write the
+last two, it takes `~/.terminfo`. `tic -D` prints the folders that it can write.
+
+It writes each entry to a new file beside the old one, and then renames it. So a program never reads a part
+of an entry, and a signal leaves no temporary file (D133). The other names of an entry are links to its
+file, or copies where the file system has no links.
+
+An entry can use one that is not in the file. As in ncurses, `tic` looks for it with `TERMINFO` and in the
+databases of the system, and not in the folder of `-o`. hail then also knows the terminals of its own list.
+When two entries have one name, the last one counts, also for an entry that uses the name, and `tic` warns.
+
+| Flags | What they do |
+| --- | --- |
+| `-x`, `-e`, `-o`, `-s`, `-D` | Compile, with the extended capabilities, only some entries, into a folder, with a count, or list the folders |
+| `-c` | Check the text of the file and every `use=`, and write nothing. With `-C` or `-I`, also name each entry that is too long |
+| `-I`, `-L`, `-C` | Print the file with its comments in the source form, with the names of the variables of C, or in the form of termcap |
+| `-r`, `-q`, `-0`, `-1`, `-f`, `-g`, `-G`, `-K`, `-R`, `-t`, `-T`, `-w`, `-W` | Change what is printed. `-K` alone prints nothing and compiles the file, as in ncurses |
+
+These parts stay out, and each one gives a message:
+
+- `-v` adds many checks of the capabilities in ncurses, such as whether `smso` and `sgr0` agree. hail does
+  not have them. It says so and goes on.
+- `-a`, `-N` and `-U` need a reader that keeps the capabilities in comments, or that does not complete an
+  entry.
+- `-Q` prints the compiled entry. `infocmp -Q` does that.
+- `captoinfo` and `infotocap`, which are `tic -I` and `tic -C` under other names, are not in hail.
+
+What differs from ncurses 6.6:
+
+- A message has the line of a fault, and not its column. Some messages have other words, such
+  as the one about a value of the wrong type. Some are missing, such as the one about a `tc=` that is not the
+  last capability of its entry.
+- When the first name of a new entry is an alias of an old one, `tic` puts a new file there. ncurses writes
+  into the old file, and so also changes the old entry under its other names.
+- With `-c -C`, the length of a long entry is the one of its listing. ncurses gives a few bytes more for some
+  entries.
+- On macOS and Windows, the folders in the database have a number for a name, such as `78` for `x`, because
+  a file system there does not tell the case of letters. ncurses of macOS does the same.
+
+On 2026-12-30, `tic` wrote the same 2,899 files as `tic` 6.6 from the source of the database of ncurses, byte
+for byte. It also wrote the same files from the form of termcap of these entries. Both held with `-x` and
+without it. `-I` and `-L` printed the same text for all of them, and `-C` did so but for the three terminals
+with `<10*>` that are named above. The tests compare small files with `tic` when it is on `PATH`.
 
 ### The system commands outside Linux
 
@@ -4116,7 +4174,7 @@ the file and the function `done`:
 In the process of the shell, `done` does nothing. The end of the context removes the files there.
 
 These applets remove their files: `7z`, `ar`, `bzip2`, `compress`, `csplit`, `dos2unix`, `gzip`,
-`lzip`, `patch`, `rar`, `sdiff`, `sed -i`, `sort`, `split -n`, `ssh-keygen`, `xz`, `zip`, `zstd`,
+`lzip`, `patch`, `rar`, `sdiff`, `sed -i`, `sort`, `split -n`, `ssh-keygen`, `tic`, `xz`, `zip`, `zstd`,
 and `zcmp`, `zgrep` and their relatives. The other names of these applets, such as `gunzip`, do
 the same. An applet leaves its output where the reference leaves it:
 
@@ -5055,7 +5113,7 @@ When the tests run:
   manuals and the output of their references, which are under the GPL or the LGPL. Their code was not
   read. The tables of `iconv` come from the codecs of Python, which are made from the mappings of
   Unicode, and from `golang.org/x/text` (W327).
-- `tput`, `tset`, `tabs`, `toe`, `infocmp` and `applets/internal/ttyset` follow the code of ncurses,
+- `tput`, `tset`, `tabs`, `tic`, `toe`, `infocmp` and `applets/internal/ttyset` follow the code of ncurses,
   and `internal/terminals` holds entries of its database (W325). ncurses is under a license of the
   MIT style. Each of these folders holds it in `LICENSE.ncurses`. The source of the database has no
   notice of its own. It says that its changes since 1996 are under the license of ncurses.

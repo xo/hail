@@ -4,10 +4,8 @@
 // progs/dump_entry.c and ncurses/tinfo/comp_expand.c of ncurses, whose license
 // is in LICENSE.ncurses.
 //
-// The parts that need the names of termcap, the source form as input, or the
-// compiled form as output are left out: the flags -C, -K, -F, -Q, -a, -U,
-// "-s c" and "-R BSD". The module github.com/xo/terminfo has no functions for
-// them yet.
+// The flags -a and -U are left out. The module github.com/xo/terminfo drops the
+// capabilities that a source puts in comments, and always completes an entry.
 package infocmp
 
 import (
@@ -35,12 +33,18 @@ type options struct {
 	// sequences of the strings that start and reset the terminal.
 	cValue, cTables, analyze bool
 	quiet, noPads            bool
+	// files compares two files of the source form, and merge completes their
+	// entries from the ones that they use.
+	files, merge bool
+	// compiled is the form of a compiled entry that -Q prints: 1 for hexadecimal
+	// digits, 2 for base64, 3 for both, or 0.
+	compiled int
 	// trace is the level of the messages about the work.
 	trace int
 }
 
 // run runs infocmp.
-func run(_ context.Context, inv *applet.Invocation) applet.Result {
+func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	o := &options{format: format{width: 60}}
 	names, res, ok := inv.Parse(o.spec(inv))
 	if !ok {
@@ -67,17 +71,23 @@ func run(_ context.Context, inv *applet.Invocation) applet.Result {
 		o.mode = compareDiffer
 	}
 	o.traceFormat(inv)
+	if o.files {
+		return o.compareFiles(ctx, inv, names)
+	}
 	entries := make([]*entry, 0, len(names))
 	place := ""
 	for i, name := range names {
-		e, p, ok := o.read(inv, name, i > 0)
+		ti, p, ok := o.read(inv, name, i > 0)
 		if !ok {
 			return applet.Exit(1)
 		}
 		if i == 0 {
 			place = p
+			if o.compiled != 0 && o.mode == compareNone {
+				return o.showCompiled(inv, ti, tinfo.Printable(p))
+			}
 		}
-		entries = append(entries, e)
+		entries = append(entries, newEntry(ti, o.extended))
 	}
 	if len(entries) > 1 {
 		align(entries)
@@ -89,6 +99,28 @@ func run(_ context.Context, inv *applet.Invocation) applet.Result {
 		return inv.WriteError(err)
 	}
 	return applet.Exit(0)
+}
+
+// showCompiled prints the compiled form of the entry ti, for -Q. place is where
+// it comes from.
+func (o *options) showCompiled(inv *applet.Invocation, ti *terminfoEntry, place string) applet.Result {
+	text, err := o.quickdump(ti, o.compiled)
+	if err != nil {
+		inv.Errorf("error: %v", err)
+		return applet.Exit(1)
+	}
+	if !o.quiet {
+		text = header(inv, place) + text
+	}
+	if _, err := io.WriteString(inv.Stdout, text); err != nil {
+		return inv.WriteError(err)
+	}
+	return applet.Exit(0)
+}
+
+// header returns the line before the listing of an entry from place.
+func header(inv *applet.Invocation, place string) string {
+	return fmt.Sprintf("#\tReconstructed via %s from file: %s\n", inv.ShortName(), place)
 }
 
 // show returns what infocmp prints for the entries, whose names are names.
@@ -114,10 +146,14 @@ func (o *options) show(inv *applet.Invocation, names []string, entries []*entry,
 		} else {
 			o.tracef(inv, "about to dump %s", names[0])
 			if !o.quiet {
-				fmt.Fprintf(&b, "#\tReconstructed via %s from file: %s\n", inv.ShortName(), place)
+				b.WriteString(header(inv, place))
 			}
 		}
-		text := o.dump(first, pred, uses)
+		notes, text, warning := o.dump(first, pred, uses)
+		text = notes + text
+		if warning != "" {
+			inv.Errorf("%s", warning)
+		}
 		o.tracef(inv, "length %d", len(text)-1)
 		b.WriteString(text)
 	default:
@@ -135,7 +171,7 @@ func (o *options) show(inv *applet.Invocation, names []string, entries []*entry,
 
 // read reads the entry of the terminal name. rest is true for an entry after
 // the first one. It returns the entry and its place, and writes an error.
-func (o *options) read(inv *applet.Invocation, name string, rest bool) (*entry, string, bool) {
+func (o *options) read(inv *applet.Invocation, name string, rest bool) (*terminfoEntry, string, bool) {
 	dir := o.first
 	if rest {
 		dir = o.rest
@@ -154,7 +190,7 @@ func (o *options) read(inv *applet.Invocation, name string, rest bool) (*entry, 
 		inv.Errorf("error: no match in terminfo database for terminal type \"%s\"", tinfo.Printable(name))
 		return nil, "", false
 	}
-	return newEntry(ti, o.extended), place, true
+	return ti, place, true
 }
 
 // tracef writes a message about the work, with -v.
@@ -167,11 +203,7 @@ func (o *options) tracef(inv *applet.Invocation, format string, args ...any) {
 // traceFormat writes the format, with -v.
 func (o *options) traceFormat(inv *applet.Invocation) {
 	o.tracef(inv, "sorting by %s order", [...]string{
-		sortNone: "term structure", sortShort: "terminfo name", sortLong: "C variable",
+		sortNone: "term structure", sortShort: "terminfo name", sortLong: "C variable", sortTermcap: "termcap name",
 	}[o.sort])
-	form := 0
-	if o.long {
-		form = 1
-	}
-	o.tracef(inv, "width = %d, tversion = %d, outform = %d", o.width, o.version, form)
+	o.tracef(inv, "width = %d, tversion = %d, outform = %d", o.width, o.version, o.names)
 }

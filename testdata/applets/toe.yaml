@@ -25,3 +25,16 @@ cases:
     notree: true
     args: [toe, bad]
     files: *db
+  - name: what each entry uses
+    args: [toe, -u, source]
+    files: &source
+      - path: source
+        data: |
+          # A comment.
+          base|the common part, am, cols#80,
+          one|first|the first terminal, xenl, use=base,
+          two|the second terminal, use=first, use=base, use=elsewhere,
+          three, am,
+  - name: what uses each entry
+    args: [toe, -U, source]
+    files: *source

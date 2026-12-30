@@ -1,0 +1,116 @@
+# The cases of the applet tic (D51). internal/cmd/appletgolden records the
+# answers of tic of ncurses to them in golden/tic.yaml. The test in applets/tic
+# compares more files and flags with tic. No case has a message with a column,
+# which hail does not give.
+cases:
+  - name: compile
+    args: [tic, -x, -o, db, source]
+    skipos: &letters {darwin: "the folders of the database have numbers for names", windows: "the folders of the database have numbers for names"}
+    files: &source
+      - path: source
+        data: |
+          # The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.
+
+          part|a part,
+          	am, cols#80, bel=^G, cup=\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,
+          # The second comment.
+          one|first|the first terminal,
+          	xenl, it#8, bold=\E[1m, XX, U8#1, kf1=\EOP, use=part,
+          two|the second terminal, am@, acsc=qxaa, use=one,
+          # The last comment.
+  - name: compile some entries
+    args: [tic, -xe, "two,part", -o, db, source]
+    skipos: *letters
+    files: *source
+  - name: names of entries in a file
+    args: [tic, -x, -e, ./names, -o, db, source]
+    skipos: *letters
+    files:
+      - path: source
+        data: |
+          # The first comment, with <xenl>, <cup=x>, <cols#80>, <enacs> and <nothing>.
+
+          part|a part,
+          	am, cols#80, bel=^G, cup=\E[%i%p1%d;%p2%dH$<5>, OTbs, smacs=^N, rmacs=^O,
+          # The second comment.
+          one|first|the first terminal,
+          	xenl, it#8, bold=\E[1m, XX, U8#1, kf1=\EOP, use=part,
+          two|the second terminal, am@, acsc=qxaa, use=one,
+          # The last comment.
+      - {path: names, data: "part\n\n  first \n"}
+  - name: an entry of the database
+    args: [tic, -x, -o, db, source]
+    skipos: *letters
+    env: ["TERMINFO=TERMINFO=b64:GgEQACYABwApAVoCdnQxMDJ8REVDIFZUMTAyAAABAAABAAAAAAAAAAAAAQAAAAAAAQABAAAAAAAAAAAAAAAAAAABUAAIABgA________AwD__wAAAgAEABUAGgAmAC4A_____zcATABOAP__UgD_____VAD__1wA__9kAGgA_____2wAbgB3AP_______4AA_____4UAjgCXAP__oACiAP____-rALAAuAD_____________________wAD__8QA_____________8YA________ygDOANIA1gDaAN4A4gDmAOoA7gDyAP________YA________-gD________-AAIBCgH__xIB__8WARoBHgH_____________________________IgH_______8rATQB__89Af_______0YBSwFQAf____9VAf____9tAf__cAFzAXUBfAHIAf__ywH__________80B0QHVAdkB3QH_____4QH__________xQCGgL_____IAL_______________________8nAv__________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________KwL_____________________________________________________________NAI_AkQCVwIHAA0AG1slaSVwMSVkOyVwMiVkcgAbWzNnABtbSBtbSiQ8NTA-ABtbSyQ8Mz4AG1tKJDw1MD4AG1slaSVwMSVkOyVwMiVkSCQ8NT4ACgAbW0gACAAbW0MkPDI-ABtbQSQ8Mj4AG1tQABtbTQAOABtbNW0kPDI-ABtbMW0kPDI-ABtbNGgAG1s3bSQ8Mj4AG1s3bSQ8Mj4AG1s0bSQ8Mj4ADwAbW20PJDwyPgAbWzRsABtbbSQ8Mj4AG1ttJDwyPgAbW0wACAAbT0IAG095ABtPUAAbT3gAG09RABtPUgAbT1MAG090ABtPdQAbT3YAG09sABtPdwAbT0QAG09DABtPQQAbWz8xbBs-ABtbPzFoGz0AcGYxAHBmMgBwZjMAcGY0ABtbJXAxJWRCABtbJXAxJWREABtbJXAxJWRDABtbJXAxJWRBABtbMGkAG1s0aQAbWzVpABs8Gz4bWz8zOzQ7NWwbWz83OzhoG1tyABs4ABs3AAoAG00kPDU-ABtbMCU_JXAxJXA2JXwldDsxJTslPyVwMiV0OzQlOyU_JXAxJXAzJXwldDs3JTslPyVwNCV0OzUlO20lPyVwOSV0DiVlDyU7JDwyPgAbSAAJABtPcQAbT3MAG09yABtPcAAbT24AYGBhYWZmZ2dqamtrbGxtbW5ub29wcHFxcnJzc3R0dXV2dnd3eHh5eXp6e3t8fH19fn4AG1s_N2gAG1s_N2wAGyhCGykwABtPTQAbWzFLJDwzPgAbWyVpJWQ7JWRSABtbNm4AG1s_JVs7MDEyMzQ1Njc4OV1jABtaAA=="]
+    files:
+      - path: source
+        data: |
+          new|a new entry,
+          	cols#132, bel@, use=vt102,
+  - name: an entry that is nowhere
+    args: [tic, -x, -o, db, source]
+    files:
+      - path: source
+        data: |
+          new|a new entry,
+          	cols#132, use=nothing-has-this,
+          other|another entry, am,
+  - name: two entries with one name
+    args: [tic, -x, -o, db, source]
+    skipos: *letters
+    files:
+      - path: source
+        data: |
+          d|the first d,
+          	cols#1, it#8,
+          u|a user, lines#3, use=d,
+          d|the second d,
+          	cols#2,
+  - name: an alias that is the first name
+    args: [tic, -x, -o, db, source]
+    skipos: *letters
+    files:
+      - path: source
+        data: |
+          d|e|d|an entry, am,
+  - name: a file of termcap
+    args: [tic, -x, -o, db, source]
+    skipos: *letters
+    files:
+      - path: source
+        data: |
+          tcap|a terminal of termcap:\
+          	:am:co#80:li#24:bs:\
+          	:cl=5\E[H\E[J:cm=\E[%i%d;%dH:
+  - name: check
+    args: [tic, -cx, source]
+    files: *source
+  - name: the source form
+    args: [tic, -Ix, source]
+    files: *source
+  - name: the source form without comments
+    args: [tic, -Ixq, source]
+    files: *source
+  - name: the form of termcap
+    args: [tic, -Cx, source]
+    files: *source
+  - name: whole entries
+    args: [tic, -Irx, source]
+    files: *source
+  - name: whole entries in the form of termcap
+    args: [tic, -CrxT, source]
+    files: *source
+  - name: the names of the variables
+    args: [tic, -Lx, source]
+    files: *source
+  - name: one entry
+    args: [tic, -Ixe, first, source]
+    files: *source
+  - name: narrow lines
+    args: [tic, -Ixw30, source]
+    files: *source
+  - name: one capability on each line
+    args: [tic, -Ix1, source]
+    files: *source
+  - name: no file
+    args: [tic, nosuch]

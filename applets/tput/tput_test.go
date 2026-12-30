@@ -27,6 +27,20 @@ func TestNoDatabase(t *testing.T) {
 			t.Errorf("%s: %s: got %s; want %q", test.term, test.args, got, test.want)
 		}
 	}
+	// The names of termcap work as in tput of FreeBSD.
+	for args, want := range map[string]string{
+		"Co": "256\n", "co": "80\n", "ma": "-1\n", "cl": "\x1b[H\x1b[2J\x1b[3J", "cm 1 2": "\x1b[2;3H", "AF 3 me": "\x1b[33m\x1b(B\x1b[m",
+		"am Co": "256\n",
+	} {
+		if got := tinfotest.RunBare(Tput, []string{"TERM=xterm-256color"}, "", strings.Fields(args)...); got.Stdout != want || got.Status != 0 {
+			t.Errorf("tput %s gives %s; want %q", args, got, want)
+		}
+	}
+	for args, want := range map[string]int{"hc": statusAbsent, "zz": statusCapability, "Colors": statusCapability} {
+		if got := tinfotest.RunBare(Tput, []string{"TERM=xterm-256color"}, "", args); got.Status != want {
+			t.Errorf("tput %s gives %s; want the status %d", args, got, want)
+		}
+	}
 	if got := tinfotest.RunBare(Tput, []string{"TERM=bogus"}, "", "cols"); got.Status != statusTerminal {
 		t.Errorf("an unknown terminal: got %s", got)
 	}

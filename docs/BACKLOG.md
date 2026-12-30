@@ -6300,7 +6300,7 @@ under `/usr/local/share`, as ncurses of these systems does.
 
 These parts stay out: `termcap.db` and `terminfo.cdb`, which hold the same
 entries as the text, `~/.termcap`, `~/.terminfo.cdb`, and the variables `TERMCAP`
-and `TERMPATH`. `toe` cannot list the terminals of a text file, and says so.
+and `TERMPATH`.
 
 On 2026-12-29 terminfo v1.5.0 brought `DecodeSource(buf []byte, name string)`.
 
@@ -6382,7 +6382,7 @@ of D47. An applet starts with a row in `applets/manifest.yaml`.
 
 | Tier | Commands | What the work needs |
 | --- | --- | --- |
-| D: done but for `tic` (W325) | `tput`, `tset`, `tabs`, `toe`, `infocmp`, `tic` | The programs of ncurses 6.6. `tset` is `reset` under another name. `tic` needs a writer of terminfo entries, which `xo/terminfo` does not have (rule 7 of AGENTS.md). `clear`, `reset` and `less` then also use the built-in terminals of `guests/tmux/internal/termcap` when no database has the terminal. `captoinfo` and `infotocap` stay out. |
+| D: done (W325) | `tput`, `tset`, `tabs`, `toe`, `infocmp`, `tic` | The programs of ncurses 6.6. `tset` is `reset` under another name. `clear`, `reset` and `less` also use the built-in terminals of `internal/terminals` when no database has the terminal. `captoinfo` and `infotocap` stay out. |
 | E: done (W326) | `chronic`, `ifne`, `pee`, `errno`, `combine`, `isutf8`, `mispipe`, `vipe`, `vidir`, `zrun` | The programs of moreutils. `sponge` and `ts` are applets already. |
 | F: done (W327) | `iconv`, `getconf`, `locale`, `gettext`, `ngettext`, `diff3`, `pv`, `whereis`, `ranlib`, `zipgrep` | Commands that scripts use often. `iconv` needs the tables of the character sets, and their size decides which ones hail holds. |
 | G | `namei`, `mcookie`, `hardlink`, `prlimit`, `choom`, `waitpid`, `pidwait`, `lslocks`, `lsipc`, `ipcmk`, `utmpdump`, `ul`, `col`, `tracepath` | Small tools of util-linux, procps-ng and iputils. `pidwait` belongs to `pgrep`. |
@@ -6464,7 +6464,7 @@ imports go-git as it is. The maintainer accepted this cost on 2026-12-29.
 
 ## W325. The commands of ncurses: Done
 
-Tier D of W321. The applets `tput`, `tset`, `tabs`, `toe` and `infocmp` follow ncurses 6.6, and `reset`
+Tier D of W321. The applets `tput`, `tset`, `tabs`, `toe`, `infocmp` and `tic` follow ncurses 6.6, and `reset`
 is now `tset` under its other name. "The programs of ncurses" in [APPLETS.md](APPLETS.md) lists what
 each one does, what is left out and what differs.
 
@@ -6476,9 +6476,11 @@ had a list of its own, and the applets had none.
 Two faults of the old `reset` are gone. It wrote the strings of the terminal to the standard output, and
 ncurses writes them to the standard error. It changed the modes of the terminal on Linux only.
 
-`tic` stays out, because `github.com/xo/terminfo` has no writer of compiled entries, and no function
-that gives every entry of a source file. The flags of `infocmp`, `toe` and `tput` that need these parts, or the names
-of termcap, stay out with it.
+`infocmp -C`, `-F`, `-K` and `-Q`, `toe -u` and `-U`, and `tput Co` use the names of termcap, the reader of
+every entry of a source file and the writer of compiled entries of `github.com/xo/terminfo`.
+
+`tic` came last, with `Source.Lookup` and `Source.DecodeEntry` of `github.com/xo/terminfo` v1.7.0. The checks
+that `tic -v` adds in ncurses are not in hail. They are about 2,000 lines of C.
 
 `stty` still works on Linux only. It does not use `applet/termmodes_bsd.go` yet, which translates the
 settings of a terminal on macOS and the BSD systems to the bits of Linux and back.

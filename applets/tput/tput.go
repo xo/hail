@@ -174,6 +174,11 @@ func (w *writer) command(ctx context.Context, args []string) (status, used int) 
 		return w.clear(), 1
 	default:
 		c, ok := find(w.ti, name)
+		if !ok {
+			if known, isTermcap := fromTermcap(name); isTermcap {
+				return w.command(ctx, append([]string{known}, args[1:]...))
+			}
+		}
 		switch {
 		case !ok:
 			// The commands before this one reach the terminal first.

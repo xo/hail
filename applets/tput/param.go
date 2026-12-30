@@ -68,6 +68,31 @@ func find(ti *terminfo.Terminfo, name string) (capability, bool) {
 	return capability{}, false
 }
 
+// fromTermcap returns the name in terminfo of the capability name of termcap,
+// such as "colors" for "Co". It reports false for a name that termcap lacks.
+// tput of FreeBSD knows these names. ncurses knows them only when its build
+// supports termcap.
+func fromTermcap(name string) (string, bool) {
+	if len(name) != 2 {
+		return "", false
+	}
+	for _, k := range [...]struct {
+		count         int
+		termcap, info func(int) string
+	}{
+		{terminfo.CapCountBool, terminfo.BoolCapNameTermcap, terminfo.BoolCapNameShort},
+		{terminfo.CapCountNum, terminfo.NumCapNameTermcap, terminfo.NumCapNameShort},
+		{terminfo.CapCountString, terminfo.StringCapNameTermcap, terminfo.StringCapNameShort},
+	} {
+		for i := range k.count {
+			if k.termcap(i) == name {
+				return k.info(i), true
+			}
+		}
+	}
+	return "", false
+}
+
 // maxParams is the number of parameters that a string can have.
 const maxParams = 9
 

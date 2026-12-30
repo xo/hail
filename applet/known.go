@@ -258,6 +258,7 @@ var known = map[string]Info{
 	"taskset":       {Program: "util-linux", Release: "2.42.4", Line: "taskset from util-linux 2.42.4"},
 	"tee":           {Program: "GNU coreutils", Release: "9.13", Line: "tee (GNU coreutils) 9.13", Job: JobStdin},
 	"test":          {Program: "GNU coreutils", Release: "9.13", Line: "test (GNU coreutils) 9.13"},
+	"tic":           {Program: "ncurses", Release: "6.6", Line: "ncurses 6.6"},
 	"time":          {Program: "GNU time", Release: "1.10", Line: "time (GNU Time) 1.10"},
 	"timeout":       {Program: "GNU coreutils", Release: "9.13", Line: "timeout (GNU coreutils) 9.13"},
 	"tmux":          {Program: "tmux", Release: "next-3.9", Line: "", Job: JobAlways, Process: true},

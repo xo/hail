@@ -3,12 +3,13 @@
 // descriptions. The package follows progs/toe.c of ncurses, whose license is
 // in LICENSE.ncurses.
 //
-// -u and -U are left out. They read the source form of terminfo, for which the
-// module github.com/xo/terminfo has no public reader yet.
+// toe of ncurses reads the files of termcap only when its build supports
+// termcap. Here, a file of the source form or of termcap is always a database.
 package toe
 
 import (
 	"bufio"
+	"bytes"
 	"cmp"
 	"context"
 	"fmt"
@@ -51,11 +52,12 @@ type lister struct {
 // run runs toe.
 func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	l := &lister{inv: inv, out: bufio.NewWriter(inv.Stdout)}
-	all := false
-	missing := func(flag string) ox.Option {
-		return ox.Default(func(*ox.Context, string) error {
-			inv.Errorf("hail does not support -%s, because it needs a reader of every entry of a file in the source form", flag)
-			return &applet.Stop{Status: 1}
+	all, uses, users := false, false, false
+	report := ""
+	file := func(on *bool) ox.Option {
+		return ox.Default(func(_ *ox.Context, s string) error {
+			*on, report = true, s
+			return nil
 		})
 	}
 	dirs, res, ok := inv.Parse(applet.Spec{
@@ -66,8 +68,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			Bool("all", "list every database, not only the first", ox.Short("a"), ox.ShortOnly(), ox.Bind(&all)).
 			Bool("header", "write the name of each database before its terminals", ox.Short("h"), ox.ShortOnly(), ox.Bind(&l.header)).
 			Bool("sort", "sort by name, and show which databases have the same entry", ox.Short("s"), ox.ShortOnly(), ox.Bind(&l.sort)).
-			Var("uses", "not in hail: list the entries that each entry of FILE uses", ox.HookT, ox.Short("u"), ox.ShortOnly(), ox.Spec("FILE"), missing("u")).
-			Var("users", "not in hail: list the entries of FILE that use each entry", ox.HookT, ox.Short("U"), ox.ShortOnly(), ox.Spec("FILE"), missing("U")).
+			Var("uses", "list the entries that each entry of the source FILE uses", ox.HookT, ox.Short("u"), ox.ShortOnly(), ox.Spec("FILE"), file(&uses)).
+			Var("users", "list the entries of the source FILE that use each entry", ox.HookT, ox.Short("U"), ox.ShortOnly(), ox.Spec("FILE"), file(&users)).
 			Var("verbose", "accepted, because it only traces a build of ncurses for tests", ox.HookT, ox.Short("v"), ox.ShortOnly(),
 				ox.Spec("LEVEL"), ox.NoArg(true, "1"), ox.OptionalValue("LEVEL"), ox.Default(func(_ *ox.Context, s string) error {
 					if _, err := strconv.ParseUint(s, 10, 32); err != nil {
@@ -80,6 +82,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	if !ok {
 		return res
 	}
+	if uses || users {
+		return l.depend(report, uses)
+	}
 	if l.dbs = dirs; len(dirs) == 0 {
 		l.dbs = databases(inv, all)
 	}
@@ -89,8 +94,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 		if db == tinfo.Builtin && len(dirs) == 0 {
 			l.builtin(i)
-		} else {
+		} else if fi, err := inv.Stat(db); err == nil && fi.IsDir() {
 			l.folder(ctx, i, db)
+		} else if err == nil {
+			l.source(ctx, i, db)
 		}
 	}
 	if l.sort {
@@ -103,15 +110,11 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 }
 
 // databases returns the databases that toe lists without an operand: the first
-// one, or each one when all is true. On a system without a database, this is
-// the list in hail. A message names each text file of FreeBSD and NetBSD, whose
-// terminals toe cannot list.
+// one, or each one when all is true. The text file of FreeBSD and NetBSD comes
+// after the folders. On a system without a database, this is the list in hail.
 func databases(inv *applet.Invocation, all bool) []string {
-	dbs := tinfo.Databases(inv)
+	dbs := append(tinfo.Databases(inv), tinfo.Sources(inv)...)
 	if len(dbs) == 0 {
-		for _, file := range tinfo.Sources(inv) {
-			inv.Errorf("hail cannot list the terminals of %s, and lists those that it holds itself", file)
-		}
 		return []string{tinfo.Builtin}
 	}
 	if !all {
@@ -156,12 +159,8 @@ func (l *lister) builtin(i int) {
 	}
 }
 
-// folder lists the terminals of the folder dir, as the database i. A name that
-// is no folder has no terminals.
+// folder lists the terminals of the folder dir, as the database i.
 func (l *lister) folder(ctx context.Context, i int, dir string) {
-	if fi, err := l.inv.Stat(dir); err != nil || !fi.IsDir() {
-		return
-	}
 	letters, err := l.list(dir)
 	if err != nil {
 		l.fail("can't open terminfo directory %s", dir)
@@ -193,6 +192,102 @@ func (l *lister) folder(ctx context.Context, i int, dir string) {
 			}
 		}
 	}
+}
+
+// read reads the entries of the text file name. It writes a message for a file
+// that it cannot read, and reports false. A file that is no text gives nil.
+func (l *lister) read(name string) (*terminfo.Source, bool) {
+	buf, err := tinfo.ReadText(l.inv, name)
+	var source *terminfo.Source
+	if err == nil && bytes.IndexByte(buf, 0) < 0 {
+		source, err = terminfo.NewSource(buf)
+	}
+	if err != nil {
+		l.fail("can't open %s", name)
+		return nil, false
+	}
+	return source, true
+}
+
+// source lists the terminals of the text file name, as the database i.
+func (l *lister) source(ctx context.Context, i int, name string) {
+	source, ok := l.read(name)
+	if !ok {
+		return
+	}
+	l.start(name)
+	if source == nil {
+		return
+	}
+	seen := map[string]bool{}
+	for e := range source.Entries() {
+		if ctx.Err() != nil {
+			return
+		}
+		// The first entry with a name is the one that a program gets.
+		if seen[e.Names[0]] {
+			continue
+		}
+		seen[e.Names[0]] = true
+		ti := &terminfo.Terminfo{Names: e.Names}
+		if l.sort && len(l.dbs) > 1 {
+			// The checksum needs the capabilities.
+			full, err := source.Decode(e.Names[0])
+			if err != nil {
+				l.fail("couldn't read the terminal %s.", e.Names[0])
+				continue
+			}
+			ti = full
+		}
+		l.add(i, ti)
+	}
+}
+
+// depend writes which entries of the text file name use which ones: those that
+// each entry uses when uses is true, and else those that use each entry.
+func (l *lister) depend(name string, uses bool) applet.Result {
+	source, ok := l.read(name)
+	if !ok {
+		return applet.Exit(1)
+	}
+	var entries []terminfo.SourceEntry
+	if source != nil {
+		entries = slices.Collect(source.Entries())
+	}
+	// users holds the first names of the entries that use a name.
+	users := map[string][]string{}
+	for _, e := range entries {
+		for _, use := range e.Uses {
+			users[use.Name] = append(users[use.Name], e.Names[0])
+		}
+	}
+	// place orders the users of an entry with more than one name.
+	place := map[string]int{}
+	for i, e := range entries {
+		if _, ok := place[e.Names[0]]; !ok {
+			place[e.Names[0]] = i
+		}
+	}
+	for _, e := range entries {
+		var list []string
+		if uses {
+			for _, use := range e.Uses {
+				list = append(list, use.Name)
+			}
+		} else {
+			for _, alias := range e.Names {
+				list = append(list, users[alias]...)
+			}
+			slices.SortStableFunc(list, func(a, b string) int { return place[a] - place[b] })
+		}
+		if len(list) > 0 {
+			fmt.Fprintf(l.out, "%s: %s\n", tinfo.Printable(e.Names[0]), tinfo.Printable(strings.Join(list, " ")))
+		}
+	}
+	if err := l.out.Flush(); err != nil {
+		return l.inv.WriteError(err)
+	}
+	return applet.Exit(0)
 }
 
 // fail writes a message about the file or folder name.

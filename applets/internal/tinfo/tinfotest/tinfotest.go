@@ -8,7 +8,6 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"os"
 	"runtime"
 	"strings"
 	"testing"
@@ -50,8 +49,11 @@ func Terminals() []string {
 // with them.
 func Need(t testing.TB, terminals ...string) {
 	t.Helper()
-	if runtime.GOOS == "freebsd" || runtime.GOOS == "netbsd" {
+	switch runtime.GOOS {
+	case "freebsd", "netbsd":
 		t.Skip("the database of this system is a text file")
+	case "windows":
+		t.Skip("the programs of Git for Windows read a database that hail does not read")
 	}
 	out, _, status := applettest.Reference(t, nil, "tput", "-V")
 	if status != 0 || !strings.HasPrefix(string(out), release) {
@@ -62,6 +64,20 @@ func Need(t testing.TB, terminals ...string) {
 			t.Skipf("the database of this host lacks %s", name)
 		}
 	}
+}
+
+// Sample returns list, or a small part of it on Windows, where the start of
+// each program of ncurses takes long.
+func Sample(list []string) []string {
+	const step = 7
+	if runtime.GOOS != "windows" {
+		return list
+	}
+	var some []string
+	for i := 0; i < len(list); i += step {
+		some = append(some, list[i])
+	}
+	return some
 }
 
 // Run runs the applet cmd with the database of this host. Its environment is
@@ -94,12 +110,7 @@ func run(ns vfs.Namespace, cmd *applet.Command, env []string, stdin string, args
 // variables of the test itself do not reach it.
 func Reference(t testing.TB, name string, env []string, stdin string, args ...string) Answer {
 	t.Helper()
-	argv := append([]string{"env", "-i"}, env...)
-	if runtime.GOOS == "windows" {
-		// env -i takes PATH away, and only Unix has a default for it.
-		argv = append(argv, "PATH="+os.Getenv("PATH"))
-	}
-	argv = append(argv, name)
+	argv := append(append([]string{"env", "-i"}, env...), name)
 	stdout, stderr, status := applettest.Reference(t, []byte(stdin), append(argv, args...)...)
 	return Answer{string(stdout), stderr, status}
 }
