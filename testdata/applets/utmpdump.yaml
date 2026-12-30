@@ -68,47 +68,58 @@ cases:
     env: [TZ=America/New_York]
   - name: a line in reverse
     args: [utmpdump, -r]
+    skiprealarch: &layout {arm64: "a record of glibc on ARM of 64 bits has 400 bytes, and the answer is from x86-64"}
     env: [TZ=America/New_York]
     stdin: "[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n"
   - name: a line without its end
     args: [utmpdump, -r]
+    skiprealarch: *layout
     env: [TZ=America/New_York]
     stdin: "[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]"
   - name: reverse from a file to a file
     args: [utmpdump, -r, -o, out, text]
+    skiprealarch: *layout
     env: [TZ=America/New_York]
     files:
       - {path: text, data64: WzddIFswMTIzNF0gW3RzLzBdIFt1c2VyICAgIF0gW3B0cy8wICAgICAgIF0gW2hvc3QuZXhhbXBsZSAgICAgICAgXSBbMTAuMC4xLjIgICAgICAgXSBbMjAyNi0xMi0zMFQxMDowMDowMCwxMjM0NTYrMDA6MDBdCls3XSBbMDEyMzRdIFt0cy8wXSBbdXNlciAgICBdIFtwdHMvMCAgICAgICBdIFtob3N0LmV4YW1wbGUgICAgICAgIF0gWzEwLjAuMS4yICAgICAgIF0gWzIwMjYtMTItMzBUMTA6MDA6MDAsMTIzNDU2KzAwOjAwXQo=}
   - name: types in reverse
     args: [utmpdump, -r]
+    skiprealarch: *layout
     env: [TZ=America/New_York]
     stdin: "[0] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[10] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[-1] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[32767] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n"
   - name: processes in reverse
     args: [utmpdump, -r]
+    skiprealarch: *layout
     env: [TZ=America/New_York]
     stdin: "[7] [00000] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [4194304] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [2147483647] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n"
   - name: addresses in reverse
     args: [utmpdump, -r]
+    skiprealarch: *layout
     env: [TZ=America/New_York]
     stdin: "[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [0.0.0.0        ] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [::1] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [2001:db8::7] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [x] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [1.2.3.4.5] [2026-12-30T10:00:00,123456+00:00]\n"
   - name: times in reverse
     args: [utmpdump, -r]
+    skiprealarch: *layout
     env: [TZ=America/New_York]
     stdin: "[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+05:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [Wed Dec 30 10:00:00 2026]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [Wed Dec 30 10:00:00 2026 EST]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [1970-01-01T00:00:00,000000+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2106-02-07T06:28:15,999999+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2038-01-19T03:14:08,000000+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,5+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00.5+00:00]\n"
   - name: long names in reverse
     args: [utmpdump, -r]
+    skiprealarch: *layout
     env: [TZ=America/New_York]
     stdin: "[7] [01234] [ts/0] [aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [pppppppppppppppppppppppppppppppppppppppp] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [abcde] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n"
   - name: other names in reverse
     args: [utmpdump, -r]
+    skiprealarch: *layout
     env: [TZ=America/New_York]
     stdin: "[7] [01234] [ts/0] [] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [\xe9] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user ]x] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [a]b] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n"
   - name: lines that hold no record
     args: [utmpdump, -r]
+    skiprealarch: *layout
     env: [TZ=America/New_York]
     stdin: "x\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n\n[7]\n  [7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[x] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [x] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n[7] [] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n(7] (01234] (ts/0] (user    ] (pts/0       ] (host.example        ] (10.0.1.2       ] (2026-12-30T10:00:00,123456+00:00]\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\n"
   - name: more blanks and text after the record
     args: [utmpdump, -r]
+    skiprealarch: *layout
     env: [TZ=America/New_York]
     stdin: "[7]   [01234]   [ts/0]   [user    ]   [pts/0       ]   [host.example        ]   [10.0.1.2       ]   [2026-12-30T10:00:00,123456+00:00]\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00] trailing\n[7] [01234] [ts/0] [user    ] [pts/0       ] [host.example        ] [10.0.1.2       ] [2026-12-30T10:00:00,123456+00:00]\x0d\n"
   - name: no line in reverse

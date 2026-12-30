@@ -19,9 +19,17 @@ func TestRealRestart(t *testing.T) {
 	j := real(t, "f")
 	j.start("-n", "-r", "/bin/sh", "-c", "sleep 600 & echo pid $!.; wait")
 	j.must(j.out.Wait(".\n", 1, bound))
+	// A change just after a start belongs to that start, so the test writes
+	// until the next one comes.
 	for i := range 2 {
-		j.write("f", strings.Repeat("x", i+1))
-		j.must(j.out.Wait(".\n", i+2, bound))
+		var err error
+		for k := range 100 {
+			j.write("f", strings.Repeat("x", k+1))
+			if err = j.out.Wait(".\n", i+2, bound/100); err == nil {
+				break
+			}
+		}
+		j.must(err)
 	}
 	j.quit()
 	for line := range strings.Lines(j.out.String()) {

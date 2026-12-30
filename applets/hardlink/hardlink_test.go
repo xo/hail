@@ -184,6 +184,9 @@ func TestOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 	clean := func(s string) string {
+		// On Windows, dir can hold a short name, such as RUNNER~1. The folder
+		// /tmp then stands for that name, and not for the one of root.
+		s = strings.ReplaceAll(s, vfs.HostMSYS().Shell(dir), "/top")
 		s = strings.ReplaceAll(s, vfs.HostMSYS().Shell(root), "/top")
 		s = strings.ReplaceAll(s, filepath.ToSlash(root), "/top")
 		return regexp.MustCompile(`[0-9.]+ seconds`).ReplaceAllString(s, "N seconds")

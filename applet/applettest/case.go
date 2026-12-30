@@ -100,6 +100,10 @@ type Case struct {
 	// system decides, such as the modes of Unix that Windows does not
 	// keep. The case still runs in memory there.
 	SkipRealOS map[string]string `yaml:"skiprealos,omitempty"`
+	// SkipRealArch says why the case does not run through a program that is
+	// built for a processor, by the name that runtime.GOARCH gives it. It is
+	// for an answer in the layout of the C library of that processor.
+	SkipRealArch map[string]string `yaml:"skiprealarch,omitempty"`
 }
 
 // File is one file of a tree, with a path relative to the working

@@ -180,8 +180,13 @@ func TestServer(t *testing.T) {
 	// Each system has this program, and it needs no shell.
 	must("new-session", "-d", "-s", "one", "-x", "80", "-y", "24", exe, "--applet=tmux", "-V")
 	if runtime.GOOS == "windows" {
-		if got := must("display-message", "-p", "#{default-shell}"); !strings.EqualFold(got, exe) {
-			t.Errorf("default-shell is %q, want %q", got, exe)
+		// The path of the test can hold a short name, such as RUNNER~1.
+		want := exe
+		if long, err := filepath.EvalSymlinks(exe); err == nil {
+			want = long
+		}
+		if got := must("display-message", "-p", "#{default-shell}"); !strings.EqualFold(got, want) {
+			t.Errorf("default-shell is %q, want %q", got, want)
 		}
 	}
 	// The text can be in the history, because tmux adds a line to a pane whose
