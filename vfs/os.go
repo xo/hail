@@ -28,9 +28,9 @@ import (
 // [ChmodFS], [ChownFS], [ChtimesFS], [LinkFS], [MknodFS], [TruncateFS],
 // [SyncFS], [StatfsFS], [DirFS] and [ExchangeFS]. Some of these fail with an error that
 // wraps [errors.ErrUnsupported] on a platform that lacks them. OpenFile
-// returns an [*os.File]. An error keeps the error of the os package, which
-// holds the error number of the system, but names the file with its name in
-// the file system.
+// returns an [*os.File], but a [*TTY] for /dev/tty on Windows. An error keeps
+// the error of the os package, which holds the error number of the system, but
+// names the file with its name in the file system.
 type OSNamespace struct {
 	mu   sync.Mutex
 	vols map[string]*osFS
@@ -42,8 +42,11 @@ var osNamespace = &OSNamespace{}
 // IsOS reports whether fsys is a volume of the os backend, whose files are
 // the files of the system, and not a file system in memory.
 func IsOS(fsys fs.FS) bool {
-	_, ok := fsys.(*osFS)
-	return ok
+	switch fsys.(type) {
+	case *osFS, *ttyFS:
+		return true
+	}
+	return false
 }
 
 // OS returns the namespace of the files of the operating system. Each call
@@ -56,9 +59,12 @@ func OS() *OSNamespace {
 // name of p in that file system. See [Namespace].
 func (n *OSNamespace) Resolve(p string) (fs.FS, string, error) {
 	if hostRules.windows {
-		if p == "/dev/null" {
+		switch p {
+		case devNull:
 			// Windows names the null device in another way.
 			p = winNull
+		case devTTY:
+			return newTTYFS(), ".", nil
 		}
 		// A path of the shell, as in /c/x, names the path of Windows
 		// C:/x (D36, msys.go).

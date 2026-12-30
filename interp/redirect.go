@@ -466,8 +466,11 @@ func (s *Shell) open(name string, flag int, clobber bool) (*openFile, error) {
 	}
 	read := flag&(vfs.O_WRONLY|vfs.O_RDWR) != vfs.O_WRONLY
 	write := flag&(vfs.O_WRONLY|vfs.O_RDWR) != 0
-	if osf, ok := f.(*os.File); ok {
-		return fileOf(osf, read, write), nil
+	switch f := f.(type) {
+	case *os.File:
+		return fileOf(f, read, write), nil
+	case *vfs.TTY:
+		return ttyFile(f), nil
 	}
 	of := newOpenFile(nil, nil, nil, f)
 	if read {

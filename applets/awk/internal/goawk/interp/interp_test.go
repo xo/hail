@@ -1122,8 +1122,8 @@ BEGIN { x[1]=3; f5(x); print x[1] }
 	{`BEGIN { print >"out"; close("out"); getline <"out"; print |"out" }  # !awk !gawk`, "", "", "can't write to reader stream", ""},
 
 	// Errors closing a file are reported, even when the write only fails at the final flush
-	{`BEGIN { print "x" >"/dev/full" }  # !windows !darwin`, "", "error closing \"/dev/full\": write /dev/full: no space left on device\n", "", "No space left on device"},
-	{`BEGIN { print "x" >"/dev/full"; close("/dev/full") }  # !windows !darwin`, "", "error closing \"/dev/full\": write /dev/full: no space left on device\n", "", "No space left on device"},
+	{`BEGIN { print "x" >"/dev/full" }  # !windows !darwin !openbsd`, "", "error closing \"/dev/full\": write /dev/full: no space left on device\n", "", "No space left on device"},
+	{`BEGIN { print "x" >"/dev/full"; close("/dev/full") }  # !windows !darwin !openbsd`, "", "error closing \"/dev/full\": write /dev/full: no space left on device\n", "", "No space left on device"},
 
 	// The value of close() on a pipe emulates gawk behavior. Results are identical for both
 	// input and output. Windows does not do POSIX signals. Windows gawk uses cmd.exe, not sh.exe.

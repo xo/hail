@@ -3,8 +3,6 @@ package less
 import (
 	"context"
 	"io"
-	"io/fs"
-	"runtime"
 	"time"
 
 	"github.com/xo/hail/applet"
@@ -15,10 +13,9 @@ import (
 // the session gives the resizes, the stops and the resumes of the terminal
 // to the same loop.
 //
-// less reads its keys from /dev/tty, on Windows from the console when it
-// cannot open /dev/tty, and then from the standard error. It reads the
-// terminal only when it waits for a key, so a key that less does not take yet
-// stays in the terminal.
+// less reads its keys from /dev/tty, and from the standard error when it
+// cannot open /dev/tty. It reads the terminal only when it waits for a key,
+// so a key that less does not take yet stays in the terminal.
 type keyboard struct {
 	// sess is the session of the terminal, or nil when less has no keys.
 	sess *applet.Session
@@ -56,34 +53,11 @@ const (
 	keyRedraw
 )
 
-// conIn is the console of the process on Windows.
-const conIn = `\\.\CONIN$`
-
-// openConsole opens the console of the process on Windows. It returns nil on
-// another system, and when the files of inv are not those of Windows, as in a
-// test.
-func openConsole(inv *applet.Invocation) fs.File {
-	if runtime.GOOS != "windows" {
-		return nil
-	}
-	f, err := inv.Open(conIn)
-	if err != nil {
-		return nil
-	}
-	if c, ok := inv.Host.Terms.(applet.TerminalChecker); !ok || !c.IsTerminal(f) {
-		_ = f.Close()
-		return nil
-	}
-	return f
-}
-
 // openKeyboard opens the terminal of the keys of inv and its session.
 func openKeyboard(inv *applet.Invocation) *keyboard {
 	k := &keyboard{status: statusNoKeys}
 	var src any
 	if f, err := inv.Open("/dev/tty"); err == nil {
-		src, k.file = f, f
-	} else if f := openConsole(inv); f != nil {
 		src, k.file = f, f
 	} else if r, ok := inv.Stderr.(io.Reader); ok {
 		src = r

@@ -70,6 +70,12 @@ func (f FS) OpenFile(name string, flag int, perm os.FileMode) (*os.File, error) 
 	if err != nil {
 		return nil, err
 	}
+	if t, ok := file.(*vfs.TTY); ok && flag&(os.O_WRONLY|os.O_RDWR) != os.O_RDWR {
+		// The terminal of Windows is one file in each direction. The runtimes
+		// take no file with two handles.
+		of, _ := t.ProgramFile()
+		return of, nil
+	}
 	of, ok := file.(*os.File)
 	if !ok {
 		return nil, errors.Join(&fs.PathError{Op: "open", Path: name, Err: errors.ErrUnsupported}, file.Close())

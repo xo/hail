@@ -820,6 +820,19 @@ tests run on Linux too.
   to an error number of Unix, as bash on Windows prints it: "No such file
   or directory" where Windows says "The system cannot find the file
   specified."
+- `/dev/tty` is the console of the process (W329, `vfs/tty.go`). A console has
+  one handle for its keys, `CONIN$`, and one for its screen, `CONOUT$`. An open to
+  read gives the keys, and an open to write gives the screen. An open for both, as in
+  `exec 3<>/dev/tty`, gives a `vfs.TTY` with the two handles: a read takes the keys, and
+  a write goes to the screen. A program gets the keys as its standard input, and
+  the screen as its standard output and its standard error. A line ends with a
+  newline, also when a builtin reads a standard input that is a console. The
+  screen reads UTF-8 and escape sequences.
+- `/dev/tty` fails with "No such device or address" when no user can reach the
+  console: the process has no console, or the console has no window, as one that
+  `CREATE_NO_WINDOW` made. The same holds in a window of mintty without a pseudo
+  console, where hail runs in a hidden console and the terminal is a pipe. The name
+  exists in each of these cases, as on Unix.
 - `/dev/null` is the device NUL. `>>` opens a file to write and moves to
   its end, as `cmd.exe` does, because the programs of Git for Windows cannot
   write a file that only allows appends.

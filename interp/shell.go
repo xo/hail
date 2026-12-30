@@ -558,6 +558,11 @@ func New(cfg Config) *Shell {
 func (s *Shell) setStdio(stdin io.Reader, stdout, stderr io.Writer) {
 	if stdin != nil {
 		f, _ := stdin.(*os.File)
+		if hostWindows && f != nil && isTerminal(f) {
+			// The console ends a line with CR LF, and read must give a line
+			// as it does from /dev/tty (W329).
+			stdin = vfs.NewTTY(f, nil)
+		}
 		s.files.set(0, newOpenFile(stdin, nil, f, nil))
 	}
 	for fd, w := range []io.Writer{1: stdout, 2: stderr} {

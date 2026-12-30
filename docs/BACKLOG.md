@@ -6525,6 +6525,53 @@ Left for later:
   know a value, the applet says so.
 - The formats of `pv` (`-F`), and the flags that watch another process (`-d`).
 
+## W329. The name /dev/tty on Windows: Done
+
+On Windows, a program that asked the user through `/dev/tty` failed with `No such file or directory`,
+because the name was a file under `C:\hail`. The maintainer decided on 2026-12-30 that hail gives the
+name before the next release. The os backend of `vfs` now opens the console for it, as it opens NUL
+for `/dev/null` (W245), so the shell, the applets and the guests all get it. The section on Windows
+in [DESIGN.md](DESIGN.md) says what each open gives, and when it fails.
+
+| Caller | Before | Now |
+| --- | --- | --- |
+| `read x </dev/tty`, `echo x >/dev/tty`, `tee`, `cat` | The error | The console |
+| `xargs -o` | The input stayed empty | The keys |
+| `xargs -p`, `cpio --rename`, `tar -w` with an archive from a pipe | The error | The keys |
+| `ssh`, `ssh-keygen` | No prompt, or the standard input | A prompt with no echo |
+| `nano` with a standard input that is not a console | The error | The keys |
+| `less` | It opened `CONIN$` itself | The shared way |
+| `more` with a text from a pipe | It read its keys from the screen, which gives none | The keys |
+
+The session of an applet (W128) had three faults on Windows that no caller reached before, and
+they are corrected with this:
+
+- A session that reads whole lines gave each key alone, with CR for Enter and with no echo. `ssh`
+  waits for a newline, so its prompt did not end. The session now edits the line itself
+  (`applet/lineinput.go`).
+- A session took the handle of the keys for the screen. The bit that turns on the escape sequences
+  of the screen turns on the echo of the keys. `rar` and `7z` turn the echo off this way, and
+  showed the password.
+- A session on the standard error reads the keys on Unix. The screen of a console gives no keys, so the
+  session now opens them.
+
+A `read` from a standard input that is a console kept the CR of each line. It now drops it, as Git Bash
+does. An applet that runs as a whole process still gets CR LF from such an input.
+
+These parts stay as they are:
+
+- `python3` and `perl` open `/dev/tty` to read or to write, and not for both, because their modules take
+  one file. A line then ends with CR LF.
+- hail does not see a terminal of mintty when both outputs go to other files. The open then gives the
+  hidden console, and a read waits.
+- An argument `/dev/tty` of a program of Windows becomes `C:/hail/dev/tty`.
+- `git` asks for a password only through `GIT_ASKPASS` on every system.
+
+`TestDevTTY` runs hail in a terminal on Unix and in a pseudo console on Windows, through the package
+`guests/tmux/ptytest`. `TestDevTTYNoTerminal` and `TestTTYNoConsole` run it without a user.
+`TestSessionTerminal` tests the session, and `TestTTYRedirection` the shell with files in place of a
+console.
+
 ## W330. sshd reads its configuration again on SIGHUP
 
 OpenSSH reads its configuration and its host keys again on SIGHUP, and keeps the connections that

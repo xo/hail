@@ -22,6 +22,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"github.com/xo/hail/vfs"
 )
 
 // The kinds of the records of the input of a console.
@@ -53,23 +55,75 @@ func readConsoleInput(h windows.Handle, recs []inputRecord) (int, error) {
 	return int(n), nil
 }
 
+// isKeys reports whether the console h holds the keys, and not the screen.
+// The bits of the two modes have other meanings, so that the mode of one can
+// turn on the echo of the other.
+func isKeys(h windows.Handle) bool {
+	var n uint32
+	return windows.GetNumberOfConsoleInputEvents(h, &n) == nil
+}
+
+// openKeys opens the keys of the console of the process.
+func openKeys() (vfs.File, error) {
+	fsys, name, err := vfs.OS().Resolve("/dev/tty")
+	if err != nil {
+		return nil, fmt.Errorf("opening the terminal: %w", err)
+	}
+	return vfs.OpenFile(fsys, name, vfs.O_RDONLY, 0) //nolint:wrapcheck // the error names the file
+}
+
+// setFiles finds the keys and the screen of the session in the files in and
+// out. A terminal of Unix is one file, so that an applet can read its keys
+// from the standard error, or set the echo through the standard input. A
+// console has two files:
+//
+//   - When in is the screen, as the standard error is, the session opens the
+//     keys itself.
+//   - When in is nil and out is the keys, the session sets the mode of the
+//     keys, and the applet reads them through its own file.
+func (s *winSession) setFiles(in, out any) {
+	var mode uint32
+	if h, ok := consoleHandle(in); ok && windows.GetConsoleMode(h, &mode) == nil {
+		if !isKeys(h) {
+			if f, err := openKeys(); err == nil {
+				if h, ok = consoleHandle(f); ok && windows.GetConsoleMode(h, &mode) == nil {
+					s.keys = f
+				} else {
+					ok = false
+					_ = f.Close()
+				}
+			} else {
+				ok = false
+			}
+		}
+		if ok {
+			s.in, s.inOrig, s.hasIn = h, mode, true
+		}
+	}
+	if h, ok := screenHandle(out); ok && windows.GetConsoleMode(h, &mode) == nil {
+		switch {
+		case !isKeys(h):
+			s.out, s.outOrig, s.hasOut = h, mode, true
+		case in == nil:
+			s.in, s.inOrig, s.hasIn = h, mode, true
+		}
+	}
+}
+
 // OpenSession opens a session on the console of the files in and out. It
 // turns on the VT mode of the output at once, and of the input, so that
 // the keys come as the sequences of a terminal.
 func (systemTerminals) OpenSession(in, out any, opts SessionOptions) (TerminalSession, error) {
 	s := &winSession{opts: opts}
-	var mode uint32
-	if h, ok := consoleHandle(in); ok && windows.GetConsoleMode(h, &mode) == nil {
-		s.in, s.inOrig, s.hasIn = h, mode, true
-	}
-	if h, ok := consoleHandle(out); ok && windows.GetConsoleMode(h, &mode) == nil {
-		s.out, s.outOrig, s.hasOut = h, mode, true
-	}
+	s.setFiles(in, out)
 	if !s.hasIn && !s.hasOut {
 		return nil, fmt.Errorf("terminal session: %w", syscall.ENOTTY)
 	}
 	ev, err := windows.CreateEvent(nil, 0, 0, nil)
 	if err != nil {
+		if s.keys != nil {
+			_ = s.keys.Close()
+		}
 		return nil, fmt.Errorf("terminal session: %w", err)
 	}
 	s.wakeEv = ev
@@ -96,6 +150,8 @@ type winSession struct {
 	in, out         windows.Handle
 	inOrig, outOrig uint32
 	hasIn, hasOut   bool
+	// keys is the file of in when the session opened it, or nil.
+	keys vfs.File
 	// wakeEv is the event that ends a wait.
 	wakeEv windows.Handle
 	// sigs gets Ctrl-C and the end of the console in a whole process.
@@ -106,6 +162,8 @@ type winSession struct {
 	buf     []byte
 	// surrogate holds the first half of a character above U+FFFF.
 	surrogate uint16
+	// line is the line that the user types while the mode keeps Lines.
+	line lineInput
 
 	mu     sync.Mutex
 	mode   *Mode
@@ -181,7 +239,13 @@ func (s *winSession) read() (Event, bool, error) {
 	if count == 0 {
 		return Event{}, false, nil
 	}
-	n, err := readConsoleInput(s.in, s.recs[:min(int(count), len(s.recs))])
+	most := min(int(count), len(s.recs))
+	if lines, _ := s.lines(); lines {
+		// The keys after the end of the line stay in the console, for the
+		// next program that reads it, as on Unix.
+		most = 1
+	}
+	n, err := readConsoleInput(s.in, s.recs[:most])
 	if err != nil {
 		return Event{}, false, err
 	}
@@ -207,7 +271,56 @@ func (s *winSession) read() (Event, bool, error) {
 		s.mu.Unlock()
 		return ev, ok, nil
 	}
-	return Event{Kind: EventInput, Input: s.buf}, true, nil
+	return s.input()
+}
+
+// lines reports whether the session gives whole lines, and whether it echoes
+// the keys. The console must have had each part of the mode before.
+func (s *winSession) lines() (lines, echoes bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	lines = s.mode != nil && s.mode.Lines && s.inOrig&windows.ENABLE_LINE_INPUT != 0
+	return lines, lines && s.mode.Echo && s.inOrig&windows.ENABLE_ECHO_INPUT != 0
+}
+
+// input returns the keys in s.buf as an event. While the mode keeps Lines,
+// it gives whole lines, and echoes the keys when the mode keeps Echo.
+func (s *winSession) input() (Event, bool, error) {
+	lines, echoes := s.lines()
+	if !lines {
+		if len(s.line.line) > 0 {
+			// The user typed the start of a line before the mode changed.
+			s.buf = append(slices.Clone(s.line.line), s.buf...)
+			s.line.reset()
+		}
+		return Event{Kind: EventInput, Input: s.buf}, true, nil
+	}
+	in, echo, ended := s.line.add(s.buf)
+	clear(s.buf)
+	if echoes && s.hasOut {
+		s.show(echo)
+	}
+	if ended {
+		s.mu.Lock()
+		s.hungup = true
+		s.mu.Unlock()
+	}
+	if len(in) == 0 {
+		return Event{}, false, nil
+	}
+	return Event{Kind: EventInput, Input: in}, true, nil
+}
+
+// show writes the UTF-8 text p to the screen.
+func (s *winSession) show(p []byte) {
+	text := utf16.Encode([]rune(string(p)))
+	for len(text) > 0 {
+		var n uint32
+		if windows.WriteConsole(s.out, &text[0], uint32(len(text)), &n, nil) != nil || n == 0 {
+			return
+		}
+		text = text[n:]
+	}
 }
 
 // screen returns the console of the size of the window.
@@ -322,6 +435,10 @@ func (s *winSession) Close() error {
 	if s.hasOut {
 		_ = windows.SetConsoleMode(s.out, s.outOrig)
 	}
+	if s.keys != nil {
+		_ = s.keys.Close()
+	}
+	s.line.reset()
 	_ = windows.CloseHandle(s.wakeEv)
 	return err
 }

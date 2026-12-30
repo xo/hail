@@ -4,6 +4,7 @@ package interp
 // descriptors of the shell (D7).
 
 import (
+	"cmp"
 	"errors"
 	"io"
 	"maps"
@@ -14,6 +15,8 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
+
+	"github.com/xo/hail/vfs"
 )
 
 // errBadFd is the error of a descriptor that is not open, or not open for
@@ -31,6 +34,11 @@ type openFile struct {
 	// f is the file as a real descriptor of the process, or nil. A child
 	// gets f as it is. A file without f goes to a child through a pipe.
 	f *os.File
+	// screen is the screen of the terminal of Windows when the file is open to
+	// read and to write, and nil otherwise. f is then the keys, because
+	// Windows has one handle for each (W329). A child gets the keys as its
+	// standard input, and the screen as any other descriptor.
+	screen *os.File
 	// c closes the file when the last descriptor that refers to it goes
 	// away. It is nil for a file that the shell does not own, such as the
 	// standard output that the caller of the shell gave.
@@ -70,6 +78,30 @@ func fileOf(f *os.File, read, write bool) *openFile {
 		of.w = fileWriter{f: f}
 	}
 	return of
+}
+
+// ttyFile returns an openFile for t, the terminal of Windows, which the
+// shell owns and closes.
+func ttyFile(t *vfs.TTY) *openFile {
+	in, out := t.In(), t.Out()
+	of := newOpenFile(nil, nil, cmp.Or(in, out), t)
+	if in != nil {
+		of.r = &lockedReader{r: t}
+		of.screen = out
+	}
+	if out != nil {
+		of.w = fileWriter{f: out}
+	}
+	return of
+}
+
+// childFile returns the file that a child gets for f as its descriptor fd,
+// or nil when f is not a real descriptor.
+func (f *openFile) childFile(fd int) *os.File {
+	if fd != 0 && f.screen != nil {
+		return f.screen
+	}
+	return f.f
 }
 
 // fileReader reads a file, and reads again after EINTR. Under TinyGo, a
@@ -542,7 +574,7 @@ func (t *fdTable) childFilesFrom(first int) (files []*os.File, done, wait func()
 		doc, isDoc := f.r.(*docFile)
 		switch {
 		case f.f != nil:
-			files[fd-first] = f.f
+			files[fd-first] = f.childFile(fd)
 		case isDoc:
 			p, err := doc.file()
 			if err != nil {

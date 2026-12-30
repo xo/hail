@@ -23,6 +23,16 @@ func consoleHandle(f any) (windows.Handle, bool) {
 	return windows.Handle(d.Fd()), true
 }
 
+// screenHandle returns the handle of the file f for its output. A file that
+// has one handle to read and another to write, as [vfs.TTY] has, gives the
+// second one with OutFd.
+func screenHandle(f any) (windows.Handle, bool) {
+	if d, ok := f.(interface{ OutFd() uintptr }); ok {
+		return windows.Handle(d.OutFd()), true
+	}
+	return consoleHandle(f)
+}
+
 // IsTerminal reports whether f is a console: a handle whose console mode
 // Windows can read.
 func (systemTerminals) IsTerminal(f any) bool {
@@ -45,7 +55,7 @@ func (systemTerminals) SetAttr(any, int, Termios) error {
 
 // Size returns the size of the window of the console of the output f.
 func (systemTerminals) Size(f any) (WinSize, error) {
-	h, ok := consoleHandle(f)
+	h, ok := screenHandle(f)
 	if !ok {
 		return WinSize{}, fmt.Errorf("console size: %w", windows.ERROR_INVALID_HANDLE)
 	}

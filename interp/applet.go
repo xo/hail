@@ -449,7 +449,11 @@ func appletWriter(t *fdTable, fd int) io.Writer {
 	if f == nil || f.w == nil {
 		return badWriter{closedFile{f}}
 	}
-	return appletFile(f)
+	w := appletFile(f)
+	if o, ok := w.(*appletOSFile); ok {
+		o.output = true
+	}
+	return w
 }
 
 // closedFile is a descriptor that the applet cannot use: f is nil when it is
@@ -483,7 +487,11 @@ func (badReader) Read([]byte) (int, error) {
 func appletFile(f *openFile) io.ReadWriter {
 	if f.f != nil {
 		if fd, ok := descriptorOf(f.f); ok {
-			return &appletOSFile{appletStream: appletStream{f: f}, fd: uintptr(fd)}
+			out := fd
+			if n, ok := descriptorOf(f.screen); ok {
+				out = n
+			}
+			return &appletOSFile{appletStream: appletStream{f: f}, fd: uintptr(fd), outFd: uintptr(out)}
 		}
 	}
 	return &appletStream{f: f}
@@ -495,6 +503,8 @@ type appletStream struct {
 	f *openFile
 	// ctl is the control of the run of the applet, or nil (W83).
 	ctl *appletControl
+	// output is true for the standard output and the standard error.
+	output bool
 	// poll is 0 until polls asks, 1 for a regular file and 2 for a file
 	// whose reads wait in poll.
 	poll int8
@@ -520,6 +530,9 @@ func (a *appletStream) HostFile() any {
 // ProgramFile gives a program the file of the shell itself. It satisfies
 // applet.ProgramFiler.
 func (a *appletStream) ProgramFile() (*os.File, bool) {
+	if a.output && a.f.screen != nil {
+		return a.f.screen, true
+	}
 	return a.f.programFile()
 }
 
@@ -564,13 +577,22 @@ func (a *appletStream) Write(p []byte) (int, error) {
 // appletOSFile is an open file of the shell with a real descriptor.
 type appletOSFile struct {
 	appletStream
-	fd uintptr
+	// fd is the descriptor, and outFd the one of the screen for the terminal
+	// of Windows that is open to read and to write. It is fd for any other
+	// file.
+	fd, outFd uintptr
 }
 
 // Fd returns the descriptor. The file stays in the mode it has, as it does
 // not for Fd of *os.File, which makes the file blocking.
 func (a *appletOSFile) Fd() uintptr {
 	return a.fd
+}
+
+// OutFd returns the descriptor for the size of the window and for the mode of
+// the output, as [vfs.TTY] gives it.
+func (a *appletOSFile) OutFd() uintptr {
+	return a.outFd
 }
 
 // Stat returns the facts of the file.
