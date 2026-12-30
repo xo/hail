@@ -63,6 +63,9 @@ type ProcAttr struct {
 	// affinity or a root directory. Root is relative to the directory of
 	// the invocation. With a Root, the program is found in the new root.
 	Settings proc.Settings
+	// Limits holds limits of the program, as prlimit gives them. They come
+	// after those of the shell.
+	Limits []LimitRange
 	// Namespaces holds the namespaces of the program, as unshare gives
 	// them. Linux refuses a new user namespace to a process with more
 	// than one thread, so a program with namespaces always starts as a
@@ -204,6 +207,10 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 			return Result{}, execError(name, err)
 		}
 	}
+	limits, err := procLimits(attr.Limits)
+	if err != nil {
+		return Result{}, err
+	}
 	files, err := r.files(inv)
 	if err != nil {
 		return Result{}, execError(name, err)
@@ -235,6 +242,7 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 		pa.OwnUmask = r.Replace && r.Starter == ""
 	}
 	r.State.apply(pa)
+	pa.Limits = append(slices.Clip(pa.Limits), limits...)
 	p, err := startProgram(file, argv, pa)
 	if errors.Is(err, syscall.ENOEXEC) && !settings.Search && !entered {
 		// execvp runs a file that the kernel does not take with the shell.
@@ -338,6 +346,11 @@ func (r *ProcessRunner) replace(inv *Invocation, argv []string, attr ProcAttr) (
 		Settings: attr.Settings,
 	}
 	pa.Settings.Search = true
+	limits, err := procLimits(attr.Limits)
+	if err != nil {
+		return Result{}, true, err
+	}
+	pa.Limits = limits
 	if inv.Umask != r.Umask {
 		pa.SetUmask, pa.Umask = true, uint32(inv.Umask)
 	}
@@ -345,7 +358,7 @@ func (r *ProcessRunner) replace(inv *Invocation, argv []string, attr ProcAttr) (
 }
 
 // execError returns the error of a program name that did not start: the
-// *proc.AttrError of a setting that failed, or an *fs.PathError with the
+// *proc.AttrError of a setting that failed, the *proc.LimitError of a limit, or an *fs.PathError with the
 // errno of execve.
 func execError(name string, err error) error {
 	var ae *proc.AttrError
@@ -355,6 +368,10 @@ func execError(name string, err error) error {
 	var ne *proc.NSError
 	if errors.As(err, &ne) {
 		return ne
+	}
+	var le *proc.LimitError
+	if errors.As(err, &le) {
+		return le
 	}
 	return &fs.PathError{Op: "exec", Path: name, Err: rootError(err)}
 }

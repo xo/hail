@@ -3,7 +3,6 @@ package ping
 import (
 	"context"
 	"encoding/hex"
-	"errors"
 	"math"
 	"net/netip"
 	"regexp"
@@ -14,6 +13,7 @@ import (
 	"github.com/xo/ox"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/applets/internal/iputils"
 )
 
 // minInterval is the shortest interval for a user who is not root.
@@ -79,7 +79,7 @@ func (p *pinger) parse(six bool) (applet.Result, bool) {
 	var resolve bool
 	number := func(dst *int, lo, hi int64) func(*ox.Context, string) error {
 		return func(_ *ox.Context, s string) error {
-			n, err := p.number(s, lo, hi)
+			n, err := iputils.Number(inv, s, lo, hi)
 			*dst = int(min(n, math.MaxInt))
 			return err
 		}
@@ -208,7 +208,7 @@ func (p *pinger) parse(six bool) (applet.Result, bool) {
 		Bool("user", "do nothing, for scripts that give it", short("U")...).
 		Bool("verbose", "show more of each reply", append(short("v"), ox.Bind(&o.verbose))...).
 		Var("deadline", "stop after SECS seconds", append(short("w"), ox.HookT, ox.Default(func(_ *ox.Context, s string) error {
-			n, err := p.number(s, 0, math.MaxInt32)
+			n, err := iputils.Number(inv, s, 0, math.MaxInt32)
 			o.deadline = time.Duration(n) * time.Second
 			return err
 		}), ox.Spec("SECS"))...).
@@ -247,24 +247,6 @@ func (p *pinger) parse(six bool) (applet.Result, bool) {
 		o.numeric = true
 	}
 	return applet.Result{}, true
-}
-
-// number reads the number s from lo to hi, as strtol of C reads it. A bad
-// one gives a message and the status 1.
-func (p *pinger) number(s string, lo, hi int64) (int64, error) {
-	digits := strings.TrimLeft(s, " \t\n\v\f\r")
-	n, err := strconv.ParseInt(digits, 10, 64)
-	switch {
-	case errors.Is(err, strconv.ErrRange):
-		p.errorf("invalid argument: '%s': Numerical result out of range", s)
-	case err != nil:
-		p.errorf("invalid argument: '%s'", s)
-	case n < lo || n > hi:
-		p.errorf("invalid argument: '%s': out of range: %d <= value <= %d", s, lo, hi)
-	default:
-		return n, nil
-	}
-	return 0, &applet.Stop{Status: 1}
 }
 
 // floatStart matches the number at the start of a text, as strtod of C

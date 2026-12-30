@@ -17,7 +17,7 @@ var settingCodes = [...]Setting{
 	SettingSetsid, SettingCtty,
 	SettingLabel, SettingAppArmor, SettingRESUID, SettingCaps, SettingRESGID,
 	SettingSecurebits, SettingBounding, SettingInheritable, SettingPdeathsig,
-	SettingPtracer, SettingNoNewPrivs,
+	SettingPtracer, SettingNoNewPrivs, SettingOOMScore,
 }
 
 // settingCode returns the code of the setting s on the pipe of errors.
@@ -64,6 +64,9 @@ func (s *Settings) args() []string {
 			words[i] = strconv.FormatUint(w, 16)
 		}
 		args = append(args, "cpus="+strings.Join(words, ","))
+	}
+	if s.SetOOMScore {
+		args = append(args, "oomscore="+strconv.Itoa(s.OOMScore))
 	}
 	if s.Root != "" {
 		args = append(args, "root="+s.Root)
@@ -112,6 +115,12 @@ func (s *Settings) parseSetting(key, value string) (bool, error) {
 			return bad()
 		}
 		s.Nice = n
+	case "oomscore":
+		n, err := strconv.Atoi(value)
+		if err != nil {
+			return bad()
+		}
+		s.SetOOMScore, s.OOMScore = true, n
 	case "ioprio":
 		n, err := strconv.Atoi(value)
 		if err != nil {

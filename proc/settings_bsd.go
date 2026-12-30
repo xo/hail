@@ -20,6 +20,8 @@ func applySettings(s *Settings) (Setting, error) {
 		return SettingSched, errors.ErrUnsupported
 	case s.CPUs != nil:
 		return SettingCPUs, errors.ErrUnsupported
+	case s.SetOOMScore:
+		return SettingOOMScore, errors.ErrUnsupported
 	case s.Privs != nil:
 		return s.Privs.first(), errors.ErrUnsupported
 	}

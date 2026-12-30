@@ -52,10 +52,16 @@ and bytes on macOS and BSD, as in their C libraries.
   `sleep`, `timeout`, `tail`, `uptime`, `df`, `du`, `ls`, `find`, `hexdump`, `gzip -l`,
   `xz -l`, `free`, `watch`, `top`, `flock -w`, `fallocate`, `losetup`, `blkid`, `ipcs`,
   `findmnt`, `lsblk`, `lsmem`, `lscpu`, `iostat`, `mpstat`, `wget`, and the flag `'` of
-  `printf` in `awk`.
+  `printf` in `awk`. The applets of tiers G and I add `hardlink`, `ipcmk`, `lsipc`,
+  `lslocks`, `mcookie`, `slabtop` and `waitpid`, and those of tier H add `rsync`.
 
 Each one reads and writes what its reference does in a German locale. So `sleep` and
 `printf` of GNU also take a point there, and the builtin `printf` does not.
+
+`rsync` takes only the decimal sign from the locale. Between the thousands it writes a point when
+the decimal sign is another one, and else a comma, so also in the locale C. In a locale with
+another decimal sign, a size such as that of `--max-size` can have this sign, a comma or a point.
+The two sides send each other whole numbers, which do not follow the locale.
 
 ## What keeps the point
 
@@ -69,7 +75,9 @@ Each one reads and writes what its reference does in a German locale. So `sleep`
 - `-T` and `--limit-rate` of `wget`, the time of a process in `top`, and the time that
   `flock --verbose` shows, as in the references.
 - `bzip2`, `lzop`, `lz4`, `zstd` and `brotli`, whose references do not read the locale.
-- An applet whose reference does not follow `LC_NUMERIC`, such as `jq`, `bc` and `curl`.
+- The duration that `hardlink` shows, as in util-linux.
+- An applet whose reference does not follow `LC_NUMERIC`, such as `jq`, `bc`, `curl`,
+  `parallel` and `tracepath`.
 
 Nothing else in hail follows the language of the user. Dates, messages and the order of
 names stay those of C.

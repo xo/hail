@@ -114,7 +114,7 @@ func setSelf(attr *Attr) error {
 	}
 	for _, l := range attr.Limits {
 		if err := setLimit(l); err != nil {
-			return err
+			return &LimitError{Err: err}
 		}
 	}
 	for _, sig := range attr.Default {

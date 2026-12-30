@@ -29,8 +29,10 @@ cases:
     args: [ipcs, -i, x, -q, -m]
   - name: an id that no set of semaphores has
     args: [ipcs, -s, -i, "2147483647"]
+    skipos: {windows: "the system has no System V IPC"}
   - name: an id that no segment has
     args: [ipcs, --shmems, --id=2147483647]
+    skipos: {windows: "the system has no System V IPC"}
   - name: an ambiguous flag
     args: [ipcs, --s]
   - name: an ambiguous flag of help

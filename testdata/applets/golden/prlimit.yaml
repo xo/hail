@@ -1,0 +1,81 @@
+# The answers of prlimit from util-linux 2.42.4 to the cases in testdata/applets/prlimit.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: prlimit from util-linux 2.42.4
+cases:
+- name: a bad PID
+  stdout: ""
+  stderr: "prlimit: invalid PID argument: 'x'\n"
+  status: 1
+- name: the PID 0
+  stdout: ""
+  stderr: "prlimit: invalid PID argument: '0': Numerical result out of range\n"
+  status: 1
+- name: a negative PID
+  stdout: ""
+  stderr: "prlimit: invalid PID argument: '-1': Numerical result out of range\n"
+  status: 1
+- name: two PIDs
+  stdout: ""
+  stderr: "prlimit: option --pid may be specified only once\n"
+  status: 1
+- name: a PID and a command
+  stdout: ""
+  stderr: "prlimit: options --pid and COMMAND are mutually exclusive\n"
+  status: 1
+- name: an unknown column
+  stdout: ""
+  stderr: "prlimit: unknown column: FOO\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "prlimit: invalid option -- 'Z'\nTry 'prlimit --help' for more information.\n"
+  status: 1
+- name: a bad limit
+  stdout: ""
+  stderr: "prlimit: failed to parse NOFILE limit\n"
+  status: 1
+- name: an empty limit
+  stdout: ""
+  stderr: "prlimit: failed to parse NOFILE limit\n"
+  status: 1
+- name: an empty limit of a short flag
+  stdout: ""
+  stderr: "prlimit: failed to parse NOFILE limit\n"
+  status: 1
+- name: a limit with a suffix
+  stdout: ""
+  stderr: "prlimit: failed to parse AS limit\n"
+  status: 1
+- name: three limits
+  stdout: ""
+  stderr: "prlimit: failed to parse NOFILE limit\n"
+  status: 1
+- name: a colon alone
+  stdout: ""
+  stderr: "prlimit: failed to parse CORE limit\n"
+  status: 1
+- name: a soft limit above the hard limit
+  stdout: ""
+  stderr: "prlimit: the soft limit NOFILE cannot exceed the hard limit\n"
+  status: 1
+- name: a new limit in the table
+  stdout: |
+    RESOURCE DESCRIPTION        SOFT HARD UNITS
+    CORE     max core file size    0    0 bytes
+  stderr: ""
+  status: 0
+- name: a new limit in a raw table
+  stdout: "RESOURCE DESCRIPTION SOFT HARD UNITS\nCORE max\\x20core\\x20file\\x20size 0 0 bytes\n"
+  stderr: ""
+  status: 0
+- name: a table without headings
+  stdout: |
+    CORE max core file size 0 0 bytes
+  stderr: ""
+  status: 0
+- name: other columns
+  stdout: |
+    UNITS SOFT RESOURCE
+    bytes    0 CORE
+  stderr: ""
+  status: 0

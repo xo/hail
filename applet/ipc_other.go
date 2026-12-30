@@ -1,4 +1,4 @@
-//go:build !linux || wasip2
+//go:build (!linux && !darwin && !freebsd && !netbsd && !openbsd) || wasip2
 
 package applet
 

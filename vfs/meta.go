@@ -325,6 +325,17 @@ func FileID(info fs.FileInfo) (key [2]uint64, nlink uint64, ok bool) {
 	return key, 0, false
 }
 
+// StatFile returns the information of the open file f, as its method Stat, in a
+// form that [FileID] can read on every system. On Windows, Stat of an open file
+// gives no key.
+func StatFile(f File) (fs.FileInfo, error) {
+	info, err := f.Stat()
+	if err != nil {
+		return nil, err //nolint:wrapcheck // the error of Stat
+	}
+	return withFileID(info, f), nil
+}
+
 // fileIDer is the information of a file that reads its key when it is
 // asked, as on Windows.
 type fileIDer interface {
@@ -369,7 +380,8 @@ type Dir interface {
 	// The method Info of an entry calls Lstat, and can fail after Close.
 	ReadDir() ([]fs.DirEntry, error)
 	// Lstat returns the information of the entry name, and does not follow
-	// a symbolic link.
+	// a symbolic link. Lstat, Chmod and Lchown also take ".", which names
+	// the directory itself.
 	Lstat(name string) (fs.FileInfo, error)
 	// OpenDir opens the directory name in d, and fails as
 	// [DirFS.OpenDir] fails on a link or a file that is not a directory.
@@ -381,7 +393,8 @@ type Dir interface {
 	// directory, as [RenameFS.Rename] does.
 	Rename(oldname, newname string) error
 	// Chmod sets the mode of the entry name, as [ChmodFS.Chmod] does, and
-	// fails on a symbolic link.
+	// fails on a symbolic link. On Unix, and in a [Mem], the name "." is the
+	// directory itself, for Chmod and for Lchown.
 	Chmod(name string, mode fs.FileMode) error
 	// Lchown sets the owner and the group of the entry name, as
 	// [ChownFS.Lchown] does.

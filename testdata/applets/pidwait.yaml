@@ -1,0 +1,14 @@
+# The cases of the applet pidwait (D51). internal/cmd/appletgolden records the
+# answers of pidwait of procps-ng to them in golden/pidwait.yaml. A case here
+# matches no process, or fails. pidwait_test.go checks real processes. A usage
+# error of getopt makes pidwait write its help, which is under the GPL, so no
+# case here has one.
+cases:
+  - {name: no criteria, args: [pidwait]}
+  - {name: two patterns, args: [pidwait, a, b]}
+  - {name: a bad pattern, args: [pidwait, "("]}
+  - {name: no match, args: [pidwait, nosuchprocess], skipos: &noprocs {dragonfly: "hail does not read the processes of DragonFly BSD"}}
+  - {name: no match with -e, args: [pidwait, -e, nosuchprocess], skipos: *noprocs}
+  - {name: "no match, counted", args: [pidwait, -c, nosuchprocess], skipos: *noprocs}
+  - {name: an unknown user, args: [pidwait, -u, nosuchuser, x]}
+  - {name: a missing file of an ID, args: [pidwait, -F, nope]}

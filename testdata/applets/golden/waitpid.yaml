@@ -1,0 +1,80 @@
+# The answers of waitpid from util-linux 2.42.4 to the cases in testdata/applets/waitpid.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: waitpid from util-linux 2.42.4
+cases:
+- name: no PID
+  stdout: ""
+  stderr: "waitpid: no PIDs specified\n"
+  status: 1
+- name: a bad PID
+  stdout: ""
+  stderr: "waitpid: failed to parse PID argument 'x': Invalid argument\n"
+  status: 1
+- name: the PID 0
+  stdout: ""
+  stderr: "waitpid: failed to parse PID argument '0': Numerical result out of range\n"
+  status: 1
+- name: a negative PID
+  stdout: ""
+  stderr: "waitpid: failed to parse PID argument '-1': Numerical result out of range\n"
+  status: 1
+- name: a PID out of range
+  stdout: ""
+  stderr: "waitpid: failed to parse PID argument '2147483648': Numerical result out of range\n"
+  status: 1
+- name: an empty inode
+  stdout: ""
+  stderr: "waitpid: failed to parse PID argument '1:': Invalid argument\n"
+  status: 1
+- name: a bad inode
+  stdout: ""
+  stderr: "waitpid: failed to parse PID argument '1:x': Invalid argument\n"
+  status: 1
+- name: the inode 0
+  stdout: ""
+  stderr: "waitpid: failed to parse PID argument '1:0': Numerical result out of range\n"
+  status: 1
+- name: a missing process
+  stdout: ""
+  stderr: "waitpid: could not open PID 2147483647: No such process\n"
+  status: 1
+- name: a missing process with -e
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a missing process with -e and -v
+  stdout: ""
+  stderr: "waitpid: PID 2147483647 has exited, skipping\n"
+  status: 0
+- name: a bad timeout
+  stdout: ""
+  stderr: "waitpid: invalid timeout: 'x'\n"
+  status: 1
+- name: a timeout with a unit
+  stdout: ""
+  stderr: "waitpid: invalid timeout: '1s'\n"
+  status: 1
+- name: a negative timeout
+  stdout: ""
+  stderr: "waitpid: could not set timer: Invalid argument\n"
+  status: 1
+- name: a bad count
+  stdout: ""
+  stderr: "waitpid: invalid count: 'x'\n"
+  status: 1
+- name: the count 0
+  stdout: ""
+  stderr: "waitpid: invalid count: '0': Numerical result out of range\n"
+  status: 1
+- name: a count that is too large
+  stdout: ""
+  stderr: "waitpid: can't wait for 2 of 1 PIDs\n"
+  status: 1
+- name: -c and -e
+  stdout: ""
+  stderr: "waitpid: options --count and --exited cannot be combined\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "waitpid: invalid option -- 'Z'\nTry 'waitpid --help' for more information.\n"
+  status: 1

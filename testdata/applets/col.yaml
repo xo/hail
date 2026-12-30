@@ -1,0 +1,45 @@
+# The cases of the applet col (D51). internal/cmd/appletgolden records the
+# answers of col of util-linux to them in golden/col.yaml. The reference keeps
+# 32 lines in memory and not the 128 lines of its manual, so a case that goes
+# far back gives -l. The reference loses text that ends in the first column of
+# the first line, so no case here ends there. col_test.go checks that one. The
+# manual of the reference says that ESC and the digit 7 are a line feed back,
+# and the reference reads ESC and the byte 7.
+cases:
+  - {name: plain text, args: [col], stdin: "one\ntwo\n"}
+  - {name: no input, args: [col]}
+  - {name: no newline at the end, args: [col], stdin: "one\ntwo"}
+  - {name: bold and underlined, args: [col], stdin: "b\bbo\bol\bl _\bu_\bn\n"}
+  - {name: bold and underlined with -b, args: [col, -b], stdin: "b\bbo\bol\bl _\bu_\bn\n"}
+  - {name: the order of the characters of a column, args: [col], stdin: "a\bb\bc_\bd\n"}
+  - {name: spaces become tabs, args: [col], stdin: "a               b\n"}
+  - {name: spaces stay with -x, args: [col, -x], stdin: "a\tb               c\n"}
+  - {name: tabs with -h, args: [col, -h], stdin: "a               b\n"}
+  - {name: a carriage return, args: [col], stdin: "abc\rXY\n"}
+  - {name: a carriage return with -b, args: [col, -b], stdin: "abc\rXY\n"}
+  - {name: a reverse line feed, args: [col], stdin: "one\ntwo\e\aX\nthree\n"}
+  - {name: the digits of the manual, args: [col], stdin: "one\ntwo\e7X\nthree\e8Y\e9Z\n"}
+  - {name: half line feeds, args: [col], stdin: "a\e\tb\e\bc\n"}
+  - {name: half line feeds with -f, args: [col, -f], stdin: "a\e\tb\e\bc\n"}
+  - {name: a half line feed up, args: [col, -f], stdin: "x\na\e\bb\e\tc\n"}
+  - {name: a vertical tab, args: [col], stdin: "one\ntwo\vX\n\nthree\n"}
+  - {name: past the first line, args: [col], stdin: "a\v\v\vb\n\n\n\nc\n"}
+  - {name: past the first line twice, args: [col, -l, "2"], stdin: "a\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nb\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\v\vc\n"}
+  - {name: unknown escapes, args: [col], stdin: "a\ez\ePb\n"}
+  - {name: unknown escapes with -p, args: [col, -p], stdin: "a\ez\ePb\n"}
+  - {name: control characters, args: [col], stdin: "a\x01\x02b\x07c\x7fd\n"}
+  - {name: shift in and shift out, args: [col], stdin: "a\x0eb\x0fc\x0ed\n"}
+  - {name: blank lines, args: [col], stdin: "a\n\n\n\nb\n\n"}
+  - {name: spaces at the end of a line, args: [col], stdin: "a   \nb\t\n"}
+  - {name: UTF-8, args: [col], stdin: "\u00e9\b\u00e9 \u6f22\b\u6f22x\n", env: ["LC_ALL=", LANG=C.UTF-8]}
+  - {name: UTF-8 with -b, args: [col, -b], stdin: "\u00e9\b\u00e9 \u6f22\b\u6f22x\n", env: ["LC_ALL=", LANG=C.UTF-8]}
+  - {name: UTF-8 in the locale C, args: [col], stdin: "a\u00e9b\n"}
+  - {name: the option -l, args: [col, -l, "1"], stdin: "1\n2\n3\n4\e\a\e\aX\n"}
+  - {name: a bad number of lines, args: [col, -l, x]}
+  - {name: no lines, args: [col, -l, "0"]}
+  - {name: too many lines, args: [col, -l, "99999999999999999999"]}
+  - {name: -x and -h, args: [col, -x, -h], stdin: "a\n"}
+  - {name: -h and -x, args: [col, --tabs, --spaces], stdin: "a\n"}
+  - {name: an operand, args: [col, f], files: [{path: f, data: x}]}
+  - {name: an unknown flag, args: [col, -Z]}
+  - {name: several flags, args: [col, -bx], stdin: "a\ba\tb\n"}

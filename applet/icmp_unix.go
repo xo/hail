@@ -50,11 +50,16 @@ func (systemPinger) OpenPing(_ context.Context, o PingOptions) (*PingSocket, err
 		_ = c.Close()
 		return nil, err
 	}
-	// The header of IP can have options, and an answer can have more data
-	// than its request.
-	c.buf = make([]byte, max(o.Size, 1500)+ipv6Header+60+icmpHeader)
+	c.makeBuffers(o.Size)
+	return &PingSocket{PingConn: c, Local: local, ID: int(c.id), MTU: socketMTU(o, local)}, nil
+}
+
+// makeBuffers makes the buffers for the answers to requests with size bytes
+// of data. The header of IP can have options, and an answer can have more
+// data than its request.
+func (c *unixPing) makeBuffers(size int) {
+	c.buf = make([]byte, max(size, 1500)+ipv6Header+60+icmpHeader)
 	c.oob = make([]byte, 512)
-	return &PingSocket{PingConn: c, Local: local, ID: int(c.id)}, nil
 }
 
 // unixPing is a socket of ICMP of a system of Unix.
@@ -76,6 +81,9 @@ type unixPing struct {
 	sent sentTimes
 	// queue holds the answers that Send found.
 	queue []PingAnswer
+	// readNext reads one message in place of read, for a socket that sends
+	// no requests of ICMP.
+	readNext func() (PingAnswer, readResult, error)
 	// out, buf and oob hold a request, an answer and its control messages.
 	out, buf, oob []byte
 }
@@ -415,6 +423,9 @@ const (
 
 // read reads one message, and does not wait for it.
 func (c *unixPing) read() (PingAnswer, readResult, error) {
+	if c.readNext != nil {
+		return c.readNext()
+	}
 	if a, got := c.readError(); got != readNothing {
 		return a, got, nil
 	}

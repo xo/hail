@@ -9,6 +9,9 @@ func withID(info fs.FileInfo, _ string, _ bool) fs.FileInfo {
 	return info
 }
 
+// withFileID returns info, as withID.
+func withFileID(info fs.FileInfo, _ File) fs.FileInfo { return info }
+
 // plainInfo returns info.
 func plainInfo(info fs.FileInfo) fs.FileInfo {
 	return info

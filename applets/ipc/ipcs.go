@@ -9,9 +9,11 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/xo/hail/applet"
+	"github.com/xo/hail/internal/numeric"
 	"github.com/xo/ox"
 )
 
@@ -48,6 +50,8 @@ type lister struct {
 	loc      *time.Location
 	names    map[int64]string
 	groups   map[int64]string
+	// signs gives the decimal sign of a size.
+	signs func() numeric.Locale
 }
 
 // runIpcs runs ipcs.
@@ -59,7 +63,7 @@ func runIpcs(ctx context.Context, inv *applet.Invocation) applet.Result {
 func ipcs(ctx context.Context, inv *applet.Invocation, pageSize uint64) applet.Result {
 	var msg, shm, sem, hasID bool
 	var idArg string
-	l := &lister{inv: inv, pageSize: pageSize}
+	l := &lister{inv: inv, pageSize: pageSize, signs: sync.OnceValue(inv.Numbers)}
 	form := func(f int) func(*ox.Context) error {
 		return func(*ox.Context) error {
 			l.form = f
@@ -105,6 +109,12 @@ func ipcs(ctx context.Context, inv *applet.Invocation, pageSize uint64) applet.R
 	}
 	l.loc = inv.Zone()
 	l.out = bufio.NewWriter(inv.Stdout)
+	_, err := readObjects(inv.Host.Procs, applet.IPCQueue)
+	unsupported := errors.Is(err, errors.ErrUnsupported)
+	if unsupported && !hasID {
+		inv.Errorf("%s", errNoObjects("objects of System V IPC"))
+		return applet.Exit(1)
+	}
 	if hasID {
 		id, ok := parseID(inv, idArg)
 		if !ok {
@@ -123,6 +133,10 @@ func ipcs(ctx context.Context, inv *applet.Invocation, pageSize uint64) applet.R
 		}
 		if n != 1 {
 			inv.Errorf("when using an ID, a single resource must be specified")
+			return applet.Exit(1)
+		}
+		if unsupported {
+			inv.Errorf("%s", errNoObjects("objects of System V IPC"))
 			return applet.Exit(1)
 		}
 		l.details(ctx, kind, id)
@@ -366,11 +380,16 @@ func (l *lister) shortTime(t int64) string {
 
 // readNumbers reads the numbers of the file name of /proc/sys/kernel.
 func (l *lister) readNumbers(name string) []uint64 {
+	return l.numbers("sys/kernel/" + name)
+}
+
+// numbers reads the numbers of the file name of /proc.
+func (l *lister) numbers(name string) []uint64 {
 	var nums []uint64
 	if l.inv.Host.Procs == nil {
 		return nil
 	}
-	buf, err := l.inv.Host.Procs.ReadFile(0, "sys/kernel/"+name)
+	buf, err := l.inv.Host.Procs.ReadFile(0, name)
 	if err != nil {
 		return nil
 	}
@@ -458,15 +477,22 @@ func (l *lister) summary(kind applet.IPCKind) {
 		}
 	case applet.IPCShared:
 		var pages, rss, swap uint64
+		counted := true
 		for _, o := range objs {
+			if _, ok := o["rss"]; !ok {
+				counted = false
+			}
 			pages += (o.unum("size") + l.pageSize - 1) / l.pageSize
 			rss += o.unum("rss") / l.pageSize
 			swap += o.unum("swap") / l.pageSize
 		}
 		fmt.Fprintf(w, "segments allocated %d\n", len(objs))
 		fmt.Fprintf(w, "pages allocated %d\n", pages)
-		fmt.Fprintf(w, "pages resident  %d\n", rss)
-		fmt.Fprintf(w, "pages swapped   %d\n", swap)
+		if counted {
+			// macOS and the BSD systems do not count these pages.
+			fmt.Fprintf(w, "pages resident  %d\n", rss)
+			fmt.Fprintf(w, "pages swapped   %d\n", swap)
+		}
 		w.WriteString("Swap performance: 0 attempts\t 0 successes\n")
 	default:
 		var sems uint64
@@ -500,7 +526,8 @@ func (l *lister) details(ctx context.Context, kind applet.IPCKind, id int64) {
 		fmt.Fprintf(w, "uid=%d\tgid=%d\tcuid=%d\tcgid=%d\tmode=%#o\n", o.num("uid"), o.num("gid"), o.num("cuid"), o.num("cgid"), mode&0o777)
 		// ipcs takes qbytes from IPC_STAT, and shows 0 when that fails,
 		// as it does for a queue that the user cannot read.
-		var qbytes uint64
+		// macOS and the BSD systems list qbytes with the queue.
+		qbytes := o.unum("qbytes")
 		if q, ok := l.inv.Host.IPC.(applet.QueueBytesReader); ok {
 			if n, err := q.QueueBytes(int(id)); err == nil {
 				qbytes = n
@@ -549,7 +576,7 @@ func (l *lister) details(ctx context.Context, kind applet.IPCKind, id int64) {
 }
 
 // human returns the size n with a unit and with the decimal sign of the locale.
-func (l *lister) human(n uint64) string { return l.inv.Numbers().Swap(human(n)) }
+func (l *lister) human(n uint64) string { return l.signs().Swap(human(n)) }
 
 // human returns the size n with a unit of one letter, as util-linux writes
 // it: 1000B, 12K, 1.5M.

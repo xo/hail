@@ -733,6 +733,14 @@ applets:
     package: chmod
     suites: [coreutils, toybox]
     reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
+  - name: choom
+    lists: [other]
+    tier: Wrapper
+    browser: false
+    reference: util-linux
+    package: choom
+    suites: [util-linux]
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier G). It reads and sets the score of a process for the OOM killer of Linux (W332)."
   - name: chown
     lists: [coreutils, busybox]
     tier: "2"
@@ -795,6 +803,14 @@ applets:
     package: cmp
     suites: [diffutils, busybox, toybox]
     reason: "Byte streams. `rev` follows util-linux."
+  - name: col
+    lists: [other]
+    tier: "1"
+    reference: util-linux
+    package: col
+    job: stdin
+    suites: [util-linux]
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier G). A filter that takes the reverse line feeds out of a text (W332)."
   - name: colrm
     lists: [other]
     tier: "1"
@@ -1424,6 +1440,13 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "The start and the end of the system, and its first process."
+  - name: hardlink
+    lists: [other]
+    tier: "3"
+    reference: util-linux
+    package: hardlink
+    suites: [util-linux]
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier G). It replaces copies of a file with links. It compares the whole contents again before each link, and puts the link in place with a rename (W332)."
   - name: hd
     lists: [busybox]
     tier: "2"
@@ -1614,6 +1637,14 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Network clients and setup tools that are obsolete, rare, or differ between distributions."
+  - name: ipcmk
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: util-linux
+    package: ipc
+    suites: [util-linux]
+    reason: "It makes the objects of System V IPC on Linux, macOS and the BSD systems, and the POSIX objects on Linux. It is in the package of `ipcs`."
   - name: ipcrm
     lists: [busybox]
     tier: "2"
@@ -1869,6 +1900,22 @@ applets:
     package: lscpu
     suites: [util-linux]
     reason: "The processors, from `/proc/cpuinfo` and `/sys`, in the summary, the tables and the JSON of util-linux."
+  - name: lsipc
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: util-linux
+    package: ipc
+    suites: [util-linux]
+    reason: "The objects that `ipcs` reads, and the POSIX objects of Linux, in the tables and the JSON of util-linux. It is in the package of `ipcs`."
+  - name: lslocks
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: util-linux
+    package: lslocks
+    suites: [util-linux]
+    reason: "The locks of files, from `/proc/locks` of Linux and a parameter of the kernel of FreeBSD. The other systems give no program a list of locks."
   - name: lsmem
     lists: [other]
     tier: "3"
@@ -1987,6 +2034,13 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "SELinux, which needs libselinux and a policy. `chcon` and `runcon` have their own row."
+  - name: mcookie
+    lists: [other]
+    tier: "2"
+    reference: util-linux
+    package: mcookie
+    suites: [util-linux]
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier G). It prints 128 random bits, mixed with the contents of the files of -f (W332)."
   - name: md5sum
     lists: [coreutils, busybox]
     tier: "1"
@@ -2142,6 +2196,13 @@ applets:
     package: mv
     suites: [coreutils, busybox, toybox]
     reason: "Sparse files, reflinks, hard links, owners, times, extended attributes, `--backup`, the same file twice, and `mv` across file systems. `install -s` runs `strip`."
+  - name: namei
+    lists: [other]
+    tier: "2"
+    reference: util-linux
+    package: namei
+    suites: [util-linux]
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier G). It walks each path one name at a time, and reads each symbolic link itself (W332)."
   - name: nameif
     lists: [busybox]
     tier: Out
@@ -2354,6 +2415,15 @@ applets:
     package: pidof
     suites: [procps-ng, busybox, toybox]
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
+  - name: pidwait
+    lists: [other]
+    tier: "2"
+    browser: false
+    reference: procps-ng
+    package: pgrep
+    job: always
+    suites: [procps-ng]
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier G). It finds processes as pgrep does, and waits for their end as waitpid does (W332)."
   - name: ping
     lists: [busybox]
     tier: "3"
@@ -2436,6 +2506,14 @@ applets:
     package: printf
     suites: [coreutils, busybox, toybox]
     reason: "The builtins of hail stay. The applets follow GNU, which differs: GNU `[ --help` prints help, and GNU `echo` reads `POSIXLY_CORRECT`."
+  - name: prlimit
+    lists: [other]
+    tier: Wrapper
+    browser: false
+    reference: util-linux
+    package: prlimit
+    suites: [util-linux]
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier G). It runs a program with limits through the runner, as the shell does after ulimit. The limits of another process need prlimit(2) of Linux (W332)."
   - name: ps
     lists: [busybox]
     tier: "3"
@@ -3219,6 +3297,14 @@ applets:
     job: stdin
     suites: [coreutils, busybox, toybox]
     reason: "Byte streams. Upstream `cut`, `tr`, `expand` and `unexpand` count bytes. `wc -m` and `wc -L` count characters in UTF-8 only. `uniq -i` follows the C locale."
+  - name: tracepath
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: iputils
+    package: tracepath
+    job: always
+    reason: "The path to a host and its largest packet, with no root on Linux, macOS and Windows. `traceroute` stays out."
   - name: traceroute
     lists: [busybox]
     tier: Out
@@ -3336,6 +3422,14 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "The start and the end of the system, and its first process."
+  - name: ul
+    lists: [other]
+    tier: "2"
+    reference: util-linux
+    package: ul
+    job: stdin
+    suites: [util-linux]
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier G). A filter that turns underscores and backspaces into the strings of the terminal, from terminfo (W332)."
   - name: umount
     lists: [busybox]
     tier: "3"
@@ -3472,6 +3566,14 @@ applets:
     lists: [busybox]
     tier: Out
     reason: Commands of BusyBox only. A script for a host does not use them.
+  - name: utmpdump
+    lists: [other]
+    tier: "3"
+    browser: false
+    reference: util-linux
+    package: utmpdump
+    suites: [util-linux]
+    reason: "It writes the records of logins of each system as text, and makes the records of Linux from that text. It reads them as `last` does."
   - name: uudecode
     lists: [busybox]
     tier: "2"
@@ -3549,6 +3651,15 @@ applets:
     package: uptime
     suites: [procps-ng]
     reason: "The sessions of systemd-logind, or the utmp file when systemd-logind has none, and `/proc`, with the format of procps-ng."
+  - name: waitpid
+    lists: [other]
+    tier: "2"
+    browser: false
+    reference: util-linux
+    package: waitpid
+    job: always
+    suites: [util-linux]
+    reason: "The maintainer chose it on 2026-12-28 (W321, tier G). It waits for processes that are not its children, with a pidfd on Linux, a kqueue on macOS and the BSD systems, and a handle on Windows (W332)."
   - name: wall
     lists: [busybox]
     tier: Out

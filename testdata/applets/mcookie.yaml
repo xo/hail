@@ -1,0 +1,9 @@
+# The cases of the applet mcookie (D51). internal/cmd/appletgolden records the
+# answers of mcookie of util-linux to them in golden/mcookie.yaml. A cookie is
+# random, so a case here fails before it. mcookie_test.go checks the cookie.
+cases:
+  - {name: a bad size, args: [mcookie, -m, x]}
+  - {name: a negative size, args: [mcookie, -m, "-1"]}
+  - {name: a size out of range, args: [mcookie, --max-size, "99999999999999999999"]}
+  - {name: no size, args: [mcookie, -m]}
+  - {name: an unknown flag, args: [mcookie, -q]}

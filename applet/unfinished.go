@@ -129,16 +129,39 @@ func (u *unfinished) open(fsys fs.FS, name string, sigs []syscall.Signal, create
 	if len(sigs) == 0 {
 		sigs = endSignals
 	}
-	uf := &unfinishedFile{fsys: fsys, name: name, sigs: sigs}
+	return f, u.add(&unfinishedFile{fsys: fsys, name: name, sigs: sigs}), nil
+}
+
+// add puts f on the list, and returns the function that takes it off. The
+// caller holds mu.
+func (u *unfinished) add(f *unfinishedFile) (done func()) {
 	if u.files == nil {
 		u.files = map[*unfinishedFile]struct{}{}
 	}
-	u.files[uf] = struct{}{}
-	return f, func() {
+	u.files[f] = struct{}{}
+	return func() {
 		u.mu.Lock()
 		defer u.mu.Unlock()
-		delete(u.files, uf)
-	}, nil
+		delete(u.files, f)
+	}
+}
+
+// LinkUnfinishedIn makes newname a new name of the file oldname of fsys, as
+// [vfs.Link] does, for an applet that renames newname over another file. A
+// signal removes the new name until the applet calls done, as
+// [Invocation.OpenUnfinished] says.
+func (inv *Invocation) LinkUnfinishedIn(fsys fs.FS, oldname, newname string) (done func(), err error) {
+	u := inv.unfinished
+	if u == nil {
+		return func() {}, vfs.Link(fsys, oldname, newname) //nolint:wrapcheck // as vfs.Link
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	u.watch()
+	if err := vfs.Link(fsys, oldname, newname); err != nil {
+		return func() {}, err //nolint:wrapcheck // as above
+	}
+	return u.add(&unfinishedFile{fsys: fsys, name: newname, sigs: endSignals}), nil
 }
 
 // watch starts to catch the signals at the first file, so that an applet

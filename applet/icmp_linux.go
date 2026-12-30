@@ -86,7 +86,7 @@ func (c *unixPing) systemOptions(o PingOptions) error {
 		mtu = unix.IP_PMTUDISC_DO
 	case PathMTUWant:
 		mtu = unix.IP_PMTUDISC_WANT
-	case PathMTUProbe:
+	case PathMTUProbe, PathMTUTrace:
 		mtu = unix.IP_PMTUDISC_PROBE
 	case PathMTUDont:
 		mtu = unix.IP_PMTUDISC_DONT
@@ -245,3 +245,6 @@ func systemControl(m unix.SocketControlMessage) (ttl int, kernel time.Time) {
 	}
 	return -1, kernel
 }
+
+// socketMTU returns 0: the part PathPinger finds the MTU of the link.
+func socketMTU(PingOptions, netip.Addr) int { return 0 }

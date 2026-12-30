@@ -45,3 +45,32 @@ type QueueBytesReader interface {
 	// QueueBytes returns msg_qbytes of the queue id, from IPC_STAT.
 	QueueBytes(id int) (uint64, error)
 }
+
+// ObjectMaker is a part IPC that also makes objects of System V IPC, for
+// ipcmk.
+type ObjectMaker interface {
+	// Make makes an object of the kind kind with the key key and the bits
+	// of permission mode, and returns its ID. size is the size of a segment
+	// in bytes, or the number of semaphores of a set. Make fails with EEXIST
+	// when an object has the key.
+	Make(kind IPCKind, key int32, size uint64, mode uint32) (id int, err error)
+}
+
+// PosixIPC is a part IPC of a system that keeps POSIX objects as Linux does:
+// shared memory in /dev/shm, a semaphore NAME in the file sem.NAME there, and
+// message queues in /dev/mqueue. ipcmk makes the objects and lsipc lists them.
+// The name of a queue starts with "/".
+type PosixIPC interface {
+	// MakeQueue makes the message queue name with the bits of permission
+	// mode, or opens the queue that has the name.
+	MakeQueue(name string, mode uint32) error
+	// QueueMessages returns the number of messages in the queue name.
+	QueueMessages(name string) (int64, error)
+}
+
+// The bits that a call which makes an object takes with the permissions.
+// They are the same on every system that has these calls.
+const (
+	ipcCreate    = 0o1000
+	ipcExclusive = 0o2000
+)

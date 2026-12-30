@@ -73,10 +73,18 @@ type Host struct {
 	DiskIO DiskIO
 	// Limits reads the limits of the process, for getconf.
 	Limits Limits
+	// ProcLimits reads and sets the limits of a process, for prlimit.
+	ProcLimits ProcLimits
+	// OOMScores reads and sets how soon the system ends a process when it
+	// has no memory left, for choom. It is nil outside Linux.
+	OOMScores OOMScores
+	// Exits tells when processes end that are no children of the caller, for
+	// waitpid and pidwait.
+	Exits Exits
 	// Privs reads the privileges of the process, for setpriv.
 	Privs Privileges
-	// IPC removes the objects of System V IPC and POSIX message queues,
-	// and reads the counts of semaphores, for ipcs and ipcrm.
+	// IPC makes and removes the objects of System V IPC and of POSIX IPC,
+	// and reads the counts of semaphores, for ipcs, ipcrm, ipcmk and lsipc.
 	IPC IPC
 	// NetConfig reads and changes the links, the addresses, the routes,
 	// the neighbors and the rules of routing, for ip.
@@ -88,7 +96,7 @@ type Host struct {
 	Sockets Sockets
 	// SocketTable lists the sockets of the system, for ss and netstat.
 	SocketTable SocketTable
-	// Pinger sends echo requests of ICMP, for ping and mtr.
+	// Pinger sends echo requests of ICMP, for ping, mtr and tracepath.
 	Pinger Pinger
 	// NameServers gives the servers of DNS of the system. It is nil where
 	// /etc/resolv.conf names them.

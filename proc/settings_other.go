@@ -39,6 +39,8 @@ func checkSettings(s *Settings) error {
 		setting = SettingGID
 	case s.SetUID:
 		setting = SettingUID
+	case s.SetOOMScore:
+		setting = SettingOOMScore
 	case s.Privs != nil:
 		setting = s.Privs.first()
 	}

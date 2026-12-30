@@ -1,0 +1,24 @@
+# The answers of mcookie from util-linux 2.42.4 to the cases in testdata/applets/mcookie.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: mcookie from util-linux 2.42.4
+cases:
+- name: a bad size
+  stdout: ""
+  stderr: "mcookie: failed to parse length: 'x': Invalid argument\n"
+  status: 1
+- name: a negative size
+  stdout: ""
+  stderr: "mcookie: failed to parse length: '-1': Invalid argument\n"
+  status: 1
+- name: a size out of range
+  stdout: ""
+  stderr: "mcookie: failed to parse length: '99999999999999999999': Numerical result out of range\n"
+  status: 1
+- name: no size
+  stdout: ""
+  stderr: "mcookie: option requires an argument -- 'm'\nTry 'mcookie --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "mcookie: invalid option -- 'q'\nTry 'mcookie --help' for more information.\n"
+  status: 1

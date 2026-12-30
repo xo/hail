@@ -1,0 +1,48 @@
+# The answers of choom from util-linux 2.42.4 to the cases in testdata/applets/choom.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: choom from util-linux 2.42.4
+cases:
+- name: no argument
+  stdout: ""
+  stderr: "choom: no PID or COMMAND specified\nTry 'choom --help' for more information.\n"
+  status: 1
+- name: a value alone
+  stdout: ""
+  stderr: "choom: no PID or COMMAND specified\nTry 'choom --help' for more information.\n"
+  status: 1
+- name: a command alone
+  stdout: ""
+  stderr: "choom: no OOM score adjust value specified\nTry 'choom --help' for more information.\n"
+  status: 1
+- name: a PID and a command
+  stdout: ""
+  stderr: "choom: invalid argument: true\nTry 'choom --help' for more information.\n"
+  status: 1
+- name: a bad PID
+  stdout: ""
+  stderr: "choom: invalid PID argument: 'x'\n"
+  status: 1
+- name: the PID 0
+  stdout: ""
+  stderr: "choom: invalid PID argument: '0': Numerical result out of range\n"
+  status: 1
+- name: a bad value
+  stdout: ""
+  stderr: "choom: invalid adjust argument: 'x'\n"
+  status: 1
+- name: an empty value
+  stdout: ""
+  stderr: "choom: invalid adjust argument: ''\n"
+  status: 1
+- name: a hexadecimal value
+  stdout: ""
+  stderr: "choom: invalid adjust argument: '0x10'\n"
+  status: 1
+- name: a value out of range
+  stdout: ""
+  stderr: "choom: invalid adjust argument: '5000000000000': Numerical result out of range\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "choom: invalid option -- 'Z'\nTry 'choom --help' for more information.\n"
+  status: 1

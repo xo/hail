@@ -1,0 +1,37 @@
+# The cases of the applet ipcmk (D51). internal/cmd/appletgolden records the
+# answers of ipcmk of util-linux to them in golden/ipcmk.yaml. No case makes an
+# object: each fails before it acts. ipcmk_test.go makes objects on a fake host,
+# and live_test.go in namespaces.
+cases:
+  - name: no arguments
+    args: [ipcmk]
+  - name: only a mode
+    args: [ipcmk, -p, "600"]
+  - name: an unknown flag
+    args: [ipcmk, --bogus]
+  - name: an unknown letter
+    args: [ipcmk, -z]
+  - name: a missing size
+    args: [ipcmk, -M]
+  - name: a missing number of semaphores
+    args: [ipcmk, --semaphore]
+  - name: a size that is not a number
+    args: [ipcmk, -M, x]
+  - name: a size with a bad unit
+    args: [ipcmk, -M, 1Q]
+  - name: a size past the limit
+    args: [ipcmk, -M, 99999Y]
+  - name: a POSIX size that is not a number
+    args: [ipcmk, -m, "", -n, x]
+  - name: a number of semaphores that is not a number
+    args: [ipcmk, -S, x]
+  - name: a number of semaphores past the limit
+    args: [ipcmk, -S, "99999999999"]
+  - name: a POSIX segment without a name
+    args: [ipcmk, -m, "10"]
+  - name: a POSIX queue without a name
+    args: [ipcmk, --posix-mqueue]
+  - name: a POSIX semaphore without a name
+    args: [ipcmk, -s]
+  - name: an ambiguous flag
+    args: [ipcmk, --posix]

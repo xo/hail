@@ -23,6 +23,7 @@ import (
 	"github.com/xo/hail/applets/csplit"
 	"github.com/xo/hail/applets/dos2unix"
 	"github.com/xo/hail/applets/gzip"
+	"github.com/xo/hail/applets/hardlink"
 	"github.com/xo/hail/applets/lz4"
 	"github.com/xo/hail/applets/lzip"
 	"github.com/xo/hail/applets/patch"
@@ -48,7 +49,7 @@ import (
 // runs the tests otherwise.
 func TestMain(m *testing.M) {
 	applettest.SignalChild(ar.Ar, brotli.Brotli, bzip2.Bzip2, compress.Compress, csplit.Csplit, dos2unix.Dos2unix,
-		gzip.Gzip, lz4.Lz4, lzip.Lzip, patch.Patch, rar.Rar, sdiff.Sdiff, sed.Sed, sevenzip.SevenZip, sort.Sort,
+		gzip.Gzip, hardlink.Hardlink, lz4.Lz4, lzip.Lzip, patch.Patch, rar.Rar, sdiff.Sdiff, sed.Sed, sevenzip.SevenZip, sort.Sort,
 		split.Split, sshkeygen.SSHKeygen, tic.Tic, vidir.Vidir, vipe.Vipe, xz.Xz, zip.Zip, zrun.Zrun, zstd.Zstd, zwrap.Zcmp)
 	os.Exit(m.Run())
 }
@@ -148,6 +149,15 @@ func TestSignalRemoves(t *testing.T) {
 			c.Run(t)
 		})
 	}
+}
+
+// TestSignalRemovesLink makes sure that a signal removes the second name that
+// hardlink gave a file, and leaves both files.
+func TestSignalRemovesLink(t *testing.T) {
+	applettest.SignalCase{
+		Cmd: hardlink.Hardlink, Args: []string{"-q", "-c", "f", "g"},
+		Files: map[string]string{"f": text, "g": text}, Step: applettest.AfterLink,
+	}.Run(t)
 }
 
 // TestSignalLeavesEdited makes sure that a signal leaves the file of vidir

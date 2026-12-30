@@ -2,6 +2,7 @@ package interp
 
 import (
 	"context"
+	"errors"
 	"io"
 	"io/fs"
 	"os"
@@ -334,7 +335,8 @@ func (s *Shell) appletHost() applet.Host {
 		h.System = s.fam.system
 	}
 	if len(s.limits) > 0 {
-		h.Limits = shellLimits{set: s.limits, system: h.Limits}
+		l := shellLimits{set: s.limits, system: h.Limits, procs: h.ProcLimits}
+		h.Limits, h.ProcLimits = l, l
 	}
 	return h
 }
@@ -345,6 +347,7 @@ func (s *Shell) appletHost() applet.Host {
 type shellLimits struct {
 	set    map[byte]rlimit
 	system applet.Limits
+	procs  applet.ProcLimits
 }
 
 // Limit returns the soft limit of the resource r.
@@ -353,6 +356,27 @@ func (l shellLimits) Limit(r applet.Resource) (uint64, error) {
 		return v.soft, nil
 	}
 	return l.system.Limit(r)
+}
+
+// ProcLimit returns the limits of the resource r. The process of the shell has
+// the limits of ulimit too, for an applet that names it by $$.
+func (l shellLimits) ProcLimit(pid int, r applet.Resource) (soft, hard uint64, err error) {
+	if v, ok := l.set[byte(r)]; ok && (pid == 0 || pid == os.Getpid()) {
+		return v.soft, v.hard, nil
+	}
+	return l.procs.ProcLimit(pid, r)
+}
+
+// errShellLimit is the error of a limit that ulimit set, and that hail gives to
+// each program that it starts.
+var errShellLimit = errors.New("only ulimit can change a limit that it set in the shell")
+
+// SetProcLimit sets the limits of the process pid.
+func (l shellLimits) SetProcLimit(pid int, r applet.Resource, soft, hard uint64) error {
+	if _, ok := l.set[byte(r)]; ok && pid == os.Getpid() {
+		return errShellLimit
+	}
+	return l.procs.SetProcLimit(pid, r, soft, hard)
 }
 
 // hostName returns the name of the host: the one of Config.System when it

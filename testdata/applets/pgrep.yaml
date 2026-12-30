@@ -62,9 +62,10 @@ cases:
   - name: a terminal that does not exist
     skipos: *noprocs
     args: [pgrep, -t, nosuchtty]
+  # A process that ends has the state X for a moment.
   - name: a state that no process has
     skipos: *noprocs
-    args: [pgrep, -r, X]
+    args: [pgrep, -r, Q]
   - name: older with letters
     skipos: *noprocs
     args: [pgrep, -O, 1x, nosuchprocess]

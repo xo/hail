@@ -80,8 +80,9 @@ func Parse(t testing.TB, text string) *vfs.Mem {
 		case line == "" || line[0] == '#':
 		case len(f) == 3 && f[0] == "--" && f[2] == "--":
 			block = f[1]
-		case len(f) == 3 && f[1] == "->":
-			check(mem.Symlink(f[2], above(f[0])))
+		case len(f) > 2 && f[1] == "->":
+			_, target, _ := strings.Cut(line, " -> ")
+			check(mem.Symlink(target, above(f[0])))
 		case len(f) > 1 && f[1] == "=":
 			b, err := hex.DecodeString(strings.Join(f[2:], ""))
 			check(err)

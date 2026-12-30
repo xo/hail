@@ -58,10 +58,7 @@ func (systemIPC) Semaphore(id, num int) (Semaphore, error) {
 
 // UnlinkQueue calls mq_unlink, which takes the name without its "/".
 func (systemIPC) UnlinkQueue(name string) error {
-	if !strings.HasPrefix(name, "/") {
-		return syscall.EINVAL
-	}
-	p, err := unix.BytePtrFromString(name[1:])
+	p, err := queueName(name)
 	if err != nil {
 		return err
 	}
@@ -103,4 +100,74 @@ func msgStat(id int, buf *[64]uint64) syscall.Errno {
 		_, _, errno = unix.Syscall(unix.SYS_MSGCTL, uintptr(id), ipcStat, p)
 	}
 	return errno
+}
+
+// Make calls msgget, semget or shmget.
+func (systemIPC) Make(kind IPCKind, key int32, size uint64, mode uint32) (int, error) {
+	var id uintptr
+	var errno syscall.Errno
+	k, flags := uintptr(uint32(key)), uintptr(mode|ipcCreate|ipcExclusive)
+	switch kind {
+	case IPCQueue:
+		id, _, errno = unix.Syscall(unix.SYS_MSGGET, k, flags, 0)
+	case IPCSemaphores:
+		id, _, errno = unix.Syscall(unix.SYS_SEMGET, k, uintptr(size), flags)
+	default:
+		if uint64(uintptr(size)) != size {
+			return 0, syscall.EINVAL
+		}
+		id, _, errno = unix.Syscall(unix.SYS_SHMGET, k, uintptr(size), flags)
+	}
+	if errno != 0 {
+		return 0, errno
+	}
+	return int(int32(id)), nil
+}
+
+// queueName returns the name of a POSIX queue as the calls of the kernel
+// take it, without its "/".
+func queueName(name string) (*byte, error) {
+	if !strings.HasPrefix(name, "/") {
+		return nil, syscall.EINVAL
+	}
+	return unix.BytePtrFromString(name[1:])
+}
+
+// openQueue calls mq_open for the queue name.
+func openQueue(name string, flags int, mode uint32) (int, error) {
+	p, err := queueName(name)
+	if err != nil {
+		return -1, err
+	}
+	fd, _, errno := unix.Syscall6(unix.SYS_MQ_OPEN, uintptr(unsafe.Pointer(p)), uintptr(flags|unix.O_CLOEXEC), uintptr(mode), 0, 0, 0)
+	if errno != 0 {
+		return -1, errno
+	}
+	return int(fd), nil
+}
+
+// MakeQueue makes the queue with the limits that the system gives a new
+// queue.
+func (systemIPC) MakeQueue(name string, mode uint32) error {
+	fd, err := openQueue(name, unix.O_RDWR|unix.O_CREAT, mode)
+	if err != nil {
+		return err
+	}
+	return unix.Close(fd)
+}
+
+// QueueMessages reads mq_curmsgs, the fourth number of the struct mq_attr.
+func (systemIPC) QueueMessages(name string) (int64, error) {
+	fd, err := openQueue(name, unix.O_RDONLY|unix.O_NONBLOCK, 0)
+	if err != nil {
+		return 0, err
+	}
+	defer unix.Close(fd)
+	// The struct has eight numbers of the type long.
+	var attr [8]int
+	_, _, errno := unix.Syscall(unix.SYS_MQ_GETSETATTR, uintptr(fd), 0, uintptr(unsafe.Pointer(&attr[0])))
+	if errno != 0 {
+		return 0, errno
+	}
+	return int64(attr[3]), nil
 }

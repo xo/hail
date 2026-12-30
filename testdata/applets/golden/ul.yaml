@@ -1,0 +1,180 @@
+# The answers of ul from util-linux 2.42.4 to the cases in testdata/applets/ul.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ul from util-linux 2.42.4
+cases:
+- name: plain text
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+- name: no newline at the end
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+- name: underlined
+  stdout: |
+    [4mab[24m c
+  stderr: ""
+  status: 0
+- name: underlined after the character
+  stdout: |
+    [4mab[24m c
+  stderr: ""
+  status: 0
+- name: bold
+  stdout: |
+    [1mab(B[m c
+  stderr: ""
+  status: 0
+- name: bold and underlined
+  stdout: |
+    [7ma(B[mb
+  stderr: ""
+  status: 0
+- name: a word of underscores
+  stdout: |
+    a_b __
+  stderr: ""
+  status: 0
+- name: superscript and subscript
+  stdout: |
+    x[4m[2m2(B[m y[2m2(B[m
+  stderr: ""
+  status: 0
+- name: superscript on a terminal with it
+  stdout: |
+    x[4m[7m2[m(B y[7m2[m(B
+  stderr: ""
+  status: 0
+- name: another character set
+  stdout: |
+    a[7mb(B[mc
+  stderr: ""
+  status: 0
+- name: tabs
+  stdout: |
+    a       b       [4mc[24m
+  stderr: ""
+  status: 0
+- name: a form feed
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: a carriage return
+  stdout: |
+    [4mabc[24m
+  stderr: ""
+  status: 0
+- name: a reverse line feed
+  stdout: |
+    a
+    
+    [A[Ab
+  stderr: ""
+  status: 0
+- name: an unknown escape
+  stdout: |
+    ok
+  stderr: "ul: unknown escape sequence in input: 33, 172\n"
+  status: 1
+- name: a dumb terminal
+  stdout: |
+    a b
+  stderr: ""
+  status: 0
+- name: a terminal that overstrikes
+  stdout: ""
+  stdout64: YSBiDV8gYg0gIGINICBiCg==
+  stderr: ""
+  status: 0
+- name: a terminal with an underline character
+  stdout: |
+    a b
+  stderr: ""
+  status: 0
+- name: the option -i
+  stdout: |
+    a b c
+    _ !
+  stderr: ""
+  status: 0
+- name: the option -i on a dumb terminal
+  stdout: |
+    a b c
+    _ !
+  stderr: ""
+  status: 0
+- name: the terminal of TERM
+  stdout: |
+    [4ma[24m
+  stderr: ""
+  status: 0
+- name: an unknown terminal of TERM
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: an empty TERM
+  stdout: |
+    a
+  stderr: ""
+  status: 0
+- name: no TERM
+  stdout: |
+    a
+  stderr: "ul: trouble reading terminfo\n"
+  status: 0
+- name: an unknown terminal
+  stdout: |
+    a
+  stderr: "ul: terminal `nosuch' is not known, defaulting to `dumb'\n"
+  status: 0
+- name: a second name of the option
+  stdout: |
+    [4ma[24m
+  stderr: ""
+  status: 0
+- name: files
+  stdout: |
+    [4ma[24m
+    [1mb(B[m
+  stderr: ""
+  status: 0
+  files:
+  - path: f
+    data: |
+      _a
+    mode: "644"
+  - path: g
+    data: |
+      bb
+    mode: "644"
+- name: a missing file
+  stdout: |
+    [4ma[24m
+  stderr: "ul: cannot open nope: No such file or directory\n"
+  status: 1
+  files:
+  - path: f
+    data: |
+      _a
+    mode: "644"
+- name: UTF-8
+  stdout: |
+    [4mé[24m [4m漢[24m [1mé(B[m
+  stderr: ""
+  status: 0
+- name: bytes that are not UTF-8
+  stdout: |
+    a
+  stderr: "ul: fgetwc() failed: Invalid or incomplete multibyte or wide character\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "ul: invalid option -- 'Z'\nTry 'ul --help' for more information.\n"
+  status: 1

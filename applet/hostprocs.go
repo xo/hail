@@ -157,6 +157,12 @@ type procSource interface {
 	ttyName(tty uint64) (string, bool)
 }
 
+// ipcSource is a procSource of a system that has System V IPC.
+type ipcSource interface {
+	// ipcFile returns the file name of ipcFiles.
+	ipcFile(name string) ([]byte, error)
+}
+
 // snapshotAge is how long a process of the last list answers a read.
 const snapshotAge = time.Second
 
@@ -473,6 +479,12 @@ func (h *hostProcs) readTTYs(dir string) {
 
 // readSystem returns the file name of /proc itself.
 func (h *hostProcs) readSystem(name string) ([]byte, error) {
+	if _, ok := ipcFiles[name]; ok {
+		if src, ok := h.src.(ipcSource); ok {
+			return src.ipcFile(name)
+		}
+		return nil, &fs.PathError{Op: "open", Path: procPath(0, name), Err: unsupported}
+	}
 	switch name {
 	case "uptime", "loadavg", "meminfo", "stat", "vmstat", "sys/kernel/pid_max":
 	default:

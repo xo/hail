@@ -1,0 +1,726 @@
+# The answers of tracepath from iputils 20250605 to cases.yaml, which the flag
+# -record writes. Do not edit.
+- name: three hops
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 3 size 1500 port 44447
+- name: three hops with names
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  a-router-with-a-name-that-is-longer-than-its-column.example########## "
+  - " 1:  a-router-with-a-name-that-is-longer-than-its-column.example########## "
+  - " 2:  two.example################################################## "
+  - " 3:  target.example############################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 3 size 1500 port 44447
+- name: names and addresses
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  a-router-with-a-name-that-is-longer-than-its-column.example (10.0.1.2)########## "
+  - " 1:  a-router-with-a-name-that-is-longer-than-its-column.example (10.0.1.2)########## "
+  - " 2:  two.example (10.0.2.2)####################################### "
+  - " 3:  target.example (10.9.0.3)#################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 3 size 1500 port 44447
+- name: addresses and names
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2 (a-router-with-a-name-that-is-longer-than-its-column.example)########## "
+  - " 1:  10.0.1.2 (a-router-with-a-name-that-is-longer-than-its-column.example)########## "
+  - " 2:  10.0.2.2 (two.example)####################################### "
+  - " 3:  10.9.0.3 (target.example)#################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 3 size 1500 port 44447
+- name: a port
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 5000
+  - ttl 1 size 1500 port 5001
+  - ttl 2 size 1500 port 5002
+  - ttl 3 size 1500 port 5003
+- name: a port after the host
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 5000
+  - ttl 1 size 1500 port 5001
+  - ttl 2 size 1500 port 5002
+  - ttl 3 size 1500 port 5003
+- name: the port 0
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 3 size 1500 port 44447
+- name: the last port
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  send failed"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 65534
+  - ttl 1 size 1500 port 65535
+- name: a size
+  stdout:
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1000 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1000 port 44444
+  - ttl 2 size 1000 port 44445
+  - ttl 3 size 1000 port 44446
+- name: the smallest size
+  stdout:
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 29 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 29 port 44444
+  - ttl 2 size 29 port 44445
+  - ttl 3 size 29 port 44446
+- name: a size that no packet has
+  stdout:
+  - " 1:  send failed"
+  - "     Resume: pmtu 2147483647 "
+  status: 0
+- name: too many hops
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - "     Too many hops: pmtu 1500"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: no hops
+  stdout:
+  - "     Too many hops: pmtu 65535"
+  - "     Resume: pmtu 65535 "
+  status: 0
+- name: a smaller link
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.1.2##################################################### pmtu 1400"
+  - " 2:  10.0.2.2##################################################### "
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1400 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 2 size 1400 port 44447
+  - ttl 3 size 1400 port 44448
+- name: two smaller links
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.1.2##################################################### pmtu 1400"
+  - " 2:  10.0.2.2##################################################### "
+  - " 3:  10.0.2.2##################################################### pmtu 1300"
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1300 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 2 size 1400 port 44447
+  - ttl 3 size 1400 port 44448
+  - ttl 3 size 1300 port 44449
+- name: a router that names the size of the packet
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### pmtu 1500"
+  - " 3:  10.0.2.2##################################################### pmtu 1500"
+  - " 4:  10.0.2.2##################################################### pmtu 1500"
+  - "     Too many hops: pmtu 1500"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 3 size 1500 port 44447
+  - ttl 4 size 1500 port 44448
+- name: a router that names more than the link takes
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.1.2##################################################### pmtu 1600"
+  - " 2?: [LOCALHOST]                      pmtu 1500"
+  - " 2:  10.0.1.2##################################################### pmtu 1600"
+  - " 3?: [LOCALHOST]                      pmtu 1500"
+  - " 3:  10.9.0.3##################################################### reached"
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 2 size 1500 port 44447
+  - ttl 3 size 1500 port 44448
+  - ttl 3 size 1500 port 44449
+- name: a router that names no size at all
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.1.2##################################################### pmtu 20"
+  - " 2:  send failed"
+  - "     Resume: pmtu 20 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: a path back with more hops
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### asymm  3 "
+  - " 1:  10.0.1.2##################################################### asymm  3 "
+  - " 2:  10.0.2.2##################################################### asymm  5 "
+  - " 3:  10.0.3.2##################################################### "
+  - " 4:  10.0.4.2##################################################### asymm 127 "
+  - " 5:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1500 hops 5 back 4 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 3 size 1500 port 44447
+  - ttl 4 size 1500 port 44448
+  - ttl 5 size 1500 port 44449
+- name: a router that does not answer
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  no reply"
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 2 size 1500 port 44447
+  - ttl 2 size 1500 port 44448
+  - ttl 3 size 1500 port 44449
+- name: no answer at all
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  no reply"
+  - "     Too many hops: pmtu 1500"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 1 size 1500 port 44446
+  - ttl 1 size 1500 port 44447
+- name: a second try
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 2 size 1500 port 44447
+  - ttl 3 size 1500 port 44448
+- name: two answers
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### asymm  5 "
+  - " 2?: 10.0.22.2                                           asymm 15 "
+  - " 3:  10.9.0.3##################################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 3 size 1500 port 44447
+- name: a program on the port
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2?: reply received 8)"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 0
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### !N"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 1
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### !H"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 1 of the first router
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### !H"
+  - " 1:  10.0.1.2##################################################### !H"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+- name: code 2
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - "     Resume: pmtu 1500 "
+  stderr:
+  - "tracepath: NET ERROR: Protocol not available"
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 5
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - "     Resume: pmtu 1500 "
+  stderr:
+  - "tracepath: NET ERROR: Operation not supported"
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 6
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### !N"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 7
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - "     Resume: pmtu 1500 "
+  stderr:
+  - "tracepath: NET ERROR: Host is down"
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 8
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### "
+  - "     Resume: pmtu 1500 "
+  stderr:
+  - "tracepath: NET ERROR: Machine is not on the network"
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 9
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### !N"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 10
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### !H"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 11
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### !N"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 12
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### !H"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 13
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### !H"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 14
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### !H"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 15
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### !H"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: a parameter problem
+  stdout:
+  - " 1?: [LOCALHOST]                      pmtu 1500"
+  - " 1:  10.0.1.2##################################################### "
+  - " 1:  10.0.1.2##################################################### "
+  - " 2:  10.0.2.2##################################################### !P"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: three hops of IPv6
+  stdout:
+  - " 1?: [LOCALHOST]############################### pmtu 1500"
+  - " 1:  fd01::2###################################################### "
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd02::2###################################################### "
+  - " 3:  fd09::3###################################################### reached"
+  - "     Resume: pmtu 1500 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 3 size 1500 port 44447
+- name: a size of IPv6
+  stdout:
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd02::2###################################################### "
+  - " 3:  fd09::3###################################################### reached"
+  - "     Resume: pmtu 1300 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 1300 port 4000
+  - ttl 2 size 1300 port 4001
+  - ttl 3 size 1300 port 4002
+- name: the smallest size of IPv6
+  stdout:
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd02::2###################################################### "
+  - " 3:  fd09::3###################################################### reached"
+  - "     Resume: pmtu 49 hops 3 back 3 "
+  status: 0
+  sent:
+  - ttl 1 size 49 port 44444
+  - ttl 2 size 49 port 44445
+  - ttl 3 size 49 port 44446
+- name: a smaller link of IPv6
+  stdout:
+  - " 1?: [LOCALHOST]############################### pmtu 1500"
+  - " 1:  fd01::2###################################################### "
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd01::2###################################################### pmtu 1400"
+  - " 2:  fd02::2###################################################### asymm  6 "
+  - " 3:  fd09::3###################################################### reached"
+  - "     Resume: pmtu 1400 hops 3 back 15 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+  - ttl 2 size 1400 port 44447
+  - ttl 3 size 1400 port 44448
+- name: code 0 of IPv6
+  stdout:
+  - " 1?: [LOCALHOST]############################### pmtu 1500"
+  - " 1:  fd01::2###################################################### "
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd02::2###################################################### !N"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 1 of IPv6
+  stdout:
+  - " 1?: [LOCALHOST]############################### pmtu 1500"
+  - " 1:  fd01::2###################################################### "
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd02::2###################################################### !A"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 2 of IPv6
+  stdout:
+  - " 1?: [LOCALHOST]############################### pmtu 1500"
+  - " 1:  fd01::2###################################################### "
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd02::2###################################################### !H"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 3 of IPv6
+  stdout:
+  - " 1?: [LOCALHOST]############################### pmtu 1500"
+  - " 1:  fd01::2###################################################### "
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd02::2###################################################### !H"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 5 of IPv6
+  stdout:
+  - " 1?: [LOCALHOST]############################### pmtu 1500"
+  - " 1:  fd01::2###################################################### "
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd02::2###################################################### !A"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 6 of IPv6
+  stdout:
+  - " 1?: [LOCALHOST]############################### pmtu 1500"
+  - " 1:  fd01::2###################################################### "
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd02::2###################################################### !A"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: code 7 of IPv6
+  stdout:
+  - " 1?: [LOCALHOST]############################### pmtu 1500"
+  - " 1:  fd01::2###################################################### "
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd02::2###################################################### !P"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: a parameter problem of IPv6
+  stdout:
+  - " 1?: [LOCALHOST]############################### pmtu 1500"
+  - " 1:  fd01::2###################################################### "
+  - " 1:  fd01::2###################################################### "
+  - " 2:  fd02::2###################################################### !P"
+  - "     Resume: pmtu 1500 "
+  status: 0
+  sent:
+  - ttl 1 size 1500 port 44444
+  - ttl 1 size 1500 port 44445
+  - ttl 2 size 1500 port 44446
+- name: a size that is too small
+  stderr:
+  - "tracepath: pktlen must be within: 28 < value <= 2147483647"
+  status: 1
+- name: a size that is too small for IPv6
+  stderr:
+  - "tracepath: pktlen must be within: 48 < value <= 2147483647"
+  status: 1
+- name: a size that is no number
+  stderr:
+  - "tracepath: invalid argument: '0x100'"
+  status: 1
+- name: a size that is too large
+  stderr:
+  - "tracepath: invalid argument: '99999999999': out of range: 0 <= value <= 2147483647"
+  status: 1
+- name: hops that are too many
+  stderr:
+  - "tracepath: invalid argument: '256': out of range: 0 <= value <= 255"
+  status: 1
+- name: hops below zero
+  stderr:
+  - "tracepath: invalid argument: '-1': out of range: 0 <= value <= 255"
+  status: 1
+- name: hops that are no number
+  stderr:
+  - "tracepath: invalid argument: '1k'"
+  status: 1
+- name: a port that is too large
+  stderr:
+  - "tracepath: invalid argument: '65536': out of range: 0 <= value <= 65535"
+  status: 1
+- name: both families
+  stderr:
+  - "tracepath: Only one -4 or -6 option may be specified"
+  status: 2
+- name: an address of the other family
+  stderr:
+  - "tracepath: 10.9.0.3: Address family for hostname not supported"
+  status: 1
+- name: an address of IPv6 for -4
+  stderr:
+  - "tracepath: fd09::3: Address family for hostname not supported"
+  status: 1
+- name: an unknown host
+  stderr:
+  - "tracepath: nohost.example: Name or service not known"
+  status: 1
+- name: an empty host
+  stderr:
+  - "tracepath: : Name or service not known"
+  status: 1

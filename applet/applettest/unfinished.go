@@ -39,6 +39,9 @@ const (
 	AfterWrite Step = "write"
 	// AfterRename is after a rename of a file.
 	AfterRename Step = "rename"
+	// AfterLink is at the first look at a second name that the applet gave a
+	// file. The call that makes the name keeps a signal waiting.
+	AfterLink Step = "link"
 	// BeforeRemove is before the applet removes a file.
 	BeforeRemove Step = "remove"
 	// Never lets the applet run to its end.
@@ -356,6 +359,8 @@ type stepSpace struct {
 	vfs.Namespace
 	step    Step
 	pattern string
+	// linked is the last name that the applet gave a file.
+	linked string
 }
 
 // Resolve implements [vfs.Namespace].
@@ -415,15 +420,27 @@ func (f stepFS) Rename(oldname, newname string) error {
 }
 
 func (f stepFS) Stat(name string) (fs.FileInfo, error)      { return fs.Stat(f.FS, name) }
-func (f stepFS) Lstat(name string) (fs.FileInfo, error)     { return fs.Lstat(f.FS, name) }
 func (f stepFS) ReadLink(name string) (string, error)       { return fs.ReadLink(f.FS, name) }
 func (f stepFS) ReadDir(name string) ([]fs.DirEntry, error) { return fs.ReadDir(f.FS, name) }
 func (f stepFS) Mkdir(name string, perm fs.FileMode) error  { return vfs.Mkdir(f.FS, name, perm) }
 func (f stepFS) Chmod(name string, mode fs.FileMode) error  { return vfs.Chmod(f.FS, name, mode) }
 func (f stepFS) Chown(name string, uid, gid int) error      { return vfs.Chown(f.FS, name, uid, gid) }
 func (f stepFS) Lchown(name string, uid, gid int) error     { return vfs.Lchown(f.FS, name, uid, gid) }
-func (f stepFS) Link(oldname, newname string) error         { return vfs.Link(f.FS, oldname, newname) }
-func (f stepFS) Truncate(name string, size int64) error     { return vfs.Truncate(f.FS, name, size) }
+func (f stepFS) Lstat(name string) (fs.FileInfo, error) {
+	if name == f.s.linked {
+		f.s.at(AfterLink, name)
+	}
+	return fs.Lstat(f.FS, name)
+}
+
+func (f stepFS) Link(oldname, newname string) error {
+	if err := vfs.Link(f.FS, oldname, newname); err != nil {
+		return err
+	}
+	f.s.linked = newname
+	return nil
+}
+func (f stepFS) Truncate(name string, size int64) error { return vfs.Truncate(f.FS, name, size) }
 func (f stepFS) Chtimes(name string, atime, mtime time.Time, follow bool) error {
 	return vfs.Chtimes(f.FS, name, atime, mtime, follow)
 }

@@ -1,0 +1,5 @@
+# A system without a lock.
+-- proc/locks --
+-- end --
+proc/1/comm: init
+proc/self/mountinfo: 20 1 8:2 / / rw - ext4 /dev/sda2 rw

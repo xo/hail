@@ -39,8 +39,12 @@ func SystemHost() Host {
 		CPUs:     hostCPUs{},
 		DiskIO:   hostDiskIO{},
 		Limits:   systemLimits{},
-		Privs:    systemPrivs{},
-		IPC:      systemIPC{},
+		// ProcLimits reads the limits that hail starts a program with.
+		ProcLimits: systemProcLimits{},
+		OOMScores:  hostOOMScores(),
+		Exits:      systemExits{},
+		Privs:      systemPrivs{},
+		IPC:        systemIPC{},
 		// NetConfig speaks rtnetlink on Linux, and reads the routing
 		// socket on macOS and the BSD systems.
 		NetConfig:   systemNetConfig{},

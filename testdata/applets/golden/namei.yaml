@@ -1,0 +1,556 @@
+# The answers of namei from util-linux 2.42.4 to the cases in testdata/applets/namei.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: namei from util-linux 2.42.4
+cases:
+- name: a file
+  stdout: "f: d/f\n d d\n - f\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: slashes and dots
+  stdout: "f: d//f\n d d\n - f\nf: d/./f\n d d\n d .\n - f\nf: d/../d/f\n d d\n d ..\n d d\n - f\nf: ./d/f\n d .\n d d\n - f\nf: d/\n d d\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: a link
+  stdout: "f: ld/f\n l ld -> d\n   d d\n - f\nf: lle\n l lle -> ld/e\n   l ld -> d\n     d d\n   d e\nf: d/lf\n d d\n l lf -> f\n   - f\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: a link and a parent
+  stdout: "f: ld/../d\n l ld -> d\n   d d\n d ..\n d d\nf: lle/..\n l lle -> ld/e\n   l ld -> d\n     d d\n   d e\n d ..\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: a dangling link
+  stdout: "f: dang\n l dang -> nope\n      nope - No such file or directory\nf: dang/x\n l dang -> nope\n      nope - No such file or directory\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: a loop
+  stdout: "f: loop\n l loop -> loop\n   l loop -> loop\n     l loop -> loop\n       l loop -> loop\n         l loop -> loop\n           l loop -> loop\n             l loop -> loop\n               l loop -> loop\n                 l loop -> loop\n                   l loop -> loop\n                     l loop -> loop\n                       l loop -> loop\n                         l loop -> loop\n                           l loop -> loop\n                             l loop -> loop\n                               l loop -> loop\n                                 l loop -> loop\n                                   l loop -> loop\n                                     l loop -> loop\n                                       l loop -> loop\n                                         l loop -> loop\n"
+  stderr: "namei: loop: exceeded limit of symlinks\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: a loop and more
+  stdout: "f: loop/x\n l loop -> loop\n   l loop -> loop\n     l loop -> loop\n       l loop -> loop\n         l loop -> loop\n           l loop -> loop\n             l loop -> loop\n               l loop -> loop\n                 l loop -> loop\n                   l loop -> loop\n                     l loop -> loop\n                       l loop -> loop\n                         l loop -> loop\n                           l loop -> loop\n                             l loop -> loop\n                               l loop -> loop\n                                 l loop -> loop\n                                   l loop -> loop\n                                     l loop -> loop\n                                       l loop -> loop\n                                         l loop -> loop\n"
+  stderr: "namei: loop/x: exceeded limit of symlinks\n"
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: a loop with -n
+  stdout: "f: loop\n l loop -> loop\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: a missing file
+  stdout: "f: nope/x\n    nope - No such file or directory\nf: d/f\n d d\n - f\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: a file as a folder
+  stdout: "f: d/f/x\n d d\n - f\n    x - Not a directory\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: a slash after a file
+  stdout: "f: d/f/\n d d\n - f\nf: slash\n l slash -> d/f/\n   d d\n   - f\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: modes
+  stdout: "f: d/f\n drwxr-xr-x d\n -rwsr-xr-x f\nf: d/g\n drwxr-xr-x d\n -rw-r-Sr-- g\nf: d/e\n drwxr-xr-x d\n drwxrwxrwt e\nf: ld/f\n lrwxrwxrwx ld -> d\n   drwxr-xr-x d\n -rwsr-xr-x f\nf: nope\n             nope - No such file or directory\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: modes in a column
+  stdout: "f: ld/f\nlrwxrwxrwx ld -> d\ndrwxr-xr-x   d\n-rwsr-xr-x f\nf: nope\n            nope - No such file or directory\nf: dang\nlrwxrwxrwx dang -> nope\n              nope - No such file or directory\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: the option -v
+  stdout: "f: ld/f\nl ld -> d\nd   d\n- f\nf: nope\n   nope - No such file or directory\nf: dang\nl dang -> nope\n     nope - No such file or directory\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: the option -n
+  stdout: "f: lle\n l lle -> ld/e\nf: lle/x\n l lle -> ld/e\n    x - No such file or directory\nf: ld/f\n l ld -> d\n - f\n"
+  stderr: ""
+  status: 1
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: a name with a space
+  stdout: "f: space name\n - space name\n"
+  stderr: ""
+  status: 0
+  files:
+  - path: d
+    dir: true
+    mode: "755"
+  - path: d/e
+    dir: true
+    mode: "1777"
+  - path: d/f
+    data: x
+    mode: "4755"
+  - path: d/g
+    data: x
+    mode: "2644"
+  - path: d/lf
+    link: f
+  - path: dang
+    link: nope
+  - path: ld
+    link: d
+  - path: lle
+    link: ld/e
+  - path: loop
+    link: loop
+  - path: slash
+    link: d/f/
+  - path: space name
+    data: x
+    mode: "644"
+  - path: up
+    link: ../w/d
+- name: no path
+  stdout: ""
+  stderr: "namei: pathname argument is missing\nTry 'namei --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "namei: invalid option -- 'Q'\nTry 'namei --help' for more information.\n"
+  status: 1

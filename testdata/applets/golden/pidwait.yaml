@@ -1,0 +1,37 @@
+# The answers of pidwait from procps-ng 4.0.8 to the cases in testdata/applets/pidwait.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: pidwait from procps-ng 4.0.8
+cases:
+- name: no criteria
+  stdout: ""
+  stderr: "pidwait: no matching criteria specified\nTry `pidwait --help' for more information.\n"
+  status: 2
+- name: two patterns
+  stdout: ""
+  stderr: "pidwait: only one pattern can be provided\nTry `pidwait --help' for more information.\n"
+  status: 2
+- name: a bad pattern
+  stdout: ""
+  stderr: "pidwait: regex error: Unmatched ( or \\(\n"
+  status: 2
+- name: no match
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: no match with -e
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: no match, counted
+  stdout: |
+    0
+  stderr: ""
+  status: 1
+- name: an unknown user
+  stdout: ""
+  stderr: "pidwait: invalid user name: nosuchuser\n"
+  status: 2
+- name: a missing file of an ID
+  stdout: ""
+  stderr: "pidwait: Unable to open pidfile: No such file or directory\n"
+  status: 1

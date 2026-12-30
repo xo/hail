@@ -25,7 +25,7 @@ import (
 // process, and runs the tests otherwise.
 func TestMain(m *testing.M) {
 	applettest.SignalChild(secondSignal, ignoredSignal, ownSignal, keepsFile)
-	os.Exit(m.Run())
+	applettest.SelfMain(m)
 }
 
 // say writes a line for the test to the standard error.

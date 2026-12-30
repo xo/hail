@@ -1,0 +1,58 @@
+# A system with a line that lslocks cannot read.
+-- run/scene.stat --
+/mnt/a 1001 0x811 - - - 10 -
+/mnt/b 1002 0x811 - - - 2000 -
+/mnt/c 1003 0x811 - - - 1536 -
+/mnt/e 1004 0x811 - - - 0 -
+/mnt/big 1005 0x811 - - - 5368709120 -
+/mnt/dir 1006 0x811 - - - 40 -
+/mnt/null 777 0x5 - - - 0 -
+-- end --
+etc/passwd: root:x:0:0::/root:/bin/sh
+mnt/a: a
+mnt/b: b
+mnt/c: c
+mnt/e: e
+mnt/big: big
+mnt/null: null
+mnt/dir/
+mnt/gone (deleted): x
+-- proc/self/mountinfo --
+20 1 8:2 / / rw - ext4 /dev/sda2 rw
+21 20 8:17 / /mnt rw,nosuid - ext4 /dev/sdb1 rw
+22 20 0:5 / /with\040blank rw - tmpfs none rw
+-- end --
+proc/1/comm: init
+proc/1/fd/6 -> /mnt/dir
+proc/1/fdinfo/6: pos: 0
+proc/7/comm: a-long-name-of-15
+proc/7/fd/3 -> /mnt/a
+proc/7/fd/12 -> /mnt/c
+-- proc/7/fdinfo/3 --
+pos:	0
+flags:	02
+lock:	1: FLOCK  ADVISORY  READ 7 08:11:1001 0 EOF
+-- end --
+-- proc/7/fdinfo/12 --
+pos:	0
+lock:	1: OFDLCK ADVISORY  WRITE -1 08:11:1003 5 EOF
+-- end --
+proc/8/comm: eight
+proc/8/fd/0 -> /mnt/null
+proc/8/fd/2 -> /mnt/b
+proc/8/fd/10 -> /mnt/big
+proc/9/comm = 61 20 1b 5b 31 6d 0a
+proc/9/fd/5 -> /mnt/c
+-- proc/9/fdinfo/5 --
+lock:	1: OFDLCK ADVISORY  WRITE -1 08:11:1003 5 EOF
+lock:	2: -> FLOCK  ADVISORY  READ 7 08:11:1001 0 EOF
+-- end --
+proc/20/comm: twenty
+proc/20/fd/1 -> /mnt/c
+-- proc/20/fdinfo/1 --
+lock:	1: OFDLCK ADVISORY  WRITE -1 08:11:1003 5 EOF
+-- end --
+proc/21/fd/1 -> /mnt/gone
+-- proc/locks --
+1: FLOCK  ADVISORY  READ 7 <none>:0 0 EOF
+-- end --

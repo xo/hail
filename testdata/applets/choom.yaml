@@ -1,0 +1,16 @@
+# The cases of the applet choom (D51). internal/cmd/appletgolden records the
+# answers of choom of util-linux to them in golden/choom.yaml. The scores differ
+# from host to host, so a case here fails before it reads one. choom_test.go
+# checks the rest.
+cases:
+  - {name: no argument, args: [choom]}
+  - {name: a value alone, args: [choom, -n, "5"]}
+  - {name: a command alone, args: [choom, "true"]}
+  - {name: a PID and a command, args: [choom, -p, "1", "true"]}
+  - {name: a bad PID, args: [choom, -p, x]}
+  - {name: the PID 0, args: [choom, -p, "0"]}
+  - {name: a bad value, args: [choom, -n, x, "true"]}
+  - {name: an empty value, args: [choom, -n, "", "true"]}
+  - {name: a hexadecimal value, args: [choom, -n, "0x10", "true"]}
+  - {name: a value out of range, args: [choom, -n, "5000000000000", "true"]}
+  - {name: an unknown flag, args: [choom, -Z]}

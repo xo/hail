@@ -2,6 +2,7 @@ package applettest
 
 import (
 	"context"
+	"math"
 	"net/netip"
 	"os"
 	"slices"
@@ -12,8 +13,9 @@ import (
 	"github.com/xo/hail/applet"
 )
 
-// PingNet is a network of a test for ping and mtr, with a clock of its own
-// (W256). It is the part Pinger and the part Clock of a host. Its time moves
+// PingNet is a network of a test for ping, mtr and tracepath, with a clock
+// of its own (W256, W333). It is the parts Pinger and Clock of a host, and
+// the part PathPinger of Linux. Its time moves
 // only while the applet waits: Receive moves it to the next answer, to the
 // next event of At, or to the end of the wait. So a run gives the same
 // output each time, and takes no time.
@@ -30,6 +32,9 @@ type PingNet struct {
 	Local netip.Addr
 	// ID is the identifier of the requests.
 	ID int
+	// MTU is the MTU of the link of the host, or 0 for one that the host
+	// does not give.
+	MTU int
 
 	mu     sync.Mutex
 	now    time.Time
@@ -42,8 +47,10 @@ type PingNet struct {
 
 // PingRequest is a request that the applet sent.
 type PingRequest struct {
-	Dst  netip.Addr
-	Seq  uint16
+	Dst netip.Addr
+	Seq uint16
+	// Port is the port of a packet of UDP, and 0 for a request of ICMP.
+	Port int
 	TTL  int
 	Data []byte
 	// At is the time of the request on the clock of the network.
@@ -138,19 +145,40 @@ func (n *PingNet) OpenPing(_ context.Context, o applet.PingOptions) (*applet.Pin
 	if o.ID != 0 {
 		id = o.ID
 	}
-	return &applet.PingSocket{PingConn: &pingConn{n: n, dst: o.Dst}, Local: local, ID: id}, nil
+	return &applet.PingSocket{PingConn: &pingConn{n: n, dst: o.Dst}, Local: local, ID: id, MTU: n.MTU}, nil
+}
+
+// OpenPath opens a socket of UDP of the network, as Linux does.
+func (n *PingNet) OpenPath(ctx context.Context, o applet.PingOptions, port int) (*applet.PingSocket, error) {
+	s, err := n.OpenPing(ctx, o)
+	if err != nil {
+		return nil, err
+	}
+	s.PingConn.(*pingConn).port = port
+	return &applet.PingSocket{PingConn: s.PingConn}, nil
 }
 
 // pingConn is a socket of a [PingNet].
 type pingConn struct {
-	n      *PingNet
-	dst    netip.Addr
+	n   *PingNet
+	dst netip.Addr
+	// port is the port of the first packet of UDP, or 0 for ICMP.
+	port   int
 	closed bool
 }
 
 // Send sends a request, and puts its answers on their way.
 func (c *pingConn) Send(seq uint16, ttl int, data []byte) error {
 	r := PingRequest{Dst: c.dst, Seq: seq, TTL: ttl, Data: slices.Clone(data), At: c.n.Now()}
+	if c.port > 0 {
+		r.Port = c.port + int(seq)
+		if r.Port > math.MaxUint16 {
+			return PingError("sendto", syscall.EINVAL)
+		}
+		if err := c.checkMTU(r); err != nil {
+			return err
+		}
+	}
 	c.n.mu.Lock()
 	c.n.sent = append(c.n.sent, r)
 	c.n.mu.Unlock()
@@ -170,6 +198,27 @@ func (c *pingConn) Send(seq uint16, ttl int, data []byte) error {
 		c.n.add(pingEvent{at: c.n.now.Add(p.After), answer: p.Answer})
 	}
 	return nil
+}
+
+// checkMTU returns the error of a packet of UDP that is larger than the MTU
+// of the link, and puts what the kernel of Linux says about it on its way.
+func (c *pingConn) checkMTU(r PingRequest) error {
+	size := len(r.Data) + 28
+	if c.dst.Is6() {
+		size = len(r.Data) + 48
+	}
+	if c.n.MTU == 0 || size <= c.n.MTU {
+		return nil
+	}
+	a := applet.PingAnswer{Kind: applet.PingUnreachable, Seq: r.Seq, TTL: -1, Info: uint32(c.n.MTU), RTT: -1}
+	if c.dst.Is6() {
+		// Linux names the packet for IPv6 only, so only that has a time.
+		a.RTT = 0
+	}
+	c.n.mu.Lock()
+	defer c.n.mu.Unlock()
+	c.n.add(pingEvent{at: c.n.now, answer: a})
+	return PingError("sendto", syscall.EMSGSIZE)
 }
 
 // eventWait is how long an act of the test has to end the wait.

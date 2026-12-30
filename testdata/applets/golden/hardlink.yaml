@@ -1,0 +1,204 @@
+# The answers of hardlink from util-linux 2.42.4 (features: reflink, cryptoapi, ftw_skip_subtree) to the cases in testdata/applets/hardlink.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: "hardlink from util-linux 2.42.4 (features: reflink, cryptoapi, ftw_skip_subtree)"
+cases:
+- name: no path
+  stdout: ""
+  stderr: "hardlink: no directory or file specified\n"
+  status: 1
+- name: a missing file
+  stdout: ""
+  stderr: "hardlink: cannot get realpath: nope: No such file or directory\n"
+  status: 0
+- name: a bad minimum
+  stdout: ""
+  stderr: "hardlink: failed to parse minimum size: 'x': Invalid argument\n"
+  status: 1
+- name: a bad maximum
+  stdout: ""
+  stderr: "hardlink: failed to parse maximum size: 'x': Invalid argument\n"
+  status: 1
+- name: a bad size of a read
+  stdout: ""
+  stderr: "hardlink: failed to parse I/O size: 'x': Invalid argument\n"
+  status: 1
+- name: a bad cache
+  stdout: ""
+  stderr: "hardlink: failed to parse cache size: 'x': Invalid argument\n"
+  status: 1
+- name: a bad mode of reflink
+  stdout: ""
+  stderr: "hardlink: unsupported reflink mode: foo\n"
+  status: 1
+- name: -v and -q
+  stdout: ""
+  stderr: "hardlink: options --verbose and --quiet cannot be combined\n"
+  status: 1
+- name: -q and -v
+  stdout: ""
+  stderr: "hardlink: options --quiet and --verbose cannot be combined\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "hardlink: invalid option -- 'Z'\nTry 'hardlink --help' for more information.\n"
+  status: 1
+- name: files with other modes and times
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: same
+    mode: "644"
+  - path: b
+    data: same
+    mode: "644"
+  - path: c
+    data: same
+    mode: "600"
+  - path: d
+    data: same
+    mode: "640"
+  - path: e
+    data: diff
+    mode: "755"
+- name: only the data
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: same
+    mode: "640"
+  - path: b
+    data: same
+    mode: "640"
+  - path: c
+    data: same
+    mode: "640"
+  - path: d
+    data: same
+    mode: "640"
+  - path: e
+    data: diff
+    mode: "755"
+- name: only the data and the oldest file
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: same
+    mode: "644"
+  - path: b
+    data: same
+    mode: "644"
+  - path: c
+    data: same
+    mode: "644"
+  - path: d
+    data: same
+    mode: "644"
+  - path: e
+    data: diff
+    mode: "755"
+- name: other modes
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: same
+    mode: "644"
+  - path: b
+    data: same
+    mode: "644"
+  - path: c
+    data: same
+    mode: "644"
+  - path: d
+    data: same
+    mode: "640"
+  - path: e
+    data: diff
+    mode: "755"
+- name: other times
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: same
+    mode: "644"
+  - path: b
+    data: same
+    mode: "644"
+  - path: c
+    data: same
+    mode: "600"
+  - path: d
+    data: same
+    mode: "640"
+  - path: e
+    data: diff
+    mode: "755"
+- name: a dry run
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: same
+    mode: "644"
+  - path: b
+    data: same
+    mode: "644"
+  - path: c
+    data: same
+    mode: "600"
+  - path: d
+    data: same
+    mode: "640"
+  - path: e
+    data: diff
+    mode: "755"
+- name: a pattern to leave out
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: same
+    mode: "644"
+  - path: b
+    data: same
+    mode: "644"
+  - path: c
+    data: same
+    mode: "644"
+  - path: d
+    data: same
+    mode: "640"
+  - path: e
+    data: diff
+    mode: "755"
+- name: a pattern to take
+  stdout: ""
+  stderr: ""
+  status: 0
+  files:
+  - path: a
+    data: same
+    mode: "640"
+  - path: b
+    data: same
+    mode: "644"
+  - path: c
+    data: same
+    mode: "600"
+  - path: d
+    data: same
+    mode: "640"
+  - path: e
+    data: diff
+    mode: "755"

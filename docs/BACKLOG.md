@@ -3517,6 +3517,7 @@ The 61 cases in `testdata/applets/awk.yaml` that run pass under Go and
 TinyGo against the answers of GNU awk 5.4.1. Ten more record a difference
 and are skipped. `TestOwnAnswers` checks the messages of the applet where
 it differs.
+
 ## W138. The applet sed, on Go.Sed: Done
 
 The maintainer asked on 2026-12-12 for `sed` as an applet, in
@@ -6390,7 +6391,7 @@ of D47. An applet starts with a row in `applets/manifest.yaml`.
 | D: done (W325) | `tput`, `tset`, `tabs`, `toe`, `infocmp`, `tic` | The programs of ncurses 6.6. `tset` is `reset` under another name. `clear`, `reset` and `less` also use the built-in terminals of `internal/terminals` when no database has the terminal. `captoinfo` and `infotocap` stay out. |
 | E: done (W326) | `chronic`, `ifne`, `pee`, `errno`, `combine`, `isutf8`, `mispipe`, `vipe`, `vidir`, `zrun` | The programs of moreutils. `sponge` and `ts` are applets already. |
 | F: done (W327) | `iconv`, `getconf`, `locale`, `gettext`, `ngettext`, `diff3`, `pv`, `whereis`, `ranlib`, `zipgrep` | Commands that scripts use often. `iconv` needs the tables of the character sets, and their size decides which ones hail holds. |
-| G | `namei`, `mcookie`, `hardlink`, `prlimit`, `choom`, `waitpid`, `pidwait`, `lslocks`, `lsipc`, `ipcmk`, `utmpdump`, `ul`, `col`, `tracepath` | Small tools of util-linux, procps-ng and iputils. `pidwait` belongs to `pgrep`. |
+| G: the first half is done (W332) | `namei`, `mcookie`, `hardlink`, `prlimit`, `choom`, `waitpid`, `pidwait`, `lslocks`, `lsipc`, `ipcmk`, `utmpdump`, `ul`, `col`, `tracepath` | Small tools of util-linux, procps-ng and iputils. `pidwait` belongs to `pgrep`. |
 | H | `rsync`, `parallel` | Two large programs. See below. |
 | I | `getfacl`, `setfacl`, `getcap`, `setcap`, `slabtop`, `lsfd`, `entr`, `inotifywait`, `nm`, `size`, `readelf` | Rights of files, mostly on Linux, and tools that need more work. |
 
@@ -6644,6 +6645,54 @@ Without `set -m`, the job ignores SIGINT and SIGQUIT, so hail starts it through 
 The start of that copy is probably the slow part. Find out what takes the time: the size of the
 binary, the init of its packages, or the check of the binary by macOS. The answers of hail are right,
 and only late.
+
+## W332. The first half of tier G: Done
+
+`namei`, `mcookie`, `hardlink`, `prlimit`, `choom`, `waitpid`, `ul` and `col` of util-linux 2.42.4,
+and `pidwait` of procps-ng 4.0.8, are applets since 2026-12-30 (W321). [APPLETS.md](APPLETS.md) says
+under "The small tools of util-linux" what differs from the references, and what each system has.
+
+New parts of the base:
+
+- `Host.Exits` waits for the end of a process that is no child: with a descriptor of the process on
+  Linux, kqueue on macOS and the BSD systems, and a handle on Windows.
+- `Host.ProcLimits` reads the limits of a process, and sets them on Linux. `ProcAttr.Limits` gives
+  a program limits. An applet in the shell sees the limits of `ulimit`.
+- `Host.OOMScores` and the setting `OOMScore` of `proc` are for `choom`.
+- `Invocation.LinkUnfinishedIn` makes a second name that a signal removes.
+- `vfs.Dedupe` and `vfs.SharesBlocks` share the blocks of two files on Linux.
+- `applettest.SelfRun` runs an applet as a process of its own in a test, and `applettest.Sleeper`
+  is a process to wait for.
+
+`pgrep` and `pkill` now read the standard input for `-F -`. They looked for a file `-` before.
+
+Left out:
+
+- `prlimit --pid` on macOS and the BSD systems, for another process. FreeBSD and NetBSD give
+  the limits of a process through sysctl (`kern.proc.rlimit` and `proc.PID.rlimit`), and hail does
+  not read them yet.
+- `namei -Z`, which needs SELinux.
+- `hardlink --reflink` outside Linux.
+
+## W333. lslocks, lsipc, ipcmk, utmpdump and tracepath: Done
+
+On 2026-12-30 hail got these five applets, the second half of tier G of W321. The first four follow
+util-linux 2.42.4, and `tracepath` follows iputils 20250605. [APPLETS.md](APPLETS.md) says what each one does on
+each system, and what differs from its reference.
+
+- The part `IPC` of the host works on macOS, FreeBSD, NetBSD and OpenBSD now, so `ipcs` and `ipcrm` work there
+  too. It also makes objects, and has the POSIX objects of Linux.
+- `applet.FileLocker` reads the locks of files on FreeBSD.
+- `applet.PathPinger` sends packets of UDP and reads the queue of errors of the socket on Linux.
+- `applets/internal/utmp` has a reader that goes forward through a file and gives each record in its order.
+- `applets/internal/scenetest` runs an applet and its reference on the same canned system.
+- `applets/internal/iputils` holds the reader of numbers of `ping` and `tracepath`.
+
+Left out:
+
+- The locks of files on the systems other than Linux and FreeBSD, which give no list of them.
+- The objects of POSIX IPC outside Linux, which have no list there.
+- `tracepath` for IPv4 on NetBSD and OpenBSD, which cannot set the flag "don't fragment".
 
 ## W338. os.chmod and the mode of a file in Python
 

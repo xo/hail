@@ -1,7 +1,7 @@
-// Package ipc holds the applets ipcs and ipcrm, which follow ipcs and
-// ipcrm of util-linux (D47, D51). Both read the objects of System V IPC in
-// /proc/sysvipc through the part Procs of the host. ipcrm removes them
-// through the part IPC.
+// Package ipc holds the applets ipcs, lsipc, ipcrm and ipcmk, which follow
+// the programs of util-linux (D47, D51). They read the objects of System V IPC
+// in /proc/sysvipc through the part Procs of the host. ipcrm removes them
+// and ipcmk makes them through the part IPC.
 package ipc
 
 import (

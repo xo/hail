@@ -4,6 +4,7 @@ package vfs
 
 import (
 	"io/fs"
+	"os"
 	"path/filepath"
 	"sync"
 	"syscall"
@@ -54,15 +55,31 @@ func (i *idInfo) fileID() ([2]uint64, uint64, bool) {
 			return
 		}
 		defer windows.CloseHandle(h)
-		var d windows.ByHandleFileInformation
-		if windows.GetFileInformationByHandle(h, &d) != nil {
-			return
-		}
-		i.key = [2]uint64{uint64(d.VolumeSerialNumber), uint64(d.FileIndexHigh)<<32 | uint64(d.FileIndexLow)}
-		i.nlink = uint64(d.NumberOfLinks)
-		i.ok = true
+		i.read(h)
 	})
 	return i.key, i.nlink, i.ok
+}
+
+// read reads the key of the file with the handle h.
+func (i *idInfo) read(h windows.Handle) {
+	var d windows.ByHandleFileInformation
+	if windows.GetFileInformationByHandle(h, &d) != nil {
+		return
+	}
+	i.key = [2]uint64{uint64(d.VolumeSerialNumber), uint64(d.FileIndexHigh)<<32 | uint64(d.FileIndexLow)}
+	i.nlink = uint64(d.NumberOfLinks)
+	i.ok = true
+}
+
+// withFileID returns info, the information of the open file f, with its key.
+func withFileID(info fs.FileInfo, f File) fs.FileInfo {
+	file, ok := f.(*os.File)
+	if !ok {
+		return info
+	}
+	i := &idInfo{FileInfo: info}
+	i.once.Do(func() { i.read(windows.Handle(file.Fd())) })
+	return i
 }
 
 // plainInfo returns the information of the os package in info, for

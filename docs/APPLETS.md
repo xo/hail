@@ -171,6 +171,7 @@ The same day `blkid`, `findfs` and `losetup` moved from later to tier 3 (W302).
 On 2026-12-28 the maintainer added ten programs of moreutils to the list `other`:
 `chronic`, `combine`, `errno`, `ifne`, `isutf8`, `mispipe`, `pee`, `vidir`, `vipe`
 and `zrun` (W321, W326).
+On 2026-12-30 `lslocks`, `lsipc`, `ipcmk`, `utmpdump` and `tracepath` followed (W321, W333).
 
 On 2026-12-28 the maintainer chose the commands that scripts use often (W321, tier F):
 `iconv`, `getconf`, `locale`, `gettext`, `ngettext`, `diff3`, `pv`, `whereis`, `ranlib` and
@@ -358,7 +359,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211, W231, W260, W262 to W264, W290, W294, W295 and W325 to W327 add:
+that W203 to W211, W231, W260, W262 to W264, W290, W294, W295, W325 to W327 and W332 and W333 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -396,7 +397,15 @@ that W203 to W211, W231, W260, W262 to W264, W290, W294, W295 and W325 to W327 a
 | `ranlib` | 3 | The symbol table of an archive, with the code of `ar` (W327). |
 | `whereis` | 3 | The folders of each system. "whereis" below lists them (W327). |
 | `zipgrep` | 3 | `grep` on the members of a zip archive. "zipinfo, funzip and zipgrep" below lists what differs (W327). |
+| `lslocks` | 3 | The locks of files on Linux and FreeBSD. "lslocks, lsipc and ipcmk" below says what differs (W333). |
+| `lsipc`, `ipcmk` | 3 | The objects of System V IPC on Linux, macOS and the BSD systems, and those of POSIX IPC on Linux (W333). |
+| `utmpdump` | 3 | The records of logins as text, and back. "utmpdump" below says what differs (W333). |
+| `tracepath` | 3 | The routers and the MTU of the path to a host. "tracepath" below lists what each system has (W333). |
 | `infocmp`, `tabs`, `tic`, `toe`, `tput`, `tset` | 2 | The commands of ncurses 6.6 for the terminal and its database. "The programs of ncurses" below says what is in (W325). |
+| `col`, `ul`, `mcookie` | 1 | Small programs of util-linux. "The small tools of util-linux" below says what differs (W332). |
+| `namei`, `hardlink`, `waitpid` | 2 | The parts of a path, equal files, and the end of a process, in the same section (W332). |
+| `pidwait` | 2 | `pgrep` that waits for the processes that it finds (W332). |
+| `prlimit`, `choom` | Wrapper | The limits and the OOM score of a process or of a program, in the same section (W332). |
 
 ### patch
 
@@ -825,7 +834,7 @@ device once, and the counters come after the output, also after JSON.
 
 ### The filters of lsblk, lsns and findmnt
 
-`-Q EXPR` shows only the rows for which `EXPR` is true (W309). The manual page
+`-Q EXPR` shows only the rows for which `EXPR` is true (W309). `lslocks` has it too (W333). The manual page
 scols-filter(5) of util-linux describes the language. The package
 `applets/internal/smartcols` has it, and util-linux 2.42.4 is the reference. The
 library libsmartcols is under the LGPL, so the code comes from the manual and from
@@ -1016,6 +1025,56 @@ Neither has an answer outside Linux, so each fails there with a message and stat
   there, and `free` shows that number. A summary with one line of three could pass
   for a full answer. `lsmem --sysroot` reads a copy of the files of Linux on
   every system.
+
+### lslocks, lsipc and ipcmk
+
+These follow util-linux 2.42.4 (W333). `lslocks` and `lsipc` have the columns, the options and
+the forms of the output of the reference: the table, `-r`, `-J`, `-n` and the others. "The filters
+of lsblk, lsns and findmnt" above describes `lslocks -Q`. `lsipc` and `ipcmk` are in the package of
+`ipcs`, and use the part `IPC` of the host.
+
+| System | `lslocks` | System V IPC | POSIX IPC |
+| --- | --- | --- | --- |
+| Linux | `/proc/locks` | yes | `lsipc` and `ipcmk` |
+| macOS | a message | yes | a message |
+| FreeBSD | 13.2 and later, from the parameter `kern.lockf` | yes | a message |
+| NetBSD, OpenBSD | a message | yes | a message |
+| Windows, DragonFly BSD, WebAssembly | a message | a message | a message |
+
+A message ends the applet with status 1 (D90). On macOS and the BSD systems, `ipcs` and `ipcrm`
+work too. Before, they were for Linux only. A system that does not count the
+resident pages of shared memory gets no such line in `ipcs -m -u`.
+
+On FreeBSD, a lock of `flock` and a lock of another host name no process, so `lslocks` shows them
+without one.
+
+`lslocks` differs from the reference in these points:
+
+- `-J` with the column `HOLDERS` gives valid JSON. The reference leaves out a colon.
+- A lock belongs to an open file when the device and the inode are the same. The reference compares
+  only the inode for some files, and can show the size or the mode of another file.
+
+`lsipc` differs in these points:
+
+- The group of the creator of shared memory is in `CGID`. The reference shows the user there.
+- `-P` shows the permissions of a message queue as a number too. The reference shows nothing.
+- `-J` names its list when it has no rows. The reference writes an empty name.
+- `-S -N NAME` says that it did not find a semaphore. The reference says "message queue".
+- A column that does not go with the kind of object is an error. The reference shows blanks, and refuses
+  `USEDBYTES` and `MSGS` for a POSIX queue, which has them.
+- Two kinds of object in one command line are an error. The reference mixes the tables.
+- On a narrow terminal, only `COMMAND` gets shorter.
+- A control character in a command line shows as an escape, also in the list of one object (D82).
+- An object that is not there gives a message and status 0, as with the reference.
+
+`ipcmk` makes shared memory (`-M`), a semaphore set (`-S`), a message queue (`-Q`), and on Linux their
+POSIX forms (`-m`, `-s`, `-q` with `-n NAME`). A bad mode gives `failed to parse mode: 'x'`, where the
+reference adds `Success`.
+
+The tests give the applets canned objects, and compare with the answers that the test recorded from
+util-linux with `-record`. For this, `applets/internal/scenetest` runs the reference in a namespace on
+the same files, with a library in place of the calls of the kernel. Other tests make real objects and
+locks on each system, find them, and remove them also when the test fails.
 
 ### lspci, lsusb and lsscsi
 
@@ -1598,6 +1657,87 @@ The applets differ from util-linux in these ways:
   nothing, because only `-C` gives colors.
 - `column` takes `--color` and `--color=` from ox as one empty value, and
   reads the arguments again to tell them apart.
+
+### The small tools of util-linux, and pidwait
+
+`col`, `ul`, `namei`, `mcookie`, `hardlink`, `prlimit`, `choom` and `waitpid` follow util-linux
+2.42.4, and `pidwait` follows procps-ng 4.0.8 (W332).
+
+`col` differs in these ways:
+
+- It keeps the 128 lines that the manual names. The reference keeps 32.
+- The reference loses text that ends in the first column of the first line, and with `-b` the end
+  of a line with a wide character over other text. hail keeps both.
+- A read that fails gives a message and the status 1.
+- hail keeps about a million characters and half lines. A longer line is written in parts, with a
+  message when the text goes back to a part that is written.
+- The manual names the digits 7, 8 and 9 after ESC. The reference reads the bytes 7, 8 and 9 there,
+  and so does hail.
+
+`ul` differs in these ways:
+
+- The reference drops the end of a line after a character over another one, and after a combining
+  mark. hail keeps it.
+- A line of more than 1048576 columns is written in parts. With `-i`, and for a terminal that
+  prints one character over another, such a line is an error.
+
+`namei` follows at most 20 symbolic links in a path, as the reference does, and then says so. A name
+with a control character is escaped on a terminal (D82). `-Z` is out, because it needs SELinux.
+
+`mcookie` takes the random bits from the system, and mixes the files of `-f` into them. A folder for
+`-f` gives a message, where the reference counts 0 bytes of it.
+
+`hardlink` makes files with the same data links of one file. It must not lose data when another
+program changes the tree at the same time, so it does these steps for each file that it replaces:
+
+1. Open both files, and check that they are the files that it found: the same number, size, mode,
+   owner and time.
+2. Compare all of their data again, and check that no time of them changed.
+3. Give the file to keep a second name, `.hardlink-` and a random text, in the folder of the other
+   file. A signal removes this name (W318).
+4. Check both files again.
+5. Swap the two names in one step, and check the file that was swapped out. When another program
+   changed or replaced it, swap it back. Otherwise remove it.
+
+Only a program that has the old file open and writes to it after the last check can lose what it
+writes, as after each rename. Where the system or the file system cannot swap two names, a rename
+takes the place of step 5. A change between the last check and that rename is then lost.
+
+`hardlink` differs from util-linux in these ways:
+
+- `-F` keeps the file of the first tree, and `-c` leaves `-f`, `-d` and `-X` in force, as the
+  manual says. The reference keeps the file of the last tree, and drops these flags.
+- It works on the sizes from the smallest to the largest. The order and the numbers of `-l` differ.
+- A file that it cannot read gives a message. A link that failed does not count as linked. An
+  unknown name for `--method` is an error.
+- `--reflink` works on Linux only, on a file system that can share blocks. On another system,
+  `--reflink=auto` makes links, and `--reflink=always` is an error for each file.
+- Windows gives no owner of a file, so hail asks for `--ignore-owner` or `--content` there.
+
+`prlimit`, `waitpid`, `pidwait` and `choom` differ by system:
+
+| Program | Linux | macOS and the BSD systems | Windows |
+| --- | --- | --- | --- |
+| `prlimit COMMAND` | yes | yes, with the limits that the system has | no limits |
+| `prlimit`, for its own limits | yes | yes | no limits |
+| `prlimit --pid` | yes | only for the process itself, and without a change | no limits |
+| `waitpid`, `pidwait` | with a descriptor of the process | with kqueue | with a handle of the process |
+| `waitpid PID:INODE` | yes, from Linux 6.9 | no | no |
+| `choom` | yes | no | no |
+
+"No" stands for a message and a status that is not 0. DragonFly BSD has no `waitpid` and no `pidwait`.
+
+- `prlimit` writes its table and the text of `--verbose` before the program runs. The reference
+  loses both when its output is a pipe.
+- `prlimit` in the shell shows what `ulimit` set, for a program and for `--pid $$`. Only `ulimit`
+  can change these limits.
+- The runtime of Go raises the soft limit of open files (D35). So `prlimit --nofile=:100 COMMAND`
+  gives the program the soft limit 100 when the limit of hail is larger. The reference refuses a hard
+  limit below the soft limit.
+- `waitpid` reads its numbers in base 10 only.
+- `pidwait -e` writes the names before it waits. The reference writes them to a pipe after the
+  wait. When another process has the ID of one that matched, `pidwait` does not wait for it.
+- `pgrep`, `pkill` and `pidwait` read the IDs from the standard input for `-F -`.
 
 ### curl
 
@@ -2744,6 +2884,28 @@ The applet differs from the reference in these points:
 - A directory and a pipe give an error and status 1, with no line `begins`.
 - An interrupt prints no line about the interrupt.
 
+### utmpdump
+
+`utmpdump` follows util-linux 2.42.4 (W333). It writes the records of a file as text, one line for each,
+and `-r` makes a file from that text. It reads with `applets/internal/utmp`, so it takes the files of
+each system in the two tables above and below, on every system. `-r` makes the records of Linux, and works
+on Linux only, where a record has 384 bytes, or 400 bytes on arm64 and loong64.
+
+`-f` shows the records that come later. It looks at the file once a second.
+
+It differs from the reference in these points:
+
+- `-r` gives a name with blanks inside it, and an ID with fewer than four characters, back as they were.
+  The reference cuts a name at its first blank, and adds blanks to an ID.
+- `-r` refuses a time, a type, a process or an address that does not parse, with the line, and goes on.
+  The reference writes a wrong value, or stops with signal 11 on a line that ends early.
+- `-r` keeps an address of IPv4 that is written in IPv6.
+- A line of more than 1 MiB is an error.
+- A folder is an error with status 1. The reference writes nothing.
+- When the size of a file is not a multiple of the record, `-f` goes on at the start of a record.
+
+As with the reference, the text has no session and no exit status, so `-r` cannot give them back.
+
 ### utmp and the sessions of systemd-logind
 
 `who`, `users`, `pinky`, `uptime`, `w` and `top` share the package
@@ -3132,6 +3294,46 @@ key `y` or `z`, `mtr` asks for nothing (D88). `TestInfoKeys` and
 - `applet.Host` gives the records through the part `TXTResolver`. The build
   of TinyGo on Linux asks the first server of `/etc/resolv.conf` over UDP
   only. On a system with no such part, `-y` and `-z` fail with a message.
+
+### tracepath
+
+`tracepath` follows iputils 20250605 (W333). It finds the routers on the way to a host, and the largest
+packet that the way takes, the MTU of the path. It has all the flags of the reference: `-4`, `-6`, `-b`,
+`-l`, `-m`, `-n`, `-p` and `-V`.
+
+| System | How `tracepath` asks | Root |
+| --- | --- | --- |
+| Linux | Packets of UDP, with the queue of errors of the socket (`IP_RECVERR`), as the reference does. This is the part `PathPinger` of the host. | No |
+| macOS, Windows | Echo requests of ICMP through the part `Pinger`, as `ping` sends them | No |
+| FreeBSD, DragonFly BSD | The same, on a raw socket | Yes |
+| NetBSD, OpenBSD | The same, for IPv6 only. The system has no option for the flag "don't fragment" of IPv4, so hail cannot find the MTU there and says so. | Yes |
+| The browser, WASI and other systems | It fails with a message | |
+
+With ICMP, a host answers on no port, so `-p` and `HOST/PORT` are an error there. A firewall can also
+treat ICMP in another way than UDP.
+
+- With ICMP, the first line shows the MTU of the interface that the packets leave from.
+- macOS has no flag "don't fragment" for the ICMP of IPv6. There the first line shows the MTU that the
+  system knows for the path, which can already be that of a later router.
+- Windows does not say which MTU a router named. `tracepath` then finds the largest packet that the
+  router takes with at most 16 more packets. It does this on every system for a router that gives the
+  MTU 0, where the reference stops with `send failed`.
+
+It differs from the reference in these points:
+
+- A late answer counts for the router that it is about. The reference shows it in the line of the router
+  that it asks at that time, which is then wrong.
+- The time of an answer counts from its own packet, and not from the last one.
+- After 64 changes of the MTU at one router, `tracepath` goes on to the next. The reference goes on without
+  end.
+- A name from DNS goes through `SafeName` (D82), and `tracepath` asks for each name once.
+- A message has no empty line after it, and the texts of `--help` are those of hail (D53).
+
+The tests in `applets/tracepath` hold the rules of a network with its routers in `testdata/cases.yaml`.
+`TestGolden` runs them on `applettest.PingNet` on every system. On Linux, `TestRecord` runs the reference
+and `TestNamespace` the applet on an interface `tun` in a namespace of its own, whose routers follow the same
+rules. All three must give the same lines, and send packets of the same sizes to the same ports. No packet
+leaves the namespace.
 
 ### nmap
 
@@ -3844,7 +4046,7 @@ numbers. These limits hold:
 
 ### The process commands outside Linux
 
-`ps`, `pgrep`, `pkill`, `pidof`, `killall`, `kill`, `pstree`, `pwdx`,
+`ps`, `pgrep`, `pkill`, `pidwait`, `pidof`, `killall`, `kill`, `pstree`, `pwdx`,
 `pmap`, `fuser`, `free`, `uptime`, `w`, `vmstat`, `top`, `renice` and
 `tail --pid` work on FreeBSD, NetBSD, macOS and Windows (W210), and on
 OpenBSD (W220). DragonFly BSD has no such part yet.
@@ -4154,8 +4356,9 @@ other goroutines use.
 An applet that runs as a process of its own gets no end of its context from a signal. This
 holds for a link, `hail --applet=NAME` and a standalone binary. So the signal must remove the
 files that the applet did not finish (W318, D133). An applet opens such a file with
-`inv.OpenUnfinished`, or with `inv.OpenUnfinishedIn` for a name that `inv.Resolve` gave. It gets
-the file and the function `done`:
+`inv.OpenUnfinished`, or with `inv.OpenUnfinishedIn` for a name that `inv.Resolve` gave.
+`inv.LinkUnfinishedIn` gives a file a second name in the same way. The applet gets the file and the
+function `done`:
 
 - Until `done`, SIGHUP, SIGINT and SIGTERM remove the file. The process then ends by the same
   signal, so its parent sees the signal. On Windows, Ctrl-C and Ctrl-Break do this, and the
@@ -4174,7 +4377,7 @@ the file and the function `done`:
 In the process of the shell, `done` does nothing. The end of the context removes the files there.
 
 These applets remove their files: `7z`, `ar`, `bzip2`, `compress`, `csplit`, `dos2unix`, `gzip`,
-`lzip`, `patch`, `rar`, `sdiff`, `sed -i`, `sort`, `split -n`, `ssh-keygen`, `tic`, `xz`, `zip`, `zstd`,
+`hardlink`, `lzip`, `patch`, `rar`, `sdiff`, `sed -i`, `sort`, `split -n`, `ssh-keygen`, `tic`, `xz`, `zip`, `zstd`,
 and `zcmp`, `zgrep` and their relatives. The other names of these applets, such as `gunzip`, do
 the same. An applet leaves its output where the reference leaves it:
 
@@ -4257,7 +4460,8 @@ type Host struct {
 	System System // uname, the host name, the number of processors
 	Procs  Procs  // the processes, for ps, pgrep and kill
 	Net    Net    // netlink and the routing socket, for ip
-	Pinger Pinger // the echo requests of ICMP and their answers, for ping and mtr
+	Pinger Pinger // the echo requests of ICMP and their answers, for ping, mtr and tracepath
+	IPC    IPC    // the objects of System V and POSIX IPC, for ipcs, ipcrm, ipcmk and lsipc
 
 	Resolver Resolver // the addresses of names, for nc and wget
 	Sockets  Sockets  // connections, listeners and datagrams, for nc and wget
@@ -4281,6 +4485,9 @@ type Host struct {
 	DiskIO DiskIO // the counters of the disks, for iostat
 	// Namespaces describes the namespaces of Linux, for lsns.
 	Namespaces Namespaces
+	ProcLimits ProcLimits // the limits of a process, for prlimit
+	OOMScores  OOMScores  // the OOM scores of Linux, for choom
+	Exits      Exits      // the end of a process that is no child, for waitpid and pidwait
 	PCI  PCIBus  // the devices of PCI, for lspci outside Linux
 	USB  USBBus  // the devices of USB, for lsusb outside Linux
 	SCSI SCSIBus // the devices of SCSI, for lsscsi on Windows

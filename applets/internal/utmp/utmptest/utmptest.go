@@ -17,7 +17,7 @@ func Record(f *utmp.Form, r utmp.Record) []byte {
 	case utmp.Linux384:
 		return r.Bytes()
 	case utmp.Linux400:
-		return linux400(r)
+		return r.Bytes400()
 	case utmp.FreeBSD:
 		return freeBSD(r)
 	case utmp.FreeBSD197:
@@ -58,18 +58,6 @@ func System(goos string, recs ...utmp.Record) (path string, data []byte) {
 		return "", nil
 	}
 	return files[0].Path, Log(files[0].Form, recs...)
-}
-
-// linux400 writes struct utmp of glibc on ARM of 64 bits.
-func linux400(r utmp.Record) []byte {
-	b := make([]byte, 400)
-	copy(b, r.Bytes()[:336])
-	le := binary.LittleEndian
-	le.PutUint64(b[336:], uint64(r.Session))
-	le.PutUint64(b[344:], uint64(r.Sec))
-	le.PutUint64(b[352:], uint64(r.Usec))
-	copy(b[360:], r.Addr[:])
-	return b
 }
 
 // freeBSD writes a record of utx.log of FreeBSD, without the zeros at its

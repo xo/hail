@@ -1,0 +1,240 @@
+# The answers of col from util-linux 2.42.4 to the cases in testdata/applets/col.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: col from util-linux 2.42.4
+cases:
+- name: plain text
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+- name: no input
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: no newline at the end
+  stdout: |
+    one
+    two
+  stderr: ""
+  status: 0
+- name: bold and underlined
+  stdout: |
+    bbooll _u_n
+  stderr: ""
+  status: 0
+- name: bold and underlined with -b
+  stdout: |
+    bol un
+  stderr: ""
+  status: 0
+- name: the order of the characters of a column
+  stdout: |
+    abc_d
+  stderr: ""
+  status: 0
+- name: spaces become tabs
+  stdout: |
+    a		b
+  stderr: ""
+  status: 0
+- name: spaces stay with -x
+  stdout: |
+    a       b               c
+  stderr: ""
+  status: 0
+- name: tabs with -h
+  stdout: |
+    a		b
+  stderr: ""
+  status: 0
+- name: a carriage return
+  stdout: |
+    aXbYc
+  stderr: ""
+  status: 0
+- name: a carriage return with -b
+  stdout: |
+    XYc
+  stderr: ""
+  status: 0
+- name: a reverse line feed
+  stdout: |
+    oneX
+    ttwhoree
+  stderr: ""
+  status: 0
+- name: the digits of the manual
+  stdout: |
+    one
+    twoX
+    threeYZ
+  stderr: ""
+  status: 0
+- name: half line feeds
+  stdout: |
+    a c
+     b
+  stderr: ""
+  status: 0
+- name: half line feeds with -f
+  stdout: ""
+  stdout64: YSBjGzkNIGIbOQ0=
+  stderr: ""
+  status: 0
+- name: a half line feed up
+  stdout: ""
+  stdout64: eBs5DSBiGzkNYSBjCg==
+  stderr: ""
+  status: 0
+- name: a vertical tab
+  stdout: |
+    oneX
+    two
+    three
+  stderr: ""
+  status: 0
+- name: past the first line
+  stdout: " b\n\n\na\nc\n"
+  stderr: ""
+  status: 0
+- name: past the first line twice
+  stdout: |
+    a
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+     c
+    
+    b
+  stderr: "col: warning: can't back up past first line.\n"
+  status: 0
+- name: unknown escapes
+  stdout: |
+    ab
+  stderr: ""
+  status: 0
+- name: unknown escapes with -p
+  stdout: |
+    ab
+  stderr: ""
+  status: 0
+- name: control characters
+  stdout: |
+    abcd
+  stderr: ""
+  status: 0
+- name: shift in and shift out
+  stdout: |
+    abcd
+  stderr: ""
+  status: 0
+- name: blank lines
+  stdout: |+
+    a
+    
+    
+    
+    b
+
+  stderr: ""
+  status: 0
+- name: spaces at the end of a line
+  stdout: |
+    a
+    b
+  stderr: ""
+  status: 0
+- name: UTF-8
+  stdout: |
+    éé 漢漢x
+  stderr: ""
+  status: 0
+- name: UTF-8 with -b
+  stdout: |
+    é 漢x
+  stderr: ""
+  status: 0
+- name: UTF-8 in the locale C
+  stdout: "a\\xc3\\xa9b\n"
+  stderr: ""
+  status: 0
+- name: the option -l
+  stdout: |
+    1
+    2X
+    3
+    4
+  stderr: ""
+  status: 0
+- name: a bad number of lines
+  stdout: ""
+  stderr: "col: bad -l argument: 'x'\n"
+  status: 1
+- name: no lines
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: too many lines
+  stdout: ""
+  stderr: "col: bad -l argument: '99999999999999999999': Numerical result out of range\n"
+  status: 1
+- name: -x and -h
+  stdout: ""
+  stderr: "col: options --spaces and --tabs cannot be combined\n"
+  status: 1
+- name: -h and -x
+  stdout: ""
+  stderr: "col: options --tabs and --spaces cannot be combined\n"
+  status: 1
+- name: an operand
+  stdout: ""
+  stderr: "col: bad usage\nTry 'col --help' for more information.\n"
+  status: 1
+  files:
+  - path: f
+    data: x
+    mode: "644"
+- name: an unknown flag
+  stdout: ""
+  stderr: "col: invalid option -- 'Z'\nTry 'col --help' for more information.\n"
+  status: 1
+- name: several flags
+  stdout: |
+    a       b
+  stderr: ""
+  status: 0

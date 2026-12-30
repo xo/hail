@@ -1,0 +1,24 @@
+# The cases of the applet waitpid (D51). internal/cmd/appletgolden records the
+# answers of waitpid of util-linux to them in golden/waitpid.yaml. A case here
+# waits for no process. waitpid_test.go checks real processes. No process of
+# Linux has the ID 2147483647, because the largest one is 4194304.
+cases:
+  - {name: no PID, args: [waitpid]}
+  - {name: a bad PID, args: [waitpid, x]}
+  - {name: the PID 0, args: [waitpid, "0"]}
+  - {name: a negative PID, args: [waitpid, "--", "-1"]}
+  - {name: a PID out of range, args: [waitpid, "2147483648"]}
+  - {name: an empty inode, args: [waitpid, "1:"]}
+  - {name: a bad inode, args: [waitpid, "1:x"]}
+  - {name: the inode 0, args: [waitpid, "1:0"]}
+  - {name: a missing process, args: [waitpid, "2147483647"]}
+  - {name: a missing process with -e, args: [waitpid, -e, "2147483647"]}
+  - {name: a missing process with -e and -v, args: [waitpid, -e, -v, "2147483647"]}
+  - {name: a bad timeout, args: [waitpid, -t, x, "1"]}
+  - {name: a timeout with a unit, args: [waitpid, -t, 1s, "1"]}
+  - {name: a negative timeout, args: [waitpid, -t, "-1", "1"]}
+  - {name: a bad count, args: [waitpid, -c, x, "1"]}
+  - {name: the count 0, args: [waitpid, -c, "0", "1"]}
+  - {name: a count that is too large, args: [waitpid, -c, "2", "1"]}
+  - {name: -c and -e, args: [waitpid, -c, "1", -e, "1"]}
+  - {name: an unknown flag, args: [waitpid, -Z]}

@@ -223,4 +223,18 @@ func TestNumeric(t *testing.T) {
 	if !strings.Contains(stdout, " 1,5K ") || !strings.Contains(stdout, " 1,5M ") || strings.Contains(stdout, "1.5") || stderr != "" || st != 0 {
 		t.Errorf("got status %d, %q, %q", st, stdout, stderr)
 	}
+	for args, want := range map[string]string{"-m": "1,5M", "-q": "1,5K", "": "0,05%", "-m -J": "1.5M", "-J": "0.05%"} {
+		stdout, stderr, st := run(Lsipc, mem, host, strings.Fields(args)...)
+		if !strings.Contains(stdout, want) || strings.Contains(stdout, strings.NewReplacer(",", ".", ".", ",").Replace(want)) || stderr != "" || st != 0 {
+			t.Errorf("lsipc %s = %d, %q, %q, want %s in it", args, st, stdout, stderr, want)
+		}
+	}
+	ipc := &makerIPC{}
+	host.IPC = ipc
+	if stdout, stderr, st := run(Ipcmk, mem, host, "-M", "1,5K"); st != 0 || strings.Join(ipc.made, "|") != "0 1536 644" && strings.Join(ipc.made, "|") != "2 1536 644" {
+		t.Errorf("ipcmk = %d, %q, %q, made %q", st, stdout, stderr, ipc.made)
+	}
+	if _, stderr, st := run(Ipcmk, mem, host, "-M", "1.5K"); st != 1 || stderr != "ipcmk: failed to parse size: '1.5K': Invalid argument\n" {
+		t.Errorf("ipcmk of a point = %d, %q", st, stderr)
+	}
 }

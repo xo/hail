@@ -135,8 +135,8 @@ func Parse(buf []byte) Record {
 	return r
 }
 
-// Bytes returns r as a record of Size bytes. A string that is too long is
-// cut. Tests use it to write a utmp file.
+// Bytes returns r as a record of [Linux384]. A string that is too long is
+// cut.
 func (r *Record) Bytes() []byte {
 	buf := make([]byte, Size)
 	le := binary.LittleEndian
@@ -153,6 +153,18 @@ func (r *Record) Bytes() []byte {
 	le.PutUint32(buf[344:], uint32(int32(r.Usec)))
 	copy(buf[348:364], r.Addr[:])
 	return buf
+}
+
+// Bytes400 returns r as a record of [Linux400].
+func (r *Record) Bytes400() []byte {
+	b := make([]byte, 400)
+	copy(b, r.Bytes()[:336])
+	le := binary.LittleEndian
+	le.PutUint64(b[336:], uint64(r.Session))
+	le.PutUint64(b[344:], uint64(r.Sec))
+	le.PutUint64(b[352:], uint64(r.Usec))
+	copy(b[360:], r.Addr[:])
+	return b
 }
 
 // cstring returns the bytes of b up to the first NUL.
@@ -301,19 +313,17 @@ func (f *File) each(ctx context.Context, inv *applet.Invocation, yield func(*Rec
 		return nil
 	}
 	defer file.Close()
-	br := bufio.NewReaderSize(file, 64*Size)
-	head, _ := br.Peek(64 * Size)
-	form := detect(head, sizeOf(file, len(head)), f.Form, f.others)
-	linux := form == Linux384 || form == Linux400
+	d := &Reader{native: f.Form, others: f.others}
+	d.Start(file, sizeOf(file))
+	linux := d.form == Linux384 || d.form == Linux400
 	for {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		buf, err := form.next(br)
+		r, err := d.Next()
 		if err != nil {
 			return nil
 		}
-		r := form.parse(buf)
 		if !linux && (r.Type == Empty || r.Type == RunLevel && r.User == "shutdown") {
 			continue
 		}
@@ -340,13 +350,13 @@ func (f *Form) next(br *bufio.Reader) ([]byte, error) {
 	return buf, err
 }
 
-// sizeOf returns the size of the file f, or least when the file says less,
-// as a pipe does.
-func sizeOf(f fs.File, least int) int64 {
-	if fi, err := f.Stat(); err == nil && fi.Size() > int64(least) {
-		return fi.Size()
+// sizeOf returns the size of the file f, or 0 when it has none.
+func sizeOf(f fs.File) int64 {
+	fi, err := f.Stat()
+	if err != nil {
+		return 0
 	}
-	return int64(least)
+	return fi.Size()
 }
 
 // keep reports whether the record r passes the options opts.

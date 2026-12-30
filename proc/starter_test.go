@@ -69,6 +69,9 @@ func TestStarterLimitFails(t *testing.T) {
 	if !errors.Is(err, syscall.EINVAL) {
 		t.Errorf("Start = %v, %v, want an error that wraps EINVAL", p, err)
 	}
+	if le := (*LimitError)(nil); !errors.As(err, &le) {
+		t.Errorf("Start = %T, want a LimitError", err)
+	}
 	noChildren(t)
 }
 

@@ -1,0 +1,19 @@
+# A system without an object.
+etc/passwd: root:x:0:0::/root:/bin/sh
+etc/group: root:x:0:
+etc/nsswitch.conf: passwd: files
+dev/shm/
+dev/mqueue/
+proc/sysvipc/msg:        key      msqid perms      cbytes       qnum lspid lrpid   uid   gid  cuid  cgid      stime      rtime      ctime
+proc/sysvipc/sem:        key      semid perms      nsems   uid   gid  cuid  cgid      otime      ctime
+proc/sysvipc/shm:        key      shmid perms                  size  cpid  lpid nattch   uid   gid  cuid  cgid      atime      dtime      ctime                   rss                  swap
+proc/sys/kernel/msgmni: 10
+proc/sys/kernel/msgmax: 1000
+proc/sys/kernel/msgmnb: 1025
+proc/sys/kernel/shmmni: 4
+proc/sys/kernel/shmmax: 33554432
+proc/sys/kernel/shmall: 2097152
+proc/sys/kernel/sem: 250	32000	32	128
+proc/sys/fs/mqueue/queues_max: 3
+proc/sys/fs/mqueue/msg_max: 10
+proc/sys/fs/mqueue/msgsize_max: 8192

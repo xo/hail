@@ -1,8 +1,9 @@
-// Package pgrep is the applets pgrep and pkill, which follow pgrep and
-// pkill of procps-ng (D47, D51). They find processes whose name or command
+// Package pgrep is the applets pgrep, pkill and pidwait, which follow the
+// programs of procps-ng (D47, D51). They find processes whose name or command
 // line matches an extended regular expression, and other criteria, through
-// the part Procs of the host. pgrep lists them, and pkill sends them a
-// signal through the part Signals.
+// the part Procs of the host. pgrep lists them, pkill sends them a signal
+// through the part Signals, and pidwait waits until they end, through the part
+// Exits.
 package pgrep
 
 import (
@@ -21,20 +22,35 @@ import (
 	"github.com/xo/hail/applets/internal/proc"
 	"github.com/xo/hail/applets/internal/sigtab"
 	"github.com/xo/hail/regex"
+	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
 )
 
 // Pgrep is the applet pgrep.
 var Pgrep = &applet.Command{Name: "pgrep", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
-	return run(ctx, inv, false)
+	return run(ctx, inv, modeList)
 }}
 
 // Pkill is the applet pkill.
 var Pkill = &applet.Command{Name: "pkill", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
-	return run(ctx, inv, true)
+	return run(ctx, inv, modeKill)
 }}
 
-// The statuses of pgrep and pkill.
+// Pidwait is the applet pidwait.
+var Pidwait = &applet.Command{Name: "pidwait", Run: func(ctx context.Context, inv *applet.Invocation) applet.Result {
+	return run(ctx, inv, modeWait)
+}}
+
+// mode says what a run does with the processes that it finds.
+type mode int
+
+const (
+	modeList mode = iota
+	modeKill
+	modeWait
+)
+
+// The statuses of pgrep, pkill and pidwait.
 const (
 	statusMatch   = 0
 	statusNone    = 1
@@ -72,14 +88,14 @@ type options struct {
 	cgroups   []string
 }
 
-// run runs pgrep, or pkill when kill is true.
-func run(ctx context.Context, inv *applet.Invocation, kill bool) applet.Result {
+// run runs pgrep, pkill or pidwait, as do says.
+func run(ctx context.Context, inv *applet.Invocation, do mode) applet.Result {
 	o := options{delim: "\n", sig: int(syscall.SIGTERM), lists: make(map[byte][]string)}
 	name := inv.ShortName()
 	args := inv.Args
 	// pkill takes the first argument that names a signal, such as -9 or
 	// -KILL, before it reads the flags.
-	if kill {
+	if do == modeKill {
 		for i, a := range args[1:] {
 			if len(a) < 2 || a[0] != '-' {
 				continue
@@ -116,11 +132,15 @@ func run(ctx context.Context, inv *applet.Invocation, kill bool) applet.Result {
 		return nil
 	})
 	flags := ox.Flags()
-	if kill {
+	switch do {
+	case modeWait:
+		flags = flags.Bool("echo", "print each process before the wait", ox.Short("e"), ox.Bind(&o.echo)).
+			Bool("count", "print the number of matching processes", ox.Short("c"), ox.Bind(&o.count))
+	case modeKill:
 		flags = flags.Var("signal", "send the signal SIG, a number or a name", ox.HookT, ox.Spec("SIG"), sigHook).
 			Bool("echo", "print each process that gets the signal", ox.Short("e"), ox.Bind(&o.echo)).
 			Bool("count", "print the number of matching processes", ox.Short("c"), ox.Bind(&o.count))
-	} else {
+	default:
 		flags = flags.Var("delimiter", "print STRING between two IDs", ox.HookT, ox.Short("d"), ox.Spec("STRING"), str(&o.delim, nil)).
 			Bool("list-name", "print the ID and the name of each process", ox.Short("l"), ox.Bind(&o.listName)).
 			Bool("list-full", "print the ID and the command line of each process", ox.Short("a"), ox.Bind(&o.listFull)).
@@ -140,7 +160,7 @@ func run(ctx context.Context, inv *applet.Invocation, kill bool) applet.Result {
 		Var("pid", "match the processes PID", ox.HookT, ox.Short("p"), ox.Spec("PID,..."), list('p')).
 		Var("parent", "match the children of PPID", ox.HookT, ox.Short("P"), ox.Spec("PPID,..."), list('P')).
 		Var("session", "match the sessions SID", ox.HookT, ox.Short("s"), ox.Spec("SID,..."), list('s'))
-	if !kill {
+	if do != modeKill {
 		flags = flags.Var("signal", "taken, as pkill takes it", ox.HookT, ox.Spec("SIG"), sigHook)
 	}
 	flags = flags.
@@ -152,7 +172,7 @@ func run(ctx context.Context, inv *applet.Invocation, kill bool) applet.Result {
 		Bool("logpidfile", "fail when the file of -F is not locked", ox.Short("L"), ox.Bind(&o.logpid)).
 		Var("runstates", "match the states STATE, such as D, S or Z", ox.HookT, ox.Short("r"), ox.Spec("STATE"), str(&o.states, nil)).
 		Bool("ignore-ancestors", "leave out the ancestors of this process", ox.Short("A"), ox.Bind(&o.ancestors))
-	if !kill {
+	if do == modeList {
 		flags = flags.Bool("shell-quote", "quote the command line as the shell reads it", ox.Short("Q"), ox.Bind(&o.quote))
 	}
 	flags = flags.
@@ -166,10 +186,14 @@ func run(ctx context.Context, inv *applet.Invocation, kill bool) applet.Result {
 			o.env = append(o.env, splitList(s)...)
 			return nil
 		}))
+	usage := "find processes by name and other criteria"
+	if do == modeWait {
+		usage = "wait until processes end that match a name and other criteria"
+	}
 	sub := *inv
 	sub.Args = args
 	operands, res, ok := sub.Parse(applet.Spec{
-		Usage:        "find processes by name and other criteria",
+		Usage:        usage,
 		Operands:     "[PATTERN]",
 		Status:       statusUsage,
 		VersionShort: "V",
@@ -214,7 +238,10 @@ func run(ctx context.Context, inv *applet.Invocation, kill bool) applet.Result {
 	if len(found) > 0 {
 		status = statusMatch
 	}
-	if kill {
+	if do == modeWait {
+		return m.wait(ctx, out, found)
+	}
+	if do == modeKill {
 		status = m.kill(out, found)
 	} else if !o.quiet && !o.count {
 		m.list(out, found)
@@ -222,14 +249,21 @@ func run(ctx context.Context, inv *applet.Invocation, kill bool) applet.Result {
 	if o.count {
 		fmt.Fprintf(out, "%d\n", len(found))
 	}
-	if len(found) == 0 && m.long {
-		inv.Errorf("pattern that searches for process name longer than %d characters will result in zero matches", proc.CommLen(procs))
-		io.WriteString(inv.Stderr, "Try `"+name+" -f' option to match against the complete command line.\n")
-	}
+	m.warnLong(found)
 	if err := out.Flush(); err != nil {
 		return inv.WriteError(err)
 	}
 	return applet.Exit(status)
+}
+
+// warnLong says that a pattern is longer than the name of a command, when it
+// matched nothing.
+func (m *matcher) warnLong(found []*proc.Proc) {
+	if len(found) == 0 && m.long {
+		inv, name, procs := m.inv, m.name, m.procs
+		inv.Errorf("pattern that searches for process name longer than %d characters will result in zero matches", proc.CommLen(procs))
+		io.WriteString(inv.Stderr, "Try `"+name+" -f' option to match against the complete command line.\n")
+	}
 }
 
 // matcher holds the criteria of a run.
@@ -419,12 +453,22 @@ func (m *matcher) ancestors() []int {
 // readPidfile reads the process ID of the file of -F.
 func (m *matcher) readPidfile() (int, applet.Result, bool) {
 	inv := m.inv
-	f, err := inv.Open(m.o.pidfile)
-	if err != nil {
-		inv.Errorf("Unable to open pidfile: %s", applet.ErrorText(err))
+	// The file "-" is the standard input, which holds no lock.
+	var r io.Reader = inv.Stdin
+	var f vfs.File
+	if m.o.pidfile != "-" {
+		var err error
+		if f, err = inv.Open(m.o.pidfile); err != nil {
+			inv.Errorf("Unable to open pidfile: %s", applet.ErrorText(err))
+			return 0, applet.Exit(statusNone), false
+		}
+		defer f.Close()
+		r = f
+	}
+	if m.o.logpid && f == nil {
+		inv.Errorf("Locking check for pidfile failed: %s", applet.ErrorText(syscall.EBADF))
 		return 0, applet.Exit(statusNone), false
 	}
-	defer f.Close()
 	if m.o.logpid {
 		locks := inv.Host.Locks
 		got, held := true, false
@@ -446,7 +490,7 @@ func (m *matcher) readPidfile() (int, applet.Result, bool) {
 		}
 	}
 	buf := make([]byte, 64)
-	n, _ := io.ReadFull(f, buf)
+	n, _ := io.ReadFull(r, buf)
 	s := strings.TrimLeft(string(buf[:n]), " \t\n")
 	end := strings.IndexFunc(s, func(r rune) bool { return r < '0' || r > '9' })
 	if end >= 0 {

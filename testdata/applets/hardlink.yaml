@@ -1,0 +1,31 @@
+# The cases of the applet hardlink (D51). internal/cmd/appletgolden records the
+# answers of hardlink of util-linux to them in golden/hardlink.yaml. hardlink
+# shows the time that it took, and absolute paths, so the cases use -q, and the
+# number of links is not in an answer. hardlink_test.go checks the links, -v, -l
+# and the numbers of the summary.
+cases:
+  - {name: no path, args: [hardlink]}
+  - {name: a missing file, args: [hardlink, -q, nope]}
+  - {name: a bad minimum, args: [hardlink, -s, x, .]}
+  - {name: a bad maximum, args: [hardlink, -S, x, .]}
+  - {name: a bad size of a read, args: [hardlink, -b, x, .]}
+  - {name: a bad cache, args: [hardlink, -r, x, .]}
+  - {name: a bad mode of reflink, args: [hardlink, --reflink=foo, .]}
+  - {name: -v and -q, args: [hardlink, -v, -q, .]}
+  - {name: -q and -v, args: [hardlink, -q, -v, .]}
+  - {name: an unknown flag, args: [hardlink, -Z]}
+  - name: files with other modes and times
+    args: [hardlink, -q, .]
+    files: &files
+      - {path: a, data: same, mode: "644", mtime: "2020-01-01T00:00:00Z"}
+      - {path: b, data: same, mode: "644", mtime: "2020-01-01T00:00:00Z"}
+      - {path: c, data: same, mode: "600", mtime: "2020-01-01T00:00:00Z"}
+      - {path: d, data: same, mode: "640", mtime: "2021-01-01T00:00:00Z"}
+      - {path: e, data: diff, mode: "755", mtime: "2022-01-01T00:00:00Z"}
+  - {name: only the data, args: [hardlink, -q, -c, .], files: *files, skiprealos: &modes {windows: "Windows does not keep the modes of Unix"}}
+  - {name: only the data and the oldest file, args: [hardlink, -q, -c, -O, .], files: *files, skiprealos: *modes}
+  - {name: other modes, args: [hardlink, -q, -p, .], files: *files, skiprealos: *modes}
+  - {name: other times, args: [hardlink, -q, -t, .], files: *files, skiprealos: *modes}
+  - {name: a dry run, args: [hardlink, -q, -c, -n, .], files: *files, skiprealos: *modes}
+  - {name: a pattern to leave out, args: [hardlink, -q, -c, -x, "/[ad]$", .], files: *files, skiprealos: *modes}
+  - {name: a pattern to take, args: [hardlink, -q, -c, -i, "/[ad]$", .], files: *files, skiprealos: *modes}

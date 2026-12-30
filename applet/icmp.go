@@ -8,10 +8,10 @@ import (
 )
 
 // This file holds the part of the host that sends echo requests of ICMP and
-// gets their answers, for ping and mtr (W256). The files icmp_*.go hold the
+// gets their answers, for ping, mtr and tracepath (W256, W333). The files icmp_*.go hold the
 // parts of the systems, and applettest holds the network of a test.
 
-// Pinger opens sockets of ICMP, for ping and mtr.
+// Pinger opens sockets of ICMP, for ping, mtr and tracepath.
 type Pinger interface {
 	// OpenPing opens a socket that sends echo requests to o.Dst. An error
 	// of a system call is an *os.SyscallError that names the call, such as
@@ -19,6 +19,19 @@ type Pinger interface {
 	// that is not of this host, and "socket" where the system lets only
 	// root open the socket.
 	OpenPing(ctx context.Context, o PingOptions) (*PingSocket, error)
+}
+
+// PathPinger is a [Pinger] that also sends packets of UDP and gets the
+// messages of ICMP about them, for tracepath. Linux has it, because its
+// kernel gives these messages to a socket of UDP with no root.
+type PathPinger interface {
+	// OpenPath opens a socket of UDP that sends to o.Dst. Send sends the
+	// packet seq to the port port+seq, always with the flag "don't
+	// fragment". A packet that is larger than the MTU of the link of this
+	// host gives the error EMSGSIZE, and then Receive gives an answer of
+	// the kind PingUnreachable with no address in From and with that MTU in
+	// Info. A packet of UDP from the destination is a PingReply.
+	OpenPath(ctx context.Context, o PingOptions, port int) (*PingSocket, error)
 }
 
 // PathMTU says what the system does with a packet that is larger than the
@@ -38,6 +51,11 @@ const (
 	// PathMTUProbe sets the flag "don't fragment" and sends a packet that
 	// is too large all the same.
 	PathMTUProbe
+	// PathMTUTrace is PathMTUProbe for tracepath, which first sends a packet
+	// of the MTU of the socket. macOS has no flag "don't fragment" for the
+	// ICMP of IPv6. There the MTU of the socket is the one that the system
+	// knows for the path, so that it splits no packet of that size.
+	PathMTUTrace
 	// PathMTUDont never sets the flag "don't fragment".
 	PathMTUDont
 )
@@ -81,6 +99,10 @@ type PingSocket struct {
 	// ID is the identifier of the requests, or 0 when the system does not
 	// give it.
 	ID int
+	// MTU is the MTU of the link of Local, or 0 when the system does not
+	// give it. A path has no larger one. Linux gives it in the answers of a
+	// [PathPinger] only.
+	MTU int
 }
 
 // PingConn sends echo requests and gets their answers. One goroutine calls

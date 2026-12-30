@@ -1,0 +1,36 @@
+# The cases of the applet namei (D51). internal/cmd/appletgolden records the
+# answers of namei of util-linux to them in golden/namei.yaml. The owner of a
+# file differs from host to host, so namei_test.go checks -o and -l.
+cases:
+  - name: a file
+    args: [namei, d/f]
+    files: &files
+      - {path: d, dir: true}
+      - {path: d/e, dir: true, mode: "1777"}
+      - {path: d/f, data: x, mode: "4755"}
+      - {path: d/g, data: x, mode: "2644"}
+      - {path: d/lf, link: f}
+      - {path: ld, link: d}
+      - {path: lle, link: ld/e}
+      - {path: dang, link: nope}
+      - {path: loop, link: loop}
+      - {path: slash, link: d/f/}
+      - {path: up, link: ../w/d}
+      - {path: "space name", data: x}
+  - {name: slashes and dots, args: [namei, d//f, d/./f, d/../d/f, ./d/f, d/], files: *files}
+  - {name: a link, args: [namei, ld/f, lle, d/lf], files: *files}
+  - {name: a link and a parent, args: [namei, ld/../d, lle/..], files: *files}
+  - {name: a dangling link, args: [namei, dang, dang/x], files: *files}
+  - {name: a loop, args: [namei, loop], files: *files}
+  - {name: a loop and more, args: [namei, loop/x], files: *files}
+  - {name: a loop with -n, args: [namei, -n, loop], files: *files}
+  - {name: a missing file, args: [namei, nope/x, d/f], files: *files}
+  - {name: a file as a folder, args: [namei, d/f/x], files: *files, skipos: {windows: "Go gives ENOTDIR the number of ERROR_PATH_NOT_FOUND on Windows, and hail prints No such file or directory for that number, as Cygwin does"}}
+  - {name: a slash after a file, args: [namei, d/f/, slash], files: *files}
+  - {name: modes, args: [namei, -m, d/f, d/g, d/e, ld/f, nope], files: *files, skiprealos: &modes {windows: "Windows does not keep the modes of Unix"}}
+  - {name: modes in a column, args: [namei, -mv, ld/f, nope, dang], files: *files, skiprealos: *modes}
+  - {name: the option -v, args: [namei, -v, ld/f, nope, dang], files: *files}
+  - {name: the option -n, args: [namei, -n, lle, lle/x, ld/f], files: *files}
+  - {name: a name with a space, args: [namei, "space name"], files: *files}
+  - {name: no path, args: [namei]}
+  - {name: an unknown flag, args: [namei, -Q]}

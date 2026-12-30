@@ -1,0 +1,171 @@
+# The runs of tracepath on networks of a test. Each rule of answers is about
+# the packets with the time to live ttl, or with that and each larger one
+# when more is true. nth is the number of the packet among those with its
+# time to live, and above a size that the packet is larger than. type and
+# code are those of the message of ICMP or ICMPv6. back is the time to live
+# of the message, 65-ttl without it. The host of a message without from is
+# the destination. The type -1 is a packet of UDP from the destination.
+#
+# The flag -record of the test writes the answers of iputils to golden.yaml.
+- name: three hops
+  args: [-n, 10.9.0.3]
+  answers: &three
+  - {ttl: 1, type: 11, from: 10.0.1.2}
+  - {ttl: 2, type: 11, from: 10.0.2.2}
+  - {ttl: 3, more: true, type: 3, code: 3}
+- name: three hops with names
+  args: [target.example]
+  answers: *three
+- name: names and addresses
+  args: [-b, target.example]
+  answers: *three
+- name: addresses and names
+  args: [-b, -n, 10.9.0.3]
+  answers: *three
+- name: a port
+  args: [-n, -p, "5000", 10.9.0.3]
+  answers: *three
+- name: a port after the host
+  args: [-n, 10.9.0.3/5000]
+  answers: *three
+- name: the port 0
+  args: [-n, -p, "0", 10.9.0.3]
+  answers: *three
+- name: the last port
+  args: [-n, -p, "65534", 10.9.0.3]
+  answers: *three
+- name: a size
+  args: [-n, -l, "1000", 10.9.0.3]
+  answers: *three
+- name: the smallest size
+  args: [-n, -l, "29", 10.9.0.3]
+  answers: *three
+- name: a size that no packet has
+  args: [-n, -l, "2147483647", 10.9.0.3]
+  answers: *three
+- name: too many hops
+  args: [-n, -m, "2", 10.9.0.3]
+  answers: *three
+- name: no hops
+  args: [-n, -m, "0", 10.9.0.3]
+  answers: *three
+- name: a smaller link
+  args: [-n, 10.9.0.3]
+  answers:
+  - {ttl: 1, type: 11, from: 10.0.1.2}
+  - {ttl: 2, above: 1400, type: 3, code: 4, mtu: 1400, from: 10.0.1.2, back: 64}
+  - {ttl: 2, below: 1400, type: 11, from: 10.0.2.2}
+  - {ttl: 3, more: true, type: 3, code: 3}
+- name: two smaller links
+  args: [-n, 10.9.0.3]
+  answers:
+  - {ttl: 1, type: 11, from: 10.0.1.2}
+  - {ttl: 2, above: 1400, type: 3, code: 4, mtu: 1400, from: 10.0.1.2, back: 64}
+  - {ttl: 2, below: 1400, type: 11, from: 10.0.2.2}
+  - {ttl: 3, more: true, above: 1300, type: 3, code: 4, mtu: 1300, from: 10.0.2.2, back: 60}
+  - {ttl: 3, more: true, below: 1300, type: 3, code: 3}
+- name: a router that names the size of the packet
+  args: [-n, -m, "4", 10.9.0.3]
+  answers:
+  - {ttl: 1, type: 11, from: 10.0.1.2}
+  - {ttl: 2, more: true, type: 3, code: 4, mtu: 1500, from: 10.0.2.2}
+- name: a router that names more than the link takes
+  args: [-n, 10.9.0.3]
+  answers:
+  - {ttl: 1, type: 11, from: 10.0.1.2}
+  - {ttl: 2, type: 3, code: 4, mtu: 1600, from: 10.0.1.2, back: 64}
+  - {ttl: 3, type: 3, code: 3}
+- name: a router that names no size at all
+  args: [-n, 10.9.0.3]
+  answers:
+  - {ttl: 1, type: 11, from: 10.0.1.2}
+  - {ttl: 2, type: 3, code: 4, mtu: 20, from: 10.0.1.2, back: 64}
+- name: a path back with more hops
+  args: [-n, 10.9.0.3]
+  answers:
+  - {ttl: 1, type: 11, from: 10.0.1.2, back: 253}
+  - {ttl: 2, type: 11, from: 10.0.2.2, back: 60}
+  - {ttl: 3, type: 11, from: 10.0.3.2, back: 126}
+  - {ttl: 4, type: 11, from: 10.0.4.2, back: 129}
+  - {ttl: 5, type: 3, code: 3, back: 125}
+- name: a router that does not answer
+  args: [-n, 10.9.0.3]
+  answers:
+  - {ttl: 1, type: 11, from: 10.0.1.2}
+  - {ttl: 3, type: 3, code: 3}
+- name: no answer at all
+  args: [-n, -m, "1", 10.9.0.3]
+- name: a second try
+  args: [-n, 10.9.0.3]
+  answers:
+  - {ttl: 1, type: 11, from: 10.0.1.2}
+  - {ttl: 2, nth: 2, type: 11, from: 10.0.2.2}
+  - {ttl: 3, type: 3, code: 3}
+- name: two answers
+  args: [-n, 10.9.0.3]
+  answers:
+  - {ttl: 1, type: 11, from: 10.0.1.2}
+  - {ttl: 2, type: 11, from: 10.0.2.2, back: 60}
+  - {ttl: 2, type: 11, from: 10.0.22.2, back: 50}
+  - {ttl: 3, type: 3, code: 3}
+- name: a program on the port
+  args: [-n, 10.9.0.3]
+  answers:
+  - {ttl: 1, type: 11, from: 10.0.1.2}
+  - {ttl: 2, type: -1}
+- {name: code 0, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 0, from: 10.0.2.2, back: 50}]}
+- {name: code 1, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 1, from: 10.0.2.2, back: 50}]}
+- {name: code 1 of the first router, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 3, code: 1, from: 10.0.1.2}]}
+- {name: code 2, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 2, from: 10.0.2.2}]}
+- {name: code 5, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 5, from: 10.0.2.2}]}
+- {name: code 6, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 6, from: 10.0.2.2}]}
+- {name: code 7, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 7, from: 10.0.2.2}]}
+- {name: code 8, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 8, from: 10.0.2.2}]}
+- {name: code 9, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 9, from: 10.0.2.2}]}
+- {name: code 10, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 10, from: 10.0.2.2}]}
+- {name: code 11, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 11, from: 10.0.2.2}]}
+- {name: code 12, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 12, from: 10.0.2.2}]}
+- {name: code 13, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 13, from: 10.0.2.2}]}
+- {name: code 14, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 14, from: 10.0.2.2}]}
+- {name: code 15, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 3, code: 15, from: 10.0.2.2}]}
+- {name: a parameter problem, args: [-n, 10.9.0.3], answers: [{ttl: 1, type: 11, from: 10.0.1.2}, {ttl: 2, type: 12, code: 0, from: 10.0.2.2}]}
+- name: three hops of IPv6
+  args: [-n, "fd09::3"]
+  answers: &six
+  - {ttl: 1, type: 3, from: "fd01::2"}
+  - {ttl: 2, type: 3, from: "fd02::2"}
+  - {ttl: 3, more: true, type: 1, code: 4}
+- name: a size of IPv6
+  args: [-n, -6, -l, "1300", "fd09::3/4000"]
+  answers: *six
+- name: the smallest size of IPv6
+  args: [-n, -l, "49", "fd09::3"]
+  answers: *six
+- name: a smaller link of IPv6
+  args: [-n, "fd09::3"]
+  answers:
+  - {ttl: 1, type: 3, from: "fd01::2"}
+  - {ttl: 2, above: 1400, type: 2, mtu: 1400, from: "fd01::2", back: 64}
+  - {ttl: 2, below: 1400, type: 3, from: "fd02::2", back: 250}
+  - {ttl: 3, more: true, type: 1, code: 4, back: 50}
+- {name: code 0 of IPv6, args: [-n, "fd09::3"], answers: [{ttl: 1, type: 3, from: "fd01::2"}, {ttl: 2, type: 1, code: 0, from: "fd02::2"}]}
+- {name: code 1 of IPv6, args: [-n, "fd09::3"], answers: [{ttl: 1, type: 3, from: "fd01::2"}, {ttl: 2, type: 1, code: 1, from: "fd02::2"}]}
+- {name: code 2 of IPv6, args: [-n, "fd09::3"], answers: [{ttl: 1, type: 3, from: "fd01::2"}, {ttl: 2, type: 1, code: 2, from: "fd02::2"}]}
+- {name: code 3 of IPv6, args: [-n, "fd09::3"], answers: [{ttl: 1, type: 3, from: "fd01::2"}, {ttl: 2, type: 1, code: 3, from: "fd02::2"}]}
+- {name: code 5 of IPv6, args: [-n, "fd09::3"], answers: [{ttl: 1, type: 3, from: "fd01::2"}, {ttl: 2, type: 1, code: 5, from: "fd02::2"}]}
+- {name: code 6 of IPv6, args: [-n, "fd09::3"], answers: [{ttl: 1, type: 3, from: "fd01::2"}, {ttl: 2, type: 1, code: 6, from: "fd02::2"}]}
+- {name: code 7 of IPv6, args: [-n, "fd09::3"], answers: [{ttl: 1, type: 3, from: "fd01::2"}, {ttl: 2, type: 1, code: 7, from: "fd02::2"}]}
+- {name: a parameter problem of IPv6, args: [-n, "fd09::3"], answers: [{ttl: 1, type: 3, from: "fd01::2"}, {ttl: 2, type: 4, code: 1, from: "fd02::2"}]}
+- {name: a size that is too small, args: [-l, "28", 10.9.0.3]}
+- {name: a size that is too small for IPv6, args: [-l, "48", "fd09::3"]}
+- {name: a size that is no number, args: [-l, "0x100", 10.9.0.3]}
+- {name: a size that is too large, args: [-l, "99999999999", 10.9.0.3]}
+- {name: hops that are too many, args: [-m, "256", 10.9.0.3]}
+- {name: hops below zero, args: [-m, "-1", 10.9.0.3]}
+- {name: hops that are no number, args: [-m, 1k, 10.9.0.3]}
+- {name: a port that is too large, args: [-p, "65536", 10.9.0.3]}
+- {name: both families, args: [-4, -6, 10.9.0.3]}
+- {name: an address of the other family, args: [-6, 10.9.0.3]}
+- {name: an address of IPv6 for -4, args: [-4, "fd09::3"]}
+- {name: an unknown host, args: [nohost.example]}
+- {name: an empty host, args: [""]}

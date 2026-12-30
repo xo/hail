@@ -143,6 +143,11 @@ type Settings struct {
 	Search bool
 	// Privs holds the privileges of setpriv, when it is not nil.
 	Privs *Privs
+	// SetOOMScore gives the process the adjustment OOMScore, from -1000 to
+	// 1000. Linux ends a process with a high one first when it has no
+	// memory left. The other systems have none.
+	SetOOMScore bool
+	OOMScore    int
 }
 
 // Sched is a scheduling policy for [Settings].
@@ -161,7 +166,7 @@ type Sched struct {
 // changes reports whether s changes an attribute.
 func (s *Settings) changes() bool {
 	return s.Nice != 0 || s.SetIOPrio || s.Sched != nil || s.CPUs != nil ||
-		s.SetPersonality || s.Root != "" || s.SetGroups || s.SetGID || s.SetUID || s.Search || s.Privs != nil
+		s.SetPersonality || s.Root != "" || s.SetGroups || s.SetGID || s.SetUID || s.Search || s.Privs != nil || s.SetOOMScore
 }
 
 // Changes reports whether s sets an attribute of the child, or asks the
@@ -187,6 +192,7 @@ const (
 	SettingUID         Setting = "uid"
 	SettingSetsid      Setting = "setsid"
 	SettingCtty        Setting = "ctty"
+	SettingOOMScore    Setting = "oomscore"
 )
 
 // AttrError is the error of a setting that the process could not take.

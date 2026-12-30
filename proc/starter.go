@@ -49,6 +49,17 @@ type Limit struct {
 	Soft, Hard uint64
 }
 
+// LimitError is the error of a limit that the system did not set.
+type LimitError struct {
+	Err error
+}
+
+// Error returns the message of the error.
+func (e *LimitError) Error() string { return "setting a limit: " + e.Err.Error() }
+
+// Unwrap returns the error of the system.
+func (e *LimitError) Unwrap() error { return e.Err }
+
 // The steps of a starter that can fail. The starter writes the step and
 // the errno to its pipe of errors.
 const (
@@ -168,7 +179,7 @@ func startStarter(path string, argv []string, attr *Attr) (*Process, error) {
 	}
 	switch step {
 	case starterLimit:
-		return nil, fmt.Errorf("setting a limit: %w", errno)
+		return nil, &LimitError{Err: errno}
 	case starterUsage:
 		return nil, errors.New("the copy of hail that starts the child got a wrong request")
 	}

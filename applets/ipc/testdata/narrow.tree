@@ -1,0 +1,60 @@
+# The system of objects.tree, with times of one width. The time of the cases is 2026-12-30
+# 10:00:00 UTC, which is 1798624800.
+-- run/scene.stat --
+/dev/shm/small - - 600 1000 100 5 1798624000
+/dev/shm/big - - 1777 0 0 3221225472 1798500000
+/dev/shm/other-year - - 644 4242 4343 1536 1798500000
+/dev/shm/folder - - 755 0 0 40 1798624000
+/dev/shm/sem.one - - 644 1000 100 32 1798624000
+/dev/shm/sem.two - - 640 0 0 32 1798500000
+/dev/mqueue/first - - 644 1000 100 80 1798624000
+/dev/mqueue/second - - 200 0 0 80 1798500000
+-- end --
+-- etc/passwd --
+root:x:0:0::/root:/bin/sh
+user:x:1000:100::/home/user:/bin/sh
+ab:x:7:7::/:/bin/sh
+-- end --
+-- etc/group --
+root:x:0:
+users:x:100:
+cd:x:1000:
+-- end --
+etc/nsswitch.conf: passwd: files
+dev/shm/small: x
+dev/shm/big: x
+dev/shm/other-year: x
+dev/shm/folder/
+dev/shm/sem.one = 07 00 00 00 00 00 00 00 80 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+dev/shm/sem.two = ff ff ff 7f 00 00 00 00 80 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+dev/mqueue/first: QSIZE:129        NOTIFY:0     SIGNO:0     NOTIFY_PID:0 MSGS:2
+dev/mqueue/second: QSIZE:4096       NOTIFY:0     SIGNO:0     NOTIFY_PID:0 MSGS:0
+-- proc/sysvipc/msg --
+       key      msqid perms      cbytes       qnum lspid lrpid   uid   gid  cuid  cgid      stime      rtime      ctime
+ 305441741          0   640        1511          2   100     0  1000   100     0     0 1798624222          0 1798624222
+        -1      32769   666           0          0     0     0  4242  4343  1000   100          0 1798500000 1798500000
+-- end --
+-- proc/sysvipc/sem --
+       key      semid perms      nsems   uid   gid  cuid  cgid      otime      ctime
+-381937703          3   666          1     7  1000     7  1000          0 1798432856
+     39612         16   660          3  4242  4343     0     0 1798564737 1798564737
+-- end --
+-- proc/sysvipc/shm --
+       key      shmid perms                  size  cpid  lpid nattch   uid   gid  cuid  cgid      atime      dtime      ctime                   rss                  swap
+     22136         51   600                 12293   100     0      0  1000   100  1000  1000          0          0 1798624222                     0                     0
+         0         52  1644               1572864   101   100      1  1000   100     0     0 1798564737          0 1798564737                  8192                  4096
+        77         53   600            4294967296   999   999      2  4242  4343  4242  4242 1798564737 1798564737 1798564737                  8192                  4096
+-- end --
+proc/100/cmdline = 73 6c 65 65 70 00 31 30 30 00
+proc/100/comm: sleep
+proc/101/cmdline = 61 1b 5b 31 6d 00 77 69 74 68 20 62 6c 61 6e 6b 00
+proc/sys/kernel/msgmni: 32000
+proc/sys/kernel/msgmax: 8192
+proc/sys/kernel/msgmnb: 16384
+proc/sys/kernel/shmmni: 4096
+proc/sys/kernel/shmmax: 18446744073692774399
+proc/sys/kernel/shmall: 18446744073692774399
+proc/sys/kernel/sem: 32000	1024000000	500	32000
+proc/sys/fs/mqueue/queues_max: 256
+proc/sys/fs/mqueue/msg_max: 10
+proc/sys/fs/mqueue/msgsize_max: 8192

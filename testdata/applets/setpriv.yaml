@@ -156,7 +156,7 @@ cases:
     skiprealos: *wsetpriv
     args: ["setpriv", "--groups", "0", "true"]
   - name: groups as a name
-    skipos: &skip2 {darwin: "setpriv sets the credentials and capabilities of Linux, which macOS lacks", windows: "setpriv sets the credentials and capabilities of Linux, which Windows lacks"}
+    skipos: &skip2 {darwin: "setpriv sets the credentials and capabilities of Linux, which macOS lacks", freebsd: "setpriv sets the credentials and capabilities of Linux, which FreeBSD lacks", netbsd: "setpriv sets the credentials and capabilities of Linux, which NetBSD lacks", openbsd: "setpriv sets the credentials and capabilities of Linux, which OpenBSD lacks", windows: "setpriv sets the credentials and capabilities of Linux, which Windows lacks"}
     args: ["setpriv", "--groups", "root", "true"]
   - name: groups -1
     skiprealos: *wsetpriv

@@ -896,6 +896,24 @@ program, those tests skip.
   contrib/contain.sh timeout 100 go test ./applets/lsns -run TestRecord -record
   ```
 
+- `lslocks` and `lsipc` work in the same way, with the package
+  `applets/internal/scenetest` (W333). A file `.tree` in `testdata` holds the files of
+  a system, and `cases.yaml` or `lsipc.yaml` the command lines. The recorder needs
+  util-linux 2.42.4:
+
+  ```bash
+  contrib/contain.sh timeout 100 go test ./applets/lslocks -record
+  contrib/contain.sh timeout 100 go test ./applets/ipc -record
+  ```
+
+- `tracepath` has the rules of its networks in `applets/tracepath/testdata/cases.yaml`
+  (W333). The recorder needs `tracepath` of iputils 20250605, `ip`, `/dev/net/tun` and
+  a user who can make namespaces:
+
+  ```bash
+  contrib/contain.sh timeout 100 go test ./applets/tracepath -run TestRecord -record
+  ```
+
 - The filters of `lsblk`, `lsns` and `findmnt` (W309) have answers of the library
   libsmartcols in `applets/internal/smartcols/testdata/filter.txt`. The recorder
   compiles `filter.c` beside it, so it needs a C compiler and the library. The lines

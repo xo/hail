@@ -79,7 +79,7 @@ func (c *unixPing) systemOptions(o PingOptions) error {
 	switch o.PathMTU {
 	case PathMTUDefault, PathMTUWant:
 		return nil
-	case PathMTUDo, PathMTUProbe:
+	case PathMTUDo, PathMTUProbe, PathMTUTrace:
 		flag = 1
 	}
 	level, opt := unix.IPPROTO_IPV6, unix.IPV6_DONTFRAG
@@ -92,7 +92,42 @@ func (c *unixPing) systemOptions(o PingOptions) error {
 		}
 		return fmt.Errorf("the flag \"don't fragment\": %w", unsupported)
 	}
-	return os.NewSyscallError("setsockopt", unix.SetsockoptInt(c.fd, level, opt, flag))
+	err := unix.SetsockoptInt(c.fd, level, opt, flag)
+	if o.PathMTU == PathMTUTrace && noFlag6(o.Dst) {
+		return nil
+	}
+	return os.NewSyscallError("setsockopt", err)
+}
+
+// noFlag6 reports whether the system has no flag "don't fragment" for a
+// request to dst. macOS refuses it for ICMPv6.
+func noFlag6(dst netip.Addr) bool { return runtime.GOOS == "darwin" && dst.Is6() }
+
+// socketMTU returns the MTU of the link of the address local, or that of the
+// path to o.Dst where [PathMTUTrace] needs it. It returns 0 when the system
+// does not give it.
+func socketMTU(o PingOptions, local netip.Addr) int {
+	mtu := linkMTU(local)
+	if o.PathMTU != PathMTUTrace || !noFlag6(o.Dst) {
+		return mtu
+	}
+	dst, err := pingSockaddr(o.Dst, probePort)
+	if err != nil {
+		return mtu
+	}
+	fd, err := openSocket(unix.AF_INET6, unix.SOCK_DGRAM, 0)
+	if err != nil {
+		return mtu
+	}
+	defer unix.Close(fd)
+	if err := unix.Connect(fd, dst); err != nil {
+		return mtu
+	}
+	info, err := unix.GetsockoptIPv6MTUInfo(fd, unix.IPPROTO_IPV6, unix.IPV6_PATHMTU)
+	if err != nil || info.Mtu == 0 || int64(info.Mtu) > int64(mtu) && mtu > 0 {
+		return mtu
+	}
+	return int(info.Mtu)
 }
 
 // bind binds the socket to the source of o, when it gives one.

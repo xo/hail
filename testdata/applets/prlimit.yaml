@@ -1,0 +1,25 @@
+# The cases of the applet prlimit (D51). internal/cmd/appletgolden records the
+# answers of prlimit of util-linux to them in golden/prlimit.yaml. The limits
+# differ from host to host, so a case here fails before it reads one, or sets
+# the limit that it shows. prlimit_test.go checks the rest.
+cases:
+  - {name: a bad PID, args: [prlimit, -p, x]}
+  - {name: the PID 0, args: [prlimit, -p, "0"]}
+  - {name: a negative PID, args: [prlimit, -p, "-1"]}
+  - {name: two PIDs, args: [prlimit, -p, "1", -p, "1"]}
+  - {name: a PID and a command, args: [prlimit, -p, "1", "true"]}
+  - {name: an unknown column, args: [prlimit, -o, FOO]}
+  - {name: an unknown flag, args: [prlimit, -Z]}
+  - {name: a bad limit, args: [prlimit, "-n=x", "true"]}
+  - {name: an empty limit, args: [prlimit, "--nofile=", "true"]}
+  - {name: an empty limit of a short flag, args: [prlimit, "-n=", "true"]}
+  - {name: a limit with a suffix, args: [prlimit, "-v=1K", "true"]}
+  - {name: three limits, args: [prlimit, "-n=1:2:3", "true"]}
+  - {name: a colon alone, args: [prlimit, "-c=:", "true"]}
+  - {name: a soft limit above the hard limit, args: [prlimit, "-n=9:5", "true"]}
+  - name: a new limit in the table
+    args: [prlimit, "-c=0", -c]
+    skipos: &none {windows: "Windows has no limits of processes"}
+  - {name: a new limit in a raw table, args: [prlimit, --raw, "--core=0", -c], skipos: *none}
+  - {name: a table without headings, args: [prlimit, --noheadings, "-c=0", -c], skipos: *none}
+  - {name: other columns, args: [prlimit, -o, "UNITS,soft,RESOURCE", "-c=0:0", -c], skipos: *none}

@@ -72,7 +72,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 		return applet.Exit(0)
 	}
-	is, dev := isMount(inv, p, info)
+	is, dev := IsMount(inv, p, info)
 	if !is {
 		if !quiet {
 			fmt.Fprintf(inv.Stdout, "%s is not a mountpoint\n", p)
@@ -90,10 +90,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	return applet.Exit(0)
 }
 
-// isMount reports whether the file p, whose information is info, is a mount
+// IsMount reports whether the file p, whose information is info, is a mount
 // point. It also returns the number of the device of its file system, or ""
 // when nothing gives it.
-func isMount(inv *applet.Invocation, p string, info fs.FileInfo) (is bool, dev string) {
+func IsMount(inv *applet.Invocation, p string, info fs.FileInfo) (is bool, dev string) {
 	if info.Mode()&fs.ModeSymlink != 0 {
 		// Only --nofollow gives a link here.
 		return false, ""

@@ -3,6 +3,7 @@
 package proc
 
 import (
+	"strconv"
 	"syscall"
 	"unsafe"
 
@@ -64,9 +65,28 @@ func applySettings(s *Settings) (Setting, error) {
 			return SettingCPUs, err
 		}
 	}
+	if s.SetOOMScore {
+		// The file of the process comes before a new root and a new user.
+		if err := setOOMScore(s.OOMScore); err != nil {
+			return SettingOOMScore, err
+		}
+	}
 	return applyPrivs(s.Privs, func() (Setting, error) {
 		return applyCommon(s)
 	})
+}
+
+// setOOMScore writes the adjustment n for the process.
+func setOOMScore(n int) error {
+	fd, err := unix.Open("/proc/self/oom_score_adj", unix.O_WRONLY|unix.O_CLOEXEC, 0)
+	if err != nil {
+		return err
+	}
+	_, err = unix.Write(fd, []byte(strconv.Itoa(n)))
+	if e := unix.Close(fd); err == nil {
+		err = e
+	}
+	return err
 }
 
 // setSched sets the scheduling policy p. A policy other than

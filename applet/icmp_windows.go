@@ -70,8 +70,12 @@ func (systemPinger) OpenPing(ctx context.Context, o PingOptions) (*PingSocket, e
 		o.Wait = 10 * time.Second
 	}
 	c := &windowsPing{handle: h, o: o, local: local, answers: make(chan PingAnswer, maxInFlight), done: make(chan struct{})}
-	return &PingSocket{PingConn: c, Local: local}, nil
+	return &PingSocket{PingConn: c, Local: local, MTU: min(linkMTU(local), maxEchoPacket)}, nil
 }
+
+// maxEchoPacket is the size of the largest packet of IPv4 that
+// IcmpSendEcho2Ex sends. Its data has at most 65500 bytes.
+const maxEchoPacket = 65500 + ipv4Header + icmpHeader
 
 // windowsRoute returns the address that a packet to o.Dst comes from. It
 // connects a socket of UDP, which sends nothing.
@@ -188,7 +192,8 @@ func (c *windowsPing) Send(seq uint16, ttl int, data []byte) error {
 	if ttl == 0 {
 		opt.ttl = 128
 	}
-	if c.o.PathMTU == PathMTUDo || c.o.PathMTU == PathMTUProbe {
+	switch c.o.PathMTU {
+	case PathMTUDo, PathMTUProbe, PathMTUTrace:
 		opt.flags = noFragment
 	}
 	data = append([]byte(nil), data...)

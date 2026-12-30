@@ -1,6 +1,7 @@
 package applet
 
 import (
+	"errors"
 	"fmt"
 	"syscall"
 	"time"
@@ -177,4 +178,21 @@ func (freebsdSource) mounts() ([]string, error) {
 
 func (freebsdSource) ttyName(uint64) (string, bool) {
 	return "", false
+}
+
+// FileLocks returns the locks on files, from the parameter kern.lockf.
+// FreeBSD has it since 13.2.
+func (freebsdSource) FileLocks() ([]FileLock, error) {
+	mib, err := nameMIB("kern.lockf")
+	if err != nil {
+		if errors.Is(err, ErrNotFound) {
+			return nil, unsupported
+		}
+		return nil, err
+	}
+	b, err := getParam(mib, nil)
+	if err != nil {
+		return nil, fmt.Errorf("kern.lockf: %w", err)
+	}
+	return decodeFreeBSDLocks(b)
 }

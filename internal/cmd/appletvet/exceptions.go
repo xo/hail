@@ -24,6 +24,7 @@ var hail = &policy{
 		"github.com/xo/hail/applet/applettest":                   "the harness of the golden tests (D51), which only tests import",
 		"github.com/xo/hail/applets/internal/dnsclient/dnstest":  "the server of the tests of dig, drill and nslookup, which only tests import",
 		"github.com/xo/hail/applets/internal/moreutils/moretest": "the shell of the tests of the applets of moreutils, which only tests import",
+		"github.com/xo/hail/applets/internal/scenetest":          "the harness that runs applets and their references on files that stand for a system, which only tests import",
 		"github.com/xo/hail/applets/internal/sockets/sockettest": "the harness that compares ss and netstat with their references, which only tests import",
 		"github.com/xo/hail/applets/internal/sysdev/sysdevtest":  "the harness of the trees of lspci, lsusb and lsscsi, which only tests import",
 		"github.com/xo/hail/applets/internal/tinfo/tinfotest":    "the harness that compares tput and infocmp with their references, which only tests import",
@@ -116,7 +117,7 @@ var hail = &policy{
 			pkg: "github.com/xo/hail/applet",
 			files: []string{
 				"acts_unix.go", "affinity_linux.go", "childkill_unix.go",
-				"descriptor_unix.go", "ids_unix.go", "ipc_linux.go",
+				"descriptor_unix.go", "ids_unix.go", "ipc_darwin.go", "ipc_linux.go", "ipc_openbsd.go", "ipc_trap.go",
 				"kernlog_linux.go", "namespaces_linux.go", "netconfig_bsd.go", "netconfig_darwin.go",
 				"netconfig_dragonfly.go", "netconfig_freebsd.go",
 				"netconfig_linux.go", "netconfig_media_darwin.go",
@@ -191,9 +192,22 @@ var hail = &policy{
 			reason: "the limits of the process are the part Limits of Host, for getconf (W327), and the limit of open files is an optional part of its Sockets, for an applet that opens many sockets at once (D49, W265)",
 		},
 		{
+			pkg:    "github.com/xo/hail/applet",
+			files:  []string{"proclimits_unix.go", "proclimits_linux.go", "proclimits_bsd.go", "oomscore_linux.go"},
+			rules:  []string{"system", "privilege", "process", "files", "import"},
+			reason: "the limits of a process and its adjustment for the end of memory are the parts ProcLimits and OOMScores of Host, for prlimit and choom (W332). prlimit(2) changes the limits of the process that the user names",
+		},
+		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"exits_linux.go", "exits_bsd.go", "exits_windows.go"},
+			rules: []string{"system", "clock", "import"},
+			reason: "the end of a process that is no child is the part Exits of Host, for waitpid and pidwait (W332). " +
+				"A call of the system waits for it with a time limit",
+		},
+		{
 			pkg: "github.com/xo/hail/applet",
 			files: []string{
-				"icmp_unix.go", "icmp_linux.go", "icmp_bsd.go", "icmp_darwin.go", "icmp_windows.go",
+				"icmp_unix.go", "icmp_linux.go", "icmp_mtu.go", "icmp_path_linux.go", "icmp_bsd.go", "icmp_darwin.go", "icmp_windows.go",
 			},
 			rules: []string{"network", "system", "clock", "state", "import"},
 			reason: "the sockets of ICMP are the part of Host that sends the requests of ping and mtr (D49, W256), which a test replaces with its clock. " +

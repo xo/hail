@@ -1,0 +1,68 @@
+# The answers of ipcmk from util-linux 2.42.4 to the cases in testdata/applets/ipcmk.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ipcmk from util-linux 2.42.4
+cases:
+- name: no arguments
+  stdout: ""
+  stderr: "ipcmk: bad usage\nTry 'ipcmk --help' for more information.\n"
+  status: 1
+- name: only a mode
+  stdout: ""
+  stderr: "ipcmk: bad usage\nTry 'ipcmk --help' for more information.\n"
+  status: 1
+- name: an unknown flag
+  stdout: ""
+  stderr: "ipcmk: unrecognized option '--bogus'\nTry 'ipcmk --help' for more information.\n"
+  status: 1
+- name: an unknown letter
+  stdout: ""
+  stderr: "ipcmk: invalid option -- 'z'\nTry 'ipcmk --help' for more information.\n"
+  status: 1
+- name: a missing size
+  stdout: ""
+  stderr: "ipcmk: option requires an argument -- 'M'\nTry 'ipcmk --help' for more information.\n"
+  status: 1
+- name: a missing number of semaphores
+  stdout: ""
+  stderr: "ipcmk: option '--semaphore' requires an argument\nTry 'ipcmk --help' for more information.\n"
+  status: 1
+- name: a size that is not a number
+  stdout: ""
+  stderr: "ipcmk: failed to parse size: 'x': Invalid argument\n"
+  status: 1
+- name: a size with a bad unit
+  stdout: ""
+  stderr: "ipcmk: failed to parse size: '1Q': Invalid argument\n"
+  status: 1
+- name: a size past the limit
+  stdout: ""
+  stderr: "ipcmk: failed to parse size: '99999Y': Numerical result out of range\n"
+  status: 1
+- name: a POSIX size that is not a number
+  stdout: ""
+  stderr: "ipcmk: failed to parse size: '': Invalid argument\n"
+  status: 1
+- name: a number of semaphores that is not a number
+  stdout: ""
+  stderr: "ipcmk: failed to parse elements: 'x'\n"
+  status: 1
+- name: a number of semaphores past the limit
+  stdout: ""
+  stderr: "ipcmk: failed to parse elements: '99999999999': Numerical result out of range\n"
+  status: 1
+- name: a POSIX segment without a name
+  stdout: ""
+  stderr: "ipcmk: name is required for POSIX IPC\nTry 'ipcmk --help' for more information.\n"
+  status: 1
+- name: a POSIX queue without a name
+  stdout: ""
+  stderr: "ipcmk: name is required for POSIX IPC\nTry 'ipcmk --help' for more information.\n"
+  status: 1
+- name: a POSIX semaphore without a name
+  stdout: ""
+  stderr: "ipcmk: name is required for POSIX IPC\nTry 'ipcmk --help' for more information.\n"
+  status: 1
+- name: an ambiguous flag
+  stdout: ""
+  stderr: "ipcmk: option '--posix' is ambiguous; possibilities: '--posix-shmem' '--posix-semaphore' '--posix-mqueue'\nTry 'ipcmk --help' for more information.\n"
+  status: 1
