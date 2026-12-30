@@ -142,4 +142,5 @@ number means a decision of hail.
 | [D128](D128-hail-tells-a-copy-of-itself-which-signals-it-ignores.md) | hail tells a copy of itself which signals it ignores | Decided |
 | [D129](D129-lscpu-carries-its-own-table-of-the-processors-of-arm.md) | lscpu carries its own table of the processors of ARM | Decided |
 | [D130](D130-hail-manual-shows-a-manual-that-hail-holds.md) | hail --manual=NAME shows a manual that hail holds | Decided |
+| [D131](D131-an-applet-on-windows-is-on-an-xterm-256color-by-default.md) | An applet on Windows is on an xterm-256color by default | Decided |
 | [D133](D133-a-signal-removes-the-files-that-an-applet-did-not-finish.md) | A signal removes the files that an applet did not finish | Decided |

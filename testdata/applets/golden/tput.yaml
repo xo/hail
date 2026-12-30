@@ -1,0 +1,149 @@
+# The answers of ncurses 6.6 to the cases in testdata/applets/tput.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ncurses 6.6
+cases:
+- name: no TERM
+  stdout: ""
+  stderr: "tput: No value for $TERM and no -T specified\n"
+  status: 2
+- name: an empty TERM
+  stdout: ""
+  stderr: "tput: No value for $TERM and no -T specified\n"
+  status: 2
+- name: an unknown TERM
+  stdout: ""
+  stderr: "tput: unknown terminal \"bogus\"\n"
+  status: 3
+- name: an unknown terminal for -T
+  stdout: ""
+  stderr: "tput: unknown terminal \"bogus\"\n"
+  status: 3
+- name: a string
+  stdout: [1m
+  stderr: ""
+  status: 0
+- name: a string with padding
+  stdout: [H[J
+  stderr: ""
+  status: 0
+- name: a string that the terminal lacks
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a flag that is on
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a flag that is off
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: a number
+  stdout: |
+    8
+  stderr: ""
+  status: 0
+- name: a number that the terminal lacks
+  stdout: |
+    -1
+  stderr: ""
+  status: 0
+- name: colors
+  stdout: |
+    16
+  stderr: ""
+  status: 0
+- name: parameters
+  stdout: [6;11H
+  stderr: ""
+  status: 0
+- name: a color
+  stdout: [91m
+  stderr: ""
+  status: 0
+- name: a string as a parameter
+  stdout: ]52;c;text
+  stderr: ""
+  status: 0
+- name: several commands
+  stdout: [1m[33m(B[m
+  stderr: ""
+  status: 0
+- name: a command after a failure
+  stdout: ""
+  stderr: ""
+  status: 1
+- name: the name of the terminal
+  stdout: DEC VT102
+  stderr: ""
+  status: 0
+- name: an unknown capability
+  stdout: ""
+  stderr: "tput: unknown terminfo capability 'nosuch'\n"
+  status: 4
+- name: a parameter that is missing
+  stdout: [6;1H
+  stderr: "tput: missing parameters for \"cup\"\n"
+  status: 0
+- name: the size in the entry
+  stdout: |
+    24
+    80
+  stderr: ""
+  status: 0
+- name: the size in the environment
+  stdout: |
+    11
+    22
+  stderr: ""
+  status: 0
+- name: the size of the window
+  stdout: |
+    30
+    100
+  stderr: ""
+  status: 0
+- name: the environment before the window
+  stdout: |
+    30
+    22
+  stderr: ""
+  status: 0
+- name: the window before the environment with -T
+  stdout: |
+    30
+    100
+  stderr: ""
+  status: 0
+- name: the scrollback
+  stdout: [H[2J[3J
+  stderr: ""
+  status: 0
+- name: without the scrollback
+  stdout: [H[2J
+  stderr: ""
+  status: 0
+- name: commands on the standard input
+  stdout: [1m[4;5H[7m[m
+  stderr: ""
+  status: 0
+- name: failures on the standard input
+  stdout: [1m
+  stderr: ""
+  status: 6
+- name: an unknown capability on the standard input
+  stdout: [1m
+  stderr: "tput: unknown terminfo capability 'nosuch'\n"
+  status: 4
+- name: init
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: reset
+  stdout: <>[?3;4;5l[?7;8h[r
+  stderr: ""
+  status: 0
+- name: reset of a terminal with margins
+  stdout: c]104[!p[?3;4l[4l>[?69l
+  stderr: ""
+  status: 0

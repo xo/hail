@@ -9,6 +9,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applets/internal/tinfo"
+	"github.com/xo/hail/applets/internal/ttyset"
 	"github.com/xo/ox"
 	"github.com/xo/terminfo"
 )
@@ -34,31 +35,34 @@ func run(_ context.Context, inv *applet.Invocation) applet.Result {
 		return inv.Usage(1, "")
 	}
 	if term == "" {
-		v, ok := inv.Env.Lookup("TERM")
-		if !ok {
+		term = tinfo.Term(inv)
+		if _, ok := inv.Env.Lookup("TERM"); !ok && term == "" {
 			_, _ = inv.Stderr.Write([]byte("TERM environment variable not set.\n"))
 			return applet.Exit(1)
 		}
-		term = v
 	}
-	ti, err := tinfo.Load(inv, term)
+	tty, closer, err := ttyset.Open(inv, false)
 	if err != nil {
-		_, _ = inv.Stderr.Write([]byte("'" + term + "': unknown terminal type.\n"))
-		return applet.Exit(1)
-	}
-	s := tinfo.String(ti, terminfo.ClearScreen)
-	if s == "" {
-		return applet.Exit(1)
-	}
-	if !keep {
-		s += tinfo.Ext(ti, "E3")
-	}
-	out := bufio.NewWriter(inv.Stdout)
-	if _, err := ti.Puts(out, s, 1, 0); err != nil {
 		return inv.WriteError(err)
+	}
+	defer closer()
+	ti, err := tinfo.Setup(inv, term, tty.Size())
+	if err != nil {
+		tinfo.WriteError(inv, term, err)
+		return applet.Exit(1)
+	}
+	lines := max(ti.Nums[terminfo.Lines], 1)
+	out := bufio.NewWriter(inv.Stdout)
+	wipe := ti.Strings[terminfo.ClearScreen]
+	_ = tinfo.Puts(out, ti, string(wipe), lines, tty.Baud())
+	if !keep {
+		_ = tinfo.Puts(out, ti, tinfo.Ext(ti, "E3"), lines, tty.Baud())
 	}
 	if err := out.Flush(); err != nil {
 		return inv.WriteError(err)
+	}
+	if wipe == nil {
+		return applet.Exit(1)
 	}
 	return applet.Exit(0)
 }

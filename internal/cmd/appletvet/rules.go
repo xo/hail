@@ -375,6 +375,7 @@ var allowImports = set(
 	"github.com/xo/hail/internal/errtext",
 	"github.com/xo/hail/internal/idlist", "github.com/xo/hail/internal/ldouble",
 	"github.com/xo/hail/internal/ptrsort",
+	"github.com/xo/hail/internal/terminals",
 	"github.com/xo/hail/internal/winprio",
 	// modules of the go.mod of hail, read on 2026-12-07
 	"github.com/xo/terminfo", "github.com/xo/magic",

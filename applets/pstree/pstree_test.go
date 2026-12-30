@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -263,5 +264,14 @@ func TestArgs(t *testing.T) {
 		if n.argc != tt.argc || strings.Join(n.argv, "|") != strings.Join(tt.argv, "|") {
 			t.Errorf("%q: got %d %q, want %d %q", tt.cmdline, n.argc, n.argv, tt.argc, tt.argv)
 		}
+	}
+}
+
+// TestNoDatabase highlights a process on a terminal that the system does not
+// know.
+func TestNoDatabase(t *testing.T) {
+	inv := &applet.Invocation{Stdout: io.Discard, FS: vfs.NewMem(), Dir: "/", Env: applet.Environ{"TERM=linux"}}
+	if p := newPrinter(inv, &options{highlight: 1}); p.bold != "\x1b[1m" || p.normal == "" {
+		t.Errorf("got %q and %q", p.bold, p.normal)
 	}
 }

@@ -6280,17 +6280,25 @@ The maintainer decided on 2026-12-27 to try VMs for DragonFly BSD and OmniOS:
 - The project of the VMs has a limit of 32 CPUs, and the VMs use all of them. A VM can give one
   up while it is stopped.
 
-## W314. The applets read the terminals of FreeBSD and NetBSD
+## W314. The applets read the terminals of FreeBSD and NetBSD: Done
 
-`applets/internal/tinfo` finds a terminal only in a folder of compiled entries.
-FreeBSD 14.5 and NetBSD 11.1 have none (W279). So `clear`, `reset`, `less`,
-`more`, `nano` and `pstree` know no terminal there, unless the user installs a
-database.
+FreeBSD 14.5 and NetBSD 11.1 have no folder of compiled entries (W279). So the
+applets that read terminfo knew no terminal there, and since W325 only the 39 of
+`internal/terminals`.
 
-An applet reads a file through its invocation (D23), and `OpenSource` of
-`xo/terminfo` opens the file itself. So the applets need a function there that
-takes the text of the file. That change belongs in `xo/terminfo` (rule 7 of
-AGENTS.md).
+`applets/internal/tinfo` now reads the text file of the system: `/etc/termcap`
+and `/usr/share/misc/termcap` on FreeBSD, and `/usr/share/misc/terminfo` on
+NetBSD. It opens the file through the invocation (D23), and `DecodeSource` of
+`xo/terminfo` v1.5.0 finds the entry in it. The compiled entries of the system
+come first, then this file, and then the list in hail. Only a terminal without a
+compiled entry reads the file, and a file over 4 MiB is not read.
+
+On FreeBSD and OpenBSD, the applets also search the folders of the packages
+under `/usr/local/share`, as ncurses of these systems does.
+
+These parts stay out: `termcap.db` and `terminfo.cdb`, which hold the same
+entries as the text, `~/.termcap`, `~/.terminfo.cdb`, and the variables `TERMCAP`
+and `TERMPATH`. `toe` cannot list the terminals of a text file, and says so.
 
 On 2026-12-29 terminfo v1.5.0 brought `DecodeSource(buf []byte, name string)`.
 
@@ -6372,9 +6380,9 @@ of D47. An applet starts with a row in `applets/manifest.yaml`.
 
 | Tier | Commands | What the work needs |
 | --- | --- | --- |
-| D | `tput`, `tset`, `tabs`, `toe`, `infocmp`, `tic` | The programs of ncurses 6.6. `tset` is `reset` under another name. `tic` needs a writer of terminfo entries, which `xo/terminfo` does not have (rule 7 of AGENTS.md). `clear`, `reset` and `less` then also use the built-in terminals of `guests/tmux/internal/termcap` when no database has the terminal. `captoinfo` and `infotocap` stay out. |
-| E | `chronic`, `ifne`, `pee`, `errno`, `combine`, `isutf8`, `mispipe`, `vipe`, `vidir`, `zrun` | The programs of moreutils. `sponge` and `ts` are applets already. |
-| F | `iconv`, `getconf`, `locale`, `gettext`, `ngettext`, `diff3`, `pv`, `whereis`, `ranlib`, `zipgrep` | Commands that scripts use often. `iconv` needs the tables of the character sets, and their size decides which ones hail holds. |
+| D: done but for `tic` (W325) | `tput`, `tset`, `tabs`, `toe`, `infocmp`, `tic` | The programs of ncurses 6.6. `tset` is `reset` under another name. `tic` needs a writer of terminfo entries, which `xo/terminfo` does not have (rule 7 of AGENTS.md). `clear`, `reset` and `less` then also use the built-in terminals of `guests/tmux/internal/termcap` when no database has the terminal. `captoinfo` and `infotocap` stay out. |
+| E: done (W326) | `chronic`, `ifne`, `pee`, `errno`, `combine`, `isutf8`, `mispipe`, `vipe`, `vidir`, `zrun` | The programs of moreutils. `sponge` and `ts` are applets already. |
+| F: done (W327) | `iconv`, `getconf`, `locale`, `gettext`, `ngettext`, `diff3`, `pv`, `whereis`, `ranlib`, `zipgrep` | Commands that scripts use often. `iconv` needs the tables of the character sets, and their size decides which ones hail holds. |
 | G | `namei`, `mcookie`, `hardlink`, `prlimit`, `choom`, `waitpid`, `pidwait`, `lslocks`, `lsipc`, `ipcmk`, `utmpdump`, `ul`, `col`, `tracepath` | Small tools of util-linux, procps-ng and iputils. `pidwait` belongs to `pgrep`. |
 | H | `rsync`, `parallel` | Two large programs. See below. |
 | I | `getfacl`, `setfacl`, `getcap`, `setcap`, `slabtop`, `lsfd`, `entr`, `inotifywait`, `nm`, `size`, `readelf` | Rights of files, mostly on Linux, and tools that need more work. |
@@ -6388,8 +6396,7 @@ for the parts that changed, MD4, xxHash and the server that `rsync --server` sta
 host. rsync is under the GPLv3, so its code is not a source for hail. The module
 `github.com/gokrazy/rsync` has a client, a server and a daemon in pure Go under a BSD license. Its
 README names protocol 27, without extended attributes and without a choice of the checksum, where
-rsync 3 speaks 30 and later. A maintainer chooses between that module and code of hail. The module
-is a new dependency.
+rsync 3 speaks 30 and later. The maintainer chose code of hail on 2026-12-29.
 
 `parallel` is the program of GNU, which is in Perl and under the GPLv3. moreutils has another
 program of that name, which stays out. The applet follows the documentation and the answers of GNU
@@ -6432,7 +6439,7 @@ that ran it 12 times failed before, and none of 48 after.
 The other systems show no such state at a low cost, so the race stays there. No test failed for it on
 them.
 
-## W324. Three libraries make every start of hail slower
+## W324. Three libraries make every start of hail slower: Done
 
 On 2026-12-28, v0.4.0 took 8.7 ms at best to run `true` with every applet, and v0.3.1 took 7.8 ms on
 the same host. `GODEBUG=inittrace=1` shows the packages that work at the start of every hail:
@@ -6447,10 +6454,32 @@ The time of the first one is one page fault. Its init writes to a table of 2.2 M
 huge pages Linux then clears 2 MB. On 2026-12-29 the init took 0.5 ms on Linux, and 0.08 ms in a process
 that turned huge pages off. `rline` keeps the package, because its widths must stay the same as those of
 `tblfmt`. So a change of `btop` and `nano` alone gives nothing. A change of `go-runewidth` that fills the
-table at the first use can remove the time, and a maintainer decides about it.
+table at the first use can remove the time. The maintainer decided on 2026-12-30 to keep that change
+local, so hail accepts the time for now.
 
 The other two come with go-git (D124), and hail cannot leave them out while it
 imports go-git as it is. The maintainer accepted this cost on 2026-12-29.
+
+## W325. The commands of ncurses: Done
+
+Tier D of W321. The applets `tput`, `tset`, `tabs`, `toe` and `infocmp` follow ncurses 6.6, and `reset`
+is now `tset` under its other name. "The programs of ncurses" in [APPLETS.md](APPLETS.md) lists what
+each one does, what is left out and what differs.
+
+`internal/terminals` holds the entries of 39 common terminals. The applets and the port of tmux read it
+after the database of the system. So `clear`, `reset`, `less`, `more`, `nano`, `pstree` and `tput` know
+these terminals on FreeBSD, on NetBSD, on Windows and in a container without a database. Before, tmux
+had a list of its own, and the applets had none.
+
+Two faults of the old `reset` are gone. It wrote the strings of the terminal to the standard output, and
+ncurses writes them to the standard error. It changed the modes of the terminal on Linux only.
+
+`tic` stays out, because `github.com/xo/terminfo` has no writer of compiled entries, and no function
+that gives every entry of a source file. The flags of `infocmp`, `toe` and `tput` that need these parts, or the names
+of termcap, stay out with it.
+
+`stty` still works on Linux only. It does not use `applet/termmodes_bsd.go` yet, which translates the
+settings of a terminal on macOS and the BSD systems to the bits of Linux and back.
 
 ## W326. The programs of moreutils, tier E: Done
 
@@ -6484,10 +6513,36 @@ reference.
 - `zipgrep` runs the applet `grep`, and `ranlib` the code of `ar`.
 - The module `golang.org/x/text` was an indirect dependency, and is a direct one now.
 
+The maintainer decided on 2026-12-29:
+
+- `iconv` converts Japanese, Korean and Chinese text in the forms of Unicode only. The old sets, such
+  as EUC-JP, Shift_JIS, EUC-KR, GBK and Big5, stay out.
+- `getconf GNU_LIBC_VERSION` is an error on a system without the GNU C library.
+
 Left for later:
 
-- The character sets of East Asia for `iconv`. The tables of `golang.org/x/text` add about 118 KB for
-  Japanese, 123 KB for Korean, 135 KB for simplified Chinese and 246 KB for traditional Chinese.
 - The values of `getconf` for the BSD systems come from their headers and their manuals. Where hail does not
   know a value, the applet says so.
 - The formats of `pv` (`-F`), and the flags that watch another process (`-d`).
+
+## W330. sshd reads its configuration again on SIGHUP
+
+OpenSSH reads its configuration and its host keys again on SIGHUP, and keeps the connections that
+are open. The applet `sshd` reads both once, at the start. The maintainer chose on 2026-12-30 to add
+this later. Until then, a restart does it and ends the open connections. A configuration with a
+fault must leave the running server as it is, with a message.
+
+## W331. A job of & starts slowly on macOS
+
+On 2026-12-30 a measurement in the VM of macOS 15 (amd64, 8 processors) gave these times until a job
+of `&` was ready:
+
+| Command | One run at a time | 8 at once |
+| --- | --- | --- |
+| `/bin/sleep 5 & kill -9 $!; wait $!` | 279 to 418 ms | 490 to 618 ms |
+| The same after `set -m`, with `%1` | 3 to 45 ms | 11 to 41 ms |
+
+Without `set -m`, the job ignores SIGINT and SIGQUIT, so hail starts it through a copy of itself (D6).
+The start of that copy is probably the slow part. Find out what takes the time: the size of the
+binary, the init of its packages, or the check of the binary by macOS. The answers of hail are right,
+and only late.

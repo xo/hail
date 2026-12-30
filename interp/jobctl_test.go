@@ -100,21 +100,24 @@ func TestWaitAll(t *testing.T) {
 
 // TestNotifyAtLine checks that a shell that is not interactive reports a job
 // of & that a signal killed as it reads the next line, as bash does, and
-// then forgets it. Each kill shares a line with the sleep after it, so that
-// the job is dead when the shell reads the next line.
+// then forgets it. Each kill shares a line with a loop that waits for the end
+// of the job, so that the job is dead when the shell reads the next line.
 func TestNotifyAtLine(t *testing.T) {
+	// gone waits until the job is dead. A job starts through a copy of hail
+	// on some systems, and the kill reaches it only after that.
+	const gone = `for ((i = 0; i < 1000; i++)); do kill -0 $! 2>/dev/null || break; sleep 0.01; done`
 	check(t, []scriptTest{
-		{name: "wait gets the status of a reported job", script: "sleep 5 &\nkill -9 $!; sleep 0.2\necho end\nwait $!; echo $?",
+		{name: "wait gets the status of a reported job", script: "sleep 5 &\nkill -9 $!; " + gone + "\necho end\nwait $!; echo $?",
 			stdout: "end\n137\n", stderr: "bash: line 3: 4194305 Killed                     sleep 5\n"},
-		{name: "the same line does not", script: "sleep 5 &\nkill -9 $!; sleep 0.2; echo same\necho next",
+		{name: "the same line does not", script: "sleep 5 &\nkill -9 $!; " + gone + "; echo same\necho next",
 			stdout: "same\nnext\n", stderr: "bash: line 3: 4194305 Killed                     sleep 5\n"},
-		{name: "the job leaves the table", script: "set -m\nsleep 5 &\nkill -9 %1; sleep 0.2\njobs\nsleep 0.1 &\njobs",
+		{name: "the job leaves the table", script: "set -m\nsleep 5 &\nkill -9 %1; " + gone + "\njobs\nsleep 0.1 &\njobs",
 			stdout: "[1]+  Running                    sleep 0.1 &\n", stderr: "bash: line 4: 4194305 Killed                     sleep 5\n"},
 		{name: "SIGTERM and a job that exits are not reported", script: "sleep 5 &\nkill $!\n(exit 3) &\nsleep 0.2\necho end",
 			stdout: "end\n"},
 		// The tests run a script as bash reads a file, up to a line past
 		// its end. bash does not report there for -c.
-		{name: "the end of a script reports", script: "sleep 5 &\nkill -9 $!; sleep 0.2",
+		{name: "the end of a script reports", script: "sleep 5 &\nkill -9 $!; " + gone,
 			stderr: "bash: line 3: 4194305 Killed                     sleep 5\n"},
 	})
 }

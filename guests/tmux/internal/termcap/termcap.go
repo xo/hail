@@ -3,7 +3,6 @@
 package termcap
 
 import (
-	_ "embed" // for the terminals of the program
 	"errors"
 	"fmt"
 	"os"
@@ -12,6 +11,8 @@ import (
 	"strings"
 
 	"github.com/xo/terminfo"
+
+	"github.com/xo/hail/internal/terminals"
 )
 
 var (
@@ -28,32 +29,25 @@ var fallbackDirs = []string{"/etc/terminfo", "/lib/terminfo", "/usr/share/termin
 // FreeBSD has the second one, and neither has a folder of compiled terminals.
 var sourceFiles = []string{"/usr/share/misc/terminfo", "/usr/share/misc/termcap"}
 
-// builtin holds terminals for a system whose database does not have them, such
-// as Windows. A line has the name of a terminal or a capability after a tab, as
-// a string of Go.
-//
-//go:embed builtin.txt
-var builtin string
+// builtinNames are the terminals that a client finds without a database: the
+// ones that a pane has, and those of common terminal programs and consoles.
+const builtinNames = " alacritty ansi cons25 contour cygwin foot ghostty gnome-256color iterm2" +
+	" konsole-256color linux mlterm ms-terminal pccon putty-256color rxvt" +
+	" rxvt-256color screen screen-256color st-256color tmux tmux-256color" +
+	" tmux-direct vt100 vt220 vte-256color wezterm wsvt25 xterm xterm-256color" +
+	" xterm-color xterm-direct "
 
-// readBuiltin returns the capabilities of a terminal in the program, or nil.
+// readBuiltin returns the capabilities of a terminal of builtinNames, or nil.
+// The entries are those that the applets of hail use too.
 func readBuiltin(name string) []string {
-	var caps []string
-	found := false
-	for line := range strings.Lines(builtin) {
-		line = strings.TrimSuffix(line, "\n")
-		quoted, isCap := strings.CutPrefix(line, "\t")
-		switch {
-		case !isCap && found:
-			return caps
-		case !isCap:
-			found = line == name
-		case found:
-			if c, err := strconv.Unquote(quoted); err == nil {
-				caps = append(caps, c)
-			}
-		}
+	if name == "" || strings.Contains(name, " ") || !strings.Contains(builtinNames, " "+name+" ") {
+		return nil
 	}
-	return caps
+	ti := terminals.Load(name)
+	if ti == nil {
+		return nil
+	}
+	return list(ti)
 }
 
 // Read returns the capabilities of the terminal name, each as NAME=VALUE. It
@@ -162,7 +156,7 @@ func list(ti *terminfo.Terminfo) []string {
 			switch {
 			case on:
 				caps = append(caps, c.name+"=1")
-			case ok || standardFlags[c.name]:
+			case ok || isStandardFlag(c.name):
 				caps = append(caps, c.name+"=0")
 			}
 		}
@@ -170,12 +164,13 @@ func list(ti *terminfo.Terminfo) []string {
 	return caps
 }
 
-// standardFlags holds the flags that every terminal has, on or off. Only a
-// flag that a terminal defines for itself can be absent.
-var standardFlags = func() map[string]bool {
-	m := make(map[string]bool, terminfo.CapCountBool)
+// isStandardFlag reports whether every terminal has the flag name, on or off.
+// Only a flag that a terminal defines for itself can be absent.
+func isStandardFlag(name string) bool {
 	for i := range terminfo.CapCountBool {
-		m[terminfo.BoolCapNameShort(i)] = true
+		if terminfo.BoolCapNameShort(i) == name {
+			return true
+		}
 	}
-	return m
-}()
+	return false
+}

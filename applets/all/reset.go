@@ -4,8 +4,8 @@
 
 package all
 
-import "github.com/xo/hail/applets/reset"
+import "github.com/xo/hail/applets/tset"
 
 func init() {
-	add(reset.Reset)
+	add(tset.Reset)
 }

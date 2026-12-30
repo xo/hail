@@ -1,0 +1,451 @@
+# The answers of ncurses 6.6 to the cases in testdata/applets/infocmp.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ncurses 6.6
+cases:
+- name: no TERM
+  stdout: ""
+  stderr: "infocmp: environment variable TERM not set\n"
+  status: 1
+- name: an unknown terminal
+  stdout: ""
+  stderr: "infocmp: error: no match in terminfo database for terminal type \"bogus\"\n"
+  status: 1
+- name: an entry
+  stdout: "#\tReconstructed via infocmp from file: $TERMINFO\nvt102|DEC VT102,\n\tam, mc5i, msgr, xenl, xon,\n\tcols#80, it#8, lines#24, vt#3,\n\tacsc=``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,\n\tbel=^G, blink=\\E[5m$<2>, bold=\\E[1m$<2>,\n\tclear=\\E[H\\E[J$<50>, cr=\\r, csr=\\E[%i%p1%d;%p2%dr,\n\tcub=\\E[%p1%dD, cub1=^H, cud=\\E[%p1%dB, cud1=\\n,\n\tcuf=\\E[%p1%dC, cuf1=\\E[C$<2>,\n\tcup=\\E[%i%p1%d;%p2%dH$<5>, cuu=\\E[%p1%dA,\n\tcuu1=\\E[A$<2>, dch1=\\E[P, dl1=\\E[M, ed=\\E[J$<50>,\n\tel=\\E[K$<3>, el1=\\E[1K$<3>, enacs=\\E(B\\E)0, home=\\E[H,\n\tht=^I, hts=\\EH, il1=\\E[L, ind=\\n, ka1=\\EOq, ka3=\\EOs, kb2=\\EOr,\n\tkbs=^H, kc1=\\EOp, kc3=\\EOn, kcub1=\\EOD, kcud1=\\EOB,\n\tkcuf1=\\EOC, kcuu1=\\EOA, kent=\\EOM, kf0=\\EOy, kf1=\\EOP,\n\tkf10=\\EOx, kf2=\\EOQ, kf3=\\EOR, kf4=\\EOS, kf5=\\EOt, kf6=\\EOu,\n\tkf7=\\EOv, kf8=\\EOl, kf9=\\EOw, lf1=pf1, lf2=pf2, lf3=pf3,\n\tlf4=pf4, mc0=\\E[0i, mc4=\\E[4i, mc5=\\E[5i, rc=\\E8,\n\trev=\\E[7m$<2>, ri=\\EM$<5>, rmacs=^O, rmam=\\E[?7l,\n\trmir=\\E[4l, rmkx=\\E[?1l\\E>, rmso=\\E[m$<2>, rmul=\\E[m$<2>,\n\trs2=\\E<\\E>\\E[?3;4;5l\\E[?7;8h\\E[r, sc=\\E7,\n\tsgr=\\E[0%?%p1%p6%|%t;1%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;m%?%p9%t\\016%e\\017%;$<2>,\n\tsgr0=\\E[m\\017$<2>, smacs=^N, smam=\\E[?7h, smir=\\E[4h,\n\tsmkx=\\E[?1h\\E=, smso=\\E[7m$<2>, smul=\\E[4m$<2>,\n\ttbc=\\E[3g, u6=\\E[%i%d;%dR, u7=\\E[6n,\n\tu8=\\E[?%[;0123456789]c, u9=\\EZ,\n"
+  stderr: ""
+  status: 0
+- name: the extended capabilities
+  stdout: "#\tReconstructed via infocmp from file: $TERMINFO\nxterm-16color|xterm with 16 colors like aixterm,\n\tOTbs, am, bce, ccc, km, mc5i, mir, msgr, npc, xenl, AX, XF, XT,\n\tcolors#16, cols#80, it#8, lines#24, pairs#0x100,\n\tacsc=``aaffggiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,\n\tbel=^G, blink=\\E[5m, bold=\\E[1m, cbt=\\E[Z, civis=\\E[?25l,\n\tclear=\\E[H\\E[2J, cnorm=\\E[?12l\\E[?25h, cr=\\r,\n\tcsr=\\E[%i%p1%d;%p2%dr, cub=\\E[%p1%dD, cub1=^H,\n\tcud=\\E[%p1%dB, cud1=\\n, cuf=\\E[%p1%dC, cuf1=\\E[C,\n\tcup=\\E[%i%p1%d;%p2%dH, cuu=\\E[%p1%dA, cuu1=\\E[A,\n\tcvvis=\\E[?12;25h, dch=\\E[%p1%dP, dch1=\\E[P, dim=\\E[2m,\n\tdl=\\E[%p1%dM, dl1=\\E[M, ech=\\E[%p1%dX, ed=\\E[J, el=\\E[K,\n\tel1=\\E[1K, flash=\\E[?5h$<100/>\\E[?5l, home=\\E[H,\n\thpa=\\E[%i%p1%dG, ht=^I, hts=\\EH, ich=\\E[%p1%d@,\n\til=\\E[%p1%dL, il1=\\E[L, ind=\\n, indn=\\E[%p1%dS,\n\tinitc=\\E]4;%p1%d;rgb:%p2%{255}%*%{1000}%/%2.2X/%p3%{255}%*%{1000}%/%2.2X/%p4%{255}%*%{1000}%/%2.2X\\E\\\\,\n\tinvis=\\E[8m, is2=\\E[!p\\E[?3;4l\\E[4l\\E>, kDC=\\E[3;2~,\n\tkEND=\\E[1;2F, kHOM=\\E[1;2H, kIC=\\E[2;2~, kLFT=\\E[1;2D,\n\tkNXT=\\E[6;2~, kPRV=\\E[5;2~, kRIT=\\E[1;2C, ka1=\\EOw,\n\tka3=\\EOy, kb2=\\EOu, kbeg=\\EOE, kbs=^?, kc1=\\EOq, kc3=\\EOs,\n\tkcbt=\\E[Z, kcub1=\\EOD, kcud1=\\EOB, kcuf1=\\EOC, kcuu1=\\EOA,\n\tkdch1=\\E[3~, kend=\\EOF, kent=\\EOM, kf1=\\EOP, kf10=\\E[21~,\n\tkf11=\\E[23~, kf12=\\E[24~, kf13=\\E[1;2P, kf14=\\E[1;2Q,\n\tkf15=\\E[1;2R, kf16=\\E[1;2S, kf17=\\E[15;2~, kf18=\\E[17;2~,\n\tkf19=\\E[18;2~, kf2=\\EOQ, kf20=\\E[19;2~, kf21=\\E[20;2~,\n\tkf22=\\E[21;2~, kf23=\\E[23;2~, kf24=\\E[24;2~,\n\tkf25=\\E[1;5P, kf26=\\E[1;5Q, kf27=\\E[1;5R, kf28=\\E[1;5S,\n\tkf29=\\E[15;5~, kf3=\\EOR, kf30=\\E[17;5~, kf31=\\E[18;5~,\n\tkf32=\\E[19;5~, kf33=\\E[20;5~, kf34=\\E[21;5~,\n\tkf35=\\E[23;5~, kf36=\\E[24;5~, kf37=\\E[1;6P, kf38=\\E[1;6Q,\n\tkf39=\\E[1;6R, kf4=\\EOS, kf40=\\E[1;6S, kf41=\\E[15;6~,\n\tkf42=\\E[17;6~, kf43=\\E[18;6~, kf44=\\E[19;6~,\n\tkf45=\\E[20;6~, kf46=\\E[21;6~, kf47=\\E[23;6~,\n\tkf48=\\E[24;6~, kf49=\\E[1;3P, kf5=\\E[15~, kf50=\\E[1;3Q,\n\tkf51=\\E[1;3R, kf52=\\E[1;3S, kf53=\\E[15;3~, kf54=\\E[17;3~,\n\tkf55=\\E[18;3~, kf56=\\E[19;3~, kf57=\\E[20;3~,\n\tkf58=\\E[21;3~, kf59=\\E[23;3~, kf6=\\E[17~, kf60=\\E[24;3~,\n\tkf61=\\E[1;4P, kf62=\\E[1;4Q, kf63=\\E[1;4R, kf7=\\E[18~,\n\tkf8=\\E[19~, kf9=\\E[20~, khome=\\EOH, kich1=\\E[2~,\n\tkind=\\E[1;2B, kmous=\\E[<, knp=\\E[6~, kpp=\\E[5~,\n\tkri=\\E[1;2A, mc0=\\E[i, mc4=\\E[4i, mc5=\\E[5i, meml=\\El,\n\tmemu=\\Em, mgc=\\E[?69l, nel=\\EE, oc=\\E]104\\007,\n\top=\\E[39;49m, rc=\\E8, rep=%p1%c\\E[%p2%{1}%-%db,\n\trev=\\E[7m, ri=\\EM, rin=\\E[%p1%dT, ritm=\\E[23m, rmacs=\\E(B,\n\trmam=\\E[?7l, rmcup=\\E[?1049l\\E[23;0;0t, rmir=\\E[4l,\n\trmkx=\\E[?1l\\E>, rmm=\\E[?1034l, rmso=\\E[27m, rmul=\\E[24m,\n\trs1=\\Ec\\E]104\\007, rs2=\\E[!p\\E[?3;4l\\E[4l\\E>, sc=\\E7,\n\tsetab=\\E[%?%p1%{8}%<%t%p1%'('%+%e%p1%{92}%+%;%dm,\n\tsetaf=\\E[%?%p1%{8}%<%t%p1%{30}%+%e%p1%'R'%+%;%dm,\n\tsetb=%p1%{8}%/%{6}%*%{4}%+\\E[%d%p1%{8}%m%Pa%?%ga%{1}%=%t4%e%ga%{3}%=%t6%e%ga%{4}%=%t1%e%ga%{6}%=%t3%e%ga%d%;m,\n\tsetf=%p1%{8}%/%{6}%*%{3}%+\\E[%d%p1%{8}%m%Pa%?%ga%{1}%=%t4%e%ga%{3}%=%t6%e%ga%{4}%=%t1%e%ga%{6}%=%t3%e%ga%d%;m,\n\tsgr=%?%p9%t\\E(0%e\\E(B%;\\E[0%?%p6%t;1%;%?%p5%t;2%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;%?%p7%t;8%;m,\n\tsgr0=\\E(B\\E[m, sitm=\\E[3m, smacs=\\E(0, smam=\\E[?7h,\n\tsmcup=\\E[?1049h\\E[22;0;0t, smglp=\\E[?69h\\E[%i%p1%ds,\n\tsmglr=\\E[?69h\\E[%i%p1%d;%p2%ds,\n\tsmgrp=\\E[?69h\\E[%i;%p1%ds, smir=\\E[4h, smkx=\\E[?1h\\E=,\n\tsmm=\\E[?1034h, smso=\\E[7m, smul=\\E[4m, tbc=\\E[3g,\n\tu6=\\E[%i%d;%dR, u7=\\E[6n, u8=\\E[?%[;0123456789]c,\n\tu9=\\E[c, vpa=\\E[%i%p1%dd, BD=\\E[?2004l, BE=\\E[?2004h,\n\tCr=\\E]112\\007, Cs=\\E]12;%p1%s\\007, E3=\\E[3J,\n\tMs=\\E]52;%p1%s;%p2%s\\007, PE=\\E[201~, PS=\\E[200~,\n\tRV=\\E[>c, Se=\\E[2 q, Ss=\\E[%p1%d q,\n\tXM=\\E[?1006;1000%?%p1%{1}%=%th%el%;, XR=\\E[>0q,\n\tfd=\\E[?1004l, fe=\\E[?1004h, kDC3=\\E[3;3~, kDC4=\\E[3;4~,\n\tkDC5=\\E[3;5~, kDC6=\\E[3;6~, kDC7=\\E[3;7~, kDN=\\E[1;2B,\n\tkDN3=\\E[1;3B, kDN4=\\E[1;4B, kDN5=\\E[1;5B, kDN6=\\E[1;6B,\n\tkDN7=\\E[1;7B, kEND3=\\E[1;3F, kEND4=\\E[1;4F,\n\tkEND5=\\E[1;5F, kEND6=\\E[1;6F, kEND7=\\E[1;7F,\n\tkHOM3=\\E[1;3H, kHOM4=\\E[1;4H, kHOM5=\\E[1;5H,\n\tkHOM6=\\E[1;6H, kHOM7=\\E[1;7H, kIC3=\\E[2;3~, kIC4=\\E[2;4~,\n\tkIC5=\\E[2;5~, kIC6=\\E[2;6~, kIC7=\\E[2;7~, kLFT3=\\E[1;3D,\n\tkLFT4=\\E[1;4D, kLFT5=\\E[1;5D, kLFT6=\\E[1;6D,\n\tkLFT7=\\E[1;7D, kNXT3=\\E[6;3~, kNXT4=\\E[6;4~,\n\tkNXT5=\\E[6;5~, kNXT6=\\E[6;6~, kNXT7=\\E[6;7~,\n\tkPRV3=\\E[5;3~, kPRV4=\\E[5;4~, kPRV5=\\E[5;5~,\n\tkPRV6=\\E[5;6~, kPRV7=\\E[5;7~, kRIT3=\\E[1;3C,\n\tkRIT4=\\E[1;4C, kRIT5=\\E[1;5C, kRIT6=\\E[1;6C,\n\tkRIT7=\\E[1;7C, kUP=\\E[1;2A, kUP3=\\E[1;3A, kUP4=\\E[1;4A,\n\tkUP5=\\E[1;5A, kUP6=\\E[1;6A, kUP7=\\E[1;7A, ka2=\\EOx,\n\tkb1=\\EOt, kb3=\\EOv, kc2=\\EOr, kp5=\\EOE, kpADD=\\EOk,\n\tkpCMA=\\EOl, kpDIV=\\EOo, kpDOT=\\EOn, kpMUL=\\EOj, kpSUB=\\EOm,\n\tkpZRO=\\EOp, kxIN=\\E[I, kxOUT=\\E[O, rmxx=\\E[29m,\n\trv=\\E\\\\[>41;[1-6][0-9][0-9];0c, smxx=\\E[9m,\n\txm=\\E[<%i%p3%d;%p1%d;%p2%d;%?%p4%tM%em%;,\n\txr=\\EP>\\\\|XTerm\\\\(([1-9][0-9]+)\\\\)\\E\\\\\\\\,\n"
+  stderr: ""
+  status: 0
+- name: one capability on each line
+  stdout: "#\tReconstructed via infocmp from file: $TERMINFO\nvt102|DEC VT102,\n\tam,\n\tmc5i,\n\tmsgr,\n\txenl,\n\txon,\n\tcols#80,\n\tit#8,\n\tlines#24,\n\tvt#3,\n\tacsc=``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,\n\tbel=^G,\n\tblink=\\E[5m$<2>,\n\tbold=\\E[1m$<2>,\n\tclear=\\E[H\\E[J$<50>,\n\tcr=\\r,\n\tcsr=\\E[%i%p1%d;%p2%dr,\n\tcub=\\E[%p1%dD,\n\tcub1=^H,\n\tcud=\\E[%p1%dB,\n\tcud1=\\n,\n\tcuf=\\E[%p1%dC,\n\tcuf1=\\E[C$<2>,\n\tcup=\\E[%i%p1%d;%p2%dH$<5>,\n\tcuu=\\E[%p1%dA,\n\tcuu1=\\E[A$<2>,\n\tdch1=\\E[P,\n\tdl1=\\E[M,\n\ted=\\E[J$<50>,\n\tel=\\E[K$<3>,\n\tel1=\\E[1K$<3>,\n\tenacs=\\E(B\\E)0,\n\thome=\\E[H,\n\tht=^I,\n\thts=\\EH,\n\til1=\\E[L,\n\tind=\\n,\n\tka1=\\EOq,\n\tka3=\\EOs,\n\tkb2=\\EOr,\n\tkbs=^H,\n\tkc1=\\EOp,\n\tkc3=\\EOn,\n\tkcub1=\\EOD,\n\tkcud1=\\EOB,\n\tkcuf1=\\EOC,\n\tkcuu1=\\EOA,\n\tkent=\\EOM,\n\tkf0=\\EOy,\n\tkf1=\\EOP,\n\tkf10=\\EOx,\n\tkf2=\\EOQ,\n\tkf3=\\EOR,\n\tkf4=\\EOS,\n\tkf5=\\EOt,\n\tkf6=\\EOu,\n\tkf7=\\EOv,\n\tkf8=\\EOl,\n\tkf9=\\EOw,\n\tlf1=pf1,\n\tlf2=pf2,\n\tlf3=pf3,\n\tlf4=pf4,\n\tmc0=\\E[0i,\n\tmc4=\\E[4i,\n\tmc5=\\E[5i,\n\trc=\\E8,\n\trev=\\E[7m$<2>,\n\tri=\\EM$<5>,\n\trmacs=^O,\n\trmam=\\E[?7l,\n\trmir=\\E[4l,\n\trmkx=\\E[?1l\\E>,\n\trmso=\\E[m$<2>,\n\trmul=\\E[m$<2>,\n\trs2=\\E<\\E>\\E[?3;4;5l\\E[?7;8h\\E[r,\n\tsc=\\E7,\n\tsgr=\\E[0%?%p1%p6%|%t;1%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;m%?%p9%t\\016%e\\017%;$<2>,\n\tsgr0=\\E[m\\017$<2>,\n\tsmacs=^N,\n\tsmam=\\E[?7h,\n\tsmir=\\E[4h,\n\tsmkx=\\E[?1h\\E=,\n\tsmso=\\E[7m$<2>,\n\tsmul=\\E[4m$<2>,\n\ttbc=\\E[3g,\n\tu6=\\E[%i%d;%dR,\n\tu7=\\E[6n,\n\tu8=\\E[?%[;0123456789]c,\n\tu9=\\EZ,\n"
+  stderr: ""
+  status: 0
+- name: one line
+  stdout: ""
+  stderr: "infocmp: error: no match in terminfo database for terminal type \"0\"\n"
+  status: 1
+- name: the names of the variables
+  stdout: "#\tReconstructed via infocmp from file: $TERMINFO\nvt102|DEC VT102,\n\tauto_right_margin, backspaces_with_bs,\n\teat_newline_glitch, move_standout_mode, prtr_silent,\n\txon_xoff,\n\tcolumns#80, init_tabs#8, lines#24, virtual_terminal#3,\n\tacs_chars=``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,\n\tbell=^G, carriage_return=\\r,\n\tchange_scroll_region=\\E[%i%p1%d;%p2%dr,\n\tclear_all_tabs=\\E[3g, clear_screen=\\E[H\\E[J$<50>,\n\tclr_bol=\\E[1K$<3>, clr_eol=\\E[K$<3>, clr_eos=\\E[J$<50>,\n\tcursor_address=\\E[%i%p1%d;%p2%dH$<5>, cursor_down=\\n,\n\tcursor_home=\\E[H, cursor_left=^H,\n\tcursor_right=\\E[C$<2>, cursor_up=\\E[A$<2>,\n\tdelete_character=\\E[P, delete_line=\\E[M,\n\tena_acs=\\E(B\\E)0, enter_alt_charset_mode=^N,\n\tenter_am_mode=\\E[?7h, enter_blink_mode=\\E[5m$<2>,\n\tenter_bold_mode=\\E[1m$<2>, enter_insert_mode=\\E[4h,\n\tenter_reverse_mode=\\E[7m$<2>,\n\tenter_standout_mode=\\E[7m$<2>,\n\tenter_underline_mode=\\E[4m$<2>,\n\texit_alt_charset_mode=^O, exit_am_mode=\\E[?7l,\n\texit_attribute_mode=\\E[m^O$<2>,\n\texit_insert_mode=\\E[4l, exit_standout_mode=\\E[m$<2>,\n\texit_underline_mode=\\E[m$<2>, insert_line=\\E[L,\n\tkey_a1=\\EOq, key_a3=\\EOs, key_b2=\\EOr, key_backspace=^H,\n\tkey_c1=\\EOp, key_c3=\\EOn, key_down=\\EOB, key_enter=\\EOM,\n\tkey_f0=\\EOy, key_f1=\\EOP, key_f10=\\EOx, key_f2=\\EOQ,\n\tkey_f3=\\EOR, key_f4=\\EOS, key_f5=\\EOt, key_f6=\\EOu,\n\tkey_f7=\\EOv, key_f8=\\EOl, key_f9=\\EOw, key_left=\\EOD,\n\tkey_right=\\EOC, key_up=\\EOA, keypad_local=\\E[?1l\\E>,\n\tkeypad_xmit=\\E[?1h\\E=, lab_f1=pf1, lab_f2=pf2,\n\tlab_f3=pf3, lab_f4=pf4, parm_down_cursor=\\E[%p1%dB,\n\tparm_left_cursor=\\E[%p1%dD,\n\tparm_right_cursor=\\E[%p1%dC,\n\tparm_up_cursor=\\E[%p1%dA, print_screen=\\E[0i,\n\tprtr_off=\\E[4i, prtr_on=\\E[5i,\n\treset_2string=\\E<\\E>\\E[?3;4;5l\\E[?7;8h\\E[r,\n\trestore_cursor=\\E8, save_cursor=\\E7, scroll_forward=\\n,\n\tscroll_reverse=\\EM$<5>,\n\tset_attributes=\\E[0%?%p1%p6%|%t;1%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;m%?%p9%t^N%e^O%;$<2>,\n\tset_tab=\\EH, tab=^I, user6=\\E[%i%d;%dR, user7=\\E[6n,\n\tuser8=\\E[?%[;0123456789]c, user9=\\EZ,\n"
+  stderr: ""
+  status: 0
+- name: the conditions of strings
+  stdout: "#\tReconstructed via infocmp from file: $TERMINFO\nxterm-16color|xterm with 16 colors like aixterm,\n\tOTbs,\n\tam,\n\tbce,\n\tccc,\n\tkm,\n\tmc5i,\n\tmir,\n\tmsgr,\n\tnpc,\n\txenl,\n\tAX,\n\tXF,\n\tXT,\n\tcolors#16,\n\tcols#80,\n\tit#8,\n\tlines#24,\n\tpairs#0x100,\n\tacsc=``aaffggiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,\n\tbel=^G,\n\tblink=\\E[5m,\n\tbold=\\E[1m,\n\tcbt=\\E[Z,\n\tcivis=\\E[?25l,\n\tclear=\\E[H\\E[2J,\n\tcnorm=\\E[?12l\\E[?25h,\n\tcr=\\r,\n\tcsr=\\E[%i%p1%d;%p2%dr,\n\tcub=\\E[%p1%dD,\n\tcub1=^H,\n\tcud=\\E[%p1%dB,\n\tcud1=\\n,\n\tcuf=\\E[%p1%dC,\n\tcuf1=\\E[C,\n\tcup=\\E[%i%p1%d;%p2%dH,\n\tcuu=\\E[%p1%dA,\n\tcuu1=\\E[A,\n\tcvvis=\\E[?12;25h,\n\tdch=\\E[%p1%dP,\n\tdch1=\\E[P,\n\tdim=\\E[2m,\n\tdl=\\E[%p1%dM,\n\tdl1=\\E[M,\n\tech=\\E[%p1%dX,\n\ted=\\E[J,\n\tel=\\E[K,\n\tel1=\\E[1K,\n\tflash=\\E[?5h$<100/>\\E[?5l,\n\thome=\\E[H,\n\thpa=\\E[%i%p1%dG,\n\tht=^I,\n\thts=\\EH,\n\tich=\\E[%p1%d@,\n\til=\\E[%p1%dL,\n\til1=\\E[L,\n\tind=\\n,\n\tindn=\\E[%p1%dS,\n\tinitc=\\E]4;\n\t\t%p1%d;rgb:\n\t\t%p2%{255}%*%{1000}%/%2.2X/\n\t\t%p3%{255}%*%{1000}%/%2.2X/\n\t\t%p4%{255}%*%{1000}%/%2.2X\\E\\\\,\n\tinvis=\\E[8m,\n\tis2=\\E[!p\\E[?3;4l\\E[4l\\E>,\n\tkDC=\\E[3;2~,\n\tkEND=\\E[1;2F,\n\tkHOM=\\E[1;2H,\n\tkIC=\\E[2;2~,\n\tkLFT=\\E[1;2D,\n\tkNXT=\\E[6;2~,\n\tkPRV=\\E[5;2~,\n\tkRIT=\\E[1;2C,\n\tka1=\\EOw,\n\tka3=\\EOy,\n\tkb2=\\EOu,\n\tkbeg=\\EOE,\n\tkbs=^?,\n\tkc1=\\EOq,\n\tkc3=\\EOs,\n\tkcbt=\\E[Z,\n\tkcub1=\\EOD,\n\tkcud1=\\EOB,\n\tkcuf1=\\EOC,\n\tkcuu1=\\EOA,\n\tkdch1=\\E[3~,\n\tkend=\\EOF,\n\tkent=\\EOM,\n\tkf1=\\EOP,\n\tkf10=\\E[21~,\n\tkf11=\\E[23~,\n\tkf12=\\E[24~,\n\tkf13=\\E[1;2P,\n\tkf14=\\E[1;2Q,\n\tkf15=\\E[1;2R,\n\tkf16=\\E[1;2S,\n\tkf17=\\E[15;2~,\n\tkf18=\\E[17;2~,\n\tkf19=\\E[18;2~,\n\tkf2=\\EOQ,\n\tkf20=\\E[19;2~,\n\tkf21=\\E[20;2~,\n\tkf22=\\E[21;2~,\n\tkf23=\\E[23;2~,\n\tkf24=\\E[24;2~,\n\tkf25=\\E[1;5P,\n\tkf26=\\E[1;5Q,\n\tkf27=\\E[1;5R,\n\tkf28=\\E[1;5S,\n\tkf29=\\E[15;5~,\n\tkf3=\\EOR,\n\tkf30=\\E[17;5~,\n\tkf31=\\E[18;5~,\n\tkf32=\\E[19;5~,\n\tkf33=\\E[20;5~,\n\tkf34=\\E[21;5~,\n\tkf35=\\E[23;5~,\n\tkf36=\\E[24;5~,\n\tkf37=\\E[1;6P,\n\tkf38=\\E[1;6Q,\n\tkf39=\\E[1;6R,\n\tkf4=\\EOS,\n\tkf40=\\E[1;6S,\n\tkf41=\\E[15;6~,\n\tkf42=\\E[17;6~,\n\tkf43=\\E[18;6~,\n\tkf44=\\E[19;6~,\n\tkf45=\\E[20;6~,\n\tkf46=\\E[21;6~,\n\tkf47=\\E[23;6~,\n\tkf48=\\E[24;6~,\n\tkf49=\\E[1;3P,\n\tkf5=\\E[15~,\n\tkf50=\\E[1;3Q,\n\tkf51=\\E[1;3R,\n\tkf52=\\E[1;3S,\n\tkf53=\\E[15;3~,\n\tkf54=\\E[17;3~,\n\tkf55=\\E[18;3~,\n\tkf56=\\E[19;3~,\n\tkf57=\\E[20;3~,\n\tkf58=\\E[21;3~,\n\tkf59=\\E[23;3~,\n\tkf6=\\E[17~,\n\tkf60=\\E[24;3~,\n\tkf61=\\E[1;4P,\n\tkf62=\\E[1;4Q,\n\tkf63=\\E[1;4R,\n\tkf7=\\E[18~,\n\tkf8=\\E[19~,\n\tkf9=\\E[20~,\n\tkhome=\\EOH,\n\tkich1=\\E[2~,\n\tkind=\\E[1;2B,\n\tkmous=\\E[<,\n\tknp=\\E[6~,\n\tkpp=\\E[5~,\n\tkri=\\E[1;2A,\n\tmc0=\\E[i,\n\tmc4=\\E[4i,\n\tmc5=\\E[5i,\n\tmeml=\\El,\n\tmemu=\\Em,\n\tmgc=\\E[?69l,\n\tnel=\\EE,\n\toc=\\E]104\\007,\n\top=\\E[39;49m,\n\trc=\\E8,\n\trep=%p1%c\\E[%p2%{1}%-%db,\n\trev=\\E[7m,\n\tri=\\EM,\n\trin=\\E[%p1%dT,\n\tritm=\\E[23m,\n\trmacs=\\E(B,\n\trmam=\\E[?7l,\n\trmcup=\\E[?1049l\\E[23;0;0t,\n\trmir=\\E[4l,\n\trmkx=\\E[?1l\\E>,\n\trmm=\\E[?1034l,\n\trmso=\\E[27m,\n\trmul=\\E[24m,\n\trs1=\\Ec\\E]104\\007,\n\trs2=\\E[!p\\E[?3;4l\\E[4l\\E>,\n\tsc=\\E7,\n\tsetab=\\E[\n\t\t%?\n\t\t\t%p1%{8}%<\n\t\t\t%t\n\t\t\t%p1%'('%+\n\t\t%e\n\t\t\t%p1%{92}%+\n\t\t%;\n\t\t%dm,\n\tsetaf=\\E[\n\t\t%?\n\t\t\t%p1%{8}%<\n\t\t\t%t\n\t\t\t%p1%{30}%+\n\t\t%e\n\t\t\t%p1%'R'%+\n\t\t%;\n\t\t%dm,\n\tsetb=\n\t\t%p1%{8}%/%{6}%*%{4}%+\\E[%d\n\t\t%p1%{8}%m%Pa\n\t\t%?%ga%{1}%=\n\t\t\t%t4\n\t\t%e%ga%{3}%=\n\t\t\t%t6\n\t\t%e%ga%{4}%=\n\t\t\t%t1\n\t\t%e%ga%{6}%=\n\t\t\t%t3\n\t\t%e%ga%d\n\t\t%;\n\t\tm,\n\tsetf=\n\t\t%p1%{8}%/%{6}%*%{3}%+\\E[%d\n\t\t%p1%{8}%m%Pa\n\t\t%?%ga%{1}%=\n\t\t\t%t4\n\t\t%e%ga%{3}%=\n\t\t\t%t6\n\t\t%e%ga%{4}%=\n\t\t\t%t1\n\t\t%e%ga%{6}%=\n\t\t\t%t3\n\t\t%e%ga%d\n\t\t%;\n\t\tm,\n\tsgr=\n\t\t%?\n\t\t\t%p9\n\t\t\t%t\\E(0\n\t\t%e\n\t\t\t\\E(B\n\t\t%;\n\t\t\\E[0\n\t\t%?\n\t\t\t%p6\n\t\t\t%t;1\n\t\t%;\n\t\t%?\n\t\t\t%p5\n\t\t\t%t;2\n\t\t%;\n\t\t%?\n\t\t\t%p2\n\t\t\t%t;4\n\t\t%;\n\t\t%?\n\t\t\t%p1\n\t\t\t%p3%|\n\t\t\t%t;7\n\t\t%;\n\t\t%?\n\t\t\t%p4\n\t\t\t%t;5\n\t\t%;\n\t\t%?\n\t\t\t%p7\n\t\t\t%t;8\n\t\t%;\n\t\tm,\n\tsgr0=\\E(B\\E[m,\n\tsitm=\\E[3m,\n\tsmacs=\\E(0,\n\tsmam=\\E[?7h,\n\tsmcup=\\E[?1049h\\E[22;0;0t,\n\tsmglp=\\E[?69h\\E[%i%p1%ds,\n\tsmglr=\\E[?69h\\E[%i%p1%d;%p2%ds,\n\tsmgrp=\\E[?69h\\E[%i;%p1%ds,\n\tsmir=\\E[4h,\n\tsmkx=\\E[?1h\\E=,\n\tsmm=\\E[?1034h,\n\tsmso=\\E[7m,\n\tsmul=\\E[4m,\n\ttbc=\\E[3g,\n\tu6=\\E[%i%d;%dR,\n\tu7=\\E[6n,\n\tu8=\\E[?%[;0123456789]c,\n\tu9=\\E[c,\n\tvpa=\\E[%i%p1%dd,\n\tBD=\\E[?2004l,\n\tBE=\\E[?2004h,\n\tCr=\\E]112\\007,\n\tCs=\\E]12;%p1%s\\007,\n\tE3=\\E[3J,\n\tMs=\\E]52;%p1%s;%p2%s\\007,\n\tPE=\\E[201~,\n\tPS=\\E[200~,\n\tRV=\\E[>c,\n\tSe=\\E[2\\sq,\n\tSs=\\E[%p1%d\\sq,\n\tXM=\\E[?1006;1000\n\t\t%?\n\t\t\t%p1%{1}%=\n\t\t\t%th\n\t\t%e\n\t\t\tl\n\t\t%;,\n\tXR=\\E[>0q,\n\tfd=\\E[?1004l,\n\tfe=\\E[?1004h,\n\tkDC3=\\E[3;3~,\n\tkDC4=\\E[3;4~,\n\tkDC5=\\E[3;5~,\n\tkDC6=\\E[3;6~,\n\tkDC7=\\E[3;7~,\n\tkDN=\\E[1;2B,\n\tkDN3=\\E[1;3B,\n\tkDN4=\\E[1;4B,\n\tkDN5=\\E[1;5B,\n\tkDN6=\\E[1;6B,\n\tkDN7=\\E[1;7B,\n\tkEND3=\\E[1;3F,\n\tkEND4=\\E[1;4F,\n\tkEND5=\\E[1;5F,\n\tkEND6=\\E[1;6F,\n\tkEND7=\\E[1;7F,\n\tkHOM3=\\E[1;3H,\n\tkHOM4=\\E[1;4H,\n\tkHOM5=\\E[1;5H,\n\tkHOM6=\\E[1;6H,\n\tkHOM7=\\E[1;7H,\n\tkIC3=\\E[2;3~,\n\tkIC4=\\E[2;4~,\n\tkIC5=\\E[2;5~,\n\tkIC6=\\E[2;6~,\n\tkIC7=\\E[2;7~,\n\tkLFT3=\\E[1;3D,\n\tkLFT4=\\E[1;4D,\n\tkLFT5=\\E[1;5D,\n\tkLFT6=\\E[1;6D,\n\tkLFT7=\\E[1;7D,\n\tkNXT3=\\E[6;3~,\n\tkNXT4=\\E[6;4~,\n\tkNXT5=\\E[6;5~,\n\tkNXT6=\\E[6;6~,\n\tkNXT7=\\E[6;7~,\n\tkPRV3=\\E[5;3~,\n\tkPRV4=\\E[5;4~,\n\tkPRV5=\\E[5;5~,\n\tkPRV6=\\E[5;6~,\n\tkPRV7=\\E[5;7~,\n\tkRIT3=\\E[1;3C,\n\tkRIT4=\\E[1;4C,\n\tkRIT5=\\E[1;5C,\n\tkRIT6=\\E[1;6C,\n\tkRIT7=\\E[1;7C,\n\tkUP=\\E[1;2A,\n\tkUP3=\\E[1;3A,\n\tkUP4=\\E[1;4A,\n\tkUP5=\\E[1;5A,\n\tkUP6=\\E[1;6A,\n\tkUP7=\\E[1;7A,\n\tka2=\\EOx,\n\tkb1=\\EOt,\n\tkb3=\\EOv,\n\tkc2=\\EOr,\n\tkp5=\\EOE,\n\tkpADD=\\EOk,\n\tkpCMA=\\EOl,\n\tkpDIV=\\EOo,\n\tkpDOT=\\EOn,\n\tkpMUL=\\EOj,\n\tkpSUB=\\EOm,\n\tkpZRO=\\EOp,\n\tkxIN=\\E[I,\n\tkxOUT=\\E[O,\n\trmxx=\\E[29m,\n\trv=\\E\\\\[>41;[1-6][0-9][0-9];0c,\n\tsmxx=\\E[9m,\n\txm=\\E[<%i\n\t\t%p3%d;\n\t\t%p1%d;\n\t\t%p2%d;\n\t\t%?\n\t\t\t%p4\n\t\t\t%tM\n\t\t%e\n\t\t\tm\n\t\t%;,\n\txr=\\EP>\\\\|XTerm\\\\(([1-9][0-9]+)\\\\)\\E\\\\\\\\,\n"
+  stderr: ""
+  status: 0
+- name: wrapped strings
+  stdout: "#\tReconstructed via infocmp from file: $TERMINFO\nxterm-16color|xterm with 16 colors like aixterm,\n\tam, bce, ccc, km, mc5i, mir, msgr, npc, xenl,\n\tcolors#16, cols#80, it#8, lines#24,\n\tpairs#0x100,\n\tacsc=``aaffggiijjkkllmmnnooppqqrrssttuuv\n\t     vwwxxyyzz{{||}}~~,\n\tbel=^G, blink=\\E[5m, bold=\\E[1m,\n\tcbt=\\E[Z, civis=\\E[?25l,\n\tclear=\\E[H\\E[2J,\n\tcnorm=\\E[?12l\\E[?25h, cr=\\r,\n\tcsr=\\E[%i%p1%d;%p2%dr,\n\tcub=\\E[%p1%dD, cub1=^H,\n\tcud=\\E[%p1%dB, cud1=\\n,\n\tcuf=\\E[%p1%dC, cuf1=\\E[C,\n\tcup=\\E[%i%p1%d;%p2%dH,\n\tcuu=\\E[%p1%dA, cuu1=\\E[A,\n\tcvvis=\\E[?12;25h, dch=\\E[%p1%dP,\n\tdch1=\\E[P, dim=\\E[2m, dl=\\E[%p1%dM,\n\tdl1=\\E[M, ech=\\E[%p1%dX, ed=\\E[J,\n\tel=\\E[K, el1=\\E[1K,\n\tflash=\\E[?5h$<100/>\\E[?5l,\n\thome=\\E[H, hpa=\\E[%i%p1%dG, ht=^I,\n\thts=\\EH, ich=\\E[%p1%d@,\n\til=\\E[%p1%dL, il1=\\E[L, ind=\\n,\n\tindn=\\E[%p1%dS,\n\tinitc=\\E]4;%p1%d;rgb:%p2%{255}%*%{1000}\n\t      %/%2.2X/%p3%{255}%*%{1000}%/%2.2X/\n\t      %p4%{255}%*%{1000}%/%2.2X\\E\\\\,\n\tinvis=\\E[8m,\n\tis2=\\E[!p\\E[?3;4l\\E[4l\\E>,\n\tkDC=\\E[3;2~, kEND=\\E[1;2F,\n\tkHOM=\\E[1;2H, kIC=\\E[2;2~,\n\tkLFT=\\E[1;2D, kNXT=\\E[6;2~,\n\tkPRV=\\E[5;2~, kRIT=\\E[1;2C,\n\tka1=\\EOw, ka3=\\EOy, kb2=\\EOu,\n\tkbeg=\\EOE, kbs=^?, kc1=\\EOq,\n\tkc3=\\EOs, kcbt=\\E[Z, kcub1=\\EOD,\n\tkcud1=\\EOB, kcuf1=\\EOC, kcuu1=\\EOA,\n\tkdch1=\\E[3~, kend=\\EOF, kent=\\EOM,\n\tkf1=\\EOP, kf10=\\E[21~, kf11=\\E[23~,\n\tkf12=\\E[24~, kf13=\\E[1;2P,\n\tkf14=\\E[1;2Q, kf15=\\E[1;2R,\n\tkf16=\\E[1;2S, kf17=\\E[15;2~,\n\tkf18=\\E[17;2~, kf19=\\E[18;2~,\n\tkf2=\\EOQ, kf20=\\E[19;2~,\n\tkf21=\\E[20;2~, kf22=\\E[21;2~,\n\tkf23=\\E[23;2~, kf24=\\E[24;2~,\n\tkf25=\\E[1;5P, kf26=\\E[1;5Q,\n\tkf27=\\E[1;5R, kf28=\\E[1;5S,\n\tkf29=\\E[15;5~, kf3=\\EOR,\n\tkf30=\\E[17;5~, kf31=\\E[18;5~,\n\tkf32=\\E[19;5~, kf33=\\E[20;5~,\n\tkf34=\\E[21;5~, kf35=\\E[23;5~,\n\tkf36=\\E[24;5~, kf37=\\E[1;6P,\n\tkf38=\\E[1;6Q, kf39=\\E[1;6R,\n\tkf4=\\EOS, kf40=\\E[1;6S,\n\tkf41=\\E[15;6~, kf42=\\E[17;6~,\n\tkf43=\\E[18;6~, kf44=\\E[19;6~,\n\tkf45=\\E[20;6~, kf46=\\E[21;6~,\n\tkf47=\\E[23;6~, kf48=\\E[24;6~,\n\tkf49=\\E[1;3P, kf5=\\E[15~,\n\tkf50=\\E[1;3Q, kf51=\\E[1;3R,\n\tkf52=\\E[1;3S, kf53=\\E[15;3~,\n\tkf54=\\E[17;3~, kf55=\\E[18;3~,\n\tkf56=\\E[19;3~, kf57=\\E[20;3~,\n\tkf58=\\E[21;3~, kf59=\\E[23;3~,\n\tkf6=\\E[17~, kf60=\\E[24;3~,\n\tkf61=\\E[1;4P, kf62=\\E[1;4Q,\n\tkf63=\\E[1;4R, kf7=\\E[18~,\n\tkf8=\\E[19~, kf9=\\E[20~, khome=\\EOH,\n\tkich1=\\E[2~, kind=\\E[1;2B,\n\tkmous=\\E[<, knp=\\E[6~, kpp=\\E[5~,\n\tkri=\\E[1;2A, mc0=\\E[i, mc4=\\E[4i,\n\tmc5=\\E[5i, meml=\\El, memu=\\Em,\n\tmgc=\\E[?69l, nel=\\EE,\n\toc=\\E]104\\007, op=\\E[39;49m,\n\trc=\\E8, rep=%p1%c\\E[%p2%{1}%-%db,\n\trev=\\E[7m, ri=\\EM, rin=\\E[%p1%dT,\n\tritm=\\E[23m, rmacs=\\E(B,\n\trmam=\\E[?7l,\n\trmcup=\\E[?1049l\\E[23;0;0t,\n\trmir=\\E[4l, rmkx=\\E[?1l\\E>,\n\trmm=\\E[?1034l, rmso=\\E[27m,\n\trmul=\\E[24m, rs1=\\Ec\\E]104\\007,\n\trs2=\\E[!p\\E[?3;4l\\E[4l\\E>,\n\tsc=\\E7,\n\tsetab=\\E[%?%p1%{8}%<%t%p1%'('%+%e%p1\n\t      %{92}%+%;%dm,\n\tsetaf=\\E[%?%p1%{8}%<%t%p1%{30}%+%e%p1\n\t      %'R'%+%;%dm,\n\tsetb=%p1%{8}%/%{6}%*%{4}%+\\E[%d%p1%{8}%m\n\t     %Pa%?%ga%{1}%=%t4%e%ga%{3}%=%t6%e\n\t     %ga%{4}%=%t1%e%ga%{6}%=%t3%e%ga%d%;\n\t     m,\n\tsetf=%p1%{8}%/%{6}%*%{3}%+\\E[%d%p1%{8}%m\n\t     %Pa%?%ga%{1}%=%t4%e%ga%{3}%=%t6%e\n\t     %ga%{4}%=%t1%e%ga%{6}%=%t3%e%ga%d%;\n\t     m,\n\tsgr=%?%p9%t\\E(0%e\\E(B%;\\E[0%?%p6%t;1%;%?\n\t    %p5%t;2%;%?%p2%t;4%;%?%p1%p3%|%t;7%;\n\t    %?%p4%t;5%;%?%p7%t;8%;m,\n\tsgr0=\\E(B\\E[m, sitm=\\E[3m,\n\tsmacs=\\E(0, smam=\\E[?7h,\n\tsmcup=\\E[?1049h\\E[22;0;0t,\n\tsmglp=\\E[?69h\\E[%i%p1%ds,\n\tsmglr=\\E[?69h\\E[%i%p1%d;%p2%ds,\n\tsmgrp=\\E[?69h\\E[%i;%p1%ds,\n\tsmir=\\E[4h, smkx=\\E[?1h\\E=,\n\tsmm=\\E[?1034h, smso=\\E[7m,\n\tsmul=\\E[4m, tbc=\\E[3g,\n\tu6=\\E[%i%d;%dR, u7=\\E[6n,\n\tu8=\\E[?%[;0123456789]c, u9=\\E[c,\n\tvpa=\\E[%i%p1%dd,\n"
+  stderr: ""
+  status: 0
+- name: characters as numbers
+  stdout: "#\tReconstructed via infocmp from file: $TERMINFO\nxterm-16color|xterm with 16 colors like aixterm,\n\tam, bce, ccc, km, mc5i, mir, msgr, npc, xenl,\n\tcolors#16, cols#80, it#8, lines#24, pairs#0x100,\n\tacsc=``aaffggiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,\n\tbel=^G, blink=\\E[5m, bold=\\E[1m, cbt=\\E[Z, civis=\\E[?25l,\n\tclear=\\E[H\\E[2J, cnorm=\\E[?12l\\E[?25h, cr=\\r,\n\tcsr=\\E[%i%p1%d;%p2%dr, cub=\\E[%p1%dD, cub1=^H,\n\tcud=\\E[%p1%dB, cud1=\\n, cuf=\\E[%p1%dC, cuf1=\\E[C,\n\tcup=\\E[%i%p1%d;%p2%dH, cuu=\\E[%p1%dA, cuu1=\\E[A,\n\tcvvis=\\E[?12;25h, dch=\\E[%p1%dP, dch1=\\E[P, dim=\\E[2m,\n\tdl=\\E[%p1%dM, dl1=\\E[M, ech=\\E[%p1%dX, ed=\\E[J, el=\\E[K,\n\tel1=\\E[1K, flash=\\E[?5h$<100/>\\E[?5l, home=\\E[H,\n\thpa=\\E[%i%p1%dG, ht=^I, hts=\\EH, ich=\\E[%p1%d@,\n\til=\\E[%p1%dL, il1=\\E[L, ind=\\n, indn=\\E[%p1%dS,\n\tinitc=\\E]4;%p1%d;rgb:%p2%{255}%*%{1000}%/%2.2X/%p3%{255}%*%{1000}%/%2.2X/%p4%{255}%*%{1000}%/%2.2X\\E\\\\,\n\tinvis=\\E[8m, is2=\\E[!p\\E[?3;4l\\E[4l\\E>, kDC=\\E[3;2~,\n\tkEND=\\E[1;2F, kHOM=\\E[1;2H, kIC=\\E[2;2~, kLFT=\\E[1;2D,\n\tkNXT=\\E[6;2~, kPRV=\\E[5;2~, kRIT=\\E[1;2C, ka1=\\EOw,\n\tka3=\\EOy, kb2=\\EOu, kbeg=\\EOE, kbs=^?, kc1=\\EOq, kc3=\\EOs,\n\tkcbt=\\E[Z, kcub1=\\EOD, kcud1=\\EOB, kcuf1=\\EOC, kcuu1=\\EOA,\n\tkdch1=\\E[3~, kend=\\EOF, kent=\\EOM, kf1=\\EOP, kf10=\\E[21~,\n\tkf11=\\E[23~, kf12=\\E[24~, kf13=\\E[1;2P, kf14=\\E[1;2Q,\n\tkf15=\\E[1;2R, kf16=\\E[1;2S, kf17=\\E[15;2~, kf18=\\E[17;2~,\n\tkf19=\\E[18;2~, kf2=\\EOQ, kf20=\\E[19;2~, kf21=\\E[20;2~,\n\tkf22=\\E[21;2~, kf23=\\E[23;2~, kf24=\\E[24;2~,\n\tkf25=\\E[1;5P, kf26=\\E[1;5Q, kf27=\\E[1;5R, kf28=\\E[1;5S,\n\tkf29=\\E[15;5~, kf3=\\EOR, kf30=\\E[17;5~, kf31=\\E[18;5~,\n\tkf32=\\E[19;5~, kf33=\\E[20;5~, kf34=\\E[21;5~,\n\tkf35=\\E[23;5~, kf36=\\E[24;5~, kf37=\\E[1;6P, kf38=\\E[1;6Q,\n\tkf39=\\E[1;6R, kf4=\\EOS, kf40=\\E[1;6S, kf41=\\E[15;6~,\n\tkf42=\\E[17;6~, kf43=\\E[18;6~, kf44=\\E[19;6~,\n\tkf45=\\E[20;6~, kf46=\\E[21;6~, kf47=\\E[23;6~,\n\tkf48=\\E[24;6~, kf49=\\E[1;3P, kf5=\\E[15~, kf50=\\E[1;3Q,\n\tkf51=\\E[1;3R, kf52=\\E[1;3S, kf53=\\E[15;3~, kf54=\\E[17;3~,\n\tkf55=\\E[18;3~, kf56=\\E[19;3~, kf57=\\E[20;3~,\n\tkf58=\\E[21;3~, kf59=\\E[23;3~, kf6=\\E[17~, kf60=\\E[24;3~,\n\tkf61=\\E[1;4P, kf62=\\E[1;4Q, kf63=\\E[1;4R, kf7=\\E[18~,\n\tkf8=\\E[19~, kf9=\\E[20~, khome=\\EOH, kich1=\\E[2~,\n\tkind=\\E[1;2B, kmous=\\E[<, knp=\\E[6~, kpp=\\E[5~,\n\tkri=\\E[1;2A, mc0=\\E[i, mc4=\\E[4i, mc5=\\E[5i, meml=\\El,\n\tmemu=\\Em, mgc=\\E[?69l, nel=\\EE, oc=\\E]104\\007,\n\top=\\E[39;49m, rc=\\E8, rep=%p1%c\\E[%p2%{1}%-%db,\n\trev=\\E[7m, ri=\\EM, rin=\\E[%p1%dT, ritm=\\E[23m, rmacs=\\E(B,\n\trmam=\\E[?7l, rmcup=\\E[?1049l\\E[23;0;0t, rmir=\\E[4l,\n\trmkx=\\E[?1l\\E>, rmm=\\E[?1034l, rmso=\\E[27m, rmul=\\E[24m,\n\trs1=\\Ec\\E]104\\007, rs2=\\E[!p\\E[?3;4l\\E[4l\\E>, sc=\\E7,\n\tsetab=\\E[%?%p1%{8}%<%t%p1%{40}%+%e%p1%{92}%+%;%dm,\n\tsetaf=\\E[%?%p1%{8}%<%t%p1%{30}%+%e%p1%{82}%+%;%dm,\n\tsetb=%p1%{8}%/%{6}%*%{4}%+\\E[%d%p1%{8}%m%Pa%?%ga%{1}%=%t4%e%ga%{3}%=%t6%e%ga%{4}%=%t1%e%ga%{6}%=%t3%e%ga%d%;m,\n\tsetf=%p1%{8}%/%{6}%*%{3}%+\\E[%d%p1%{8}%m%Pa%?%ga%{1}%=%t4%e%ga%{3}%=%t6%e%ga%{4}%=%t1%e%ga%{6}%=%t3%e%ga%d%;m,\n\tsgr=%?%p9%t\\E(0%e\\E(B%;\\E[0%?%p6%t;1%;%?%p5%t;2%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;%?%p7%t;8%;m,\n\tsgr0=\\E(B\\E[m, sitm=\\E[3m, smacs=\\E(0, smam=\\E[?7h,\n\tsmcup=\\E[?1049h\\E[22;0;0t, smglp=\\E[?69h\\E[%i%p1%ds,\n\tsmglr=\\E[?69h\\E[%i%p1%d;%p2%ds,\n\tsmgrp=\\E[?69h\\E[%i;%p1%ds, smir=\\E[4h, smkx=\\E[?1h\\E=,\n\tsmm=\\E[?1034h, smso=\\E[7m, smul=\\E[4m, tbc=\\E[3g,\n\tu6=\\E[%i%d;%dR, u7=\\E[6n, u8=\\E[?%[;0123456789]c,\n\tu9=\\E[c, vpa=\\E[%i%p1%dd,\n"
+  stderr: ""
+  status: 0
+- name: numbers as characters
+  stdout: "#\tReconstructed via infocmp from file: $TERMINFO\nxterm-16color|xterm with 16 colors like aixterm,\n\tam, bce, ccc, km, mc5i, mir, msgr, npc, xenl,\n\tcolors#16, cols#80, it#8, lines#24, pairs#0x100,\n\tacsc=``aaffggiijjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,\n\tbel=^G, blink=\\E[5m, bold=\\E[1m, cbt=\\E[Z, civis=\\E[?25l,\n\tclear=\\E[H\\E[2J, cnorm=\\E[?12l\\E[?25h, cr=\\r,\n\tcsr=\\E[%i%p1%d;%p2%dr, cub=\\E[%p1%dD, cub1=^H,\n\tcud=\\E[%p1%dB, cud1=\\n, cuf=\\E[%p1%dC, cuf1=\\E[C,\n\tcup=\\E[%i%p1%d;%p2%dH, cuu=\\E[%p1%dA, cuu1=\\E[A,\n\tcvvis=\\E[?12;25h, dch=\\E[%p1%dP, dch1=\\E[P, dim=\\E[2m,\n\tdl=\\E[%p1%dM, dl1=\\E[M, ech=\\E[%p1%dX, ed=\\E[J, el=\\E[K,\n\tel1=\\E[1K, flash=\\E[?5h$<100/>\\E[?5l, home=\\E[H,\n\thpa=\\E[%i%p1%dG, ht=^I, hts=\\EH, ich=\\E[%p1%d@,\n\til=\\E[%p1%dL, il1=\\E[L, ind=\\n, indn=\\E[%p1%dS,\n\tinitc=\\E]4;%p1%d;rgb:%p2%{255}%*%{1000}%/%2.2X/%p3%{255}%*%{1000}%/%2.2X/%p4%{255}%*%{1000}%/%2.2X\\E\\\\,\n\tinvis=\\E[8m, is2=\\E[!p\\E[?3;4l\\E[4l\\E>, kDC=\\E[3;2~,\n\tkEND=\\E[1;2F, kHOM=\\E[1;2H, kIC=\\E[2;2~, kLFT=\\E[1;2D,\n\tkNXT=\\E[6;2~, kPRV=\\E[5;2~, kRIT=\\E[1;2C, ka1=\\EOw,\n\tka3=\\EOy, kb2=\\EOu, kbeg=\\EOE, kbs=^?, kc1=\\EOq, kc3=\\EOs,\n\tkcbt=\\E[Z, kcub1=\\EOD, kcud1=\\EOB, kcuf1=\\EOC, kcuu1=\\EOA,\n\tkdch1=\\E[3~, kend=\\EOF, kent=\\EOM, kf1=\\EOP, kf10=\\E[21~,\n\tkf11=\\E[23~, kf12=\\E[24~, kf13=\\E[1;2P, kf14=\\E[1;2Q,\n\tkf15=\\E[1;2R, kf16=\\E[1;2S, kf17=\\E[15;2~, kf18=\\E[17;2~,\n\tkf19=\\E[18;2~, kf2=\\EOQ, kf20=\\E[19;2~, kf21=\\E[20;2~,\n\tkf22=\\E[21;2~, kf23=\\E[23;2~, kf24=\\E[24;2~,\n\tkf25=\\E[1;5P, kf26=\\E[1;5Q, kf27=\\E[1;5R, kf28=\\E[1;5S,\n\tkf29=\\E[15;5~, kf3=\\EOR, kf30=\\E[17;5~, kf31=\\E[18;5~,\n\tkf32=\\E[19;5~, kf33=\\E[20;5~, kf34=\\E[21;5~,\n\tkf35=\\E[23;5~, kf36=\\E[24;5~, kf37=\\E[1;6P, kf38=\\E[1;6Q,\n\tkf39=\\E[1;6R, kf4=\\EOS, kf40=\\E[1;6S, kf41=\\E[15;6~,\n\tkf42=\\E[17;6~, kf43=\\E[18;6~, kf44=\\E[19;6~,\n\tkf45=\\E[20;6~, kf46=\\E[21;6~, kf47=\\E[23;6~,\n\tkf48=\\E[24;6~, kf49=\\E[1;3P, kf5=\\E[15~, kf50=\\E[1;3Q,\n\tkf51=\\E[1;3R, kf52=\\E[1;3S, kf53=\\E[15;3~, kf54=\\E[17;3~,\n\tkf55=\\E[18;3~, kf56=\\E[19;3~, kf57=\\E[20;3~,\n\tkf58=\\E[21;3~, kf59=\\E[23;3~, kf6=\\E[17~, kf60=\\E[24;3~,\n\tkf61=\\E[1;4P, kf62=\\E[1;4Q, kf63=\\E[1;4R, kf7=\\E[18~,\n\tkf8=\\E[19~, kf9=\\E[20~, khome=\\EOH, kich1=\\E[2~,\n\tkind=\\E[1;2B, kmous=\\E[<, knp=\\E[6~, kpp=\\E[5~,\n\tkri=\\E[1;2A, mc0=\\E[i, mc4=\\E[4i, mc5=\\E[5i, meml=\\El,\n\tmemu=\\Em, mgc=\\E[?69l, nel=\\EE, oc=\\E]104\\007,\n\top=\\E[39;49m, rc=\\E8, rep=%p1%c\\E[%p2%{1}%-%db,\n\trev=\\E[7m, ri=\\EM, rin=\\E[%p1%dT, ritm=\\E[23m, rmacs=\\E(B,\n\trmam=\\E[?7l, rmcup=\\E[?1049l\\E[23;0;0t, rmir=\\E[4l,\n\trmkx=\\E[?1l\\E>, rmm=\\E[?1034l, rmso=\\E[27m, rmul=\\E[24m,\n\trs1=\\Ec\\E]104\\007, rs2=\\E[!p\\E[?3;4l\\E[4l\\E>, sc=\\E7,\n\tsetab=\\E[%?%p1%{8}%<%t%p1%'('%+%e%p1%'\\\\'%+%;%dm,\n\tsetaf=\\E[%?%p1%{8}%<%t%p1%{30}%+%e%p1%'R'%+%;%dm,\n\tsetb=%p1%{8}%/%{6}%*%{4}%+\\E[%d%p1%{8}%m%Pa%?%ga%{1}%=%t4%e%ga%{3}%=%t6%e%ga%{4}%=%t1%e%ga%{6}%=%t3%e%ga%d%;m,\n\tsetf=%p1%{8}%/%{6}%*%{3}%+\\E[%d%p1%{8}%m%Pa%?%ga%{1}%=%t4%e%ga%{3}%=%t6%e%ga%{4}%=%t1%e%ga%{6}%=%t3%e%ga%d%;m,\n\tsgr=%?%p9%t\\E(0%e\\E(B%;\\E[0%?%p6%t;1%;%?%p5%t;2%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;%?%p7%t;8%;m,\n\tsgr0=\\E(B\\E[m, sitm=\\E[3m, smacs=\\E(0, smam=\\E[?7h,\n\tsmcup=\\E[?1049h\\E[22;0;0t, smglp=\\E[?69h\\E[%i%p1%ds,\n\tsmglr=\\E[?69h\\E[%i%p1%d;%p2%ds,\n\tsmgrp=\\E[?69h\\E[%i;%p1%ds, smir=\\E[4h, smkx=\\E[?1h\\E=,\n\tsmm=\\E[?1034h, smso=\\E[7m, smul=\\E[4m, tbc=\\E[3g,\n\tu6=\\E[%i%d;%dR, u7=\\E[6n, u8=\\E[?%[;0123456789]c,\n\tu9=\\E[c, vpa=\\E[%i%p1%dd,\n"
+  stderr: ""
+  status: 0
+- name: the capabilities of SVr1
+  stdout: "#\tReconstructed via infocmp from file: $TERMINFO\nvt102|DEC VT102,\n\tam, msgr, xenl, xon,\n\tcols#80, it#8, lines#24, vt#3,\n\tbel=^G, blink=\\E[5m$<2>, bold=\\E[1m$<2>,\n\tclear=\\E[H\\E[J$<50>, cr=\\r, csr=\\E[%i%p1%d;%p2%dr,\n\tcub=\\E[%p1%dD, cub1=^H, cud=\\E[%p1%dB, cud1=\\n,\n\tcuf=\\E[%p1%dC, cuf1=\\E[C$<2>,\n\tcup=\\E[%i%p1%d;%p2%dH$<5>, cuu=\\E[%p1%dA,\n\tcuu1=\\E[A$<2>, dch1=\\E[P, dl1=\\E[M, ed=\\E[J$<50>,\n\tel=\\E[K$<3>, home=\\E[H, ht=^I, hts=\\EH, il1=\\E[L, ind=\\n,\n\tka1=\\EOq, ka3=\\EOs, kb2=\\EOr, kbs=^H, kc1=\\EOp, kc3=\\EOn,\n\tkcub1=\\EOD, kcud1=\\EOB, kcuf1=\\EOC, kcuu1=\\EOA, kf0=\\EOy,\n\tkf1=\\EOP, kf10=\\EOx, kf2=\\EOQ, kf3=\\EOR, kf4=\\EOS, kf5=\\EOt,\n\tkf6=\\EOu, kf7=\\EOv, kf8=\\EOl, kf9=\\EOw, lf1=pf1, lf2=pf2,\n\tlf3=pf3, lf4=pf4, mc0=\\E[0i, mc4=\\E[4i, mc5=\\E[5i, rc=\\E8,\n\trev=\\E[7m$<2>, ri=\\EM$<5>, rmacs=^O, rmir=\\E[4l,\n\trmkx=\\E[?1l\\E>, rmso=\\E[m$<2>, rmul=\\E[m$<2>,\n\trs2=\\E<\\E>\\E[?3;4;5l\\E[?7;8h\\E[r, sc=\\E7,\n\tsgr=\\E[0%?%p1%p6%|%t;1%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;m%?%p9%t\\016%e\\017%;$<2>,\n\tsgr0=\\E[m\\017$<2>, smacs=^N, smir=\\E[4h, smkx=\\E[?1h\\E=,\n\tsmso=\\E[7m$<2>, smul=\\E[4m$<2>, tbc=\\E[3g,\n"
+  stderr: ""
+  status: 0
+- name: the capabilities of AIX
+  stdout: "#\tReconstructed via infocmp from file: $TERMINFO\nvt102|DEC VT102,\n\tam, msgr, xenl, xon,\n\tcols#80, it#8, lines#24, vt#3,\n\tbel=^G, blink=\\E[5m$<2>, bold=\\E[1m$<2>,\n\tclear=\\E[H\\E[J$<50>, cr=\\r, csr=\\E[%i%p1%d;%p2%dr,\n\tcub=\\E[%p1%dD, cub1=^H, cud=\\E[%p1%dB, cud1=\\n,\n\tcuf=\\E[%p1%dC, cuf1=\\E[C$<2>,\n\tcup=\\E[%i%p1%d;%p2%dH$<5>, cuu=\\E[%p1%dA,\n\tcuu1=\\E[A$<2>, dch1=\\E[P, dl1=\\E[M, ed=\\E[J$<50>,\n\tel=\\E[K$<3>, home=\\E[H, ht=^I, hts=\\EH, il1=\\E[L, ind=\\n,\n\tka1=\\EOq, ka3=\\EOs, kb2=\\EOr, kbs=^H, kc1=\\EOp, kc3=\\EOn,\n\tkcub1=\\EOD, kcud1=\\EOB, kcuf1=\\EOC, kcuu1=\\EOA, kf0=\\EOy,\n\tkf1=\\EOP, kf10=\\EOx, kf2=\\EOQ, kf3=\\EOR, kf4=\\EOS, kf5=\\EOt,\n\tkf6=\\EOu, kf7=\\EOv, kf8=\\EOl, kf9=\\EOw, lf1=pf1, lf2=pf2,\n\tlf3=pf3, lf4=pf4, mc0=\\E[0i, mc4=\\E[4i, mc5=\\E[5i, rc=\\E8,\n\trev=\\E[7m$<2>, ri=\\EM$<5>, rmacs=^O, rmir=\\E[4l,\n\trmkx=\\E[?1l\\E>, rmso=\\E[m$<2>, rmul=\\E[m$<2>,\n\trs2=\\E<\\E>\\E[?3;4;5l\\E[?7;8h\\E[r, sc=\\E7,\n\tsgr=\\E[0%?%p1%p6%|%t;1%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;m%?%p9%t\\016%e\\017%;$<2>,\n\tsgr0=\\E[m\\017$<2>, smacs=^N, smir=\\E[4h, smkx=\\E[?1h\\E=,\n\tsmso=\\E[7m$<2>, smul=\\E[4m$<2>, tbc=\\E[3g,\n\tbox1=lqkxjmwuvtn,\n"
+  stderr: ""
+  status: 0
+- name: the order of the entry
+  stdout: "#\tReconstructed via infocmp from file: $TERMINFO\nvt102|DEC VT102,\n\tam, xenl, msgr, xon, mc5i,\n\tcols#80, it#8, lines#24, vt#3,\n\tbel=^G, cr=\\r, csr=\\E[%i%p1%d;%p2%dr, tbc=\\E[3g,\n\tclear=\\E[H\\E[J$<50>, el=\\E[K$<3>, ed=\\E[J$<50>,\n\tcup=\\E[%i%p1%d;%p2%dH$<5>, cud1=\\n, home=\\E[H, cub1=^H,\n\tcuf1=\\E[C$<2>, cuu1=\\E[A$<2>, dch1=\\E[P, dl1=\\E[M,\n\tsmacs=^N, blink=\\E[5m$<2>, bold=\\E[1m$<2>, smir=\\E[4h,\n\trev=\\E[7m$<2>, smso=\\E[7m$<2>, smul=\\E[4m$<2>, rmacs=^O,\n\tsgr0=\\E[m\\017$<2>, rmir=\\E[4l, rmso=\\E[m$<2>,\n\trmul=\\E[m$<2>, il1=\\E[L, kbs=^H, kcud1=\\EOB, kf0=\\EOy,\n\tkf1=\\EOP, kf10=\\EOx, kf2=\\EOQ, kf3=\\EOR, kf4=\\EOS, kf5=\\EOt,\n\tkf6=\\EOu, kf7=\\EOv, kf8=\\EOl, kf9=\\EOw, kcub1=\\EOD,\n\tkcuf1=\\EOC, kcuu1=\\EOA, rmkx=\\E[?1l\\E>, smkx=\\E[?1h\\E=,\n\tlf1=pf1, lf2=pf2, lf3=pf3, lf4=pf4, cud=\\E[%p1%dB,\n\tcub=\\E[%p1%dD, cuf=\\E[%p1%dC, cuu=\\E[%p1%dA, mc0=\\E[0i,\n\tmc4=\\E[4i, mc5=\\E[5i, rs2=\\E<\\E>\\E[?3;4;5l\\E[?7;8h\\E[r,\n\trc=\\E8, sc=\\E7, ind=\\n, ri=\\EM$<5>,\n\tsgr=\\E[0%?%p1%p6%|%t;1%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;m%?%p9%t\\016%e\\017%;$<2>,\n\thts=\\EH, ht=^I, ka1=\\EOq, ka3=\\EOs, kb2=\\EOr, kc1=\\EOp,\n\tkc3=\\EOn,\n\tacsc=``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~,\n\tsmam=\\E[?7h, rmam=\\E[?7l, enacs=\\E(B\\E)0, kent=\\EOM,\n\tel1=\\E[1K$<3>, u6=\\E[%i%d;%dR, u7=\\E[6n,\n\tu8=\\E[?%[;0123456789]c, u9=\\EZ,\n"
+  stderr: ""
+  status: 0
+- name: the values of a structure
+  stdout: "\t{\n\t\tvt102_alias_data,\n\t\t(char *)0,\t/* pointer to string table */\n\t\tvt102_bool_data,\n\t\tvt102_number_data,\n\t\tvt102_string_data,\n#if NCURSES_XNAMES\n\t\t(char *)0,\t/* pointer to extended string table */\n\t\t(char **)0,\t/* ...corresponding names */\n\t\t44,\t\t/* count total Booleans */\n\t\t39,\t\t/* count total Numbers */\n\t\t414,\t\t/* count total Strings */\n\t\t0,\t\t/* count extensions to Booleans */\n\t\t0,\t\t/* count extensions to Numbers */\n\t\t0,\t\t/* count extensions to Strings */\n#endif /* NCURSES_XNAMES */\n\t}\n"
+  stderr: ""
+  status: 0
+- name: the tables of C
+  stdout: "\nstatic char vt102_alias_data[] = \"vt102|DEC VT102\";\n\nstatic char vt102_s_bel         [] = \"\\007\";\nstatic char vt102_s_cr          [] = \"\\015\";\nstatic char vt102_s_csr         [] = \"\\033[%i%p1%d;%p2%dr\";\nstatic char vt102_s_tbc         [] = \"\\033[3g\";\nstatic char vt102_s_clear       [] = \"\\033[H\\033[J$<50>\";\nstatic char vt102_s_el          [] = \"\\033[K$<3>\";\nstatic char vt102_s_ed          [] = \"\\033[J$<50>\";\nstatic char vt102_s_cup         [] = \"\\033[%i%p1%d;%p2%dH$<5>\";\nstatic char vt102_s_cud1        [] = \"\\012\";\nstatic char vt102_s_home        [] = \"\\033[H\";\nstatic char vt102_s_cub1        [] = \"\\010\";\nstatic char vt102_s_cuf1        [] = \"\\033[C$<2>\";\nstatic char vt102_s_cuu1        [] = \"\\033[A$<2>\";\nstatic char vt102_s_dch1        [] = \"\\033[P\";\nstatic char vt102_s_dl1         [] = \"\\033[M\";\nstatic char vt102_s_smacs       [] = \"\\016\";\nstatic char vt102_s_blink       [] = \"\\033[5m$<2>\";\nstatic char vt102_s_bold        [] = \"\\033[1m$<2>\";\nstatic char vt102_s_smir        [] = \"\\033[4h\";\nstatic char vt102_s_rev         [] = \"\\033[7m$<2>\";\nstatic char vt102_s_smso        [] = \"\\033[7m$<2>\";\nstatic char vt102_s_smul        [] = \"\\033[4m$<2>\";\nstatic char vt102_s_rmacs       [] = \"\\017\";\nstatic char vt102_s_sgr0        [] = \"\\033[m\\017$<2>\";\nstatic char vt102_s_rmir        [] = \"\\033[4l\";\nstatic char vt102_s_rmso        [] = \"\\033[m$<2>\";\nstatic char vt102_s_rmul        [] = \"\\033[m$<2>\";\nstatic char vt102_s_il1         [] = \"\\033[L\";\nstatic char vt102_s_kbs         [] = \"\\010\";\nstatic char vt102_s_kcud1       [] = \"\\033OB\";\nstatic char vt102_s_kf0         [] = \"\\033Oy\";\nstatic char vt102_s_kf1         [] = \"\\033OP\";\nstatic char vt102_s_kf10        [] = \"\\033Ox\";\nstatic char vt102_s_kf2         [] = \"\\033OQ\";\nstatic char vt102_s_kf3         [] = \"\\033OR\";\nstatic char vt102_s_kf4         [] = \"\\033OS\";\nstatic char vt102_s_kf5         [] = \"\\033Ot\";\nstatic char vt102_s_kf6         [] = \"\\033Ou\";\nstatic char vt102_s_kf7         [] = \"\\033Ov\";\nstatic char vt102_s_kf8         [] = \"\\033Ol\";\nstatic char vt102_s_kf9         [] = \"\\033Ow\";\nstatic char vt102_s_kcub1       [] = \"\\033OD\";\nstatic char vt102_s_kcuf1       [] = \"\\033OC\";\nstatic char vt102_s_kcuu1       [] = \"\\033OA\";\nstatic char vt102_s_rmkx        [] = \"\\033[?1l\\033>\";\nstatic char vt102_s_smkx        [] = \"\\033[?1h\\033=\";\nstatic char vt102_s_lf1         [] = \"pf1\";\nstatic char vt102_s_lf2         [] = \"pf2\";\nstatic char vt102_s_lf3         [] = \"pf3\";\nstatic char vt102_s_lf4         [] = \"pf4\";\nstatic char vt102_s_cud         [] = \"\\033[%p1%dB\";\nstatic char vt102_s_cub         [] = \"\\033[%p1%dD\";\nstatic char vt102_s_cuf         [] = \"\\033[%p1%dC\";\nstatic char vt102_s_cuu         [] = \"\\033[%p1%dA\";\nstatic char vt102_s_mc0         [] = \"\\033[0i\";\nstatic char vt102_s_mc4         [] = \"\\033[4i\";\nstatic char vt102_s_mc5         [] = \"\\033[5i\";\nstatic char vt102_s_rs2         [] = \"\\033<\\033>\\033[?3;4;5l\\033[?7;8h\\033[r\";\nstatic char vt102_s_rc          [] = \"\\0338\";\nstatic char vt102_s_sc          [] = \"\\0337\";\nstatic char vt102_s_ind         [] = \"\\012\";\nstatic char vt102_s_ri          [] = \"\\033M$<5>\";\nstatic char vt102_s_sgr         [] = \"\\033[0%?%p1%p6%|%t;1%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;m%?%p9%t\\016%e\\017%;$<2>\";\nstatic char vt102_s_hts         [] = \"\\033H\";\nstatic char vt102_s_ht          [] = \"\\011\";\nstatic char vt102_s_ka1         [] = \"\\033Oq\";\nstatic char vt102_s_ka3         [] = \"\\033Os\";\nstatic char vt102_s_kb2         [] = \"\\033Or\";\nstatic char vt102_s_kc1         [] = \"\\033Op\";\nstatic char vt102_s_kc3         [] = \"\\033On\";\nstatic char vt102_s_acsc        [] = \"``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~\";\nstatic char vt102_s_smam        [] = \"\\033[?7h\";\nstatic char vt102_s_rmam        [] = \"\\033[?7l\";\nstatic char vt102_s_enacs       [] = \"\\033(B\\033)0\";\nstatic char vt102_s_kent        [] = \"\\033OM\";\nstatic char vt102_s_el1         [] = \"\\033[1K$<3>\";\nstatic char vt102_s_u6          [] = \"\\033[%i%d;%dR\";\nstatic char vt102_s_u7          [] = \"\\033[6n\";\nstatic char vt102_s_u8          [] = \"\\033[?%[;0123456789]c\";\nstatic char vt102_s_u9          [] = \"\\033Z\";\n\nstatic char vt102_bool_data[] = {\n\t/*   0: bw       */\tFALSE,\n\t/*   1: am       */\tTRUE,\n\t/*   2: xsb      */\tFALSE,\n\t/*   3: xhp      */\tFALSE,\n\t/*   4: xenl     */\tTRUE,\n\t/*   5: eo       */\tFALSE,\n\t/*   6: gn       */\tFALSE,\n\t/*   7: hc       */\tFALSE,\n\t/*   8: km       */\tFALSE,\n\t/*   9: hs       */\tFALSE,\n\t/*  10: in       */\tFALSE,\n\t/*  11: da       */\tFALSE,\n\t/*  12: db       */\tFALSE,\n\t/*  13: mir      */\tFALSE,\n\t/*  14: msgr     */\tTRUE,\n\t/*  15: os       */\tFALSE,\n\t/*  16: eslok    */\tFALSE,\n\t/*  17: xt       */\tFALSE,\n\t/*  18: hz       */\tFALSE,\n\t/*  19: ul       */\tFALSE,\n\t/*  20: xon      */\tTRUE,\n\t/*  21: nxon     */\tFALSE,\n\t/*  22: mc5i     */\tTRUE,\n\t/*  23: chts     */\tFALSE,\n\t/*  24: nrrmc    */\tFALSE,\n\t/*  25: npc      */\tFALSE,\n\t/*  26: ndscr    */\tFALSE,\n\t/*  27: ccc      */\tFALSE,\n\t/*  28: bce      */\tFALSE,\n\t/*  29: hls      */\tFALSE,\n\t/*  30: xhpa     */\tFALSE,\n\t/*  31: crxm     */\tFALSE,\n\t/*  32: daisy    */\tFALSE,\n\t/*  33: xvpa     */\tFALSE,\n\t/*  34: sam      */\tFALSE,\n\t/*  35: cpix     */\tFALSE,\n\t/*  36: lpix     */\tFALSE,\n\t/*  37: OTbs     */\tTRUE,\n\t/*  38: OTns     */\tFALSE,\n\t/*  39: OTnc     */\tFALSE,\n\t/*  40: OTMT     */\tFALSE,\n\t/*  41: OTNL     */\tFALSE,\n\t/*  42: OTpt     */\tFALSE,\n\t/*  43: OTxr     */\tFALSE,\n};\nstatic short vt102_number_data[] = {\n\t/*   0: cols     */\t80,\n\t/*   1: it       */\t8,\n\t/*   2: lines    */\t24,\n\t/*   3: lm       */\tABSENT_NUMERIC,\n\t/*   4: xmc      */\tABSENT_NUMERIC,\n\t/*   5: pb       */\tABSENT_NUMERIC,\n\t/*   6: vt       */\t3,\n\t/*   7: wsl      */\tABSENT_NUMERIC,\n\t/*   8: nlab     */\tABSENT_NUMERIC,\n\t/*   9: lh       */\tABSENT_NUMERIC,\n\t/*  10: lw       */\tABSENT_NUMERIC,\n\t/*  11: ma       */\tABSENT_NUMERIC,\n\t/*  12: wnum     */\tABSENT_NUMERIC,\n\t/*  13: colors   */\tABSENT_NUMERIC,\n\t/*  14: pairs    */\tABSENT_NUMERIC,\n\t/*  15: ncv      */\tABSENT_NUMERIC,\n\t/*  16: bufsz    */\tABSENT_NUMERIC,\n\t/*  17: spinv    */\tABSENT_NUMERIC,\n\t/*  18: spinh    */\tABSENT_NUMERIC,\n\t/*  19: maddr    */\tABSENT_NUMERIC,\n\t/*  20: mjump    */\tABSENT_NUMERIC,\n\t/*  21: mcs      */\tABSENT_NUMERIC,\n\t/*  22: mls      */\tABSENT_NUMERIC,\n\t/*  23: npins    */\tABSENT_NUMERIC,\n\t/*  24: orc      */\tABSENT_NUMERIC,\n\t/*  25: orl      */\tABSENT_NUMERIC,\n\t/*  26: orhi     */\tABSENT_NUMERIC,\n\t/*  27: orvi     */\tABSENT_NUMERIC,\n\t/*  28: cps      */\tABSENT_NUMERIC,\n\t/*  29: widcs    */\tABSENT_NUMERIC,\n\t/*  30: btns     */\tABSENT_NUMERIC,\n\t/*  31: bitwin   */\tABSENT_NUMERIC,\n\t/*  32: bitype   */\tABSENT_NUMERIC,\n\t/*  33: OTug     */\tABSENT_NUMERIC,\n\t/*  34: OTdC     */\tABSENT_NUMERIC,\n\t/*  35: OTdN     */\tABSENT_NUMERIC,\n\t/*  36: OTdB     */\tABSENT_NUMERIC,\n\t/*  37: OTdT     */\tABSENT_NUMERIC,\n\t/*  38: OTkn     */\tABSENT_NUMERIC,\n};\nstatic char * vt102_string_data[] = {\n\t/*   0: cbt      */\tABSENT_STRING,\n\t/*   1: bel      */\tvt102_s_bel,\n\t/*   2: cr       */\tvt102_s_cr,\n\t/*   3: csr      */\tvt102_s_csr,\n\t/*   4: tbc      */\tvt102_s_tbc,\n\t/*   5: clear    */\tvt102_s_clear,\n\t/*   6: el       */\tvt102_s_el,\n\t/*   7: ed       */\tvt102_s_ed,\n\t/*   8: hpa      */\tABSENT_STRING,\n\t/*   9: cmdch    */\tABSENT_STRING,\n\t/*  10: cup      */\tvt102_s_cup,\n\t/*  11: cud1     */\tvt102_s_cud1,\n\t/*  12: home     */\tvt102_s_home,\n\t/*  13: civis    */\tABSENT_STRING,\n\t/*  14: cub1     */\tvt102_s_cub1,\n\t/*  15: mrcup    */\tABSENT_STRING,\n\t/*  16: cnorm    */\tABSENT_STRING,\n\t/*  17: cuf1     */\tvt102_s_cuf1,\n\t/*  18: ll       */\tABSENT_STRING,\n\t/*  19: cuu1     */\tvt102_s_cuu1,\n\t/*  20: cvvis    */\tABSENT_STRING,\n\t/*  21: dch1     */\tvt102_s_dch1,\n\t/*  22: dl1      */\tvt102_s_dl1,\n\t/*  23: dsl      */\tABSENT_STRING,\n\t/*  24: hd       */\tABSENT_STRING,\n\t/*  25: smacs    */\tvt102_s_smacs,\n\t/*  26: blink    */\tvt102_s_blink,\n\t/*  27: bold     */\tvt102_s_bold,\n\t/*  28: smcup    */\tABSENT_STRING,\n\t/*  29: smdc     */\tABSENT_STRING,\n\t/*  30: dim      */\tABSENT_STRING,\n\t/*  31: smir     */\tvt102_s_smir,\n\t/*  32: invis    */\tABSENT_STRING,\n\t/*  33: prot     */\tABSENT_STRING,\n\t/*  34: rev      */\tvt102_s_rev,\n\t/*  35: smso     */\tvt102_s_smso,\n\t/*  36: smul     */\tvt102_s_smul,\n\t/*  37: ech      */\tABSENT_STRING,\n\t/*  38: rmacs    */\tvt102_s_rmacs,\n\t/*  39: sgr0     */\tvt102_s_sgr0,\n\t/*  40: rmcup    */\tABSENT_STRING,\n\t/*  41: rmdc     */\tABSENT_STRING,\n\t/*  42: rmir     */\tvt102_s_rmir,\n\t/*  43: rmso     */\tvt102_s_rmso,\n\t/*  44: rmul     */\tvt102_s_rmul,\n\t/*  45: flash    */\tABSENT_STRING,\n\t/*  46: ff       */\tABSENT_STRING,\n\t/*  47: fsl      */\tABSENT_STRING,\n\t/*  48: is1      */\tABSENT_STRING,\n\t/*  49: is2      */\tABSENT_STRING,\n\t/*  50: is3      */\tABSENT_STRING,\n\t/*  51: if       */\tABSENT_STRING,\n\t/*  52: ich1     */\tABSENT_STRING,\n\t/*  53: il1      */\tvt102_s_il1,\n\t/*  54: ip       */\tABSENT_STRING,\n\t/*  55: kbs      */\tvt102_s_kbs,\n\t/*  56: ktbc     */\tABSENT_STRING,\n\t/*  57: kclr     */\tABSENT_STRING,\n\t/*  58: kctab    */\tABSENT_STRING,\n\t/*  59: kdch1    */\tABSENT_STRING,\n\t/*  60: kdl1     */\tABSENT_STRING,\n\t/*  61: kcud1    */\tvt102_s_kcud1,\n\t/*  62: krmir    */\tABSENT_STRING,\n\t/*  63: kel      */\tABSENT_STRING,\n\t/*  64: ked      */\tABSENT_STRING,\n\t/*  65: kf0      */\tvt102_s_kf0,\n\t/*  66: kf1      */\tvt102_s_kf1,\n\t/*  67: kf10     */\tvt102_s_kf10,\n\t/*  68: kf2      */\tvt102_s_kf2,\n\t/*  69: kf3      */\tvt102_s_kf3,\n\t/*  70: kf4      */\tvt102_s_kf4,\n\t/*  71: kf5      */\tvt102_s_kf5,\n\t/*  72: kf6      */\tvt102_s_kf6,\n\t/*  73: kf7      */\tvt102_s_kf7,\n\t/*  74: kf8      */\tvt102_s_kf8,\n\t/*  75: kf9      */\tvt102_s_kf9,\n\t/*  76: khome    */\tABSENT_STRING,\n\t/*  77: kich1    */\tABSENT_STRING,\n\t/*  78: kil1     */\tABSENT_STRING,\n\t/*  79: kcub1    */\tvt102_s_kcub1,\n\t/*  80: kll      */\tABSENT_STRING,\n\t/*  81: knp      */\tABSENT_STRING,\n\t/*  82: kpp      */\tABSENT_STRING,\n\t/*  83: kcuf1    */\tvt102_s_kcuf1,\n\t/*  84: kind     */\tABSENT_STRING,\n\t/*  85: kri      */\tABSENT_STRING,\n\t/*  86: khts     */\tABSENT_STRING,\n\t/*  87: kcuu1    */\tvt102_s_kcuu1,\n\t/*  88: rmkx     */\tvt102_s_rmkx,\n\t/*  89: smkx     */\tvt102_s_smkx,\n\t/*  90: lf0      */\tABSENT_STRING,\n\t/*  91: lf1      */\tvt102_s_lf1,\n\t/*  92: lf10     */\tABSENT_STRING,\n\t/*  93: lf2      */\tvt102_s_lf2,\n\t/*  94: lf3      */\tvt102_s_lf3,\n\t/*  95: lf4      */\tvt102_s_lf4,\n\t/*  96: lf5      */\tABSENT_STRING,\n\t/*  97: lf6      */\tABSENT_STRING,\n\t/*  98: lf7      */\tABSENT_STRING,\n\t/*  99: lf8      */\tABSENT_STRING,\n\t/* 100: lf9      */\tABSENT_STRING,\n\t/* 101: rmm      */\tABSENT_STRING,\n\t/* 102: smm      */\tABSENT_STRING,\n\t/* 103: nel      */\tABSENT_STRING,\n\t/* 104: pad      */\tABSENT_STRING,\n\t/* 105: dch      */\tABSENT_STRING,\n\t/* 106: dl       */\tABSENT_STRING,\n\t/* 107: cud      */\tvt102_s_cud,\n\t/* 108: ich      */\tABSENT_STRING,\n\t/* 109: indn     */\tABSENT_STRING,\n\t/* 110: il       */\tABSENT_STRING,\n\t/* 111: cub      */\tvt102_s_cub,\n\t/* 112: cuf      */\tvt102_s_cuf,\n\t/* 113: rin      */\tABSENT_STRING,\n\t/* 114: cuu      */\tvt102_s_cuu,\n\t/* 115: pfkey    */\tABSENT_STRING,\n\t/* 116: pfloc    */\tABSENT_STRING,\n\t/* 117: pfx      */\tABSENT_STRING,\n\t/* 118: mc0      */\tvt102_s_mc0,\n\t/* 119: mc4      */\tvt102_s_mc4,\n\t/* 120: mc5      */\tvt102_s_mc5,\n\t/* 121: rep      */\tABSENT_STRING,\n\t/* 122: rs1      */\tABSENT_STRING,\n\t/* 123: rs2      */\tvt102_s_rs2,\n\t/* 124: rs3      */\tABSENT_STRING,\n\t/* 125: rf       */\tABSENT_STRING,\n\t/* 126: rc       */\tvt102_s_rc,\n\t/* 127: vpa      */\tABSENT_STRING,\n\t/* 128: sc       */\tvt102_s_sc,\n\t/* 129: ind      */\tvt102_s_ind,\n\t/* 130: ri       */\tvt102_s_ri,\n\t/* 131: sgr      */\tvt102_s_sgr,\n\t/* 132: hts      */\tvt102_s_hts,\n\t/* 133: wind     */\tABSENT_STRING,\n\t/* 134: ht       */\tvt102_s_ht,\n\t/* 135: tsl      */\tABSENT_STRING,\n\t/* 136: uc       */\tABSENT_STRING,\n\t/* 137: hu       */\tABSENT_STRING,\n\t/* 138: iprog    */\tABSENT_STRING,\n\t/* 139: ka1      */\tvt102_s_ka1,\n\t/* 140: ka3      */\tvt102_s_ka3,\n\t/* 141: kb2      */\tvt102_s_kb2,\n\t/* 142: kc1      */\tvt102_s_kc1,\n\t/* 143: kc3      */\tvt102_s_kc3,\n\t/* 144: mc5p     */\tABSENT_STRING,\n\t/* 145: rmp      */\tABSENT_STRING,\n\t/* 146: acsc     */\tvt102_s_acsc,\n\t/* 147: pln      */\tABSENT_STRING,\n\t/* 148: kcbt     */\tABSENT_STRING,\n\t/* 149: smxon    */\tABSENT_STRING,\n\t/* 150: rmxon    */\tABSENT_STRING,\n\t/* 151: smam     */\tvt102_s_smam,\n\t/* 152: rmam     */\tvt102_s_rmam,\n\t/* 153: xonc     */\tABSENT_STRING,\n\t/* 154: xoffc    */\tABSENT_STRING,\n\t/* 155: enacs    */\tvt102_s_enacs,\n\t/* 156: smln     */\tABSENT_STRING,\n\t/* 157: rmln     */\tABSENT_STRING,\n\t/* 158: kbeg     */\tABSENT_STRING,\n\t/* 159: kcan     */\tABSENT_STRING,\n\t/* 160: kclo     */\tABSENT_STRING,\n\t/* 161: kcmd     */\tABSENT_STRING,\n\t/* 162: kcpy     */\tABSENT_STRING,\n\t/* 163: kcrt     */\tABSENT_STRING,\n\t/* 164: kend     */\tABSENT_STRING,\n\t/* 165: kent     */\tvt102_s_kent,\n\t/* 166: kext     */\tABSENT_STRING,\n\t/* 167: kfnd     */\tABSENT_STRING,\n\t/* 168: khlp     */\tABSENT_STRING,\n\t/* 169: kmrk     */\tABSENT_STRING,\n\t/* 170: kmsg     */\tABSENT_STRING,\n\t/* 171: kmov     */\tABSENT_STRING,\n\t/* 172: knxt     */\tABSENT_STRING,\n\t/* 173: kopn     */\tABSENT_STRING,\n\t/* 174: kopt     */\tABSENT_STRING,\n\t/* 175: kprv     */\tABSENT_STRING,\n\t/* 176: kprt     */\tABSENT_STRING,\n\t/* 177: krdo     */\tABSENT_STRING,\n\t/* 178: kref     */\tABSENT_STRING,\n\t/* 179: krfr     */\tABSENT_STRING,\n\t/* 180: krpl     */\tABSENT_STRING,\n\t/* 181: krst     */\tABSENT_STRING,\n\t/* 182: kres     */\tABSENT_STRING,\n\t/* 183: ksav     */\tABSENT_STRING,\n\t/* 184: kspd     */\tABSENT_STRING,\n\t/* 185: kund     */\tABSENT_STRING,\n\t/* 186: kBEG     */\tABSENT_STRING,\n\t/* 187: kCAN     */\tABSENT_STRING,\n\t/* 188: kCMD     */\tABSENT_STRING,\n\t/* 189: kCPY     */\tABSENT_STRING,\n\t/* 190: kCRT     */\tABSENT_STRING,\n\t/* 191: kDC      */\tABSENT_STRING,\n\t/* 192: kDL      */\tABSENT_STRING,\n\t/* 193: kslt     */\tABSENT_STRING,\n\t/* 194: kEND     */\tABSENT_STRING,\n\t/* 195: kEOL     */\tABSENT_STRING,\n\t/* 196: kEXT     */\tABSENT_STRING,\n\t/* 197: kFND     */\tABSENT_STRING,\n\t/* 198: kHLP     */\tABSENT_STRING,\n\t/* 199: kHOM     */\tABSENT_STRING,\n\t/* 200: kIC      */\tABSENT_STRING,\n\t/* 201: kLFT     */\tABSENT_STRING,\n\t/* 202: kMSG     */\tABSENT_STRING,\n\t/* 203: kMOV     */\tABSENT_STRING,\n\t/* 204: kNXT     */\tABSENT_STRING,\n\t/* 205: kOPT     */\tABSENT_STRING,\n\t/* 206: kPRV     */\tABSENT_STRING,\n\t/* 207: kPRT     */\tABSENT_STRING,\n\t/* 208: kRDO     */\tABSENT_STRING,\n\t/* 209: kRPL     */\tABSENT_STRING,\n\t/* 210: kRIT     */\tABSENT_STRING,\n\t/* 211: kRES     */\tABSENT_STRING,\n\t/* 212: kSAV     */\tABSENT_STRING,\n\t/* 213: kSPD     */\tABSENT_STRING,\n\t/* 214: kUND     */\tABSENT_STRING,\n\t/* 215: rfi      */\tABSENT_STRING,\n\t/* 216: kf11     */\tABSENT_STRING,\n\t/* 217: kf12     */\tABSENT_STRING,\n\t/* 218: kf13     */\tABSENT_STRING,\n\t/* 219: kf14     */\tABSENT_STRING,\n\t/* 220: kf15     */\tABSENT_STRING,\n\t/* 221: kf16     */\tABSENT_STRING,\n\t/* 222: kf17     */\tABSENT_STRING,\n\t/* 223: kf18     */\tABSENT_STRING,\n\t/* 224: kf19     */\tABSENT_STRING,\n\t/* 225: kf20     */\tABSENT_STRING,\n\t/* 226: kf21     */\tABSENT_STRING,\n\t/* 227: kf22     */\tABSENT_STRING,\n\t/* 228: kf23     */\tABSENT_STRING,\n\t/* 229: kf24     */\tABSENT_STRING,\n\t/* 230: kf25     */\tABSENT_STRING,\n\t/* 231: kf26     */\tABSENT_STRING,\n\t/* 232: kf27     */\tABSENT_STRING,\n\t/* 233: kf28     */\tABSENT_STRING,\n\t/* 234: kf29     */\tABSENT_STRING,\n\t/* 235: kf30     */\tABSENT_STRING,\n\t/* 236: kf31     */\tABSENT_STRING,\n\t/* 237: kf32     */\tABSENT_STRING,\n\t/* 238: kf33     */\tABSENT_STRING,\n\t/* 239: kf34     */\tABSENT_STRING,\n\t/* 240: kf35     */\tABSENT_STRING,\n\t/* 241: kf36     */\tABSENT_STRING,\n\t/* 242: kf37     */\tABSENT_STRING,\n\t/* 243: kf38     */\tABSENT_STRING,\n\t/* 244: kf39     */\tABSENT_STRING,\n\t/* 245: kf40     */\tABSENT_STRING,\n\t/* 246: kf41     */\tABSENT_STRING,\n\t/* 247: kf42     */\tABSENT_STRING,\n\t/* 248: kf43     */\tABSENT_STRING,\n\t/* 249: kf44     */\tABSENT_STRING,\n\t/* 250: kf45     */\tABSENT_STRING,\n\t/* 251: kf46     */\tABSENT_STRING,\n\t/* 252: kf47     */\tABSENT_STRING,\n\t/* 253: kf48     */\tABSENT_STRING,\n\t/* 254: kf49     */\tABSENT_STRING,\n\t/* 255: kf50     */\tABSENT_STRING,\n\t/* 256: kf51     */\tABSENT_STRING,\n\t/* 257: kf52     */\tABSENT_STRING,\n\t/* 258: kf53     */\tABSENT_STRING,\n\t/* 259: kf54     */\tABSENT_STRING,\n\t/* 260: kf55     */\tABSENT_STRING,\n\t/* 261: kf56     */\tABSENT_STRING,\n\t/* 262: kf57     */\tABSENT_STRING,\n\t/* 263: kf58     */\tABSENT_STRING,\n\t/* 264: kf59     */\tABSENT_STRING,\n\t/* 265: kf60     */\tABSENT_STRING,\n\t/* 266: kf61     */\tABSENT_STRING,\n\t/* 267: kf62     */\tABSENT_STRING,\n\t/* 268: kf63     */\tABSENT_STRING,\n\t/* 269: el1      */\tvt102_s_el1,\n\t/* 270: mgc      */\tABSENT_STRING,\n\t/* 271: smgl     */\tABSENT_STRING,\n\t/* 272: smgr     */\tABSENT_STRING,\n\t/* 273: fln      */\tABSENT_STRING,\n\t/* 274: sclk     */\tABSENT_STRING,\n\t/* 275: dclk     */\tABSENT_STRING,\n\t/* 276: rmclk    */\tABSENT_STRING,\n\t/* 277: cwin     */\tABSENT_STRING,\n\t/* 278: wingo    */\tABSENT_STRING,\n\t/* 279: hup      */\tABSENT_STRING,\n\t/* 280: dial     */\tABSENT_STRING,\n\t/* 281: qdial    */\tABSENT_STRING,\n\t/* 282: tone     */\tABSENT_STRING,\n\t/* 283: pulse    */\tABSENT_STRING,\n\t/* 284: hook     */\tABSENT_STRING,\n\t/* 285: pause    */\tABSENT_STRING,\n\t/* 286: wait     */\tABSENT_STRING,\n\t/* 287: u0       */\tABSENT_STRING,\n\t/* 288: u1       */\tABSENT_STRING,\n\t/* 289: u2       */\tABSENT_STRING,\n\t/* 290: u3       */\tABSENT_STRING,\n\t/* 291: u4       */\tABSENT_STRING,\n\t/* 292: u5       */\tABSENT_STRING,\n\t/* 293: u6       */\tvt102_s_u6,\n\t/* 294: u7       */\tvt102_s_u7,\n\t/* 295: u8       */\tvt102_s_u8,\n\t/* 296: u9       */\tvt102_s_u9,\n\t/* 297: op       */\tABSENT_STRING,\n\t/* 298: oc       */\tABSENT_STRING,\n\t/* 299: initc    */\tABSENT_STRING,\n\t/* 300: initp    */\tABSENT_STRING,\n\t/* 301: scp      */\tABSENT_STRING,\n\t/* 302: setf     */\tABSENT_STRING,\n\t/* 303: setb     */\tABSENT_STRING,\n\t/* 304: cpi      */\tABSENT_STRING,\n\t/* 305: lpi      */\tABSENT_STRING,\n\t/* 306: chr      */\tABSENT_STRING,\n\t/* 307: cvr      */\tABSENT_STRING,\n\t/* 308: defc     */\tABSENT_STRING,\n\t/* 309: swidm    */\tABSENT_STRING,\n\t/* 310: sdrfq    */\tABSENT_STRING,\n\t/* 311: sitm     */\tABSENT_STRING,\n\t/* 312: slm      */\tABSENT_STRING,\n\t/* 313: smicm    */\tABSENT_STRING,\n\t/* 314: snlq     */\tABSENT_STRING,\n\t/* 315: snrmq    */\tABSENT_STRING,\n\t/* 316: sshm     */\tABSENT_STRING,\n\t/* 317: ssubm    */\tABSENT_STRING,\n\t/* 318: ssupm    */\tABSENT_STRING,\n\t/* 319: sum      */\tABSENT_STRING,\n\t/* 320: rwidm    */\tABSENT_STRING,\n\t/* 321: ritm     */\tABSENT_STRING,\n\t/* 322: rlm      */\tABSENT_STRING,\n\t/* 323: rmicm    */\tABSENT_STRING,\n\t/* 324: rshm     */\tABSENT_STRING,\n\t/* 325: rsubm    */\tABSENT_STRING,\n\t/* 326: rsupm    */\tABSENT_STRING,\n\t/* 327: rum      */\tABSENT_STRING,\n\t/* 328: mhpa     */\tABSENT_STRING,\n\t/* 329: mcud1    */\tABSENT_STRING,\n\t/* 330: mcub1    */\tABSENT_STRING,\n\t/* 331: mcuf1    */\tABSENT_STRING,\n\t/* 332: mvpa     */\tABSENT_STRING,\n\t/* 333: mcuu1    */\tABSENT_STRING,\n\t/* 334: porder   */\tABSENT_STRING,\n\t/* 335: mcud     */\tABSENT_STRING,\n\t/* 336: mcub     */\tABSENT_STRING,\n\t/* 337: mcuf     */\tABSENT_STRING,\n\t/* 338: mcuu     */\tABSENT_STRING,\n\t/* 339: scs      */\tABSENT_STRING,\n\t/* 340: smgb     */\tABSENT_STRING,\n\t/* 341: smgbp    */\tABSENT_STRING,\n\t/* 342: smglp    */\tABSENT_STRING,\n\t/* 343: smgrp    */\tABSENT_STRING,\n\t/* 344: smgt     */\tABSENT_STRING,\n\t/* 345: smgtp    */\tABSENT_STRING,\n\t/* 346: sbim     */\tABSENT_STRING,\n\t/* 347: scsd     */\tABSENT_STRING,\n\t/* 348: rbim     */\tABSENT_STRING,\n\t/* 349: rcsd     */\tABSENT_STRING,\n\t/* 350: subcs    */\tABSENT_STRING,\n\t/* 351: supcs    */\tABSENT_STRING,\n\t/* 352: docr     */\tABSENT_STRING,\n\t/* 353: zerom    */\tABSENT_STRING,\n\t/* 354: csnm     */\tABSENT_STRING,\n\t/* 355: kmous    */\tABSENT_STRING,\n\t/* 356: minfo    */\tABSENT_STRING,\n\t/* 357: reqmp    */\tABSENT_STRING,\n\t/* 358: getm     */\tABSENT_STRING,\n\t/* 359: setaf    */\tABSENT_STRING,\n\t/* 360: setab    */\tABSENT_STRING,\n\t/* 361: pfxl     */\tABSENT_STRING,\n\t/* 362: devt     */\tABSENT_STRING,\n\t/* 363: csin     */\tABSENT_STRING,\n\t/* 364: s0ds     */\tABSENT_STRING,\n\t/* 365: s1ds     */\tABSENT_STRING,\n\t/* 366: s2ds     */\tABSENT_STRING,\n\t/* 367: s3ds     */\tABSENT_STRING,\n\t/* 368: smglr    */\tABSENT_STRING,\n\t/* 369: smgtb    */\tABSENT_STRING,\n\t/* 370: birep    */\tABSENT_STRING,\n\t/* 371: binel    */\tABSENT_STRING,\n\t/* 372: bicr     */\tABSENT_STRING,\n\t/* 373: colornm  */\tABSENT_STRING,\n\t/* 374: defbi    */\tABSENT_STRING,\n\t/* 375: endbi    */\tABSENT_STRING,\n\t/* 376: setcolor */\tABSENT_STRING,\n\t/* 377: slines   */\tABSENT_STRING,\n\t/* 378: dispc    */\tABSENT_STRING,\n\t/* 379: smpch    */\tABSENT_STRING,\n\t/* 380: rmpch    */\tABSENT_STRING,\n\t/* 381: smsc     */\tABSENT_STRING,\n\t/* 382: rmsc     */\tABSENT_STRING,\n\t/* 383: pctrm    */\tABSENT_STRING,\n\t/* 384: scesc    */\tABSENT_STRING,\n\t/* 385: scesa    */\tABSENT_STRING,\n\t/* 386: ehhlm    */\tABSENT_STRING,\n\t/* 387: elhlm    */\tABSENT_STRING,\n\t/* 388: elohlm   */\tABSENT_STRING,\n\t/* 389: erhlm    */\tABSENT_STRING,\n\t/* 390: ethlm    */\tABSENT_STRING,\n\t/* 391: evhlm    */\tABSENT_STRING,\n\t/* 392: sgr1     */\tABSENT_STRING,\n\t/* 393: slength  */\tABSENT_STRING,\n\t/* 394: OTi2     */\tABSENT_STRING,\n\t/* 395: OTrs     */\tABSENT_STRING,\n\t/* 396: OTnl     */\tABSENT_STRING,\n\t/* 397: OTbc     */\tABSENT_STRING,\n\t/* 398: OTko     */\tABSENT_STRING,\n\t/* 399: OTma     */\tABSENT_STRING,\n\t/* 400: OTG2     */\tABSENT_STRING,\n\t/* 401: OTG3     */\tABSENT_STRING,\n\t/* 402: OTG1     */\tABSENT_STRING,\n\t/* 403: OTG4     */\tABSENT_STRING,\n\t/* 404: OTGR     */\tABSENT_STRING,\n\t/* 405: OTGL     */\tABSENT_STRING,\n\t/* 406: OTGU     */\tABSENT_STRING,\n\t/* 407: OTGD     */\tABSENT_STRING,\n\t/* 408: OTGH     */\tABSENT_STRING,\n\t/* 409: OTGV     */\tABSENT_STRING,\n\t/* 410: OTGC     */\tABSENT_STRING,\n\t/* 411: meml     */\tABSENT_STRING,\n\t/* 412: memu     */\tABSENT_STRING,\n\t/* 413: box1     */\tABSENT_STRING,\n};\n"
+  stderr: ""
+  status: 0
+- name: no difference
+  stdout: |
+    comparing vt102 to vt102.
+        comparing booleans.
+        comparing numbers.
+        comparing strings.
+  stderr: ""
+  status: 0
+- name: in common
+  stdout: "comparing vt102 to vt102.\n\tam= T.\n\tbce= F.\n\tbw= F.\n\tccc= F.\n\tchts= F.\n\tcpix= F.\n\tcrxm= F.\n\tda= F.\n\tdaisy= F.\n\tdb= F.\n\teo= F.\n\teslok= F.\n\tgn= F.\n\thc= F.\n\thls= F.\n\ths= F.\n\thz= F.\n\tin= F.\n\tkm= F.\n\tlpix= F.\n\tmc5i= T.\n\tmir= F.\n\tmsgr= T.\n\tndscr= F.\n\tnpc= F.\n\tnrrmc= F.\n\tnxon= F.\n\tos= F.\n\tsam= F.\n\tul= F.\n\txenl= T.\n\txhp= F.\n\txhpa= F.\n\txon= T.\n\txsb= F.\n\txt= F.\n\txvpa= F.\n\tcols= 80.\n\tit= 8.\n\tlines= 24.\n\tvt= 3.\n\tacsc= '``aaffggjjkkllmmnnooppqqrrssttuuvvwwxxyyzz{{||}}~~'.\n\tbel= '^G'.\n\tblink= '\\E[5m$<2>'.\n\tbold= '\\E[1m$<2>'.\n\tclear= '\\E[H\\E[J$<50>'.\n\tcr= '\\r'.\n\tcsr= '\\E[%i%p1%d;%p2%dr'.\n\tcub= '\\E[%p1%dD'.\n\tcub1= '^H'.\n\tcud= '\\E[%p1%dB'.\n\tcud1= '\\n'.\n\tcuf= '\\E[%p1%dC'.\n\tcuf1= '\\E[C$<2>'.\n\tcup= '\\E[%i%p1%d;%p2%dH$<5>'.\n\tcuu= '\\E[%p1%dA'.\n\tcuu1= '\\E[A$<2>'.\n\tdch1= '\\E[P'.\n\tdl1= '\\E[M'.\n\ted= '\\E[J$<50>'.\n\tel= '\\E[K$<3>'.\n\tel1= '\\E[1K$<3>'.\n\tenacs= '\\E(B\\E)0'.\n\thome= '\\E[H'.\n\tht= '^I'.\n\thts= '\\EH'.\n\til1= '\\E[L'.\n\tind= '\\n'.\n\tka1= '\\EOq'.\n\tka3= '\\EOs'.\n\tkb2= '\\EOr'.\n\tkbs= '^H'.\n\tkc1= '\\EOp'.\n\tkc3= '\\EOn'.\n\tkcub1= '\\EOD'.\n\tkcud1= '\\EOB'.\n\tkcuf1= '\\EOC'.\n\tkcuu1= '\\EOA'.\n\tkent= '\\EOM'.\n\tkf0= '\\EOy'.\n\tkf1= '\\EOP'.\n\tkf10= '\\EOx'.\n\tkf2= '\\EOQ'.\n\tkf3= '\\EOR'.\n\tkf4= '\\EOS'.\n\tkf5= '\\EOt'.\n\tkf6= '\\EOu'.\n\tkf7= '\\EOv'.\n\tkf8= '\\EOl'.\n\tkf9= '\\EOw'.\n\tlf1= 'pf1'.\n\tlf2= 'pf2'.\n\tlf3= 'pf3'.\n\tlf4= 'pf4'.\n\tmc0= '\\E[0i'.\n\tmc4= '\\E[4i'.\n\tmc5= '\\E[5i'.\n\trc= '\\E8'.\n\trev= '\\E[7m$<2>'.\n\tri= '\\EM$<5>'.\n\trmacs= '^O'.\n\trmam= '\\E[?7l'.\n\trmir= '\\E[4l'.\n\trmkx= '\\E[?1l\\E>'.\n\trmso= '\\E[m$<2>'.\n\trmul= '\\E[m$<2>'.\n\trs2= '\\E<\\E>\\E[?3;4;5l\\E[?7;8h\\E[r'.\n\tsc= '\\E7'.\n\tsgr= '\\E[0%?%p1%p6%|%t;1%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;m%?%p9%t\\016%e\\017%;$<2>'.\n\tsgr0= '\\E[m\\017$<2>'.\n\tsmacs= '^N'.\n\tsmam= '\\E[?7h'.\n\tsmir= '\\E[4h'.\n\tsmkx= '\\E[?1h\\E='.\n\tsmso= '\\E[7m$<2>'.\n\tsmul= '\\E[4m$<2>'.\n\ttbc= '\\E[3g'.\n\tu6= '\\E[%i%d;%dR'.\n\tu7= '\\E[6n'.\n\tu8= '\\E[?%[;0123456789]c'.\n\tu9= '\\EZ'.\n"
+  stderr: ""
+  status: 0
+- name: not there
+  stdout: |
+    comparing vt102 to vt102.
+        comparing booleans.
+        comparing numbers.
+    	!bitwin.
+    	!bitype.
+    	!btns.
+    	!bufsz.
+    	!colors.
+    	!cps.
+    	!lh.
+    	!lm.
+    	!lw.
+    	!ma.
+    	!maddr.
+    	!mcs.
+    	!mjump.
+    	!mls.
+    	!ncv.
+    	!nlab.
+    	!npins.
+    	!orc.
+    	!orhi.
+    	!orl.
+    	!orvi.
+    	!pairs.
+    	!pb.
+    	!spinh.
+    	!spinv.
+    	!widcs.
+    	!wnum.
+    	!wsl.
+    	!xmc.
+        comparing strings.
+    	!bicr.
+    	!binel.
+    	!birep.
+    	!cbt.
+    	!chr.
+    	!civis.
+    	!cmdch.
+    	!cnorm.
+    	!colornm.
+    	!cpi.
+    	!csin.
+    	!csnm.
+    	!cvr.
+    	!cvvis.
+    	!cwin.
+    	!dch.
+    	!dclk.
+    	!defbi.
+    	!defc.
+    	!devt.
+    	!dial.
+    	!dim.
+    	!dispc.
+    	!dl.
+    	!docr.
+    	!dsl.
+    	!ech.
+    	!ehhlm.
+    	!elhlm.
+    	!elohlm.
+    	!endbi.
+    	!erhlm.
+    	!ethlm.
+    	!evhlm.
+    	!ff.
+    	!flash.
+    	!fln.
+    	!fsl.
+    	!getm.
+    	!hd.
+    	!hook.
+    	!hpa.
+    	!hu.
+    	!hup.
+    	!ich.
+    	!ich1.
+    	!if.
+    	!il.
+    	!indn.
+    	!initc.
+    	!initp.
+    	!invis.
+    	!ip.
+    	!iprog.
+    	!is1.
+    	!is2.
+    	!is3.
+    	!kBEG.
+    	!kCAN.
+    	!kCMD.
+    	!kCPY.
+    	!kCRT.
+    	!kDC.
+    	!kDL.
+    	!kEND.
+    	!kEOL.
+    	!kEXT.
+    	!kFND.
+    	!kHLP.
+    	!kHOM.
+    	!kIC.
+    	!kLFT.
+    	!kMOV.
+    	!kMSG.
+    	!kNXT.
+    	!kOPT.
+    	!kPRT.
+    	!kPRV.
+    	!kRDO.
+    	!kRES.
+    	!kRIT.
+    	!kRPL.
+    	!kSAV.
+    	!kSPD.
+    	!kUND.
+    	!kbeg.
+    	!kcan.
+    	!kcbt.
+    	!kclo.
+    	!kclr.
+    	!kcmd.
+    	!kcpy.
+    	!kcrt.
+    	!kctab.
+    	!kdch1.
+    	!kdl1.
+    	!ked.
+    	!kel.
+    	!kend.
+    	!kext.
+    	!kf11.
+    	!kf12.
+    	!kf13.
+    	!kf14.
+    	!kf15.
+    	!kf16.
+    	!kf17.
+    	!kf18.
+    	!kf19.
+    	!kf20.
+    	!kf21.
+    	!kf22.
+    	!kf23.
+    	!kf24.
+    	!kf25.
+    	!kf26.
+    	!kf27.
+    	!kf28.
+    	!kf29.
+    	!kf30.
+    	!kf31.
+    	!kf32.
+    	!kf33.
+    	!kf34.
+    	!kf35.
+    	!kf36.
+    	!kf37.
+    	!kf38.
+    	!kf39.
+    	!kf40.
+    	!kf41.
+    	!kf42.
+    	!kf43.
+    	!kf44.
+    	!kf45.
+    	!kf46.
+    	!kf47.
+    	!kf48.
+    	!kf49.
+    	!kf50.
+    	!kf51.
+    	!kf52.
+    	!kf53.
+    	!kf54.
+    	!kf55.
+    	!kf56.
+    	!kf57.
+    	!kf58.
+    	!kf59.
+    	!kf60.
+    	!kf61.
+    	!kf62.
+    	!kf63.
+    	!kfnd.
+    	!khlp.
+    	!khome.
+    	!khts.
+    	!kich1.
+    	!kil1.
+    	!kind.
+    	!kll.
+    	!kmous.
+    	!kmov.
+    	!kmrk.
+    	!kmsg.
+    	!knp.
+    	!knxt.
+    	!kopn.
+    	!kopt.
+    	!kpp.
+    	!kprt.
+    	!kprv.
+    	!krdo.
+    	!kref.
+    	!kres.
+    	!krfr.
+    	!kri.
+    	!krmir.
+    	!krpl.
+    	!krst.
+    	!ksav.
+    	!kslt.
+    	!kspd.
+    	!ktbc.
+    	!kund.
+    	!lf0.
+    	!lf10.
+    	!lf5.
+    	!lf6.
+    	!lf7.
+    	!lf8.
+    	!lf9.
+    	!ll.
+    	!lpi.
+    	!mc5p.
+    	!mcub.
+    	!mcub1.
+    	!mcud.
+    	!mcud1.
+    	!mcuf.
+    	!mcuf1.
+    	!mcuu.
+    	!mcuu1.
+    	!mgc.
+    	!mhpa.
+    	!minfo.
+    	!mrcup.
+    	!mvpa.
+    	!nel.
+    	!oc.
+    	!op.
+    	!pad.
+    	!pause.
+    	!pctrm.
+    	!pfkey.
+    	!pfloc.
+    	!pfx.
+    	!pfxl.
+    	!pln.
+    	!porder.
+    	!prot.
+    	!pulse.
+    	!qdial.
+    	!rbim.
+    	!rcsd.
+    	!rep.
+    	!reqmp.
+    	!rf.
+    	!rfi.
+    	!rin.
+    	!ritm.
+    	!rlm.
+    	!rmclk.
+    	!rmcup.
+    	!rmdc.
+    	!rmicm.
+    	!rmln.
+    	!rmm.
+    	!rmp.
+    	!rmpch.
+    	!rmsc.
+    	!rmxon.
+    	!rs1.
+    	!rs3.
+    	!rshm.
+    	!rsubm.
+    	!rsupm.
+    	!rum.
+    	!rwidm.
+    	!s0ds.
+    	!s1ds.
+    	!s2ds.
+    	!s3ds.
+    	!sbim.
+    	!scesa.
+    	!scesc.
+    	!sclk.
+    	!scp.
+    	!scs.
+    	!scsd.
+    	!sdrfq.
+    	!setab.
+    	!setaf.
+    	!setb.
+    	!setcolor.
+    	!setf.
+    	!sgr1.
+    	!sitm.
+    	!slength.
+    	!slines.
+    	!slm.
+    	!smcup.
+    	!smdc.
+    	!smgb.
+    	!smgbp.
+    	!smgl.
+    	!smglp.
+    	!smglr.
+    	!smgr.
+    	!smgrp.
+    	!smgt.
+    	!smgtb.
+    	!smgtp.
+    	!smicm.
+    	!smln.
+    	!smm.
+    	!smpch.
+    	!smsc.
+    	!smxon.
+    	!snlq.
+    	!snrmq.
+    	!sshm.
+    	!ssubm.
+    	!ssupm.
+    	!subcs.
+    	!sum.
+    	!supcs.
+    	!swidm.
+    	!tone.
+    	!tsl.
+    	!u0.
+    	!u1.
+    	!u2.
+    	!u3.
+    	!u4.
+    	!u5.
+    	!uc.
+    	!vpa.
+    	!wait.
+    	!wind.
+    	!wingo.
+    	!xoffc.
+    	!xonc.
+    	!zerom.
+    	!use.
+  stderr: ""
+  status: 0
+- name: a change
+  stdout: |
+    vt102|DEC VT102,
+    	use=vt102,
+  stderr: ""
+  status: 0
+- name: a bad width
+  stdout: ""
+  stderr: |
+    Expected a number, not "x"
+  status: 1
+- name: a bad order
+  stdout: ""
+  stderr: "infocmp: unknown sort mode\n"
+  status: 1
+- name: three terminals
+  stdout: ""
+  stderr: "infocmp: too many names to compare\n"
+  status: 1

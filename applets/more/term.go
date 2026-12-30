@@ -55,8 +55,8 @@ func (p *pager) initTerm() {
 	p.terminalMode.Cc[ccVTIME] = 0
 	p.erasePrev = p.terminalMode.Cc[vErase] != 255
 	p.eraseInputOK = p.terminalMode.Cc[vKill] != 255
-	name, ok := inv.Env.Lookup("TERM")
-	if !ok {
+	name := tinfo.Term(inv)
+	if _, ok := inv.Env.Lookup("TERM"); !ok && name == "" {
 		p.dumbTTY = true
 	}
 	ti, err := tinfo.Load(inv, name)

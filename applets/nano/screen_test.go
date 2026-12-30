@@ -5,6 +5,9 @@ import (
 	"math/rand/v2"
 	"strings"
 	"testing"
+
+	"github.com/xo/hail/applet"
+	"github.com/xo/hail/vfs"
 )
 
 // TestLayout checks the glyphs and the columns of a line.
@@ -126,5 +129,14 @@ func TestScreenEdge(t *testing.T) {
 	}
 	if s.cur[0][3].s != " " {
 		t.Errorf("a wide character at the edge left %q", s.cur[0][3].s)
+	}
+}
+
+// TestNoDatabase loads the strings of a terminal that the system does not know.
+// The console of Linux hides its cursor in its own way.
+func TestNoDatabase(t *testing.T) {
+	inv := &applet.Invocation{FS: vfs.NewMem(), Dir: "/", Env: applet.Environ{"TERM=linux"}}
+	if c := loadCaps(inv); c.hide != "\x1b[?25l\x1b[?1c" || c.cup == "" {
+		t.Errorf("got %+v", c)
 	}
 }

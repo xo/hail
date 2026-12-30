@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"math/rand/v2"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -78,6 +79,10 @@ func TestOwnAnswers(t *testing.T) {
 		{"a file in a directory that moves away", []applettest.File{dir("d"), file("d/x", "X"), file("d/y", "Y")}, []string{"-v", "d"}, "1\td\n2\td/y\n", 1, "'d' -> 'd~'\n'd~/x' => 'd'\n", "vidir: failed to rename d~/y to d/y: Not a directory\n", "d=X d~/ d~/y=Y"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
+			if runtime.GOOS == "windows" {
+				// Windows has one error for both.
+				tt.errOut = strings.ReplaceAll(tt.errOut, "Not a directory", "No such file or directory")
+			}
 			inv := moretest.Tree(t, tt.files...)
 			res, out, errOut := runEdit(t, inv, tt.text, tt.args...)
 			if res != applet.Exit(tt.status) || out != tt.out || errOut != tt.errOut {

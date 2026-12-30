@@ -275,3 +275,17 @@ func TestSearchLimit(t *testing.T) {
 		t.Errorf("status = %d, want 0", res.Status)
 	}
 }
+
+// TestNoDatabase starts more on a terminal that the system does not know.
+func TestNoDatabase(t *testing.T) {
+	var out bytes.Buffer
+	p := &pager{inv: &applet.Invocation{
+		Args: []string{"more"}, Stdin: strings.NewReader(""), Stdout: &out, Stderr: &out, FS: vfs.NewMem(), Dir: "/",
+		Env:  applet.Environ{"TERM=vt100"},
+		Host: applet.Host{Terms: applettest.NewTerms(applet.WinSize{Rows: 24, Cols: 80}, &out)},
+	}}
+	p.initTerm()
+	if p.dumbTTY || p.clear == "" || p.eraseLine == "" || p.linesPerPage != 24 {
+		t.Errorf("dumb %t, clear %q, erase %q, %d lines", p.dumbTTY, p.clear, p.eraseLine, p.linesPerPage)
+	}
+}

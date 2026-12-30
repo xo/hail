@@ -175,6 +175,7 @@ and `zrun` (W321, W326).
 On 2026-12-28 the maintainer chose the commands that scripts use often (W321, tier F):
 `iconv`, `getconf`, `locale`, `gettext`, `ngettext`, `diff3`, `pv`, `whereis`, `ranlib` and
 `zipgrep` (W327).
+
 `applets/manifest_test.go` fails on a name of either release with no row, when
 the variables `HAIL_COREUTILS_SRC` and `HAIL_BUSYBOX_SRC` name the fetched
 sources.
@@ -357,7 +358,7 @@ The names that BusyBox 1.38.0 has and the first table lacked:
 | `svc`, `svok` | Out | Supervisors of services. |
 
 The names that neither release has, in the list `other` of the manifest,
-that W203 to W211, W231, W260, W262 to W264, W290, W294, W295, W326 and W327 add:
+that W203 to W211, W231, W260, W262 to W264, W290, W294, W295 and W325 to W327 add:
 
 | Commands | Tier | Reason |
 | --- | --- | --- |
@@ -395,6 +396,8 @@ that W203 to W211, W231, W260, W262 to W264, W290, W294, W295, W326 and W327 add
 | `ranlib` | 3 | The symbol table of an archive, with the code of `ar` (W327). |
 | `whereis` | 3 | The folders of each system. "whereis" below lists them (W327). |
 | `zipgrep` | 3 | `grep` on the members of a zip archive. "zipinfo, funzip and zipgrep" below lists what differs (W327). |
+| `infocmp`, `tabs`, `toe`, `tput`, `tset` | 2 | The commands of ncurses 6.6 for the terminal and its database. "The programs of ncurses" below says what is in (W325). |
+| `tic` | Later | It needs a writer of compiled entries and a reader of every entry of a source file, which belong in `xo/terminfo` (W325). |
 
 ### patch
 
@@ -2327,7 +2330,8 @@ The applets differ from GNU in these ways:
   have one byte for each character. Their tables are text in `tables.go`, and take about 12 KB. A test
   compares them with `golang.org/x/text`.
 
-It does not have the sets of East Asia, such as EUC-JP, Shift_JIS, EUC-KR, GBK and Big5. Their tables
+Japanese, Korean and Chinese text converts between the forms of Unicode. The old sets for it, such as
+EUC-JP, Shift_JIS, EUC-KR, GBK and Big5, are not in hail, and the maintainer decided so. Their tables
 in `golang.org/x/text` add about 620 KB to a binary. A command line that names one gives a message that
 says so.
 
@@ -3599,6 +3603,83 @@ taken and change nothing.
 `ssh-add` lists, adds, removes and locks keys. `-e`, `-h`, `-H`, `-K`, `-s`
 and `-S` do not work. Go can copy a secret in memory, so a secret can stay
 in memory after the applet clears it.
+
+### The programs of ncurses
+
+`tput`, `tset`, `reset`, `tabs`, `toe`, `infocmp` and `clear` follow ncurses 6.6 (W325). `tset` and
+`reset` are one program with two names, in `applets/tset`. `tic`, `captoinfo` and `infotocap` are not
+in hail.
+
+All of them find an entry through `applets/internal/tinfo`, as `less`, `more`, `nano` and `pstree` do.
+It searches the databases in the order of ncurses: `TERMINFO`, which can also hold an entry itself
+after `b64:` or `hex:`, then `~/.terminfo`, `TERMINFO_DIRS`, `/etc/terminfo`, `/lib/terminfo` and
+`/usr/share/terminfo`. FreeBSD and OpenBSD also have the folders of their packages under
+`/usr/local/share`. The database of FreeBSD and NetBSD is one text file, and it comes next (W314).
+When the system does not have the terminal, the entry comes from the list in `internal/terminals`. It holds 39 common terminals with every capability, from the database of
+ncurses 6.6, and the port of tmux reads the same list. The list is packed, and nothing unpacks it
+before a program asks for a terminal that the system does not know.
+
+| Command | What it does | What is left out |
+| --- | --- | --- |
+| `tput` | Every capability by its name of terminfo, with parameters, and `init`, `reset`, `clear` and `longname`. `-S`, `-T`, `-v` and `-x`. | The names of termcap, such as `tput Co` |
+| `tset`, `reset` | Every flag of the manual, and the old forms of the flags | The files `/etc/ttytype` and `/etc/ttys`, which give a type to a line |
+| `tabs` | Every list and interval, `+m`, `-d` and `-n` | Nothing |
+| `toe` | `-a`, `-h` and `-s` | `-u` and `-U` |
+| `infocmp` | The source form with `-0`, `-1`, `-f`, `-g`, `-G`, `-I`, `-l`, `-L`, `-q`, `-R`, `-s`, `-w`, `-W` and `-x`, the comparisons `-c`, `-d`, `-n`, `-p` and `-u`, the tables `-e` and `-E`, and `-i`, `-A`, `-B` and `-D` | `-C`, `-K`, `-s c` and `-R BSD`, `-F`, `-a` and `-U`, and `-Q` |
+
+| System | Its database | What hail reads |
+| --- | --- | --- |
+| Linux, macOS, OpenBSD | folders of compiled entries | the folders |
+| FreeBSD | `/usr/share/misc/termcap` with the link `/etc/termcap`, and `termcap.db` | the text file |
+| NetBSD | `/usr/share/misc/terminfo` and `terminfo.cdb` | the text file |
+| Windows, a web page | none | the list of hail |
+
+hail reads a text file only for a terminal that has no compiled entry, and at most 4 MiB of it. On
+2026-12-29 that took 2 ms for the file of FreeBSD and 6 ms for that of NetBSD. The system makes `termcap.db` and
+`terminfo.cdb` from the text file, so hail does not read them. A database that a user makes with `cap_mkdb` or
+with `tic` of NetBSD stays out, and so do `~/.termcap` and the variables `TERMCAP` and `TERMPATH`.
+
+A flag that is left out gives a message that names what is missing, and the status 1. Those of
+`infocmp` and `toe` need three parts that `xo/terminfo` does not have, or has only for itself: the names of
+termcap, a reader of every entry of a source file, and a writer of the compiled form. `tic` needs the
+last two. `DecodeSource` of `xo/terminfo` gives one entry by its name, and `infocmp -F` compares all
+entries of two files.
+
+What differs from ncurses 6.6:
+
+- On a system without a database, `infocmp` and `toe` name the list of hail `$HAIL`. `infocmp -D`
+  prints nothing there. On FreeBSD and NetBSD, `infocmp -D` prints the text file. `toe` cannot list its
+  terminals. It says so, and lists those of hail.
+- `tset -m` knows every speed. ncurses 6.6 knows none above 134, although its manual uses 9600.
+- `tabs -Tvt100 -d` obeys `-d`. ncurses 6.6 skips the argument after a type that is a part of `-T`.
+- `infocmp -i` names a sequence with parameters and goes on after it. ncurses 6.6 writes a part of
+  the sequence again, as in `{DEC+CKM}[?1h`.
+- `infocmp -x` compares three terminals or more. ncurses 6.6 mixes up their extended capabilities,
+  and can crash.
+- `toe` lists the terminals in the order of their names. Without `-s`, ncurses lists them in the
+  order of the file system. It also finds only the first letter of a folder with a relative name.
+- `infocmp -R HP` writes `meml` and `memu` in the source form. ncurses writes the raw control
+  characters (D82).
+- A name with a control character has a `?` in its place in a message (D82).
+- `tset` and `reset` do not ask whether the line has a modem. They turn `clocal` off only on a
+  pseudo-terminal.
+
+The console of Windows has no modes that a program can set as on Unix. `tput init`, `tput reset`,
+`tset` and `reset` write the strings of the terminal there, and leave the modes as they are. Windows
+does not set `TERM`. When it is not set or is empty there, each of these applets acts as on an
+`xterm-256color` (D131).
+
+On macOS and the BSD systems, the bits of the modes of a terminal differ from those of Linux.
+`applet/termmodes_bsd.go` translates them, for `tset`, `reset` and `tput`.
+
+A string can ask for padding, such as `$<50>`. `tput NAME` writes only the padding that is mandatory,
+and `tput clear`, `clear`, `tabs`, `tset` and `reset` write all of it, by the speed of the line, as the programs
+of ncurses do. A pipe has no speed and gets none.
+
+The tests compare the applets with ncurses when it is on `PATH`: `tput` on every capability of 20
+terminals, with and without parameters, and `infocmp` with 39 sets of flags on the same terminals.
+On 2026-12-29, `infocmp` gave the same bytes as ncurses 6.6 for each of the 1,861 terminals of its
+database, with six sets of flags.
 
 ### The system commands outside Linux
 
@@ -4947,6 +5028,13 @@ When the tests run:
   manuals and the output of their references, which are under the GPL or the LGPL. Their code was not
   read. The tables of `iconv` come from the codecs of Python, which are made from the mappings of
   Unicode, and from `golang.org/x/text` (W327).
+- `tput`, `tset`, `tabs`, `toe`, `infocmp` and `applets/internal/ttyset` follow the code of ncurses,
+  and `internal/terminals` holds entries of its database (W325). ncurses is under a license of the
+  MIT style. Each of these folders holds it in `LICENSE.ncurses`. The source of the database has no
+  notice of its own. It says that its changes since 1996 are under the license of ncurses.
+- Parts of `tset.c` of ncurses come from 4.4BSD, under the 3-clause BSD license of the University of
+  California. `applets/tset` and `applets/internal/ttyset` hold that license in `LICENSE.bsd`.
+  `internal/cmd/licenses` puts both texts into the `LICENSE` of a release (W267).
 - `applets/zip/zipinfo.go` follows the texts of Info-ZIP, and names the
   license in `applets/zip/LICENSE.infozip` (W205).
 

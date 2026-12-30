@@ -132,7 +132,8 @@ early:
    follow GNU bash directly? Answered on 2026-11-29 by D34: hail follows
    GNU bash where it differs from brush, from now on.
 2. What is the name of the shared repository for the plumbing of a browser
-   build (D21)?
+   build (D21)? Closed on 2026-12-30: the plumbing stays in hail. The question
+   opens again when a second project needs it.
 3. How does the section `nano` of `config.yaml` reach hail nano (D58, W129)?
    Answered on 2026-12-10: the applet reads `config.yaml` itself when the
    file is there, at the path where hail finds it. No variable of the
@@ -206,6 +207,8 @@ answered most of them on 2026-12-27. The number 4 belongs to an old question tha
     Answered on 2026-12-27: yes, try both (W313).
 21. Are the numbers from D73 and W200 right? D66 to D72 and W162 to W199
     are not in use.
+   Answered on 2026-12-30: yes. The gap stays, and no new item takes these
+   numbers.
 22. Must `type` and `command -v` find an applet that has no file on `PATH`,
     in a shell with the name `hail` (W226)? Recommended: yes, with an answer
     such as `cat is an applet of hail`, and the name alone for `command -v`,

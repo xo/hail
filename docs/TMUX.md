@@ -56,11 +56,13 @@ The port has a structure of its own (D100). A part that does not need the state
 of the server is a package of its own.
 
 `xo/terminfo` reads the database of terminals (D109). A test compares it with
-ncurses for the capabilities that `tty-term.c` names. `internal/termcap` also
-holds the capabilities of about 30 terminals, from ncurses. The client takes
-them only when no database has the terminal, as on Windows. FreeBSD and NetBSD
-have a database that is one text file, which the client also reads (W279). A
-test compares it with what `tput` of the system prints.
+ncurses for the capabilities that `tty-term.c` names. The package
+`internal/terminals` of hail holds the entries of common terminals, from ncurses,
+and `internal/termcap` gives tmux 32 names of them. The applets use the same
+list (W325). The client takes an entry of the list only when no database has the
+terminal, as on Windows. FreeBSD and NetBSD have a database that is one text
+file, which the client also reads (W279). A test compares it with what `tput` of
+the system prints.
 A change that `xo/terminfo` needs goes to that repository.
 
 `internal/pty` calls nothing of tmux, so another part of hail can use it.

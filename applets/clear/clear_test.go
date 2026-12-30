@@ -9,6 +9,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/applet/applettest"
+	"github.com/xo/hail/applets/internal/tinfo/tinfotest"
 	"github.com/xo/hail/vfs"
 )
 
@@ -85,5 +86,31 @@ func TestTerminals(t *testing.T) {
 		if out.String() != test.want || st != test.status {
 			t.Errorf("%s %v: got %q, %d; want %q, %d", test.env, test.args, out.String(), st, test.want, test.status)
 		}
+	}
+}
+
+// TestNoDatabase clears terminals that the system does not know.
+func TestNoDatabase(t *testing.T) {
+	for term, want := range map[string]string{
+		"xterm-256color": "\x1b[H\x1b[2J\x1b[3J", "vt100": "\x1b[H\x1b[J", "cons25": "\x1b[H\x1b[J", "xterm-kitty": "\x1b[H\x1b[2J",
+	} {
+		if got := tinfotest.RunBare(Clear, []string{"TERM=" + term}, ""); got.Stdout != want || got.Status != 0 {
+			t.Errorf("%s: got %s; want %q", term, got, want)
+		}
+	}
+}
+
+// TestReference compares clear with its reference on the database of this host.
+func TestReference(t *testing.T) {
+	tinfotest.Need(t)
+	for _, term := range append(tinfotest.Terminals(), "unknown") {
+		t.Run(term, func(t *testing.T) {
+			if term != "unknown" {
+				// hail also knows the terminals of its own list.
+				tinfotest.Need(t, term)
+			}
+			tinfotest.Compare(t, Clear, []string{"TERM=" + term}, "")
+			tinfotest.Compare(t, Clear, nil, "", "-x", "-T", term)
+		})
 	}
 }

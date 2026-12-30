@@ -1,7 +1,6 @@
 package less
 
 import (
-	"runtime"
 	"slices"
 	"strings"
 
@@ -61,15 +60,15 @@ var dumb = caps{cr: "\r", bel: "\a", am: true}
 // takes the strings of xterm when its name starts with xterm, and those of
 // a dumb terminal otherwise.
 //
-// Windows, FreeBSD and NetBSD have no database that hail reads. So a terminal
-// without an entry that acts as xterm takes the strings of xterm. less of C
-// takes such a terminal as a dumb one.
+// A terminal that neither the system nor hail knows, and that acts as xterm by
+// its name, such as xterm-new, takes the strings of xterm. less of C takes such
+// a terminal as a dumb one.
 func loadCaps(inv *applet.Invocation) *caps {
-	term := inv.Env.Get("TERM")
+	term := tinfo.Term(inv)
 	ti, err := tinfo.Load(inv, term)
 	if err != nil {
 		c := dumb
-		if likeXterm(term, runtime.GOOS) {
+		if likeXterm(term) {
 			c = xterm
 		}
 		return &c
@@ -122,13 +121,12 @@ func loadCaps(inv *applet.Invocation) *caps {
 	return c
 }
 
-// likeXterm reports whether the terminal term reads the sequences of xterm. The
-// console of Windows does, and Windows does not set TERM (D115).
-func likeXterm(term, system string) bool {
-	return term == "" && system == "windows" ||
-		slices.ContainsFunc([]string{"xterm", "screen", "tmux"}, func(name string) bool {
-			return term == name || strings.HasPrefix(term, name+"-")
-		})
+// likeXterm reports whether the terminal term reads the sequences of xterm, by its
+// name.
+func likeXterm(term string) bool {
+	return slices.ContainsFunc([]string{"xterm", "screen", "tmux"}, func(name string) bool {
+		return term == name || strings.HasPrefix(term, name+"-")
+	})
 }
 
 // goTo returns the string that moves the cursor to the row row and the

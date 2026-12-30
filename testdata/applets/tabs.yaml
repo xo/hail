@@ -1,0 +1,38 @@
+# The cases of the applet tabs (D51). internal/cmd/appletgolden records the
+# answers of tabs of ncurses to them in golden/tabs.yaml. TERMINFO holds the
+# entry of the terminal itself, so that no case needs a database.
+cases:
+  - name: the default
+    args: [tabs]
+    env: [TERM=vt102, &vt102 "TERMINFO=b64:GgEQACYABwApAVoCdnQxMDJ8REVDIFZUMTAyAAABAAABAAAAAAAAAAAAAQAAAAAAAQABAAAAAAAAAAAAAAAAAAABUAAIABgA________AwD__wAAAgAEABUAGgAmAC4A_____zcATABOAP__UgD_____VAD__1wA__9kAGgA_____2wAbgB3AP_______4AA_____4UAjgCXAP__oACiAP____-rALAAuAD_____________________wAD__8QA_____________8YA________ygDOANIA1gDaAN4A4gDmAOoA7gDyAP________YA________-gD________-AAIBCgH__xIB__8WARoBHgH_____________________________IgH_______8rATQB__89Af_______0YBSwFQAf____9VAf____9tAf__cAFzAXUBfAHIAf__ywH__________80B0QHVAdkB3QH_____4QH__________xQCGgL_____IAL_______________________8nAv__________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________________KwL_____________________________________________________________NAI_AkQCVwIHAA0AG1slaSVwMSVkOyVwMiVkcgAbWzNnABtbSBtbSiQ8NTA-ABtbSyQ8Mz4AG1tKJDw1MD4AG1slaSVwMSVkOyVwMiVkSCQ8NT4ACgAbW0gACAAbW0MkPDI-ABtbQSQ8Mj4AG1tQABtbTQAOABtbNW0kPDI-ABtbMW0kPDI-ABtbNGgAG1s3bSQ8Mj4AG1s3bSQ8Mj4AG1s0bSQ8Mj4ADwAbW20PJDwyPgAbWzRsABtbbSQ8Mj4AG1ttJDwyPgAbW0wACAAbT0IAG095ABtPUAAbT3gAG09RABtPUgAbT1MAG090ABtPdQAbT3YAG09sABtPdwAbT0QAG09DABtPQQAbWz8xbBs-ABtbPzFoGz0AcGYxAHBmMgBwZjMAcGY0ABtbJXAxJWRCABtbJXAxJWREABtbJXAxJWRDABtbJXAxJWRBABtbMGkAG1s0aQAbWzVpABs8Gz4bWz8zOzQ7NWwbWz83OzhoG1tyABs4ABs3AAoAG00kPDU-ABtbMCU_JXAxJXA2JXwldDsxJTslPyVwMiV0OzQlOyU_JXAxJXAzJXwldDs3JTslPyVwNCV0OzUlO20lPyVwOSV0DiVlDyU7JDwyPgAbSAAJABtPcQAbT3MAG09yABtPcAAbT24AYGBhYWZmZ2dqamtrbGxtbW5ub29wcHFxcnJzc3R0dXV2dnd3eHh5eXp6e3t8fH19fn4AG1s_N2gAG1s_N2wAGyhCGykwABtPTQAbWzFLJDwzPgAbWyVpJWQ7JWRSABtbNm4AG1s_JVs7MDEyMzQ1Njc4OV1jABtaAA=="]
+  - name: an interval
+    args: [tabs, -4]
+    env: [TERM=vt102, *vt102]
+  - name: no interval
+    args: [tabs, -0]
+    env: [TERM=vt102, *vt102]
+  - name: a list
+    args: [tabs, "1,5,9,+10"]
+    env: [TERM=vt102, *vt102]
+  - name: a list that goes back
+    args: [tabs, "9,5"]
+    env: [TERM=vt102, *vt102]
+  - name: the stops of COBOL
+    args: [tabs, -c]
+    env: [TERM=vt102, *vt102]
+  - name: a ruler
+    args: [tabs, -d, -5]
+    env: [TERM=vt102, *vt102]
+  - name: a ruler and no change
+    args: [tabs, -dn]
+    env: [TERM=vt102, *vt102]
+  - name: a margin
+    args: [tabs, +m5]
+    env: [TERM=vt102, *vt102]
+  - name: an unknown terminal
+    args: [tabs, -T, bogus]
+    env: [TERM=vt102, *vt102]
+  - name: the size of the window
+    args: [tabs, -d]
+    env: [TERM=vt102, *vt102]
+    terminal: {stdin: true, rows: 30, cols: 50}

@@ -3076,6 +3076,9 @@ func TestFileSystemDirFS(t *testing.T) {
 	}
 	for _, test := range getlineTests {
 		t.Run("getline "+test.name, func(t *testing.T) {
+			if test.name == "" && runtime.GOOS == "netbsd" {
+				t.Skip("NetBSD reads a directory as a file")
+			}
 			source := `BEGIN { print (getline line <FILE), line }`
 			output, err := runProgram(t, strings.Replace(source, "FILE", `"`+test.name+`"`, 1))
 			if err != nil {

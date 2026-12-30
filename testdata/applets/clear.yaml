@@ -5,10 +5,13 @@
 # entries of the host.
 cases:
   - name: no TERM
+    skipos: &default {windows: "Windows sets no TERM, and hail takes xterm-256color there (D115)"}
     args: [clear]
   - name: no TERM, keeping the scrollback
+    skipos: *default
     args: [clear, -x]
   - name: an empty TERM
+    skipos: *default
     args: [clear]
     env: [TERM=]
   - name: an unknown TERM

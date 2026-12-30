@@ -50,7 +50,7 @@ const (
 // VT100.
 func loadCaps(inv *applet.Invocation) *caps {
 	c := vt100
-	ti, err := tinfo.Load(inv, inv.Env.Get("TERM"))
+	ti, err := tinfo.Load(inv, tinfo.Term(inv))
 	if err != nil || len(ti.Strings) <= terminfo.CursorAddress || len(ti.Strings[terminfo.CursorAddress]) == 0 {
 		return &c
 	}

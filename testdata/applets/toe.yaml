@@ -1,0 +1,27 @@
+# The cases of the applet toe (D51). internal/cmd/appletgolden records the answers
+# of toe of ncurses to them in golden/toe.yaml. toe of
+# ncurses finds only the first letter of a folder with a relative name, so db
+# has one letter. The test in applets/toe compares whole databases.
+cases:
+  - name: a folder
+    notree: true
+    args: [toe, -s, db]
+    files: &db
+      - {path: db, dir: true}
+      - {path: db/v, dir: true}
+      - {path: bad, dir: true}
+      - {path: bad/v, dir: true}
+      - {path: db/v/vt102, data64: GgEQACYABwApAVoCdnQxMDJ8REVDIFZUMTAyAAABAAABAAAAAAAAAAAAAQAAAAAAAQABAAAAAAAAAAAAAAAAAAABUAAIABgA////////AwD//wAAAgAEABUAGgAmAC4A/////zcATABOAP//UgD/////VAD//1wA//9kAGgA/////2wAbgB3AP///////4AA/////4UAjgCXAP//oACiAP////+rALAAuAD/////////////////////wAD//8QA/////////////8YA////////ygDOANIA1gDaAN4A4gDmAOoA7gDyAP////////YA////////+gD////////+AAIBCgH//xIB//8WARoBHgH/////////////////////////////IgH///////8rATQB//89Af///////0YBSwFQAf////9VAf////9tAf//cAFzAXUBfAHIAf//ywH//////////80B0QHVAdkB3QH/////4QH//////////xQCGgL/////IAL///////////////////////8nAv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////KwL/////////////////////////////////////////////////////////////NAI/AkQCVwIHAA0AG1slaSVwMSVkOyVwMiVkcgAbWzNnABtbSBtbSiQ8NTA+ABtbSyQ8Mz4AG1tKJDw1MD4AG1slaSVwMSVkOyVwMiVkSCQ8NT4ACgAbW0gACAAbW0MkPDI+ABtbQSQ8Mj4AG1tQABtbTQAOABtbNW0kPDI+ABtbMW0kPDI+ABtbNGgAG1s3bSQ8Mj4AG1s3bSQ8Mj4AG1s0bSQ8Mj4ADwAbW20PJDwyPgAbWzRsABtbbSQ8Mj4AG1ttJDwyPgAbW0wACAAbT0IAG095ABtPUAAbT3gAG09RABtPUgAbT1MAG090ABtPdQAbT3YAG09sABtPdwAbT0QAG09DABtPQQAbWz8xbBs+ABtbPzFoGz0AcGYxAHBmMgBwZjMAcGY0ABtbJXAxJWRCABtbJXAxJWREABtbJXAxJWRDABtbJXAxJWRBABtbMGkAG1s0aQAbWzVpABs8Gz4bWz8zOzQ7NWwbWz83OzhoG1tyABs4ABs3AAoAG00kPDU+ABtbMCU/JXAxJXA2JXwldDsxJTslPyVwMiV0OzQlOyU/JXAxJXAzJXwldDs3JTslPyVwNCV0OzUlO20lPyVwOSV0DiVlDyU7JDwyPgAbSAAJABtPcQAbT3MAG09yABtPcAAbT24AYGBhYWZmZ2dqamtrbGxtbW5ub29wcHFxcnJzc3R0dXV2dnd3eHh5eXp6e3t8fH19fn4AG1s/N2gAG1s/N2wAGyhCGykwABtPTQAbWzFLJDwzPgAbWyVpJWQ7JWRSABtbNm4AG1s/JVs7MDEyMzQ1Njc4OV1jABtaAA==}
+      - {path: db/v/vt102+x, data64: GgEQACYABwApAVoCdnQxMDJ8REVDIFZUMTAyAAABAAABAAAAAAAAAAAAAQAAAAAAAQABAAAAAAAAAAAAAAAAAAABUAAIABgA////////AwD//wAAAgAEABUAGgAmAC4A/////zcATABOAP//UgD/////VAD//1wA//9kAGgA/////2wAbgB3AP///////4AA/////4UAjgCXAP//oACiAP////+rALAAuAD/////////////////////wAD//8QA/////////////8YA////////ygDOANIA1gDaAN4A4gDmAOoA7gDyAP////////YA////////+gD////////+AAIBCgH//xIB//8WARoBHgH/////////////////////////////IgH///////8rATQB//89Af///////0YBSwFQAf////9VAf////9tAf//cAFzAXUBfAHIAf//ywH//////////80B0QHVAdkB3QH/////4QH//////////xQCGgL/////IAL///////////////////////8nAv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////KwL/////////////////////////////////////////////////////////////NAI/AkQCVwIHAA0AG1slaSVwMSVkOyVwMiVkcgAbWzNnABtbSBtbSiQ8NTA+ABtbSyQ8Mz4AG1tKJDw1MD4AG1slaSVwMSVkOyVwMiVkSCQ8NT4ACgAbW0gACAAbW0MkPDI+ABtbQSQ8Mj4AG1tQABtbTQAOABtbNW0kPDI+ABtbMW0kPDI+ABtbNGgAG1s3bSQ8Mj4AG1s3bSQ8Mj4AG1s0bSQ8Mj4ADwAbW20PJDwyPgAbWzRsABtbbSQ8Mj4AG1ttJDwyPgAbW0wACAAbT0IAG095ABtPUAAbT3gAG09RABtPUgAbT1MAG090ABtPdQAbT3YAG09sABtPdwAbT0QAG09DABtPQQAbWz8xbBs+ABtbPzFoGz0AcGYxAHBmMgBwZjMAcGY0ABtbJXAxJWRCABtbJXAxJWREABtbJXAxJWRDABtbJXAxJWRBABtbMGkAG1s0aQAbWzVpABs8Gz4bWz8zOzQ7NWwbWz83OzhoG1tyABs4ABs3AAoAG00kPDU+ABtbMCU/JXAxJXA2JXwldDsxJTslPyVwMiV0OzQlOyU/JXAxJXAzJXwldDs3JTslPyVwNCV0OzUlO20lPyVwOSV0DiVlDyU7JDwyPgAbSAAJABtPcQAbT3MAG09yABtPcAAbT24AYGBhYWZmZ2dqamtrbGxtbW5ub29wcHFxcnJzc3R0dXV2dnd3eHh5eXp6e3t8fH19fn4AG1s/N2gAG1s/N2wAGyhCGykwABtPTQAbWzFLJDwzPgAbWyVpJWQ7JWRSABtbNm4AG1s/JVs7MDEyMzQ1Njc4OV1jABtaAA==}
+      - {path: bad/v/vt102, data: "no entry\n"}
+  - name: a header
+    notree: true
+    args: [toe, -hs, db]
+    files: *db
+  - name: a folder that is not there
+    notree: true
+    args: [toe, nosuch]
+  - name: a file that is no entry
+    notree: true
+    args: [toe, bad]
+    files: *db

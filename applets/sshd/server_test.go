@@ -313,7 +313,15 @@ func TestAgentForward(t *testing.T) {
 	list := `test -S "$SSH_AUTH_SOCK" && ls -ld "${SSH_AUTH_SOCK%/*}" | cut -c1-10`
 	hailSSH(e, "", "-A", target, list).want(t, 0, "drwx------\n", "")
 	hailSSH(e, "", target, list).want(t, 1, "", "")
-	if dirs, _ := filepath.Glob(filepath.Join(e.home, "ssh-*")); len(dirs) != 0 {
+	// The client can end before the server removed the folder.
+	var dirs []string
+	for range 500 {
+		if dirs, _ = filepath.Glob(filepath.Join(e.home, "ssh-*")); len(dirs) == 0 {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if len(dirs) != 0 {
 		t.Errorf("the folder of the socket stayed: %q", dirs)
 	}
 	e.start("AllowAgentForwarding no")
@@ -492,7 +500,9 @@ func TestSignal(t *testing.T) {
 			wait("no process ID in the file", holds(pidFile, fmt.Sprintf("%d\n", cmd.Process.Pid)))
 			done := make(chan result, 1)
 			go func() {
-				done <- hailSSH(e, "", target, "trap 'echo hup > hup; exit' HUP; echo ready > ready; i=0; while [ $i -lt 200 ]; do sleep 0.1; i=$((i+1)); done")
+				// sh of NetBSD writes "Hangup" before it runs the trap. The connection
+				// is gone by then, and SIGPIPE would end the shell.
+				done <- hailSSH(e, "", target, "exec 2>/dev/null; trap 'echo hup > hup; exit' HUP; echo ready > ready; i=0; while [ $i -lt 200 ]; do sleep 0.1; i=$((i+1)); done")
 			}()
 			wait("the program does not run", holds(filepath.Join(e.home, "ready"), "ready\n"))
 			if err := cmd.Process.Signal(tt.sig); err != nil {

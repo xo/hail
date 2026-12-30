@@ -1,0 +1,106 @@
+# The answers of ncurses 6.6 to the cases in testdata/applets/reset.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ncurses 6.6
+cases:
+- name: a terminal
+  stdout: ""
+  stderr: "\x1b<\x1b>\x1b[?3;4;5l\x1b[?7;8h\x1b[r\r"
+  status: 0
+- name: a terminal with strings
+  stdout: ""
+  stderr: "\x1b<\x1b>\x1b[?3;4;5l\x1b[?7;8h\x1b[r\r"
+  status: 0
+- name: the type as an operand
+  stdout: ""
+  stderr: "\x1b<\x1b>\x1b[?3;4;5l\x1b[?7;8h\x1b[r\r"
+  status: 0
+- name: no strings
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: no messages
+  stdout: ""
+  stderr: "\x1b<\x1b>\x1b[?3;4;5l\x1b[?7;8h\x1b[r\r"
+  status: 0
+- name: the type on the standard output
+  stdout: |
+    vt102
+  stderr: ""
+  status: 0
+- name: the old form of -q
+  stdout: |
+    vt102
+  stderr: ""
+  status: 0
+- name: the type on the standard error
+  stdout: ""
+  stderr: |
+    Terminal type is vt102.
+  status: 0
+- name: the command of a shell
+  stdout: |
+    TERM=vt102;
+  stderr: ""
+  status: 0
+- name: the command of csh
+  stdout: |
+    set noglob;
+    setenv TERM vt102;
+    unset noglob;
+  stderr: ""
+  status: 0
+- name: an erase character
+  stdout: ""
+  stderr: |
+    Erase set to backspace.
+  status: 0
+- name: an erase character without a value
+  stdout: ""
+  stderr: |
+    Erase set to backspace.
+  status: 0
+- name: interrupt and kill
+  stdout: ""
+  stderr: |
+    Kill set to control-K (^K).
+    Interrupt set to x.
+  status: 0
+- name: a terminal with strings and its type
+  stdout: ""
+  stderr: "\x1b<\x1b>\x1b[?3;4;5l\x1b[?7;8h\x1b[r\rTerminal type is vt100.\n"
+  status: 0
+- name: a mapping
+  stdout: |
+    xterm-16color
+  stderr: ""
+  status: 0
+- name: a mapping for another type
+  stdout: |
+    vt102
+  stderr: ""
+  status: 0
+- name: a bad mapping
+  stdout: ""
+  stderr: "reset: illegal -m option format: <>300:x\n"
+  status: 1
+- name: a mapping without a speed
+  stdout: ""
+  stderr: "reset: illegal -m option format: <:x\n"
+  status: 1
+- name: a mapping with an unknown speed
+  stdout: ""
+  stderr: "reset: unknown baud rate 17\n"
+  status: 1
+- name: an unknown type and no answer
+  stdout: ""
+  stderr: "reset: unknown terminal type bogus\nTerminal type? \n"
+  status: 1
+- name: an unknown type and an answer
+  stdout: |
+    vt102
+  stderr: "reset: unknown terminal type bogus\nTerminal type? Terminal type? reset: unknown terminal type nosuch\nTerminal type? "
+  status: 0
+- name: the option for termcap
+  stdout: ""
+  stderr: "reset: The -S option is not supported under terminfo.\n"
+  status: 1

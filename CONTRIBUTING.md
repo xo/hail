@@ -1216,7 +1216,23 @@ zones of the host that runs the test, or of Go, are at
 holds the names and the number of colors of some common terminals, such as
 `xterm`, `xterm-256color`, `vt100` and `dumb`, and nothing else. The
 maintainer accepted this database on 2026-12-07, so that a case on a
-terminal gives the same answer on every host.
+terminal gives the same answer on every host. A case that needs more, such as
+those of `tput`, gives the entry itself, in `TERMINFO=b64:...`. This command
+prints it:
+
+```sh
+infocmp -0 -Q2 -q -x vt102
+```
+
+`internal/terminals/list.gz` holds the entries that hail knows without a
+database. The variable `listed` in its test names them. On a host with the
+release of ncurses in `applets/manifest.yaml`, these commands write the list
+again, and then what tmux reads from it:
+
+```sh
+go test ./internal/terminals -run TestList -update
+go test ./guests/tmux/internal/termcap -run TestBuiltin -update
+```
 
 ### Checking the rules of an applet
 

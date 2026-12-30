@@ -1,0 +1,21 @@
+# The answers of ncurses 6.6 to the cases in testdata/applets/toe.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ncurses 6.6
+cases:
+- name: a folder
+  stdout: |
+    vt102     	DEC VT102
+  stderr: ""
+  status: 0
+- name: a header
+  stdout: "#\n#db:\n#\nvt102     \tDEC VT102\n"
+  stderr: ""
+  status: 0
+- name: a folder that is not there
+  stdout: ""
+  stderr: ""
+  status: 0
+- name: a file that is no entry
+  stdout: ""
+  stderr: "toe: couldn't open terminfo file vt102.\n"
+  status: 0

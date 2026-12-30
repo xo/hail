@@ -5,9 +5,9 @@ package main
 
 import (
 	"github.com/xo/hail/applet"
-	"github.com/xo/hail/applets/reset"
+	"github.com/xo/hail/applets/tset"
 )
 
 func main() {
-	applet.Main(reset.Reset)
+	applet.Main(tset.Reset)
 }

@@ -73,15 +73,16 @@ func manyFunctionsScript(n int) string {
 
 // minReadTime returns the shortest time of three reads of input, one
 // command at a time, and the number of commands. The shortest time is the
-// one that load on the host changes least.
+// one that load on the host changes least. On Unix it is the time of the
+// processor, which does not count the time of other programs.
 func minReadTime(t *testing.T, input string) (time.Duration, int) {
 	t.Helper()
 	best, commands := time.Duration(0), 0
 	for i := range 3 {
 		// The clock of Go on Windows moves in steps of up to 15 ms, so a
 		// short read repeats until the time is long enough to measure.
-		start, reps := time.Now(), 0
-		for reps == 0 || time.Since(start) < 20*time.Millisecond {
+		start, reps := usedTime(), 0
+		for reps == 0 || usedTime()-start < 20*time.Millisecond {
 			rd := NewReader(strings.NewReader(input))
 			n := 0
 			for {
@@ -97,7 +98,7 @@ func minReadTime(t *testing.T, input string) (time.Duration, int) {
 			commands = n
 			reps++
 		}
-		if d := time.Since(start) / time.Duration(reps); i == 0 || d < best {
+		if d := (usedTime() - start) / time.Duration(reps); i == 0 || d < best {
 			best = d
 		}
 	}
@@ -145,10 +146,25 @@ func TestReaderTimeIsLinear(t *testing.T) {
 	}
 	for _, s := range shapes {
 		t.Run(s.name, func(t *testing.T) {
-			small, _ := minReadTime(t, s.make(5000))
-			large, _ := minReadTime(t, s.make(20000))
-			ratio := float64(large) / float64(max(small, time.Microsecond))
-			t.Logf("5,000 lines in %v, 20,000 lines in %v: %.1f times", small, large, ratio)
+			// Load on the host makes a read slower and never faster. So each
+			// round can only bring the shortest times closer to the true
+			// ones, and a reader whose time is a square stays at 16.
+			var small, large time.Duration
+			ratio := 0.0
+			for i := range 5 {
+				d, _ := minReadTime(t, s.make(5000))
+				if i == 0 || d < small {
+					small = d
+				}
+				if d, _ = minReadTime(t, s.make(20000)); i == 0 || d < large {
+					large = d
+				}
+				ratio = float64(large) / float64(max(small, time.Microsecond))
+				t.Logf("round %d: 5,000 lines in %v, 20,000 lines in %v: %.1f times", i+1, small, large, ratio)
+				if ratio <= 8 {
+					break
+				}
+			}
 			if ratio > 8 {
 				t.Errorf("4 times the lines took %.1f times as long, want about 4", ratio)
 			}

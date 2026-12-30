@@ -1554,6 +1554,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: infocmp
+    lists: [other]
+    tier: "2"
+    reference: ncurses
+    package: infocmp
+    reason: "It prints an entry of terminfo in its source form, and compares entries. The names of termcap, `-F` and `-Q` need functions that `github.com/xo/terminfo` does not have yet (W325)."
   - name: init
     lists: [busybox]
     tier: Out
@@ -2574,7 +2580,7 @@ applets:
     lists: [busybox]
     tier: "2"
     reference: ncurses
-    package: reset
+    package: tset
     reason: "Each reads `/proc`, `/sys` or one system call, and has one format. `clear` and `reset` read terminfo. `time` is GNU time, which needs the use of resources of its program."
   - name: resize
     lists: [busybox]
@@ -3070,6 +3076,12 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: tabs
+    lists: [other]
+    tier: "2"
+    reference: ncurses
+    package: tabs
+    reason: "It writes the strings of terminfo that set tab stops (W325)."
   - name: tac
     lists: [coreutils, busybox]
     tier: "2"
@@ -3140,6 +3152,11 @@ applets:
     lists: [busybox]
     tier: Out
     reason: "Daemons. They run once, for a long time, so the shell saves nothing."
+  - name: tic
+    lists: [other]
+    tier: Later
+    reference: ncurses
+    reason: "It needs a writer of compiled entries and a reader of every entry of a source file, which belong in `github.com/xo/terminfo` (W325)."
   - name: time
     lists: [busybox]
     tier: "2"
@@ -3165,6 +3182,12 @@ applets:
     guest: true
     job: always
     reason: "The maintainer decided on 2026-12-26 that hail has tmux, as a port in guests/tmux (D96). The tests there compare it with the reference."
+  - name: toe
+    lists: [other]
+    tier: "2"
+    reference: ncurses
+    package: toe
+    reason: "It lists the terminals of the terminfo databases (W325)."
   - name: top
     lists: [busybox]
     tier: "3"
@@ -3181,6 +3204,12 @@ applets:
     package: touch
     suites: [coreutils, busybox, toybox]
     reason: "Each needs a part of `vfs` from W84. `touch -d` needs the date parser of `date`. `chmod` and `mkdir -m` share the parser of symbolic modes."
+  - name: tput
+    lists: [other]
+    tier: "2"
+    reference: ncurses
+    package: tput
+    reason: "Scripts call it for colors and for the size of the terminal, and many systems have no ncurses (W325)."
   - name: tr
     lists: [coreutils, busybox]
     tier: "1"
@@ -3225,6 +3254,12 @@ applets:
     package: ts
     job: stdin
     reason: "The `ts` of moreutils, with the formats of strftime and `%.S`, `%.s` and `%.T`. It reads the time from the clock of the invocation. `-r` reads five forms of timestamps with its own rules, in place of the module Date::Parse of Perl, and gives the time since then as Time::Duration gives it (W152)."
+  - name: tset
+    lists: [other]
+    tier: "2"
+    reference: ncurses
+    package: tset
+    reason: "The program that `reset` is under another name (W325)."
   - name: tsort
     lists: [coreutils, busybox]
     tier: "2"

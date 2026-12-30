@@ -168,6 +168,17 @@ var changes = map[string]string{
 	"LEVEL1_ICACHE_ASSOC": "glibc does not know it on some processors",
 }
 
+// cygwin holds the variables whose value in the getconf of Git for Windows is
+// that of its layer for Unix programs, and not that of Windows, and why.
+var cygwin = map[string]string{
+	"ARG_MAX":     "it has no limit, and a program of Windows takes 32767 characters",
+	"CHILD_MAX":   "its own table of processes",
+	"PAGESIZE":    "the 64 KiB in which Windows gives out addresses",
+	"PAGE_SIZE":   "as PAGESIZE",
+	"ULONG_MAX":   "it prints the number with a sign",
+	"_PHYS_PAGES": "it counts pages of 64 KiB",
+}
+
 // TestSystem compares every variable that hail knows with the getconf of the
 // host. A getconf that does not know a variable does not count.
 func TestSystem(t *testing.T) {
@@ -182,7 +193,9 @@ func TestSystem(t *testing.T) {
 	g := &getter{ctx: context.Background(), inv: inv, goos: runtime.GOOS, goarch: runtime.GOARCH, path: "/"}
 	same := 0
 	for _, v := range table(g.goos) {
-		if changes[v.name] != "" {
+		if changes[v.name] != "" || runtime.GOOS == "windows" && cygwin[v.name] != "" ||
+			runtime.GOOS == "freebsd" && v.name == "_POSIX_PIPE_BUF" {
+			// FreeBSD calls the last one undefined, and POSIX sets it to 512.
 			continue
 		}
 		value, err := g.value(v)

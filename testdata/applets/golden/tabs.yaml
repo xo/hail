@@ -1,0 +1,61 @@
+# The answers of ncurses 6.6 to the cases in testdata/applets/tabs.yaml,
+# recorded by internal/cmd/appletgolden. Do not edit.
+reference: ncurses 6.6
+cases:
+- name: the default
+  stdout: ""
+  stdout64: G1szZw0bSCAgICAgICAgG0ggICAgICAgIBtIICAgICAgICAbSCAgICAgICAgG0ggICAgICAgIBtIICAgICAgICAbSCAgICAgICAgG0ggICAgICAgIBtIICAgICAgICAbSCAgICAgICAN
+  stderr: ""
+  status: 0
+- name: an interval
+  stdout: ""
+  stdout64: G1szZw0bSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgIA0=
+  stderr: ""
+  status: 0
+- name: no interval
+  stdout: ""
+  stdout64: G1szZw0=
+  stderr: ""
+  status: 0
+- name: a list
+  stdout: ""
+  stdout64: G1szZw0bSCAgICAbSCAgICAbSCAgICAgICAgICAbSA0=
+  stderr: ""
+  status: 0
+- name: a list that goes back
+  stdout: ""
+  stdout64: G1szZw0gICAgICAgIBtIG0gN
+  stderr: ""
+  status: 0
+- name: the stops of COBOL
+  stdout: ""
+  stdout64: G1szZw0bSCAgICAgICAbSCAgICAbSCAgICAbSCAgICAbSCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgG0gN
+  stderr: ""
+  status: 0
+- name: a ruler
+  stdout: ""
+  stdout64: G1szZw0bSCAgICAgG0ggICAgIBtIICAgICAbSCAgICAgG0ggICAgIBtIICAgICAbSCAgICAgG0ggICAgIBtIICAgICAbSCAgICAgG0ggICAgIBtIICAgICAbSCAgICAgG0ggICAgIBtIICAgICAbSCAgICANdGFicyA1Ci0tLS0rLS0tLTEtLS0tKy0tLS0yLS0tLSstLS0tMy0tLS0rLS0tLTQtLS0tKy0tLS01LS0tLSstLS0tNi0tLS0rLS0tLTctLS0tKy0tLS04CiotLS0tKi0tLS0qLS0tLSotLS0tKi0tLS0qLS0tLSotLS0tKi0tLS0qLS0tLSotLS0tKi0tLS0qLS0tLSotLS0tKi0tLS0qLS0tLSotLS0tCioJKgkqCSoJKgkqCSoJKgkqCSoJKgkqCSoJKgkqCSoK
+  stderr: ""
+  status: 0
+- name: a ruler and no change
+  stdout: |
+    tabs 8
+    ----+----1----+----2----+----3----+----4----+----5----+----6----+----7----+----8
+    *-------*-------*-------*-------*-------*-------*-------*-------*-------*-------
+    *	*	*	*	*	*	*	*	*	*
+  stderr: ""
+  status: 0
+- name: a margin
+  stdout: ""
+  stdout64: G1szZw0NICAgICAbSCAgICAgICAgG0ggICAgICAgIBtIICAgICAgICAbSCAgICAgICAgG0ggICAgICAgIBtIICAgICAgICAbSCAgICAgICAgG0ggICAgICAgIBtIICAgICAN
+  stderr: ""
+  status: 0
+- name: an unknown terminal
+  stdout: ""
+  stderr: "'bogus': unknown terminal type.\n"
+  status: 1
+- name: the size of the window
+  stdout: ""
+  stdout64: G1szZw0bSCAgICAgICAgG0ggICAgICAgIBtIICAgICAgICAbSCAgICAgICAgG0ggICAgICAgIBtIICAgICAgICAbSCANdGFicyA4Ci0tLS0rLS0tLTEtLS0tKy0tLS0yLS0tLSstLS0tMy0tLS0rLS0tLTQtLS0tKy0tLS01CiotLS0tLS0tKi0tLS0tLS0qLS0tLS0tLSotLS0tLS0tKi0tLS0tLS0qLS0tLS0tLSotCioJKgkqCSoJKgkqCSoK
+  stderr: ""
+  status: 0
