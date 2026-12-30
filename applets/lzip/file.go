@@ -53,6 +53,8 @@ func (l *lzip) open(name string) (vfs.File, fs.FileInfo, bool) {
 type output struct {
 	name string
 	f    vfs.File
+	// done is that of [applet.Invocation.OpenUnfinished].
+	done func()
 }
 
 // Write writes to the file.
@@ -87,14 +89,14 @@ func (l *lzip) create(name string, parents bool) (*output, bool) {
 	if l.shared {
 		perm = 0o666
 	}
-	f, err := l.inv.OpenFile(name, flags, perm)
+	f, done, err := l.inv.OpenUnfinished(name, flags, perm)
 	switch {
 	case errors.Is(err, fs.ErrExist):
 		return fail("Output file already exists, skipping.", nil)
 	case err != nil:
 		return fail("Can't create output file", err)
 	}
-	return &output{name: name, f: f}, true
+	return &output{name: name, f: f, done: done}, true
 }
 
 // mkdirs creates the missing parents of the file name.
@@ -126,6 +128,7 @@ func (l *lzip) drop(o *output) {
 	if o == nil {
 		return
 	}
+	defer o.done()
 	_ = o.f.Close()
 	l.fileError(o.name, "Deleting output file, if it exists.", nil)
 	if err := l.remove(o.name); err != nil && !errors.Is(err, fs.ErrNotExist) {
@@ -145,6 +148,7 @@ func (l *lzip) remove(name string) error {
 // finish closes the output file o, and gives it the attributes of its input
 // fi, if it has one.
 func (l *lzip) finish(o *output, fi fs.FileInfo) bool {
+	defer o.done()
 	if err := o.f.Close(); err != nil {
 		l.fileError(o.name, "Error closing output file", err)
 		l.fail(exitError)

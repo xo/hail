@@ -811,10 +811,11 @@ func (a *archiver) write(created bool) applet.Result {
 			return a.fatal("%s is not a valid archive", a.o.archive)
 		}
 	}
-	tmp, f, err := a.temp()
+	tmp, f, done, err := a.temp()
 	if err != nil {
 		return a.fatal("%s: %s", a.o.archive, applet.ErrorText(err))
 	}
+	defer done()
 	defer func() {
 		// Windows removes only a file that is closed. This runs after src
 		// closes, and a second Close of f does nothing.
@@ -845,6 +846,9 @@ func (a *archiver) write(created bool) applet.Result {
 		return a.fatal("%s: %s", a.o.archive, applet.ErrorText(err))
 	}
 	defer func() { _ = src.Close() }()
+	// The copy cuts the old archive first. A signal in the middle of the copy
+	// must leave the new file, which is then the only whole archive.
+	done()
 	flag := vfs.O_WRONLY | vfs.O_TRUNC
 	if created {
 		flag |= vfs.O_CREATE
@@ -862,24 +866,23 @@ func (a *archiver) write(created bool) applet.Result {
 	return applet.Exit(0)
 }
 
-// temp makes a new file in the folder of the archive.
-func (a *archiver) temp() (string, vfs.File, error) {
+// temp makes a new file in the folder of the archive. done is that of
+// [applet.Invocation.OpenUnfinished].
+func (a *archiver) temp() (name string, f vfs.File, done func(), err error) {
 	const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-	var err error
 	for range 100 {
 		b := []byte("stXXXXXX")
 		for i := 2; i < len(b); i++ {
 			b[i] = letters[rand.IntN(len(letters))]
 		}
-		name := path.Join(path.Dir(a.o.archive), string(b))
-		var f vfs.File
-		f, err = a.inv.OpenFile(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+		name = path.Join(path.Dir(a.o.archive), string(b))
+		f, done, err = a.inv.OpenUnfinished(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 		if err == nil {
-			return name, f, nil
+			return name, f, done, nil
 		}
 		if !errors.Is(err, fs.ErrExist) {
 			break
 		}
 	}
-	return "", nil, err
+	return "", nil, nil, err
 }

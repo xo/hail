@@ -63,10 +63,6 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		fmt.Fprintln(inv.Stderr, "Usage: zrun <command> <args>")
 		return applet.Exit(statusUsage)
 	}
-	// The terminal gives Ctrl-C to the program too. zrun waits for its end,
-	// and then removes the files.
-	_, stop := inv.WatchSignals(inv.Unignored(applet.SIGINT, applet.SIGQUIT)...)
-	defer stop()
 	var temps []string
 	defer func() {
 		for _, name := range temps {
@@ -80,7 +76,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			argv = append(argv, arg)
 			continue
 		}
-		name, f, err := moreutils.TempFile(inv, "", "-"+base)
+		// The files are copies, so a signal can remove them until the end.
+		name, f, _, err := moreutils.TempFile(inv, "", "-"+base)
 		if err != nil {
 			inv.Errorf("cannot make a temporary file: %s", applet.ErrorText(err))
 			return applet.Exit(statusNotFound)
@@ -104,6 +101,10 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		}
 		argv = append(argv, moreutils.Argument(inv, name))
 	}
+	// The terminal gives Ctrl-C to the program too. zrun waits for its end,
+	// and then removes the files.
+	_, stop := inv.WatchSignals(inv.Unignored(applet.SIGINT, applet.SIGQUIT)...)
+	defer stop()
 	res, err := moreutils.Run(ctx, inv, argv)
 	switch {
 	case ctx.Err() != nil:

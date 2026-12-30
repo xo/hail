@@ -217,10 +217,11 @@ loop:
 			g.inv = overlaid(inv, patternFile, func() io.Reader { return bytes.NewReader(b) })
 		} else {
 			// Another program sees only the files of the system.
-			name, err := copyAll(inv, tempDir(inv)+"zgrep", patterns)
+			name, done, err := copyAll(inv, tempDir(inv)+"zgrep", patterns)
 			if err != nil {
 				return failf(inv, 2, "%s", applet.ErrorText(err))
 			}
+			defer done()
 			defer func() { _ = remove(inv, name) }()
 			for i, a := range g.args {
 				if a == patternFile {

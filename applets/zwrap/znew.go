@@ -204,10 +204,12 @@ func copyOf(inv *applet.Invocation, name, prefix string, fi fs.FileInfo) (string
 		return "", err
 	}
 	defer f.Close()
-	backup, err := copyAll(inv, prefix, f)
+	backup, done, err := copyAll(inv, prefix, f)
 	if err != nil {
 		return "", err
 	}
+	// The backup is soon the only copy of the data, so a signal must leave it.
+	done()
 	if fsys, rel, err := inv.Resolve(backup); err == nil {
 		_ = vfs.Chmod(fsys, rel, fi.Mode().Perm())
 		_ = vfs.Chtimes(fsys, rel, fi.ModTime(), fi.ModTime(), true)

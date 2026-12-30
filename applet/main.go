@@ -42,6 +42,7 @@ func runMain(cmd *Command, args []string, direct bool, self []string) {
 	ctx, cancel := context.WithCancelCause(context.Background())
 	inv.cancel = cancel
 	res := runRecover(ctx, cmd, inv)
+	inv.unfinished.settle()
 	cancel(nil)
 	if res.Signal != 0 {
 		sigdie.Die(int(res.Signal))
@@ -87,6 +88,7 @@ func Process(cmd *Command) *Invocation {
 		Applet:      cmd.Name,
 		Direct:      base(os.Args[0]) == cmd.Name,
 		Whole:       true,
+		unfinished:  newUnfinished(),
 	}
 }
 

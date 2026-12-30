@@ -918,11 +918,12 @@ func (x *extractor) write(i int, f *rar.File) error {
 			return nil
 		}
 	}
-	out, err := p.create(target, 0o600)
+	out, done, err := p.create(target, 0o600)
 	if err != nil {
 		p.fail(statusCreate, "Cannot create", target, err)
 		return nil
 	}
+	defer done()
 	x.count++
 	x.start(x.verb, target)
 	failed := false

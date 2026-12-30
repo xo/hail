@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"sync"
 	"syscall"
 
 	"github.com/xo/hail/internal/sigdie"
@@ -47,8 +48,12 @@ func (inv *Invocation) WatchSignals(sigs ...syscall.Signal) (ch <-chan os.Signal
 	for i, s := range sigs {
 		list[i] = s
 	}
+	release := inv.unfinished.take(sigs)
 	signal.Notify(c, list...)
-	return c, func() { signal.Stop(c) }
+	return c, sync.OnceFunc(func() {
+		signal.Stop(c)
+		release()
+	})
 }
 
 // Unignored returns the signals of sigs that the process does not ignore. A

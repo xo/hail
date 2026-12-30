@@ -156,6 +156,13 @@ var hail = &policy{
 				"Both do nothing for an applet in the shell",
 		},
 		{
+			pkg:   "github.com/xo/hail/applet",
+			files: []string{"unfinished.go"},
+			rules: []string{"signal", "import"},
+			reason: "OpenUnfinished catches the signals that end an applet that is a process of its own, " +
+				"so that they remove the files that the applet did not finish (W318). It does nothing for an applet in the shell",
+		},
+		{
 			pkg:    "github.com/xo/hail/applet",
 			files:  []string{"session_windows.go"},
 			rules:  []string{"unsafe"},

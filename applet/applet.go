@@ -125,6 +125,10 @@ type Invocation struct {
 	// calls it on SIGINT, SIGQUIT and SIGTERM.
 	cancel context.CancelCauseFunc
 
+	// unfinished lists the files that a signal removes when the applet runs
+	// as a whole process, or is nil.
+	unfinished *unfinished
+
 	// argp is true after Parse of a Spec with Argp, so that a usage
 	// error points to --help and --usage, as argp of glibc does.
 	argp bool
@@ -221,6 +225,7 @@ func (inv *Invocation) OpenFile(p string, flag int, perm fs.FileMode) (vfs.File,
 	}
 	f, err := vfs.OpenFile(fsys, name, flag, perm&^inv.Umask)
 	if err != nil {
+		inv.unfinished.settle()
 		return nil, &fs.PathError{Op: "open", Path: p, Err: unwrapPath(err)}
 	}
 	return guardDir(f, p, flag), nil

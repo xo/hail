@@ -136,6 +136,9 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 			c.removeAll()
 		}
 	}
+	for _, done := range c.dones {
+		done()
+	}
 	if ferr := out.Flush(); ferr != nil {
 		return inv.WriteError(ferr)
 	}
@@ -333,6 +336,9 @@ type cutter struct {
 	size   int64
 	// made holds the names of the files made, to remove after an error.
 	made []string
+	// dones holds the done of [applet.Invocation.OpenUnfinished] of each file
+	// made, without -k.
+	dones []func()
 }
 
 // errFatal ends the run after an error that csplit wrote.
@@ -604,7 +610,13 @@ func (c *cutter) create() error {
 	if err == nil {
 		c.count++
 		c.name = name
-		c.f, err = c.inv.OpenFile(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_TRUNC, 0o666)
+		if flag := vfs.O_WRONLY | vfs.O_CREATE | vfs.O_TRUNC; c.o.keep {
+			c.f, err = c.inv.OpenFile(name, flag, 0o666)
+		} else {
+			var done func()
+			c.f, done, err = c.inv.OpenUnfinished(name, flag, 0o666)
+			c.dones = append(c.dones, done)
+		}
 	}
 	if err != nil {
 		c.inv.Error(err)

@@ -14,24 +14,25 @@ import (
 )
 
 // tempFile makes the file p with ten random characters at its end, which
-// only the user can read.
-func (k *keygen) tempFile(p string) (string, vfs.File, error) {
+// only the user can read. done is that of
+// [applet.Invocation.OpenUnfinished].
+func (k *keygen) tempFile(p string) (name string, f vfs.File, done func(), err error) {
 	const chars = "abcdefghijklmnopqrstuvwxyzABCDEF"
 	for range 100 {
 		var b [10]byte
 		if _, err := rand.Read(b[:]); err != nil {
-			return "", nil, fmt.Errorf("reading random bytes: %w", err)
+			return "", nil, nil, fmt.Errorf("reading random bytes: %w", err)
 		}
 		for i := range b {
 			b[i] = chars[b[i]&31]
 		}
-		name := p + "." + string(b[:])
-		f, err := k.inv.OpenFile(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+		name = p + "." + string(b[:])
+		f, done, err = k.inv.OpenUnfinished(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 		if err == nil || !errors.Is(err, fs.ErrExist) {
-			return name, f, err
+			return name, f, done, err
 		}
 	}
-	return "", nil, fs.ErrExist
+	return "", nil, nil, fs.ErrExist
 }
 
 // remove removes the file p when it is there.
@@ -95,10 +96,12 @@ func (k *keygen) knownHosts() error {
 	change := !k.findHost
 	tmp := ""
 	var file vfs.File
+	var done func()
 	if change {
-		if tmp, file, err = k.tempFile(k.file); err != nil {
+		if tmp, file, done, err = k.tempFile(k.file); err != nil {
 			return k.fatalf("mkstemp: %s", sshkey.ErrorText(err))
 		}
+		defer done()
 		// The file goes to its place with a rename, and removing it is
 		// then no error.
 		defer k.remove(tmp)
@@ -128,7 +131,7 @@ func (k *keygen) knownHosts() error {
 		if err := file.Close(); err != nil {
 			return fmt.Errorf("writing the file: %w", err)
 		}
-		return h.replace(tmp)
+		return h.replace(tmp, done)
 	}
 	if k.findHost && !h.found {
 		return status(1)
@@ -136,8 +139,9 @@ func (k *keygen) knownHosts() error {
 	return nil
 }
 
-// replace keeps the file as FILE.old and puts the file tmp in its place.
-func (h *hosts) replace(tmp string) error {
+// replace keeps the file as FILE.old and puts the file tmp in its place. It
+// calls done after that.
+func (h *hosts) replace(tmp string, done func()) error {
 	k := h.k
 	old := k.file + ".old"
 	k.remove(old)
@@ -147,7 +151,9 @@ func (h *hosts) replace(tmp string) error {
 	if err := k.link(k.file, old); err != nil {
 		return k.fatalf("link %.100s to %.100s: %s", k.file, old, sshkey.ErrorText(err))
 	}
-	if err := k.rename(tmp, k.file); err != nil {
+	err := k.rename(tmp, k.file)
+	done()
+	if err != nil {
 		k.log.Errorf("rename\"%s\" to \"%s\": %s", tmp, k.file, sshkey.ErrorText(err))
 		k.remove(old)
 		return status(1)

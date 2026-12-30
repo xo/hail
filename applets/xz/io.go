@@ -167,6 +167,7 @@ func (x *xzer) file(ctx context.Context, name string) {
 		}
 	}
 	var dest vfs.File
+	var done func()
 	var err error
 	destName := ""
 	var w io.Writer = x.out
@@ -180,7 +181,7 @@ func (x *xzer) file(ctx context.Context, name string) {
 		if destName == "" {
 			return
 		}
-		if dest, err = x.openDest(destName); err != nil {
+		if dest, done, err = x.openDest(destName); err != nil {
 			return
 		}
 		w = bufio.NewWriterSize(dest, 64<<10)
@@ -189,7 +190,7 @@ func (x *xzer) file(ctx context.Context, name string) {
 		if destName == "" {
 			return
 		}
-		if dest, err = x.openDest(destName); err != nil {
+		if dest, done, err = x.openDest(destName); err != nil {
 			return
 		}
 		w = bufio.NewWriterSize(dest, 64<<10)
@@ -256,7 +257,7 @@ func (x *xzer) file(ctx context.Context, name string) {
 		if c, ok := in.(io.Closer); ok && name != stdinName {
 			_ = c.Close()
 		}
-		x.closeDest(name, destName, dest, srcInfo, err == nil)
+		x.closeDest(name, destName, dest, done, srcInfo, err == nil)
 	}
 }
 
@@ -369,8 +370,9 @@ func (x *xzer) decodeError(name, dest string, err error) {
 	}
 }
 
-// openDest creates the output file name, as io_open_dest of xz does.
-func (x *xzer) openDest(name string) (vfs.File, error) {
+// openDest creates the output file name, as io_open_dest of xz does. done is
+// that of [applet.Invocation.OpenUnfinished].
+func (x *xzer) openDest(name string) (f vfs.File, done func(), err error) {
 	if x.o.force {
 		fsys, rel, err := x.inv.Resolve(name)
 		if err == nil {
@@ -383,22 +385,23 @@ func (x *xzer) openDest(name string) (vfs.File, error) {
 		}
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			x.errorf("%s: Cannot remove: %s", x.mask(name), errText(err))
-			return nil, err
+			return nil, nil, err
 		}
 	}
-	f, err := x.inv.OpenFile(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL|vfs.O_NONBLOCK, 0o600)
+	f, done, err = x.inv.OpenUnfinished(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL|vfs.O_NONBLOCK, 0o600)
 	if err != nil {
 		x.errorf("%s: %s", x.mask(name), errText(err))
-		return nil, err
+		return nil, nil, err
 	}
-	return f, nil
+	return f, done, nil
 }
 
 // closeDest closes the output file dest of the input src, as io_close of
 // xz does: it copies the owner, the mode and the times of the input to
 // the output and removes the input after a success, and removes the
-// output after a failure.
-func (x *xzer) closeDest(src, name string, dest vfs.File, fi fs.FileInfo, ok bool) {
+// output after a failure. It calls done before it removes the input.
+func (x *xzer) closeDest(src, name string, dest vfs.File, done func(), fi fs.FileInfo, ok bool) {
+	defer done()
 	fsys, rel, rerr := x.inv.Resolve(name)
 	if ok && rerr == nil {
 		x.copyAttrs(fsys, rel, name, fi)
@@ -413,6 +416,7 @@ func (x *xzer) closeDest(src, name string, dest vfs.File, fi fs.FileInfo, ok boo
 		}
 		return
 	}
+	done()
 	if x.o.keep {
 		return
 	}

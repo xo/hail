@@ -380,8 +380,9 @@ func (p *patcher) write(name string, data []byte, perm fs.FileMode, ready func()
 	}
 	tmp := path.Join(path.Dir(rname), "."+path.Base(rname)+".patch")
 	var f vfs.File
+	var done func()
 	for i := 0; ; i++ {
-		f, err = vfs.OpenFile(fsys, tmp, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, perm)
+		f, done, err = p.inv.OpenUnfinishedIn(fsys, tmp, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, perm)
 		if !errors.Is(err, fs.ErrExist) || i == 100 {
 			break
 		}
@@ -390,6 +391,7 @@ func (p *patcher) write(name string, data []byte, perm fs.FileMode, ready func()
 	if err != nil {
 		return err
 	}
+	defer done()
 	_, err = f.Write(data)
 	if cerr := f.Close(); err == nil {
 		err = cerr

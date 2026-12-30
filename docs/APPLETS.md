@@ -3986,6 +3986,44 @@ other goroutines use.
 - An applet in a construct that needs a real process, by the rules of D6,
   runs as a copy of hail with the name of the applet.
 
+### Files that a signal removes
+
+An applet that runs as a process of its own gets no end of its context from a signal. This
+holds for a link, `hail --applet=NAME` and a standalone binary. So the signal must remove the
+files that the applet did not finish (W318, D133). An applet opens such a file with
+`inv.OpenUnfinished`, or with `inv.OpenUnfinishedIn` for a name that `inv.Resolve` gave. It gets
+the file and the function `done`:
+
+- Until `done`, SIGHUP, SIGINT and SIGTERM remove the file. The process then ends by the same
+  signal, so its parent sees the signal. On Windows, Ctrl-C and Ctrl-Break do this, and the
+  process exits with `STATUS_CONTROL_C_EXIT`. The end of the console does it too.
+- The applet calls `done` after the rename of a temporary file, before it removes the input of
+  a whole output, and before it changes a file of the user that only the new file can restore.
+  `ar` calls it before it copies the new archive over the old one.
+- While a signal ends the process, `done` does not return, and a file that cannot open gives no
+  message. So the applet does nothing with a file that is gone. A second signal changes nothing.
+- A signal that the process ignores stays ignored. A signal that the applet takes with
+  `inv.WatchSignals` removes nothing.
+- SIGPIPE does not end the process in the middle of a write. The write fails, and the applet
+  removes its files and ends by SIGPIPE, as it does in the shell.
+- An applet that opens no such file keeps the default action, and starts no goroutine.
+
+In the process of the shell, `done` does nothing. The end of the context removes the files there.
+
+These applets remove their files: `7z`, `ar`, `bzip2`, `compress`, `csplit`, `dos2unix`, `gzip`,
+`lzip`, `patch`, `rar`, `sdiff`, `sed -i`, `sort`, `split -n`, `ssh-keygen`, `xz`, `zip`, `zstd`,
+and `zcmp`, `zgrep` and their relatives. The other names of these applets, such as `gunzip`, do
+the same. An applet leaves its output where the reference leaves it:
+
+- `zstd` removes it after SIGINT, and leaves it after SIGTERM and SIGHUP.
+- `brotli`, `lz4`, `lzop`, `csplit -k`, `split`, `cp`, `dd`, `tar`, `cpio`, `unzip`, `7z x`,
+  `curl` and `wget` leave it.
+
+The end differs from some references. `bzip2`, `lzip`, `compress`, `zip`, `7z`, `rar` and `zstd`
+exit with a status of their own, such as 1 or 255, and some write a message. hail writes nothing
+and ends by the signal. `zip`, `7z` and `rar` leave their file after SIGHUP, and GNU `sed` 4.10 and
+GNU `ar` leave their temporary file after each signal. hail removes these files.
+
 ### Memory
 
 An applet shares the heap of the shell. A runaway `sort` or a bug fills the

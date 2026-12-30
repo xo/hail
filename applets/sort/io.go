@@ -67,6 +67,8 @@ type tempFile struct {
 	fsys fs.FS
 	rel  string
 	name string
+	// done is that of [applet.Invocation.OpenUnfinished].
+	done func()
 }
 
 // sorter holds the state of one sort or merge.
@@ -472,12 +474,12 @@ func (s *sorter) createTemp() (tempFile, vfs.File, error) {
 	var rnd [6]byte
 	_, _ = rand.Read(rnd[:])
 	name := path.Join(dir, "sort"+hex.EncodeToString(rnd[:]))
-	f, err := s.inv.OpenFile(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+	f, done, err := s.inv.OpenUnfinished(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 	if err != nil {
 		return tempFile{}, nil, s.fail("cannot create temporary file in %s: %s", s.inv.QuoteAlways(dir), applet.ErrorText(err))
 	}
 	fsys, rel, _ := s.inv.Resolve(name)
-	t := tempFile{fsys: fsys, rel: rel, name: name}
+	t := tempFile{fsys: fsys, rel: rel, name: name, done: done}
 	s.temps = append(s.temps, t)
 	return t, f, nil
 }
@@ -486,6 +488,7 @@ func (s *sorter) createTemp() (tempFile, vfs.File, error) {
 func (s *sorter) removeTemps() {
 	for _, t := range s.temps {
 		_ = vfs.Remove(t.fsys, t.rel)
+		t.done()
 	}
 	s.temps = nil
 }
@@ -493,8 +496,9 @@ func (s *sorter) removeTemps() {
 // removeTemp removes the temporary file t.
 func (s *sorter) removeTemp(t tempFile) {
 	_ = vfs.Remove(t.fsys, t.rel)
+	t.done()
 	for i, u := range s.temps {
-		if u == t {
+		if u.name == t.name {
 			s.temps = append(s.temps[:i], s.temps[i+1:]...)
 			break
 		}
@@ -608,7 +612,7 @@ func (f *fileSource) start(s *sorter) error {
 	if f.lr != nil {
 		return nil
 	}
-	file, err := vfs.OpenFile(f.t.fsys, f.t.rel, vfs.O_RDONLY, 0)
+	file, err := s.inv.OpenFile(f.t.name, vfs.O_RDONLY|vfs.O_SHARE_DELETE, 0)
 	if err != nil {
 		return s.readErr(f.t.name, err)
 	}

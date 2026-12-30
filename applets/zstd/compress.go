@@ -238,6 +238,7 @@ func (p *prog) compressFile(in, out string) (ok bool, err error) {
 		return false, err
 	}
 	if p.o.remove && in != stdinName {
+		dst.done()
 		if err := p.removeInput(in); err != nil {
 			return false, p.fail(1, "zstd: %s: %s", in, applet.ErrorText(err))
 		}

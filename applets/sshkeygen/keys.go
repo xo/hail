@@ -468,12 +468,13 @@ func (k *keygen) makeHostKeys() error {
 // file and renames it, so that no server reads a part of a key.
 func (k *keygen) makeHostKey(kind sshkey.Kind, name string) bool {
 	p := k.file + name
-	tmp, f, err := k.tempFile(p)
+	tmp, f, done, err := k.tempFile(p)
 	if err != nil {
 		k.log.Errorf("Could not save your private key in %s.XXXXXXXXXX: %s", p, sshkey.ErrorText(err))
 		return false
 	}
 	_ = f.Close()
+	defer done()
 	defer k.remove(tmp)
 	bits := 0
 	switch kind {
@@ -492,12 +493,13 @@ func (k *keygen) makeHostKey(kind sshkey.Kind, name string) bool {
 		k.log.Errorf("Saving key \"%s\" failed: %s", tmp, sshkey.ErrorText(err))
 		return false
 	}
-	tmpPub, f, err := k.tempFile(p + ".pub")
+	tmpPub, f, donePub, err := k.tempFile(p + ".pub")
 	if err != nil {
 		k.log.Errorf("Could not save your public key in %s.pub.XXXXXXXXXX: %s", p, sshkey.ErrorText(err))
 		return false
 	}
 	_ = f.Close()
+	defer donePub()
 	defer k.remove(tmpPub)
 	_ = k.chmod(tmpPub, 0o644)
 	if err := sshkey.SavePublic(k.inv, tmpPub, key.Public(), key.Comment); err != nil {

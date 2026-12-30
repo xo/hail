@@ -6330,7 +6330,7 @@ its values, on a terminal too. Its tables come from `applets/internal/smartcols`
 which can make columns wider and cut them for `findmnt`. A long name on two lines
 needs new code there.
 
-## W318. Remove the temporary files after a signal
+## W318. Remove the temporary files after a signal: Done
 
 An applet that runs as a process of its own dies of SIGINT, SIGTERM or SIGHUP at once, and
 leaves the files that it did not finish. On 2026-12-27 on Linux, SIGTERM left files of `sort`,
@@ -6344,6 +6344,12 @@ does not see the end of the context. The GNU programs keep a list of their files
 they remove the files and then die of the signal. A function of `applet.Invocation` can do the
 same: an applet gives it each file, and takes the file off the list when the file is complete.
 An applet that asks for no signal keeps the default action.
+
+On 2026-12-29, `applet.Invocation.OpenUnfinished` does this. [APPLETS.md](APPLETS.md) has the
+rules, under "Files that a signal removes", and the applets that use it. More applets had the
+fault: `csplit`, `gzip`, `patch`, `sdiff`, `split -n`, `ssh-keygen`, `zcmp` and its relatives, and
+`zstd` after SIGINT. SIGPIPE also left the files of `sort`, as in `sort FILE | head -1`. The
+test of 2026-12-27 was wrong for GNU `sed`: 4.10 leaves its file after SIGTERM, and hail removes it.
 
 ## W319. SIGINT from outside does not give up the line at the prompt
 
@@ -6461,9 +6467,9 @@ On 2026-12-29 hail got `chronic`, `combine`, `errno`, `ifne`, `isutf8`, `mispipe
   no file whose line stays loses its data. It found two ways to lose a file: a new directory that
   makes `new/../a` a name that exists, and a name that leads to another file after a rename.
 
-SIGTERM or SIGHUP to `vipe`, `vidir` or `zrun` as a process of its own can leave a temporary file
-(W318). `zrun` of the reference leaves its file too. `chronic` removes the name of its file when it
-makes it, except on Windows.
+A signal removes the temporary files of these programs too (D133). After the editor of `vipe` or
+`vidir` started, the file stays, because it can hold what the user wrote. `zrun` of the reference
+leaves its file. `chronic` removes the name of its file when it makes it, except on Windows.
 
 ## W327. The commands that scripts use often: Done
 

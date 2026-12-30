@@ -761,6 +761,10 @@ compares the answer with the golden one.
 3. Write the applet, and add `package: NAME` to its row in the manifest.
    The variable of the applet has its name with a capital letter. For
    another name, such as `SSH`, add the field `ident`.
+   If the applet makes a temporary file, or removes its output after an
+   error, open that file with `inv.OpenUnfinished` and add a case to
+   `applets/unfinished_test.go`. See "Files that a signal removes" in
+   [docs/APPLETS.md](docs/APPLETS.md).
 4. Write the files that the manifest implies: `cmd/NAME/main.go`,
    `applets/all/NAME.go` and `applet/known.go`:
 

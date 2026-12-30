@@ -18,23 +18,24 @@ const tempTries = 100
 // TempFile makes an empty file for the user alone, whose name is ten random
 // letters between before and after. It is in the folder of TMPDIR, or in
 // /tmp when TMPDIR names no folder. The caller closes the file and removes
-// it with [Remove].
-func TempFile(inv *applet.Invocation, before, after string) (string, vfs.File, error) {
+// it with [Remove]. A signal that ends the process removes the file too,
+// until the caller calls done, as [applet.Invocation.OpenUnfinished] says.
+func TempFile(inv *applet.Invocation, before, after string) (name string, f vfs.File, done func(), err error) {
 	dir := strings.TrimRight(inv.Env.Get("TMPDIR"), "/")
 	if fi, err := inv.Stat(dir); dir == "" || err != nil || !fi.IsDir() {
 		dir = "/tmp"
 	}
 	for range tempTries {
 		name := dir + "/" + before + randomName(10) + after
-		f, err := inv.OpenFile(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+		f, done, err := inv.OpenUnfinished(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 		if err == nil {
-			return name, f, nil
+			return name, f, done, nil
 		}
 		if !errors.Is(err, fs.ErrExist) {
-			return "", nil, fmt.Errorf("making a temporary file: %w", err)
+			return "", nil, nil, fmt.Errorf("making a temporary file: %w", err)
 		}
 	}
-	return "", nil, fmt.Errorf("making a temporary file: %w", fs.ErrExist)
+	return "", nil, nil, fmt.Errorf("making a temporary file: %w", fs.ErrExist)
 }
 
 // randomName returns n random letters and digits.

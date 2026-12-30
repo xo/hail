@@ -91,7 +91,7 @@ type program struct {
 	// skipped is the size of the links that -ol- leaves out.
 	skipped int64
 	// temps holds the temporary files to remove.
-	temps []string
+	temps []tempFile
 	// logs holds the open files of -log, by their names.
 	logs map[string]vfs.File
 	// started is when the program started, for -limt.

@@ -195,12 +195,13 @@ func (b *bz) done(ok bool, in string) {
 // garbage, and deletes out when in is not bzip2. It reports false when
 // in is not bzip2 or out cannot be created.
 func (b *bz) decompressFile(ctx context.Context, r io.Reader, in, out string, fi fs.FileInfo) (bool, error) {
-	f, err := b.inv.OpenFile(out, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+	f, done, err := b.inv.OpenUnfinished(out, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 	if err != nil {
 		fmt.Fprintf(b.inv.Stderr, "%s: Can't create output file %s: %s.\n", b.prog, out, errText(err))
 		b.setStatus(1)
 		return false, nil
 	}
+	defer done()
 	b.verboseName(in)
 	w := bufio.NewWriterSize(f, 64*1024)
 	ok, err := b.uncompressStream(ctx, w, r, in, out)

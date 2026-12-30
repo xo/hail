@@ -115,7 +115,7 @@ func TestTempFile(t *testing.T) {
 	inv := moretest.Tree(t)
 	var names []string
 	for range 20 {
-		name, f, err := moreutils.TempFile(inv, "a", ".b")
+		name, f, _, err := moreutils.TempFile(inv, "a", ".b")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -126,7 +126,7 @@ func TestTempFile(t *testing.T) {
 		names = append(names, name)
 	}
 	inv.Env = applet.Environ{"TMPDIR=/w/nosuch"}
-	if name, _, err := moreutils.TempFile(inv, "a", ""); err == nil || name != "" {
+	if name, _, _, err := moreutils.TempFile(inv, "a", ""); err == nil || name != "" {
 		t.Errorf("a file system without /tmp gives %q", name)
 	}
 }

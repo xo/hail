@@ -159,13 +159,14 @@ func (c *cmd) rewrite(in, target, out string, fi fs.FileInfo, old bool) {
 	}
 	defer closeSrc()
 	dir := path.Dir(target)
-	tmp, f, err := c.createTemp(dir)
+	tmp, f, done, err := c.createTemp(dir)
 	if err != nil {
 		c.warn("Failed to open temporary output file: %s", applet.ErrorText(err))
 		c.problems(in, out)
 		c.fail(err)
 		return
 	}
+	defer done()
 	removeTemp := func() {
 		if fsys, rel, err := c.inv.Resolve(tmp); err == nil {
 			_ = vfs.Remove(fsys, rel)
@@ -206,6 +207,8 @@ func (c *cmd) rewrite(in, target, out string, fi fs.FileInfo, old bool) {
 			}
 		}
 	}
+	// After an error the output remains in the temporary file.
+	done()
 	if err != nil {
 		c.warn("problems renaming '%s' to '%s': %s", tmp, target, applet.ErrorText(err))
 		if target != in && out == "" {
@@ -272,26 +275,24 @@ func (c *cmd) convertError(err error, in, out, tmp string) {
 }
 
 // createTemp makes a temporary file in the folder dir, with a name as
-// dos2unix gives it.
-func (c *cmd) createTemp(dir string) (string, vfs.File, error) {
+// dos2unix gives it. done is that of [applet.Invocation.OpenUnfinished].
+func (c *cmd) createTemp(dir string) (name string, f vfs.File, done func(), err error) {
 	const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-	var err error
 	for range 100 {
 		b := make([]byte, 6)
 		for i := range b {
 			b[i] = letters[rand.IntN(len(letters))]
 		}
-		name := dir + "/d2utmp" + string(b)
-		var f vfs.File
-		f, err = c.inv.OpenFile(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+		name = dir + "/d2utmp" + string(b)
+		f, done, err = c.inv.OpenUnfinished(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 		if err == nil {
-			return name, f, nil
+			return name, f, done, nil
 		}
 		if !errors.Is(err, fs.ErrExist) {
 			break
 		}
 	}
-	return "", nil, err
+	return "", nil, nil, err
 }
 
 // keepAttrs gives the temporary file tmp the mode of the file in, which

@@ -442,11 +442,12 @@ func (u *updater) write() (int64, error) {
 	if u.o.so {
 		return 0, u.writer().write(u, &stdoutWriter{z.inv.Stdout})
 	}
-	f, tmp, err := u.temp()
+	f, tmp, done, err := u.temp()
 	if err != nil {
 		fmt.Fprintf(z.out, "\nError:\ncannot open file\n%s\n%s\n", u.path, errText(err))
 		return 0, err
 	}
+	defer done()
 	fsys, rel, err := z.inv.Resolve(tmp)
 	if err != nil {
 		_ = f.Close()
@@ -476,12 +477,13 @@ func (u *updater) write() (int64, error) {
 	return size, nil
 }
 
-// temp makes a new file beside the archive, and the folders above it.
-func (u *updater) temp() (vfs.File, string, error) {
+// temp makes a new file beside the archive, and the folders above it. done is
+// that of [applet.Invocation.OpenUnfinished].
+func (u *updater) temp() (f vfs.File, name string, done func(), err error) {
 	inv := u.z.inv
 	dir := path.Dir(u.path)
 	if err := u.z.makeFolder(dir); err != nil {
-		return nil, "", err
+		return nil, "", nil, err
 	}
 	perm := 0o666 &^ inv.Umask
 	if u.old != nil {
@@ -490,20 +492,20 @@ func (u *updater) temp() (vfs.File, string, error) {
 		}
 	}
 	for i := 0; ; i++ {
-		name := u.path + ".tmp"
+		name = u.path + ".tmp"
 		if i > 0 {
 			name += strconv.Itoa(i)
 		}
 		fsys, rel, err := inv.Resolve(name)
 		if err != nil {
-			return nil, "", err
+			return nil, "", nil, err
 		}
-		f, err := vfs.OpenFile(fsys, rel, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, perm)
+		f, done, err := inv.OpenUnfinishedIn(fsys, rel, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, perm)
 		if err == nil {
-			return f, name, nil
+			return f, name, done, nil
 		}
 		if !errors.Is(err, fs.ErrExist) || i == 1000 {
-			return nil, "", err
+			return nil, "", nil, err
 		}
 	}
 }

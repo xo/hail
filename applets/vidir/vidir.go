@@ -200,7 +200,7 @@ func (v *vidir) collectInput() error {
 // standard input. When edit returns false, vidir ends with res.
 func (v *vidir) edit(terminal bool) (lines []string, res applet.Result, ok bool) {
 	inv := v.inv
-	name, f, err := moreutils.TempFile(inv, "dir", "")
+	name, f, done, err := moreutils.TempFile(inv, "dir", "")
 	if err != nil {
 		return nil, v.end(statusEditor, fmt.Errorf("cannot make a temporary file: %s", applet.ErrorText(err))), false
 	}
@@ -227,6 +227,8 @@ func (v *vidir) edit(terminal bool) (lines []string, res applet.Result, ok bool)
 		defer tty.Close()
 		child.Stdin = tty.In
 	}
+	// From here on, the file can hold the only copy of what the user wrote.
+	done()
 	if !moreutils.Edit(v.ctx, &child, name) {
 		if v.ctx.Err() != nil {
 			return nil, applet.Canceled(v.ctx), false

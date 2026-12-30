@@ -634,11 +634,12 @@ func (g *gz) write(name string, data []byte, fi fs.FileInfo, setTime bool, mtime
 			_ = vfs.Remove(fsys, rel)
 		}
 	}
-	f, err := g.inv.OpenFile(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+	f, done, err := g.inv.OpenUnfinished(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 	if err != nil {
 		g.errorf("%s: %s", g.inv.QuoteFile(name), applet.ErrorText(err))
 		return false
 	}
+	defer done()
 	_, err = f.Write(data)
 	if cerr := f.Close(); err == nil {
 		err = cerr

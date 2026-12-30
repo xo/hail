@@ -419,12 +419,13 @@ func (c *comp) replace(ctx context.Context, name, out string, r vfs.File, fi fs.
 			return c.fail()
 		}
 	}
-	w, err := c.inv.OpenFile(out, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+	w, done, err := c.inv.OpenUnfinished(out, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 	if err != nil {
 		// ncompress names the input here.
 		c.perror(name, err)
 		return c.fail()
 	}
+	defer done()
 	if c.verbose {
 		c.printf("%s: ", name)
 	}
@@ -465,6 +466,7 @@ func (c *comp) replace(ctx context.Context, name, out string, r vfs.File, fi fs.
 		c.printf(" -- replaced with %s%s\n", out, compacted)
 	}
 	c.copyAttrs(out, fi)
+	done()
 	if !c.keep {
 		if err := c.remove(name); err != nil {
 			c.printf("\nunlink error (ignored) ")

@@ -68,12 +68,13 @@ func (c *comparer) two(t1, t2 tool, swap bool) (int, int, int) {
 	first := start(c.ctx, c.inv, c.inv.Stdin, t1, true)
 	if c.cmp.shell != "" {
 		// Another program sees only the files of the system.
-		name, err := copyAll(c.inv, c.temp, first)
+		name, done, err := copyAll(c.inv, c.temp, first)
 		packed := first.Close()
 		if err != nil {
 			complain(c.inv, "%s", applet.ErrorText(err))
 			return packed, 0, 2
 		}
+		defer done()
 		defer func() { _ = remove(c.inv, name) }()
 		inv := *c.inv
 		inv.Stdin = empty()

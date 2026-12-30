@@ -106,12 +106,13 @@ func (b *bz) compress(ctx context.Context, name string) error {
 		}
 		return b.flush(in, out)
 	}
-	f, err := b.inv.OpenFile(out, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+	f, done, err := b.inv.OpenUnfinished(out, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 	if err != nil {
 		fmt.Fprintf(b.inv.Stderr, "%s: Can't create output file %s: %s.\n", b.prog, out, errText(err))
 		b.setStatus(1)
 		return nil
 	}
+	defer done()
 	b.verboseName(in)
 	w := bufio.NewWriterSize(f, 64*1024)
 	err = b.compressStream(ctx, w, r, in, out)
@@ -135,6 +136,7 @@ func (b *bz) compress(ctx context.Context, name string) error {
 		return err
 	}
 	b.setTimes(out, fi)
+	done()
 	if !b.o.keep {
 		// Windows refuses to remove a file that is open.
 		if c, ok := r.(io.Closer); ok {

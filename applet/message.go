@@ -84,7 +84,7 @@ func IsPipe(err error) bool {
 // Otherwise it writes "NAME: write error: TEXT", as close_stdout of gnulib
 // writes it, and returns the status 1.
 func (inv *Invocation) WriteError(err error) Result {
-	if IsPipe(err) && !inv.PipeIgnored {
+	if (IsPipe(err) || inv.lostReader(err)) && !inv.PipeIgnored {
 		return Killed(SIGPIPE)
 	}
 	inv.Errorf("write error: %s", ErrorText(err))

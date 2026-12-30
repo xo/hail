@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"syscall"
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/vfs"
@@ -23,6 +24,8 @@ type output struct {
 	err  error
 	// regular is true when the output is a regular file that zstd made.
 	regular bool
+	// done is that of [applet.Invocation.OpenUnfinished].
+	done func()
 }
 
 func (o *output) Write(b []byte) (int, error) {
@@ -52,7 +55,7 @@ func (nopCloser) Close() error { return nil }
 
 // newOutput returns an output of the name name to f.
 func newOutput(name string, f io.WriteCloser) *output {
-	return &output{name: name, f: f, w: bufio.NewWriterSize(f, 64<<10)}
+	return &output{name: name, f: f, w: bufio.NewWriterSize(f, 64<<10), done: func() {}}
 }
 
 // openOutput makes the file name to write. in is the information of the
@@ -104,12 +107,15 @@ func (p *prog) openOutput(name string, in fs.FileInfo) (o *output, ok bool) {
 	if in != nil && in.Mode().IsRegular() {
 		perm = 0o600
 	}
-	f, err := p.inv.OpenFile(name, flag, perm)
+	// zstd removes the output after SIGINT, and leaves it after SIGTERM and
+	// SIGHUP.
+	f, done, err := p.inv.OpenUnfinished(name, flag, perm, syscall.SIGINT)
 	if err != nil {
 		p.log(showErrors, "zstd: %s: %s\n", name, applet.ErrorText(err))
 		return nil, false
 	}
 	o = newOutput(name, f)
+	o.done = done
 	if info, err := f.Stat(); err == nil {
 		o.regular = info.Mode().IsRegular()
 	}
@@ -133,6 +139,7 @@ func (p *prog) broken(err error) error {
 // the output when ok is false or err is not nil. It returns the new values
 // of both.
 func (p *prog) finish(o *output, in fs.FileInfo, ok bool, err error) (bool, error) {
+	defer o.done()
 	if cerr := o.close(); cerr != nil && err == nil {
 		if err = p.broken(cerr); err == nil {
 			p.log(showErrors, "zstd: %s: %s \n", o.name, applet.ErrorText(cerr))

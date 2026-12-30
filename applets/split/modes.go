@@ -514,7 +514,7 @@ func (s *splitter) sized(in *input) (io.Reader, int64, func(), error) {
 	var rnd [6]byte
 	_, _ = rand.Read(rnd[:])
 	name := path.Join(dir, "split"+hex.EncodeToString(rnd[:]))
-	f, err := s.inv.OpenFile(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+	f, taken, err := s.inv.OpenUnfinished(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 	if err != nil {
 		s.inv.Error(err)
 		return nil, 0, nil, errReported
@@ -523,6 +523,7 @@ func (s *splitter) sized(in *input) (io.Reader, int64, func(), error) {
 	done := func() {
 		_ = f.Close()
 		_ = vfs.Remove(fsys, rel)
+		taken()
 	}
 	size, err := io.Copy(f, io.MultiReader(&buf, in.r))
 	if err == nil {

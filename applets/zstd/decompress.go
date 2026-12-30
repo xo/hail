@@ -106,6 +106,7 @@ func (p *prog) decompressFile(in, out string) (ok bool, err error) {
 		return false, err
 	}
 	if p.o.remove && in != stdinName {
+		dst.done()
 		if err := p.removeInput(in); err != nil {
 			p.log(showErrors, "zstd: %s: %s \n", in, applet.ErrorText(err))
 			return false, nil

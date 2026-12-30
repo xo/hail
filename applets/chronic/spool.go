@@ -53,7 +53,7 @@ func (s *spool) Write(p []byte) (int, error) {
 			s.mem = append(s.mem, p...)
 			return len(p), nil
 		}
-		name, f, err := moreutils.TempFile(s.inv, "chronic", "")
+		name, f, done, err := moreutils.TempFile(s.inv, "chronic", "")
 		if err != nil {
 			return s.giveUp(err, s.mem, p)
 		}
@@ -61,6 +61,7 @@ func (s *spool) Write(p []byte) (int, error) {
 		// Unix keeps the file without its name, so that nothing stays when
 		// a signal ends chronic. Windows removes it at the end.
 		if moreutils.Remove(s.inv, name) == nil {
+			done()
 			s.name = ""
 		}
 		mem := s.mem

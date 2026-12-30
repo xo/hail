@@ -674,11 +674,13 @@ func (z *zipper) write(members []*source) (applet.Result, bool) {
 	var w io.Writer
 	var tmp string
 	var file vfs.File
+	done := func() {}
+	defer func() { done() }()
 	if out == "-" {
 		w = z.inv.Stdout
 	} else {
 		var err error
-		file, tmp, err = z.temp(out)
+		file, tmp, done, err = z.temp(out)
 		if err != nil {
 			fmt.Fprintf(z.msg, "zip I/O error: %s\n", applet.ErrorText(err))
 			return z.fail(statusZipOpen, "Could not create output file (%s)", out), false
@@ -761,6 +763,7 @@ func (z *zipper) write(members []*source) (applet.Result, bool) {
 		if err == nil {
 			err = vfs.Rename(fsys, rel, drel)
 		}
+		done()
 		if err != nil {
 			cleanup()
 			fmt.Fprintf(z.msg, "zip I/O error: %s\n", applet.ErrorText(err))
@@ -802,28 +805,28 @@ func (z *zipper) readComment() error {
 	return nil
 }
 
-// temp makes a new temporary file in the folder of the archive out.
-func (z *zipper) temp(out string) (vfs.File, string, error) {
+// temp makes a new temporary file in the folder of the archive out. done is
+// that of [applet.Invocation.OpenUnfinished], also after an error.
+func (z *zipper) temp(out string) (f vfs.File, name string, done func(), err error) {
 	dir := path.Dir(out)
-	var err error
+	done = func() {}
 	for i := range 100 {
-		name := path.Join(dir, "zi"+strconv.FormatInt(int64(z.inv.PID()), 36)+strconv.Itoa(i))
+		name = path.Join(dir, "zi"+strconv.FormatInt(int64(z.inv.PID()), 36)+strconv.Itoa(i))
 		var fsys fs.FS
 		var rel string
 		fsys, rel, err = z.inv.Resolve(name)
 		if err != nil {
-			return nil, "", err
+			return nil, "", done, err
 		}
-		var f vfs.File
-		f, err = vfs.OpenFile(fsys, rel, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o666&^z.inv.Umask)
+		f, done, err = z.inv.OpenUnfinishedIn(fsys, rel, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o666&^z.inv.Umask)
 		if err == nil {
-			return f, name, nil
+			return f, name, done, nil
 		}
 		if !errors.Is(err, fs.ErrExist) {
-			return nil, "", err
+			break
 		}
 	}
-	return nil, "", err
+	return nil, "", done, err
 }
 
 // readError is an error that reading the file path gave.

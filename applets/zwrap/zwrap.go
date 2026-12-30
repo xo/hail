@@ -282,25 +282,24 @@ func regular(inv *applet.Invocation, name string) bool {
 }
 
 // tempFile makes the empty file prefix and 9 random letters, for the user
-// alone, and returns its name.
-func tempFile(inv *applet.Invocation, prefix string) (string, vfs.File, error) {
+// alone, and returns its name. done is that of
+// [applet.Invocation.OpenUnfinished].
+func tempFile(inv *applet.Invocation, prefix string) (name string, f vfs.File, done func(), err error) {
 	const letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-	var err error
 	for range 100 {
 		b := make([]byte, 9)
 		for i := range b {
 			b[i] = letters[rand.IntN(len(letters))]
 		}
-		var f vfs.File
-		name := prefix + string(b)
-		if f, err = inv.OpenFile(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600); err == nil {
-			return name, f, nil
+		name = prefix + string(b)
+		if f, done, err = inv.OpenUnfinished(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600); err == nil {
+			return name, f, done, nil
 		}
 		if !errors.Is(err, fs.ErrExist) {
 			break
 		}
 	}
-	return "", nil, fmt.Errorf("cannot make a temporary file: %w", err)
+	return "", nil, nil, fmt.Errorf("cannot make a temporary file: %w", err)
 }
 
 // tempDir returns the folder for temporary files, with a "/" at its end.
@@ -322,10 +321,11 @@ func remove(inv *applet.Invocation, name string) error {
 }
 
 // copyAll writes what r gives to a new temporary file, and returns the name.
-func copyAll(inv *applet.Invocation, prefix string, r io.Reader) (string, error) {
-	name, f, err := tempFile(inv, prefix)
+// The caller calls done after it removed the file.
+func copyAll(inv *applet.Invocation, prefix string, r io.Reader) (name string, done func(), err error) {
+	name, f, done, err := tempFile(inv, prefix)
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	_, err = io.Copy(f, r)
 	if cerr := f.Close(); err == nil {
@@ -333,7 +333,8 @@ func copyAll(inv *applet.Invocation, prefix string, r io.Reader) (string, error)
 	}
 	if err != nil {
 		_ = remove(inv, name)
-		return "", fmt.Errorf("cannot write a temporary file: %w", err)
+		done()
+		return "", nil, fmt.Errorf("cannot write a temporary file: %w", err)
 	}
-	return name, nil
+	return name, done, nil
 }

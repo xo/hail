@@ -78,6 +78,8 @@ type merger struct {
 	// editor is the program of the commands that start with e, and tmp
 	// the name of the file that it edits, or "" before the first edit.
 	editor, tmp string
+	// tmpDone is the done of [applet.Invocation.OpenUnfinished] for tmp.
+	tmpDone func()
 }
 
 // liveInput reads the standard input of inv as it is at each read. A
@@ -500,7 +502,7 @@ func (m *merger) editChange(cmd1 int, lline, llen, rline, rlen int64) error {
 		childFailed(m.inv, m.editor, status)
 		return errReported
 	}
-	r, err := m.inv.Open(m.tmp)
+	r, err := m.inv.OpenFile(m.tmp, vfs.O_RDONLY|vfs.O_SHARE_DELETE, 0)
 	if err != nil {
 		return &fatal{m.inv.QuoteFile(m.tmp) + ": " + applet.ErrorText(err)}
 	}
@@ -540,7 +542,7 @@ func (m *merger) openTemp() (vfs.File, error) {
 	for range 100 {
 		name := dir + "/sdiff" + randomName(6)
 		var f vfs.File
-		f, err = m.inv.OpenFile(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+		f, m.tmpDone, err = m.inv.OpenUnfinished(name, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 		if err == nil {
 			m.tmp = name
 			return f, nil
@@ -560,6 +562,7 @@ func (m *merger) removeTemp() {
 	if fsys, name, err := m.inv.Resolve(m.tmp); err == nil {
 		_ = vfs.Remove(fsys, name)
 	}
+	m.tmpDone()
 	m.tmp = ""
 }
 

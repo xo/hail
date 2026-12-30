@@ -91,14 +91,21 @@ func (d *diskFile) size() (int64, error) {
 	return fi.Size(), nil
 }
 
+// tempFile is a temporary file that the program did not remove or rename.
+type tempFile struct {
+	name string
+	// done is that of [applet.Invocation.OpenUnfinished].
+	done func()
+}
+
 // openTemp makes a temporary file beside the path base, and returns its
 // path. The program removes it at its end, unless rename moves it.
 func (p *program) openTemp(base string, perm fs.FileMode) (*diskFile, string, error) {
 	for i := 0; ; i++ {
 		name := base + ".tmp" + strconv.Itoa(i)
-		f, err := p.create(name, perm)
+		f, done, err := p.create(name, perm)
 		if err == nil {
-			p.temps = append(p.temps, name)
+			p.temps = append(p.temps, tempFile{name, done})
 			return f, name, nil
 		}
 		if !errors.Is(err, fs.ErrExist) || i == 100000 {
@@ -108,17 +115,17 @@ func (p *program) openTemp(base string, perm fs.FileMode) (*diskFile, string, er
 }
 
 // create makes the new file name. It fails when the file exists, and so
-// never follows a link.
-func (p *program) create(name string, perm fs.FileMode) (*diskFile, error) {
+// never follows a link. done is that of [applet.Invocation.OpenUnfinished].
+func (p *program) create(name string, perm fs.FileMode) (df *diskFile, done func(), err error) {
 	fsys, rel, err := p.inv.Resolve(name)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	f, err := vfs.OpenFile(fsys, rel, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, perm)
+	f, done, err := p.inv.OpenUnfinishedIn(fsys, rel, vfs.O_RDWR|vfs.O_CREATE|vfs.O_EXCL, perm)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return &diskFile{File: f, p: p}, nil
+	return &diskFile{File: f, p: p}, done, nil
 }
 
 // tempBase returns the start of the path of a temporary file for the file
@@ -145,8 +152,9 @@ func (p *program) spool(name string) func() (rar.TempFile, error) {
 
 // removeTemps removes the temporary files that are left.
 func (p *program) removeTemps() {
-	for _, name := range p.temps {
-		_ = p.unlink(name)
+	for _, t := range p.temps {
+		_ = p.unlink(t.name)
+		t.done()
 	}
 	p.temps = nil
 }
@@ -173,7 +181,13 @@ func (p *program) rename(from, to string) error {
 	if err := vfs.Rename(fsys, rel, relTo); err != nil {
 		return err
 	}
-	p.temps = slices.DeleteFunc(p.temps, func(t string) bool { return t == from })
+	p.temps = slices.DeleteFunc(p.temps, func(t tempFile) bool {
+		if t.name != from {
+			return false
+		}
+		t.done()
+		return true
+	})
 	return nil
 }
 

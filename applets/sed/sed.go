@@ -496,12 +496,13 @@ func (c *cmd) edit(ctx context.Context, name string) (quit bool, err error) {
 		return false, errRead
 	}
 	dir := path.Dir(target)
-	tmp, f, err := c.createTemp(dir)
+	tmp, f, done, err := c.createTemp(dir)
 	if err != nil {
 		c.inv.Errorf("couldn't open temporary file %s/sedXXXXXX: %s", dir, applet.ErrorText(err))
 		c.status = statusFatal
 		return false, errRead
 	}
+	defer done()
 	remove := func() {
 		if fsys, rel, err := c.inv.Resolve(tmp); err == nil {
 			_ = vfs.Remove(fsys, rel)
@@ -534,7 +535,9 @@ func (c *cmd) edit(ctx context.Context, name string) (quit bool, err error) {
 			return false, errRead
 		}
 	}
-	if err := c.rename(tmp, target); err != nil {
+	err = c.rename(tmp, target)
+	done()
+	if err != nil {
 		remove()
 		c.inv.Errorf("cannot rename %s: %s", tmp, applet.ErrorText(err))
 		c.status = statusFatal
@@ -544,26 +547,25 @@ func (c *cmd) edit(ctx context.Context, name string) (quit bool, err error) {
 }
 
 // createTemp creates a new file in the folder dir, with a name such as
-// GNU sed gives it, and returns its name and the file.
-func (c *cmd) createTemp(dir string) (string, vfs.File, error) {
+// GNU sed gives it, and returns its name and the file. done is that of
+// [applet.Invocation.OpenUnfinished].
+func (c *cmd) createTemp(dir string) (name string, f vfs.File, done func(), err error) {
 	const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-	var err error
 	for range 100 {
 		b := make([]byte, 6)
 		for i := range b {
 			b[i] = letters[rand.IntN(len(letters))]
 		}
-		name := dir + "/sed" + string(b)
-		var f vfs.File
-		f, err = c.inv.OpenFile(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
+		name = dir + "/sed" + string(b)
+		f, done, err = c.inv.OpenUnfinished(name, vfs.O_WRONLY|vfs.O_CREATE|vfs.O_EXCL, 0o600)
 		if err == nil {
-			return name, f, nil
+			return name, f, done, nil
 		}
 		if !errors.Is(err, fs.ErrExist) {
 			break
 		}
 	}
-	return "", nil, err
+	return "", nil, nil, err
 }
 
 // keepAttrs gives the new file tmp the mode of the file that fi describes,

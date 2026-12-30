@@ -50,7 +50,7 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 		inv.Errorf("the suffix holds a character that no name of a file has")
 		return applet.Exit(statusEditor)
 	}
-	name, f, err := moreutils.TempFile(inv, "", suffix)
+	name, f, done, err := moreutils.TempFile(inv, "", suffix)
 	if err != nil {
 		inv.Errorf("cannot make a temporary file: %s", applet.ErrorText(err))
 		return applet.Exit(statusEditor)
@@ -78,6 +78,8 @@ func run(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	child := *inv
 	child.Stdin, child.Stdout = tty.In, tty.Out
+	// From here on, the file can hold the only copy of what the user wrote.
+	done()
 	ok := moreutils.Edit(ctx, &child, name)
 	tty.Close()
 	switch {
