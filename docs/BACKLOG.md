@@ -6367,12 +6367,14 @@ When an interactive hail waits for a key and another process sends it `SIGINT`, 
 no trap, hail draws the prompt and the line again, and the line goes on. bash gives up the
 line and shows a new prompt, as after Ctrl-C. Found on 2026-12-27.
 
-## W320. SIGSTOP from another process to `$!` does not stop the program
+## W320. SIGSTOP from another process to `$!` does not stop the program: Done
 
-When another process sends `SIGSTOP` to the `$!` of a job of one command, only the keeper
-stops. `jobs` shows the job as stopped, but its program runs on and can end. In bash, `$!` is
-the program, and it stops. A `SIGSTOP` to the group of the job stops both. Found on
-2026-12-27.
+When another process sent `SIGSTOP` to the `$!` of a job of one command, only the keeper
+stopped. `jobs` showed the job as stopped, but its program ran on. In bash, `$!` is the
+program, and it stops. Since 2026-12-30 the shell stops the program with its keeper, and
+`SIGCONT` to `$!` makes both go on. `TestOutsideStop` in `app` does this 200 times, with
+hail and with bash. `SIGTSTP` to `$!` still stops only the keeper, because a program can catch
+that signal and the shell cannot know if the program got it too.
 
 ## W321. The next applets, tiers D to I
 

@@ -146,6 +146,116 @@ func continueOutside(args []string, script string, group bool) (int, string, err
 	return sent, string(rest), err
 }
 
+// TestOutsideStop stops a job of one command with SIGSTOP from another process to
+// its $!, and makes it go on with SIGCONT (W320). The program of the job stops
+// and goes on each time, as in bash, where it is the process of the job. Each
+// second round sends SIGCONT at once, before the program can show its stop. The
+// test also runs bash when bash 5.3 is on the path.
+func TestOutsideStop(t *testing.T) {
+	shells := map[string][]string{"hail": {self(t)}}
+	if bash := findBash53(t); bash != "" {
+		shells["bash"] = []string{bash, "--norc"}
+	}
+	for _, tt := range []struct{ name, script string }{
+		{"job control", "set -m; "},
+		{"no job control", ""},
+	} {
+		for name, args := range shells {
+			t.Run(tt.name+" "+name, func(t *testing.T) { stopOutside(t, args, tt.script) })
+		}
+	}
+}
+
+// stopOutside does the rounds of TestOutsideStop with the shell args.
+func stopOutside(t *testing.T, args []string, before string) {
+	in, inW, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer inW.Close()
+	out, outW, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer out.Close()
+	const script = `sh -c 'echo $$; exec sleep 100' & echo $!; read -r x; jobs; read -r x; jobs`
+	argv := append([]string{args[0]}, args[1:]...)
+	p, err := proc.Start(args[0], append(argv, "-c", before+script), &proc.Attr{
+		Env: append(os.Environ(), asHail+"=1"), Files: []*os.File{in, outW, outW}, Setsid: true,
+	})
+	_ = in.Close()
+	_ = outW.Close()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		killSession(p.Pid)
+		_ = syscall.Kill(-p.Pid, syscall.SIGKILL)
+		_, _ = p.Wait()
+	}()
+	// The two process IDs come in any order. The program is not a child of
+	// the shell alone: the $! of hail is its keeper.
+	var pids []int
+	for range 2 {
+		line, err := readLine(out)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pid, err := strconv.Atoi(line)
+		if err != nil || pid <= 1 {
+			t.Fatalf("the shell wrote %q, want a process ID", line)
+		}
+		pids = append(pids, pid)
+	}
+	job := pids[0]
+	if data, _ := os.ReadFile("/proc/" + strconv.Itoa(job) + "/cmdline"); !strings.Contains(string(data), "keep") {
+		job = pids[1]
+	}
+	send := func(sig syscall.Signal) {
+		t.Helper()
+		if err := syscall.Kill(job, sig); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// reach waits until both processes are stopped, or both run.
+	reach := func(when string, stopped bool) {
+		t.Helper()
+		var states [2]byte
+		for end := time.Now().Add(10 * time.Second); time.Now().Before(end); time.Sleep(100 * time.Microsecond) {
+			states = [2]byte{stateOf(pids[0]), stateOf(pids[1])}
+			if (states[0] == 'T') == stopped && (states[1] == 'T') == stopped {
+				return
+			}
+		}
+		t.Fatalf("%s: the processes have the states %c and %c", when, states[0], states[1])
+	}
+	for i := range outsideStops {
+		send(syscall.SIGSTOP)
+		if i%2 == 0 {
+			reach(fmt.Sprintf("stop %d", i), true)
+		}
+		send(syscall.SIGCONT)
+		reach(fmt.Sprintf("continue %d", i), false)
+	}
+	for _, step := range []struct {
+		sig  syscall.Signal
+		want string
+	}{{syscall.SIGSTOP, "Stopped"}, {syscall.SIGCONT, "Running"}} {
+		send(step.sig)
+		reach(step.want, step.sig == syscall.SIGSTOP)
+		// The shell can learn of the change a moment later.
+		time.Sleep(100 * time.Millisecond)
+		if _, err := inW.WriteString("\n"); err != nil {
+			t.Fatal(err)
+		}
+		// Without job control, bash does not ask the system for stops.
+		line, err := readLine(out)
+		if err != nil || before != "" && !strings.Contains(line, step.want) {
+			t.Errorf("jobs shows %q, %v, want %s", line, err, step.want)
+		}
+	}
+}
+
 // readLine reads one line of f, byte by byte.
 func readLine(f *os.File) (string, error) {
 	var line []byte

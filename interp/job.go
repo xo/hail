@@ -344,6 +344,9 @@ type program struct {
 	// SIGCONT to the program, until its next change.
 	stops int
 	own   bool
+	// halted is true after the shell sent SIGSTOP to the program
+	// (stopProgram), until the program shows the stop or gets SIGCONT.
+	halted bool
 	// wentOn is the time when the shell saw two stops with no SIGCONT of its
 	// own between them, until the keeper shows its copy of that signal.
 	wentOn time.Time
@@ -354,6 +357,10 @@ func (p *program) set(st proc.Status) {
 	p.mu.Lock()
 	if st.Stopped && p.stopped && !p.own {
 		p.wentOn = time.Now()
+	}
+	if !p.own || !st.Continued {
+		// A continue of the shell came before its SIGSTOP.
+		p.halted = false
 	}
 	p.own = false
 	switch {
@@ -483,14 +490,22 @@ func (j *job) setRunning() {
 	j.wakeTable()
 }
 
-// addProgram records the program p of the job.
+// addProgram records the program p of the job. Another process can stop the
+// keeper of a job of one command before the program starts, and the program then
+// stops too.
 func (j *job) addProgram(p *program) {
+	j.changeMu.Lock()
+	defer j.changeMu.Unlock()
 	j.mu.Lock()
-	defer j.mu.Unlock()
 	if j.programs == nil {
 		j.programs = make(map[int]*program)
 	}
 	j.programs[p.pid] = p
+	halt := j.keeperStopped
+	j.mu.Unlock()
+	if halt && j.direct() {
+		j.stopProgram()
+	}
 }
 
 // lastChange returns the last change of the process p: st, which p reported,
@@ -535,13 +550,19 @@ func (j *job) programChanged(p *proc.Process, pr *program, st proc.Status) proc.
 			j.setStopped(stopSignalOf(st))
 		}
 	}
+	pr.mu.Lock()
+	halted := pr.halted
+	pr.mu.Unlock()
 	if st.Stopped || st.Continued {
 		pr.set(st)
 	}
 	switch {
 	case j == nil:
 	case st.Stopped:
-		j.stopKeeper()
+		if !halted {
+			// The keeper stopped before a halted program, and it can run again.
+			j.stopKeeper()
+		}
 	case st.Continued:
 		j.goOn()
 	}
@@ -571,6 +592,22 @@ func (j *job) stopKeeper() {
 	_ = sendSignal(j.keeper.Pid, sigSTOP)
 }
 
+// stopProgram stops the program of a job of one command, whose keeper another
+// process stopped with SIGSTOP (W320). In bash, that signal reaches the program,
+// as the program is the process of the job. The caller holds changeMu.
+func (j *job) stopProgram() {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	for _, p := range j.programs {
+		p.mu.Lock()
+		if !p.stopped && !p.ended && !p.halted {
+			p.halted = true
+			_ = sendSignal(p.pid, sigSTOP)
+		}
+		p.mu.Unlock()
+	}
+}
+
 // continueKeeper sends SIGCONT to the keeper of the job when it is stopped. The
 // caller holds changeMu.
 func (j *job) continueKeeper() {
@@ -591,7 +628,7 @@ func (j *job) goOn() {
 	stopped := j.keeperStopped && !direct
 	for _, p := range j.programs {
 		p.mu.Lock()
-		stopped = stopped || p.stopped
+		stopped = stopped || p.stopped || p.halted
 		p.wentOn = time.Time{}
 		p.mu.Unlock()
 	}
@@ -610,7 +647,8 @@ func (j *job) goOn() {
 }
 
 // keeperChanged records st, a change that the keeper of the job reported, and
-// returns the last change of the keeper. A stop stops the job. A continue makes
+// returns the last change of the keeper. A stop stops the job, and SIGSTOP from
+// another process also the program of a job of one command. A continue makes
 // the job go on (keeperWentOn), unless the shell sent the SIGCONT itself: the job
 // then runs already, and a program of it can be at its next stop.
 func (j *job) keeperChanged(st proc.Status) proc.Status {
@@ -621,6 +659,7 @@ func (j *job) keeperChanged(st proc.Status) proc.Status {
 	// After the shell sent SIGCONT and then SIGSTOP, the continue can come from
 	// either side of the stop. keeperWentOn waits for the stop.
 	own := j.keeperContinued && !j.keeperStopping
+	outside := !j.keeperStopping
 	j.keeperStopped, j.keeperContinued = st.Stopped, false
 	if st.Stopped {
 		j.keeperStopping = false
@@ -630,7 +669,11 @@ func (j *job) keeperChanged(st proc.Status) proc.Status {
 	j.mu.Unlock()
 	switch {
 	case st.Stopped:
-		j.setStopped(stopSignalOf(st))
+		sig := stopSignalOf(st)
+		j.setStopped(sig)
+		if outside && sig == sigSTOP && j.direct() {
+			j.stopProgram()
+		}
 	case st.Continued && !own:
 		j.keeperWentOn()
 	}
@@ -681,6 +724,10 @@ func (j *job) keeperWentOn() {
 	}
 	p.mu.Lock()
 	stopped, stops, again := p.stopped, p.stops, time.Since(p.wentOn) < samePause
+	if p.halted {
+		// The program did not show the stop of stopProgram yet.
+		stopped, stops = true, stops+1
+	}
 	p.wentOn = time.Time{}
 	p.mu.Unlock()
 	switch {
@@ -707,19 +754,36 @@ func (j *job) continueLate(p *program, stops int) {
 func (j *job) continueOnce(p *program, stops int, late bool) bool {
 	j.changeMu.Lock()
 	defer j.changeMu.Unlock()
-	j.mu.Lock()
-	defer j.mu.Unlock()
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if p.ended || !p.stopped || p.stops != stops || j.keeperStopped || j.finished {
+	if !j.atStop(p, stops) {
 		return true
 	}
 	if !late {
 		return false
 	}
-	j.keeperStopping, p.own = false, true
+	j.mu.Lock()
+	j.keeperStopping = false
+	j.mu.Unlock()
+	p.mu.Lock()
+	p.stopped, p.own, p.halted = false, true, false
+	p.mu.Unlock()
 	_ = sendSignal(p.pid, sigCONT)
+	// A halted program that got the signal before it stopped reports nothing.
+	j.goOn()
 	return true
+}
+
+// atStop reports whether the program p is still at its stop number stops, and
+// the keeper of the job runs. The caller holds changeMu.
+func (j *job) atStop(p *program, stops int) bool {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	at := p.stops
+	if p.halted {
+		at++
+	}
+	return !p.ended && (p.stopped || p.halted) && at == stops && !j.keeperStopped && !j.finished
 }
 
 // stopSelf stops the job that s runs, on the signal sig that its subshell sent
@@ -1036,8 +1100,8 @@ func (j *job) takeStops() []int {
 	var pids []int
 	for pid, p := range j.programs {
 		p.mu.Lock()
-		if p.stopped {
-			p.stopped, p.own = false, true
+		if p.stopped || p.halted {
+			p.stopped, p.own, p.halted = false, true, false
 			pids = append(pids, pid)
 		}
 		p.mu.Unlock()

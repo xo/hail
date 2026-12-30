@@ -430,6 +430,11 @@ and `main`:
   shows the stop at `$!`, and `SIGCONT` to `$!` or to the group reaches the
   program. The group can hold both, so the shell first waits 10 ms for the
   program to go on by itself. A second `SIGCONT` could end its next stop.
+- `SIGSTOP` from another process to the `$!` of a job of one command stops the
+  keeper. The shell then sends `SIGSTOP` to the program too (W320), and the
+  `SIGCONT` that ends the stop of the keeper also ends the one of the program.
+  The shell does this for `SIGSTOP` only. A program can catch `SIGTSTP`, and
+  Ctrl-Z already sends that signal to the program.
 - `kill -STOP $BASHPID` in a subshell that is a job stops the keeper, and the
   subshell waits until the keeper goes on. When the shell ends, it ends each
   stopped keeper.
