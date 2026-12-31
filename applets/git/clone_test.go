@@ -326,6 +326,11 @@ func TestTransports(t *testing.T) {
 		s, start, known := e.sshServer()
 		url := start + "/src.git"
 		// the key of the host is not known, and no terminal can ask
+		if runtime.GOOS == "windows" {
+			// a session of sshd.exe has a console that nobody sees, and ssh
+			// would wait there for an answer
+			e.set("GIT_SSH_COMMAND", "ssh -o BatchMode=yes")
+		}
 		r := e.git("", "clone", url, "c")
 		r.fails(128, "Host key verification failed")
 		if e.exists("c") || s.lines() != "" {

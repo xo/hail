@@ -34,7 +34,7 @@ func (r *ProcessRunner) RunUsage(ctx context.Context, inv *Invocation, argv []st
 			return Result{}, proc.Usage{}, execError(name, err)
 		}
 	}
-	files, err := r.files(inv)
+	files, err := r.files(inv, file)
 	if err != nil {
 		return Result{}, proc.Usage{}, execError(name, err)
 	}

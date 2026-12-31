@@ -2,12 +2,12 @@
 
 package interp
 
-import "os"
+import "github.com/xo/hail/proc"
 
 // newPipe returns the two ends of a pipe between two stages of a pipeline.
 // The ends are real descriptors, so that a child gets them as they are.
 func newPipe() (r, w *openFile, err error) {
-	pr, pw, err := os.Pipe()
+	pr, pw, err := proc.Pipe()
 	if err != nil {
 		return nil, nil, err
 	}

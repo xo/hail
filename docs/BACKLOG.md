@@ -6795,3 +6795,43 @@ opens the pipe with `O_NONBLOCK` and tries again until the job reads. 48 of 48 r
 passed on OpenBSD 8.0, where 2 of 5 failed before. A small program that opens a pipe in the
 same way as before lost nothing in 1600 runs, so the cause in the system is not known. The
 shell itself also waits in the open for `>pipe` and `<pipe`. No test showed a fault there yet.
+
+## W340. rsync and SSH between pairs of systems: Done
+
+On 2026-12-30 `rsync`, `ssh`, `scp`, `sftp` and `sshd` of hail ran between Linux, macOS, Windows,
+FreeBSD, NetBSD and OpenBSD, in each pair and in both directions. On each side ran either hail or the
+native program. The native programs of rsync were the releases 3.2.8 to 3.5.3. `sshd` of hail runs on
+Windows since then (W343). The runs found these faults, which are repaired:
+
+- On Windows, `mkdir -p /c/x` failed at the root of the drive.
+- On macOS and the BSD systems, `rsync -p` did not set the mode of a symbolic link.
+- `rsync -n --delete` to a directory that is not there ended with status 23.
+- A server of `rsync` that ended with an error sometimes lost its message.
+- On Windows, an applet gave a native program its own path in the form of the shell. `ssh.exe -J`
+  starts itself again by that path, and failed.
+- On Windows, `x=$(ssh.exe HOST COMMAND)` never ended, and neither did `rsync`, `scp` and `sftp` through
+  `ssh.exe`. `ssh.exe` needs pipes for overlapped input and output. `proc.Pipe` now gives each child
+  such an output, as Git Bash does, and the applets give `ssh.exe` such an input too.
+- On Windows, no applet found a socket of Unix by a path of the shell, such as `/tmp/s`. This held for
+  `nc -U`, `ssh`, `ssh-add` and `curl --unix-socket`.
+
+These faults are in the native programs, and hail cannot repair them:
+
+- `ssh.exe` 9.5 of Windows never ends when its input is another kind of pipe, or a file of 200 KB.
+  `echo hi | ssh.exe HOST cat` hangs in hail as it does in Git Bash.
+- `sshd.exe` of Windows gives no output of a program for `ssh -tt`. Through PowerShell, its default
+  shell, each error of a command gives the status 1.
+- rsync 3.5.3 of MSYS2 sometimes ends with "safe_write failed" as the server behind `sshd.exe`, also
+  with a native client.
+- rsync 3.5.2 of pkgsrc on NetBSD cannot copy extended attributes. With `-X` it does not find the attributes that
+  it lists, also on one computer.
+
+## W341. /dev/tcp and /dev/udp in a redirection
+
+bash opens a connection for `/dev/tcp/HOST/PORT` and `/dev/udp/HOST/PORT` in a redirection. hail looks
+for a file of that name and fails. Found on 2026-12-30 with W340.
+
+## W342. /dev/urandom on Windows
+
+On Windows, hail has no `/dev/urandom`, `/dev/random`, `/dev/zero` and `/dev/full`. Git Bash has them, and scripts
+read from them, as in `head -c 16 /dev/urandom`. Found on 2026-12-30 with W340.

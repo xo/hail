@@ -10,6 +10,7 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -17,9 +18,11 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
+	"unsafe"
 
 	"golang.org/x/sys/windows"
 )
@@ -35,6 +38,13 @@ func TestMain(m *testing.M) {
 		// Each argument, quoted, on a line of its own.
 		for _, a := range os.Args[1:] {
 			fmt.Println(strconv.Quote(a))
+		}
+	case "pipe":
+		// The kind of the output, and then lines that other writers must not
+		// cut.
+		fmt.Println(overlapped(os.Stdout))
+		for range pipeLines {
+			fmt.Println(strings.Repeat("c", 999))
 		}
 	case "tree":
 		// A grandchild that sleeps, and its process ID.
@@ -282,5 +292,70 @@ func TestWindowsKillOthers(t *testing.T) {
 	}
 	if err := Kill(os.Getpid(), syscall.Signal(19)); err == nil {
 		t.Errorf("SIGSTOP: no error")
+	}
+}
+
+// pipeLines is the number of lines of each writer of TestWindowsPipe.
+const pipeLines = 500
+
+// overlapped reports whether f takes overlapped input and output.
+func overlapped(f *os.File) bool {
+	var status windows.IO_STATUS_BLOCK
+	var mode uint32
+	const fileModeInformation = 16
+	r, _, _ := windows.NewLazySystemDLL("ntdll.dll").NewProc("NtQueryInformationFile").Call(f.Fd(),
+		uintptr(unsafe.Pointer(&status)), uintptr(unsafe.Pointer(&mode)), unsafe.Sizeof(mode), fileModeInformation)
+	return r == 0 && mode&(windows.FILE_SYNCHRONOUS_IO_ALERT|windows.FILE_SYNCHRONOUS_IO_NONALERT) == 0
+}
+
+// TestWindowsPipe checks that a child gets an overlapped output from Pipe,
+// which ssh.exe needs, and that hail and the child can write to it at the same
+// time, as "{ echo; program; } | cat" does.
+func TestWindowsPipe(t *testing.T) {
+	r, w, err := Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	if overlapped(r) {
+		t.Error("the end to read takes overlapped input")
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var writers sync.WaitGroup
+	for _, c := range []string{"a", "b"} {
+		writers.Go(func() {
+			for range pipeLines {
+				if _, err := w.WriteString(strings.Repeat(c, 999) + "\n"); err != nil {
+					t.Error(err)
+					return
+				}
+			}
+		})
+	}
+	p, err := Start(exe, []string{exe}, helper("pipe", w))
+	if err != nil {
+		t.Fatal(err)
+	}
+	go func() {
+		writers.Wait()
+		_, _ = p.Wait()
+		_ = w.Close()
+	}()
+	got := map[string]int{}
+	for lines := bufio.NewScanner(r); lines.Scan(); {
+		got[lines.Text()]++
+	}
+	want := map[string]int{"true": 1}
+	for _, c := range []string{"a", "b", "c"} {
+		want[strings.Repeat(c, 999)] = pipeLines
+	}
+	if !maps.Equal(got, want) {
+		t.Errorf("got %d kinds of lines, want 4 whole ones", len(got))
+		for line, n := range got {
+			t.Logf("%d x %.40q, %d bytes", n, line, len(line))
+		}
 	}
 }

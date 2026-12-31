@@ -16,6 +16,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/xo/hail/proc"
 	"github.com/xo/hail/vfs"
 )
 
@@ -584,7 +585,7 @@ func (t *fdTable) childFilesFrom(first int) (files []*os.File, done, wait func()
 			files[fd-first] = p
 			made[f] = p
 		case f.w != nil:
-			r, w, err := os.Pipe()
+			r, w, err := proc.Pipe()
 			if err != nil {
 				cleanup()
 				return nil, nil, nil, err

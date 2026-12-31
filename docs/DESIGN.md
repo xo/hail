@@ -764,6 +764,8 @@ W15 keeps them in step on 2026-11-28:
   only through a path that names that limit.
 - Windows has no executable bit and no `#!` line. If a script starts with
   `#!`, hail reads the line and runs the interpreter that it names.
+- A pipe that a child gets as its output takes overlapped output, as in Git
+  Bash. `ssh.exe` of Windows never ends with another kind (W340).
 
 ### How W12 builds it
 

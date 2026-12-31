@@ -218,9 +218,14 @@ func (r *ProcessRunner) RunAttr(ctx context.Context, inv *Invocation, argv []str
 	if err != nil {
 		return Result{}, err
 	}
-	files, err := r.files(inv)
+	files, err := r.files(inv, file)
 	if err != nil {
 		return Result{}, execError(name, err)
+	}
+	if hostWindows && argv[0] == name && hasSlash(name) {
+		// A program of Windows can use its own name to start itself again, as
+		// ssh -J does. The shell gives it the path of Windows too.
+		argv = append([]string{vfs.HostMSYS().NativeBackslash(file)}, argv[1:]...)
 	}
 	file, dir, env := nativeForm(file, inv.Dir, inv.Env)
 	pa := &proc.Attr{
@@ -511,13 +516,13 @@ func (f *programFiles) release() {
 	}
 }
 
-// files returns the descriptors of the program. A file of the system passes
+// files returns the descriptors of the program at the path program. A file of the system passes
 // as it is. Any other reader or writer gets a pipe and a task that copies
 // it. The task of a pipe of output ends when the program and every process
 // that holds the pipe end. Any other input becomes the shared input of inv,
 // and a task copies it into the pipe of the program until the runner
 // finishes the copy (sharedInput).
-func (r *ProcessRunner) files(inv *Invocation) (*programFiles, error) {
+func (r *ProcessRunner) files(inv *Invocation, program string) (*programFiles, error) {
 	pf := &programFiles{list: make([]*os.File, 3)}
 	if d, ok := inv.Descriptors.(ProgramDescriptors); ok {
 		above, started, ended, err := d.ProgramFiles()
@@ -529,7 +534,7 @@ func (r *ProcessRunner) files(inv *Invocation) (*programFiles, error) {
 	}
 	if f, ok := programFile(inv.Stdin); ok {
 		pf.list[0] = f
-	} else if pr, pw, err := os.Pipe(); err == nil {
+	} else if pr, pw, err := inputPipe(program); err == nil {
 		pf.list[0] = pr
 		pf.input = copyInput(shareInput(inv), pr, pw)
 	}
@@ -545,7 +550,7 @@ func (r *ProcessRunner) files(inv *Invocation) (*programFiles, error) {
 			pf.list[2] = pf.list[1]
 			continue
 		}
-		pr, pw, err := os.Pipe()
+		pr, pw, err := proc.Pipe()
 		if err != nil {
 			continue
 		}
@@ -556,6 +561,15 @@ func (r *ProcessRunner) files(inv *Invocation) (*programFiles, error) {
 		pf.copies = append(pf.copies, Go(c.run))
 	}
 	return pf, nil
+}
+
+// inputPipe returns the two ends of a pipe that the program at the path program
+// reads. ssh.exe of Windows needs one of its own kind.
+func inputPipe(program string) (r, w *os.File, err error) {
+	if base := program[strings.LastIndexAny(program, `/\`)+1:]; hostWindows && (strings.EqualFold(base, "ssh.exe") || strings.EqualFold(base, "ssh")) {
+		return proc.OverlappedPipe()
+	}
+	return os.Pipe()
 }
 
 // sameWriter reports whether a and b are the same writer. Writers of a

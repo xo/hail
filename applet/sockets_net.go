@@ -12,6 +12,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/xo/hail/vfs"
 )
 
 // systemSockets is the part Sockets of the system, on the package net.
@@ -35,17 +37,26 @@ func (systemSockets) Lookup(ctx context.Context, network, host string) ([]string
 func (systemSockets) Dial(ctx context.Context, network, local, address string, timeout time.Duration) (net.Conn, error) {
 	d := net.Dialer{Timeout: timeout}
 	if local != "" {
-		la, err := localAddr(network, local)
+		la, err := localAddr(network, socketPath(network, local))
 		if err != nil {
 			return nil, err
 		}
 		d.LocalAddr = la
 	}
-	c, err := d.DialContext(ctx, network, address)
+	c, err := d.DialContext(ctx, network, socketPath(network, address))
 	if err != nil {
 		return nil, socketError("dial", network, address, err)
 	}
 	return watchConn(ctx, refusedUDP(c)), nil
+}
+
+// socketPath returns address as the system takes it. A socket of Unix has a
+// path, which can be one of the shell on Windows, as in /tmp/x.
+func socketPath(network, address string) string {
+	if hostWindows && strings.HasPrefix(network, "unix") {
+		return vfs.HostMSYS().NativeBackslash(address)
+	}
+	return address
 }
 
 // wsaENETDOWN is the error of Windows for a dead network. Windows also gives
@@ -77,7 +88,7 @@ func localAddr(network, local string) (net.Addr, error) {
 // Listen listens with net.ListenConfig.
 func (systemSockets) Listen(ctx context.Context, network, address string) (net.Listener, error) {
 	var lc net.ListenConfig
-	l, err := lc.Listen(ctx, network, address)
+	l, err := lc.Listen(ctx, network, socketPath(network, address))
 	if err != nil {
 		return nil, socketError("listen", network, address, err)
 	}
@@ -93,7 +104,7 @@ func (systemSockets) Listen(ctx context.Context, network, address string) (net.L
 // ListenPacket opens a socket of datagrams with net.ListenConfig.
 func (systemSockets) ListenPacket(ctx context.Context, network, address string) (net.PacketConn, error) {
 	var lc net.ListenConfig
-	p, err := lc.ListenPacket(ctx, network, address)
+	p, err := lc.ListenPacket(ctx, network, socketPath(network, address))
 	if err != nil {
 		return nil, err
 	}

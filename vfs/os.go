@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"syscall"
@@ -324,7 +325,15 @@ func (f *osFS) Mkdir(name string, perm fs.FileMode) error {
 	if err != nil {
 		return err
 	}
-	return fixErr(os.Mkdir(p, perm), name)
+	err = os.Mkdir(p, perm)
+	if runtime.GOOS == "windows" && errors.Is(err, fs.ErrPermission) {
+		// Windows gives this error for the root of a drive, which exists.
+		// mkdir -p /c/x must go on after it.
+		if _, serr := os.Stat(p); serr == nil {
+			err = &fs.PathError{Op: "mkdir", Path: name, Err: syscall.EEXIST}
+		}
+	}
+	return fixErr(err, name)
 }
 
 // Remove removes the named file or empty directory.
