@@ -188,3 +188,22 @@ func TestProcOutputEnd(t *testing.T) {
 		t.Errorf("the status is %d", p.Status())
 	}
 }
+
+// TestCloseInput makes sure that the output of a program goes on after the end
+// of its input.
+func TestCloseInput(t *testing.T) {
+	p := Start(context.Background(), &applet.Invocation{Runner: runner(func(_ context.Context, inv *applet.Invocation) (applet.Result, error) {
+		if _, err := io.Copy(io.Discard, inv.Stdin); err != nil {
+			return applet.Exit(1), err
+		}
+		_, err := io.WriteString(inv.Stdout, "after")
+		return applet.Exit(0), err
+	})}, []string{"x"}, nil)
+	p.CloseInput()
+	if b, err := io.ReadAll(p.R); err != nil || string(b) != "after" {
+		t.Errorf("read %q, %v", b, err)
+	}
+	if !p.Wait() {
+		t.Error("the program failed")
+	}
+}

@@ -120,6 +120,9 @@ func (p *Proc) Close() {
 	_ = p.out.Close()
 }
 
+// CloseInput ends the standard input of the program. Its output goes on.
+func (p *Proc) CloseInput() { _ = p.in.Close() }
+
 // Status returns the exit status of the program after Wait, as the shell gives
 // it: 127 for a program that is not there, 126 for one that cannot run, and
 // 128 and the number of the signal for one that a signal ended.

@@ -187,6 +187,11 @@ var numbers = []struct {
 	{regexp.MustCompile(`opening connection using:.*`), "OPEN"},
 }
 
+// noName matches the names of deleted files. Before version 29, a server of the
+// reference sends the line of -i without the name, and one of hail sends the
+// name.
+var noName = regexp.MustCompile(`(?m)^\*deleting  .*`)
+
 // plain takes out of an output what changes from run to run.
 func (l *lab) plain(a answer) string {
 	text := strings.ReplaceAll(a.out+a.err, l.dir, "/T")
@@ -217,19 +222,63 @@ func (l *lab) line(p pair, line string) answer {
 
 // TestOptions compares hail with the reference on command lines. The output
 // is that of one version of the reference, so the test needs it.
-func TestOptions(t *testing.T) {
+func TestOptions(t *testing.T) { compareLines(t, optionLines) }
+
+// notOld holds the lines of optionLines that TestOldOptions leaves out.
+var notOld = []string{
+	// TestRefused has these.
+	"-aHXAi --no-i-r --delete SRC DST",
+	"-ai --include=*/ --include=two --exclude=* --prune-empty-dirs SRC DST",
+	"-aiF --delete SRC DST",
+	"-aiFF --delete SRC DST",
+	// The reference refuses its own rule or its own name in a local copy, and
+	// hail copies.
+	"-aiC --delete SRC DST",
+	"-aRi --no-implied-dirs TOP/a/b DST",
+	// The status of the reference in a local copy is that of the side that sees
+	// the other one end.
+	"-ai SRC DST/x/y",
+	// The reference ends the line about the list later.
+	"-av --copy-unsafe-links SRC DST",
+	"-a --progress --no-W SRC DST",
+}
+
+// TestOldOptions does the same with the versions 27 and 28 of the protocol,
+// which rsync before 2.6.4 and openrsync speak. The reference refuses some of
+// the options there, and hail has to refuse them too.
+func TestOldOptions(t *testing.T) {
+	for _, version := range []string{"27", "28"} {
+		t.Run(version, func(t *testing.T) {
+			var lines []string
+			for _, line := range optionLines {
+				if !strings.Contains(line, "--protocol") && !slices.Contains(notOld, line) {
+					lines = append(lines, "--protocol="+version+" "+line)
+				}
+			}
+			compareLines(t, lines)
+		})
+	}
+}
+
+// compareLines runs each of the lines with every pair of programs.
+func compareLines(t *testing.T, lines []string) {
+	t.Helper()
 	l := newLab(t)
 	if l.reference == "" {
 		t.Skip("the host has no rsync 3")
 	}
 	if a := l.run(l.reference, "--version"); !strings.HasPrefix(a.out, "rsync  version 3.5.") {
 		t.Skipf("the output is that of rsync 3.5, and the host has %.40s", a.out)
+	} else if strings.Contains(a.out, "file-flags") {
+		t.Skip("the rsync of the host has the patch for the flags of files, which adds a column to -i")
 	}
-	pairs := l.pairs()
-	for _, line := range optionLines {
+	for _, line := range lines {
 		t.Run(strings.ReplaceAll(line, "/", "_"), func(t *testing.T) {
-			l := *l
-			l.t = t
+			t.Parallel()
+			if (runtime.GOOS == "netbsd" || runtime.GOOS == "openbsd") && strings.HasPrefix(line, "-aHXA") {
+				t.Skip("the system has no ACLs, and the two programs say so in other words")
+			}
+			l := newLab(t)
 			type result struct {
 				answer
 				src, dst map[string]shot
@@ -249,21 +298,25 @@ func TestOptions(t *testing.T) {
 				}
 			}
 			want := map[string]result{}
-			for _, p := range pairs {
-				w, ok := want[p.way]
+			for _, p := range l.pairs() {
+				ref, ok := want[p.way]
 				if !ok {
-					w = look(pair{way: p.way, client: l.reference, other: l.reference})
-					want[p.way] = w
+					ref = look(pair{way: p.way, client: l.reference, other: l.reference})
+					want[p.way] = ref
 				}
 				got := look(p)
-				if got.status != w.status {
-					t.Errorf("%s: the status is %d, and that of the reference is %d", p.name, got.status, w.status)
+				if got.status != ref.status {
+					t.Errorf("%s: the status is %d, and that of the reference is %d", p.name, got.status, ref.status)
 				}
-				if g, w := l.plain(got.answer), l.plain(w.answer); sorted(g) != sorted(w) {
+				g, w := l.plain(got.answer), l.plain(ref.answer)
+				if strings.HasPrefix(line, "--protocol") && p.way == "push" {
+					g, w = noName.ReplaceAllString(g, "*deleting"), noName.ReplaceAllString(w, "*deleting")
+				}
+				if sorted(g) != sorted(w) {
 					t.Errorf("%s prints\n%s\nand the reference prints\n%s", p.name, g, w)
 				}
-				same(t, w.src, got.src, recent)
-				same(t, w.dst, got.dst, recent)
+				same(t, ref.src, got.src, recent)
+				same(t, ref.dst, got.dst, recent)
 				if t.Failed() {
 					t.Fatalf("with %s", p.name)
 				}

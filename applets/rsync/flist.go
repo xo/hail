@@ -36,6 +36,7 @@ const (
 	flagBirthIsTime = 1 << 17
 	flagOldDev      = 1 << 10 // files with flagHardLink, before version 30
 	flagOldMinor    = 1 << 11 // devices, before version 30
+	flagOldDevice   = 1 << 2  // the same device, before version 28
 )
 
 // The limits of what the wire can hold.
@@ -118,6 +119,15 @@ func compareEntries(a, b *entry) int {
 	return compareNames(na, onA || a.isDir(), !onA, nb, onB || b.isDir(), !onB)
 }
 
+// comparePlain orders two entries as the versions before 29 do: by the bytes of
+// the whole path.
+func comparePlain(a, b *entry) int {
+	if a.dir == b.dir {
+		return strings.Compare(a.name, b.name)
+	}
+	return strings.Compare(a.path(), b.path())
+}
+
 // compareNames compares two elements of one directory. end is false when the
 // path goes on after the element.
 func compareNames(a string, dirA, endA bool, b string, dirB, endB bool) int {
@@ -173,17 +183,36 @@ type flist struct {
 	// pending counts the files whose data did not arrive yet. The mutex of
 	// lists guards it.
 	pending int
+	// plain is true for the order before version 29.
+	plain bool
+}
+
+func (l *flist) compare(a, b *entry) int {
+	if l.plain {
+		return comparePlain(a, b)
+	}
+	return compareEntries(a, b)
 }
 
 func (l *flist) end() int32 { return l.start + int32(len(l.files)) }
 
 // arrange sorts the list and marks the entries that are there twice.
 func (l *flist) arrange() {
-	slices.SortStableFunc(l.files, compareEntries)
+	slices.SortStableFunc(l.files, l.compare)
 	var a *entry
 	for _, b := range l.files {
-		if a == nil || a.dir != b.dir || a.name != b.name || a.isDir() != b.isDir() {
+		if a == nil || a.dir != b.dir || a.name != b.name || a.isDir() != b.isDir() && !l.plain {
 			a = b
+			continue
+		}
+		if a.isDir() != b.isDir() {
+			// Only the plain order puts a file next to a directory of the same
+			// name. The directory stays.
+			if b.isDir() {
+				a.dup, a = true, b
+			} else {
+				b.dup = true
+			}
 			continue
 		}
 		b.dup = true
@@ -320,6 +349,10 @@ type listCodec struct {
 	mtime, atime int64
 	uid, gid     int32
 	major        uint32
+	// device is the number of the last device, before version 28.
+	device uint32
+	// nameless counts the files without a number of the system.
+	nameless uint64
 	// known is true when uid and gid went out. The IDs of the first entry
 	// go out even when they are 0, because their names go with them.
 	known bool
@@ -386,7 +419,7 @@ func (c *listCodec) readFlags() int {
 		return int(in.readVarint())
 	}
 	flags := int(in.readByte())
-	if flags&flagExtended != 0 {
+	if flags&flagExtended != 0 && c.s.version >= versionFlags {
 		flags |= int(in.readByte()) << 8
 	}
 	return flags
@@ -446,7 +479,10 @@ func (c *listCodec) read(flags int) *entry {
 		failf(exitStream, "the file %s has the size %d", s.show(name), e.size)
 	}
 	if flags&flagSameTime == 0 && old {
-		c.mtime = int64(in.readInt())
+		if c.mtime = int64(in.readInt()); s.version < versionItems {
+			// The number has no sign, as in rsync and openrsync.
+			c.mtime = int64(uint32(c.mtime))
+		}
 	} else if flags&flagSameTime == 0 {
 		c.mtime = in.readVarlong(4)
 	}
@@ -492,7 +528,14 @@ func (c *listCodec) read(flags int) *entry {
 		}
 		e.gid = c.gid
 	}
-	if s.sendsDevice(e) {
+	if s.sendsDevice(e) && s.version < versionFlags {
+		if flags&flagOldDevice == 0 {
+			c.device = uint32(in.readInt())
+		}
+		if e.isDevice() {
+			e.major, e.minor = splitDevice(uint64(c.device))
+		}
+	} else if s.sendsDevice(e) {
 		if flags&flagSameMajor == 0 {
 			c.major = uint32(in.readVarint())
 		}
@@ -512,7 +555,7 @@ func (c *listCodec) read(flags int) *entry {
 			failf(exitStream, "the symbolic link %s has a wrong text", s.show(name))
 		}
 	}
-	if old && s.o.hardLinks && flags&flagHardLink != 0 {
+	if old && s.o.hardLinks && (flags&flagHardLink != 0 || s.version < versionFlags && e.isFile()) {
 		if flags&flagOldDev == 0 {
 			c.dev = in.readVarlong(0)
 		}
@@ -526,6 +569,9 @@ func (c *listCodec) read(flags int) *entry {
 	}
 	if s.o.checksum && e.isFile() {
 		e.sum = in.readString(s.fileSum.size)
+	} else if s.o.checksum && s.version < versionFlags {
+		// Every entry has the place of a checksum.
+		_ = in.readString(s.fileSum.size)
 	}
 	c.readExtras(e)
 	return e
@@ -594,6 +640,13 @@ func (c *listCodec) write(e *entry, id [2]uint64, nlink uint64) {
 	s, b := c.s, c.buf[:0]
 	name := e.path()
 	defer func() { c.known = true }()
+	if id[1] == 0 {
+		// The system does not tell the number of a file, as on Windows. Before
+		// version 28, the numbers go out for each file, and files with the same
+		// numbers are one file. So each gets another one.
+		c.nameless++
+		id = [2]uint64{0, c.nameless}
+	}
 	flags := 0
 	if e.root {
 		flags |= flagTop
@@ -654,6 +707,12 @@ func (c *listCodec) write(e *entry, id [2]uint64, nlink uint64) {
 	if device && old && e.minor <= 0xff {
 		flags |= flagOldMinor
 	}
+	oldest := s.version < versionFlags
+	if oldest {
+		// One byte holds the flags. The number of a device always goes out,
+		// because openrsync compares it with another one than rsync.
+		flags &= 0xff
+	}
 	same := 0
 	for same < len(name) && same < len(c.last) && same < 255 && name[same] == c.last[same] {
 		same++
@@ -674,6 +733,9 @@ func (c *listCodec) write(e *entry, id [2]uint64, nlink uint64) {
 		if flags == 0 && !e.isDir() {
 			// The bit means nothing on a file. It only avoids a zero.
 			flags = flagTop
+		} else if flags == 0 && oldest {
+			// The length of the name then has four bytes.
+			flags = flagLongName
 		} else if flags == 0 || flags > 0xff {
 			flags |= flagExtended
 		}
@@ -698,7 +760,9 @@ func (c *listCodec) write(e *entry, id [2]uint64, nlink uint64) {
 	}
 	if !short {
 		b = s.conn.appendLong(b, e.size, 3)
-		if flags&flagSameTime == 0 && old {
+		if flags&flagSameTime == 0 && s.version < versionItems {
+			b = binary.LittleEndian.AppendUint32(b, uint32(e.mtime.sec))
+		} else if flags&flagSameTime == 0 && old {
 			// A time after 2038 does not fit.
 			b = binary.LittleEndian.AppendUint32(b, uint32(int32(min(max(e.mtime.sec, math.MinInt32), math.MaxInt32))))
 		} else if flags&flagSameTime == 0 {
@@ -713,22 +777,26 @@ func (c *listCodec) write(e *entry, id [2]uint64, nlink uint64) {
 		if s.o.atimes && !e.isDir() && flags&flagSameAtime == 0 {
 			b = appendVarlong(b, e.atime.sec, 4)
 		}
-		addID := func(same, named int, n int32, name string) {
+		// The bits that say that a name follows have another meaning before
+		// version 30.
+		addID := func(same int, n int32, name string) {
 			if flags&same != 0 {
 				return
 			}
 			b = s.conn.appendNumber(b, n)
-			if flags&named != 0 {
+			if name != "" {
 				b = append(append(b, byte(len(name))), name...)
 			}
 		}
 		if s.o.owner {
-			addID(flagSameUID, flagUserName, e.uid, user)
+			addID(flagSameUID, e.uid, user)
 		}
 		if s.o.group {
-			addID(flagSameGID, flagGroupName, e.gid, group)
+			addID(flagSameGID, e.gid, group)
 		}
-		if device {
+		if device && oldest {
+			b = binary.LittleEndian.AppendUint32(b, uint32(joinDevice(e.major, e.minor)))
+		} else if device {
 			if flags&flagSameMajor == 0 {
 				b = s.conn.appendNumber(b, int32(e.major))
 			}
@@ -741,7 +809,7 @@ func (c *listCodec) write(e *entry, id [2]uint64, nlink uint64) {
 		if s.o.links && e.isLink() {
 			b = append(s.conn.appendNumber(b, int32(len(e.link))), e.link...)
 		}
-		if old && flags&flagHardLink != 0 {
+		if old && flags&flagHardLink != 0 || oldest && s.o.hardLinks && e.isFile() {
 			if flags&flagOldDev == 0 {
 				c.dev = int64(id[0])
 				b = s.conn.appendLong(b, c.dev, 0)
@@ -750,6 +818,8 @@ func (c *listCodec) write(e *entry, id [2]uint64, nlink uint64) {
 		}
 		if s.o.checksum && e.isFile() {
 			b = append(b, e.sum...)
+		} else if s.o.checksum && oldest {
+			b = append(b, make([]byte, s.fileSum.size)...)
 		}
 	}
 	c.keep(e, device)

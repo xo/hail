@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/xo/hail/vfs"
 )
@@ -33,6 +34,9 @@ type job struct {
 	head  blockSums
 	// redo is true for the second try.
 	redo bool
+	// turn is the number of turns that were over when the generator asked for
+	// the file.
+	turn int
 }
 
 // result says how a job ended.
@@ -68,17 +72,21 @@ func (r *receiver) generate() {
 	if s.o.verbose > 1 && s.o.level(infoFlist) > 0 {
 		s.info("delta-transmission %s", pick(s.o.whole > 0, "disabled for local transfer or --whole-file", "enabled"))
 	}
+	var l *flist
 	if !s.steps {
-		l := r.nextList()
+		l = r.nextList()
 		r.list(l)
-		s.conn.writeNdx(ndxDone)
-		r.settleList(l)
+		r.endTurn()
+		r.settleList(l, 1)
 	} else {
 		r.steps()
 	}
 	// The second turn is over when the other side answers.
-	s.conn.writeNdx(ndxDone)
+	r.endTurn()
 	s.conn.flush()
+	if s.conn.old {
+		r.settleList(l, 2)
+	}
 	r.waitPhase(int(r.lists) + 1)
 	r.putDelayed()
 	if s.o.del {
@@ -92,10 +100,17 @@ func (r *receiver) generate() {
 			r.deleteAll()
 		}
 	}
-	s.conn.writeNdx(ndxDone)
-	s.conn.flush()
-	r.waitPhase(int(r.lists) + 2)
+	if s.turns() > 1 {
+		s.conn.writeNdx(ndxDone)
+		s.conn.flush()
+		r.waitPhase(int(r.lists) + 2)
+	}
 	r.finishDirs()
+	if s.version == protocolLeast && s.announced == protocolLeast {
+		// openrsync looks for the last end only a moment after it ended the
+		// turn. It fails when the last end comes before that.
+		_ = s.inv.Sleep(s.ctx, goodbyeWait)
+	}
 	if r.spared > 0 {
 		s.setStatus(exitDelLimit)
 		s.addIOError(ioDelLimit)
@@ -111,6 +126,19 @@ func (r *receiver) generate() {
 		s.conn.writeNdx(ndxDone)
 		s.conn.flush()
 	}
+}
+
+// goodbyeWait is the time that openrsync has before the end of the run.
+const goodbyeWait = 100 * time.Millisecond
+
+// endTurn tells the other side that nothing more comes in this turn. A file
+// that the generator asks for later belongs to the next one.
+func (r *receiver) endTurn() {
+	l := r.s.lists
+	l.mu.Lock()
+	r.turnsOver++
+	l.mu.Unlock()
+	r.s.conn.writeNdx(ndxDone)
 }
 
 // waitPhase waits until the other side ended n turns.
@@ -200,8 +228,9 @@ func (r *receiver) steps() {
 }
 
 // settleList waits until the files of l have their data. Those that did not
-// arrive well get another turn.
-func (r *receiver) settleList(f *flist) {
+// arrive well get another turn. Before version 30, only the end of a turn tells
+// that a file does not come, so the wait is for the end of the turn phase.
+func (r *receiver) settleList(f *flist, phase int) {
 	for {
 		var res *result
 		r.wait(func(l *lists) bool {
@@ -209,6 +238,9 @@ func (r *receiver) settleList(f *flist) {
 				res = &r.results[0]
 				r.results = r.results[1:]
 				return true
+			}
+			if r.s.conn.old {
+				return l.phase >= phase
 			}
 			return f.pending == 0
 		})
@@ -345,10 +377,10 @@ func (l *flist) has(p string) bool {
 	e.dir, e.name = splitEntry(p)
 	for _, m := range []uint32{typeFile, typeDir} {
 		e.mode = m
-		if i, ok := slices.BinarySearchFunc(l.files, e, compareEntries); ok {
+		if i, ok := slices.BinarySearchFunc(l.files, e, l.compare); ok {
 			// Equal entries are next to each other, and the first one is
 			// the one that counts.
-			for ; i > 0 && compareEntries(l.files[i-1], e) == 0; i-- {
+			for ; i > 0 && l.compare(l.files[i-1], e) == 0; i-- {
 			}
 			return !l.files[i].pruned && (l.files[i].kind() != 0)
 		}
@@ -462,6 +494,15 @@ func (r *receiver) item(ndx int32, item int, basis int, name string, x *extrasOf
 	s := r.s
 	c := s.conn
 	if item&(itemSignificant|itemTransfer) == 0 && item&itemLocal == 0 && s.o.verbose < 2 && s.o.itemize < 2 {
+		return
+	}
+	if s.version < versionItems {
+		// The other side learns only which files need data.
+		if item&itemTransfer != 0 {
+			c.writeNdx(ndx)
+		} else if _, e := s.lists.find(ndx); e != nil {
+			r.ownItem(e, item, name)
+		}
 		return
 	}
 	if basis >= 0 && basis != basisFile {
@@ -1227,6 +1268,11 @@ func (r *receiver) askWith(j *job, item, basis int, x *extrasOf) {
 	if !j.has {
 		basis = basisFile
 	}
+	if s.conn.old && r.turnsOver > 1 {
+		// The sender takes nothing more. This is another name of a file that
+		// did not arrive twice, and the user knows why.
+		return
+	}
 	if o.dryRun {
 		r.item(j.ndx, item, basis, "", x)
 		r.linkDone(j.e, r.pathOf(j.e))
@@ -1269,6 +1315,7 @@ func (r *receiver) askWith(j *job, item, basis int, x *extrasOf) {
 	l := s.lists
 	l.mu.Lock()
 	r.jobs[j.ndx] = j
+	j.turn = r.turnsOver
 	j.l.pending++
 	l.mu.Unlock()
 	if j.e.group >= 0 && r.links != nil {

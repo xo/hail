@@ -588,7 +588,7 @@ func init() {
 		{long: "stop-after", arg: "MINS", help: "stop after MINS minutes", set: stopAfter},
 		{long: "time-limit", arg: "MINS", hidden: true, set: stopAfter},
 		{long: "fsync", neg: true, help: "wait until each file is on the disk", set: flag(func(o *options) *bool { return &o.fsync })},
-		{long: "protocol", arg: "NUM", help: "speak an older version of the protocol, 29 to 32", set: func(p *parser, v string, _ bool) error {
+		{long: "protocol", arg: "NUM", help: "speak an older version of the protocol, 27 to 32", set: func(p *parser, v string, _ bool) error {
 			n, err := strconv.Atoi(v)
 			if err != nil {
 				return usageError("--protocol=%s: invalid numeric value", v)

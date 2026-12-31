@@ -18,7 +18,17 @@ import (
 // not use.
 const (
 	protocolVersion = 32
-	protocolLeast   = 29
+	protocolLeast   = 27
+)
+
+// The versions from which the protocol has more than the one before.
+const (
+	// versionFlags has flags of two bytes before an entry, and the numbers of a
+	// device apart.
+	versionFlags = 28
+	// versionItems tells the other side what changes in each file, sorts the
+	// files of a directory before its directories, and has a third turn.
+	versionItems = 29
 )
 
 // What a side can do, which the server tells the client in bits.
@@ -67,7 +77,9 @@ type session struct {
 	gids map[int32]bool
 
 	version int
-	can     int
+	// announced is the version that the other side gave.
+	announced int
+	can       int
 	// steps is true when each directory gets a list of its own.
 	steps                bool
 	seed                 int32
@@ -114,6 +126,9 @@ type session struct {
 	// a goroutine that is not one of the protocol.
 	ready atomic.Bool
 	ended atomic.Pointer[error]
+	// told is true when the other side got the error that ends the run, and
+	// then ends on its own.
+	told bool
 
 	noteMu sync.Mutex
 	notes  map[string]bool
@@ -275,7 +290,7 @@ func (s *session) handshake(exchange bool) {
 			s.warn("(see the rsync manpage for an explanation)")
 			failf(exitProtocol, "protocol incompatibility")
 		}
-		s.version = min(int(v), s.o.protocol)
+		s.version, s.announced = min(int(v), s.o.protocol), int(v)
 	}
 	if s.version < protocolLeast {
 		failf(exitProtocol, "the other side speaks protocol version %d, and hail speaks %d to %d", s.version, protocolLeast, protocolVersion)
@@ -352,6 +367,45 @@ func (s *session) oldRules() {
 			failf(exitProtocol, "%s requires protocol 30 or higher (negotiated %d).", x.name, s.version)
 		}
 	}
+	if s.version < versionItems {
+		s.oldestRules()
+	}
+}
+
+// oldestRules sets up the session for a version before 29. The sender does not
+// learn there which file the blocks of a transfer are from, and the receiver
+// does not learn which directories the sender left out.
+func (s *session) oldestRules() {
+	s.conn.oldest, s.conn.most = true, maxOldMessage
+	o := s.o
+	kind := map[int]string{destCompare: "--compare-dest", destCopy: "--copy-dest", destLink: "--link-dest"}[o.destKind]
+	for _, x := range []struct {
+		on    bool
+		name  string
+		least int
+	}{
+		{len(o.dest) > 1, "Using more than one " + kind + " option", versionItems},
+		{len(o.dest) > 0 && o.inplace, kind + " with --inplace", versionItems},
+		{o.prune, "--prune-empty-dirs", versionItems},
+		{o.atimes && s.version < versionFlags, "--atimes", versionFlags},
+	} {
+		if x.on {
+			failf(exitProtocol, "%s requires protocol %d or higher (negotiated %d).", x.name, x.least, s.version)
+		}
+	}
+	if !s.server && o.compress && s.announced == protocolLeast {
+		// openrsync takes -z, prints a warning, and then sends and reads data
+		// without compression.
+		failf(exitUnsupported, "the other side speaks protocol version %d at most, and hail does not compress for such a side. Leave out -z.", s.announced)
+	}
+}
+
+// turns returns the number of turns after the one of the last list.
+func (s *session) turns() int {
+	if s.version < versionItems {
+		return 1
+	}
+	return 2
 }
 
 // agree chooses the checksums and the compression.

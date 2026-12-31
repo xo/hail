@@ -32,15 +32,18 @@ func TestMain(m *testing.M) {
 	case "rsync":
 		applet.Main(Rsync)
 	case "remote":
-		remote()
+		os.Exit(remote())
+	case "picky":
+		os.Exit(picky())
 	case "evil":
 		applet.Main(&applet.Command{Name: "evil", Run: evil})
 	}
 	os.Exit(m.Run())
 }
 
-// remote runs the command line of the other side on this host.
-func remote() {
+// remote runs the command line of the other side on this host, and returns its
+// status.
+func remote() int {
 	args := os.Args[1:]
 	if len(args) > 2 && args[0] == "-l" {
 		args = args[2:]
@@ -51,7 +54,7 @@ func remote() {
 		var err error
 		if argv, err = sshrun.Split(line); err != nil {
 			fmt.Fprintln(os.Stderr, "remote:", err)
-			os.Exit(255)
+			return 255
 		}
 	}
 	c := exec.Command(argv[0], argv[1:]...)
@@ -59,9 +62,30 @@ func remote() {
 	err := c.Run()
 	if c.ProcessState == nil {
 		fmt.Fprintln(os.Stderr, "remote:", err)
-		os.Exit(127)
+		return 127
 	}
-	os.Exit(max(c.ProcessState.ExitCode(), 0))
+	return max(c.ProcessState.ExitCode(), 0)
+}
+
+// picky does the same, sends one more message after the end of the transfer, and
+// then ends as the openrsync of macOS does: with the status 14 when the end of
+// its input is there.
+func picky() int {
+	status := remote()
+	time.Sleep(50 * time.Millisecond)
+	text := "one more message\n"
+	_, _ = os.Stdout.Write(append([]byte{byte(len(text)), 0, 0, msgInfo + msgBase}, text...))
+	end := make(chan struct{})
+	go func() {
+		_, _ = os.Stdin.Read(make([]byte, 1))
+		close(end)
+	}()
+	select {
+	case <-end:
+		return exitIPC
+	case <-time.After(200 * time.Millisecond):
+		return status
+	}
 }
 
 // lab is the place of one test.
@@ -70,8 +94,9 @@ type lab struct {
 	dir string
 	// hail and reference are the two programs, and shell is the one that
 	// takes the place of ssh. reference is "" when the host has none.
-	// evil takes the place of ssh too, and plays an attacker.
-	hail, reference, shell, evil string
+	// evil takes the place of ssh too, and plays an attacker, and picky is a
+	// shell for a side that looks at the end of its input.
+	hail, reference, shell, evil, picky string
 }
 
 func newLab(t *testing.T) *lab {
@@ -104,7 +129,7 @@ func newLab(t *testing.T) *lab {
 		}
 		return p
 	}
-	l.hail, l.shell, l.evil = place("rsync"), place("remote"), place("evil")
+	l.hail, l.shell, l.evil, l.picky = place("rsync"), place("remote"), place("evil"), place("picky")
 	if p, err := exec.LookPath("rsync"); err == nil && runtime.GOOS != "windows" {
 		if out, err := exec.Command(p, "--version").Output(); err == nil && bytes.HasPrefix(out, []byte("rsync  version 3.")) {
 			l.reference = p

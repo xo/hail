@@ -71,6 +71,8 @@ const (
 	frameData     = 32 << 10
 	readerBuffer  = 256 << 10
 	maxQueuedMsgs = 1 << 20
+	// maxOldMessage is the size of a message that openrsync can read.
+	maxOldMessage = 1000
 )
 
 // The indexes that name no file.
@@ -112,6 +114,10 @@ type conn struct {
 	// old is true for a protocol before 30, whose numbers have a fixed
 	// size. silent is true when such an other side takes no messages.
 	old, silent bool
+	// oldest is true for a protocol before 29. most is the size of the
+	// largest message. A longer one goes out in parts.
+	oldest bool
+	most   int
 	// early holds the messages from before the frames, and messages is the
 	// size of those that wait.
 	early    []byte
@@ -135,7 +141,7 @@ type conn struct {
 func newConn(r io.Reader, w io.Writer) *conn {
 	c := &conn{
 		w: w, message: func(int, []byte) {}, idle: func() {}, limit: func(int) {},
-		open: -1, readPos: -1, readNeg: 1, writePos: -1, writeNeg: 1,
+		open: -1, readPos: -1, readNeg: 1, writePos: -1, writeNeg: 1, most: maxMessage,
 	}
 	c.r = bufio.NewReaderSize(&countReader{r: r, n: &c.nread}, readerBuffer)
 	return c
@@ -231,6 +237,40 @@ func (c *conn) drain() {
 		c.fill()
 		c.in = nil
 	}
+}
+
+// ended waits for more data, and reports whether the stream ended instead.
+func (c *conn) ended() bool {
+	if len(c.in) > 0 {
+		return false
+	}
+	err := guard(func() {
+		for len(c.in) == 0 {
+			c.fill()
+		}
+	})
+	if err == nil {
+		return false
+	}
+	if asExit(err).closed && c.left == 0 && c.r.Buffered() == 0 {
+		return true
+	}
+	fail(err)
+	return false
+}
+
+// skipDone reads one more end of a turn, when it is in the buffer already as
+// the only number of its frame.
+func (c *conn) skipDone() bool {
+	if len(c.in) > 0 || c.left > 0 || c.r.Buffered()-c.held < 8 {
+		return false
+	}
+	c.drop()
+	b, err := c.r.Peek(8)
+	if err != nil || binary.LittleEndian.Uint32(b) != msgBase<<24|4 || binary.LittleEndian.Uint32(b[4:]) != math.MaxUint32 {
+		return false
+	}
+	return c.readInt() == ndxDone
 }
 
 // taken returns how much data the reader took.
@@ -512,14 +552,30 @@ func (c *conn) post(tag int, p []byte) bool {
 		return false
 	}
 	p = p[:min(len(p), maxMessage)]
-	c.messages += 4 + len(p)
 	to := &c.early
 	if c.muxOut {
 		c.closeFrame()
 		to = &c.out
 	}
-	*to = append(binary.LittleEndian.AppendUint32(*to, uint32(tag+msgBase)<<24|uint32(len(p))), p...)
+	for more := true; more; more = len(p) > 0 {
+		n := min(len(p), c.most)
+		c.messages += 4 + n
+		*to = append(binary.LittleEndian.AppendUint32(*to, uint32(tag+msgBase)<<24|uint32(n)), p[:n]...)
+		p = p[n:]
+	}
 	return true
+}
+
+// alive sends something that says nothing, so that the other side does not take
+// a long pause for the end. Before version 29, that is a frame of data without
+// data.
+func (c *conn) alive() {
+	tag := msgNoop
+	if c.oldest {
+		tag = msgData
+	}
+	c.post(tag, nil)
+	c.flush()
 }
 
 func (c *conn) writeByte(b byte) {

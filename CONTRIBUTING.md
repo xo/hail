@@ -1009,8 +1009,11 @@ PATH=/var/tmp/hail-refs/pinned/bin:$PATH contrib/contain.sh timeout 300 go test 
 
 - `TestTrees` makes random trees. `-trees 60` makes more of them for each pair of programs, and a
   failure names the seed.
+- `TestOldTrees` and `TestOldOptions` do the same as `TestTrees` and `TestOptions` with the protocols 27 and 28.
+- `TestOpenrsync` needs an openrsync on the host. OpenBSD and macOS have one, and the test skips itself on other
+  systems. To run it there, build the test with `GOOS=openbsd go test -c ./applets/rsync` and copy the program.
 - `TestOwners` needs a user namespace with more than one ID:
-  `unshare -U --map-root-user --map-auto go test ./applets/rsync -run 'TestOwners|TestTrees'`.
+  `unshare -U --map-root-user --map-auto go test ./applets/rsync -run 'TestOwners|TestTrees|TestOldTrees'`.
 - `TestDaemonReference` starts the daemon of the reference on a free port of 127.0.0.1.
 - The fuzz targets are `FuzzConn`, `FuzzList`, `FuzzTokens`, `FuzzFilter` and `FuzzACL`.
 

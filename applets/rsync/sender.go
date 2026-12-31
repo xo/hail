@@ -40,7 +40,7 @@ func (s *session) send(args []string) {
 					failf(exitProtocol, "the receiver ended too early")
 				}
 			}
-			if s.lists.eof && turns == count+2 {
+			if s.lists.eof && turns == count+s.turns() {
 				break
 			}
 			c.writeNdx(ndxDone)
@@ -68,8 +68,10 @@ func (s *session) send(args []string) {
 		c.writeVarlong(c.nread.Load(), 3)
 		c.writeVarlong(c.nwritten.Load(), 3)
 		c.writeVarlong(s.stats.totalSize, 3)
-		c.writeVarlong(s.stats.listBuild, 3)
-		c.writeVarlong(s.stats.listSend, 3)
+		if s.version >= versionItems {
+			c.writeVarlong(s.stats.listBuild, 3)
+			c.writeVarlong(s.stats.listSend, 3)
+		}
 	}
 	c.flush()
 	for {
@@ -121,7 +123,10 @@ func (s *session) answer(ndx int32, out tokenWriter) {
 	if e == nil {
 		failf(exitProtocol, "File-list index %d is not in the lists", ndx)
 	}
-	item := c.readShort()
+	item := itemTransfer
+	if s.version >= versionItems {
+		item = c.readShort()
+	}
 	basis := 0
 	if item&itemBasis != 0 {
 		basis = int(c.readByte())
@@ -137,7 +142,9 @@ func (s *session) answer(ndx int32, out tokenWriter) {
 	}
 	echo := func() {
 		c.writeNdx(ndx)
-		c.writeShort(item)
+		if s.version >= versionItems {
+			c.writeShort(item)
+		}
 		if item&itemBasis != 0 {
 			c.writeByte(byte(basis))
 		}
@@ -209,8 +216,12 @@ func (s *session) answer(ndx int32, out tokenWriter) {
 }
 
 // noSend tells the receiver that the file ndx does not come. The message goes
-// out after the data before it.
+// out after the data before it. Before version 29, the end of the turn tells
+// it.
 func (s *session) noSend(ndx int32) {
+	if s.version < versionItems {
+		return
+	}
 	s.conn.flush()
 	s.conn.post(msgNoSend, []byte{byte(ndx), byte(ndx >> 8), byte(ndx >> 16), byte(ndx >> 24)})
 	s.conn.flush()

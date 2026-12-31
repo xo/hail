@@ -327,3 +327,35 @@ func TestShellStatus(t *testing.T) {
 		}
 	}
 }
+
+// TestLastMessages makes sure that the input of the other side stays open until
+// it ends, and that the messages after the end of the transfer print.
+func TestLastMessages(t *testing.T) {
+	l := newLab(t)
+	if err := os.Mkdir(filepath.Join(l.dir, "src"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(l.dir, "src", "f"), []byte("f\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, version := range []string{"27", "28", "29", "32"} {
+		for _, args := range [][]string{{"src/", "host:" + l.path("dst")}, {"host:" + l.path("src/") + "/", "dst"}} {
+			args = append([]string{"-r", "--protocol=" + version, "-e", l.picky, "--rsync-path=" + filepath.ToSlash(l.hail)}, args...)
+			if a := l.run(l.hail, args...); a.status != 0 || a.out != "one more message\n" || a.err != "" {
+				t.Errorf("%q = %d\n%s%s", args, a.status, a.out, a.err)
+			}
+		}
+	}
+	// A status without a message says where it is from.
+	quiet := filepath.Join(l.dir, "quiet")
+	if runtime.GOOS == "windows" {
+		return
+	}
+	if err := os.WriteFile(quiet, []byte("#!/bin/sh\n"+l.shell+" \"$@\"\nexit 14\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	a := l.run(l.hail, "-r", "-e", quiet, "--rsync-path="+l.hail, "src/", "h:"+l.path("dst"))
+	if a.status != exitIPC || !strings.Contains(a.err, "ended with the status 14") {
+		t.Errorf("the status is %d, with %q", a.status, a.err)
+	}
+}

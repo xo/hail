@@ -4,6 +4,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"math"
 	"path"
 	"slices"
 	"strings"
@@ -231,7 +232,7 @@ func (w *walker) start(args []string) {
 func (w *walker) send(parent *entry) {
 	s := w.s
 	s.codec.finish(s.ioError.Load())
-	f := &flist{files: w.list, parent: parent}
+	f := &flist{files: w.list, parent: parent, plain: s.version < versionItems}
 	w.list = nil
 	f.arrange()
 	s.countAll(f)
@@ -525,6 +526,11 @@ func (w *walker) make(src *source, p string, st *stat, followed bool, link strin
 		e.size = 0
 		if e.isDevice() {
 			e.major, e.minor = splitDevice(st.rdev)
+			if s.version < versionFlags && s.sendsDevice(e) && st.rdev > math.MaxUint32 {
+				s.addIOError(ioGeneral)
+				s.fileError(exitPartial, nil, "skipping %s: protocol %d has no place for the number of the device", s.quoted(p), s.version)
+				return nil
+			}
 		}
 	}
 	if !s.server {

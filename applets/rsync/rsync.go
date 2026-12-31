@@ -1,6 +1,6 @@
 // Package rsync is the applet rsync. It copies trees of files between
 // directories and hosts, and sends only what changed. It speaks the versions
-// 29 to 32 of the protocol of rsync, in both directions, so that rsync can be
+// 27 to 32 of the protocol of rsync, in both directions, so that rsync can be
 // the other side.
 //
 // The code is written from the manual of rsync, from the public descriptions
@@ -364,6 +364,7 @@ func (s *session) clientRules() error {
 		if err := f.add("-p "+o.partialDir+"/", mergeMode{}); err != nil {
 			return err
 		}
+		f.rules[len(f.rules)-1].own = true
 	}
 	return nil
 }
@@ -374,6 +375,7 @@ func (s *session) addCVS() error {
 		if err := s.rules.add(":C", mergeMode{}); err != nil {
 			return err
 		}
+		s.rules.rules[len(s.rules.rules)-1].own = true
 	}
 	return s.rules.addCVS(s.o.cvs)
 }
@@ -401,12 +403,14 @@ func (s *session) sendRules() error {
 			return err
 		}
 	}
-	if !s.sender || s.o.prune || s.o.del {
-		for _, r := range s.rules.rules {
-			if text := r.wire(pickSide(!s.sender), s.o.delExcluded); text != "" {
-				s.conn.writeInt(int32(len(text)))
-				s.conn.writeString(text)
-			}
+	texts, err := s.ruleTexts()
+	if err != nil {
+		return err
+	}
+	if !s.sender || s.receiverReadsRules() {
+		for _, text := range texts {
+			s.conn.writeInt(int32(len(text)))
+			s.conn.writeString(text)
 		}
 		s.conn.writeInt(0)
 	}
@@ -416,12 +420,51 @@ func (s *session) sendRules() error {
 	return nil
 }
 
+// ruleTexts returns the rules for the other side.
+func (s *session) ruleTexts() ([]string, error) {
+	side := pickSide(!s.sender)
+	oldest := s.version < versionItems
+	if oldest && !s.sender {
+		// The rule "-C" of the user needs a modifier. Its list does not.
+		if err := s.rules.addCVS(false); err != nil {
+			return nil, err
+		}
+	}
+	var out []string
+	for _, r := range s.rules.rules {
+		text := ""
+		if oldest {
+			var err error
+			if text, err = r.oldWire(side, s.o.delExcluded); err != nil {
+				return nil, err
+			}
+		} else {
+			text = r.wire(side, s.o.delExcluded)
+		}
+		if text != "" {
+			out = append(out, text)
+		}
+	}
+	return out, nil
+}
+
+// receiverReadsRules reports whether a receiver gets rules. Before version 29,
+// it gets none with --delete-excluded.
+func (s *session) receiverReadsRules() bool {
+	return s.o.prune || s.o.del && (!s.o.delExcluded || s.version >= versionItems)
+}
+
 // maxRule is the longest rule on the wire.
 const maxRule = 8 << 10
 
 // readRulesOf reads the rules that a client sends.
 func (s *session) readRulesOf() error {
-	if s.sender || s.o.prune || s.o.del {
+	if s.sender || s.receiverReadsRules() {
+		m := mergeMode{}
+		if s.version < versionItems {
+			// A rule can have no sign, and has no modifier.
+			m.old = '-'
+		}
 		for {
 			n := s.conn.readInt()
 			if n == 0 {
@@ -430,7 +473,7 @@ func (s *session) readRulesOf() error {
 			if n < 0 || n > maxRule {
 				failf(exitStream, "overflow of a filter rule: %d", n)
 			}
-			if err := s.rules.add(s.conn.readString(int(n)), mergeMode{}); err != nil {
+			if err := s.rules.add(s.conn.readString(int(n)), m); err != nil {
 				return err
 			}
 			if len(s.rules.rules) > 1<<20 {
@@ -537,6 +580,13 @@ func (a *app) server() error {
 				s.conn.post(msgErrorExit, []byte{byte(e.code), 0, 0, 0})
 			}
 			_ = guard(s.conn.flush)
+			if s.version >= 31 && a.inv.Whole {
+				// The client can still write. It loses the messages when that
+				// fails, so its data is read until it ends.
+				stop := s.linger()
+				_, _ = io.Copy(io.Discard, s.conn.r)
+				stop()
+			}
 			return e
 		}
 		return err
@@ -593,8 +643,7 @@ func (s *session) guardTime() (stop func()) {
 				s.over(&exitError{code: exitTimeout, text: fmt.Sprintf("io timeout after %d seconds -- exiting", int(now.Sub(lastIn).Seconds()))})
 				return
 			case t > 0 && now.Sub(lastOut) >= t/2 && s.ready.Load():
-				s.conn.post(msgNoop, nil)
-				_ = guard(s.conn.flush)
+				_ = guard(s.conn.alive)
 			}
 		}
 	})
@@ -877,6 +926,7 @@ func (a *app) transfer(s *session, src []string, dest string) error {
 			_ = guard(func() {
 				s.conn.post(msgErrorExit, []byte{byte(e.code), 0, 0, 0})
 				s.conn.flush()
+				s.told = true
 			})
 			stop()
 		}
@@ -1067,8 +1117,9 @@ func (a *app) connect(to remotePlace, sender bool, src []string, dest string) er
 		err = guard(s.conn.flush)
 	}
 	if err == nil {
+		a.readRest(s, proc)
 		proc.Wait()
-	} else if !a.stop(proc, !asExit(err).closed) {
+	} else if !a.stop(proc, !asExit(err).closed && !s.told) {
 		return err
 	}
 	if perr := proc.Err(); perr != nil && a.ctx.Err() == nil {
@@ -1085,15 +1136,37 @@ func (a *app) connect(to remotePlace, sender bool, src []string, dest string) er
 		return err
 	}
 	if st != 0 {
+		if s.status.Load() == 0 && st != exitPartial && st != exitVanished && st != exitDelLimit {
+			// Nothing printed so far tells that something is wrong.
+			a.rep.problem(fmt.Sprintf("rsync: the transfer is complete, but the program on the other side ended with the status %d", st))
+		}
 		s.setStatus(st)
 	}
 	s.finishStats(a.begun)
 	return nil
 }
 
+// readRest reads the messages that come after the end of the transfer, until
+// the program p closes its output. The input of p stays open until then,
+// because the openrsync of macOS takes the end of its input for data that is
+// left, and ends with the status 14. A program that waits for the end gets it
+// after a while.
+func (a *app) readRest(s *session, p *sshrun.Proc) {
+	ctx, cancel := context.WithCancel(a.ctx)
+	task := applet.Go(func() {
+		if a.inv.Sleep(ctx, lingerTime) == nil || a.ctx.Err() != nil {
+			p.CloseInput()
+		}
+	})
+	_ = guard(s.conn.drain)
+	cancel()
+	_ = task.Wait()
+}
+
 // stop ends the program p, and reports whether it ended soon. A child of p can
 // hold the pipe for longer, and the run does not wait for it. With kill false,
-// p closed the connection, and has some time to end with its own status.
+// p closed the connection or was told to end, and has some time to end with its
+// own status.
 func (a *app) stop(p *sshrun.Proc, kill bool) bool {
 	if kill {
 		p.Kill()

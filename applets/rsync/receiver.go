@@ -5,6 +5,7 @@ import (
 	"io"
 	"io/fs"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -59,6 +60,11 @@ type receiver struct {
 	request *request
 	// before is a task that writes to the connection before the generator.
 	before *applet.Task
+	// turnsOver counts the turns that the generator ended. The mutex of lists
+	// guards it. twice is true when the other side ends each turn twice, and
+	// only the reader uses it.
+	turnsOver int
+	twice     bool
 }
 
 func newReceiver(s *session) *receiver {
@@ -188,7 +194,10 @@ func (r *receiver) readList(parent *entry) *flist {
 	if code != 0 {
 		s.addIOError(code)
 	}
-	f := &flist{files: files, parent: parent}
+	if s.version < versionFlags {
+		dropSingles(files)
+	}
+	f := &flist{files: files, parent: parent, plain: s.version < versionItems}
 	for _, e := range files {
 		if !s.server {
 			s.o.changeMode(e)
@@ -203,6 +212,20 @@ func (r *receiver) readList(parent *entry) *flist {
 	s.lists.add(f)
 	s.stats.listSize += s.conn.nread.Load() - before
 	return f
+}
+
+// dropSingles takes the files that are alone in their set out of it. Before
+// version 28, the list does not tell which files have more names.
+func dropSingles(files []*entry) {
+	n := map[int32]int{}
+	for _, e := range files {
+		n[e.group]++
+	}
+	for _, e := range files {
+		if n[e.group] == 1 {
+			e.group, e.first = -1, false
+		}
+	}
 }
 
 // prune marks the directories without files.
@@ -430,7 +453,11 @@ func (r *receiver) turn() bool {
 	l.phase++
 	phase, eof, count := l.phase, l.eof, l.gone+len(l.all)
 	left := len(l.all)
+	r.skipped(phase)
 	l.mu.Unlock()
+	if s.version < versionItems && !s.server {
+		r.skipTwice(phase)
+	}
 	if s.steps && left > 0 {
 		l.drop()
 	}
@@ -440,8 +467,8 @@ func (r *receiver) turn() bool {
 	if !eof && phase > count {
 		failf(exitStream, "the sender ended too early")
 	}
-	last := eof && phase == count+2
-	if !last {
+	last := eof && phase == count+s.turns()
+	if !last || s.version < versionItems {
 		l.mu.Lock()
 		l.cond.Broadcast()
 		l.mu.Unlock()
@@ -449,16 +476,63 @@ func (r *receiver) turn() bool {
 	return last
 }
 
+// skipped ends the jobs that the sender left out. Before version 30, a sender
+// that cannot read a file does not answer for it, but the end of a turn comes
+// after everything that the generator asked for in it. The caller holds the
+// mutex of the lists.
+func (r *receiver) skipped(phase int) {
+	if !r.s.conn.old {
+		return
+	}
+	var gone []int32
+	for ndx, j := range r.jobs {
+		if j.turn < phase {
+			gone = append(gone, ndx)
+		}
+	}
+	slices.Sort(gone)
+	for _, ndx := range gone {
+		// A second try has no use.
+		j := r.jobs[ndx]
+		delete(r.jobs, ndx)
+		j.redo = true
+		r.results = append(r.results, result{j, false})
+	}
+}
+
+// skipTwice reads the second end of the turn phase. The openrsync of OpenBSD
+// as a server ends each turn twice when the client knows a version above 27. It
+// writes both ends at once, and no other program does that, because the
+// generator waits for the end of the first turn before it ends the second.
+func (r *receiver) skipTwice(phase int) {
+	s := r.s
+	switch {
+	case s.announced != protocolLeast || s.o.protocol == protocolLeast:
+	case phase == 1:
+		r.twice = s.conn.skipDone()
+	case r.twice:
+		if n := s.conn.readNdx(); n != ndxDone {
+			failf(exitStream, "Invalid packet at end of run (%d)", n)
+		}
+	}
+}
+
 // end reads what follows the last turn.
 func (r *receiver) end() {
 	s := r.s
 	c, l := s.conn, s.lists
+	if s.version < versionItems && !s.server && c.ended() {
+		// openrsync sends the numbers only with -v.
+		return
+	}
 	if !s.server {
 		s.stats.sent = c.readVarlong(3)
 		s.stats.received = c.readVarlong(3)
 		s.stats.totalSize = c.readVarlong(3)
-		s.stats.listBuild = c.readVarlong(3)
-		s.stats.listSend = c.readVarlong(3)
+		if s.version >= versionItems {
+			s.stats.listBuild = c.readVarlong(3)
+			s.stats.listSend = c.readVarlong(3)
+		}
 	}
 	next := func() {
 		l.mu.Lock()
@@ -497,7 +571,10 @@ func (r *receiver) take(ndx int32) {
 	if f == nil {
 		failf(exitProtocol, "File-list index %d is not in the lists", ndx)
 	}
-	item := c.readShort()
+	item := itemTransfer
+	if s.version >= versionItems {
+		item = c.readShort()
+	}
 	if item&itemBasis != 0 {
 		// The generator told the reader of this process already.
 		_ = c.readByte()

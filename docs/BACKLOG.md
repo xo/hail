@@ -6710,8 +6710,6 @@ in, what is out and what differs.
 These parts are left:
 
 - The daemon (`--daemon`), and the options that APPLETS.md names as out.
-- The protocols 27 and 28. openrsync of OpenBSD speaks 27. They have no itemized changes, other flags in
-  the list and other rules for filters.
 - One goroutine reads the source, searches for blocks and computes the checksums. A second one can make
   a large file faster.
 
@@ -6835,3 +6833,26 @@ for a file of that name and fails. Found on 2026-12-30 with W340.
 
 On Windows, hail has no `/dev/urandom`, `/dev/random`, `/dev/zero` and `/dev/full`. Git Bash has them, and scripts
 read from them, as in `head -c 16 /dev/urandom`. Found on 2026-12-30 with W340.
+
+## W345. rsync with the protocols 27 and 28: Done
+
+Since 2026-12-30, `rsync` of hail also speaks 27 and 28, and so works with openrsync of OpenBSD 8.0, which
+knows only 27. "rsync" in [APPLETS.md](APPLETS.md) lists what these versions cannot carry.
+
+- A run on OpenBSD 8.0 and on macOS 15 copied trees between hail and the openrsync of the system, with each
+  of them as the client, in both directions. The pairs of W340 ran again over SSH, and hail passed as each side.
+- The native rsync 3.2.8 to 3.5.3 waits without an end when it receives from openrsync of OpenBSD. hail
+  does not.
+- `TestTrees` and `TestOptions` have twins for 27 and 28, which compare hail with rsync 3.5.3. `TestOpenrsync`
+  runs on a host that has openrsync.
+
+The work found four faults of hail with older versions, and repaired them:
+
+- hail closed the input of the other side as soon as it had the last data. openrsync of macOS takes that for a
+  lost connection, and ends with the status 14 and without a message. hail now reads until the other side ends
+  its output.
+- With 29, a list with a pipe, a device or a hard link was damaged when the user or the group of that file was not
+  that of the file before it. Both sides then waited without an end.
+- With 29, hail as the receiver waited without an end for a file that the sender could not read.
+- hail said nothing when the other side ended with an error of its own after a whole transfer. It now prints
+  that status.

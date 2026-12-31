@@ -31,6 +31,10 @@ type attack struct {
 	// what it prints.
 	status int
 	text   string
+	// openrsync makes the sender behave as the openrsync of OpenBSD. It speaks
+	// version 27, ends each turn twice, sends no numbers at the end, and fails
+	// when the end of the run comes too early.
+	openrsync bool
 }
 
 func dirEntry(name string) *entry {
@@ -71,36 +75,30 @@ var attacks = []attack{
 		s.conn.writeVarint(-1)
 	}, status: exitStream},
 	{name: "data of a file that nobody asked for", args: pull, list: []*entry{dirEntry("."), fileEntry("have")}, play: func(s *session) {
-		s.conn.writeNdx(1)
-		s.conn.writeShort(itemTransfer)
+		writeItem(s, 1, itemTransfer)
 		(&blockSums{}).writeHead(s.conn)
 	}, status: exitProtocol},
 	{name: "index out of the lists", args: pull, list: []*entry{dirEntry("."), fileEntry("one")}, play: func(s *session) {
-		s.conn.writeNdx(4000)
-		s.conn.writeShort(itemTransfer)
+		writeItem(s, 4000, itemTransfer)
 	}, status: exitProtocol},
 	{name: "literal without end", args: pull, list: []*entry{dirEntry("."), fileEntry("one")}, play: func(s *session) {
-		s.conn.writeNdx(wanted(s))
-		s.conn.writeShort(itemTransfer)
+		writeItem(s, wanted(s), itemTransfer)
 		(&blockSums{}).writeHead(s.conn)
 		s.conn.writeInt(math.MaxInt32)
 	}, status: exitStream},
 	{name: "block that is not there", args: pull, list: []*entry{dirEntry("."), fileEntry("one")}, play: func(s *session) {
-		s.conn.writeNdx(wanted(s))
-		s.conn.writeShort(itemTransfer)
+		writeItem(s, wanted(s), itemTransfer)
 		(&blockSums{}).writeHead(s.conn)
 		s.conn.writeInt(-77)
 	}, status: exitProtocol},
 	{name: "blocks of another size", args: pull, list: []*entry{dirEntry("."), fileEntry("one")}, play: func(s *session) {
-		s.conn.writeNdx(wanted(s))
-		s.conn.writeShort(itemTransfer)
+		writeItem(s, wanted(s), itemTransfer)
 		(&blockSums{count: math.MaxInt32, block: math.MaxInt32, strong: 16}).writeHead(s.conn)
 	}, status: exitProtocol},
 	{name: "wrong sum", args: pull, list: []*entry{dirEntry("."), fileEntry("one")}, play: func(s *session) {
 		for range 2 {
 			ndx := wanted(s)
-			s.conn.writeNdx(ndx)
-			s.conn.writeShort(itemTransfer)
+			writeItem(s, ndx, itemTransfer)
 			(&blockSums{}).writeHead(s.conn)
 			s.conn.writeInt(4)
 			s.conn.writeString("evil")
@@ -114,32 +112,45 @@ var attacks = []attack{
 		s.conn.flush()
 	}, status: exitStream, text: `a\#033[31mb\#007`},
 	{name: "too much block length", args: []string{"-r", "src/", "OTHER:dst"}, play: func(s *session) {
-		s.conn.writeNdx(1)
-		s.conn.writeShort(itemTransfer)
+		writeItem(s, 1, itemTransfer)
 		(&blockSums{count: 1, block: math.MaxInt32, strong: 2}).writeHead(s.conn)
 	}, status: exitProtocol},
 	{name: "too much length of a sum", args: []string{"-r", "src/", "OTHER:dst"}, play: func(s *session) {
-		s.conn.writeNdx(1)
-		s.conn.writeShort(itemTransfer)
+		writeItem(s, 1, itemTransfer)
 		(&blockSums{count: 1, block: 700, strong: 1 << 20}).writeHead(s.conn)
 	}, status: exitProtocol},
 	{name: "negative number of blocks", args: []string{"-r", "src/", "OTHER:dst"}, play: func(s *session) {
-		s.conn.writeNdx(1)
-		s.conn.writeShort(itemTransfer)
+		writeItem(s, 1, itemTransfer)
 		(&blockSums{count: -1, block: 700, strong: 2}).writeHead(s.conn)
 	}, status: exitProtocol},
 	{name: "request for a file outside the lists", args: []string{"-r", "src/", "OTHER:dst"}, play: func(s *session) {
-		s.conn.writeNdx(500)
-		s.conn.writeShort(itemTransfer)
+		writeItem(s, 500, itemTransfer)
 	}, status: exitProtocol},
 	{name: "request for a directory", args: []string{"-r", "src/", "OTHER:dst"}, play: func(s *session) {
-		s.conn.writeNdx(0)
-		s.conn.writeShort(itemTransfer)
+		writeItem(s, 0, itemTransfer)
 	}, status: exitProtocol},
+	{name: "an openrsync", args: append([]string{"-v"}, pull...), list: []*entry{dirEntry("."), fileEntry("one")}, text: "one", openrsync: true},
+	{name: "an openrsync without the file", args: []string{"-rlz", "OTHER:src/", "dst"}, list: []*entry{dirEntry("."), fileEntry("one")}, status: exitUnsupported, text: "Leave out -z", openrsync: true},
 	{name: "removal of a source", args: []string{"-r", "src/", "OTHER:dst"}, play: func(s *session) {
 		s.conn.post(msgSuccess, []byte{1, 0, 0, 0})
 		s.conn.flush()
 	}, status: exitStream},
+}
+
+// writeItem writes the item of the file ndx, and readItem reads one after its
+// index. Before version 29, an item is only the index.
+func writeItem(s *session, ndx int32, item int) {
+	s.conn.writeNdx(ndx)
+	if s.version >= versionItems {
+		s.conn.writeShort(item)
+	}
+}
+
+func readItem(s *session) int {
+	if s.version < versionItems {
+		return itemTransfer
+	}
+	return s.conn.readShort()
 }
 
 // wanted waits until the receiver asks for a file, and returns its index.
@@ -151,7 +162,7 @@ func wanted(s *session) int32 {
 			s.conn.flush()
 			continue
 		}
-		if s.conn.readShort()&itemTransfer != 0 {
+		if readItem(s)&itemTransfer != 0 {
 			readSumHead(s.conn).read(s.conn, s.transferSum.size)
 			return ndx
 		}
@@ -181,6 +192,9 @@ func evil(ctx context.Context, inv *applet.Invocation) applet.Result {
 	}
 	// Without the letters of the client, there is one list for all.
 	a.o.client = ""
+	if at.openrsync {
+		a.o.protocol = protocolLeast
+	}
 	s := a.session(a.o, inv.Stdin, inv.Stdout, a.o.sender)
 	err := guardAll(func() error {
 		s.handshake(true)
@@ -202,6 +216,9 @@ func evil(ctx context.Context, inv *applet.Invocation) applet.Result {
 			}
 			if at.list != nil {
 				s.codec.finish(0)
+				if s.conn.old {
+					s.conn.writeInt(0)
+				}
 			}
 		}
 		s.conn.flush()
@@ -214,19 +231,27 @@ func evil(ctx context.Context, inv *applet.Invocation) applet.Result {
 			return nil
 		}
 		turns := 0
+		done := func() {
+			s.conn.writeNdx(ndxDone)
+			if at.openrsync {
+				s.conn.mu.Lock()
+				s.conn.closeFrame()
+				s.conn.mu.Unlock()
+				s.conn.writeNdx(ndxDone)
+			}
+		}
 		for {
 			ndx := s.conn.readNdx()
 			if ndx == ndxDone {
-				if turns++; turns == 3 {
+				if turns++; turns == s.turns()+1 {
 					break
 				}
-				s.conn.writeNdx(ndxDone)
+				done()
 				s.conn.flush()
 				continue
 			}
-			item := s.conn.readShort()
-			s.conn.writeNdx(ndx)
-			s.conn.writeShort(item)
+			item := readItem(s)
+			writeItem(s, ndx, item)
 			if item&itemTransfer != 0 {
 				h := readSumHead(s.conn)
 				h.read(s.conn, s.transferSum.size)
@@ -234,14 +259,26 @@ func evil(ctx context.Context, inv *applet.Invocation) applet.Result {
 				s.conn.writeInt(4)
 				s.conn.writeString("evil")
 				s.conn.writeInt(0)
-				sum := s.transferSum.make()
+				sum := s.newSum()
 				_, _ = io.WriteString(sum, "evil")
 				s.conn.write(sum.Sum(nil))
 			}
 			s.conn.flush()
 		}
-		s.conn.writeNdx(ndxDone)
-		for range 5 {
+		done()
+		if at.openrsync {
+			s.conn.flush()
+			begun := time.Now()
+			if n := s.conn.readNdx(); n != ndxDone || time.Since(begun) < 20*time.Millisecond {
+				return fmt.Errorf("the end %d comes after %s", n, time.Since(begun))
+			}
+			return nil
+		}
+		numbers := 5
+		if s.version < versionItems {
+			numbers = 3
+		}
+		for range numbers {
 			s.conn.writeVarlong(1, 3)
 		}
 		s.conn.flush()
@@ -262,8 +299,17 @@ func evil(ctx context.Context, inv *applet.Invocation) applet.Result {
 // TestHostile runs hail against a side that attacks it. Nothing outside the
 // target changes, and hail ends with an error.
 func TestHostile(t *testing.T) {
+	for _, version := range []string{"32", "28", "27"} {
+		t.Run(version, func(t *testing.T) { hostile(t, version) })
+	}
+}
+
+func hostile(t *testing.T, version string) {
 	l := newLab(t)
 	for _, at := range attacks {
+		if at.openrsync && version != "32" {
+			continue
+		}
 		t.Run(at.name, func(t *testing.T) {
 			if runtime.GOOS == "windows" && strings.Contains(at.name, "link") {
 				t.Skip("a user of Windows cannot make links")
@@ -290,7 +336,7 @@ func TestHostile(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			args := []string{"-t", "-e", l.evil}
+			args := []string{"-t", "--protocol=" + version, "-e", l.evil}
 			for _, arg := range at.args {
 				args = append(args, strings.Replace(arg, "OTHER", strings.ReplaceAll(at.name, " ", "-"), 1))
 			}

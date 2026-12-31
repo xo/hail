@@ -290,6 +290,10 @@ func (s *session) itemized(e *entry, item int) string {
 	default:
 		c[1] = 'f'
 	}
+	if item&itemTransfer != 0 && s.version < versionItems {
+		// The other side does not tell what changes.
+		return string(c[:2]) + "?????????"
+	}
 	if item&itemNew != 0 {
 		return string(c[:2]) + "+++++++++"
 	}
@@ -479,11 +483,9 @@ func late(f string) bool {
 	return false
 }
 
-// item prints the item e when the options ask for it. m is nil for an item
-// without data. done is true after the data.
-func (s *session) item(e *entry, item int, target string, m *moved, done bool) {
+// logItem writes the item e to the log file.
+func (s *session) logItem(e *entry, item int, target string, m *moved, done bool) {
 	o := s.o
-	op := pick(s.sender, "send", "recv")
 	transfer := item&itemTransfer != 0
 	if s.rep.log != nil && (done || !transfer) && !o.dryRun {
 		f := s.o.logFormat
@@ -495,10 +497,19 @@ func (s *session) item(e *entry, item int, target string, m *moved, done bool) {
 				m = &moved{}
 			}
 			if f != "" {
-				s.rep.logged(s.format(f, e, item, target, op, m))
+				s.rep.logged(s.format(f, e, item, target, pick(s.sender, "send", "recv"), m))
 			}
 		}
 	}
+}
+
+// item prints the item e when the options ask for it. m is nil for an item
+// without data. done is true after the data.
+func (s *session) item(e *entry, item int, target string, m *moved, done bool) {
+	s.logItem(e, item, target, m, done)
+	o := s.o
+	op := pick(s.sender, "send", "recv")
+	transfer := item&itemTransfer != 0
 	if s.server || o.quiet || o.level(infoName) == 0 {
 		return
 	}
@@ -531,8 +542,42 @@ func (s *session) item(e *entry, item int, target string, m *moved, done bool) {
 	}
 }
 
+// ownItem prints an item that the generator does not send, before version 29. A
+// server sends it to the client as text. Without "%i" in the format, only the
+// names of what changes print, and the format counts for transfers alone.
+func (r *receiver) ownItem(e *entry, item int, target string) {
+	s, o := r.s, r.s.o
+	if !s.server && strings.Contains(o.format, "%i") {
+		s.item(e, item, target, nil, true)
+		return
+	}
+	s.logItem(e, item, target, nil, true)
+	level := o.verbose
+	if o.info.set[infoName] > 0 {
+		level = o.info.set[infoName] - 1
+	} else if o.progress {
+		level = max(level, 1)
+	}
+	changed := item&itemLocal != 0
+	if e.isDir() {
+		// A new directory counts only when its time or its mode changes after
+		// that.
+		changed = item&itemSignificant&^itemNew != 0 ||
+			item&itemNew != 0 && (s.keepsTime(e) || o.perms && e.mode&modeBits != e.mode&0o777&^r.umask|0o700)
+	}
+	if o.quiet || level == 0 || !changed {
+		return
+	}
+	text := s.format("%n%L", e, item, target, "recv", &moved{})
+	if s.server {
+		s.tell(msgInfo, text)
+		return
+	}
+	s.rep.show(text)
+}
+
 // deleted prints that the receiver deleted name, which ends with "/" for a
-// directory.
+// directory. Before version 29, a server sends the line as text.
 func (s *session) deleted(name string) {
 	e := &entry{mode: typeFile}
 	if n, ok := strings.CutSuffix(name, "/"); ok {
@@ -543,14 +588,18 @@ func (s *session) deleted(name string) {
 	if s.rep.log != nil && !s.o.dryRun && !(s.o.hasLogFormat && s.o.logFormat == "") && (!hidden || !s.sender) {
 		s.rep.logged(s.format("*deleting   %n", e, 0, "", "del.", &moved{}))
 	}
+	show := s.rep.show
+	if s.server {
+		show = func(text string) { s.tell(msgInfo, text) }
+	}
 	switch {
-	case s.server, hidden:
+	case s.server && s.version >= versionItems, hidden:
 	case s.o.hasFormat && strings.Contains(s.o.format, "%i"):
-		s.rep.show("*deleting   " + s.format("%n", e, 0, "", "del.", &moved{}))
+		show("*deleting   " + s.format("%n", e, 0, "", "del.", &moved{}))
 	case s.o.hasFormat && strings.Contains(s.o.format, "%o"):
-		s.rep.show(s.format(s.o.format, e, 0, "", "del.", &moved{}))
+		show(s.format(s.o.format, e, 0, "", "del.", &moved{}))
 	default:
-		s.rep.show("deleting " + s.format("%n", e, 0, "", "del.", &moved{}))
+		show("deleting " + s.format("%n", e, 0, "", "del.", &moved{}))
 	}
 }
 
@@ -769,7 +818,9 @@ func (s *session) summary(start time.Time) {
 	if level >= 2 {
 		// A blank line sets the numbers apart.
 		fmt.Fprintf(&b, "\nNumber of files: %s\n", st.files.text(g, h))
-		fmt.Fprintf(&b, "Number of created files: %s\n", st.created.text(g, h))
+		if s.version >= versionItems {
+			fmt.Fprintf(&b, "Number of created files: %s\n", st.created.text(g, h))
+		}
 		if s.version >= 31 {
 			fmt.Fprintf(&b, "Number of deleted files: %s\n", st.deleted.text(g, h))
 		}

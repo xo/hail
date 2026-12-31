@@ -593,7 +593,7 @@ func (r *receiver) changes(v *view, pl place, e *entry, st *stat) (int, *extrasO
 	if s.o.atimes && !e.isDir() && !e.isLink() && st.atime.sec != e.atime.sec {
 		item |= itemAtime
 	}
-	if !e.isLink() && r.wantMode(e, st) != st.mode&modeBits {
+	if (!e.isLink() || vfs.LinkModes && s.o.perms) && r.wantMode(e, st) != st.mode&modeBits {
 		item |= itemPerms
 	}
 	uid, gid := r.wantIDs(e)
@@ -772,6 +772,11 @@ func (r *receiver) apply(v *view, pl place, e *entry, old *stat, times bool) boo
 			}
 		}
 	}
+	if e.isLink() && vfs.LinkModes && r.s.o.perms && e.mode&modeBits != st.mode&modeBits {
+		if err := vfs.ChmodLink(d, base, fileMode(e.mode&modeBits)); err != nil && !errors.Is(err, errors.ErrUnsupported) {
+			bad(err, "permissions of")
+		}
+	}
 	if times {
 		r.setTimes(d, base, e, func(err error) { bad(err, "times on") })
 	}
@@ -940,6 +945,10 @@ func (r *receiver) deleteIn(dir string, has func(p string) bool) {
 		return
 	}
 	names, err := d.ReadDir()
+	if s.o.dryRun && errors.Is(err, fs.ErrNotExist) {
+		// The run would make the directory, so it holds nothing to delete.
+		return
+	}
 	if err != nil {
 		s.fileError(exitPartial, err, "opendir %s failed", r.gen.quoted(place{inTarget, dir}))
 		return
@@ -1085,7 +1094,7 @@ func (r *receiver) deleteAt(p string, dir bool, depth int, tell bool) bool {
 // tellDeleted prints or sends the name of a deleted file.
 func (r *receiver) tellDeleted(p string, dir bool) {
 	s := r.s
-	if s.server {
+	if s.server && s.version >= versionItems {
 		s.conn.post(msgDeleted, []byte(p+pick(dir, "\x00", "")))
 	}
 	s.deleted(p + pick(dir, "/", ""))

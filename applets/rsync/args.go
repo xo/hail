@@ -136,8 +136,13 @@ func (o *options) serverArgs(sender bool) []string {
 		add(true, "--append")
 	}
 	if o.del {
-		when := map[int]string{deleteBefore: "--delete-before", deleteDuring: "--delete-during", deleteDelay: "--delete-delay", deleteAfter: "--delete-after"}
-		add(!o.delExcluded || o.delWhen != deleteDuring, when[o.delWhen])
+		when := map[int]string{deleteBefore: "--delete-before", deleteDuring: "--delete-during", deleteDelay: "--delete-delay", deleteAfter: "--delete-after"}[o.delWhen]
+		if o.delAny {
+			// The version tells the other side when. openrsync knows no other
+			// option.
+			when = "--delete"
+		}
+		add(!o.delExcluded || !o.delAny && o.delWhen != deleteDuring, when)
 		add(o.delExcluded, "--delete-excluded")
 	}
 	add(o.force, "--force")

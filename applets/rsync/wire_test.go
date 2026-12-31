@@ -2,9 +2,11 @@ package rsync
 
 import (
 	"bytes"
+	"encoding/binary"
 	"io"
 	"math"
 	"math/rand/v2"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -197,18 +199,190 @@ func TestList(t *testing.T) {
 	}
 }
 
+// oldSession returns a session of the version version, which is before 30.
+func oldSession(version int, data []byte, w io.Writer) *session {
+	s := memSession(data, w)
+	s.version, s.conn.old = version, true
+	s.conn.oldest = version < versionItems
+	return s
+}
+
+// TestOldList writes a list and reads it again with the versions before 30.
+// The owner of a device and of a hard link differs from the one before.
+func TestOldList(t *testing.T) {
+	for _, version := range []int{27, 28, 29} {
+		var out bytes.Buffer
+		s := oldSession(version, nil, &out)
+		o := s.o
+		for _, p := range []*bool{&o.links, &o.owner, &o.group, &o.devices, &o.specials, &o.perms, &o.times, &o.hardLinks, &o.checksum} {
+			*p = true
+		}
+		sum := strings.Repeat("s", s.fileSum.size)
+		late := stamp{sec: math.MaxUint32}
+		if version > 28 {
+			late = stamp{sec: -5}
+		}
+		want := []*entry{
+			{name: ".", mode: typeDir | 0o755, group: -1, size: 100},
+			{name: "a", mode: typeFile | 0o644, group: -1, size: 1 << 40, uid: 1000, gid: 7, mtime: stamp{sec: math.MaxInt32}, sum: sum},
+			{name: "a" + strings.Repeat("b", 300), mode: typeFile | 0o644, group: -1, uid: 1000, gid: 8, mtime: late, sum: sum},
+			{name: "c", mode: typeChar | 0o600, group: -1, gid: 9, major: 8, minor: 3},
+			{name: "e", mode: typeChar | 0o600, group: -1, major: 8, minor: 3},
+			{name: "f", mode: typeBlock | 0o600, group: -1, major: 200, minor: 65648},
+			{name: "l", mode: typeLink | 0o777, link: "to/ü", size: 5, group: -1, mtime: stamp{sec: 5}},
+			{name: "p", mode: typeFifo | 0o644, group: -1, mtime: stamp{sec: 5}},
+			{dir: "q", name: "x", mode: typeFile | 0o600, group: -1, uid: 5, gid: 5, mtime: stamp{sec: 5}, sum: sum},
+			{dir: "q", name: "y", mode: typeDir | 0o700, group: -1, mtime: stamp{sec: 5}},
+		}
+		w := newListCodec(s)
+		w.begin(0)
+		for i, e := range want {
+			w.write(e, [2]uint64{1 << 33, uint64(i)}, 2)
+		}
+		w.finish(0)
+		s.conn.flush()
+		r := oldSession(version, out.Bytes(), nil)
+		*r.o = *o
+		var got []*entry
+		if err := guard(func() { got, _ = newListCodec(r).readList("", true) }); err != nil {
+			t.Fatalf("version %d: %v", version, err)
+		}
+		if len(got) != len(want) || r.conn.taken() != int64(out.Len()) {
+			t.Fatalf("version %d: %d entries come back out of %d bytes of %d", version, len(got), r.conn.taken(), out.Len())
+		}
+		for i, w := range want {
+			g := got[i]
+			if g.path() != w.path() || g.mode != w.mode || g.size != w.size || g.uid != w.uid || g.gid != w.gid || g.mtime != w.mtime || g.link != w.link || g.major != w.major || g.minor != w.minor || g.sum != w.sum {
+				t.Errorf("version %d: %+v comes back as %+v", version, w, g)
+			}
+		}
+	}
+}
+
+// TestNoNumber writes a list of files whose numbers the system does not tell.
+// They must not come back as names of one file.
+func TestNoNumber(t *testing.T) {
+	for _, version := range []int{27, 28, 29} {
+		var out bytes.Buffer
+		s := oldSession(version, nil, &out)
+		s.o.hardLinks = true
+		w := newListCodec(s)
+		w.begin(0)
+		for _, name := range []string{"a", "b", "c"} {
+			w.write(&entry{name: name, mode: typeFile | 0o644, group: -1}, [2]uint64{7, 0}, 0)
+		}
+		w.finish(0)
+		s.conn.flush()
+		r := oldSession(version, out.Bytes(), nil)
+		*r.o = *s.o
+		var got []*entry
+		if err := guard(func() { got, _ = newListCodec(r).readList("", true) }); err != nil {
+			t.Fatalf("version %d: %v", version, err)
+		}
+		dropSingles(got)
+		for _, e := range got {
+			if len(got) != 3 || e.group >= 0 {
+				t.Errorf("version %d: %s of %d files is in the set %d", version, e.name, len(got), e.group)
+			}
+		}
+	}
+}
+
+// TestOldOrder sorts a list as the versions before 29 do. A directory stays
+// when a file has the same name.
+func TestOldOrder(t *testing.T) {
+	l := &flist{plain: true}
+	for _, name := range []string{"b", "a/x", "a.c", "a", "b", "a-b", "."} {
+		dir, base := splitEntry(name)
+		l.files = append(l.files, &entry{dir: dir, name: base, mode: typeFile | 0o644})
+	}
+	l.files = append(l.files, &entry{name: "a", mode: typeDir | 0o755})
+	l.arrange()
+	var got []string
+	for _, e := range l.files {
+		if !e.dup {
+			got = append(got, e.path())
+		}
+		if e.path() == "a" && e.dup == e.isDir() {
+			t.Error("the file takes the place of the directory")
+		}
+	}
+	if want := ". a a-b a.c a/x b"; strings.Join(got, " ") != want {
+		t.Errorf("the order is %q, and must be %q", got, want)
+	}
+}
+
+// TestOldMessages makes sure that no message is larger than what openrsync can
+// read, and that a frame without data says that the side is alive.
+func TestOldMessages(t *testing.T) {
+	var out bytes.Buffer
+	c := newConn(nil, &out)
+	c.old, c.oldest, c.most, c.muxOut = true, true, maxOldMessage, true
+	text := strings.Repeat("0123456789", 256)
+	c.post(msgInfo, []byte(text))
+	c.alive()
+	var got strings.Builder
+	last := -1
+	for b := out.Bytes(); len(b) > 0; {
+		head := binary.LittleEndian.Uint32(b)
+		if last = int(head & 0xffffff); last > maxOldMessage {
+			t.Fatalf("a message has %d bytes", last)
+		}
+		if tag := int(head>>24) - msgBase; tag != msgInfo && (tag != msgData || last != 0) {
+			t.Errorf("the message has the tag %d", tag)
+		}
+		got.Write(b[4 : 4+last])
+		b = b[4+last:]
+	}
+	if got.String() != text || last != 0 {
+		t.Errorf("the messages hold %q, and the last one has %d bytes", got.String(), last)
+	}
+}
+
+// TestSkipDone reads the second end of a turn only when it is there as a frame
+// of its own.
+func TestSkipDone(t *testing.T) {
+	end := []byte{4, 0, 0, msgBase, 0xff, 0xff, 0xff, 0xff}
+	for _, tt := range []struct {
+		name string
+		next []byte
+		want bool
+	}{
+		{"a second end", end, true},
+		{"nothing", nil, false},
+		{"a part of an end", end[:7], false},
+		{"an index", []byte{4, 0, 0, msgBase, 1, 0, 0, 0}, false},
+		{"more in the frame", append([]byte{8, 0, 0, msgBase}, "\xff\xff\xff\xffmore"...), false},
+	} {
+		s := oldSession(27, append(slices.Clone(end), tt.next...), nil)
+		s.conn.muxIn = true
+		s.ready.Store(true)
+		if err := guard(func() {
+			if got := s.conn.readNdx(); got != ndxDone {
+				t.Errorf("%s: the first index is %d", tt.name, got)
+			}
+			if got := s.conn.skipDone(); got != tt.want {
+				t.Errorf("%s: the result is %t", tt.name, got)
+			}
+		}); err != nil {
+			t.Errorf("%s: %v", tt.name, err)
+		}
+	}
+}
+
 // FuzzConn reads numbers and heads of blocks from any data.
 func FuzzConn(f *testing.F) {
 	f.Add(false, []byte{1, 2, 3, 4, 5, 6, 7, 8, 0xff, 0xff, 0xff, 0xff, 0xff})
 	f.Add(true, []byte{5, 0, 0, 7, 1, 2, 3, 4, 5, 3, 0, 0, 9, 'a', 'b', '\n', 4, 0, 0, 93, 1, 0, 0, 0})
 	f.Add(true, []byte{1, 0, 0, 7, 0, 4, 0, 0, 108, 0, 0, 0, 0})
+	f.Add(true, []byte{4, 0, 0, 7, 0xff, 0xff, 0xff, 0xff, 4, 0, 0, 7, 0xff, 0xff, 0xff, 0xff})
 	f.Fuzz(func(_ *testing.T, mux bool, data []byte) {
 		s := memSession(data, io.Discard)
 		s.conn.muxIn = mux
 		s.ready.Store(true)
 		_ = guard(func() {
 			for i := 0; ; i++ {
-				switch i % 7 {
+				switch i % 9 {
 				case 0:
 					s.conn.readVarint()
 				case 1:
@@ -224,6 +398,10 @@ func FuzzConn(f *testing.F) {
 					s.conn.readLine()
 				case 6:
 					s.conn.readCount("", 1000)
+				case 7:
+					s.conn.skipDone()
+				case 8:
+					s.conn.ended()
 				}
 			}
 		})
@@ -236,6 +414,8 @@ func FuzzList(f *testing.F) {
 	f.Add(uint16(0), []byte{0x19, 1, 'a', 5, 0, 0, 0, 1, 2, 3, 4, 0xa4, 0x81, 0, 0, 0})
 	f.Add(uint16(0xffff), []byte{0x19, 1, 'a', 5, 0, 0, 0, 1, 2, 3, 4, 0xa4, 0x81, 0, 0, 1, 2, 0, 0})
 	f.Add(uint16(0x1f), []byte{0x18, 6, '.', '.', '/', 'e', 't', 'c', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
+	f.Add(uint16(0xdfff), []byte{0x10, 1, 'a', 5, 0, 0, 0, 1, 2, 3, 4, 0xa4, 0x81, 0, 0, 0})
+	f.Add(uint16(0xffff), []byte{0x14, 1, 'c', 5, 0, 0, 0, 1, 2, 3, 4, 0xa4, 0x21, 0, 0, 3, 8, 0, 0, 0})
 	f.Fuzz(func(t *testing.T, bits uint16, data []byte) {
 		s := memSession(data, io.Discard)
 		o := s.o
@@ -246,13 +426,17 @@ func FuzzList(f *testing.F) {
 			s.can = canVarintFlags | canSafeList | canID0Names
 		}
 		s.steps = bits>>13&1 != 0
-		s.conn.old = bits>>14&1 != 0
+		if s.conn.old = bits>>14&1 != 0; s.conn.old && bits>>15&1 != 0 {
+			// The version is 27 or 28.
+			s.version = 28 - int(bits>>13&1)
+			s.conn.oldest = true
+		}
 		_ = guard(func() {
 			c := newListCodec(s)
 			for first := true; ; first = false {
 				c.begin(0)
 				list, _ := c.readList("d", first)
-				l := &flist{files: list}
+				l := &flist{files: list, plain: s.version < versionItems}
 				l.arrange()
 				for _, e := range list {
 					p := "/" + e.path() + "/"

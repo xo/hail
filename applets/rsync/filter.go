@@ -44,6 +44,8 @@ type rule struct {
 	merge *merge
 	// cvs is true for the rule "-C", which stands for the list of CVS.
 	cvs bool
+	// own is true for a rule that an option gives, and not the user.
+	own bool
 }
 
 // mergeMode says how a file of rules reads.
@@ -695,6 +697,7 @@ func (f *filters) addCVS(last bool) error {
 						out = nil
 						continue
 					}
+					r.own = true
 					out = append(out, r)
 				}
 			}
@@ -765,4 +768,23 @@ func (r *rule) wire(side int, delExcluded bool) string {
 	put(r.sides&sideReceiver != 0, 'r')
 	put(r.perishable, 'p')
 	return b.String() + " " + r.text
+}
+
+// oldWire returns the text of the rule r for the side side before version 29.
+// There, a rule has a sign and a pattern, and nothing more.
+func (r *rule) oldWire(side int, delExcluded bool) (string, error) {
+	// A receiver reads no rules with --delete-excluded.
+	unread := delExcluded && side == sideReceiver
+	switch {
+	case r.sides != 0 && r.sides&side == 0, r.sides == 0 && unread && r.merge == nil:
+		return "", nil
+	case r.merge != nil && r.own:
+		// The other side knows the files of -C, and the list of CVS follows.
+		return "", nil
+	case r.merge != nil, r.cvs, r.absolute, r.negate, r.xattr, r.perishable && !r.own, unread:
+		return "", &exitError{code: exitProtocol, text: "filter rules are too modern for remote rsync: " + r.wire(side, false)}
+	case r.include:
+		return "+ " + r.text, nil
+	}
+	return "- " + r.text, nil
 }

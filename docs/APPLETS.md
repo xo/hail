@@ -379,7 +379,7 @@ that W203 to W211, W231, W260, W262 to W264, W290, W294, W295, W325 to W327, W33
 | `7z` | 3 | 7-Zip 26.06, with a reader and a writer of `.7z` of its own (W206). |
 | `rar`, `unrar` | 3 | RAR 7.30 of RARLAB, on `github.com/xo/magic/compress/rar` (W213). |
 | `ssh`, `sshd`, `scp`, `sftp`, `sftp-server`, `ssh-keygen`, `ssh-agent`, `ssh-add` | 3 | OpenSSH 10.6p2, on `golang.org/x/crypto/ssh`. "The programs of SSH" below says what is in and what is out (W207 to W209). |
-| `rsync` | 3 | rsync 3.5.3, as code of hail, for the protocols 29 to 32. "rsync" below says what is in and what is out (W334). |
+| `rsync` | 3 | rsync 3.5.3, as code of hail, for the protocols 27 to 32. "rsync" below says what is in and what is out (W334). |
 | `cygpath` | 2 | On Windows only, for the scripts of Git Bash (D74, W211). |
 | `gzcat` | 2 | The name of `zcat` on macOS and the BSD systems. "Compressors" below says what differs there (W231). |
 | `shasum` | 1 | The program of the Perl module Digest::SHA, on the digests and the check of `sha256sum`. "shasum" below says what differs (W231). |
@@ -4137,14 +4137,38 @@ in memory after the applet clears it.
 ### rsync
 
 `rsync` copies trees between directories and hosts, and sends only what changed (W334). It is code of
-hail, and follows rsync 3.5.3. It speaks the protocols 29 to 32. rsync 3.5.3 also speaks 33, and
+hail, and follows rsync 3.5.3. It speaks the protocols 27 to 32. rsync 3.5.3 also speaks 33, and
 both sides then use 32.
 
 Protocol 29 is that of rsync 2.6.4 to 2.6.9, and of openrsync, the `/usr/bin/rsync` of macOS. It has no
-ACLs, no extended attributes, no times below a second and no lists in steps, and its checksum is MD4. A
-program that speaks only an older protocol, such as openrsync of OpenBSD, ends with a message. When
+ACLs, no extended attributes, no times below a second and no lists in steps, and its checksum is MD4. When
 openrsync of macOS is the receiver, `--delete-excluded` works with `--delete-before`, and not alone or
 with `--delete`. rsync 3.5.3 fails with it in the same way.
+
+Protocol 28 is that of rsync 2.6.1 to 2.6.3, and 27 is that of rsync 2.6.0 and of openrsync of
+OpenBSD (W345). They can carry less than 29. `--protocol=27` and `--protocol=28` ask for them:
+
+- Two or more of `--compare-dest`, `--copy-dest` and `--link-dest`, one of them with `--inplace`, and
+  `--prune-empty-dirs` give an error, as in the reference. With 27, so does `--atimes`.
+- A receiver on the other side takes only plain filter rules. hail refuses a push with any other rule, such
+  as those of `-F` or one with the modifier `/` or `!`.
+- An item of `-i` says nothing about a file that the other side has to update. It shows `?` for each part.
+- A time has 32 bits without a sign. So a time before 1970 comes out as one after 2038.
+
+openrsync of OpenBSD differs from rsync, and hail allows for it as the client:
+
+- openrsync ignores `-z` in the arguments and then sends data that is not compressed. hail refuses `-z` when
+  the other side knows no version above 27, and says so.
+- openrsync knows few options. It ends with its usage for `-H`, `-S`, `-c`, `--inplace` and `--partial`,
+  among others.
+- openrsync as the server that sends reads the filter rules only after it made its list, so `--exclude` has no
+  effect there. hail then refuses the list, as rsync 3.5.3 does.
+- openrsync as the receiver ends when a directory of the source cannot be read, or when a source is not
+  there. As the sender, it ends at the first file that it cannot read. hail prints its message.
+- openrsync as the receiver crashes with `--delete` when a name in the source sorts before `.`, such as one that
+  starts with a space, `!`, `#` or `-`. It does so with itself, too.
+- openrsync as the sender fails when the end of the run comes too early. hail waits 0.1 seconds before
+  it.
 
 hail can be each side: the client, the server of `rsync --server`, the sender and the receiver. It
 reaches the other host with the program `ssh` of `PATH`, or with that of `-e`. It is also the client of a
@@ -5698,7 +5722,8 @@ When the tests run:
   under the GPL, and from the documents of the formats. Their code was not read. entr is under the ISC license,
   and `applets/entr` follows its rules without a copy of its code (W337).
 - `rsync` comes from the manual of rsync, and from what two of its programs send to each other. rsync is
-  under version 3 of the GPL, and its code was not read. No code comes from openrsync. xxHash in
+  under version 3 of the GPL, and its code was not read. openrsync is under the ISC license. Its source and
+  its description of the protocol were read for the versions 27 to 29, and no code comes from it. xxHash in
   `applets/internal/xxh` is written from its specification (W334).
 - `tput`, `tset`, `tabs`, `tic`, `toe`, `infocmp` and `applets/internal/ttyset` follow the code of ncurses,
   and `internal/terminals` holds entries of its database (W325). ncurses is under a license of the

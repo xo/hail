@@ -297,7 +297,7 @@ func (a *app) greet(s *session, d *daemonInfo, paths []string) (done bool, err e
 	if version == 0 {
 		return false, &exitError{code: exitStart, text: "the daemon sent " + s.quoted(line) + " in place of a greeting"}
 	}
-	s.version = min(version, o.protocol)
+	s.version, s.announced = min(version, o.protocol), version
 	digest := digests[3]
 	var before []byte
 	if len(fields) == 1 && s.version < 30 {
