@@ -278,7 +278,7 @@ func (c *connection) direct(ctx context.Context, nc ssh.NewChannel) {
 
 // fromHome returns the path p of the client, relative to the home directory.
 func (s *server) fromHome(p string) string {
-	if strings.HasPrefix(p, "/") {
+	if vfs.IsAbs(p) {
 		return p
 	}
 	return s.me.Home + "/" + p
@@ -422,7 +422,7 @@ func (c *connection) join(conn net.Conn, kind string, payload []byte) {
 func (c *connection) agent(ctx context.Context) (string, func(), error) {
 	inv := c.s.inv
 	tmp := inv.Env.Get("TMPDIR")
-	if !strings.HasPrefix(tmp, "/") {
+	if !vfs.IsAbs(tmp) {
 		tmp = "/tmp"
 	}
 	var b [8]byte

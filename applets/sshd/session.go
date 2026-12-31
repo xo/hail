@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"path"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -243,12 +244,30 @@ func (s *server) argv(command string, service bool) (argv []string, arg0 string,
 	if command == "" {
 		return []string{shell}, "-" + name, true
 	}
+	if runtime.GOOS == "windows" && hail != "" && strings.HasPrefix(command, "scp ") {
+		// PATH can find scp.exe of Windows, which ends with an error as the
+		// other side of scp -O.
+		return []string{shell, "-O", "hailapplets", "-c", command}, name, true
+	}
 	return []string{shell, "-c", command}, name, true
 }
 
-// shell returns the shell of the user in the database of users.
+// ownSession returns the attributes of a program that runs apart from the
+// server. Windows has groups of processes, and no sessions.
+func ownSession() applet.ProcAttr {
+	if runtime.GOOS == "windows" {
+		return applet.ProcAttr{NewGroup: true}
+	}
+	return applet.ProcAttr{Setsid: true}
+}
+
+// shell returns the shell of the user in the database of users. Windows has no
+// shell there, so it is the sh of PATH.
 func (s *server) shell() string {
-	if s.me.Shell == "" {
+	switch {
+	case s.me.Shell == "" && runtime.GOOS == "windows":
+		return "sh"
+	case s.me.Shell == "":
 		return "/bin/sh"
 	}
 	return s.me.Shell
@@ -258,6 +277,14 @@ func (s *server) shell() string {
 // system programs, which the BSD systems and some Linux systems keep apart
 // from /usr/bin. FreeBSD has cat and ls only in /bin.
 const defaultPath = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+// windowsNames holds the variables of the server that a session on Windows gets.
+// Many programs of Windows do not start without the first ones, and no fixed
+// PATH finds the programs there. None of them holds a secret.
+var windowsNames = []string{
+	"SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "COMSPEC", "PATHEXT", "PATH", "TEMP", "TMP", "USERPROFILE", "APPDATA",
+	"LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE", "OS",
+}
 
 // environ returns the environment of the program. It starts empty, so that
 // no variable of the server reaches a client.
@@ -273,6 +300,13 @@ func (s *session) environ() *vars {
 	env.set("LOGNAME", me.Name)
 	env.set("HOME", me.Home)
 	env.set("PATH", defaultPath)
+	if runtime.GOOS == "windows" {
+		for _, name := range windowsNames {
+			if v, ok := c.s.inv.Env.Lookup(name); ok {
+				env.set(name, v)
+			}
+		}
+	}
 	env.set("SHELL", shell)
 	if tz, ok := c.s.inv.Env.Lookup("TZ"); ok {
 		env.set("TZ", tz)
@@ -341,8 +375,10 @@ func (s *session) run(ctx context.Context, argv []string, arg0 string, env []str
 	}
 	res := applet.Exit(127)
 	if r, ok := srv.inv.Runner.(applet.AttrRunner); ok {
+		attr := ownSession()
+		attr.Signals, attr.Arg0 = s.signals, arg0
 		var err error
-		res, err = r.RunAttr(ctx, &child, argv, applet.ProcAttr{Setsid: true, Signals: s.signals, Arg0: arg0})
+		res, err = r.RunAttr(ctx, &child, argv, attr)
 		if err != nil {
 			srv.logf(levelError, "starting %s: %s", argv[0], applet.ErrorText(err))
 			_, _ = io.WriteString(child.Stderr, argv[0]+": "+applet.ErrorText(err)+"\n")

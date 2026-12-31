@@ -148,7 +148,9 @@ func detach(ctx context.Context, inv *applet.Invocation) applet.Result {
 	defer null.Close()
 	child.Stdin, child.Stdout, child.Stderr = null, null, null
 	argv := append([]string{inv.Hail(), "--applet=sshd", "-D"}, inv.Args[1:]...)
-	res, err := r.RunAttr(ctx, &child, argv, applet.ProcAttr{Setsid: true, Fork: true, Detach: true, Arg0: "hail"})
+	attr := ownSession()
+	attr.Fork, attr.Detach, attr.Arg0 = true, true, "hail"
+	res, err := r.RunAttr(ctx, &child, argv, attr)
 	if err != nil {
 		fmt.Fprintf(inv.Stderr, "%s: %s\r\n", inv.Hail(), applet.ErrorText(err))
 		return applet.Exit(statusError)

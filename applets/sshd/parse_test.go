@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/ed25519"
 	"io"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -115,6 +116,25 @@ func TestStartups(t *testing.T) {
 	for _, v := range []string{"", "0", "x", "1:2", "5:30:4", "1:0:2", "1:101:2", "-1"} {
 		if _, _, _, ok := parseStartups(v); ok {
 			t.Errorf("parseStartups(%q) is valid", v)
+		}
+	}
+}
+
+// TestKeysFile checks which paths of AuthorizedKeysFile start at the home
+// directory.
+func TestKeysFile(t *testing.T) {
+	s := &server{me: &account{Name: "u", UID: 7, Home: "/home/u"}}
+	tests := map[string]string{
+		".ssh/keys":      "/home/u/.ssh/keys",
+		"/etc/keys/%u":   "/etc/keys/u",
+		"%h/x/../k%U%%y": "/home/u/k7%y",
+	}
+	if runtime.GOOS == "windows" {
+		tests["C:/keys/%u"] = "C:/keys/u"
+	}
+	for in, want := range tests {
+		if got := s.keysFile(in); got != want {
+			t.Errorf("%s: got %q, want %q", in, got, want)
 		}
 	}
 }

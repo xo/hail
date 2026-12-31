@@ -6834,6 +6834,23 @@ for a file of that name and fails. Found on 2026-12-30 with W340.
 On Windows, hail has no `/dev/urandom`, `/dev/random`, `/dev/zero` and `/dev/full`. Git Bash has them, and scripts
 read from them, as in `head -c 16 /dev/urandom`. Found on 2026-12-30 with W340.
 
+## W343. sshd on Windows: Done
+
+The maintainer chose on 2026-12-30 that `sshd` runs on Windows too. It serves the user that runs it, as on
+the other systems. "sshd" in [APPLETS.md](APPLETS.md) says what differs there. The tests of `applets/sshd`
+run on Windows with the shell of Git for Windows.
+
+- A client of `scp -O` starts `scp` on the server. hail then runs its own `scp`, because `scp.exe` ends with
+  an error there.
+- `StrictModes` can check the rights of `authorized_keys` when `vfs` reads the lists of access of
+  Windows. This is left for later.
+
+## W344. ssh-agent in the background on Windows
+
+On Windows, `ssh-agent` without `-D` ends with "starting a session: unsupported operation". It starts itself
+again in a new session of Unix, which Windows does not have. `ssh-agent -k` also needs a way to end a
+process in order there. Found on 2026-12-30 with W343.
+
 ## W345. rsync with the protocols 27 and 28: Done
 
 Since 2026-12-30, `rsync` of hail also speaks 27 and 28, and so works with openrsync of OpenBSD 8.0, which

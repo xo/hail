@@ -418,7 +418,7 @@ func (s *server) keysFile(v string) string {
 		}
 	}
 	p := b.String()
-	if !strings.HasPrefix(p, "/") {
+	if !vfs.IsAbs(p) {
 		p = s.me.Home + "/" + p
 	}
 	return path.Clean(p)

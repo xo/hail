@@ -4062,8 +4062,13 @@ user in. Started from hail, its sessions run in hail:
 runs the shell of the user, and needs `-D`, because it cannot start itself
 again.
 
-- `sshd` does not run on Windows, which has no IDs of Unix. `ssh`, `scp` and
-  `sftp` do.
+- On Windows, `StrictModes` checks nothing, because hail does not read the
+  rights of a file there. Make sure that no other user can change
+  `authorized_keys`, and that no other user can read the key of the host.
+  A session gets `PATH` and the other variables that programs of Windows
+  need from the server. At the end of the server, a program of a session ends
+  at once, because Windows has no SIGHUP. A standalone binary runs the `sh` of
+  `PATH` (W343).
 - `sshd` refuses a request for a terminal. So `ssh HOST` from a terminal
   fails, and `ssh -T HOST` and `ssh HOST COMMAND` work (W214).
 - `PermitRootLogin` is `no` by default. OpenSSH has `prohibit-password`.

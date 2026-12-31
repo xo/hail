@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -38,8 +39,12 @@ func TestSession(t *testing.T) {
 		if data, err := os.ReadFile(filepath.Join(e.home, "late")); err != nil || string(data) != "late" {
 			t.Errorf("late holds %q, %v", data, err)
 		}
-		run(e, "", "-o", "SendEnv=LC_TEST", target, "echo $LC_TEST $FROM $USER $LOGNAME $HOME $PATH $SHELL [$SECRET] $PWD").
-			want(t, 0, "sent config me me "+e.home+" "+defaultPath+" /bin/sh [] "+e.home+"\n", "")
+		run(e, "", "-o", "SendEnv=LC_TEST", target, "echo $LC_TEST $FROM $USER $LOGNAME [$SECRET]").want(t, 0, "sent config me me []\n", "")
+		if runtime.GOOS != "windows" {
+			// The shell of Git shows each path in another form, and PATH is that
+			// of the server there.
+			run(e, "", target, "echo $HOME $PATH $SHELL $PWD").want(t, 0, e.home+" "+defaultPath+" /bin/sh "+e.home+"\n", "")
+		}
 		run(e, "", target, "echo ${SSH_CLIENT% * *} $SSH_CONNECTION | cut -d' ' -f1,2,4,5").want(t, 0, fmt.Sprintf("127.0.0.1 127.0.0.1 127.0.0.1 %d\n", e.port), "")
 		big := strings.Repeat("0123456789abcdef", 1<<17)
 		if r := run(e, big, target, "cat"); r.status != 0 || r.stdout != big {
@@ -63,9 +68,27 @@ func TestHail(t *testing.T) {
 	// The program of the test shows its name and its arguments.
 	e.hail = e.write("hail", "#!/bin/sh\necho \"$@\"; echo $SHELL\n", 0o700)
 	e.start("Subsystem sftp internal-sftp -l INFO")
-	hailSSH(e, "", target, "echo a  b").want(t, 0, "-c echo a  b\n"+e.hail+"\n", "")
-	hailSSH(e, "", "-T", target).want(t, 0, "\n"+e.hail+"\n", "")
-	hailSSH(e, "", "-s", target, "sftp").want(t, 0, "--applet=sftp-server -l INFO\n"+e.hail+"\n", "")
+	for _, c := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{target, "echo a  b"}, "-c echo a  b"},
+		{[]string{"-T", target}, ""},
+		{[]string{"-s", target, "sftp"}, "--applet=sftp-server -l INFO"},
+	} {
+		got := hailSSH(e, "", c.args...)
+		first, shell, _ := strings.Cut(got.stdout, "\n")
+		// The shell of Git shows the path in another form.
+		if got.status != 0 || first != c.want || shell != e.hail+"\n" && (runtime.GOOS != "windows" || !strings.HasSuffix(shell, "/.ssh/hail\n")) {
+			t.Errorf("%q: %+v, want %q", c.args, got, c.want)
+		}
+	}
+	if runtime.GOOS == "windows" {
+		// PATH can find scp.exe, which fails as the other side of scp -O.
+		if got := hailSSH(e, "", target, "scp -t x"); !strings.HasPrefix(got.stdout, "-O hailapplets -c scp -t x\n") {
+			t.Errorf("scp: %+v", got)
+		}
+	}
 	s := &server{inv: &applet.Invocation{Self: []string{"/x/hail", "--applet=sshd"}}}
 	if argv, arg0, ok := s.argv("", false); !ok || len(argv) != 1 || arg0 != "-hail" {
 		t.Errorf("login shell %q, %q, %t", argv, arg0, ok)
@@ -108,6 +131,9 @@ func TestAuthorizedKeys(t *testing.T) {
 		run(e, "", "root@127.0.0.1", "echo in").want(t, 255, "", "root@127.0.0.1: Permission denied (publickey).")
 		if !strings.Contains(e.log.String(), "Invalid user other from 127.0.0.1") {
 			t.Errorf("log %q", e.log)
+		}
+		if runtime.GOOS == "windows" {
+			return
 		}
 		// The modes of the files.
 		for _, c := range []struct {
@@ -310,8 +336,12 @@ func TestForward(t *testing.T) {
 func TestAgentForward(t *testing.T) {
 	e := newEnv(t)
 	e.start()
-	list := `test -S "$SSH_AUTH_SOCK" && ls -ld "${SSH_AUTH_SOCK%/*}" | cut -c1-10`
-	hailSSH(e, "", "-A", target, list).want(t, 0, "drwx------\n", "")
+	list, want := `test -S "$SSH_AUTH_SOCK" && ls -ld "${SSH_AUTH_SOCK%/*}" | cut -c1-10`, "drwx------\n"
+	if runtime.GOOS == "windows" {
+		// The shell of Git does not know a socket of Windows, or its mode.
+		list, want = `test -n "$SSH_AUTH_SOCK" && ls "${SSH_AUTH_SOCK%/*}" | wc -l`, "1\n"
+	}
+	hailSSH(e, "", "-A", target, list).want(t, 0, want, "")
 	hailSSH(e, "", target, list).want(t, 1, "", "")
 	// The client can end before the server removed the folder.
 	var dirs []string
@@ -374,16 +404,18 @@ func TestLimits(t *testing.T) {
 // read, and that the end of the server gives the status of a signal.
 func TestHostKey(t *testing.T) {
 	e := newEnv(t)
-	if err := os.Chmod(e.path("host"), 0o640); err != nil {
-		t.Fatal(err)
+	if runtime.GOOS != "windows" {
+		if err := os.Chmod(e.path("host"), 0o640); err != nil {
+			t.Fatal(err)
+		}
+		stderr := &lockedBuffer{}
+		res := SSHD.Run(t.Context(), e.invocation(strings.NewReader(""), io.Discard, stderr, nil, "sshd", "-D", "-f", "none", "-h", e.path("host")))
+		if res.Status != 1 || !strings.Contains(stderr.String(), "UNPROTECTED") {
+			t.Errorf("status %d, stderr %q", res.Status, stderr)
+		}
 	}
 	stderr := &lockedBuffer{}
-	res := SSHD.Run(t.Context(), e.invocation(strings.NewReader(""), io.Discard, stderr, nil, "sshd", "-D", "-f", "none", "-h", e.path("host")))
-	if res.Status != 1 || !strings.Contains(stderr.String(), "UNPROTECTED") {
-		t.Errorf("status %d, stderr %q", res.Status, stderr)
-	}
-	stderr = &lockedBuffer{}
-	res = SSHD.Run(t.Context(), e.invocation(strings.NewReader(""), io.Discard, stderr, nil, "sshd", "-Z"))
+	res := SSHD.Run(t.Context(), e.invocation(strings.NewReader(""), io.Discard, stderr, nil, "sshd", "-Z"))
 	if res.Status != 1 || !strings.HasPrefix(stderr.String(), "unknown option -- Z\r\n") || !strings.HasSuffix(stderr.String(), usageText) {
 		t.Errorf("status %d, stderr %q", res.Status, stderr)
 	}
@@ -413,7 +445,10 @@ func TestEnd(t *testing.T) {
 	if r := <-done; r.status != 255 {
 		t.Errorf("status %d, stderr %q", r.status, r.stderr)
 	}
-	if data, err := os.ReadFile(filepath.Join(e.home, "hup")); err != nil || string(data) != "hup\n" {
+	// Windows has no SIGHUP, and the program ends at once.
+	if data, err := os.ReadFile(filepath.Join(e.home, "hup")); runtime.GOOS == "windows" {
+		t.Logf("hup holds %q", data)
+	} else if err != nil || string(data) != "hup\n" {
 		t.Errorf("the program got no SIGHUP: %q, %v", data, err)
 	}
 	e.port = freePort(t)
@@ -445,6 +480,9 @@ func TestEnd(t *testing.T) {
 // SIGHUP. The statuses are those of sshd of OpenSSH 10.6p2. That one starts
 // again after SIGHUP, and leaves the file after SIGINT.
 func TestSignal(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no signals for another process")
+	}
 	for _, tt := range []struct {
 		name   string
 		sig    syscall.Signal

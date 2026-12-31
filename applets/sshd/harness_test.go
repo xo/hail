@@ -40,8 +40,28 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
+// gitTools is the folder of sh and the other programs of Unix in Git for
+// Windows. The tests use them there.
+const gitTools = `C:\Program Files\Git\usr\bin`
+
+// testShell returns the shell of the user of the tests.
+func testShell() string {
+	if runtime.GOOS == "windows" {
+		return vfs.HostMSYS().Shell(gitTools) + "/sh.exe"
+	}
+	return "/bin/sh"
+}
+
+// testPath returns the PATH of the tests, which finds the programs of Unix.
+func testPath() string {
+	if runtime.GOOS == "windows" {
+		return gitTools + ";" + os.Getenv("PATH")
+	}
+	return os.Getenv("PATH")
+}
+
 // homeUsers is the database of users of the system, in which every user is
-// "me" with the shell /bin/sh and a home directory of the test, so that no
+// "me" with the shell testShell and a home directory of the test, so that no
 // test touches the real ~/.ssh.
 type homeUsers struct {
 	applet.Users
@@ -54,7 +74,7 @@ func (u homeUsers) IDs() (applet.IDs, error) {
 }
 
 func (u homeUsers) LookupUser(string, int, bool) (applet.User, error) {
-	return applet.User{Name: "me", UID: u.uid, GID: u.uid, Home: u.home, Shell: "/bin/sh"}, nil
+	return applet.User{Name: "me", UID: u.uid, GID: u.uid, Home: u.home, Shell: testShell()}, nil
 }
 
 func (u homeUsers) LookupGroup(string, int, bool) (applet.Group, error) {
@@ -103,7 +123,11 @@ type env struct {
 // authorized_keys holds.
 func newEnv(t *testing.T) *env {
 	t.Helper()
-	if !slices.Contains([]string{"linux", "darwin", "dragonfly", "freebsd", "netbsd", "openbsd"}, runtime.GOOS) {
+	if runtime.GOOS == "windows" {
+		if _, err := os.Stat(gitTools); err != nil {
+			t.Skip("the test needs the shell of Git for Windows")
+		}
+	} else if !slices.Contains([]string{"linux", "darwin", "dragonfly", "freebsd", "netbsd", "openbsd"}, runtime.GOOS) {
 		t.Skip("the test needs the users and the modes of Unix")
 	}
 	e := &env{t: t, home: t.TempDir(), uid: os.Getuid(), log: &lockedBuffer{}}
@@ -206,7 +230,7 @@ func (e *env) invocation(stdin io.Reader, stdout, stderr io.Writer, vars []strin
 	host.Users = homeUsers{home: e.home, uid: e.uid}
 	return &applet.Invocation{
 		Args: args, Stdin: stdin, Stdout: stdout, Stderr: stderr, FS: vfs.OS(), Dir: e.home,
-		Env:   append(applet.Environ{"LC_ALL=C", "SECRET=server", "PATH=" + os.Getenv("PATH"), "TMPDIR=" + e.home}, vars...),
+		Env:   append(applet.Environ{"LC_ALL=C", "SECRET=server", "PATH=" + testPath(), "TMPDIR=" + e.home}, append(systemVars(), vars...)...),
 		Umask: 0o22, Host: host, Runner: &applet.ProcessRunner{Umask: 0o22, Starter: self}, Applet: args[0],
 		Self: e.selfOf(args[0]),
 	}
@@ -263,6 +287,18 @@ type result struct {
 	stdout, stderr string
 }
 
+// systemVars returns the variables without which a program of Windows does not
+// start.
+func systemVars() []string {
+	var out []string
+	for _, name := range []string{"SYSTEMROOT", "COMSPEC", "PATHEXT", "USERPROFILE", "TEMP", "TMP"} {
+		if v := os.Getenv(name); v != "" && runtime.GOOS == "windows" {
+			out = append(out, name+"="+v)
+		}
+	}
+	return out
+}
+
 // client runs a client of SSH with the flags of e and args.
 type client func(e *env, stdin string, args ...string) result
 
@@ -292,6 +328,9 @@ func hailSSH(e *env, stdin string, args ...string) result {
 // openSSH runs ssh of OpenSSH. The test skips without it.
 func openSSH(e *env, stdin string, args ...string) result {
 	e.t.Helper()
+	if runtime.GOOS == "windows" {
+		e.t.Skip("ssh.exe never ends with the pipes of os/exec (W340)")
+	}
 	bin, err := exec.LookPath("ssh")
 	if err != nil {
 		e.t.Skip("no ssh of OpenSSH")
@@ -309,7 +348,7 @@ func openSSH(e *env, stdin string, args ...string) result {
 	defer in.Close()
 	stdout, stderr := &lockedBuffer{}, &lockedBuffer{}
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = in, stdout, stderr
-	cmd.Env = []string{"LC_ALL=C", "LC_TEST=sent", "HOME=" + e.home, "PATH=" + os.Getenv("PATH")}
+	cmd.Env = append(systemVars(), "LC_ALL=C", "LC_TEST=sent", "HOME="+e.home, "PATH="+os.Getenv("PATH"))
 	cmd.WaitDelay = time.Second
 	_ = cmd.Run()
 	if ctx.Err() != nil {
