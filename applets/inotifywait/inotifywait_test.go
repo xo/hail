@@ -329,6 +329,8 @@ func TestTimeoutOfNoise(t *testing.T) {
 	j.start(true, "-t", "10", "--exclude", "x", "d")
 	id, _, err := w.WaitWatch("d", 1, bound)
 	j.must(err)
+	// The time of -t starts after the message that start waits for.
+	j.must(w.WaitWaits(1, bound))
 	c.move(11 * time.Second)
 	w.Send(applet.WatchEvent{ID: id, Mask: applet.WatchModify, Name: "x"})
 	j.end(2)
