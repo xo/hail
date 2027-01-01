@@ -11,6 +11,7 @@ import (
 	"github.com/xo/hail/env"
 	"github.com/xo/hail/internal/ownexe"
 	"github.com/xo/hail/interp"
+	"github.com/xo/hail/proc"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/rline"
 )
@@ -65,6 +66,9 @@ type host struct {
 	// signals is true when hail receives the signals of the system. A
 	// host page has none, and gives Ctrl-C through its console.
 	signals bool
+	// setID is true when the real and effective IDs of the process differ
+	// (D56).
+	setID bool
 	// started, when it is set, gets the shell after hail makes it, before
 	// the startup files run.
 	started func(*interp.Shell)
@@ -84,6 +88,7 @@ func osHost() *host {
 		ns:        vfs.OS(),
 		configDir: env.Dir,
 		signals:   true,
+		setID:     proc.SetID(),
 	}
 	if exe, err := ownexe.Path(); err == nil {
 		h.exe = exe

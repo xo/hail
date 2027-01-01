@@ -1649,6 +1649,35 @@ unshare --map-root-user --mount sh -c 'mount -t tmpfs tmpfs /tmp && go test ./gu
 On 2026-12-26 a test of tmux deleted the `/tmp` of its user, because a cleanup read
 a variable that had changed.
 
+## Checking the rights of a user
+
+hail must give no user more rights than GNU bash and the GNU programs give (D56). Run this
+after a change to the start-up of hail, to its environment or to a wrapper such as `env`:
+
+```bash
+contrib/privileges.sh
+```
+
+The script needs podman and about one minute. It needs no root. The first run also fetches
+packages of Ubuntu and builds bash, which takes some minutes. It starts one container with
+bash, and one in which hail stands for bash, `sh` and every program that it has as an applet.
+In both, a user with a hostile environment runs 162 cases, such as `sudo -E`, `su -c` and a
+forced command of sshd.
+
+The last line gives the result. A line `HOLE` names a case in which something of the user ran
+as root under hail, and not under bash. A line `DIFF` names a case whose answers differ, with
+the lines of bash after `-` and those of hail after `+`. Give the path of another hail for
+Linux as the argument to test that one.
+
+Two tests of `go test` belong to this. `TestPrivilegedAsBash` in `app` compares the start-up
+with bash in a user namespace, and needs `unshare`, `setpriv` and a range of IDs in
+`/etc/subuid`. `TestDropIDs` in `proc` needs root:
+
+```bash
+go test -c -o /var/tmp/proc.test ./proc
+unshare --user --map-root-user --map-auto -- /var/tmp/proc.test -test.run TestDropIDs -test.v
+```
+
 ## Running the tests of turtle
 
 charmbracelet/turtle is a set of Unix programs in Go. `internal/turtle` runs

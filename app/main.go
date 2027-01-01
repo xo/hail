@@ -20,6 +20,7 @@ import (
 
 	"github.com/xo/hail/applet"
 	"github.com/xo/hail/interp"
+	"github.com/xo/hail/proc"
 	"github.com/xo/hail/repl"
 	"github.com/xo/hail/vfs"
 	"github.com/xo/ox"
@@ -89,6 +90,18 @@ func (cl *cmdline) set(name string, on bool) {
 	if name == "errexit" {
 		cl.errexit = on
 	}
+}
+
+// privileged reports whether the command line leaves the option privileged
+// on, as -p does.
+func (cl *cmdline) privileged() bool {
+	on := false
+	for _, o := range cl.options {
+		if o.name == "privileged" && !o.shopt {
+			on = o.on
+		}
+	}
+	return on
 }
 
 // listOptions adds to the listing the options of set -o, or of shopt with
@@ -166,6 +179,19 @@ func (e *optionNameError) Error() string {
 // restrictions of a shell once they are on.
 var errUnrestrict = errors.New("a restricted shell stays restricted")
 
+// dropIDs sets the effective IDs of the process to its real IDs, when they
+// differ. When it cannot, it ends the process with a message that starts with
+// name. bash prints the error and goes on.
+func dropIDs(name string) {
+	if !proc.SetID() {
+		return
+	}
+	if err := proc.DropIDs(); err != nil {
+		fmt.Fprintf(os.Stderr, "%s: %v\n", name, err)
+		os.Exit(1)
+	}
+}
+
 // run runs hail with the command line, the environment and the files of
 // the host h, and returns its exit status.
 func run(h *host) int {
@@ -179,6 +205,16 @@ func run(h *host) int {
 	if err != nil {
 		_, _ = io.WriteString(h.stdout, cl.listing.String())
 		return badOption(h.stderr, name, argv, cl, err)
+	}
+	// Without -p, a shell whose real and effective IDs differ gives up the
+	// effective ones before it reads anything, as bash does (D56).
+	privileged := cl.privileged()
+	if h.setID && !privileged {
+		dropIDs(name)
+	}
+	if h.signals {
+		// The directory is that of the process, and not of a host page.
+		vfs.HoldDir()
 	}
 	switch {
 	case otx.Bool(ctx, "version"):
@@ -227,6 +263,7 @@ func run(h *host) int {
 	// start after the startup files, as in bash (D39).
 	restricted := cl.restricted || restrictedName(name)
 	cfg.Restricted = restricted
+	cfg.Privileged = privileged || h.setID
 	if shellName(name) != "" {
 		// Under the names bash and sh, a login shell runs ~/.bash_logout as
 		// it ends, as bash does under both names (D19).
@@ -265,6 +302,7 @@ func run(h *host) int {
 		name:  name,
 		shell: shellName(name),
 		login: strings.HasPrefix(name, "-") || cl.login,
+		skip:  h.setID,
 		// bash is interactive with -i, or when it reads commands from
 		// standard input and both standard input and standard error are
 		// terminals. A terminal that the host gives is one too.

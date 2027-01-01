@@ -90,6 +90,11 @@ type Config struct {
 	// shopt restricted_shell is on. Shell.Restrict turns the restrictions
 	// on, which a caller does after the startup files, as bash does.
 	Restricted bool
+	// Privileged is true when the shell does not trust its environment: it
+	// starts with -p, or its real and effective IDs differed when it started
+	// (D56). It takes no function from the environment, and no option from
+	// SHELLOPTS and BASHOPTS, as bash does.
+	Privileged bool
 	// BashHelp is true when help and --help of a builtin give the texts of
 	// GNU bash, in a build with the tag gnubash that holds them (D38). Any
 	// other shell gives the short texts of hail.
@@ -382,6 +387,10 @@ type Shell struct {
 	// envOpts holds the values of SHELLOPTS and BASHOPTS that the
 	// environment gave, by name, for ImportOptions.
 	envOpts map[string]string
+	// ignoreOff is true when GLOBIGNORE has its value from the environment, or
+	// got it while the shell was privileged. As in bash, that value then
+	// changes nothing, even after set +p.
+	ignoreOff bool
 	// readLazy holds the names of lazyArrays that a script read.
 	readLazy map[string]bool
 	// cmdTemp is the scope of the assignments before the simple command
@@ -551,6 +560,7 @@ func New(cfg Config) *Shell {
 	s.logoutFile, s.bashHelp = cfg.LogoutFile, cfg.BashHelp
 	s.initApplets(cfg)
 	s.opts.shopt["restricted_shell"] = cfg.Restricted
+	s.ignoreOff = true
 	s.initVars(cfg)
 	s.initDynamicVars()
 	s.initArrays(cfg.Script)
@@ -598,9 +608,9 @@ func (l *lockedWriter) Write(p []byte) (int, error) {
 // initVars sets the variables that bash sets when it starts.
 func (s *Shell) initVars(cfg Config) {
 	for _, kv := range cfg.Env {
-		// A restricted shell takes no function from the environment, as
-		// bash does. The children still get the variable.
-		if name, value, ok := strings.Cut(kv, "="); ok && !cfg.Restricted && s.importFunc(name, value) {
+		// A restricted or privileged shell takes no function from the
+		// environment, as bash does. The children still get the variable.
+		if name, value, ok := strings.Cut(kv, "="); ok && !cfg.Restricted && !cfg.Privileged && s.importFunc(name, value) {
 			continue
 		}
 		name, value, ok := splitAssignmentPlain(kv)
@@ -622,9 +632,9 @@ func (s *Shell) initVars(cfg Config) {
 			// (D36, msys.go).
 			value = msysImport(s.fam.msys, s.dir, name, value)
 		}
-		if (name == "SHELLOPTS" || name == "BASHOPTS") && !cfg.Restricted {
+		if (name == "SHELLOPTS" || name == "BASHOPTS") && !cfg.Restricted && !cfg.Privileged {
 			// bash takes the options that they name as it starts. A
-			// restricted shell takes none.
+			// restricted or privileged shell takes none.
 			if s.envOpts == nil {
 				s.envOpts = make(map[string]string)
 			}
@@ -667,6 +677,11 @@ func (s *Shell) initVars(cfg Config) {
 		if _, ok := s.vars.get(p[0]); !ok {
 			s.setVar(p[0], p[1])
 		}
+	}
+	if ids, ok := s.ids(); ok && ids.EUID == 0 {
+		// A shell of root takes no PS4 from the environment, as in bash,
+		// because a command substitution in it runs for each line of set -x.
+		s.setVar("PS4", "+ ")
 	}
 	s.setVar("PPID", strconv.Itoa(os.Getppid()))
 	if _, ok := s.vars.get("PATH"); !ok {

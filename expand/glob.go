@@ -101,7 +101,7 @@ func (x *expander) glob(f field) ([]string, error) {
 	if sort, ok := cfg.Env.Param("GLOBSORT"); ok {
 		gc.Sort = sort
 	}
-	if ignore, ok := cfg.Env.Param("GLOBIGNORE"); ok && ignore != "" {
+	if ignore, ok := cfg.Env.Param("GLOBIGNORE"); ok && ignore != "" && !cfg.NoGlobIgnore {
 		gc.Ignore = splitIgnore(ignore, cfg.ExtGlob)
 		gc.DotGlob = true
 	}

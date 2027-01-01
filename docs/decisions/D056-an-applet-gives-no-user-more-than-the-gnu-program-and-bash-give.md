@@ -20,9 +20,9 @@ hole. A danger that GNU and bash have too, such as `sudo find . -exec
   user IDs or group IDs differ and `-p` is not given, hail sets the
   effective IDs to the real IDs before it reads anything. It then ignores
   `ENV`, `BASH_ENV`, `SHELLOPTS`, `BASHOPTS`, `CDPATH`, `GLOBIGNORE` and the
-  functions of the environment, as bash does. hail does none of this on
-  2026-12-06. W110 adds it, and a build for embedded use, in which hail is
-  `/bin/sh`, waits for W110.
+  functions of the environment, as bash does. W110 added it on 2027-01-01.
+  hail v0.5.0 and older versions do none of this, so they must not be
+  `/bin/sh` on a system with set-user-ID programs.
 - The Go runtime reads `GODEBUG`, `GOTRACEBACK`, `GOGC`, `GOMAXPROCS` and
   `GOMEMLIMIT` before `main`, so hail cannot ignore them after it starts.
   hail removes those variables by one new start of itself when it starts
@@ -78,6 +78,33 @@ hole. A danger that GNU and bash have too, such as `sudo find . -exec
   Otherwise the guest ships as a binary of its own.
 - CI runs `govulncheck`. Every fetched suite and source has a pinned
   checksum, and runs as code that is not trusted, in a container.
+
+## What bash does in the privileged mode
+
+W110 compared hail with bash 5.3.20 on 2027-01-01. The manual of bash says less
+than bash does:
+
+- When the IDs differ, bash reads no startup file at all, even with `-p`. With
+  `-p` and equal IDs, it reads `~/.bashrc` and the profile files, and ignores `ENV`
+  and `BASH_ENV`.
+- `cd` ignores `CDPATH` only while the option `privileged` is on. After a start
+  without `-p`, bash uses the value of the environment. It gives the user nothing,
+  because the shell has the rights of the user by then.
+- `GLOBIGNORE` has no effect when it gets its value while the option is on.
+- A shell of root never takes `PS4` from the environment, in any mode.
+- `set +p` sets the effective IDs to the real ones.
+
+hail does the same, with two differences. When the system refuses the change of the IDs,
+hail ends with status 1, and bash goes on. `set +p` in a subshell changes the whole shell,
+because a subshell of hail is no process (D7).
+
+Linux keeps the IDs for each thread. A build by Go changes them on every thread through
+the package `syscall`. A build by TinyGo calls `setresuid` and `setresgid` of the C
+library that TinyGo links into every program, which needs no cgo.
+
+An applet under its own name keeps its effective IDs, as the GNU program does. So a copy
+of hail must never have the set-user-ID bit, as bash must not: with `-p`, each of them
+gives the user a shell with the rights of its owner.
 
 ## The tests
 

@@ -830,6 +830,13 @@ func (s *Shell) runScriptFile(path string, args []string) int {
 		s.errorf("%s: cannot execute binary file: Exec format error", args[0])
 		return 126
 	}
+	if proc.SetID() && s.self != "" && proc.CanStart {
+		// In a shell with -p and other effective IDs, bash starts again for the
+		// script without -p. It gives up the effective IDs, and takes nothing
+		// of the user from the environment (D56). Only a process of its own can
+		// do that.
+		return s.start(s.self, append([]string{"bash", path}, args[1:]...))
+	}
 	shlvl, _ := s.vars.get("SHLVL")
 	bash, _ := s.vars.get("BASH")
 	version, _ := s.vars.get("HAIL_VERSION")
@@ -865,6 +872,13 @@ func (s *Shell) runScriptFile(path string, args []string) int {
 	// The new shell runs the applets of s, with the options of a new
 	// shell that is not interactive.
 	child.shareApplets(s)
+	child.ImportOptions()
 	defer child.close()
+	if v, ok := child.vars.get("BASH_ENV"); ok && v != "" && !child.opts.on("posix") && !child.opts.on("privileged") {
+		// bash reads the file of BASH_ENV again for the script.
+		if file, err := child.ExpandString(v); err == nil && file != "" && child.SourceFile(file) {
+			return child.Finish()
+		}
+	}
 	return child.RunString(string(data))
 }

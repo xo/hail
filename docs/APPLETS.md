@@ -5619,7 +5619,7 @@ through hail:
 | Path | Example | What prevents it |
 | --- | --- | --- |
 | The starter | `sudo ls --hail-starter -- /bin/sh` under a rule for `ls` | The name of the applet comes first, the request comes on a pipe, and the starter checks its parent (D48, D56). |
-| hail as `/bin/sh` | A set-user-ID program calls `system(3)`, and the user exported a function `BASH_FUNC_cp%%` | The privileged mode of bash (W110). hail lacks it on 2026-12-06. |
+| hail as `/bin/sh` | A set-user-ID program calls `system(3)`, and the user exported a function `BASH_FUNC_cp%%` | The privileged mode of bash (W110), which hail has after v0.5.0. |
 | The Go runtime | `sudo -E` with `GOTRACEBACK=crash`, or a weak `env_reset` | A new start without those variables in privileged mode and as root, and `env_reset` under sudo (W117). |
 | Configuration | `HOME` or `XDG_CONFIG_HOME` that the user chose, under `sudo -E` | An applet under its own name reads no `config.yaml`, no `HAIL_*` and no option of `shopt`. hail nano reads only its section of `config.yaml`, which gives no more than its flags, and never quotes the file (D58). |
 | Dispatch | A link on a file system mounted `noexec`, a file with capabilities, or a file that SELinux or AppArmor treats in another way | The applet runs only when the kernel runs the file with no change of rights or rules. |

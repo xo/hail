@@ -109,6 +109,8 @@ type Config struct {
 	NoUnset bool
 	// NoGlob turns off filename expansion, as set -f does.
 	NoGlob bool
+	// NoGlobIgnore keeps GLOBIGNORE without effect, as in a privileged shell.
+	NoGlobIgnore bool
 	// NoBrace turns off brace expansion, as set +B does.
 	NoBrace bool
 	// Options are the options of the parser of words.

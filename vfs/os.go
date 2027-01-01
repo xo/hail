@@ -147,6 +147,9 @@ func (f *osFS) path(op, name string) (string, error) {
 		if strings.IndexByte(name, 0) >= 0 {
 			return "", &fs.PathError{Op: op, Path: name, Err: fs.ErrInvalid}
 		}
+		if p, ok := fromHeldDir(name); ok {
+			return p, nil
+		}
 		return f.root + name, nil
 	}
 	// Localize rejects a name that Windows reads in another way, such as

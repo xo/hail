@@ -55,6 +55,7 @@ every other agent read the same rules. Edit this file, not that one.
 | Testing gpgv against GnuPG | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Following GoAWK in the copy that the applet awk runs | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the cases of the applets through their binaries, the suites of coreutils, BusyBox and toybox, and the comparison on random runs | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Checking that hail gives no user more rights than bash and GNU give | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Running the tests of turtle under hail | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | How the applets compare with charmbracelet/turtle, with measurements | [docs/TURTLE.md](docs/TURTLE.md) |
 | Building with the texts of the help of bash, the tag gnubash | [CONTRIBUTING.md](CONTRIBUTING.md) |
@@ -159,7 +160,10 @@ of `docs/PLAN.md`. Ask the maintainers.
     `LICENSE` of a release (W267). In `guests/tmux/internal/cmd`, `regress` runs
     the scripts of tmux, `ledger` lists the new commits of tmux, `cmap` the
     parts of its C code that changed (D101, D104), and `manual` makes the
-    manual that hail shows (D130). None of these twenty is
+    manual that hail shows (D130). `internal/cmd/privtest` checks that hail gives
+    no user more rights than bash and GNU give (D56, W111).
+    `contrib/privileges.sh` runs it in containers. Run it after a change to the
+    start-up of hail. None of these twenty-one is
     part of hail, and rules 4, 12 and 14 do not apply to them.
 14. Start a child only through `proc`. Under Go, `proc` uses `os/exec`. Under
     TinyGo, `os/exec` cannot start a child for a shell, and `proc` uses the

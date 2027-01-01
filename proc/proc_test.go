@@ -30,6 +30,9 @@ const helperArg = "proc-test-helper"
 func TestMain(m *testing.M) {
 	// The binary is also the starter of the tests of starter_test.go.
 	RunStarter(os.Args)
+	if len(os.Args) > 3 && os.Args[1] == helperArg && os.Args[2] == "dropids" {
+		syscall.Exit(dropIDsHelper(os.Args[3]))
+	}
 	if len(os.Args) > 1 && os.Args[1] == helperArg {
 		// syscall.Exit skips the end of the race detector, which waits one
 		// second.

@@ -7,11 +7,13 @@ import (
 	"fmt"
 	"io"
 	"maps"
+	"os"
 	"slices"
 	"strings"
 
 	"github.com/xo/hail/expand"
 	"github.com/xo/hail/proc"
+	"github.com/xo/hail/vfs"
 )
 
 // setOption is an option of set -o, with its letter for set and $-. A
@@ -310,9 +312,27 @@ func (s *Shell) SetOption(name string, on bool) error {
 		s.inter.eofs = 0
 	case name == "ignoreeof":
 		_ = s.vars.unset("IGNOREEOF")
+	case name == "privileged" && !on:
+		return s.dropIDs()
 	case name == "monitor" || name == "notify":
 		s.jobOptionsChanged()
 	}
+	return nil
+}
+
+// dropIDs sets the effective IDs of the process to its real IDs, as bash does
+// when the option privileged goes off. It changes the whole process, also from a
+// subshell, which bash runs in a process of its own. When it fails, the process
+// must not go on with a part of the rights, so it ends.
+func (s *Shell) dropIDs() error {
+	if s.fam.users != nil || !proc.SetID() {
+		return nil
+	}
+	if err := proc.DropIDs(); err != nil {
+		_, _ = io.WriteString(s.files.writer(2), s.name+": "+err.Error()+"\n")
+		os.Exit(1)
+	}
+	vfs.HoldDir()
 	return nil
 }
 

@@ -2568,46 +2568,49 @@ with a golden answer, after a review.
 On 2026-12-29 `appletgolden -fuzz` does this for the applets that it knows. W87 lists the faults that it
 found, and what is still to do.
 
-## W110. The privileged mode of bash
+## W110. The privileged mode of bash: Done
 
-Follow bash in the start-up of hail (D56). When the real and effective user
-IDs or group IDs differ and `-p` is not given, set the effective IDs to the
-real IDs before anything is read, and ignore `ENV`, `BASH_ENV`,
-`SHELLOPTS`, `BASHOPTS`, `CDPATH`, `GLOBIGNORE` and the functions of the
-environment. Turn the option `privileged` on and off as bash does. Test it
-against bash with a fixture in Go that is installed set-user-ID root in a
-container and runs `/bin/sh -c` with the environment of its user, as
-`system(3)` does, for `sh`, `bash` and `hail`. A function, a file of `ENV`
-or `BASH_ENV`, or an option that the user set and that runs or applies is
-a failure. The start-up is code of the shell, so a maintainer chooses the
-session that does this.
+Done on 2027-01-01. hail follows bash 5.3.20 when its real and effective IDs differ, and
+with `-p` and `set +p`. D56 lists what bash does and the two differences.
+`TestPrivilegedAsBash` compares both in a user namespace. In a container, a fixture with
+the set-user-ID bit ran `/bin/sh -c` with a hostile environment. hail v0.5.0 ran a
+function of the user and the command in `PS4` as root. bash and the new hail ran none.
 
-## W111. The probes and canaries of the security tests
+The work found two more faults, and both are repaired:
 
-Write the probe of D56: a small program in Go that records its arguments,
-working directory, environment, user and group IDs, supplementary groups,
-capabilities, umask, limits, open descriptors, session and process group.
-Write the canaries: a function, an `ENV` file, a `BASH_ENV` file, a
-variable `HAIL_*` and an option of `SHELLOPTS`, each of which writes to a
-place that only root can write when it runs. Write the harness that runs a
-case on hail and on the reference system, with GNU coreutils and bash, and
-compares what the probe and the canaries saw. Every fixture is in Go, so
-the tests need no C compiler.
+- As root, hail ran the command substitutions of a `PS4` from the environment. bash
+  ignores that `PS4`. Under sudo it needs a rule that keeps the environment.
+- In a folder that the user cannot enter by its path, as after `sudo -u`, hail started no
+  program and opened no file. It now uses the working directory of its process, as bash
+  does.
 
-## W112. The matrix of launchers on Linux
+## W111. The probes and canaries of the security tests: Done
 
-Run the probes and canaries through each launcher in an ephemeral incus
-container, with users `a`, `b` and root, and a fresh sudoers and doas
-configuration for each case: `sudo`, `sudo -E`, `sudo -s`, `sudo -i`,
-`sudo -u a sudo -u b`, `sudoedit` with a hostile `EDITOR`, `su`, `su -`,
-`su -c`, `su -s`, `sudo su -c`, `su -c sudo`, `runuser`, `setpriv`, doas,
-cron, a systemd unit, an SSH forced command with a hostile
-`SSH_ORIGINAL_COMMAND`, and the set-user-ID fixture of W110. Run each with
-hail as `/bin/sh`, as the login shell of root, as the target of `SHELL`,
-and through the links of the applets, with a strict rule that allows only
-one applet and with a wide rule. Run `pkexec` and the systemd cases in a
-Linux VM, because a container changes their behavior. Run the matrix on a
-schedule, not on each pull request.
+Done on 2027-01-01. `internal/cmd/privtest` holds the probe, the canaries, the fixture with
+the set-user-ID bit and the harness. The probe writes its arguments, directory,
+environment, IDs, groups, capabilities, umask, limits, ignored signals and descriptors. Each
+canary writes to a folder of root when something of the user runs as root.
+
+## W112. The matrix of launchers on Linux: Done, but for pkexec and systemd
+
+Done on 2027-01-01. `contrib/privileges.sh` runs 162 cases in two containers of podman, one
+with GNU bash 5.3.20 and the programs of Ubuntu 24.04, and one in which hail stands for
+them. It runs `sudo` with three sets of rules, `su`, doas, `runuser`, `setpriv`,
+`sudoedit`, cron, a forced command of sshd, a set-user-ID fixture, wrappers such as `env`
+and `xargs`, and rules that allow one program only. podman replaces incus, because it
+needs no root and no cluster.
+
+hail v0.5.0 had 49 holes there. Nearly all came from `PS4`. The hail of W110 has none, and no
+difference in the rights, the environment or the descriptors of a program. The matrix also
+found these faults, which are repaired:
+
+- `xargs` gave its command an empty pipe and not `/dev/null`.
+- A script without a line `#!` lost the options of an exported `SHELLOPTS` and did not read
+  `BASH_ENV`. In a shell with `-p` and other effective IDs, it ran the functions of the user.
+- `GLOBIGNORE` from the environment had an effect, and has none in bash.
+
+What is left: `pkexec` and a systemd unit, which need the VM `hail-linux`, and a job of CI
+that runs the script on a schedule.
 
 ## W113. The matrix on FreeBSD, NetBSD, OpenBSD and macOS
 
@@ -6873,3 +6876,17 @@ The work found four faults of hail with older versions, and repaired them:
 - With 29, hail as the receiver waited without an end for a file that the sender could not read.
 - hail said nothing when the other side ended with an error of its own after a whole transfer. It now prints
   that status.
+
+## W346. Small differences from bash that the security tests found
+
+None of them changes the rights of a user. `knownText` of `internal/cmd/privtest` hides them.
+
+- When bash runs one program as the last command of `-c`, it replaces itself with the
+  program and lowers `SHLVL` for it. hail gives the program its own `SHLVL`.
+- An error of a function that came from the environment says `environment: line 0: ` in
+  hail. bash leaves `line 0: ` out, but for the errors of builtins.
+- In a file of `BASH_ENV`, `set -x` of bash writes one `+`, and hail two. In a script without
+  a line `#!`, bash writes one more `+` than hail.
+- bash keeps the value of an exported `BASHOPTS` from its start when the POSIX mode goes on.
+  hail exports the options that are on. A hail under its own name exports `applet_fallback`
+  too.

@@ -65,7 +65,7 @@ system.
   ([guide](https://hail.xoxo.sh/guides/interactive-shell/)).
 - **One binary**: hail uses no cgo and no C library. It runs natively on Windows,
   without MSYS or Cygwin.
-- **More than 280 commands inside**: a script can use `ls`, `grep`, `tar`, `curl`,
+- **More than 350 commands inside**: a script can use `ls`, `grep`, `tar`, `curl`,
   `jq` or `python3` on a machine that has none of them.
 - **Jump to a directory**: `z foo` goes to the directory that matches `foo` and
   that you use most. It works as z.sh does, and is off by default

@@ -142,6 +142,9 @@ func (s *Shell) setValue(v *variable, name, value string, appendTo bool) error {
 		// does.
 		s.posixVarChanged()
 	}
+	if name == "GLOBIGNORE" {
+		s.ignoreOff = s.opts.on("privileged")
+	}
 	return nil
 }
 

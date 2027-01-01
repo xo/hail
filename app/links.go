@@ -39,9 +39,11 @@ func runLinks(args []string) {
 		}
 		os.Exit(0)
 	case install:
+		dropIDs("hail")
 		os.Exit(linkCommand(args, dir, installLinks))
 	}
 	if dir, ok := strings.CutPrefix(args[1], removeOption); ok {
+		dropIDs("hail")
 		os.Exit(linkCommand(args, dir, removeLinks))
 	}
 }

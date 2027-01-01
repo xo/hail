@@ -65,6 +65,10 @@ type startup struct {
 	// name is $0, for the messages. shell is the result of shellName.
 	name, shell        string
 	login, interactive bool
+	// skip is true when the shell reads no startup file, because its real
+	// and effective IDs differed when it started (D56). bash reads none then,
+	// even with -p.
+	skip bool
 	// conf is config.yaml, once it is read.
 	conf *env.Config
 	// style is the style that editor.style names, or nil for the default.
@@ -74,6 +78,9 @@ type startup struct {
 // run reads the startup files, as D19 says. It reports whether the shell
 // must end, because a startup file ran exit.
 func (st *startup) run() bool {
+	if st.skip {
+		return false
+	}
 	noprofile := otx.Bool(st.ctx, "noprofile")
 	norc := otx.Bool(st.ctx, "norc")
 	switch st.shell {
@@ -157,8 +164,12 @@ func (st *startup) source(name string) bool {
 
 // sourceEnv runs the file that the variable name names, after its
 // expansion, as bash runs $BASH_ENV and $ENV. In POSIX mode a shell that is
-// not interactive reads no BASH_ENV, as in bash.
+// not interactive reads no BASH_ENV, and a shell with the option privileged on
+// reads neither, as in bash.
 func (st *startup) sourceEnv(name string) bool {
+	if st.option("privileged") {
+		return false
+	}
 	v, err := st.sh.Var(name)
 	if err != nil || v == "" {
 		return false

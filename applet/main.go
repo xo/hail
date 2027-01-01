@@ -33,6 +33,7 @@ func MainArgs(cmd *Command, args []string, direct bool) {
 // runMain runs the applet cmd as a whole process. self holds the arguments
 // that make the program of the process run the applet.
 func runMain(cmd *Command, args []string, direct bool, self []string) {
+	vfs.HoldDir()
 	inv := Process(cmd)
 	inv.Args = args
 	inv.Direct = direct

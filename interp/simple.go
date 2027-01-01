@@ -23,6 +23,7 @@ func (s *Shell) expandConfig() *expand.Config {
 		Env:               s,
 		NoUnset:           s.opts.on("nounset"),
 		NoGlob:            s.opts.on("noglob"),
+		NoGlobIgnore:      s.ignoreOff,
 		NoBrace:           !s.opts.on("braceexpand"),
 		Options:           s.parserOptions(),
 		Namespace:         s.ns,

@@ -680,7 +680,13 @@ func (x *xargs) exec(argv []string, slot int) {
 	inv := x.inv
 	child := *inv
 	if !x.o.argFileSet || x.o.argFile == "-" {
+		// GNU xargs gives the command /dev/null. Without one, as in a file
+		// system in memory, it gets an empty input.
 		child.Stdin = strings.NewReader("")
+		if null, err := openNull(inv); err == nil {
+			defer null.Close()
+			child.Stdin = null
+		}
 	}
 	if x.o.openTTY {
 		if tty, err := inv.Open("/dev/tty"); err == nil {
@@ -722,4 +728,12 @@ func (x *xargs) exec(argv []string, slot int) {
 	case res.Status != 0 && x.status == 0:
 		x.status = statusChild
 	}
+}
+
+// openNull opens /dev/null for the command, when the invocation has files.
+func openNull(inv *applet.Invocation) (fs.File, error) {
+	if inv.FS == nil {
+		return nil, fs.ErrNotExist
+	}
+	return inv.Open("/dev/null")
 }

@@ -47,6 +47,7 @@ func runManual(args []string) {
 	case manuals[name] == nil:
 		fail(1, "this build has no such manual")
 	}
+	dropIDs("hail")
 	text, err := manuals[name]()
 	if err != nil {
 		fail(1, err.Error())

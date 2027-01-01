@@ -101,10 +101,11 @@ func builtinCd(s *Shell, args []string) (int, error) {
 }
 
 // cdPath looks up the relative directory dir in the directories of
-// CDPATH, as cd does. It returns the directory that it found.
+// CDPATH, as cd does. It returns the directory that it found. A shell with the
+// option privileged on does not use CDPATH, as in bash.
 func (s *Shell) cdPath(dir string, physical bool) (string, bool) {
 	cdpath, ok := s.vars.get("CDPATH")
-	if !ok || cdpath == "" || vfs.IsAbs(dir) || dir == "." || dir == ".." ||
+	if !ok || cdpath == "" || s.opts.on("privileged") || vfs.IsAbs(dir) || dir == "." || dir == ".." ||
 		strings.HasPrefix(dir, "./") || strings.HasPrefix(dir, "../") {
 		return "", false
 	}

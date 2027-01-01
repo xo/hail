@@ -47,7 +47,7 @@ func Exec(path string, argv []string, attr *Attr) error {
 	if len(argv) == 0 {
 		return errors.New("the argument list is empty")
 	}
-	attr = tellIgnored(path, attr)
+	attr = keepDir(tellIgnored(path, attr))
 	// Linux keeps the niceness, the affinity and the scheduling policy of
 	// each thread. The thread that sets them must call execve.
 	runtime.LockOSThread()
