@@ -1,3 +1,5 @@
+//go:build !wasip2
+
 package proc
 
 // checkDropped does nothing, because setresuid and setresgid of Linux set the
